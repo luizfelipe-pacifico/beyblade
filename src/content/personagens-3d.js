@@ -4,6 +4,13 @@
 export const INDICE_3D = '/3d/personagens/index.json';
 export const modelo3d = (slug) => `/3d/personagens/${slug}.glb`;
 
+// Câmera do personagem, em metros: cabe do chão até a ponta do cabelo (mais alta que a altura do corpo).
+export const ENQUADRAMENTO = { fov: 24, olhar: 0.86, distancia: 4.5 };
+export function faixaVisivel({ fov, olhar, distancia } = ENQUADRAMENTO) {
+  const meia = Math.tan((fov / 2) * (Math.PI / 180)) * distancia;
+  return { base: olhar - meia, topo: olhar + meia };
+}
+
 // Animações gravadas pelo script do Blender, todas em laço menos a comemoração.
 // "pronto" é a pose de lançamento do anime (pernas abertas, lançador apontado no peito):
 // a posição final de cada tela, como os bladers ficam antes do "3, 2, 1, Let it rip!".

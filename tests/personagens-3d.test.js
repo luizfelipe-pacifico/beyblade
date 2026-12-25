@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clipeDaEtapa, faseDaCaminhada, viradaDoLado, slugsComModelo, modelo3d, CLIPES } from '../src/content/personagens-3d.js';
+import { clipeDaEtapa, faseDaCaminhada, viradaDoLado, slugsComModelo, modelo3d, CLIPES, faixaVisivel } from '../src/content/personagens-3d.js';
 import { WALK_IN, walkInPose } from '../src/game/walk-in.js';
 
 test('selection idles while choosing and takes the anime launch pose when locked', () => {
@@ -55,5 +55,40 @@ test('3d characters stay slim kids in loose clothes, not muscular bodies in pain
     assert.ok(p.corpo.proportions <= 0.6, `${slug}: proportions (1.0 is the athletic ideal)`);
     assert.ok(p.estilo.cabeca >= 1.2, `${slug}: anime head`);
     for (const peca of ['jaqueta', 'camiseta', 'calca']) assert.ok((p.roupa.folga?.[peca] ?? 0) >= 0.5, `${slug}: loose ${peca}`);
+  }
+});
+
+test('the camera frames the whole character, from the shoes to the tip of the hair', async () => {
+  // Regression: Tyson grew to 1.55 m plus cap and spikes, and the canvas cut off the top of his head.
+  const { readFile } = await import('node:fs/promises');
+  const { NodeIO } = await import('@gltf-transform/core');
+  const { ALL_EXTENSIONS } = await import('@gltf-transform/extensions');
+  const { MeshoptDecoder } = await import('meshoptimizer');
+  const { Matrix4, Vector3 } = await import('three');
+  await MeshoptDecoder.ready;
+  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+  const publico = new URL('../public', import.meta.url).pathname;
+  const { base, topo } = faixaVisivel();
+  for (const slug of slugsComModelo(JSON.parse(await readFile(`${publico}/3d/personagens/index.json`)))) {
+    const raiz = (await io.read(publico + modelo3d(slug))).getRoot();
+    const no = raiz.listNodes().find((n) => n.getSkin());
+    const ossos = no.getSkin().listJoints().map((osso, i) => (
+      new Matrix4().fromArray(osso.getWorldMatrix())
+        .multiply(new Matrix4().fromArray(no.getSkin().getInverseBindMatrices().getElement(i, [])))
+    ));
+    let min = Infinity;
+    let max = -Infinity;
+    for (const prim of no.getMesh().listPrimitives()) {
+      const [pos, jun, pes] = ['POSITION', 'JOINTS_0', 'WEIGHTS_0'].map((n) => prim.getAttribute(n));
+      for (let i = 0; i < pos.getCount(); i++) {
+        const p = new Vector3(...pos.getElement(i, []));
+        const j = jun.getElement(i, []);
+        const y = pes.getElement(i, []).reduce((s, w, k) => (w ? s + w * p.clone().applyMatrix4(ossos[j[k]]).y : s), 0);
+        min = Math.min(min, y);
+        max = Math.max(max, y);
+      }
+    }
+    assert.ok(max > 1.4 && max < topo - 0.02, `${slug}: hair tip at ${max.toFixed(2)} m, frame top at ${topo.toFixed(2)} m`);
+    assert.ok(min > base, `${slug}: feet at ${min.toFixed(2)} m, frame bottom at ${base.toFixed(2)} m`);
   }
 });

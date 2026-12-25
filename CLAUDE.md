@@ -101,6 +101,8 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 
 - Antes de dar uma tarefa por concluída: `npm test` verde e o app testado de verdade em `http://localhost:5000` (com DualShock 4 e/ou teclado), com o banco no ar (`npm run db:up`).
 
+- Personagem 3D mudou? Compare com a arte oficial de referência, liste os principais pontos que destoam e corrija antes de concluir (D-060; passo a passo em `docs/ART.md`).
+
 ## Documentação
 
 Atualize no mesmo commit da mudança (e crie novos arquivos quando surgir um assunto sem doc):
@@ -122,4 +124,5 @@ Atualize no mesmo commit da mudança (e crie novos arquivos quando surgir um ass
 - `docs/CENARIOS.md`: lugares clássicos do anime (episódio, visual, regra) e os que já viraram estádio no jogo
 - `docs/PLAYTEST.md`: como testar jogando (playtest automático e na tela), princípios de física e o que já foi achado
 - `docs/IA.md`: como a CPU raciocina, níveis, CPU × CPU por comando e pontos de melhoria
+- `docs/PERSONAGENS.md`: personalidade (G-Revolution), bordões e golpes com fonte (EN, JP, PT-BR) e sugestões de falas e de perfil de CPU para os 10 personagens do elenco
 - `docs/SKILLS.md`: skills e plugins do Claude Code disponíveis e recomendados, com o uso de cada um no projeto

@@ -8,7 +8,7 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { CLIPES } from '../content/personagens-3d.js';
+import { CLIPES, ENQUADRAMENTO } from '../content/personagens-3d.js';
 
 const CONTORNO = '#0d1226'; // mesmo traço da arte 2D (ART.md)
 const ESPESSURA = 0.006; // metros, empurrando a casca do contorno pela normal
@@ -60,9 +60,8 @@ export class Personagem3D {
     this.renderer.outputColorSpace = SRGBColorSpace;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, DPR_MAX));
     this.scene = new Scene();
-    this.camera = new PerspectiveCamera(24, 1, 0.1, 20);
-    this.camera.position.set(0, 0.78, 4.1);
-    this.camera.lookAt(0, 0.68, 0);
+    this.camera = new PerspectiveCamera(ENQUADRAMENTO.fov, 1, 0.1, 20);
+    this.camera.position.set(0, ENQUADRAMENTO.olhar, ENQUADRAMENTO.distancia);
     this.scene.add(new HemisphereLight('#ffffff', '#3a4466', 1.4));
     const sol = new DirectionalLight('#ffffff', 2.2);
     sol.position.set(-2, 3, 2.5); // de cima à esquerda, como a arte 2D

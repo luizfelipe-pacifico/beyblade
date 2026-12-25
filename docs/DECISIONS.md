@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-060: todo personagem 3D é comparado com a imagem de referência
+
+- Data: 2026-12-25
+- Status: Aceita (pedido do usuário)
+- Decisão: a cada mudança no modelo, comparar o resultado com a arte oficial, **encontrar os principais pontos que destoam** e corrigir, antes de dar por pronto. O passo a passo está em `docs/ART.md`.
+- Motivo: o Tyson foi dado como pronto cedo demais várias vezes (corpo forte, roupa colada, rosto realista, boné cortado pela câmera); a comparação teria mostrado isso antes.
+
 ## D-059: personagens 3D gerados por script no Blender, primeiro na seleção e na entrada
 
 - Data: 2026-12-25
@@ -29,6 +36,7 @@ Formato:
   - no jogo, `src/render/personagem-3d.js` (Three.js imperativo: sombreamento em 3 faixas, contorno `#0d1226` por casca invertida, luz de cima à esquerda e de recorte na cor do jogador) e `src/components/game/personagem-3d.jsx` (cai na arte 2D sem modelo ou sem WebGL); a lógica pura (animação por etapa, fase do passo pela distância, virada) em `src/content/personagens-3d.js`;
   - Tyson v1 (10 756 triângulos) foi reprovado pelo usuário ("está ruim o Tyson"): corpo de adolescente realista, cabeça pequena, roupa colada. A **v2 foi conferida com a arte oficial do G-Rev** (Beyblade Wiki, `File:TysonGRev.jpeg`): 1,55 m (12–13 anos, a idade da dublagem no G-Rev; a wiki não dá altura nem peso oficiais), corpo magro, cabeça 1,28× (proporção de anime, ~5,5 cabeças), pernas um pouco mais longas, pés e mãos maiores; boné azul com a parte de trás vermelha, cabelo volumoso com pontas para os lados e para trás, franja até os olhos e rabo longo; olhos vinho (cor do V-Force e G-Rev); jaqueta vermelha curta com gola branca grande e manga dobrada até o cotovelo; camiseta amarela solta até o quadril; luva azul sem dedos; jeans azul-acinzentado largo; lançador na mão direita. 11 436 triângulos, 273 KB;
   - v3, de novo pelo usuário ("a roupa está colada no corpo e ele está parecendo forte demais"): o corpo do MPFB ia atlético (`proportions` 1,0 é o "ideal" musculoso; agora 0,5, `muscle` 0,1, `weight` 0,3) e a roupa só inflava ao longo da normal, copiando cada músculo. Agora a roupa **cai como pano**: em volta de cada osso a seção se aproxima de um tubo (raio puxado para o maior do trecho, `roupa.folga` por peça) e é suavizada; o lado de dentro (virilha, axila) fica no corpo para os tubos não se cruzarem. Travado em teste (`tests/personagens-3d.test.js`). Depois ("peitos grandes igual mulher", "deixa a camisa descolada"): o tubo em volta do tronco arredondava o peitoral e marcava a cintura; agora a camiseta e a jaqueta **caem reto do peito** (`cair`: em cada ângulo, nunca mais perto do corpo do que acima; `pendurar`: frente lisa, sem sulco entre os peitorais);
+  - v4 ("o rosto não está fiel, tem muito erro"): **cabeça própria** no lugar da realista do MakeHuman, com o rosto desenhado na superfície, cabelo em poucas mechas grandes, tênis como peça própria e o lançador apontado para a frente. "Até agora esse foi o melhor Tyson" (usuário). A câmera cortava o topo da cabeça: o enquadramento (`ENQUADRAMENTO`) agora é conferido em teste contra o `.glb`;
   - **Posição final = pose de lançamento do anime** (pedido do usuário): animação `pronto` (pernas abertas, joelhos dobrados, tronco para a frente, lançador apontado na altura do peito com a outra mão na corda). É a pose ao travar na seleção e ao chegar à borda do prato na entrada; `comemorando` fica para a vitória;
   - achados: o MPFB cria em decímetros com escala 0,1 no objeto (o contorno sumia; a escala é aplicada antes de exportar) e limpar os materiais depois de gravar a malha zera o material das faces;
   - o jogo 2D continua funcionando; sem o `.glb` de um personagem, a tela cai no retrato e nos sprites de hoje. Testes em `tests/personagens-3d.test.js`, `tests/modelos-3d.test.js` e `tests/blender.test.js`.
