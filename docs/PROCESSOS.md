@@ -62,4 +62,5 @@ Estado: definido pelo usuário e ainda não executado. Ajustar na primeira vez.
 - Anatomia pedida com foto vira medida no crânio e teste: mandíbula e nuca foram refeitas mais de uma vez no olho. Corpo não tem quina: arredondar toda junção antes de mostrar.
 - Conferir cada clipe em quadros-chave lado a lado antes de abrir no navegador.
 - Limpar a pose do esqueleto entre clipes: osso sem quadro-chave guarda a pose do clipe anterior e desloca o que depende dele (a bey saiu da mão).
+- Relevo do rosto se confere também de frente no render do jogo: o dorso do nariz estava certo na malha e sumia na luz suave.
 - Mão se confere em close, nunca só de corpo inteiro: o polegar solto e o anel fora do dedo só apareceram assim. Objeto na mão se prende a um ponto calculado do dedo dobrado, não à palma.

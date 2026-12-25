@@ -327,6 +327,23 @@ test('the jaw keeps its corner and the nape flows into the neck', async () => {
   }
 });
 
+test('the bridge of the nose starts between the eyes and runs straight to the tip', async () => {
+  // Regression: the nose only started below the eyes, over a hollow, and looked like a lump.
+  for (const { slug, vertices } of await modelos()) {
+    const pele = vertices('pele', 'head');
+    const olhos = vertices('olho', 'head').map((p) => p.y);
+    const olho = (Math.min(...olhos) + Math.max(...olhos)) / 2;
+    const h = Math.max(...pele.map((p) => p.y)) - Math.min(...pele.map((p) => p.y));
+    const meio = (y) => pele.filter((p) => Math.abs(p.x) < 0.01 * h && p.z > 0 && Math.abs(p.y - y) < 0.02 * h);
+    const lado = (y) => pele.filter((p) => Math.abs(Math.abs(p.x) - 0.1 * h) < 0.025 * h && p.z > 0 && Math.abs(p.y - y) < 0.02 * h);
+    const salto = (k) => (Math.max(...meio(olho - k * h).map((p) => p.z)) - Math.max(...lado(olho - k * h).map((p) => p.z))) / h;
+    const [alto, medio, ponta] = [salto(0), salto(0.06), salto(0.14)];
+    assert.ok(alto > 0.03, `${slug}: no bridge between the eyes (${alto.toFixed(3)})`);
+    assert.ok(alto <= medio && medio <= ponta, `${slug}: the bridge does not rise to the tip`);
+    assert.ok(Math.abs(medio - (alto + (ponta - alto) * 0.43)) < 0.012, `${slug}: the bridge is not straight`);
+  }
+});
+
 test('characters carry the detail layers: weave relief and vertex shading (D-067)', async () => {
   // Regression: flat, smooth surfaces.
   for (const { slug, raiz } of await modelos()) {

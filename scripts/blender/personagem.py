@@ -682,10 +682,15 @@ class Cranio:
         Without them the profile was a straight wall."""
         g = lambda v, meio, s: math.exp(-((v - meio) / s) ** 2)
         passo = lambda v, a, b: (lambda k: k * k * (3 - 2 * k))(max(0.0, min(1.0, (v - a) / (b - a))))
-        desce = passo(-z, 0.04, 0.54)
-        nariz = 0.21 * desce * (1 - passo(-z, 0.53, 0.7)) * g(x, 0, 0.09 + 0.06 * desce)
+        # The bridge is born between the eyes, right under the brows, and goes down in a straight line
+        # to the tip, with a side plane next to each eye; starting below the eyes it was just a lump.
+        desce = max(0.0, min(1.0, (0.2 - z) / 0.74))
+        dorso = (0.055 + 0.165 * desce) * passo(-z, -0.36, -0.14) * (1 - passo(-z, 0.54, 0.68))
+        nariz = dorso * math.exp(-abs(x / (0.105 + 0.045 * desce)) ** 2.6)
+        nariz += 0.045 * g(abs(x), 0.13, 0.055) * g(z, -0.56, 0.07)  # wings
+        cova = 0.05 * g(z, 0.06, 0.2) * g(abs(x), 0.27, 0.13)  # inner corner of the eye socket
         k = self.baixo / 1.33
-        return (nariz + 0.03 * g(z, 0.38, 0.16) * g(x, 0, 0.3) - 0.06 * g(z, 0.02, 0.2) * g(x, 0, 0.2)
+        return (nariz + 0.03 * g(z, 0.38, 0.16) * g(x, 0, 0.3) - cova
                 + 0.03 * g(z, -0.83 * k, 0.1) * g(x, 0, 0.24) - 0.03 * g(z, -0.97 * k, 0.07) * g(x, 0, 0.3)
                 + 0.045 * g(z, -1.2 * k, 0.14) * g(x, 0, 0.3))
 
@@ -715,7 +720,7 @@ class Cranio:
         bm = bmesh.new()
         ts = [-math.cos(math.radians(a)) for a in range(12, 91, 13)] + [i / 30 for i in range(2, 28)] + [0.925, 0.945, 0.96, 0.975, 0.988, 0.996, 1.0]
         # Denser at the front, where the nose and the mouth are.
-        angulo = lambda i: (lambda a: a - 0.6 * math.sin(a))(2 * math.pi * i / seg)
+        angulo = lambda i: (lambda a: a - 0.72 * math.sin(a))(2 * math.pi * i / seg)
         aneis = [[bm.verts.new(self.ponto(t, angulo(i))) for i in range(seg)] for t in ts]
         topo, base = bm.verts.new(self.ponto(-1, 0)), bm.verts.new(sum((v.co for v in aneis[-1]), Vector()) / seg)
         for a, b in zip(aneis, aneis[1:]):
@@ -1187,6 +1192,11 @@ def acessorios(corpo, rig, cfg, mats, prop):
         por(f'sobrancelha{s}', rosto.traco(sobr, (0.07, 0.125, 0.105, 0.03), 7), 'raspado')
     # Nose: the sharp wedge of shadow of the anime; its base at 44% of the face, as measured.
     por('nariz', rosto.traco([(-0.13, -0.6), (-0.05, -0.645), (0.05, -0.645), (0.13, -0.6)], (0.02, 0.035, 0.035, 0.02), 1), 'pele_sombra')
+    # Side plane of the bridge, from under the brow, next to the eye, to the wing: the light of the
+    # game is soft and seen from the front the straight line of the nose vanished.
+    for s, forca in ((1, 1.0), (-1, 0.4)):
+        lateral = [(s * x, z) for x, z in ((0.2, 0.2), (0.145, 0.06), (0.13, -0.12), (0.135, -0.32), (0.15, -0.5))]
+        por(f'nariz_lado{s}', rosto.traco(lateral, [l * forca for l in (0.012, 0.045, 0.04, 0.03, 0.01)], 1), 'pele_sombra')
     por('labio', rosto.traco([(-0.1, -1.09), (0.01, -1.11), (0.11, -1.085)], (0.01, 0.022, 0.01), 1), 'pele_sombra')
     # Closed crooked smile, higher on one side.
     por('boca', rosto.traco([(-0.21, -0.935), (-0.07, -0.95), (0.09, -0.948), (0.22, -0.925)], (0.012, 0.026, 0.026, 0.012), 0), 'boca')
