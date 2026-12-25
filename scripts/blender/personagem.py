@@ -109,13 +109,15 @@ def estilizar(corpo, rig, cfg, olhos):
     centro_cabeca = rig.matrix_world @ ossos['head'].head_local
     pb['head'].scale = (e['cabeca'],) * 3
     for lado in 'lr':
-        pb[f'thigh_{lado}'].scale = (1, e['perna'], 1)
-        pb[f'calf_{lado}'].scale = (1, e['perna'], 1)
+        pb[f'thigh_{lado}'].scale = (e['perna_espessura'], e['perna'], e['perna_espessura'])
+        pb[f'calf_{lado}'].scale = (e['perna_espessura'], e['perna'], e['perna_espessura'])
+        pb[f'clavicle_{lado}'].scale = (1, e['ombro'], 1)  # narrow shoulders
         for n in ('upperarm', 'lowerarm'):
             pb[f'{n}_{lado}'].scale = (e['braco_espessura'], 1, e['braco_espessura'])
         pb[f'foot_{lado}'].scale = (e['pe'],) * 3
         pb[f'ball_{lado}'].scale = (e['pe'],) * 3
         pb[f'hand_{lado}'].scale = (e['mao'],) * 3
+    pb['pelvis'].scale = (e['quadril'], 1, e['quadril'])
     for n in ('spine_01', 'spine_02', 'spine_03'):
         pb[n].scale = (e['tronco_largura'], 1, e['tronco_largura'])
     bpy.context.view_layer.update()
@@ -208,11 +210,13 @@ LINHA = 0.005  # drawn line at the edge of a piece of clothing
 def regiao(osso, co, ctx, base_pe):
     if osso == 'neck_01' and co.z < ctx['gola']:
         return 'camiseta'  # crew neck, closed under the collar
-    if osso is None or osso in ('head', 'neck_01') or osso.startswith(DEDOS):
-        return 'pele'  # fingerless gloves
-    if osso.startswith('hand_'):
+    if osso is None or osso in ('head', 'neck_01') or (osso.startswith(DEDOS) and '_01_' not in osso):
+        return 'pele'  # fingerless gloves: they end at the first joint
+    if osso.startswith(('hand_', *DEDOS)):
         return 'luva'
     if osso.startswith(('ball_', 'foot_')):
+        if co.z > ctx['tornozelo']:
+            return 'calca'
         # White sole and toe cap, red body.
         return 'sola' if co.z < base_pe + SOLA or co.y < ctx['bico'] else 'tenis'
     if osso.startswith(('thigh_', 'calf_')):
@@ -232,7 +236,7 @@ def regiao(osso, co, ctx, base_pe):
 
 
 # How far each piece of clothing sits above the skin, in meters (loose clothes, as in the anime).
-VOLUME = {'pele': 0.0, 'luva': 0.004, 'calca': 0.018, 'tenis': 0.02, 'sola': 0.022, 'jaqueta': 0.027, 'punho': 0.034, 'camiseta': 0.02}
+VOLUME = {'pele': 0.0, 'luva': 0.004, 'calca': 0.012, 'tenis': 0.02, 'sola': 0.022, 'jaqueta': 0.02, 'punho': 0.028, 'camiseta': 0.013}
 
 
 def volume(reg, co, ctx):
@@ -240,7 +244,7 @@ def volume(reg, co, ctx):
     if reg == 'calca' and co.z < ctx['joelho']:
         # Straight, loose jeans: wider toward the shoes.
         t = (ctx['joelho'] - co.z) / max(1e-6, ctx['joelho'] - ctx['tornozelo'])
-        v += 0.03 * min(1.0, t)
+        v += 0.024 * min(1.0, t)
     return v
 
 
@@ -269,8 +273,17 @@ def soltar(bm, osso, reg_vert, ctx, folga):
         grupos.setdefault(chave_, []).append((v, reg))
     for (b, _), itens in grupos.items():
         if b == 'tronco':
-            cy = sum(v.co.y for v, _ in itens) / len(itens)
-            eixo = lambda co: Vector((0.0, cy, co.z))
+            # An ellipse as wide and as deep as the body there: a circle made the torso a barrel.
+            ys = [v.co.y for v, _ in itens]
+            cy, ay = (min(ys) + max(ys)) / 2, max(1e-4, (max(ys) - min(ys)) / 2)
+            ax = max(1e-4, max(abs(v.co.x) for v, _ in itens))
+            for v, reg in itens:
+                r = math.hypot(v.co.x / ax, (v.co.y - cy) / ay)
+                if 1e-6 < r < 1:
+                    k = 1 + (1 / r - 1) * folga.get('jaqueta' if reg == 'punho' else reg, 0.6)
+                    v.co.x *= k
+                    v.co.y = cy + (v.co.y - cy) * k
+            continue
         else:
             a, c = ctx['osso'](b)
             d = c - a
@@ -317,7 +330,7 @@ def cair(bm, osso, reg_vert, ctx):
             r = raio(v)
             maior = max(maior, r)
             if r > 1e-6 and r < maior:
-                k = 0.85 * (maior - r) / r
+                k = 0.45 * (maior - r) / r
                 v.co.x += v.co.x * k
                 v.co.y += (v.co.y - cy) * k
 
@@ -391,7 +404,7 @@ def dobras(bm, calca, ctx):
         v.co += n * onda * (0.013 * barra + 0.008 * joelho)
 
 
-def barra_solta(bm, cima, baixo, material_, perto, queda, abre):
+def barra_solta(bm, cima, baixo, material_, linha, perto, queda, abre):
     """Opens the seam between two pieces and lets the upper one hang over the lower one."""
     borda = [e for e in bm.edges if len(e.link_faces) == 2 and perto((e.verts[0].co + e.verts[1].co) / 2)
              and {f.material_index in cima for f in e.link_faces} == {True, False}
@@ -404,15 +417,18 @@ def barra_solta(bm, cima, baixo, material_, perto, queda, abre):
     bmesh.ops.split_edges(bm, edges=borda)
     soltas = [e for e in bm.edges if len(e.link_faces) == 1 and e.link_faces[0].material_index in cima
               and perto((e.verts[0].co + e.verts[1].co) / 2)]
-    for passo, alem in ((0.5, 0.75), (1.0, 1.0)):
+    for passo, alem in ((0.5, 0.75), (1.0, 1.0), (0, 0)):  # the last one is the drawn line
         novo = bmesh.ops.extrude_edge_only(bm, edges=soltas)['geom']
         for v in (g for g in novo if isinstance(g, bmesh.types.BMVert)):
             r = Vector((v.co.x - centro.x, v.co.y - centro.y, 0)).normalized()
-            v.co += r * abre * (alem if passo == 0.5 else 0.25)
-            v.co.z += (fim - v.co.z) * passo
+            if passo:
+                v.co += r * abre * (alem if passo == 0.5 else 0.25)
+                v.co.z += (fim - v.co.z) * passo
+            else:
+                v.co.z -= LINHA
         faces = [g for g in novo if isinstance(g, bmesh.types.BMFace)]
         for f in faces:
-            f.material_index = material_
+            f.material_index = material_ if passo else linha
             f.smooth = True
             f.normal_update()
             m = f.calc_center_median() - centro
@@ -483,8 +499,8 @@ def vestir(corpo, rig, cfg, mats):
     dobras(bm, ordem.index('calca'), ctx)
     # Hems hang free over what is below, instead of being the same skin in another color.
     cima = {ordem.index(n) for n in ('jaqueta', 'contorno')}
-    barra_solta(bm, cima, {ordem.index('camiseta')}, ordem.index('jaqueta'), lambda co: abs(co.z - ctx['barra_jaqueta']) < 0.05, 0.03, 0.022)
-    barra_solta(bm, {ordem.index('camiseta')}, {ordem.index('calca')}, ordem.index('camiseta'), lambda co: abs(co.z - ctx['barra_camiseta']) < 0.05, 0.035, 0.02)
+    barra_solta(bm, cima, {ordem.index('camiseta')}, ordem.index('jaqueta'), ordem.index('contorno'), lambda co: abs(co.z - ctx['barra_jaqueta']) < 0.05, 0.03, 0.022)
+    barra_solta(bm, {ordem.index('camiseta')}, {ordem.index('calca')}, ordem.index('camiseta'), ordem.index('contorno'), lambda co: abs(co.z - ctx['barra_camiseta']) < 0.05, 0.035, 0.02)
     bm.to_mesh(corpo.data)
     bm.free()
 
@@ -538,10 +554,18 @@ def cabeca(corpo, olhos):
 
 
 def curva(tabela, t):
-    """Linear interpolation in a [(t, value), ...] table."""
-    for (t0, v0), (t1, v1) in zip(tabela, tabela[1:]):
+    """Smooth interpolation (Catmull-Rom tangents) in a [(t, value), ...] table: no kinks, so the
+    cel shading has clean edges."""
+    n = len(tabela)
+    incl = [(tabela[min(n - 1, i + 1)][1] - tabela[max(0, i - 1)][1]) / (tabela[min(n - 1, i + 1)][0] - tabela[max(0, i - 1)][0]) for i in range(n)]
+    incl[0] = 0.0
+    for i in range(n - 1):
+        (t0, v0), (t1, v1) = tabela[i], tabela[i + 1]
         if t <= t1:
-            return v0 + (v1 - v0) * max(0.0, (t - t0) / (t1 - t0))
+            h = t1 - t0
+            x = max(0.0, (t - t0) / h)
+            return (v0 * (1 + 2 * x) * (1 - x) ** 2 + incl[i] * h * x * (1 - x) ** 2
+                    + v1 * x * x * (3 - 2 * x) + incl[i + 1] * h * x * x * (x - 1))
     return tabela[-1][1]
 
 
@@ -549,7 +573,7 @@ class Rosto:
     """Own anime head (D-059): the MakeHuman face is realistic (nose, lips, sockets) and never
     reads as the anime. Big round skull, eyes low, full cheeks and a short pointed chin. The
     features are drawn on its surface, as in the 2D art."""
-    LARGURA = [(0, 1.0), (0.35, 0.97), (0.6, 0.86), (0.8, 0.65), (0.93, 0.42), (1, 0.24)]
+    LARGURA = [(0, 1.0), (0.3, 0.96), (0.55, 0.83), (0.78, 0.6), (0.92, 0.37), (1, 0.2)]
     FUNDO = [(0, 1.0), (0.5, 0.97), (0.8, 0.88), (1, 0.72)]
 
     def __init__(self, c, R, queixo):
@@ -582,7 +606,7 @@ class Rosto:
 
     def malha(self, seg=28):
         bm = bmesh.new()
-        ts = [-math.cos(math.radians(a)) for a in range(12, 91, 13)] + [0.15, 0.3, 0.45, 0.6, 0.72, 0.83, 0.93, 1.0]
+        ts = [-math.cos(math.radians(a)) for a in range(12, 91, 13)] + [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.79, 0.87, 0.94, 1.0]
         aneis = [[bm.verts.new(self.ponto(t, 2 * math.pi * i / seg)) for i in range(seg)] for t in ts]
         topo, base = bm.verts.new(self.ponto(-1, 0)), bm.verts.new(sum((v.co for v in aneis[-1]), Vector()) / seg)
         for a, b in zip(aneis, aneis[1:]):
@@ -664,12 +688,10 @@ def tenis(corpo, rig, por):
     """Sneakers in place of the bare feet (the toes showed through the paint)."""
     dom = osso_dominante(corpo)
     verts = corpo.data.vertices
-    fora = set()
     for lado in 'lr':
         idx = [i for i, o in enumerate(dom) if o in (f'foot_{lado}', f'ball_{lado}')]
         cos = [verts[i].co.copy() for i in idx]
         chao = min(v.z for v in cos)
-        fora |= {i for i in idx if verts[i].co.z < chao + 0.075 or dom[i].startswith('ball_')}
         baixo = [v for v in cos if v.z < chao + 0.05]
         y0, y1 = min(v.y for v in baixo) - 0.008, max(v.y for v in baixo) + 0.012
         comp, cy = y1 - y0, (y0 + y1) / 2
@@ -702,6 +724,8 @@ def tenis(corpo, rig, por):
         bm = bmesh.new()
         por(f'sola_{lado}', fechar(bm, [anel(bm, 0.97, 0), anel(bm, 1.04, 0.006), anel(bm, 1.04, 0.026), anel(bm, 1.0, 0.03)]), 'sola', peso)
         bm = bmesh.new()
+        por(f'sola_linha_{lado}', fechar(bm, [anel(bm, 1.043, 0.026), anel(bm, 1.043, 0.0305)]), 'contorno', peso)
+        bm = bmesh.new()
         corpo_ = [anel(bm, 0.98, 0.026), anel(bm, 0.97, 0.045), anel(bm, 0.86, 0.066, comp * 0.05), anel(bm, 0.66, 0.085, comp * 0.14), anel(bm, 0.52, 0.12, comp * 0.2)]
         fechar(bm, corpo_)
         # White toe cap.
@@ -722,7 +746,26 @@ def tenis(corpo, rig, por):
     bm = bmesh.new()
     bm.from_mesh(corpo.data)
     bm.verts.ensure_lookup_table()
-    bmesh.ops.delete(bm, geom=[bm.verts[i] for i in fora], context='VERTS')
+    tornozelo = rig.data.bones['foot_l'].head_local.z
+    corte = tornozelo + 0.03
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, corte), plane_no=(0, 0, 1))
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < corte - 1e-5], context='VERTS')
+    # Pant legs: an even hem that falls over the shoe.
+    barra = [e for e in bm.edges if e.is_boundary and (e.verts[0].co.z + e.verts[1].co.z) / 2 < tornozelo + 0.06]
+    for sinal in (-1, 1):
+        perna = [e for e in barra if e.verts[0].co.x * sinal > 0]
+        vs = {v for e in perna for v in e.verts}
+        meio = sum((v.co for v in vs), Vector()) / len(vs)
+        material_ = perna[0].link_faces[0].material_index
+        novo = bmesh.ops.extrude_edge_only(bm, edges=perna)['geom']
+        for v in (g for g in novo if isinstance(g, bmesh.types.BMVert)):
+            r = Vector((v.co.x - meio.x, v.co.y - meio.y, 0))
+            v.co = Vector((meio.x, meio.y, tornozelo - 0.03)) + r * 1.08
+        for f in (g for g in novo if isinstance(g, bmesh.types.BMFace)):
+            f.material_index, f.smooth = material_, True
+            f.normal_update()
+            if f.normal.dot(f.calc_center_median() - meio) < 0:
+                f.normal_flip()
     bm.to_mesh(corpo.data)
     bm.free()
 
@@ -748,7 +791,7 @@ def acessorios(corpo, rig, cfg, mats, olhos):
     topo = c.z + R.z
     queixo = tirar_cabeca(corpo)
     # Anime layout: wide head, eyes low, chin close to the eyes.
-    R.x *= 1.12
+    R.x *= 1.06
     c.z = queixo + R.x * 0.98
     R.z = topo - c.z
     rosto = Rosto(c, R, queixo)
@@ -768,6 +811,16 @@ def acessorios(corpo, rig, cfg, mats, olhos):
         por(nome, mecha_curva(b, k, p, largura * R.x, fora or (k - c).normalized(), espessura), 'cabelo', ossos)
 
     tenis(corpo, rig, por)
+    def luz(nome, base, controle, ponta, largura, espessura, fora):
+        """Lighter streak lying on a lock, along the upper edge, as the art draws the shine."""
+        b, k, p = em(*base), em(*controle), em(*ponta)
+        sobe = fora * largura * R.x / 2 * espessura * 0.72
+        lado = (p - b).cross(fora).normalized() * largura * R.x * 0.12
+        if lado.z < 0:
+            lado.negate()
+        i0, i1 = b.lerp(k, 0.45), k.lerp(p, 0.62)
+        por(f'{nome}_luz', mecha_curva(i0 + sobe + lado, k + sobe * 0.95 + lado * 0.8, i1 + sobe * 0.5, largura * R.x * 0.3, fora, 0.35), 'cabelo_luz')
+
     por('cabeca', rosto.malha(), 'pele')
     # Neck up into the new head, so nothing opens when the head turns.
     pesc = rig.matrix_world @ rig.data.bones['neck_01'].head_local
@@ -778,7 +831,7 @@ def acessorios(corpo, rig, cfg, mats, olhos):
     bmesh.ops.transform(bm, matrix=Matrix.Translation((pesc + fim) / 2) @ giro, verts=bm.verts)
     por('pescoco', bm, 'pele', {'neck_01': 0.6, 'head': 0.4})
     for lado in (-1, 1):
-        por(f'orelha{lado}', esfera(1.0, em(lado * 1.0, 0.08, -0.12), (R.x * 0.1, R.y * 0.17, R.x * 0.24), seg=10, aneis=8), 'pele')
+        por(f'orelha{lado}', esfera(1.0, em(lado * 1.04, -0.04, -0.14), (R.x * 0.13, R.y * 0.15, R.x * 0.25), seg=10, aneis=8), 'pele')
 
     # Face drawn on the surface (units: skull half width, from the eye line).
     for s in (-1, 1):
@@ -822,21 +875,26 @@ def acessorios(corpo, rig, cfg, mats, olhos):
     por('cabelo', bm, 'cabelo')
     # Few big curved locks, as in the G-Rev art: a huge pair on one side, smaller on the other.
     lados = (  # broad side to the camera: seen from the front they are triangles, not horns
-        ((-0.6, -0.1, 0.55), (-1.25, -0.25, 0.95), (-1.6, -0.1, 1.75), 1.0),
-        ((-0.75, 0.0, 0.25), (-1.45, -0.15, 0.5), (-2.1, 0.0, 0.62), 0.95),
-        ((-0.8, 0.2, -0.05), (-1.4, 0.15, 0.0), (-1.75, 0.3, -0.45), 0.8),
-        ((0.7, 0.0, 0.35), (1.3, -0.1, 0.6), (1.75, 0.1, 0.8), 0.85),
-        ((0.8, 0.2, 0.0), (1.4, 0.15, 0.1), (1.75, 0.3, -0.3), 0.8),
+        ((-0.5, -0.2, 0.6), (-1.15, -0.4, 1.05), (-1.5, -0.2, 1.85), 1.15),
+        ((-0.65, -0.1, 0.45), (-1.35, -0.3, 0.8), (-1.95, -0.1, 1.1), 0.95),
+        ((-0.75, -0.05, 0.2), (-1.5, -0.25, 0.42), (-2.15, -0.05, 0.42), 1.0),
+        ((-0.8, 0.1, 0.0), (-1.4, 0.0, 0.05), (-1.85, 0.15, -0.3), 0.85),
+        ((-0.8, 0.3, -0.2), (-1.2, 0.3, -0.25), (-1.45, 0.4, -0.8), 0.7),
+        ((0.7, 0.0, 0.35), (1.25, -0.15, 0.55), (1.7, 0.05, 0.62), 0.85),
+        ((0.78, 0.1, 0.1), (1.35, 0.0, 0.15), (1.8, 0.15, -0.05), 0.85),
+        ((0.8, 0.3, -0.15), (1.2, 0.3, -0.2), (1.5, 0.4, -0.7), 0.7),
     )
     for i, (b, k, p, larg) in enumerate(lados):
         mecha(f'lado{i}', b, k, p, larg, 0.75, fora=Vector((0, -1, 0)))
+        if i in (0, 2, 6):
+            luz(f'lado{i}', b, k, p, larg, 0.75, Vector((0, -1, 0)))
     for lado in (-1, 1):
         # From the side: layers of hair sweeping back over the temple and the ear.
         mecha(f'tempora{lado}', (lado * 0.88, -0.55, 0.62), (lado * 1.3, -0.25, 0.35), (lado * 1.12, 0.05, -0.3), 0.62, 0.35, fora=Vector((lado, 0, 0)))
         mecha(f'orelha_a{lado}', (lado * 0.95, -0.1, 0.6), (lado * 1.35, 0.3, 0.3), (lado * 1.2, 0.55, -0.55), 0.8, 0.35, fora=Vector((lado, 0, 0)))
         mecha(f'orelha_b{lado}', (lado * 0.9, 0.45, 0.4), (lado * 1.3, 0.85, 0.1), (lado * 1.1, 1.15, -0.75), 0.85, 0.35, fora=Vector((lado, 0, 0)))
         # Side locks in front of the ears, down to the jaw.
-        mecha(f'costeleta{lado}', (lado * 0.9, -0.5, 0.62), (lado * 1.2, -0.55, 0.1), (lado * 1.02, -0.6, -0.62), 0.5)
+        mecha(f'costeleta{lado}', (lado * 0.9, -0.5, 0.62), (lado * 1.18, -0.62, 0.15), (lado * 0.98, -0.72, -0.5), 0.42)
         mecha(f'nuca{lado}', (lado * 0.6, 0.8, 0.0), (lado * 0.95, 1.2, -0.2), (lado * 1.05, 1.3, -0.8), 0.6)
     # Bangs: they leave the cap and fall over the forehead; the long one goes between the eyes.
     franja = (
@@ -848,6 +906,8 @@ def acessorios(corpo, rig, cfg, mats, olhos):
     )
     for i, (b, k, p, larg) in enumerate(franja):
         mecha(f'franja{i}', b, k, p, larg, 0.35)
+        if i in (0, 2, 4):
+            luz(f'franja{i}', b, k, p, larg * 0.7, 0.62, Vector((0, -0.95, 0.3)))
     # The lock that jumps out in front of the cap.
     mecha('topete', (-0.45, -0.85, 0.74), (-0.35, -1.45, 1.05), (-0.95, -1.25, 1.35), 0.42, fora=Vector((0, -1, 0)))
     # Long ponytail.
@@ -929,6 +989,31 @@ def acessorios(corpo, rig, cfg, mats, olhos):
     corpo.select_set(True)
     bpy.context.view_layer.objects.active = corpo
     bpy.ops.object.join()
+
+
+def alisar_normais(corpo, nomes):
+    """Cel shading turns every bump of the normals into a stain. The cloth keeps its shape and
+    gets normals averaged with its neighbors, so light and shadow meet in one clean line."""
+    import numpy as np
+    me = corpo.data
+    n = len(me.vertices)
+    normais = np.empty(n * 3)
+    me.vertex_normals.foreach_get('vector', normais)
+    normais = normais.reshape(-1, 3)
+    alvo = {i for i, m in enumerate(me.materials) if m.name.split('.')[0] in nomes}
+    pano = np.zeros(n, bool)
+    for f in me.polygons:
+        if f.material_index in alvo:
+            pano[list(f.vertices)] = True
+    ar = np.array([e.vertices[:] for e in me.edges])
+    ar = ar[pano[ar[:, 0]] & pano[ar[:, 1]]]
+    for _ in range(14):
+        soma = normais.copy()
+        np.add.at(soma, ar[:, 0], normais[ar[:, 1]])
+        np.add.at(soma, ar[:, 1], normais[ar[:, 0]])
+        soma /= np.maximum(1e-9, np.linalg.norm(soma, axis=1, keepdims=True))
+        normais[pano] = soma[pano]
+    me.normals_split_custom_set_from_vertices(normais.tolist())
 
 
 def abaixar_bracos(rig):
@@ -1056,7 +1141,7 @@ def animar(rig):
     # both arms forward at the chest aiming the launcher. Held, breathing.
     nova('pronto')
     ombro = rig.data.bones['upperarm_l'].head_local
-    mira = juntar(fechar_maos(rig, {'l': 50, 'r': 55}), mirar(rig, {'r': Vector((-0.03, ombro.y - 0.29, ombro.z - 0.07)), 'l': Vector((0.055, ombro.y - 0.29, ombro.z - 0.08))}, Vector((0, -1, 0))))
+    mira = juntar(fechar_maos(rig, {'l': 68, 'r': 62}), mirar(rig, {'r': Vector((-0.03, ombro.y - 0.29, ombro.z - 0.07)), 'l': Vector((0.055, ombro.y - 0.29, ombro.z - 0.08))}, Vector((0, -1, 0))))
     for q in range(0, 61, 10):
         f = math.sin(q / 60 * 2 * math.pi)
         chave(rig, q, juntar(mira, {
@@ -1116,10 +1201,11 @@ def main():
     olhos = estilizar(corpo, rig, cfg, olhos)
     cores = cfg['cores']
     nomes = ('pele', 'camiseta', 'jaqueta', 'punho', 'luva', 'calca', 'tenis', 'sola',
-             'cabelo', 'bone', 'bone_tras', 'bone_aba', 'gola', 'olho', 'contorno', 'lancador', 'bey', 'boca', 'lingua')
+             'cabelo', 'bone', 'bone_tras', 'bone_aba', 'gola', 'olho', 'contorno', 'lancador', 'bey', 'boca', 'lingua', 'cabelo_luz')
     mats = {nome: material(nome, cores['gola' if nome == 'punho' else nome]) for nome in nomes}
     vestir(corpo, rig, cfg, {k: mats[k] for k in ('pele', 'camiseta', 'jaqueta', 'punho', 'luva', 'calca', 'tenis', 'sola', 'contorno')})
     acessorios(corpo, rig, cfg, mats, olhos)
+    alisar_normais(corpo, ('camiseta', 'jaqueta', 'calca', 'punho'))
     corpo.name = args['slug']
     rig.name = f"{args['slug']}-rig"
     animar(rig)

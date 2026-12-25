@@ -54,6 +54,8 @@ test('3d characters stay slim kids in loose clothes, not muscular bodies in pain
     assert.ok(p.corpo.muscle <= 0.2, `${slug}: muscle`);
     assert.ok(p.corpo.proportions <= 0.6, `${slug}: proportions (1.0 is the athletic ideal)`);
     assert.ok(p.estilo.cabeca >= 1.2, `${slug}: anime head`);
+    // "The torso is too wide": a high school runner, not a grown man.
+    assert.ok(p.estilo.tronco_largura <= 0.8 && p.estilo.ombro <= 0.85, `${slug}: narrow torso and shoulders`);
     for (const peca of ['jaqueta', 'camiseta', 'calca']) assert.ok((p.roupa.folga?.[peca] ?? 0) >= 0.5, `${slug}: loose ${peca}`);
   }
 });

@@ -7,7 +7,7 @@
       "gender": 1.0,
       "age": 0.24,
       "muscle": 0.1,
-      "weight": 0.3,
+      "weight": 0.22,
       "proportions": 0.5,
       "height": 0.5,
       "cupsize": 0.5,
@@ -20,11 +20,14 @@
     },
     "estilo": {
       "cabeca": 1.52,
-      "perna": 1.06,
-      "braco_espessura": 0.85,
-      "tronco_largura": 0.92,
+      "perna": 1.12,
+      "braco_espessura": 0.8,
+      "tronco_largura": 0.76,
       "pe": 1.2,
-      "mao": 1.2
+      "mao": 1.35,
+      "ombro": 0.8,
+      "quadril": 0.86,
+      "perna_espessura": 0.9
     },
     "cores": {
       "pele": "#f6cfab",
@@ -44,10 +47,11 @@
       "lancador": "#c9ced8",
       "bey": "#2f6fd6",
       "boca": "#7d2f3a",
-      "lingua": "#e08a80"
+      "lingua": "#e08a80",
+      "cabelo_luz": "#5f7c9a"
     },
     "roupa": {
-      "aberta": 0.1,
+      "aberta": 0.085,
       "punho": 0.32,
       "folga": {
         "jaqueta": 0.75,

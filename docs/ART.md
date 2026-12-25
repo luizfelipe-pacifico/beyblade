@@ -125,11 +125,12 @@ Como o script monta o personagem:
 **Conferir com a referência (regra do usuário, D-060), sempre que o modelo mudar:**
 
 1. Abrir a arte oficial de corpo inteiro (o campo `visual` do JSON diz qual) e o `--preview` lado a lado, mais a tela do jogo.
+   Compare em tamanho grande e na mesma pose: miniatura esconde defeito.
 2. Medir na imagem, não só olhar: cores por amostra de pixel e proporções (alturas de cabeça, altura do gancho).
 3. Listar os principais pontos que destoam, do mais visível ao menos, corrigir e comparar de novo.
 4. Dizer ao usuário o que ainda destoa. A imagem é só referência: não entra no git nem vira textura.
 
-**No jogo** (`src/render/personagem-3d.js`): material trocado por sombreamento em 3 faixas (como o cel shading dos retratos), contorno `#0d1226` de 6 mm por casca invertida, luz de cima à esquerda e luz de recorte na cor do jogador. Seleção: corpo inteiro, menor quando o carrossel das beys aparece em cima; parado escolhendo, pose de lançamento ao travar. Entrada na arena: de lado, com o passo preso à distância andada (`faseDaCaminhada`) e a pose de lançamento ao chegar ao prato. Sem modelo em `public/3d/personagens/index.json`, ou sem WebGL, cada tela usa a arte 2D de antes.
+**No jogo** (`src/render/personagem-3d.js`): material trocado por sombreamento em 2 tons (base e sombra), contorno `#0d1226` de 6 mm por casca invertida, luz de cima à esquerda e um filete na cor do jogador em volta da silhueta (segunda casca, atrás de tudo). Seleção: corpo inteiro, menor quando o carrossel das beys aparece em cima; parado escolhendo, pose de lançamento ao travar. Entrada na arena: de lado, com o passo preso à distância andada (`faseDaCaminhada`) e a pose de lançamento ao chegar ao prato. Sem modelo em `public/3d/personagens/index.json`, ou sem WebGL, cada tela usa a arte 2D de antes.
 
 **Próximos passos do piloto:** lançador nas duas mãos, dobras na roupa, física no rabo de cavalo; depois os outros 9 personagens no mesmo JSON. Para animações de captura de movimento, o MPFB também tem o esqueleto `mixamo` e há a extensão *Moveset Free* (55 animações para esqueletos humanoides).
 

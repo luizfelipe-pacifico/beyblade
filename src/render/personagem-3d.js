@@ -2,7 +2,7 @@
 // faixas (estilo anime, D-022) com contorno escuro e toca as animações. Como o ArenaRenderer,
 // só desenha o que recebe: quem decide clipe, fase e virada é a tela (src/content/personagens-3d.js).
 import {
-  AnimationMixer, BackSide, Color, DataTexture, DirectionalLight, HemisphereLight, LoopOnce, LoopRepeat,
+  AmbientLight, AnimationMixer, BackSide, Color, DataTexture, DirectionalLight, LoopOnce, LoopRepeat,
   MeshBasicMaterial, MeshToonMaterial, NearestFilter, PerspectiveCamera, RedFormat, Scene, SkinnedMesh,
   SRGBColorSpace, WebGLRenderer,
 } from 'three';
@@ -14,9 +14,10 @@ const CONTORNO = '#0d1226'; // mesmo traço da arte 2D (ART.md)
 const ESPESSURA = 0.006; // metros, empurrando a casca do contorno pela normal
 const DPR_MAX = 1.5; // GPU integrada (ARCHITECTURE §8)
 
-// Três faixas de luz, como o cel shading dos retratos: sombra, base e brilho.
+// Dois tons, base e sombra, com a divisa um pouco para dentro da luz: o cel shading do anime.
 function faixas() {
-  const tex = new DataTexture(new Uint8Array([90, 175, 255]), 3, 1, RedFormat);
+  const tons = Uint8Array.from({ length: 32 }, (_, i) => (i < 18 ? 40 : 255));
+  const tex = new DataTexture(tons, tons.length, 1, RedFormat);
   tex.minFilter = NearestFilter;
   tex.magFilter = NearestFilter;
   tex.needsUpdate = true;
@@ -24,13 +25,18 @@ function faixas() {
 }
 
 // Casca do contorno (inverted hull): mesma malha e esqueleto, só as faces de trás, inflada.
-function contorno(mesh) {
-  const mat = new MeshBasicMaterial({ color: CONTORNO, side: BackSide });
+// Com `fundo`, a casca vai para trás de tudo e só aparece em volta da silhueta: é o filete na cor
+// do jogador, que separa o traço escuro do fundo escuro sem riscar o desenho por dentro.
+function contorno(mesh, { cor = CONTORNO, espessura = ESPESSURA, fundo = false } = {}) {
+  const mat = new MeshBasicMaterial({ color: cor, side: BackSide });
+  // Sem chave própria, o three reusa o programa entre as duas cascas (o texto da função é igual).
+  mat.customProgramCacheKey = () => `contorno-${espessura}-${fundo}`;
   mat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader.replace(
       '#include <begin_vertex>',
-      `#include <begin_vertex>\ntransformed += normalize(objectNormal) * ${ESPESSURA.toFixed(4)};`,
+      `#include <begin_vertex>\ntransformed += normalize(objectNormal) * ${espessura.toFixed(4)};`,
     );
+    if (fundo) shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ngl_Position.z = gl_Position.w * 0.9999;');
   };
   const casca = mesh.isSkinnedMesh ? new SkinnedMesh(mesh.geometry, mat) : mesh.clone();
   if (mesh.isSkinnedMesh) casca.bind(mesh.skeleton, mesh.bindMatrix);
@@ -62,14 +68,12 @@ export class Personagem3D {
     this.scene = new Scene();
     this.camera = new PerspectiveCamera(ENQUADRAMENTO.fov, 1, 0.1, 20);
     this.camera.position.set(0, ENQUADRAMENTO.olhar, ENQUADRAMENTO.distancia);
-    this.scene.add(new HemisphereLight('#ffffff', '#8a93b5', 1.3));
-    // Céu + sol = π: na faixa clara a cor sai igual à do modelo, sem estourar.
-    const sol = new DirectionalLight('#ffffff', Math.PI - 1.3);
-    sol.position.set(-2, 3, 2.5); // de cima à esquerda, como a arte 2D
+    // Ambiente + sol = π: na luz, a cor sai igual à do modelo, sem estourar.
+    this.scene.add(new AmbientLight('#e6ebff', 1.35));
+    const sol = new DirectionalLight('#ffffff', Math.PI - 1.35);
+    sol.position.set(-1.6, 2.4, 3.2); // de cima à esquerda, como a arte 2D
     this.scene.add(sol);
-    this.recorte = new DirectionalLight(new Color(luz), 2.6); // luz de recorte na cor do jogador
-    this.recorte.position.set(1.5, 1.5, -3);
-    this.scene.add(this.recorte);
+    this.luz = new Color(luz);
     this.gradiente = faixas();
     this.clipe = null;
     this.relogio = 0;
@@ -91,7 +95,8 @@ export class Personagem3D {
       o.frustumCulled = false;
       cascas.push(o);
     });
-    for (const o of cascas) o.parent.add(contorno(o));
+    this.filetes = cascas.map((o) => contorno(o, { cor: this.luz, espessura: ESPESSURA * 1.8, fundo: true }));
+    cascas.forEach((o, i) => o.parent.add(contorno(o), this.filetes[i]));
     this.modelo = modelo;
     this.scene.add(modelo);
     this.mixer = new AnimationMixer(modelo);
@@ -101,7 +106,8 @@ export class Personagem3D {
   }
 
   setLuz(cor) {
-    this.recorte.color.set(cor);
+    this.luz.set(cor);
+    for (const f of this.filetes ?? []) f.material.color.copy(this.luz);
   }
 
   setVirada(radianos) {
