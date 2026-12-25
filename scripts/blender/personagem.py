@@ -373,6 +373,7 @@ def soltar(bm, osso, reg_vert, ctx, folga):
         bmesh.ops.smooth_vert(bm, verts=pano, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
 
 
+QUEDA_CAMISA = 0.058  # how far the shirt hangs over the shorts, below the cut at the waist
 SOBRA_MANGA = 0.008  # meters added to the radius of the sleeve
 # Cut of the shirt: how much wider than the draped shape, by height above the hem. Loose at the
 # chest, so the body does not show through, and closer at the waist.
@@ -570,7 +571,7 @@ def vestir(corpo, rig, cfg, mats):
         v.co += v.normal * (sum(vols) / len(vols))
     # Hems hang free over what is below, instead of being the same skin in another color.
     ix = ordem.index
-    barra_solta(bm, {ix('jaqueta')}, {ix('calca')}, ix('jaqueta'), ix('contorno'), lambda co: abs(co.z - ctx['barra_jaqueta']) < 0.05, 0.03, ((0.5, 0.004), (1.0, 0.006)), 0.05, 1.05)
+    barra_solta(bm, {ix('jaqueta')}, {ix('calca')}, ix('jaqueta'), ix('contorno'), lambda co: abs(co.z - ctx['barra_jaqueta']) < 0.05, QUEDA_CAMISA, ((0.35, 0.003), (0.7, 0.004), (1.0, 0.004)), 0.05, 1.0)
     for lado in (-1, 1):
         barra_solta(bm, {ix('calca')}, {ix('legging')}, ix('calca'), ix('contorno'), lambda co, lado=lado: co.x * lado > 0 and abs(co.z - ctx['barra_bermuda']) < 0.05, 0.034, ((0.12, 0.0), (0.13, 0.006), (1.0, 0.006)), 0.07, 0.86)
     painel(bm, ordem, ctx)
@@ -926,19 +927,19 @@ def costuras(co, ctx):
     hem = ctx['barra_jaqueta']
     for s, l in ((1, 'l'), (-1, 'r')):
         # Shorts: side stripe between two seams, pocket and cuff.
-        co.traco(f'faixa_bermuda_{l}', [co.no_osso(f'thigh_{l}', t, 90) for t in lin(0.04, 0.64, 26)], 0.013, 'faixa', False)
+        co.traco(f'faixa_bermuda_{l}', [co.no_osso(f'thigh_{l}', t, 90) for t in lin(0.13, 0.64, 26)], 0.013, 'faixa', False)
         for i, g in enumerate((80, 100)):
-            co.pesponto(f'costura_bermuda{i}_{l}', [co.no_osso(f'thigh_{l}', t, g) for t in lin(0.05, 0.64, 60)], 'calca_ponto')
-        co.traco(f'bolso_{l}', [co.no_osso(f'thigh_{l}', t, 48 + 90 * (t - 0.1)) for t in lin(0.08, 0.3, 14)], 0.004, 'calca_linha', False)
-        co.pesponto(f'bolso_ponto_{l}', [co.no_osso(f'thigh_{l}', t, 42 + 90 * (t - 0.1)) for t in lin(0.08, 0.3, 30)], 'calca_ponto')
+            co.pesponto(f'costura_bermuda{i}_{l}', [co.no_osso(f'thigh_{l}', t, g) for t in lin(0.14, 0.64, 60)], 'calca_ponto')
+        co.traco(f'bolso_{l}', [co.no_osso(f'thigh_{l}', t, 48 + 90 * (t - 0.1)) for t in lin(0.16, 0.36, 14)], 0.004, 'calca_linha', False)
+        co.pesponto(f'bolso_ponto_{l}', [co.no_osso(f'thigh_{l}', t, 42 + 90 * (t - 0.1)) for t in lin(0.16, 0.36, 30)], 'calca_ponto')
         # Leggings: a stripe down the side and the seams of the knee panel.
         co.traco(f'listra_{l}', [co.no_osso(f'calf_{l}', t, 95 - 15 * t) for t in lin(0.0, 0.9, 26)], 0.011, 'faixa', False)
         # Windbreaker: side seam and front pocket with its zipper.
         co.traco(f'lateral_{l}', [co.ao_redor(z, s * 90) for z in lin(hem + 0.005, hem + 0.2, 20)], 0.003, 'jaqueta_linha', False)
         co.pesponto(f'lateral_ponto_{l}', [co.ao_redor(z, s * 97) for z in lin(hem + 0.005, hem + 0.2, 56)], 'jaqueta_ponto')
     # Hem of the windbreaker, and the fly of the shorts.
-    co.pesponto('barra_ponto', [co.ao_redor(hem - 0.012, g) for g in lin(0, 360, 150)], 'jaqueta_ponto')
-    co.pesponto('braguilha', [co.reto(0.016 - 0.012 * max(0, t - 0.6) / 0.4, hem - 0.036 - 0.07 * t) for t in lin(0, 1, 22)], 'calca_ponto')
+    co.pesponto('barra_ponto', [co.ao_redor(hem - QUEDA_CAMISA + 0.018, g) for g in lin(0, 360, 150)], 'jaqueta_ponto')
+    co.pesponto('braguilha', [co.reto(0.016 - 0.012 * max(0, t - 0.6) / 0.4, hem - QUEDA_CAMISA - 0.012 - 0.05 * t) for t in lin(0, 1, 22)], 'calca_ponto')
     # Own emblem on the chest: three waves of a torrent.
     for i in range(3):
         co.traco(f'emblema{i}', [co.reto(-0.074 + 0.034 * t, hem + 0.262 - 0.011 * i + 0.0045 * math.sin(t * 2 * math.pi)) for t in lin(0, 1, 12)], 0.0055 - 0.001 * i, 'faixa' if i == 1 else 'painel')
@@ -985,8 +986,108 @@ def punhos(corpo, rig, por):
         por(f'punho_{lado}', bm, 'jaqueta', {f'lowerarm_{lado}': 1.0})
 
 
+# Casual sneaker, measured on photos of real ones (D-077), in shares of its length from the toe (0)
+# to the heel (1): round toe, widest at a third, narrow waist, oval heel; the upper is a low dome that
+# climbs at the laces, and the collar dips at the ankle and rises again behind.
+TENIS_LARGURA = ((0.0, 0.196), (0.2, 0.204), (0.34, 0.206), (0.5, 0.182), (0.64, 0.158), (0.8, 0.15), (1.0, 0.15))
+TENIS_ALTURA = ((0.0, 0.18), (0.05, 0.195), (0.14, 0.215), (0.25, 0.235), (0.34, 0.27), (0.46, 0.34), (0.58, 0.41), (0.64, 0.405), (0.78, 0.35), (0.9, 0.39), (0.96, 0.4), (1.0, 0.375))
+TENIS_SOLA = 0.105
+TENIS_BOCA = (0.6, 0.93)  # where the opening for the ankle starts and ends
+
+
+class Forma:
+    """The shape of one shoe: `sup(t, s)` is the point of the upper at `t` from the toe to the heel and
+    `s` across it (-1 and 1 on the sole, 0 on top)."""
+
+    def __init__(self, y0, comp, eixo, chao, dentro):
+        self.y0, self.comp, self.eixo, self.chao, self.dentro = y0, comp, eixo, chao, dentro
+
+    def meia(self, t):
+        w = curva(TENIS_LARGURA, t)
+        if t < 0.24:
+            w *= max(0.0, 1 - ((0.24 - t) / 0.24) ** 2.3) ** (1 / 2.1)
+        if t > 0.86:
+            w *= max(0.0, 1 - ((t - 0.86) / 0.14) ** 2.2) ** (1 / 2.1)
+        return w * self.comp
+
+    def centro(self, t):
+        # The big toe leads: the front of the print leans to the inner side.
+        return self.eixo(self.y0 + t * self.comp) + self.dentro * self.comp * 0.022 * (1 - min(1.0, t / 0.4)) ** 2 * min(1.0, t / 0.08)
+
+    def ponta(self, t):  # toe spring
+        return self.comp * 0.03 * max(0.0, 1 - t / 0.28) ** 2
+
+    def sup(self, t, s):
+        c, w = self.comp, self.meia(t)
+        base = TENIS_SOLA * c - 0.004
+        h = curva(TENIS_ALTURA, t) * c
+        if t < 0.07:  # the toe rounds over instead of ending in a ridge
+            h = base + (h - base) * max(0.0, 1 - ((0.07 - t) / 0.07) ** 2.4) ** 0.5
+        a = abs(s)
+        # Low dome at the toes and the laces.
+        g = (1 - a) * math.pi / 2
+        cheio = curva(((0.0, 0.62), (0.3, 0.7), (0.5, 0.95), (1.0, 1.0)), t)  # box at the toe, slope at the laces
+        x, z = w * 0.97 * max(0.0, math.cos(g)) ** cheio, base + (h - base) * math.sin(g) ** 0.86
+        # Around the ankle: a wall that leans in up to the edge of the collar. One turns into the
+        # other slowly; at once, the collar ended in spikes.
+        muda = max(0.0, min(1.0, (t - 0.42) / (TENIS_BOCA[0] - 0.42)))
+        if muda > 0:
+            muda = muda * muda * (3 - 2 * muda)
+            aba = min(0.142 * c, w * 0.9)
+            k = min(1.0, (1 - a) / 0.58)
+            px = w * 0.97 + (aba - w * 0.97) * k ** 1.5 + 0.012 * c * math.sin(math.pi * k) * min(1.0, w / (0.14 * c))
+            pz = base + (h - base) * k ** 0.85
+            if a < 0.42:
+                dentro = (0.42 - a) / 0.42
+                px = aba * (1 - dentro)
+                if TENIS_BOCA[0] < t < TENIS_BOCA[1]:  # lining, from the padded edge down into the shoe
+                    pz = h - (h - base) * min(1.0, dentro * 1.8)
+                    px = aba * 0.93 * (1 - dentro)
+                else:
+                    pz = h + 0.01 * c * math.sin(math.pi / 2 * dentro) * (t < 0.8)
+            x, z = x + (px - x) * muda, z + (pz - z) * muda
+        return Vector((self.centro(t) + math.copysign(x, s), self.y0 + t * c, self.chao + self.ponta(t) + z))
+
+    def fora(self, t, s, dist):
+        """The same point, `dist` meters out of the upper."""
+        e = 0.012
+        n = (self.sup(min(1, t + e), s) - self.sup(max(0, t - e), s)).cross(self.sup(t, min(1, s + e)) - self.sup(t, max(-1, s - e))).normalized()
+        p = self.sup(t, s)
+        if n.dot(p - Vector((self.centro(t), p.y, self.chao + TENIS_SOLA * self.comp))) < 0:
+            n.negate()
+        return p + n * dist
+
+    def contorno(self, k, z, sobra=0.0):
+        """Outline of the sole at height `z`."""
+        n = 19
+        ts = [(1 - math.cos(math.pi * i / n)) / 2 for i in range(n + 1)]
+        lado = lambda t, s: Vector((self.centro(t) + s * (self.meia(t) * k + sobra * min(1.0, self.meia(t) / (0.05 * self.comp))),
+                                    self.y0 + t * self.comp + sobra * (2 * t - 1) + (k - 1) * (t - 0.5) * self.comp, self.chao + z + self.ponta(t)))
+        return [lado(t, 1) for t in ts] + [lado(t, -1) for t in ts[-2:0:-1]]
+
+
+def tubo(pontos, raio, lados=6, achatar=1.0):
+    """Round cord along a list of points."""
+    bm = bmesh.new()
+    aneis = []
+    for i, p in enumerate(pontos):
+        d = (pontos[min(len(pontos) - 1, i + 1)] - pontos[max(0, i - 1)]).normalized()
+        u = d.cross(Vector((0, 0, 1)))
+        u = (u if u.length > 1e-3 else Vector((1, 0, 0))).normalized()
+        w = d.cross(u)
+        aneis.append([bm.verts.new(p + (u * math.cos(a) + w * math.sin(a) * achatar) * raio) for a in (2 * math.pi * k / lados for k in range(lados))])
+    for a, b in zip(aneis, aneis[1:]):
+        for k in range(lados):
+            bm.faces.new((a[k], a[(k + 1) % lados], b[(k + 1) % lados], b[k]))
+    bm.faces.new(aneis[0])
+    bm.faces.new(aneis[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return bm
+
+
 def tenis(corpo, rig, por):
-    """Sneakers in place of the bare feet (the toes showed through the paint)."""
+    """Casual sneakers in place of the bare feet, lofted along the foot (D-077). Built from rings
+    stacked up to the ankle they were a pyramid."""
     dom = osso_dominante(corpo)
     verts = corpo.data.vertices
     for lado in 'lr':
@@ -994,82 +1095,119 @@ def tenis(corpo, rig, por):
         cos = [verts[i].co.copy() for i in idx]
         chao = min(v.z for v in cos)
         baixo = [v for v in cos if v.z < chao + 0.05]
-        y0, y1 = min(v.y for v in baixo) - 0.008, max(v.y for v in baixo) + 0.012
-        comp, cy = y1 - y0, (y0 + y1) / 2
+        y0, y1 = min(v.y for v in baixo) - 0.01, max(v.y for v in baixo) + 0.014
+        comp = y1 - y0
         cx = lambda y: (sum(v.x * w for v, w in ((v, 1 / (0.01 + abs(v.y - y))) for v in baixo))
                         / sum(1 / (0.01 + abs(v.y - y)) for v in baixo))
         xa, xb = cx(y0), cx(y1)
-        seg = 20
+        fo = Forma(y0, comp, lambda y: xb + (xa - xb) * (y1 - y) / comp, chao, -1 if lado == 'l' else 1)
+        peso = {f'foot_{lado}': 1.0}
 
-        def anel(bm, k, z, esticar=0.0):
-            """Shoe print scaled by k at height z: rounder and wider at the toes."""
-            vs = []
-            for i in range(seg):
-                a = 2 * math.pi * i / seg
-                y = cy - math.cos(a) * comp / 2 * k + esticar
-                f = (y1 - y) / comp
-                meia_larg = comp * (0.19 + 0.07 * min(1.0, max(0.0, f)))
-                vs.append(bm.verts.new((xb + (xa - xb) * f + math.copysign(abs(math.sin(a)) ** 0.75, math.sin(a)) * meia_larg * k, y, chao + z)))
-            return vs
-
-        def fechar(bm, aneis):
+        def fechar(aneis, tampas=True):
+            bm = bmesh.new()
+            aneis = [[bm.verts.new(p) for p in a] for a in aneis]
+            n = len(aneis[0])
             for a, b in zip(aneis, aneis[1:]):
-                for i in range(seg):
-                    bm.faces.new((a[i], a[(i + 1) % seg], b[(i + 1) % seg], b[i]))
-            bm.faces.new(aneis[0])
-            bm.faces.new(aneis[-1])
+                for i in range(n):
+                    bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
+            if tampas:
+                bm.faces.new(aneis[0])
+                bm.faces.new(aneis[-1])
             bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
             return bm
 
-        peso = {f'foot_{lado}': 1.0}
+        h = TENIS_SOLA * comp
+        por(f'sola_{lado}', fechar([fo.contorno(0.95, 0), fo.contorno(1.0, h * 0.1, 0.002), fo.contorno(1.0, h * 0.24, 0.004), fo.contorno(1.0, h * 0.84, 0.0035), fo.contorno(1.0, h, 0.0015), fo.contorno(0.94, h)]), 'sola', peso)
+        # A groove around the sole, and the stitched line where the upper meets it.
+        por(f'sola_friso_{lado}', fechar([fo.contorno(1.0, h * 0.3, 0.0044), fo.contorno(1.0, h * 0.38, 0.0044)], False), 'sola_linha', peso)
+        por(f'sola_linha_{lado}', fechar([fo.contorno(1.0, h * 0.97, 0.0022), fo.contorno(0.99, h * 1.05, 0.001)], False), 'contorno', peso)
+
+        ts = sorted({*((1 - math.cos(math.pi * i / 20)) / 2 for i in range(21)), 0.004, TENIS_BOCA[0], TENIS_BOCA[0] + 0.004, TENIS_BOCA[1] - 0.004, TENIS_BOCA[1]})
+        ss = [-1, -0.86, -0.7, -0.55, -0.46, -0.421, -0.4, -0.2]
+        ss = ss + [0.0] + [-x for x in reversed(ss)]
         bm = bmesh.new()
-        por(f'sola_{lado}', fechar(bm, [anel(bm, 0.97, 0), anel(bm, 1.04, 0.006), anel(bm, 1.04, 0.026), anel(bm, 1.0, 0.03)]), 'sola', peso)
+        malha = [[bm.verts.new(fo.sup(t, s)) for s in ss] for t in ts]
+        marca = bm.faces.layers.int.new('parte')
+        for a, b, t0, t1 in zip(malha, malha[1:], ts, ts[1:]):
+            for i in range(len(ss) - 1):
+                s_ = abs(ss[i] + ss[i + 1]) / 2
+                boca = TENIS_BOCA[0] < (t0 + t1) / 2 < TENIS_BOCA[1]
+                f = bm.faces.new((a[i], a[i + 1], b[i + 1], b[i]))
+                f[marca] = 2 if boca and s_ < 0.42 else 1 if t0 > 0.9 and s_ < 0.6 else 0
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        topo = max(bm.faces, key=lambda f: f.calc_center_median().z if ts[4] < (f.calc_center_median().y - y0) / comp < 0.5 else -1)
+        if topo.normal.z < 0:
+            bmesh.ops.reverse_faces(bm, faces=bm.faces)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+        # Toe cap: cut by a slanted plane, so its edge curves back along the sides.
+        ponto, normal = Vector((0, y0 + comp * 0.27, chao + comp * 0.24)), Vector((0, 1, 0.75)).normalized()
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=ponto, plane_no=normal)
+        for f in bm.faces:
+            if (f.calc_center_median() - ponto).dot(normal) < 0:
+                f[marca] = 3
+        for k, mat in enumerate(('tenis', 'sola', 'sola_linha', 'sola')):
+            parte = bm.copy()
+            c_ = parte.faces.layers.int['parte']
+            bmesh.ops.delete(parte, geom=[f for f in parte.faces if f[c_] != k], context='FACES')
+            por(f'{("tenis", "talao", "forro", "bico")[k]}_{lado}', parte, mat, peso)
+        bm.free()
+
+        def fita(caminho, larg, alto, mat, nome):
+            """Strip laid on the upper along [(t, s)], `larg` wide in s."""
+            bm = bmesh.new()
+            linhas = []
+            for i, (t, s) in enumerate(caminho):
+                (ta, sa), (tb, sb) = caminho[max(0, i - 1)], caminho[min(len(caminho) - 1, i + 1)]
+                n = Vector((-(sb - sa) * 0.45, (tb - ta) / 0.45)).normalized()  # across, with s about as long as 0.45 t
+                w = larg(i / (len(caminho) - 1)) / 2
+                linhas.append([bm.verts.new(fo.fora(t + n.x * w * k * 0.45, max(-0.99, min(0.99, s + n.y * w * k)), alto if abs(k) < 1 else 0.0)) for k in (-1, -0.8, 0, 0.8, 1)])
+            for a, b in zip(linhas, linhas[1:]):
+                for k in range(4):
+                    bm.faces.new((a[k], a[k + 1], b[k + 1], b[k]))
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            f = bm.faces[:][len(bm.faces) // 2]
+            m = f.calc_center_median()
+            if f.normal.dot(m - Vector((fo.centro((m.y - y0) / comp), m.y, chao + h))) < 0:
+                bmesh.ops.reverse_faces(bm, faces=bm.faces)
+            por(f'{nome}_{lado}', bm, mat, peso)
+
+        linha = lambda a, b, n: [a + (b - a) * i / (n - 1) for i in range(n)]
+        for s_ in (-1, 1):
+            # Eyestay beside the laces, and the wave of the character on the side (never stripes).
+            fita([(t, s_ * (0.2 + 0.1 * (t - 0.3))) for t in linha(0.29, 0.595, 9)], lambda x: 0.15, 0.0022, 'tenis', f'ilhoseira{s_}')
+            fita([(0.44 + 0.4 * x, s_ * (0.86 - 0.2 * x - 0.1 * math.sin(x * 2 * math.pi))) for x in linha(0, 1, 15)], lambda x: 0.035 + 0.13 * math.sin(math.pi * min(1.0, x * 0.85 + 0.1)), 0.0016, 'sola', f'onda{s_}')
+        # Tongue: a padded slab between the eyestays that comes out of the collar.
         bm = bmesh.new()
-        por(f'sola_linha_{lado}', fechar(bm, [anel(bm, 1.043, 0.026), anel(bm, 1.043, 0.0305)]), 'contorno', peso)
-        bm = bmesh.new()
-        corpo_ = [anel(bm, 0.98, 0.026), anel(bm, 0.97, 0.045), anel(bm, 0.88, 0.072, comp * 0.045), anel(bm, 0.7, 0.1, comp * 0.12), anel(bm, 0.55, 0.128, comp * 0.18), anel(bm, 0.54, 0.15, comp * 0.19)]
-        fechar(bm, corpo_)
-        # White toe cap.
-        corte = y0 + comp * 0.27
-        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, corte, 0), plane_no=(0, 1, 0))
-        bico = bm.copy()
-        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().y < corte], context='FACES')
-        bmesh.ops.delete(bico, geom=[f for f in bico.faces if f.calc_center_median().y >= corte], context='FACES')
-        # White tongue, from the toe cap up to the ankle.
-        meio = lambda y: xb + (xa - xb) * (y1 - y) / comp
-        na_lingua = lambda f: abs(f.calc_center_median().x - meio(f.calc_center_median().y)) < comp * 0.07 and f.calc_center_median().y < cy + comp * 0.1 and f.calc_center_median().z > chao + 0.05
-        lingua = bm.copy()
-        bmesh.ops.delete(bm, geom=[f for f in bm.faces if na_lingua(f)], context='FACES')
-        bmesh.ops.delete(lingua, geom=[f for f in lingua.faces if not na_lingua(f)], context='FACES')
-        from mathutils.bvhtree import BVHTree
-        arv = BVHTree.FromBMesh(lingua)
-        por(f'lingua_{lado}', lingua, 'sola', peso)
-        # Grooves of the sole, a heel tab and the seams of the upper.
-        for i in range(0, 40, 2):
-            bm_ = bmesh.new()
-            a0, a1 = (2 * math.pi * k / 40 for k in (i, i + 0.8))
-            pts = []
-            for z in (0.008, 0.019):
-                for a in (a0, a1):
-                    y = cy - math.cos(a) * comp / 2 * 1.047
-                    f_ = (y1 - y) / comp
-                    pts.append(bm_.verts.new((xb + (xa - xb) * f_ + math.copysign(abs(math.sin(a)) ** 0.75, math.sin(a)) * comp * (0.19 + 0.07 * min(1.0, max(0.0, f_))) * 1.047, y, chao + z)))
-            f = bm_.faces.new((pts[0], pts[1], pts[3], pts[2]))
-            f.normal_update()
-            if f.normal.dot(f.calc_center_median() - Vector((xb + (xa - xb) * 0.5, cy, chao))) < 0:
-                f.normal_flip()
-            por(f'sulco{i}_{lado}', bm_, 'sola_linha', peso)
-        por(f'calcanhar_{lado}', esfera(1.0, Vector((xb, y1 - comp * 0.075, chao + 0.105)), (comp * 0.045, comp * 0.03, comp * 0.12), seg=10, aneis=7), 'sola', peso)
-        for i, f in enumerate((0.33, 0.41, 0.49)):
-            y = y0 + comp * f
-            alvo = arv.ray_cast(Vector((meio(y), y, 1)), Vector((0, 0, -1)))[0]
-            if alvo is not None:
-                fio = esfera(1.0, alvo, (comp * 0.115, comp * 0.02, comp * 0.018), seg=8, aneis=5)
-                por(f'cadarco{i}_{lado}', fio, 'cadarco', peso)
-                for s_ in (-1, 1):  # eyelets
-                    por(f'ilhos{i}{s_}_{lado}', esfera(1.0, alvo + Vector((s_ * comp * 0.108, 0, -comp * 0.008)), [comp * 0.02] * 3, seg=8, aneis=5), 'contorno', peso)
-        por(f'tenis_{lado}', bm, 'tenis', peso)
-        por(f'bico_{lado}', bico, 'sola', peso)
+        aneis = []
+        a_, b_ = fo.sup(0.5, 0), fo.sup(0.595, 0)
+        sobe = (b_ - a_).normalized()
+        for k, larg, grosso in ((0.0, 0.07, 0.004), (0.35, 0.078, 0.007), (0.7, 0.084, 0.008), (0.95, 0.08, 0.007), (1.05, 0.066, 0.003)):
+            c = a_ + sobe * comp * 0.2 * k + Vector((0, 0, 0.002))
+            n = Vector((0, -sobe.z, sobe.y))
+            n = n if n.z > 0 else -n
+            aneis.append([bm.verts.new(c + Vector((math.cos(g) * larg * comp, 0, -abs(math.cos(g)) ** 2 * 0.012 * comp)) + n * math.sin(g) * grosso) for g in (2 * math.pi * i / 12 for i in range(12))])
+        for a, b in zip(aneis, aneis[1:]):
+            for i in range(12):
+                bm.faces.new((a[i], a[(i + 1) % 12], b[(i + 1) % 12], b[i]))
+        bm.faces.new(aneis[0])
+        bm.faces.new(aneis[-1])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        por(f'lingua_{lado}', bm, 'sola', peso)
+        # Laces: a bar over each pair of eyelets, the crossing between them, and a small bow.
+        furos = linha(0.315, 0.565, 6)
+        r = comp * 0.0105
+        for i, t in enumerate(furos):
+            por(f'cadarco{i}_{lado}', tubo([fo.fora(t, s, 0.0035 + 0.002 * (1 - abs(s) / 0.22)) for s in linha(-0.22, 0.22, 5)], r, 5, 0.6), 'cadarco', peso)
+            if i:
+                for s_ in (-1, 1):
+                    por(f'cruza{i}{s_}_{lado}', tubo([fo.fora(furos[i - 1] + (t - furos[i - 1]) * (x + 1) / 2, s_ * 0.2 * x, 0.003) for x in linha(-1, 1, 4)], r * 0.85, 4, 0.7), 'cadarco', peso)
+        no = fo.fora(0.575, 0, 0.007)
+        por(f'no_{lado}', esfera(1.0, no, (comp * 0.022, comp * 0.017, comp * 0.015), seg=8, aneis=6), 'cadarco', peso)
+        for s_ in (-1, 1):
+            laco = [Vector((s_ * x, y, z)) * comp for x, y, z in ((0.0, 0, 0), (0.045, -0.02, 0.018), (0.095, -0.03, 0.006), (0.115, -0.03, -0.02), (0.085, -0.035, -0.025), (0.04, -0.025, -0.006), (0.0, 0, 0))]
+            por(f'laco{s_}_{lado}', tubo([no + p for p in laco], r * 0.9, 4), 'cadarco', peso)
+            por(f'pontas{s_}_{lado}', tubo([no + Vector((s_ * x, y, z)) * comp for x, y, z in ((0, 0, 0), (0.03, -0.045, 0.004), (0.055, -0.085, -0.03))], r * 0.8, 4), 'cadarco', peso)
+        print(f'TENIS {lado}: comprimento {comp:.3f}, chao {chao:.3f}, tornozelo {rig.data.bones["foot_" + lado].head_local}, y {y0:.3f} a {y1:.3f}')
     bm = bmesh.new()
     bm.from_mesh(corpo.data)
     bm.verts.ensure_lookup_table()
@@ -1087,7 +1225,7 @@ def tenis(corpo, rig, por):
         novo = bmesh.ops.extrude_edge_only(bm, edges=perna)['geom']
         for v in (g for g in novo if isinstance(g, bmesh.types.BMVert)):
             r = Vector((v.co.x - meio.x, v.co.y - meio.y, 0))
-            v.co = Vector((meio.x, meio.y, tornozelo - 0.02)) + r * 0.86
+            v.co = Vector((meio.x, meio.y, tornozelo - 0.05)) + r * 0.86
         for f in (g for g in novo if isinstance(g, bmesh.types.BMFace)):
             f.material_index, f.smooth = material_, True
             f.normal_update()
@@ -1446,16 +1584,16 @@ def acessorios(corpo, rig, cfg, mats, prop):
     itens = [(n, m, bm, 'hand_r') for n, m, bm in lancador.pecas()]
     for i in range(3):  # blades: without them the spin does not show
         a = 2 * math.pi * i / 3
-        bm = esfera(1.0, Vector((math.cos(a) * 0.03, -0.06 + math.sin(a) * 0.03, -0.0265)), (0.013, 0.009, 0.0065), seg=8, aneis=6)
+        bm = esfera(1.0, Vector((math.cos(a) * 0.03, BEY.y + math.sin(a) * 0.03, -0.0265)), (0.013, 0.009, 0.0065), seg=8, aneis=6)
         itens.append((f'bey_lamina{i}', 'lancador_detalhe', bm, 'bey'))
     for nome, mat, z, r, h in (('bey_disco', 'lancador', -0.034, 0.04, 0.006), ('bey_anel', 'bey', -0.026, 0.031, 0.004), ('bey_ponta', 'contorno', -0.047, 0.01, 0.009)):
         bm = bmesh.new()
         bmesh.ops.create_cone(bm, cap_ends=True, segments=14, radius1=r * (0.5 if nome == 'bey_ponta' else 1), radius2=r, depth=2 * h)
-        bmesh.ops.transform(bm, matrix=Matrix.Translation(Vector((0, -0.06, z))), verts=bm.verts)
+        bmesh.ops.transform(bm, matrix=Matrix.Translation(Vector((0, BEY.y, z))), verts=bm.verts)
         itens.append((nome, mat, bm, 'bey'))
     for nome, mat, bm, osso in itens:
         # The cord stretches: from the launcher (hand) to the loop (its own bone).
-        estica = [max(0.0, min(1.0, (v.co.x + 0.02) / 0.1)) for v in bm.verts] if nome.startswith(('lancador_cordao', 'lancador_dente')) else None
+        estica = [max(0.0, min(1.0, (lancador.PONTA - v.co.y) / 0.033)) for v in bm.verts] if nome.startswith(('lancador_cordao', 'lancador_dente')) else None
         if nome == 'lancador_alca':
             osso = 'cordao'
         bmesh.ops.transform(bm, matrix=base, verts=bm.verts)
@@ -1484,8 +1622,7 @@ def acessorios(corpo, rig, cfg, mats, prop):
     return rosto
 
 
-BEY = Vector((0, -0.06, -0.034))  # docked bey, in the launcher
-ALCA = Vector((0.098, -0.043, 0.006))  # pull loop of the winder, in the launcher
+BEY, ALCA = lancador.BEY, lancador.ALCA
 
 
 def palma(rig, lado):
@@ -1502,11 +1639,10 @@ def palma(rig, lado):
 
 
 def base_lancador(rig):
-    """Launcher frame at rest: aims along the fingers, grip across the palm."""
-    centro, n, cima, frente = palma(rig, 'r')
-    tras = -frente
-    m = Matrix((tras.cross(cima), tras, cima)).transposed().to_4x4()
-    return Matrix.Translation(centro + n * 0.022 + cima * 0.012) @ m
+    """Launcher frame at rest: a bar across the closed fist, coming out by the index (D-076)."""
+    centro, n, polegar, _ = palma(rig, 'r')
+    y, z = -polegar, -n
+    return Matrix.Translation(centro + n * 0.022) @ Matrix((y.cross(z), y, z)).transposed().to_4x4()
 
 
 ESTOJO = {'osso': 'upperarm_r', 't': 0.52, 'graus': 42, 'escala': 0.72}  # on the launcher arm: the other hand takes the bey
@@ -1840,7 +1976,7 @@ def juntar(*dicts):
 
 
 PREPARO = {'braco': 10, 'alcanca': 16, 'pega': 20, 'tira': 25, 'contorna': 30, 'chega': 36, 'encaixa': 42, 'trava': 47, 'desce': 51, 'alca': 60, 'fecha': 64, 'fim': 69}
-PUXADA = {'recua': 6, 'solta': 10, 'larga': 11, 'tras': 15, 'recolhe': 17, 'chao': 21, 'segura': 34, 'fim': 54}
+PUXADA = {'recua': 6, 'solta': 11, 'larga': 11, 'tras': 15, 'recolhe': 17, 'chao': 21, 'segura': 34, 'fim': 54}
 GIRO = 50  # degrees per frame of the spinning bey
 
 
@@ -1853,11 +1989,11 @@ def lancamento(rig, nova):
     base = base_lancador(rig)
     na_palma = bey_na_palma(rig, base)
     t_ = PREPARO
-    # Right arm: almost straight, launcher level, in front of the middle of the chest.
+    # Right arm: almost straight, palm down; the launcher lies level across the chest.
     ombro = o['upperarm_r'].head_local
     alcance = (o['lowerarm_r'].head_local - ombro).length + (o['hand_r'].head_local - o['lowerarm_r'].head_local).length
-    punho_r = ombro + Vector((0.38, -1, -0.14)).normalized() * alcance * 0.8
-    giro_r = giro_da_mao(rig, 'r', Vector((0, -1, 0)), Vector((1, 0, 0)))
+    punho_r = ombro + Vector((0.1, -1, -0.16)).normalized() * alcance * 0.8
+    giro_r = giro_da_mao(rig, 'r', Vector((0, -1, 0)), Vector((0, 0, -1)))
     no_mundo = lambda p: punho_r + giro_r @ (base @ p - o['hand_r'].head_local)
     direita = braco(rig, 'r', punho_r, giro_r)
     # Left hand: palm up carrying the bey, then palm down on the loop.
@@ -1865,9 +2001,7 @@ def lancamento(rig, nova):
     leva = lambda graus: giro_da_mao(rig, 'l', Vector((-math.sin(math.radians(graus)), -math.cos(math.radians(graus)), 0)), cima)
     bey_l = na_palma @ (base @ BEY)
     sob = lambda g, dz: no_mundo(BEY) + Vector((0, 0, dz)) - leva(g) @ (bey_l - m_l)
-    puxa = giro_da_mao(rig, 'l', Vector((-0.62, -0.78, 0)), Vector((-0.2, 0.2, -1)))
-    # Pulling, the wrist lines up with the cord.
-    puxando = giro_da_mao(rig, 'l', Vector((-0.55, -0.83, 0.05)), Vector((-0.1, 0.1, -1)))
+    puxa = giro_da_mao(rig, 'l', Vector((-0.4, -0.92, 0)), Vector((-0.1, 0.2, -1)))
     na_alca = lambda folga, giro=puxa: no_mundo(ALCA) + Vector((folga, folga * 0.4, 0)) - giro @ (gancho(rig, 'l') - m_l)
     suave = lambda x: x * x * (3 - 2 * x)
     # Pouch, carried by the stretched arm: the palm comes down on it.
@@ -1884,9 +2018,9 @@ def lancamento(rig, nova):
         """(wrist, hand rotation, finger curl) of the left hand at a frame."""
         chaves = (
             (t_['alcanca'], no_estojo(0.05), sobre, 4), (t_['pega'], no_estojo(0), sobre, 34), (t_['tira'], no_estojo(0.1), sobre, 36),
-            (t_['contorna'], ombro_l + Vector((0.1, -0.19, -0.07)), sobre.slerp(leva(35), 0.6), 30),
-            (t_['chega'], sob(35, -0.085), leva(35), 34), (t_['encaixa'], sob(35, 0), leva(35), 34),
-            (t_['trava'], sob(48, 0), leva(48), 30), (t_['desce'], sob(42, -0.06), leva(42), 8),
+            (t_['contorna'], ombro_l + Vector((0.1, -0.19, -0.07)), sobre.slerp(leva(8), 0.6), 30),
+            (t_['chega'], sob(8, -0.085), leva(8), 34), (t_['encaixa'], sob(8, 0), leva(8), 34),
+            (t_['trava'], sob(22, 0), leva(22), 30), (t_['desce'], sob(16, -0.06), leva(16), 8),
             (t_['alca'], na_alca(0.012), puxa, 14), (t_['fecha'], na_alca(0), puxa, FECHADO), (t_['fim'], na_alca(0), puxa, FECHADO),
         )
         for (q0, p0, g0, d0), (q1, p1, g1, d1) in zip(chaves, chaves[1:]):
@@ -1942,7 +2076,7 @@ def lancamento(rig, nova):
     u_ = PUXADA
     nova('lancar')
     firme = corpo(1.0)
-    baixo_r, giro_b = ombro + Vector((0.12, -0.72, -0.62)).normalized() * alcance * 0.86, giro_da_mao(rig, 'r', Vector((0.1, -1, -0.35)), Vector((1, 0, 0)))
+    baixo_r, giro_b = ombro + Vector((0.12, -0.72, -0.62)).normalized() * alcance * 0.86, giro_da_mao(rig, 'r', Vector((0.1, -1, -0.35)), Vector((0, -0.35, -1)))
     baixo_l, giro_l = ombro_l + Vector((0.13, -0.16, -0.33)), giro_da_mao(rig, 'l', Vector((-0.35, -0.9, 0.1)), Vector((-0.6, 0.2, -0.7)))
     MOLE = FECHADO - 30
     c_, s_, l_, t2, seg, fim_q = (u_[n] for n in ('recua', 'solta', 'larga', 'tras', 'segura', 'fim'))
@@ -1991,7 +2125,7 @@ def lancamento(rig, nova):
                 return d * (a.length + (b.length - a.length) * x)
         return vias[-1][1]
     giro_seg_l = giro_da_mao(rig, 'l', l_tras, Vector((0.3, 0.5, -0.8)))
-    base_r, mundo_b = parado.to_quaternion() @ giro_r, giro_da_mao(rig, 'r', Vector((0.3, -0.85, -0.5)), Vector((1, 0, 0)))
+    base_r, mundo_b = parado.to_quaternion() @ giro_r, giro_da_mao(rig, 'r', Vector((0.25, -0.85, -0.5)), Vector((0, -0.5, -0.85)))
     cordao_, coil = [], {}
     for q in range(0, fim_q + 1):
         lugar, dorso = tronco(q)
@@ -2037,7 +2171,7 @@ def lancamento(rig, nova):
             quica = 0.05 * max(0.0, math.sin(math.pi * (q - u_['chao']) / 6)) if u_['chao'] < q < u_['chao'] + 6 else 0.0
             _saida.setdefault('p', sai.copy())
             p = _saida['p']
-            return gira(Vector((p.x + (chao.x - p.x) * x, p.y + (chao.y - p.y) * x, p.z + (chao.z - p.z) * x * x + quica)), q)
+            return gira(Vector((p.x + (chao.x - p.x) * x, p.y + (chao.y - p.y) * x, p.z + (chao.z - p.z) * x * (0.4 + 0.6 * x) + quica)), q)
         return onde
     _saida = {}
     guardar_bey(rig, [(q, 'lancador') for q in range(0, u_['solta'])] + [(q, queda(q)) for q in range(u_['solta'], u_['fim'] + 1)], na_palma)

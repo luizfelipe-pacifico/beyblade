@@ -120,7 +120,7 @@ Como o script monta o personagem:
 5. **Costuras e dobras** (classe `Costura`): traços colados na roupa pronta.
 6. **Rosto e cabelo:** traços desenhados na superfície do crânio; casca raspada mais mechas em curva, com textura de fios e dois fios soltos por mecha (D-070).
 7. **Detalhe** (`detalhe.py`, D-067): volume dos músculos (`musculos`, D-071), caimento por simulação de tecido (`caimento.py`, D-073), relevo do tecido em cor e normal, dobras esculpidas e sombra por vértice.
-8. **Lançador padrão** (`lancador.py`, D-061), só com as cores do personagem, e **estojo da bey** no mesmo braço (`estojo`, D-068). **Punho fechado** (D-069): `fechar_maos` dobra cada dedo no próprio plano, `polegar_no_punho` procura a pose do polegar sobre o indicador e o médio, e `gancho` diz onde o anel passa no indicador. O `--preview` também grava closes das mãos.
+8. **Lançador padrão** (`lancador.py`, D-061; barra reta, D-076), só com as cores do personagem, e **estojo da bey** no mesmo braço (`estojo`, D-068). **Punho fechado** (D-069): `fechar_maos` dobra cada dedo no próprio plano, `polegar_no_punho` procura a pose do polegar sobre o indicador e o médio, e `gancho` diz onde o anel passa no indicador. O `--preview` também grava closes das mãos.
 9. **Animações** `parado`, `andando`, `preparo` (tira a bey do estojo e encaixa), `pronto`, `lancar` (puxa o cordão), `assistindo`, `comemorando` e `festejando` (D-072), pelas regras de [`ANIMACAO.md`](ANIMACAO.md).
 
 | Tipo de crânio | Índice (largura ÷ comprimento × 100) |

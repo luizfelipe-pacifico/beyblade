@@ -58,7 +58,7 @@ Os valores ficam em `LUZ`, em `src/content/personagens-3d.js`, e o teste confere
 - `parado`: cabeça e antebraços atrasados em relação ao tronco e peso num lado só.
 - `andando`: antebraço e cabeça atrasados em relação ao tronco.
 - `preparo`: recuo antes de esticar o braço, passagem do ponto, mão que contorna em arco do estojo ao lançador, encaixe com um leve tranco e olhar na bey (D-068).
-- `lancar`: recuo curto, puxada que acelera, passagem do ponto e tranco do lançador; os braços descem um depois do outro, e a bey quica ao cair. O pulso se alinha ao cordão enquanto puxa (D-069).
+- `lancar`: recuo curto, puxada que acelera, passagem do ponto e tranco do lançador; os braços descem um depois do outro, e a bey quica ao cair. O lançador fica atravessado na frente do peito, palma para baixo, e o cordão sai pelo lado (D-076).
 - `assistindo`: respiração, com o olhar na bey girando.
 - `lancar`: o corpo carrega, quadril, coluna e ombro abrem em sequência e o braço chega por último, atrás e acima; os pés não saem do lugar e a pose é segurada (D-074).
 - Braço em repouso: cotovelo para trás e para fora, mão junto ao quadril, palma para a coxa (`braco_solto`, D-075). Dobrar o cotovelo num eixo qualquer abre o antebraço para fora.

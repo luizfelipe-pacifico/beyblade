@@ -571,7 +571,7 @@ Outras:
 
 - **Quem é:** 14 anos, 1,60 m, velocista da escola. Pensa rápido, fala pouco e sorri de lado antes de lançar.
 - **Silhueta:** cabelo cobre jogado para a esquerda, com o lado direito raspado e dois riscos; gola alta torta.
-- **Roupa:** corta-vento verde-petróleo com faixa creme na diagonal, mangas dobradas no cotovelo; munhequeira laranja; estojo azul da bey no braço direito, com o emblema de três ondas; bermuda grafite sobre legging com listra; tênis de corrida.
+- **Roupa:** corta-vento verde-petróleo com faixa creme na diagonal, mangas dobradas no cotovelo; munhequeira laranja; estojo azul da bey no braço direito, com o emblema de três ondas; bermuda grafite sobre legging com listra; tênis casual creme com sola, biqueira e onda laranja (D-077).
 - **Rosto:** olhos verdes, mandíbula marcada e arredondada, sorriso torto.
 - **Crânio:** mesocéfalo, leptoprosopo.
 - **Falta definir:** bey, fera, golpe e falas.

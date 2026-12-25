@@ -11,6 +11,7 @@ from mathutils.kdtree import KDTree
 QUADROS = 70
 MALHA = 0.012
 FORRO = 0.009
+FOLGA_BARRA = 0.006  # the hem of the shirt, away from the shorts
 RAIO = 0.013  # reach of each point of the pattern on the garment
 # Knitted shirt: soft, bends in small folds. Twill shorts: heavier and stiffer, few and wide folds.
 TECIDOS = {
@@ -143,7 +144,7 @@ def _simular(nome, faces, preso, colisores):
         for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])):
             borda[frozenset((a, b))] = borda.get(frozenset((a, b)), 0) + 1
     solta = {i for e, n in borda.items() if n == 1 for i in e}
-    fim = _alisar(fim, tris, 4, [p == 0 and i not in solta for i, p in enumerate(pinos)])  # soft folds
+    fim = _alisar(fim, tris, 9 if nome == 'camisa' else 4, [p == 0 and i not in solta for i, p in enumerate(pinos)])  # soft folds
     # Each point of the garment moves like the pattern around it. By position and not by edge, so
     # points that share a place never come apart in a slit.
     arvore = KDTree(len(pontos))
@@ -204,6 +205,36 @@ def _apertar_cos(faces, corpo, topo):
             v.co = v.co.lerp(ponto + normal * 0.003, k)
 
 
+def _justar_barra(faces, colisores, fim, topo):
+    """The hem of the shirt follows the hips: at each angle and height the cloth stops FOLGA_BARRA
+    away from what is below, fully at the hem and fading out by `topo`."""
+    vs = {v for f in faces for v in f.verts if v.co.z < topo}
+    cy = sum(v.co.y for v in vs) / len(vs)
+    arvores = [BVHTree.FromPolygons([v.co for v in o.data.vertices], [p.vertices[:] for p in o.data.polygons]) for o in colisores]
+    A, Z = 72, 14
+    altura = lambda j: fim + (topo - fim) * j / (Z - 1)
+
+    def raio(i, j):
+        d = Vector((math.cos(2 * math.pi * i / A), math.sin(2 * math.pi * i / A), 0))
+        bate = [a.ray_cast(Vector((0, cy, altura(j))) + d * 0.22, -d, 0.2) for a in arvores]
+        return max([0.22 - x[3] for x in bate if x[0] is not None], default=0.0)
+    r = [[raio(i, j) for j in range(Z)] for i in range(A)]
+    # Cloth spans the hollows: the widest of the neighbors, then an even curve.
+    r = [[max(r[(i + k) % A][j] for k in range(-2, 3)) for j in range(Z)] for i in range(A)]
+    for _ in range(4):
+        r = [[(r[i - 1][j] + 2 * r[i][j] + r[(i + 1) % A][j]) / 4 for j in range(Z)] for i in range(A)]
+    for v in vs:
+        d = Vector((v.co.x, v.co.y - cy, 0))
+        a, h = (math.atan2(d.y, d.x) / (2 * math.pi) % 1.0) * A, max(0.0, min(Z - 1.001, (v.co.z - fim) / (topo - fim) * (Z - 1)))
+        i, j = int(a) % A, int(h)
+        x, y = a - int(a), h - j
+        alvo = (r[i][j] * (1 - x) + r[(i + 1) % A][j] * x) * (1 - y) + (r[i][j + 1] * (1 - x) + r[(i + 1) % A][j + 1] * x) * y + FOLGA_BARRA
+        k = max(0.0, min(1.0, (topo - v.co.z) / (topo - fim) * 1.6))
+        k = k * k * (3 - 2 * k)
+        d *= 1 + (alvo / d.length - 1) * k
+        v.co.x, v.co.y = d.x, cy + d.y
+
+
 def vestir_com_fisica(bm, corpo, regiao, ctx):
     """Shorts first, over the body; then the shirt, over the body and the shorts."""
     fora = lambda v, faces: any(f not in faces for f in v.link_faces)
@@ -233,6 +264,10 @@ def vestir_com_fisica(bm, corpo, regiao, ctx):
     forro = _colisor('forro', [v.co - v.normal * FORRO for v in vs], [[v.index for v in f.verts] for f in camada.faces], atrito=5)
     camada.free()
     _simular('camisa', camisa, lambda v, fs: 1.0 if fora(v, fs) or v.co.z > gola - 0.03 else dobrada(v, ctx['barra_jaqueta'] + 0.01, 0.85), [pele, por_baixo, forro])
+    fim = min(v.co.z for f in camisa for v in f.verts)
+    _justar_barra(camisa, [pele, por_baixo], fim, ctx['barra_jaqueta'] + 0.06)
+    # The shorts never show above the hem: what stays under the shirt only costs triangles.
+    bmesh.ops.delete(bm, geom=[f for f in pecas(bm, regiao, {'calca'}) if min(v.co.z for v in f.verts) > fim + 0.03], context='FACES')
     for o in (pele, por_baixo, forro):
         bpy.data.objects.remove(o)
     bpy.context.scene.frame_set(0)

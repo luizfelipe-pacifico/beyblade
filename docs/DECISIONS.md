@@ -15,6 +15,28 @@ Formato:
 
 ---
 
+## D-077: tênis casual construído por seções, com medidas de tênis reais
+
+- Data: 2026-12-25
+- Status: Aceita
+- Contexto: o usuário achou o sapato triangular e pediu para mapear fotos de tênis casuais da Adidas (sozinhos e calçados, em vários ângulos).
+- Medido nas fotos (Samba, Gazelle, Stan Smith e Grand Court, vistas no navegador), em relação ao comprimento: sola baixa e reta; biqueira baixa e redonda; parte mais larga a 1/3 da ponta, com cerca de 40%; arco mais fino; calcanhar oval; rampa só no cadarço; boca que desce no tornozelo e sobe atrás.
+- Decisão: `tenis` gera o cabedal por seções ao longo do pé (`Forma`, tabelas `TENIS_*`), com biqueira, ilhoseiras, língua, cadarço cruzado com laço, forro e reforço no calcanhar. Antes eram anéis empilhados até o tornozelo, uma pirâmide.
+- Desenho **próprio** (D-064): a lateral leva a onda do Ravi. Nada de três listras, logotipo ou foto da marca.
+- Consequências: para caber nos 80 mil triângulos, a parte da bermuda sempre coberta pela camisa é apagada.
+
+## D-076: lançador reto, segurado com a palma para baixo e puxado pelo lado
+
+- Data: 2026-12-25
+- Status: Aceita; substitui a forma do lançador da D-061 e a pegada da D-069 (o punho fechado continua)
+- Contexto: o usuário mandou a [foto de um lançador](https://i.ytimg.com/vi/Oi6zIM1lRiE/maxresdefault.jpg) e apontou que ele é reto, sem o cabo a 90° que fizemos.
+- Decisão:
+  - o lançador é uma **barra**: a mão fecha na ponta de trás, a bey fica sob a outra, e o cordão sai por essa ponta;
+  - a palma fica **para baixo**, com os dedos por baixo do cabo, e o lançador fica **paralelo ao corpo**, na frente do peito;
+  - a outra mão puxa a alça **pelo lado**, num arco em volta do ombro que termina atrás (D-074);
+  - o visual segue a foto: chassi colorido embaixo, moldura escura, capa clara, hexágono e trava lateral. Desenho próprio, sem logotipo.
+- Consequências: vale para todos os personagens, só com as cores próprias. Parado e andando, o lançador aponta para a frente; na comemoração, para cima.
+
 ## D-075: braço em repouso com o cotovelo para fora e a mão junto ao quadril
 
 - Data: 2026-12-25
@@ -29,7 +51,7 @@ Formato:
 - Status: Aceita
 - Contexto: o usuário pediu para estudar os lançamentos do anime (Shu Kurenai, 1ª temporada de Burst): não é só o braço que puxa.
 - Observado nos vídeos: o corpo se fecha sobre o lançador; na puxada o tronco gira e se inclina, o braço que puxa termina esticado **atrás e acima**, o do lançador vai **para baixo e à frente**, com pernas abertas e joelhos dobrados; a pose é segurada. A [wiki](https://beyblade.fandom.com/wiki/Crux_Boost) descreve os braços formando um "X" (lido pelo resumo da busca).
-- Decisão: `lancar` carrega (6 quadros), gira quadril, coluna e ombro em sequência (cerca de 50° no peito e 18° no quadril), solta a bey no quadro 10, segura a pose até o 34 e relaxa. A cabeça continua olhando para a arena. Usamos os princípios do movimento, não a pose de assinatura do personagem (D-064).
+- Decisão: `lancar` carrega (6 quadros), gira quadril, coluna e ombro em sequência (cerca de 50° no peito e 18° no quadril), solta a bey no quadro 11, no fim da descida do lançador, segura a pose até o 34 e relaxa. A cabeça continua olhando para a arena. Usamos os princípios do movimento, não a pose de assinatura do personagem (D-064).
 - Consequências: os pés ficam plantados por cinemática inversa (`pernas_plantadas`), também em `pronto`, `assistindo`, `comemorando` e `festejando`. Antes, o pé da frente flutuava 6 cm na pose de lançamento. O clipe passa de 48 para 54 quadros.
 
 ## D-073: caimento da roupa por simulação de tecido
@@ -40,6 +62,7 @@ Formato:
 - Decisão: `scripts/blender/caimento.py` veste o personagem com o simulador de tecido do Blender. O corpo sustenta, a gravidade puxa e a rigidez à dobra define o tamanho das pregas: a camisa (malha) é mole, a bermuda (sarja) é mais pesada e rígida.
   - a simulação roda num **molde** com pontos a cada 12 mm, e a malha fina acompanha; direto nela, o tecido amassava como papel;
   - a camisa tem folga no busto e na manga e é mais justa na cintura (`CORTE_CAMISA`, `SOBRA_MANGA`); passa lisa por cima do peito e das escápulas, sem marcar o corpo;
+  - a camisa desce até o quadril e a bainha fica justa nele, a 6 mm do que está embaixo (`QUEDA_CAMISA`, `_justar_barra`);
   - a bermuda aperta no cós e desce reta; as barras dobradas são mais rígidas;
   - costas em V, com as asas abaixo do braço, a lombar levemente para dentro e o sulco da coluna quase invisível sob o tecido.
 - Consequências: a simulação acontece só ao gerar o modelo; no jogo não custa nada, e o tecido não balança com o movimento. A folga da bermuda (`folga.calca`) cai de 0,5 para 0,2.
@@ -158,7 +181,7 @@ Formato:
 ## D-061: um lançador padrão para todos os personagens, mudando só as cores
 
 - Data: 2026-12-25
-- Status: Aceita
+- Status: Aceita, com a forma do lançador substituída pela D-076
 - Contexto: o usuário pediu um lançador de cordão único para todos os personagens, ajustando apenas as cores, e indicou como referência um modelo do Cults3D ("Beyblade X Custom Winder Launcher"). A página recusou a leitura automática (403) e a licença não foi confirmada.
 - Decisão: o lançador é uma peça de **desenho próprio**, em `scripts/blender/lancador.py` (corpo hexagonal, cabo inclinado, cordão dentado com alça, 688 triângulos). Cada personagem define só as cores `lancador` (corpo) e `lancador_detalhe` (detalhes e alça). O arquivo do Cults3D não foi baixado nem copiado.
 - Consequências: falta ligar a peça ao gerador de personagens (`personagem.py`), que ainda usa o lançador simples. Prévia: `blender -b --python scripts/blender/lancador.py -- saida.png "#corpo" "#detalhe"`.

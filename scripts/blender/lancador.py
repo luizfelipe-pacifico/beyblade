@@ -1,7 +1,8 @@
 """Standard launcher, the same for every character; only the colors change (D-061).
 
-Own design: a hexagonal body, an angled grip and a toothed winder pulled by a loop on the left.
-Meters, aiming at -Y, with the origin in the palm. Materials: `lancador` (body),
+Own design (D-076): one straight bar. The fist closes over the back end, palm down; the bey hangs
+under the other end, and the toothed winder comes out of that tip, pulled by a loop.
+Meters, bar along Y with the tip at -Y, back of the hand at +Z and the origin in the fist. Materials: `lancador` (body),
 `lancador_detalhe` (trim and loop) and `contorno` (dark parts).
 
 Preview: blender -b --python lancador.py -- out.png "#body" "#trim"
@@ -12,6 +13,11 @@ import sys
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
+
+
+BEY = Vector((0, -0.118, -0.034))  # docked bey
+PONTA = -0.158  # tip of the bar, where the cord comes out
+ALCA = Vector((0, -0.206, 0.005))  # pull loop
 
 
 def _prisma(lados, raio, meia_altura, pos, escala=(1, 1), giro=0.0, topo=1.0, chanfro=0.0):
@@ -41,7 +47,7 @@ def _alca(centro, raio, tubo, seg=14, lados=6):
     aneis = []
     for i in range(seg):
         a = 2 * math.pi * i / seg
-        d = Vector((math.cos(a) * 0.8, math.sin(a) * 1.25, 0))
+        d = Vector((math.cos(a) * 1.25, math.sin(a) * 0.8, 0))
         aneis.append([bm.verts.new(Vector(centro) + d * (raio + tubo * math.cos(b)) + Vector((0, 0, tubo * math.sin(b))))
                       for b in (2 * math.pi * k / lados for k in range(lados))])
     for i in range(seg):
@@ -54,21 +60,33 @@ def _alca(centro, raio, tubo, seg=14, lados=6):
 
 def pecas():
     """[(name, material, bmesh)] of the whole launcher."""
-    y = -0.06  # axis of the bey, in front of the hand
+    y = BEY.y
     itens = [
-        ('lancador_corpo', 'lancador', _prisma(6, 0.036, 0.013, (0, y, 0.006), (0.86, 1.15), 30, 0.9, 0.003)),
-        ('lancador_tampa', 'lancador_detalhe', _prisma(6, 0.022, 0.003, (0, y, 0.021), (0.86, 1.15), 30, 0.8)),
-        ('lancador_eixo', 'contorno', _prisma(10, 0.009, 0.002, (0, y, 0.0255))),
-        ('lancador_ponte', 'lancador', _caixa((0.013, 0.022, 0.011), (0, -0.014, 0.004))),
-        ('lancador_cabo', 'lancador', _caixa((0.012, 0.015, 0.036), (0, 0.004, -0.034), -12)),
+        # Trim chassis underneath, from the back end to the tip, with the bulge that holds the bey.
+        ('lancador_cabo', 'lancador_detalhe', _caixa((0.0135, 0.058, 0.0112), (0, 0.002, 0), 0, 0.005)),
+        ('lancador_fundo', 'contorno', _caixa((0.0148, 0.005, 0.0128), (0, 0.06, 0), 0, 0.004)),
+        ('lancador_chassi', 'lancador_detalhe', _caixa((0.0195, 0.057, 0.0062), (0, -0.101, -0.003), 0, 0.004)),
+        ('lancador_bojo', 'lancador_detalhe', _prisma(12, 0.0235, 0.0065, (0, y, -0.0045), (1, 1), 15, 0.9, 0.002)),
+        # Dark casing around the light cover on top, wider in the middle and cut at the corners.
+        ('lancador_moldura', 'contorno', _prisma(8, 0.0235, 0.0052, (0, -0.092, 0.0072), (1, 2.7), 22.5, 0.95, 0.0015)),
+        ('lancador_corpo', 'lancador', _prisma(8, 0.0212, 0.0036, (0, -0.092, 0.0152), (1, 2.62), 22.5, 0.86, 0.0015)),
+        ('lancador_gargalo', 'contorno', _caixa((0.0152, 0.008, 0.0128), (0, -0.044, 0.001), 0, 0.003)),
+        # Dark hexagon with a raised one inside, and the light switch behind it.
+        ('lancador_placa', 'contorno', _prisma(6, 0.0145, 0.0014, (0, y + 0.004, 0.0195), (0.95, 1.25), 0, 0.92)),
+        ('lancador_eixo', 'lancador_detalhe', _prisma(6, 0.0075, 0.0012, (0, y + 0.004, 0.0215), (0.95, 1.25), 0, 0.85)),
+        ('lancador_faixa_capa', 'lancador_detalhe', _caixa((0.0105, 0.0022, 0.0008), (0, -0.081, 0.0192), 0, 0)),
+        ('lancador_faixa_capa2', 'lancador_detalhe', _caixa((0.0075, 0.0014, 0.0008), (0, -0.074, 0.0192), 0, 0)),
+        ('lancador_trava', 'lancador', _caixa((0.0032, 0.0085, 0.0052), (0.0225, -0.104, -0.001), 0, 0.0014)),
+        ('lancador_trava_base', 'contorno', _caixa((0.0026, 0.0115, 0.0036), (0.0205, -0.104, -0.001), 0, 0.001)),
+        ('lancador_bico', 'lancador_detalhe', _caixa((0.0125, 0.007, 0.0078), (0, PONTA + 0.004, 0.003), 0, 0.003)),
         ('lancador_soquete', 'contorno', _prisma(12, 0.017, 0.005, (0, y, -0.012))),
-        ('lancador_cordao', 'contorno', _caixa((0.05, 0.0035, 0.0022), (0.03, y + 0.017, 0.006), 0, 0)),
-        ('lancador_alca', 'lancador_detalhe', _alca((0.098, y + 0.017, 0.006), 0.017, 0.0042)),
+        ('lancador_cordao', 'contorno', _caixa((0.0035, 0.0165, 0.0022), (0, PONTA - 0.0165, 0.005), 0, 0)),
+        ('lancador_alca', 'lancador_detalhe', _alca(ALCA, 0.017, 0.0046)),
     ]
-    for i, dz in enumerate((-0.016, -0.036, -0.056)):  # rubber bands of the grip
-        itens.append((f'lancador_faixa{i}', 'lancador_detalhe', _caixa((0.0135, 0.0165, 0.004), (0, 0.004 + (dz + 0.034) * 0.21, dz), -12, 0)))
+    for i, dy in enumerate((-0.036, -0.012, 0.012, 0.036)):  # dark rubber bands of the grip
+        itens.append((f'lancador_faixa{i}', 'contorno', _caixa((0.0137, 0.0045, 0.0114), (0, 0.002 + dy, 0), 0, 0)))
     for i in range(9):  # teeth of the winder
-        itens.append((f'lancador_dente{i}', 'contorno', _caixa((0.0018, 0.002, 0.0022), (0.036 + i * 0.005, y + 0.0125, 0.006), 0, 0)))
+        itens.append((f'lancador_dente{i}', 'contorno', _caixa((0.002, 0.001, 0.0022), (0.0045, PONTA - 0.004 - i * 0.003, 0.005), 0, 0)))
     for i in range(3):  # prongs that hold the bey
         a = 2 * math.pi * i / 3 + math.pi / 2
         itens.append((f'lancador_garra{i}', 'lancador_detalhe', _caixa((0.0035, 0.0035, 0.006), (math.cos(a) * 0.012, y + math.sin(a) * 0.012, -0.021), 0, 0.001)))
@@ -88,10 +106,10 @@ def _preview(png, corpo, detalhe):
         bpy.context.collection.objects.link(ob)
     cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
     bpy.context.collection.objects.link(cam)
-    alvo = Vector((0.025, -0.04, -0.015))
-    cam.location = alvo + Vector((0.26, -0.3, 0.2))
+    alvo = Vector((0, -0.075, 0))
+    cam.location = alvo + Vector((0.4, -0.16, 0.24))
     cam.rotation_euler = (alvo - cam.location).to_track_quat('-Z', 'Y').to_euler()
-    cam.data.type, cam.data.ortho_scale, cam.data.clip_start = 'ORTHO', 0.2, 0.001
+    cam.data.type, cam.data.ortho_scale, cam.data.clip_start = 'ORTHO', 0.29, 0.001
     cena = bpy.context.scene
     cena.camera = cam
     cena.render.engine = 'BLENDER_WORKBENCH'

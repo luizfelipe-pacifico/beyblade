@@ -416,7 +416,48 @@ test('arms at rest hang with the elbow out and the hand beside the hip (D-075)',
   }
 });
 
-test('the shirt is loose at the chest, closer at the waist, and hangs outside the shorts (D-073)', async () => {
+test('the launcher is a straight bar across the body, held palm down (D-076)', async () => {
+  // Regression: a pistol grip at 90 degrees to the body, with the palm to the side.
+  for (const { slug, posar, onde } of await modelos()) {
+    for (const [clipe, t] of [['pronto', 0], ['lancar', 6 / 30]]) {
+      posar(clipe, t);
+      const [mao, dedo, indicador, mindinho] = ['hand_r', 'middle_01_r', 'index_01_r', 'pinky_01_r'].map((o) => onde(o));
+      const palma = indicador.clone().sub(mindinho).cross(dedo.clone().sub(mao)).normalize();
+      const barra = onde('cordao').sub(dedo.lerp(mao, 0.25)).normalize();
+      assert.ok(palma.y < -0.9, `${slug}: palm not down in ${clipe}`);
+      assert.ok(barra.x > 0.95 && Math.abs(barra.z) < 0.2, `${slug}: launcher not across the body in ${clipe}: ${barra.toArray()}`);
+    }
+  }
+});
+
+test('the released bey never rises over the launcher that is still going down', async () => {
+  // Regression: it left while the hand was still dropping, and showed above the launcher for 3 frames.
+  for (const { slug, posar, onde } of await modelos()) {
+    for (let q = 8; q <= 21; q += 0.5) {
+      posar('lancar', q / 30);
+      const [bey, mao] = [onde('bey').y, onde('index_01_r').y];
+      assert.ok(bey < mao + 0.005, `${slug}: bey ${((bey - mao) * 100).toFixed(1)} cm above the hand at frame ${q}`);
+    }
+  }
+});
+
+test('the sneakers have the shape of a real one: low round toe, collar that dips (D-077)', async () => {
+  // Regression: rings stacked up to the ankle made a pyramid, half as wide as long at the toe.
+  for (const { slug, vertices } of await modelos()) {
+    const pe = ['tenis', 'sola'].flatMap((m) => vertices(m, 'foot_l'));
+    const [de, ate] = [Math.max(...pe.map((p) => p.z)), Math.min(...pe.map((p) => p.z))];
+    const c = de - ate;
+    const fatia = (t) => pe.filter((p) => Math.abs((de - p.z) / c - t) < 0.03);
+    const chao = Math.min(...pe.map((p) => p.y));
+    const alto = (t) => (Math.max(...fatia(t).map((p) => p.y)) - chao) / c;
+    const largo = (t) => { const x = fatia(t).map((p) => p.x); return (Math.max(...x) - Math.min(...x)) / c; };
+    assert.ok(alto(0.1) < 0.26 && alto(0.2) < 0.26, `${slug}: toe too high`);
+    assert.ok(alto(0.78) < alto(0.65) - 0.05 && alto(0.78) < alto(0.96) - 0.03, `${slug}: the collar does not dip at the ankle`);
+    assert.ok(largo(0.34) < 0.44 && largo(0.34) > largo(0.65) && largo(0.1) > 0.3, `${slug}: print is not the one of a shoe`);
+  }
+});
+
+test('the shirt is loose at the chest, closer at the waist, and its hem hugs the hips outside the shorts (D-073)', async () => {
   for (const { slug, vertices } of await modelos()) {
     const pano = (material) => ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'thigh_l', 'thigh_r'].flatMap((o) => vertices(material, o, 0.3));
     const camisa = [...pano('jaqueta'), ...pano('painel')];
@@ -426,7 +467,12 @@ test('the shirt is loose at the chest, closer at the waist, and hangs outside th
     const calca = pano('calca');
     const [cintura, busto] = [largura(camisa, 0.1, 0.17), largura(camisa, 0.26, 0.29)];
     assert.ok(busto > cintura * 1.15 && busto < cintura * 1.6, `${slug}: chest ${busto.toFixed(3)} m, waist ${cintura.toFixed(3)} m`);
-    for (const medida of [largura, fundo]) assert.ok(medida(camisa, 0, 0.02) > medida(calca, -0.02, 0.02) + 0.01, `${slug}: the hem goes into the shorts`);
+    // The hem reaches the hips and hugs them, without going into the shorts.
+    for (const medida of [largura, fundo]) {
+      const folga = medida(camisa, 0, 0.02) - medida(calca, -0.02, 0);
+      assert.ok(folga > 0 && folga < 0.025, `${slug}: hem ${(folga * 1000).toFixed(0)} mm wider than the shorts`);
+    }
+    assert.ok(barra - Math.min(...calca.map((p) => p.y)) < 0.29, `${slug}: shirt too short`);
   }
 });
 
