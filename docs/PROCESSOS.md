@@ -59,6 +59,6 @@ Estado: definido pelo usuário e ainda não executado. Ajustar na primeira vez.
 - Julgar pelo render do jogo: a prévia do Blender é mais escura e sem o traço.
 - Gerador com teste antes do lote: um personagem aprovado vem antes dos outros.
 - Comparar lado a lado desde a primeira rodada: a orelha virada para dentro e o topete em pé só apareceram assim.
-- Anatomia pedida com foto vira medida no crânio e teste: mandíbula e nuca foram refeitas mais de uma vez no olho.
+- Anatomia pedida com foto vira medida no crânio e teste: mandíbula e nuca foram refeitas mais de uma vez no olho. Corpo não tem quina: arredondar toda junção antes de mostrar.
 - Conferir cada clipe em quadros-chave lado a lado antes de abrir no navegador.
 - Limpar a pose do esqueleto entre clipes: osso sem quadro-chave guarda a pose do clipe anterior e desloca o que depende dele (a bey saiu da mão).

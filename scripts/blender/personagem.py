@@ -580,6 +580,19 @@ def cone(base, ponta, raio, seg=6, achatar=1.0):
     return bm
 
 
+def arredondar(pontos, partes, fechado=False):
+    """Catmull-Rom through the points: strokes and shapes of the face without straight segments."""
+    n = len(pontos)
+    pega = (lambda i: pontos[i % n]) if fechado else (lambda i: pontos[max(0, min(n - 1, i))])
+    saida = []
+    for i in range(n if fechado else n - 1):
+        a, b, c, d = (pega(i + k) for k in (-1, 0, 1, 2))
+        for j in range(partes):
+            x = j / partes
+            saida.append(tuple(0.5 * (2 * q + (r - p) * x + (2 * p - 5 * q + 4 * r - s_) * x * x + (3 * q - p - 3 * r + s_) * x ** 3) for p, q, r, s_ in zip(a, b, c, d)))
+    return saida if fechado else saida + [tuple(pontos[-1])]
+
+
 def curva(tabela, t):
     """Smooth interpolation (Catmull-Rom tangents) in a [(t, value), ...] table: no kinks, so the
     cel shading has clean edges."""
@@ -620,17 +633,18 @@ class Cranio:
         # By depth below the eyes (0) down to the chin (1): half width, front, back and the
         # depth of the widest point. The jaw corner is at 0.62, at the height of the mouth.
         # The corner stays wide (masseter): seen from the front the jaw is square, not a funnel.
-        self.t_larg = [(0, 1.02), (0.2, 1.0), (0.42, 0.95), (0.58, g * 1.13), (0.75, g), (0.85, (g + k) / 2 * 1.02), (0.94, k * 1.15), (1, k * 0.66)]
-        self.t_frente = [(0, f * 0.96), (0.35, f * 0.965), (0.6, f * 0.965), (0.8, f * 0.94), (0.93, f * 0.905), (1, f * 0.82)]
-        # The ramus drops from under the ear to the corner of the jaw (gonion), lower than the mouth,
-        # and only there the line turns, almost level, to the chin. Measured on the photos the user sent.
-        self.t_tras = [(0, t * 0.95), (0.2, t * 0.8), (0.35, t * 0.36), (0.45, 0.05), (0.6, -0.05), (0.69, -0.12), (0.755, -0.2), (0.8, f * 0.21), (0.87, f * 0.39), (0.94, f * 0.58), (1, f * 0.74)]
-        self.t_meio = [(0, 0.0), (0.4, f * 0.05), (0.6, f * 0.1), (0.75, f * 0.19), (0.87, f * 0.5), (1, f * 0.79)]
+        self.t_larg = [(0, 1.02), (0.2, 1.0), (0.4, 0.95), (0.55, g * 1.13), (0.67, g * 1.03), (0.78, (g + k) / 2 * 1.13), (0.88, k * 1.42), (0.94, k * 1.12), (0.975, k * 0.76), (1, k * 0.2)]
+        self.t_frente = [(0, f * 0.96), (0.35, f * 0.965), (0.6, f * 0.965), (0.8, f * 0.94), (0.92, f * 0.915), (0.97, f * 0.87), (1, f * 0.79)]
+        # The ramus is short: the corner of the jaw (gonion) sits about half an ear below the lobe and
+        # only a little ahead of it. From there the line goes to the chin. `macio` rounds every turn,
+        # as flesh and skin do over the bone.
+        self.t_tras = [(0, t * 0.95), (0.2, t * 0.8), (0.35, t * 0.36), (0.45, 0.05), (0.56, -0.03), (0.66, -0.12), (0.74, f * 0.24), (0.83, f * 0.42), (0.92, f * 0.59), (1, f * 0.74)]
+        self.t_meio = [(0, 0.0), (0.4, f * 0.05), (0.56, f * 0.1), (0.67, f * 0.2), (0.82, f * 0.48), (1, f * 0.79)]
 
     def anel(self, t):
         """Half width, front, back, widest depth and height of the section at t (-1 top, 0 eyes, 1 chin)."""
         if t >= 0:
-            return curva(self.t_larg, t), curva(self.t_frente, t), curva(self.t_tras, t), curva(self.t_meio, t), -t * self.baixo
+            return self.macio(self.t_larg, t), curva(self.t_frente, t), self.macio(self.t_tras, t), self.macio(self.t_meio, t), -t * self.baixo
         n = -t
 
         def arco(meio, expo):
@@ -640,6 +654,13 @@ class Cranio:
         larg = (1.02 + (self.larg - 1.02) * cresce) * arco(0.38, 2.1)
         return (larg, self.frente_y * (0.97 + 0.03 * cresce) * arco(0.3, 2.2),
                 self.tras * (0.93 + 0.07 * cresce) * arco(0.25, 2.2), 0.0, n * self.alto)
+
+    @staticmethod
+    def macio(tabela, t, raio=0.075):
+        """The table with its corners rounded; the window closes at both ends, to keep the chin and the eye line."""
+        r = min(raio, t, max(0.02, 1 - t))
+        pesos = ((-1, 1), (-0.66, 2), (-0.33, 3), (0, 3), (0.33, 3), (0.66, 2), (1, 1))
+        return sum(p * curva(tabela, max(0.0, min(1.0, t + r * k))) for k, p in pesos) / 15
 
     def relevo(self, x, z):
         """How far the features stand out of the face at (x, z), in W: brow, nose, lips and chin.
@@ -674,7 +695,7 @@ class Cranio:
 
     def malha(self, seg=40):
         bm = bmesh.new()
-        ts = [-math.cos(math.radians(a)) for a in range(12, 91, 13)] + [i / 30 for i in range(2, 31)]
+        ts = [-math.cos(math.radians(a)) for a in range(12, 91, 13)] + [i / 30 for i in range(2, 28)] + [0.925, 0.945, 0.96, 0.975, 0.988, 0.996, 1.0]
         # Denser at the front, where the nose and the mouth are.
         angulo = lambda i: (lambda a: a - 0.6 * math.sin(a))(2 * math.pi * i / seg)
         aneis = [[bm.verts.new(self.ponto(t, angulo(i))) for i in range(seg)] for t in ts]
@@ -693,6 +714,8 @@ class Cranio:
 
     def mancha(self, contorno, camada):
         """Filled shape lying on the face; the contour is star shaped around its middle."""
+        if len(contorno) < 16:
+            contorno = arredondar(contorno, 3, fechado=True)
         bm = bmesh.new()
         mx, mz = (sum(p[k] for p in contorno) / len(contorno) for k in (0, 1))
         meio = bm.verts.new(self._camada(mx, mz, camada))
@@ -706,7 +729,10 @@ class Cranio:
         return para_frente(bm)
 
     def traco(self, pontos, larguras, camada):
-        """Pen stroke of variable width along the points."""
+        """Pen stroke of variable width along the points, drawn as a curve."""
+        if len(pontos) > 2:
+            trio = arredondar([(x, z, l) for (x, z), l in zip(pontos, larguras)], 4)
+            pontos, larguras = [p[:2] for p in trio], [max(0.004, p[2]) for p in trio]
         bm = bmesh.new()
         pares = []
         for i, (x, z) in enumerate(pontos):

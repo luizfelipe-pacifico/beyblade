@@ -40,7 +40,7 @@ Formato:
 - Data: 2026-12-25
 - Status: Aceita
 - Contexto: o usuário mandou imagens de frente, lado, costas e perfil de como o Ravi deve ficar, e pediu para avaliar, dar nota e ajustar até chegar a 9 ou mais.
-- Decisão: cada rodada compara o modelo com o turnaround, lado a lado e no mesmo tamanho. As imagens ficam fora do repositório e não viram textura. A sombra passa de 2 tons para um degradê curto. Correções de anatomia pedidas: a mandíbula desce da orelha e dobra num canto marcado, longe do pescoço; a nuca não tem quina, segue o pescoço numa curva rasa.
+- Decisão: cada rodada compara o modelo com o turnaround, lado a lado e no mesmo tamanho. As imagens ficam fora do repositório e não viram textura. A sombra passa de 2 tons para um degradê curto. Correções de anatomia pedidas: a mandíbula desce da orelha e dobra longe do pescoço, num canto perto do lóbulo e só um pouco à frente; toda junção é arredondada, como carne e pele sobre o osso, sem quina nem ponta; a nuca não tem quina, segue o pescoço numa curva rasa.
 - Consequências: vale a nota do usuário. Mandíbula e nuca têm teste de regressão.
 
 ## D-065: ritual do lançamento: uma mão no lançador, a outra encaixa a bey e pega o cordão

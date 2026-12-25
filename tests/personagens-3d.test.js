@@ -295,6 +295,9 @@ test('the jaw keeps its corner and the nape flows into the neck', async () => {
     const degrau = (tras(alto) - nuca) / h;
     assert.ok(canto > 0.58, `${slug}: jaw corner only ${canto.toFixed(2)} of the face width`);
     assert.ok(degrau < 0.11, `${slug}: step of ${degrau.toFixed(2)} of the head between skull and neck`);
+    // Flesh over bone: the chin closes round. Its lowest slice is a point of the curve, not a flat edge.
+    const base = Math.max(...pele.filter((p) => p.y < queixo + 0.004 * h).map((p) => p.x)) / meia(0.45);
+    assert.ok(base < 0.1, `${slug}: flat chin, ${base.toFixed(2)} of the face width`);
   }
 });
 
