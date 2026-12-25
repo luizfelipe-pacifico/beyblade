@@ -1,0 +1,37 @@
+// Real beys in 3D (D-088): parts from top to bottom, how far each one goes in the exploded view and the
+// finishes. Units of the scene: centimeters (the model is in meters).
+export const PECAS_BEY = {
+  chip: { nome: 'Bit chip', sobe: 4.6 },
+  anel: { nome: 'Anel de ataque', sobe: 3.0 },
+  disco: { nome: 'Disco de peso', sobe: 1.7 },
+  motor: { nome: 'Engine Gear', sobe: 0 },
+  base: { nome: 'Base', sobe: -2.5 },
+};
+
+// Original art of the bit chips, only on the user's PC (D-092): /3d/chips/index.json says which bey uses which.
+export const INDICE_CHIPS = '/3d/chips/index.json';
+export const arteDoChip = (indice, bey) => (Object.hasOwn(indice ?? {}, bey) ? `/3d/chips/${indice[bey]}.webp` : null);
+
+export const VISTAS_BEY = {
+  tresquartos: { nome: '3/4', el: 34, az: 25 },
+  topo: { nome: 'De cima', el: 89.5, az: 0 },
+  lado: { nome: 'De lado', el: 3, az: 10 },
+  fundo: { nome: 'De baixo', el: -48, az: 27 },
+};
+
+// Toy: molded plastic, as in the photos. Anime: silver paint, stronger colours, darker disk.
+export const ACABAMENTOS_BEY = {
+  brinquedo: { nome: 'Brinquedo', materiais: {} },
+  anime: {
+    nome: 'Anime',
+    materiais: {
+      plastico_branco: { color: '#ccd3db', metalness: 0.72, roughness: 0.27, envMapIntensity: 2 },
+      plastico_vermelho: { color: '#c4161c', metalness: 0.45, roughness: 0.25, envMapIntensity: 1.3 },
+      zamac: { color: '#b9c4d4', roughness: 0.3, envMapIntensity: 1.8 },
+      ponta_metal: { color: '#aab4c2', roughness: 0.22, envMapIntensity: 2 },
+    },
+  },
+};
+
+// Colours read from the anime frames of the Galaxy Storm: pale blue, periwinkle and white.
+export const VENTO_BEY = { claro: '#cfeaff', medio: '#8fb8f2', escuro: '#6a78cf' };

@@ -7,7 +7,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import sharp from 'sharp';
-import { planejarModelos, otimizarDocumento, montarIndice } from './lib/modelos-3d.js';
+import { ORCAMENTO_3D, ORCAMENTOS, planejarModelos, otimizarDocumento, montarIndice } from './lib/modelos-3d.js';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 // As variáveis são da prova do gerador (npm run art:prova), que não pode mexer nos modelos do jogo.
@@ -24,7 +24,9 @@ async function listar(pasta) {
   }
 }
 
-const { jobs, ignorados } = planejarModelos(await listar(origem));
+// `node scripts/otimizar-3d.js beys` cuida só de uma categoria: as outras podem estar em edição.
+const so = process.argv[2];
+const { jobs, ignorados } = planejarModelos((await listar(origem)).filter((a) => !so || a.split(/[\\/]/)[0] === so));
 for (const arquivo of ignorados) {
   console.warn(`ignorado: assets/3d/${arquivo} (use <categoria>/<slug>/<slug>.glb)`);
 }
@@ -42,7 +44,7 @@ const io = new NodeIO()
 let falhou = false;
 for (const job of jobs) {
   const doc = await io.read(join(origem, job.entrada));
-  const { antes, depois, problemas } = await otimizarDocumento(doc, { sharp });
+  const { antes, depois, problemas } = await otimizarDocumento(doc, { sharp, orcamento: ORCAMENTOS[job.categoria] ?? ORCAMENTO_3D });
   const saida = join(destino, job.saida);
   await mkdir(dirname(saida), { recursive: true });
   await io.write(saida, doc);
@@ -55,6 +57,7 @@ for (const job of jobs) {
 // Índice de cada categoria com tudo o que está em public/3d (inclusive modelos já versionados).
 const indice = montarIndice((await listar(destino)).filter((a) => a.endsWith('.glb')));
 for (const [categoria, slugs] of Object.entries(indice)) {
+  if (so && categoria !== so) continue;
   await writeFile(join(destino, categoria, 'index.json'), `${JSON.stringify({ [categoria]: slugs }, null, 2)}\n`);
   console.log(`${categoria}/index.json: ${slugs.join(', ')}`);
 }

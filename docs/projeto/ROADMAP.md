@@ -70,6 +70,7 @@ Uma partida **com cara de produto final**, de ponta a ponta, com 2 personagens.
 
 Tudo que o MVP terá, mesmo sem polimento.
 
+- 🔄 Beys reais em 3D, peça por peça (D-088): Dragoon G modelada, com prévia, dois acabamentos e efeitos de giro; arte original dos chips só no PC do usuário (D-092); faltam as outras 44 beys
 - ✅ Esteira dos personagens 3D: ficha em dados, prova em dois corpos, folhas de conferência, lançador e bey em superfície dura (D-083, D-084) e memória da IA em `memory-ai/` (D-086)
 - 🔄 Elenco do anime em 3D pela esteira, só no PC do usuário (D-085), começando pelo Tyson
 - 🔄 Personagens 3D originais gerados no Blender (D-064): Ravi Torrente modelado, com prévia em `/design-system/personagens-3d`, estojo da bey no braço e puxada do ripcord (D-080) com os punhos fechados (D-069), luz e sombra reais (D-070), roupa com caimento por simulação (D-073) e lançamento com o joelho no chão, efeitos e roupa que balança (D-080, D-082), em corpo inteiro (D-074), lançador reto segurado com a palma para baixo (D-076) e tênis casual (D-077); faltam bey, retrato, falas e card para entrar no elenco

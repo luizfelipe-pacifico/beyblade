@@ -26,6 +26,30 @@ Formato:
   - as regras ficam em [`EQUIPE.md`](EQUIPE.md).
 - Consequências: `scripts/equipe.js` com teste do caso real em `tests/equipe.test.js`. Os números D-087 a D-089 estão reservados por outras sessões.
 
+## D-092: arte original da fera bit nos chips, só no PC do usuário
+
+- Data: 2026-12-25
+- Status: Aceita; abre exceção na D-088 e na regra "nenhuma imagem de terceiros vira textura"
+- Contexto: o usuário pediu a imagem exata da fera bit de cada bey, 100% fiel, com a qualidade melhorada.
+- Decisão:
+  - a arte do adesivo real é recortada das fotos da pesquisa e ampliada com Real-ESRGAN por `npm run art:feras-bit`;
+  - original (`assets-usuario/`) e resultado (`public/3d/chips/`) ficam **fora do git**, como a ROM (D-007) e os retratos (D-033);
+  - o modelo versionado continua com o desenho próprio; a arte local entra por cima ao carregar.
+- Consequências: outra máquina, ou o repositório público, mostra o desenho próprio. Detalhes em [`BEYS_3D.md`](../personagens-3d/BEYS_3D.md).
+
+## D-088: beys reais em 3D, peça por peça, a partir de fotos medidas
+
+- Data: 2026-12-25
+- Status: Aceita
+- Contexto: o usuário quer as beys fiéis em proporção, tamanho, cor e detalhe, com todas as peças separadas, acabamento do anime e efeitos de faísca, vento e luz.
+- Decisão:
+  - contornos traçados sobre a foto de cada peça, com a escala tirada do peso do disco; piloto: Dragoon G;
+  - cada peça é um objeto do modelo, já na posição de montagem;
+  - dois acabamentos, brinquedo e anime, e efeitos de giro no render;
+  - letreiros e desenhos dos adesivos são feitos por nós;
+  - a prévia fica em `/design-system/beys-3d`.
+- Consequências: orçamento próprio de 75 mil triângulos e textura de 2048. Esteira em [`BEYS_3D.md`](../personagens-3d/BEYS_3D.md).
+
 ## D-086: `docs/` em subpastas e `memory-ai/` com a memória da IA
 
 - Data: 2026-12-25

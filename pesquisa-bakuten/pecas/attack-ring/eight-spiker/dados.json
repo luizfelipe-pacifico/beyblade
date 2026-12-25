@@ -66,9 +66,10 @@
     "metal": false
   },
   "cores": {
-    "primaria": "#2f6fd0",
-    "secundaria": "#f0f0f0",
-    "detalhe": "#f2c230"
+    "primaria": "#efece2",
+    "secundaria": "#4aa52e",
+    "detalhe": "#e0201d",
+    "fonte": "foto (wiki, DragoonG5.jpg)"
   },
   "acabamento": "opaco",
   "descricao": "4 cabeças de dragão seguidas de 4 barbatanas menores (8 contatos), cada uma com pequenos espinhos.",

@@ -40,6 +40,7 @@ Para IA em sessão nova: comece por [`memory-ai/`](../memory-ai/README.md).
 
 - [`ANIMACAO.md`](personagens-3d/ANIMACAO.md): regras de animação (12 princípios de Thomas e Johnston, da Disney) e de luz, com lista de conferência
 - [`ANATOMIA.md`](personagens-3d/ANATOMIA.md): o que cada articulação faz, limites e como o script os respeita (D-082)
+- [`BEYS_3D.md`](personagens-3d/BEYS_3D.md): beys reais em 3D, peça por peça, e arte original dos bit chips
 - [`PERSONAGENS_3D.md`](personagens-3d/PERSONAGENS_3D.md): Blender, gerador, orçamento e otimização dos personagens 3D
 
 ## Jogos de referência

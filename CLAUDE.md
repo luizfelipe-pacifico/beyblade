@@ -37,6 +37,8 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - `npm run art:personagens3d [-- <slug>]`: gera os personagens 3D no Blender + MPFB (`scripts/blender/`) e otimiza; precisa do Blender (`$BLENDER`, `PATH` ou `~/Tools/blender-*`) (D-059)
 - `npm run art:novo -- <slug> "<Nome>" [--local]`: abre a ficha de um personagem 3D novo; `--local` deixa fora do git (D-084, D-085)
 - `npm run art:prova`: gera dois bonecos bem diferentes do piloto e roda neles os testes do modelo; rode sempre que mexer em `scripts/blender/`
+- `npm run art:beys3d [-- <slug>]`: gera as beys reais em 3D, peça por peça (`scripts/blender/beys/`, D-088); prévia em `/design-system/beys-3d`
+- `npm run art:feras-bit [-- <chip>]`: melhora a arte original dos bit chips, só no PC do usuário (D-092)
 - `npm run art:3d`: otimiza os `.glb` de `assets/3d/` (Blender/MPFB) para `public/3d/`, dentro do orçamento de GPU integrada (D-057, D-058; `docs/arte/ART.md`)
 - `npm run equipe`: mostra as sessões do Claude ativas nesta pasta, o pedido e os arquivos de cada uma (D-090)
 - `npm test`: roda todos os testes (`node --test`, arquivos `tests/*.test.js`)
@@ -140,6 +142,7 @@ Atualize no mesmo commit da mudança (e crie novos arquivos quando surgir um ass
 - `docs/arte/DESIGN_SYSTEM.md`: identidade, tokens e componentes
 - `docs/personagens-3d/ANIMACAO.md`: regras de animação (12 princípios de Thomas e Johnston, da Disney) e de luz, com lista de conferência
 - `docs/personagens-3d/ANATOMIA.md`: o que cada articulação faz, limites e como o script os respeita (D-082)
+- `docs/personagens-3d/BEYS_3D.md`: beys reais em 3D, peça por peça, e arte original dos bit chips
 - `docs/personagens-3d/PERSONAGENS_3D.md`: Blender, gerador, orçamento e otimização dos personagens 3D
 - `docs/referencias/REVERSE_ENGINEERING.md`: ROM de GBA de referência, descobertas e extração de dados/assets
 - `docs/referencias/PS1.md`: jogo de PS1 (Bey Battle Tournament 2) como segunda referência, extraído fora do repositório

@@ -11,6 +11,8 @@ Atualizado em 2026-12-25. Reescreva a cada tarefa; o histórico fica no git.
 
 - **Tyson** pela esteira (D-085), só no PC do usuário. Depois, os outros personagens do elenco (lista em `pesquisa-bakuten/personagens/`), para o usuário lapidar no fim.
 
+- **Beys reais em 3D** (D-088, `docs/personagens-3d/BEYS_3D.md`): Dragoon G pronta para nota; arte original dos 39 chips no PC do usuário (D-092). Próxima: Dranzer G, com as fotos já reunidas.
+
 ## Falta
 
 - Personagem 3D na tela de batalha (`clipeDoAngulo` ainda não está ligado) e movimento do cabelo.

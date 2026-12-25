@@ -86,10 +86,10 @@
     }
   },
   "cores": {
-    "primaria": "#1d4fa8",
-    "secundaria": "#f2f2f2",
-    "detalhe": "#c8102e",
-    "fonte": "estimado (sem foto local)"
+    "primaria": "#efece2",
+    "secundaria": "#17883a",
+    "detalhe": "#ffffff",
+    "fonte": "foto (wiki, DragoonG6.jpg e DragoonG7.jpg)"
   },
   "acabamento": "opaco",
   "descricao": "Primeira base Instant Release (dez/2002): oito saliências, quatro grandes parecidas com as do Eight Spiker e quatro menores sem espinho.",

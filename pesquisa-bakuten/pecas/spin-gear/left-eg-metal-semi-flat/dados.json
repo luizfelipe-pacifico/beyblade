@@ -54,9 +54,10 @@
     "nucleo": "engine"
   },
   "cores": {
-    "primaria": "#1f4fbf",
-    "secundaria": "#a7abb0",
-    "detalhe": "#f2f2f2"
+    "primaria": "#d8161a",
+    "secundaria": "#8f9594",
+    "detalhe": "#f2f2f2",
+    "fonte": "foto (wiki, DragoonG8.jpg): a única bey com Engine Gear vermelho"
   },
   "acabamento": "opaco",
   "descricao": "Engine Gear esquerdo do Dragoon G, a primeira bey do Engine Gear System. Ponta de metal chamada semi-flat, mas na prática plana com bordas levemente arredondadas.",

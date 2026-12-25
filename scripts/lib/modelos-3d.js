@@ -7,6 +7,9 @@ import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 // 80 thousand for the character plus 15 thousand for the launcher and the bey (D-083).
 export const ORCAMENTO_3D = { triangulos: 95000, textura: 1024 };
 
+// Real beys (D-088): seen up close and part by part; the sticker lettering needs 2048.
+export const ORCAMENTOS = { beys: { triangulos: 75000, textura: 2048 } };
+
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const TRIANGLES = 4;
 
