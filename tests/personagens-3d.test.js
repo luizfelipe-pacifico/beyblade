@@ -279,7 +279,8 @@ test('pulling the cord stretches it with the hand, and only then the bey drops a
 });
 
 test('the jaw keeps its corner and the nape flows into the neck', async () => {
-  // Regressions: a jaw that closed like a funnel from the ear to the chin, and a skull that ended
+  // Regressions: a jaw that closed like a funnel from the ear to the chin (or turned too high, at the
+  // cheek, instead of low, at the masseter), and a skull that ended
   // in a step over the neck, as square as the jaw.
   for (const { slug, vertices } of await modelos()) {
     const pele = vertices('pele', 'head');
@@ -293,8 +294,13 @@ test('the jaw keeps its corner and the nape flows into the neck', async () => {
     const alto = Math.max(...pescoco.map((p) => p.y));
     const tras = (y) => Math.min(...faixa(pescoco, y).map((p) => p.z));
     const degrau = (tras(alto) - nuca) / h;
-    assert.ok(canto > 0.58, `${slug}: jaw corner only ${canto.toFixed(2)} of the face width`);
-    assert.ok(degrau < 0.11, `${slug}: step of ${degrau.toFixed(2)} of the head between skull and neck`);
+    assert.ok(canto > 0.66, `${slug}: jaw corner only ${canto.toFixed(2)} of the face width`);
+    assert.ok(degrau < 0.05, `${slug}: step of ${degrau.toFixed(2)} of the head between skull and neck`);
+    // The shaved hair follows the nape down over the neck, instead of a straight cut on the skull.
+    const raspado = vertices('raspado', 'neck_01', 0.6);
+    const largo = Math.max(...faixa(pescoco, queixo).map((p) => p.x)) / meia(0.45);
+    assert.ok(raspado.length && Math.min(...raspado.map((p) => p.y)) < queixo + 0.2 * h, `${slug}: hair stops above the nape`);
+    assert.ok(largo > 0.52, `${slug}: thin neck, ${largo.toFixed(2)} of the head`);
     // Flesh over bone: the chin closes round. Its lowest slice is a point of the curve, not a flat edge.
     const base = Math.max(...pele.filter((p) => p.y < queixo + 0.004 * h).map((p) => p.x)) / meia(0.45);
     assert.ok(base < 0.1, `${slug}: flat chin, ${base.toFixed(2)} of the face width`);
