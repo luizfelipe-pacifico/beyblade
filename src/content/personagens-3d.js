@@ -42,7 +42,9 @@ export const CLIPES = {
   // para a bey no chão, à frente dele, caber no quadro.
   lancar: { laco: false, depois: 'assistindo', distancia: 5.8 },
   assistindo: { laco: true, distancia: 5.8 },
-  comemorando: { laco: false },
+  // Ergue os braços em V com um pulo e emenda nos pulinhos com as mãos bombando.
+  comemorando: { laco: false, depois: 'festejando', distancia: 4.9 },
+  festejando: { laco: true, distancia: 4.9 },
 };
 
 // Etapa da seleção → animação: escolhendo e girando o carrossel, parado; travado, prepara e fica pronto.

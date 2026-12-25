@@ -944,7 +944,7 @@ def punhos(corpo, rig, por):
         centro = a + u * (u0 + u1) / 2 + w * (w0 + w1) / 2
         bm = bmesh.new()
         aneis = []
-        for t, k in ((-0.03, 0.9), (-0.02, 1.02), (0.03, 1.06), (0.12, 1.08), (0.155, 1.04), (0.15, 0.8)):
+        for t, k in ((-0.09, 0.8), (-0.06, 0.93), (-0.02, 0.98), (0.03, 0.99), (0.08, 0.96), (0.12, 0.99), (0.15, 0.95), (0.158, 0.84), (0.135, 0.7)):
             aneis.append([bm.verts.new(centro + d * t + (u * math.cos(g) * (u1 - u0) + w * math.sin(g) * (w1 - w0)) / 2 * k) for g in (2 * math.pi * i / 16 for i in range(16))])
         for x, y in zip(aneis, aneis[1:]):
             for i in range(16):
@@ -1452,30 +1452,6 @@ def acessorios(corpo, rig, cfg, mats, prop):
     return rosto
 
 
-def alisar_normais(corpo, nomes):
-    """Cel shading turns every bump of the normals into a stain. The cloth keeps its shape and
-    gets normals averaged with its neighbors, so light and shadow meet in one clean line."""
-    me = corpo.data
-    n = len(me.vertices)
-    normais = np.empty(n * 3)
-    me.vertex_normals.foreach_get('vector', normais)
-    normais = normais.reshape(-1, 3)
-    alvo = {i for i, m in enumerate(me.materials) if m.name.split('.')[0] in nomes}
-    pano = np.zeros(n, bool)
-    for f in me.polygons:
-        if f.material_index in alvo:
-            pano[list(f.vertices)] = True
-    ar = np.array([e.vertices[:] for e in me.edges])
-    ar = ar[pano[ar[:, 0]] & pano[ar[:, 1]]]
-    for _ in range(1):
-        soma = normais.copy()
-        np.add.at(soma, ar[:, 0], normais[ar[:, 1]])
-        np.add.at(soma, ar[:, 1], normais[ar[:, 0]])
-        soma /= np.maximum(1e-9, np.linalg.norm(soma, axis=1, keepdims=True))
-        normais[pano] = soma[pano]
-    me.normals_split_custom_set_from_vertices(normais.tolist())
-
-
 BEY = Vector((0, -0.06, -0.034))  # docked bey, in the launcher
 ALCA = Vector((0.098, -0.043, 0.006))  # pull loop of the winder, in the launcher
 
@@ -1925,6 +1901,85 @@ def lancamento(rig, nova):
     guardar_bey(rig, [(q, gira(chao, u_['fim'] + q)) for q in range(0, 73)], na_palma)
 
 
+def misturar(a, b, k):
+    """Pose between two, bone by bone, along the shortest arc."""
+    def giro(lista):
+        q = Quaternion()
+        for eixo, graus in lista:
+            q = Quaternion(Vector(eixo), math.radians(graus)) @ q
+        return q
+    pose = {}
+    for osso in {*a, *b}:
+        q = giro(a.get(osso, [])).slerp(giro(b.get(osso, [])), k) if 0 <= k <= 1 else None
+        if q is None:  # past the pose, or before it: goes on along the same arc
+            de, ate = giro(a.get(osso, [])), giro(b.get(osso, []))
+            if de.dot(ate) < 0:
+                ate.negate()
+            eixo, ang = (ate @ de.inverted()).to_axis_angle()
+            q = Quaternion(eixo, ang * k) @ de
+        eixo, ang = q.to_axis_angle()
+        pose[osso] = [(tuple(eixo), math.degrees(ang))]
+    return pose
+
+
+PULO = 20  # frames of one hop
+
+
+def comemoracao(rig, nova, base):
+    """comemorando: crouch, jump and raise both arms open in a V, elbows out and hands far from the
+    head: the launcher up like a trophy, the other hand open. festejando (loop): low, light hops with
+    the raised hands pumping, each hand at its own time."""
+    o = rig.data.bones
+    perna = sum((o[n].tail_local - o[n].head_local).length for n in ('thigh_l', 'calf_l'))
+    ombro = {l: o[f'upperarm_{l}'].head_local for l in 'lr'}
+    giro_r = giro_da_mao(rig, 'r', Vector((-0.15, -0.75, 0.65)), Vector((1, -0.1, 0)))
+    giro_l = giro_da_mao(rig, 'l', Vector((0.35, -0.12, 1)), Vector((-0.1, -1, 0)))
+    ciclo = lambda q: 2 * math.pi * (q / PULO - 0.05)
+    agacha = lambda q: max(0.0, math.cos(ciclo(q)))  # on the ground, knees bent
+    voo = lambda q: max(0.0, -math.cos(ciclo(q)) - 0.25) / 0.75  # in the air
+
+    def erguidos(q):
+        """Arms up; the hands go down as he lands and up again as he jumps, a little late."""
+        cai_r, cai_l = agacha(q - 2), agacha(q - 4)
+        dir_ = braco(rig, 'r', ombro['r'] + Vector((-0.265 - 0.03 * cai_r, -0.07, 0.27 - 0.115 * cai_r)), giro_r, 1)
+        esq = braco(rig, 'l', ombro['l'] + Vector((0.305 + 0.03 * cai_l, -0.05, 0.325 - 0.1 * cai_l)), giro_l, 0.6)
+        mao = fechar_maos(rig, {'l': 6, 'r': FECHADO})
+        return juntar(dir_, esq, mao, {'clavicle_l': [((0, 1, 0), -7)], 'clavicle_r': [((0, 1, 0), 7)]})
+
+    def corpo(q, forca=1.0):
+        a, ar, lado = 17 * agacha(q) * forca, voo(q) * forca, math.sin(math.pi * q / PULO)
+        desce = perna * (1 - math.cos(math.radians(a)))
+        pb = rig.pose.bones['pelvis']
+        pb.location = pb.bone.matrix_local.to_3x3().inverted() @ Vector((0, 0, 0.075 * ar - desce))
+        ponta = 17 * ar  # the toes point down in the air
+        return {
+            'thigh_l': [((1, 0, 0), -a), ((0, 1, 0), -3)], 'thigh_r': [((1, 0, 0), -a - 6 * ar), ((0, 1, 0), 3)],
+            'calf_l': [((1, 0, 0), 2 * a + 6 * ar)], 'calf_r': [((1, 0, 0), 2 * a + 14 * ar)],
+            'foot_l': [((1, 0, 0), -a + ponta), ((0, 1, 0), 3)], 'foot_r': [((1, 0, 0), -a + ponta), ((0, 1, 0), -3)],
+            'spine_01': [((1, 0, 0), 5 * agacha(q) * forca), ((0, 1, 0), 2 * lado)],
+            'spine_02': [((1, 0, 0), -5 * forca)],
+            'spine_03': [((0, 1, 0), -2.5 * lado)],
+            'head': [((1, 0, 0), -6 * forca + 5 * agacha(q - 2)), ((0, 0, 1), 3 * lado)],
+        }
+
+    def grava(q, pose):
+        chave(rig, q, pose)
+        rig.pose.bones['pelvis'].keyframe_insert('location', frame=q)
+
+    soltos = juntar(base, {'lowerarm_l': [((1, 0, 0), -14)], 'lowerarm_r': [((1, 0, 0), -20)]})
+    nova('comemorando')
+    # Crouch with the arms back (anticipation), up with the jump, past the pose, settle.
+    sobe = [(0, 0), (6, -0.14), (9, -0.16), (15, 0.75), (18, 1.05), (22, 1.0), (28, 1.0)]
+    fim = 28
+    for q in range(0, fim + 1):
+        fase = 1.0 + (q - 9) / (fim - 9) * (PULO - 1.0) if q > 9 else 1.0  # meets the loop at the start of a hop
+        forca = min(1.0, q / 8) ** 2 * (3 - 2 * min(1.0, q / 8))
+        grava(q, juntar(corpo(fase, forca), misturar(soltos, erguidos(fase), curva(sobe, q))))
+    nova('festejando')
+    for q in range(0, 2 * PULO + 1):
+        grava(q, juntar(corpo(q), erguidos(q)))
+
+
 def animar(rig):
     base = juntar(abaixar_bracos(rig), fechar_maos(rig, {'l': 28, 'r': FECHADO}))
     rig.animation_data_create()
@@ -1935,6 +1990,11 @@ def animar(rig):
         acao.use_fake_user = True
         rig.animation_data.action = acao
         acoes.append(acao)
+        # A bone without a key keeps the pose of the last clip.
+        for pb in rig.pose.bones:
+            pb.rotation_mode = 'QUATERNION'
+            pb.location, pb.rotation_quaternion = (0, 0, 0), (1, 0, 0, 0)
+        rig.pose.bones['pelvis'].keyframe_insert('location', frame=0)
         return acao
 
     # Animation rules in docs/ANIMACAO.md: parts arrive late, held poses stay alive, no twins.
@@ -1965,22 +2025,12 @@ def animar(rig):
             'spine_01': [((0, 0, 1), 4 * s)], 'spine_03': [((0, 0, 1), -5 * s)],
             'head': [((0, 0, 1), 2 * cab)],
         }))
-    # comemorando: pull back, punch up past the pose, settle, then a hold that still breathes.
-    nova('comemorando')
-    for q, braco, corpo_, cab in ((0, 0, 0, 0), (5, -0.14, -1.6, -0.6), (8, -0.16, -1.8, -1.2), (13, 0.8, 0.8, -0.4), (16, 1.07, 1.4, 0.8),
-                                  (21, 0.97, 0.9, 1.3), (26, 1.0, 1.0, 1.0), (43, 0.985, 1.25, 1.15), (60, 1.0, 1.0, 1.0)):
-        chave(rig, q, juntar(base, {
-            'upperarm_r': [((0, 1, 0), 150 * braco)],
-            'lowerarm_r': [((0, 1, 0), 40 * max(0, braco))],
-            'lowerarm_l': [((1, 0, 0), -12 - 25 * max(0, braco))],
-            'spine_02': [((1, 0, 0), -5 * corpo_)],
-            'head': [((1, 0, 0), -6 * cab)],
-        }))
+    comemoracao(rig, nova, base)
     lancamento(rig, nova)
     # Outside the launch sequence the bey rides in the pouch.
     na_palma = bey_na_palma(rig, base_lancador(rig))
     for acao in acoes:
-        if acao.name in ('parado', 'andando', 'comemorando'):
+        if acao.name in ('parado', 'andando', 'comemorando', 'festejando'):
             rig.animation_data.action = acao
             guardar_bey(rig, [(q, 'estojo') for q in range(0, int(acao.frame_range[1]) + 1, 2)], na_palma)
     bpy.context.scene.render.fps = FPS
@@ -2042,7 +2092,6 @@ def main():
     mats = {nome: material(nome, (hexa, cores['cabelo_luz'])) for nome, hexa in cores.items() if nome != 'cabelo_luz'}
     vestir(corpo, rig, cfg, {k: mats[k] for k in ('pele', 'jaqueta', 'painel', 'faixa', 'calca', 'legging', 'tenis', 'sola', 'contorno')})
     rosto = acessorios(corpo, rig, cfg, mats, prop)
-    alisar_normais(corpo, ('jaqueta', 'painel', 'calca', 'legging'))
     detalhe.pintar_vertices(corpo, rosto)
     corpo.name = args['slug']
     rig.name = f"{args['slug']}-rig"

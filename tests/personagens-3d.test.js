@@ -149,7 +149,7 @@ test('three point light: key 30 to 45 degrees aside and above, fill up to half o
   assert.ok(posicao[0] < 0 && posicao[1] > 0 && posicao[2] > 0); // from the top left, in front
 });
 
-test('the celebration pulls the arm back before the punch (anticipation, D-063)', async () => {
+test('the celebration pulls the arms back before raising them (anticipation, D-063)', async () => {
   const { readFile } = await import('node:fs/promises');
   const { NodeIO } = await import('@gltf-transform/core');
   const { ALL_EXTENSIONS } = await import('@gltf-transform/extensions');
@@ -366,6 +366,52 @@ test('the face has planes: sunken eyes and cheeks, brow and cheekbones that stan
     const [sobrancelha, maca, bochecha] = [frente('raspado', 0.42), frente('pele', -0.38), frente('pele', -0.82)];
     assert.ok(sobrancelha - z > 0.28 * W, `${slug}: the eye is level with the brow`);
     assert.ok(maca - bochecha > 0.04 * W, `${slug}: flat cheek`);
+  }
+});
+
+test('limbs swell at the muscle and narrow at the joints', async () => {
+  // Regression: forearms like pipes and calves like cones. The forearm is widest just below the elbow.
+  for (const { slug, onde, vertices } of await modelos()) {
+    const raio = (material, osso, ate, de, fim) => {
+      const [a, b] = [onde(osso), onde(ate)];
+      const eixo = b.clone().sub(a);
+      const comp = eixo.length();
+      eixo.normalize();
+      const pontos = vertices(material, osso, 0.5).map((p) => p.clone().sub(a)).filter((p) => p.dot(eixo) / comp > de && p.dot(eixo) / comp < fim);
+      return pontos.reduce((s, p) => s + p.sub(eixo.clone().multiplyScalar(p.dot(eixo))).length(), 0) / pontos.length;
+    };
+    for (const m of 'lr') {
+      const antebraco = (de, fim) => raio('pele', `lowerarm_${m}`, `hand_${m}`, de, fim);
+      const perna = (de, fim) => raio('legging', `calf_${m}`, `foot_${m}`, de, fim);
+      assert.ok(antebraco(0.2, 0.4) > antebraco(0.9, 1) * 1.6, `${slug}: forearm_${m} is a pipe`);
+      assert.ok(perna(0.25, 0.4) > perna(0, 0.08) * 1.15 && perna(0.25, 0.4) > perna(0.75, 0.9) * 1.8, `${slug}: calf_${m} without a muscle`);
+    }
+  }
+});
+
+test('the celebration opens the arms in a V, pumps the hands and hops', async () => {
+  // Regression: one arm straight up, glued to the head, in a frozen final pose.
+  assert.equal(CLIPES.comemorando.depois, 'festejando');
+  assert.ok(CLIPES.festejando.laco);
+  const topo = faixaVisivel({ ...ENQUADRAMENTO, distancia: CLIPES.festejando.distancia }).topo;
+  for (const { slug, posar, duracao, onde } of await modelos()) {
+    posar('festejando', 0);
+    const chao = Math.min(onde('foot_l').y, onde('foot_r').y);
+    const quadros = Array.from({ length: Math.round(duracao('festejando') * 30) + 1 }, (_, i) => {
+      posar('festejando', i / 30);
+      return { r: onde('hand_r'), l: onde('hand_l'), ombro: onde('upperarm_r'), cabeca: onde('head'), pe: Math.min(onde('foot_l').y, onde('foot_r').y) - chao };
+    });
+    const faixa = (f) => { const v = quadros.map(f); return Math.max(...v) - Math.min(...v); };
+    // Far from the head and above the shoulders, on both sides.
+    for (const q of quadros) {
+      for (const mao of [q.r, q.l]) assert.ok(Math.abs(mao.x - q.cabeca.x) > 0.28 && mao.y - q.ombro.y > 0.12, `${slug}: arms not open in a V`);
+      assert.ok(Math.max(q.r.y, q.l.y) + 0.16 < topo, `${slug}: hand out of the frame`);
+    }
+    assert.ok(faixa((q) => q.r.y - q.ombro.y) > 0.07 && faixa((q) => q.l.y - q.ombro.y) > 0.04, `${slug}: the raised hands do not pump`);
+    const pulo = Math.max(...quadros.map((q) => q.pe));
+    assert.ok(pulo > 0.03 && pulo < 0.12, `${slug}: hop of ${pulo.toFixed(2)} m, not a low and light one`);
+    posar('comemorando', duracao('comemorando'));
+    assert.ok(onde('hand_r').distanceTo(quadros[0].r) < 0.01, `${slug}: jump between raising the arms and the loop`);
   }
 });
 

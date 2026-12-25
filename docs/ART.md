@@ -97,7 +97,7 @@ No Windows, o Blender vem do instalador oficial e o passo 2 é igual.
 
 - A fonte é o script (`scripts/blender/`), não um `.blend`. Saída intermediária em `assets/3d/personagens/<slug>/<slug>.glb` (fora do git) e final em `public/3d/personagens/<slug>.glb` (versionada: arte própria CC0, e o CI não tem Blender), com o slug do elenco.
 - Esqueleto do MPFB (*game engine rig*, mais leve que o padrão) para os quadros de caminhada e lançamento da entrada na arena (D-052).
-- Orçamento para GPU integrada (ARCHITECTURE §8): até 60 mil triângulos por personagem (D-067), texturas de 1024 px, materiais PBR simples, sem *shape keys* além das de expressão que o jogo usar.
+- Orçamento para GPU integrada (ARCHITECTURE §8): até 80 mil triângulos por personagem (D-071), texturas de 1024 px, materiais PBR simples, sem *shape keys* além das de expressão que o jogo usar.
 - O estilo do jogo é anime (D-022): o corpo do MPFB é a base de proporção e de esqueleto; cabelo, roupa e rosto do personagem são modelados por cima, seguindo o README de cada um.
 
 ### Gerar os personagens: `npm run art:personagens3d` (D-059)
@@ -119,9 +119,9 @@ Como o script monta o personagem:
 4. **Roupa na mesma malha:** cada face ganha a cor da peça pelo osso dominante, com cortes retos nas barras; depois o pano cai (`roupa.folga`). A faixa do corta-vento é cortada **depois** do caimento, senão sai em zigue-zague.
 5. **Costuras e dobras** (classe `Costura`): traços colados na roupa pronta.
 6. **Rosto e cabelo:** traços desenhados na superfície do crânio; casca raspada mais mechas em curva, com textura de fios e dois fios soltos por mecha (D-070).
-7. **Detalhe** (`detalhe.py`, D-067): relevo do tecido em cor e normal, dobras esculpidas e sombra por vértice.
+7. **Detalhe** (`detalhe.py`, D-067): volume dos músculos (`musculos`, D-071), relevo do tecido em cor e normal, dobras esculpidas e sombra por vértice.
 8. **Lançador padrão** (`lancador.py`, D-061), só com as cores do personagem, e **estojo da bey** no mesmo braço (`estojo`, D-068). **Punho fechado** (D-069): `fechar_maos` dobra cada dedo no próprio plano, `polegar_no_punho` procura a pose do polegar sobre o indicador e o médio, e `gancho` diz onde o anel passa no indicador. O `--preview` também grava closes das mãos.
-9. **Animações** `parado`, `andando`, `preparo` (tira a bey do estojo e encaixa), `pronto`, `lancar` (puxa o cordão), `assistindo` e `comemorando`, pelas regras de [`ANIMACAO.md`](ANIMACAO.md).
+9. **Animações** `parado`, `andando`, `preparo` (tira a bey do estojo e encaixa), `pronto`, `lancar` (puxa o cordão), `assistindo`, `comemorando` e `festejando` (D-072), pelas regras de [`ANIMACAO.md`](ANIMACAO.md).
 
 | Tipo de crânio | Índice (largura ÷ comprimento × 100) |
 | --- | --- |
@@ -158,7 +158,7 @@ npm run art:3d
 O script (`scripts/otimizar-3d.js`, com glTF Transform e meshoptimizer, D-058) grava `public/3d/<categoria>/<slug>.glb`:
 
 1. remove dados repetidos e o que não é usado, e junta vértices iguais;
-2. simplifica a malha **só** se passar de 60 mil triângulos (mira um pouco abaixo, porque o simplificador para perto do alvo);
+2. simplifica a malha **só** se passar de 80 mil triângulos (mira um pouco abaixo, porque o simplificador para perto do alvo);
 3. reduz as texturas a no máximo 1024 px e converte para WebP;
 4. comprime a geometria com meshopt (`EXT_meshopt_compression`).
 

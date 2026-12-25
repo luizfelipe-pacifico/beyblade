@@ -15,6 +15,25 @@ Formato:
 
 ---
 
+## D-072: comemoração com os braços em V, mãos bombando e pulinhos
+
+- Data: 2026-12-25
+- Status: Aceita
+- Contexto: o usuário mostrou uma foto de pódio e apontou que o braço erguido estava colado na cabeça e a pose final, congelada.
+- Decisão: `comemorando` agacha, pula e abre os dois braços em V, com o lançador erguido como troféu e a outra mão aberta; emenda em `festejando`, em laço, com pulos baixos e leves e as mãos descendo e subindo, cada uma no seu tempo. As mãos ficam a mais de 28 cm do centro da cabeça.
+- Consequências: a bacia passa a ter animação de posição (`pelvis`), usada para agachar e pular. A câmera recua para 4,9 m nesses clipes. O golpe de um braço só, anterior, sai.
+
+## D-071: corpo com volume de músculo e orçamento de 80 mil triângulos
+
+- Data: 2026-12-25
+- Status: Aceita
+- Contexto: o usuário pediu para o corpo a mesma ideia do crânio: regiões que saltam e que afundam, como na anatomia (o antebraço é mais grosso logo abaixo do cotovelo do que no cotovelo e no pulso), com mais detalhe, textura e sombra.
+- Decisão:
+  - `musculos` (`scripts/blender/detalhe.py`) dá volume por posição no osso e lado do membro: antebraço, deltoide, bíceps, tríceps, coxa, joelho, panturrilha, escápulas e coluna. O personagem continua magro: o volume aparece no antebraço e na perna, e a roupa solta mostra só parte dele;
+  - o tecido ganha malha mais fina e dobras mais fundas na axila, no cotovelo, na cintura e no gancho. Sai o alisamento de normais, que era do sombreamento em faixas e apagava as dobras;
+  - o orçamento sobe de 60 para **80 mil triângulos** por personagem.
+- Consequências: substitui o orçamento da D-067. Medido em 2026-12-25 com **dois** personagens de 75,7 mil triângulos lado a lado em Intel integrada (Arrow Lake): 16,7 ms por quadro (mediana) e 17,6 ms no percentil 95. Falta medir em máquina mais fraca e na tela de batalha.
+
 ## D-070: personagem 3D com luz e sombra reais, sem traço preto
 
 - Data: 2026-12-25

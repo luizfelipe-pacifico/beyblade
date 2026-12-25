@@ -62,6 +62,8 @@ Estado: definido pelo usuário e ainda não executado. Ajustar na primeira vez.
 - Anatomia pedida com foto vira medida no crânio e teste: mandíbula e nuca foram refeitas mais de uma vez no olho. Corpo não tem quina: arredondar toda junção antes de mostrar.
 - Conferir cada clipe em quadros-chave lado a lado antes de abrir no navegador.
 - Limpar a pose do esqueleto entre clipes: osso sem quadro-chave guarda a pose do clipe anterior e desloca o que depende dele (a bey saiu da mão).
+- Corpo também se confere em cor lisa: na textura, o antebraço em cano e a camisa em balão passavam.
+- Passo feito para um estilo antigo se revê quando o estilo muda: o alisamento de normais das faixas apagava as dobras na luz real.
 - Forma da cabeça se confere **sem o cabelo**, de perfil e em cor lisa: o anel na altura dos olhos e a nuca reta passaram rodadas escondidos pelas mechas.
 - Limite de teste sai da medida do modelo bom e do ruim, não de palpite.
 - Relevo do rosto se confere também de frente no render do jogo: o dorso do nariz estava certo na malha e sumia na luz suave.

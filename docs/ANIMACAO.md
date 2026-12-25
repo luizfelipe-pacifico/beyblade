@@ -60,7 +60,8 @@ Os valores ficam em `LUZ`, em `src/content/personagens-3d.js`, e o teste confere
 - `preparo`: recuo antes de esticar o braço, passagem do ponto, mão que contorna em arco do estojo ao lançador, encaixe com um leve tranco e olhar na bey (D-068).
 - `lancar`: recuo curto, puxada que acelera, passagem do ponto e tranco do lançador; os braços descem um depois do outro, e a bey quica ao cair. O pulso se alinha ao cordão enquanto puxa (D-069).
 - `assistindo`: respiração, com o olhar na bey girando.
-- `comemorando`: recuo antes de erguer o punho, passagem do ponto e acomodação.
+- `comemorando`: agacha com os braços para trás, pula e abre os braços em V, passando do ponto (D-072).
+- `festejando`: pulinhos em laço; as mãos descem ao agachar e sobem no pulo, atrasadas e em tempos diferentes.
 - Luz principal a 38° de lado e 38° de altura, com preenchimento abaixo da metade.
 
 Falta: movimento próprio do cabelo e da gola e expressão do rosto.
