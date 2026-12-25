@@ -92,3 +92,30 @@ test('the camera frames the whole character, from the shoes to the tip of the ha
     assert.ok(min > base, `${slug}: feet at ${min.toFixed(2)} m, frame bottom at ${base.toFixed(2)} m`);
   }
 });
+
+test('the walk really moves the legs when the phase comes from the distance walked', async () => {
+  // Regression: the phase pauses the clock, so the cross-fade from idle never ended and Tyson slid in standing still.
+  const { AnimationClip, AnimationMixer, NumberKeyframeTrack, Object3D } = await import('three');
+  const { Personagem3D } = await import('../src/render/personagem-3d.js');
+  const perna = new Object3D();
+  const clip = (nome, valores) => new AnimationClip(nome, 1, [new NumberKeyframeTrack('.position[x]', [0, 0.5, 1], valores)]);
+  const p = Object.create(Personagem3D.prototype);
+  p.canvas = { clientWidth: 10, clientHeight: 10, width: 10 };
+  p.renderer = { getPixelRatio: () => 1, render() {} };
+  p.mixer = new AnimationMixer(perna);
+  p.acoes = {
+    parado: p.mixer.clipAction(clip('parado', [0, 0, 0])),
+    andando: p.mixer.clipAction(clip('andando', [0, 10, 0])),
+    pronto: p.mixer.clipAction(clip('pronto', [3, 3, 3])),
+  };
+  p.tocar('parado');
+  p.desenhar(0.016);
+  p.tocar('andando');
+  p.setFase(0.5);
+  p.desenhar(0.016);
+  assert.ok(Math.abs(perna.position.x - 10) < 0.01, `leg at ${perna.position.x}, expected 10`);
+  // And it still blends into the launch pose at the bowl.
+  p.tocar('pronto');
+  for (let i = 0; i < 30; i++) p.desenhar(0.016);
+  assert.ok(Math.abs(perna.position.x - 3) < 0.01, `launch pose at ${perna.position.x}, expected 3`);
+});

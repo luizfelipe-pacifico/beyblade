@@ -62,8 +62,9 @@ export class Personagem3D {
     this.scene = new Scene();
     this.camera = new PerspectiveCamera(ENQUADRAMENTO.fov, 1, 0.1, 20);
     this.camera.position.set(0, ENQUADRAMENTO.olhar, ENQUADRAMENTO.distancia);
-    this.scene.add(new HemisphereLight('#ffffff', '#3a4466', 1.4));
-    const sol = new DirectionalLight('#ffffff', 2.2);
+    this.scene.add(new HemisphereLight('#ffffff', '#8a93b5', 1.3));
+    // Céu + sol = π: na faixa clara a cor sai igual à do modelo, sem estourar.
+    const sol = new DirectionalLight('#ffffff', Math.PI - 1.3);
     sol.position.set(-2, 3, 2.5); // de cima à esquerda, como a arte 2D
     this.scene.add(sol);
     this.recorte = new DirectionalLight(new Color(luz), 2.6); // luz de recorte na cor do jogador
@@ -125,6 +126,11 @@ export class Personagem3D {
   // Fase 0–1 dentro do clipe (a caminhada segue a distância andada, não o relógio).
   setFase(fase) {
     if (!this.atual || fase == null) return;
+    // Com o relógio parado a transição nunca andaria: a animação da fase entra inteira, já.
+    if (!this.atual.paused) {
+      for (const acao of Object.values(this.acoes)) if (acao !== this.atual) acao.stop();
+      this.atual.stopFading();
+    }
     this.atual.paused = true;
     this.atual.time = fase * this.atual.getClip().duration;
     this.atual.weight = 1;

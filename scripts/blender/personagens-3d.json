@@ -19,34 +19,36 @@
       }
     },
     "estilo": {
-      "cabeca": 1.28,
+      "cabeca": 1.52,
       "perna": 1.06,
       "braco_espessura": 0.85,
       "tronco_largura": 0.92,
-      "pe": 1.15,
-      "mao": 1.1
+      "pe": 1.2,
+      "mao": 1.2
     },
     "cores": {
       "pele": "#f6cfab",
-      "cabelo": "#25397c",
-      "olho": "#7a2c33",
-      "camiseta": "#f5c331",
-      "jaqueta": "#d9363e",
+      "cabelo": "#2f4864",
+      "olho": "#6b2b2b",
+      "camiseta": "#f0cc6a",
+      "jaqueta": "#b8304a",
       "gola": "#f4f4f8",
-      "luva": "#2457c5",
-      "calca": "#4f6d9c",
-      "tenis": "#d8343a",
+      "luva": "#3f7cba",
+      "calca": "#526888",
+      "tenis": "#b8304a",
       "sola": "#f4f4f8",
-      "bone": "#2457c5",
-      "bone_tras": "#d8343a",
-      "bone_aba": "#2457c5",
+      "bone": "#3f7cba",
+      "bone_tras": "#b8304a",
+      "bone_aba": "#b8304a",
       "contorno": "#0d1226",
       "lancador": "#c9ced8",
-      "bey": "#2f6fd6"
+      "bey": "#2f6fd6",
+      "boca": "#7d2f3a",
+      "lingua": "#e08a80"
     },
     "roupa": {
       "aberta": 0.1,
-      "punho": 0.45,
+      "punho": 0.32,
       "folga": {
         "jaqueta": 0.75,
         "camiseta": 0.85,
