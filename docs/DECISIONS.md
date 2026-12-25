@@ -15,6 +15,14 @@ Formato:
 
 ---
 
+## D-062: documentação sempre atual e processos mapeados em esteiras
+
+- Data: 2026-12-25
+- Status: Aceita
+- Contexto: o usuário pediu que todo comando dado atualize a documentação e que os processos sejam mapeados, para criar mais rápido com a mesma qualidade.
+- Decisão: todo pedido atualiza os docs atingidos no mesmo commit, e toda criação que se repete tem uma esteira em [`PROCESSOS.md`](PROCESSOS.md). O card do personagem segue a esteira 3:4 com o Gemini, definida pelo usuário.
+- Consequências: `tests/docs.test.js` falha se um doc ficar fora da lista do `CLAUDE.md`, se um doc listado não existir ou se um comando `npm run` citado não estiver no `package.json`. O teste não garante que o texto esteja certo: isso continua na revisão.
+
 ## D-061: um lançador padrão para todos os personagens, mudando só as cores
 
 - Data: 2026-12-25

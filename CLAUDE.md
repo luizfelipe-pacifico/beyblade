@@ -12,7 +12,8 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 
 - **Documente durante o trabalho, não no fim.** Toda decisão, requisito ou preferência que o usuário disser (ex.: "vamos jogar com controle de PS4") vira uma entrada em `docs/DECISIONS.md` na hora.
 - Descobertas técnicas (limitações de navegador, bugs e causas, valores calibrados) vão no doc do assunto. Se o assunto não tiver doc, **crie um novo `.md` em `docs/`** e adicione-o à lista da seção Documentação.
-- Docs desatualizados devem ser corrigidos no mesmo commit da mudança de código.
+- **Nunca deixe documentação desatualizada (pedido do usuário, D-062).** Todo comando do usuário termina com os docs atingidos atualizados no mesmo commit: doc do assunto, `docs/ROADMAP.md`, este arquivo (comando, estrutura ou doc novo) e `docs/DECISIONS.md` se mudou regra ou preferência.
+- **Mapeie os processos.** Antes de criar algo, siga a esteira em `docs/PROCESSOS.md`; se não houver e o trabalho for se repetir, crie-a junto com a entrega. Ao terminar, anote o que deu retrabalho e otimize a esteira.
 
 ## Stack
 
@@ -47,7 +48,7 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - `src/validate.js`: validação de tudo que chega pela API (`parse*` retorna `{ value }` ou `{ error }`)
 - `app/(jogo)/`: telas do jogo com as abas Início, Personagens e Batalha; `app/design-system/`: galeria do design system
 - `electron/main.js`: janela do Electron (segurança em `docs/SECURITY.md`); `scripts/dev-all.js`: o `dev:all`
-- `scripts/blender/`: geração dos personagens 3D (Python do Blender) e `personagens-3d.json`; `public/3d/` com os `.glb` otimizados (versionados)
+- `scripts/blender/`: geração dos personagens 3D (Python do Blender) e `personagens-3d.json`, com o lançador padrão em `lancador.py` (D-061); `public/3d/` com os `.glb` otimizados (versionados)
 - `src/sim/` (simulação, sem DOM), `src/input/` (controle e teclado → `InputFrame`), `src/render/` (canvas), `src/components/game/` (telas e HUD)
 - `public/art/`, `public/audio/` e `src/content/beys.generated.json`: gerados por `scripts/sync-art.js` (fora do git)
 - `tests/`: testes (`*.test.js`), incluindo os de regressão
@@ -108,6 +109,11 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 Atualize no mesmo commit da mudança (e crie novos arquivos quando surgir um assunto sem doc):
 
 - `docs/DECISIONS.md`: registro de decisões (ler sempre primeiro)
+- `docs/PROCESSOS.md`: esteiras padrão (todo pedido, personagem 3D, card 3:4 com Gemini, bug, física) e aprendizados
+- `docs/ART.md`: padrão visual, retratos, ícone e geração dos personagens 3D
+- `docs/AUDIO.md`: sons sintetizados e receitas
+- `docs/BEYBLADES.md`: catálogo, peças, lançadores e cálculo dos atributos
+- `docs/DESIGN_SYSTEM.md`: identidade, tokens e componentes
 - `docs/CONTROLLERS.md`: DualShock 4, mapeamentos, Gamepad API
 - `docs/ARCHITECTURE.md`: estrutura, módulos, fluxo de dados
 - `docs/DATABASE.md`: schema, migrações, operação do PostgreSQL no Docker
