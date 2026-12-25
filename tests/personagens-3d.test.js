@@ -6,9 +6,9 @@ import { WALK_IN, walkInPose } from '../src/game/walk-in.js';
 test('selection idles while choosing and takes the anime launch pose when locked', () => {
   assert.equal(clipeDaEtapa('character'), 'parado');
   assert.equal(clipeDaEtapa('bey'), 'parado');
-  assert.equal(clipeDaEtapa('ready'), 'pronto');
+  assert.equal(clipeDaEtapa('ready'), 'preparo');
   assert.equal(clipeDaEtapa('qualquer'), 'parado');
-  for (const nome of ['parado', 'andando', 'pronto', 'comemorando']) assert.ok(CLIPES[nome]);
+  for (const nome of ['parado', 'andando', 'preparo', 'pronto', 'comemorando']) assert.ok(CLIPES[nome]);
 });
 
 test('walk phase follows the distance walked, so the feet do not slide while braking', () => {
@@ -30,7 +30,7 @@ test('walk phase follows the distance walked, so the feet do not slide while bra
 
 test('stops walking and takes the launch pose once at the bowl', () => {
   const r = faseDaCaminhada(walkInPose(WALK_IN.andar + 3), WALK_IN.passadas);
-  assert.deepEqual(r, { clipe: 'pronto', fase: null });
+  assert.deepEqual(r, { clipe: 'preparo', fase: null });
 });
 
 test('each side turns toward the centre', () => {
@@ -169,4 +169,59 @@ test('the celebration pulls the arm back before the punch (anticipation, D-063)'
     const lados = Array.from({ length: saida.getCount() }, (_, i) => giro(i).reduce((s, v, k) => s + v * fim[k], 0));
     assert.ok(Math.min(...lados) < -0.05, `${slug}: no anticipation`);
   }
+});
+
+test('the bey starts in the other hand and gets docked under the launcher before the count (D-065)', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { NodeIO } = await import('@gltf-transform/core');
+  const { ALL_EXTENSIONS } = await import('@gltf-transform/extensions');
+  const { MeshoptDecoder } = await import('meshoptimizer');
+  const { Vector3 } = await import('three');
+  await MeshoptDecoder.ready;
+  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+  const publico = new URL('../public', import.meta.url).pathname;
+  for (const slug of slugsComModelo(JSON.parse(await readFile(`${publico}/3d/personagens/index.json`)))) {
+    const raiz = (await io.read(publico + modelo3d(slug))).getRoot();
+    const no = (nome) => raiz.listNodes().find((n) => n.getName() === nome);
+    const posar = (nome, segundos) => {
+      const clipe = raiz.listAnimations().find((a) => a.getName() === nome);
+      for (const c of clipe.listChannels()) {
+        const [t, v] = [c.getSampler().getInput(), c.getSampler().getOutput()];
+        let i = 0;
+        while (i < t.getCount() - 1 && t.getScalar(i) < segundos - 1e-3) i++;
+        const alvo = { rotation: 'setRotation', translation: 'setTranslation', scale: 'setScale' }[c.getTargetPath()];
+        c.getTargetNode()[alvo](v.getElement(i, []));
+      }
+      return clipe.listChannels().reduce((m, c) => Math.max(m, c.getSampler().getInput().getScalar(c.getSampler().getInput().getCount() - 1)), 0);
+    };
+    const dist = (a, b) => new Vector3(...no(a).getWorldTranslation()).distanceTo(new Vector3(...no(b).getWorldTranslation()));
+    for (const clipe of ['parado', 'andando']) {
+      posar(clipe, 0);
+      assert.ok(dist('bey', 'hand_l') < 0.13 && dist('bey', 'hand_r') > 0.25, `${slug}: bey out of the left hand in ${clipe}`);
+    }
+    posar('preparo', 1.5);
+    const presa = dist('bey', 'hand_r');
+    const duracao = posar('preparo', 99);
+    assert.ok(Math.abs(dist('bey', 'hand_r') - presa) < 1e-3, `${slug}: docked bey must not move`);
+    assert.ok(presa < 0.16 && dist('bey', 'hand_l') > 0.1, `${slug}: bey at ${presa.toFixed(2)} m from the launcher hand`);
+    // The launcher arm is stretched: shoulder to wrist close to the whole length of the arm.
+    const reto = dist('upperarm_r', 'hand_r') / (dist('upperarm_r', 'lowerarm_r') + dist('lowerarm_r', 'hand_r'));
+    assert.ok(reto > 0.8, `${slug}: launcher arm at ${reto.toFixed(2)} of its length`);
+    // It fits between arriving at the bowl and the battle, so the count starts with the hand on the cord.
+    assert.ok(WALK_IN.andar + duracao * 60 <= WALK_IN.fim, `${slug}: ${duracao} s is too long`);
+  }
+});
+
+test('a clip that leads to another is not restarted by the screen asking for it every frame', async () => {
+  const { AnimationClip, AnimationMixer, NumberKeyframeTrack, Object3D } = await import('three');
+  const { Personagem3D } = await import('../src/render/personagem-3d.js');
+  const p = Object.create(Personagem3D.prototype);
+  p.mixer = new AnimationMixer(new Object3D());
+  const acao = (nome) => p.mixer.clipAction(new AnimationClip(nome, 1, [new NumberKeyframeTrack('.position[x]', [0, 1], [0, 1])]));
+  p.acoes = { preparo: acao('preparo'), pronto: acao('pronto') };
+  p.tocar('preparo');
+  assert.equal(p.atual, p.acoes.preparo);
+  p.trocar(CLIPES.preparo.depois);
+  p.tocar('preparo');
+  assert.equal(p.atual, p.acoes.pronto);
 });

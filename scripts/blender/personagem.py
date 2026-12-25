@@ -1134,20 +1134,19 @@ def acessorios(corpo, rig, cfg, mats, prop):
                 f.normal_flip()
         pecas.append(peca(nome, bm, mat, {'spine_03': 0.75, 'neck_01': 0.25}, mats))
     costuras(Costura(corpo, rig, lambda nome, bm, mat: (pecas.append(peca(nome, bm, mat, {}, mats)) or pecas[-1])), contexto_roupa(rig, cfg))
-    # Launcher in the right hand (grip + body + the bey on the tip), for the anime ready pose.
-    mao = rig.matrix_world @ rig.data.bones['hand_r'].tail_local
-    # It points along the forearm: down when the arm hangs, at the stadium when the arm aims.
-    braco = (mao - rig.matrix_world @ rig.data.bones['lowerarm_r'].head_local).normalized()
-    mira = Vector((0, -1, 0)).rotation_difference(braco).to_matrix().to_4x4()
-    itens = lancador.pecas()
+    # Launcher held by the grip in the right hand. The bey has a bone of its own, so it can go
+    # from the left hand to the launcher (clip `preparo`).
+    base = base_lancador(rig)
+    ossos_da_bey(rig, base)
+    itens = [(n, m, bm, 'hand_r') for n, m, bm in lancador.pecas()]
     for nome, mat, z, r, h in (('bey_disco', 'lancador', -0.034, 0.04, 0.006), ('bey_anel', 'bey', -0.026, 0.031, 0.004), ('bey_ponta', 'contorno', -0.047, 0.01, 0.009)):
         bm = bmesh.new()
         bmesh.ops.create_cone(bm, cap_ends=True, segments=14, radius1=r * (0.5 if nome == 'bey_ponta' else 1), radius2=r, depth=2 * h)
         bmesh.ops.transform(bm, matrix=Matrix.Translation(Vector((0, -0.06, z))), verts=bm.verts)
-        itens.append((nome, mat, bm))
-    for nome, mat, bm in itens:
-        bmesh.ops.transform(bm, matrix=Matrix.Translation(mao) @ mira, verts=bm.verts)
-        pecas.append(peca(nome, bm, mat, {'hand_r': 1.0}, mats))
+        itens.append((nome, mat, bm, 'bey'))
+    for nome, mat, bm, osso in itens:
+        bmesh.ops.transform(bm, matrix=base, verts=bm.verts)
+        pecas.append(peca(nome, bm, mat, {osso: 1.0}, mats))
     while corpo.data.uv_layers:
         corpo.data.uv_layers.remove(corpo.data.uv_layers[0])
     corpo.data.uv_layers.new(name='UVMap')
@@ -1190,6 +1189,74 @@ def alisar_normais(corpo, nomes):
     me.normals_split_custom_set_from_vertices(normais.tolist())
 
 
+BEY = Vector((0, -0.06, -0.034))  # docked bey, in the launcher
+ALCA = Vector((0.094, -0.043, 0.006))  # pull loop of the winder, in the launcher
+
+
+def palma(rig, lado):
+    """(center, normal out of the palm, across toward the index, fingers) of a hand at rest."""
+    o = rig.data.bones
+    m, dedo0 = o[f'hand_{lado}'].head_local, o[f'middle_01_{lado}'].head_local
+    dedos = (dedo0 - m).normalized()
+    atraves = o[f'index_01_{lado}'].head_local - o[f'pinky_01_{lado}'].head_local
+    atraves = (atraves - dedos * atraves.dot(dedos)).normalized()
+    n = atraves.cross(dedos).normalized()
+    if n.z > 0:  # at rest (A-pose) the palms face down
+        n.negate()
+    return m.lerp(dedo0, 0.75), n, atraves, dedos
+
+
+def base_lancador(rig):
+    """Launcher frame at rest: aims along the fingers, grip across the palm."""
+    centro, n, cima, frente = palma(rig, 'r')
+    tras = -frente
+    m = Matrix((tras.cross(cima), tras, cima)).transposed().to_4x4()
+    return Matrix.Translation(centro + n * 0.022 + cima * 0.012) @ m
+
+
+def ossos_da_bey(rig, base):
+    selecionar(rig)
+    bpy.ops.object.mode_set(mode='EDIT')
+    eb = rig.data.edit_bones
+    b = eb.new('bey')
+    b.head, b.tail = base @ BEY, base @ (BEY + Vector((0, 0, 0.05)))
+    b.parent = eb['hand_r']
+    bpy.ops.object.mode_set(mode='OBJECT')
+
+
+def bey_na_palma(rig, base):
+    """Rest space transform that takes the docked bey to the left palm, top side up."""
+    centro, n, _, _ = palma(rig, 'l')
+    giro = (base.to_3x3() @ Vector((0, 0, 1))).rotation_difference(n).to_matrix().to_4x4()
+    return Matrix.Translation(centro + n * 0.03) @ giro @ Matrix.Translation(-(base @ BEY))
+
+
+def guardar_bey(rig, quadros, na_palma):
+    """Keys the bey bone: following the left hand, or docked (identity)."""
+    # Bones without keys keep the pose of the previous clip: back to rest before measuring.
+    for osso in rig.pose.bones:
+        osso.matrix_basis = Matrix()
+    pb = rig.pose.bones['bey']
+    pb.rotation_mode = 'QUATERNION'
+    antes = None
+    for q, na_mao in quadros:
+        bpy.context.scene.frame_set(q)
+        if na_mao:
+            mao = rig.pose.bones['hand_l']
+            alvo = mao.matrix @ mao.bone.matrix_local.inverted() @ na_palma @ pb.bone.matrix_local
+            pai = pb.parent
+            local = (pai.matrix @ pai.bone.matrix_local.inverted() @ pb.bone.matrix_local).inverted() @ alvo
+        else:
+            local = Matrix()
+        loc, rot, _ = local.decompose()
+        if antes and antes.dot(rot) < 0:
+            rot.negate()
+        antes = rot
+        pb.location, pb.rotation_quaternion = loc, rot
+        pb.keyframe_insert('location', frame=q)
+        pb.keyframe_insert('rotation_quaternion', frame=q)
+
+
 def abaixar_bracos(rig):
     # The MPFB rig rests in A-pose; the character stands with the arms down.
     pose = {}
@@ -1211,7 +1278,10 @@ def chave(rig, quadro, poses):
         mundo = Quaternion()
         for eixo, graus in rotacoes:
             mundo = Quaternion(Vector(eixo), math.radians(graus)) @ mundo
-        pb.rotation_quaternion = rest.inverted() @ mundo @ rest
+        novo = rest.inverted() @ mundo @ rest
+        if pb.rotation_quaternion.dot(novo) < 0:
+            novo.negate()  # same side as the last key, or the in-betweens go the long way around
+        pb.rotation_quaternion = novo
         pb.keyframe_insert('rotation_quaternion', frame=quadro)
 
 
@@ -1234,28 +1304,38 @@ def fechar_maos(rig, graus):
     return pose
 
 
-def mirar(rig, alvos, frente):
-    """Two-bone IK solved once: rotations (in chave's rest axes) that take each hand to its
-    target, elbows out and down, hands pointing at `frente`."""
+def giro_da_mao(rig, lado, dedos, normal):
+    """Rotation of a hand from rest: fingers toward `dedos`, palm facing `normal`."""
+    _, n, _, d = palma(rig, lado)
+    q = d.rotation_difference(dedos.normalized())
+    eixo = dedos.normalized()
+    plano = lambda v: (v - eixo * v.dot(eixo)).normalized()
+    a, b = plano(q @ n), plano(normal)
+    ang = math.atan2(eixo.dot(a.cross(b)), a.dot(b))
+    return Quaternion(eixo, ang) @ q
+
+
+def braco(rig, lado, punho, giro):
+    """Two-bone IK solved once: rotations (in chave's rest axes) that take the wrist to `punho`
+    with the hand turned by `giro`, elbow out and down."""
+    o = rig.data.bones
+    a, b, m = (o[f'{n}_{lado}'].head_local for n in ('upperarm', 'lowerarm', 'hand'))
+    l1, l2 = (b - a).length, (m - b).length
+    ida = punho - a
+    if ida.length > (l1 + l2) * 0.995:
+        print(f'ALTURA fora do alcance: mao {lado}, faltam {ida.length - (l1 + l2) * 0.995:.3f} m')
+    dist = min(ida.length, (l1 + l2) * 0.995)
+    ida.normalize()
+    x = (l1 * l1 - l2 * l2 + dist * dist) / (2 * dist)
+    polo = Vector((1 if lado == 'l' else -1, 0.2, -0.75))
+    polo = (polo - ida * polo.dot(ida)).normalized()
+    cotovelo = a + ida * x + polo * math.sqrt(max(0.0, l1 * l1 - x * x))
+    q1 = (b - a).rotation_difference(cotovelo - a)
+    q2 = (m - b).rotation_difference(a + ida * dist - cotovelo)
     pose = {}
-    for lado, alvo in alvos.items():
-        o = rig.data.bones
-        a, b = o[f'upperarm_{lado}'].head_local, o[f'lowerarm_{lado}'].head_local
-        m, dedo = o[f'hand_{lado}'].head_local, o[f'hand_{lado}'].tail_local
-        l1, l2 = (b - a).length, (m - b).length
-        ida = alvo - a
-        dist = min(ida.length, (l1 + l2) * 0.98)
-        ida.normalize()
-        x = (l1 * l1 - l2 * l2 + dist * dist) / (2 * dist)
-        polo = Vector((1 if lado == 'l' else -1, 0.2, -0.75))
-        polo = (polo - ida * polo.dot(ida)).normalized()
-        cotovelo = a + ida * x + polo * math.sqrt(max(0.0, l1 * l1 - x * x))
-        q1 = (b - a).rotation_difference(cotovelo - a)
-        q2 = (m - b).rotation_difference(a + ida * dist - cotovelo)
-        q3 = (dedo - m).rotation_difference(frente)
-        for osso, q in ((f'upperarm_{lado}', q1), (f'lowerarm_{lado}', q1.inverted() @ q2), (f'hand_{lado}', q2.inverted() @ q3)):
-            eixo, ang = q.to_axis_angle()
-            pose[osso] = [(tuple(eixo), math.degrees(ang))]
+    for osso, q in (('upperarm', q1), ('lowerarm', q1.inverted() @ q2), ('hand', q2.inverted() @ giro)):
+        eixo, ang = q.to_axis_angle()
+        pose[f'{osso}_{lado}'] = [(tuple(eixo), math.degrees(ang))]
     return pose
 
 
@@ -1265,6 +1345,81 @@ def juntar(*dicts):
         for k, v in d.items():
             out.setdefault(k, []).extend(v)
     return out
+
+
+PREPARO = {'braco': 13, 'chega': 26, 'encaixa': 33, 'trava': 39, 'desce': 45, 'alca': 56, 'fecha': 60, 'fim': 66}
+
+
+def lancamento(rig, nova):
+    """`preparo`: the launcher arm stretches and stays still, the left hand docks the bey from
+    below, twists it to lock, and takes the pull loop. `pronto`: holds that pose for the count."""
+    o = rig.data.bones
+    base = base_lancador(rig)
+    na_palma = bey_na_palma(rig, base)
+    t_ = PREPARO
+    # Right arm: almost straight, launcher level, in front of the middle of the chest.
+    ombro = o['upperarm_r'].head_local
+    alcance = (o['lowerarm_r'].head_local - ombro).length + (o['hand_r'].head_local - o['lowerarm_r'].head_local).length
+    punho_r = ombro + Vector((0.44, -1, -0.12)).normalized() * alcance * 0.84
+    giro_r = giro_da_mao(rig, 'r', Vector((0, -1, 0)), Vector((1, 0, 0)))
+    no_mundo = lambda p: punho_r + giro_r @ (base @ p - o['hand_r'].head_local)
+    direita = braco(rig, 'r', punho_r, giro_r)
+    # Left hand: palm up carrying the bey, then palm down on the loop.
+    m_l, cima = o['hand_l'].head_local, Vector((0, 0, 1))
+    leva = lambda graus: giro_da_mao(rig, 'l', Vector((-math.sin(math.radians(graus)), -math.cos(math.radians(graus)), 0)), cima)
+    bey_l = na_palma @ (base @ BEY)
+    sob = lambda g, dz: no_mundo(BEY) + Vector((0, 0, dz)) - leva(g) @ (bey_l - m_l)
+    puxa = giro_da_mao(rig, 'l', Vector((-0.75, -0.65, 0)), Vector((-0.2, 0.25, -1)))
+    centro_l = palma(rig, 'l')[0]
+    dedos_l = o['middle_01_l'].tail_local
+    na_alca = lambda folga: no_mundo(ALCA) + Vector((folga, folga * 0.4, 0)) - puxa @ (centro_l.lerp(dedos_l, 0.6) - m_l)
+    suave = lambda x: x * x * (3 - 2 * x)
+
+    def esquerda(q):
+        """(wrist, hand rotation, finger curl) of the left hand at a frame."""
+        chaves = (
+            (t_['chega'], sob(35, -0.085), leva(35), 22), (t_['encaixa'], sob(35, 0), leva(35), 26),
+            (t_['trava'], sob(48, 0), leva(48), 30), (t_['desce'], sob(42, -0.06), leva(42), 8),
+            (t_['alca'], na_alca(0.012), puxa, 14), (t_['fecha'], na_alca(0), puxa, 74), (t_['fim'], na_alca(0.004), puxa, 78),
+        )
+        for (q0, p0, g0, d0), (q1, p1, g1, d1) in zip(chaves, chaves[1:]):
+            if q <= q1:
+                k = suave(max(0.0, (q - q0) / (q1 - q0)))
+                return p0.lerp(p1, k), g0.slerp(g1, k), d0 + (d1 - d0) * k
+        return chaves[-1][1:]
+
+    def corpo(k, f=0.0, cab=0.0):
+        """Launch stance, from standing (0) to set (1): front leg bent, back leg firm."""
+        return {
+            'thigh_l': [((0, 1, 0), -13 * k), ((1, 0, 0), -14 * k)], 'thigh_r': [((0, 1, 0), 11 * k), ((1, 0, 0), 4 * k)],
+            'calf_l': [((1, 0, 0), 20 * k)], 'calf_r': [((1, 0, 0), 6 * k)],
+            'foot_l': [((0, 1, 0), 10 * k), ((1, 0, 0), -6 * k)], 'foot_r': [((0, 1, 0), -9 * k)],
+            'spine_02': [((1, 0, 0), 6 * k + f)],
+            'head': [((1, 0, 0), -7 * k + cab)],
+        }
+
+    nova('preparo')
+    solto = juntar(abaixar_bracos(rig), fechar_maos(rig, {'l': 26, 'r': 62}))
+    chave(rig, 0, juntar(solto, corpo(0.0), {'hand_l': [((1, 0, 0), 0)], 'hand_r': [((1, 0, 0), 0)], 'lowerarm_l': [((1, 0, 0), -14)], 'lowerarm_r': [((1, 0, 0), -20)]}))
+    # Anticipation: a small dip and the arm goes back before it shoots forward.
+    chave(rig, 5, juntar(solto, corpo(0.12, 4), {'upperarm_r': [((1, 0, 0), 14)], 'lowerarm_l': [((1, 0, 0), -30)], 'lowerarm_r': [((1, 0, 0), -34)]}))
+    dedos = lambda e: fechar_maos(rig, {'l': e, 'r': 62})
+    chave(rig, t_['braco'] - 2, juntar(direita, corpo(1.1)))  # past the pose, then it settles
+    chave(rig, t_['braco'] + 3, juntar(direita, corpo(1.0)))
+    for q in range(t_['chega'], t_['fim'] + 1):
+        p, g, d = esquerda(q)
+        toque = 1.2 * max(0.0, 1 - abs(q - t_['encaixa']) / 3)  # the body gives a little at the click
+        olha = 5 * max(0.0, 1 - abs(q - 36) / 14)  # eyes on the bey while it docks, then ahead
+        chave(rig, q, juntar(direita, braco(rig, 'l', p, g), dedos(d), corpo(1.0, -toque, olha)))
+    guardar_bey(rig, [(q, True) for q in range(0, t_['encaixa'] + 1)] + [(q, False) for q in (t_['encaixa'] + 1, t_['fim'])], na_palma)
+
+    nova('pronto')
+    p, g, d = esquerda(t_['fim'])
+    fim = juntar(direita, braco(rig, 'l', p, g), dedos(d))
+    for q in range(0, 61, 10):
+        f = math.sin(q / 60 * 2 * math.pi)
+        chave(rig, q, juntar(fim, corpo(1.0, f, -f * 0.6)))
+    guardar_bey(rig, [(0, False), (60, False)], na_palma)
 
 
 def animar(rig):
@@ -1318,20 +1473,13 @@ def animar(rig):
             'spine_02': [((1, 0, 0), -5 * corpo_)],
             'head': [((1, 0, 0), -6 * cab)],
         }))
-    # pronto: the anime ready pose (G-Rev art): wide stance, knees a little bent, leaning in,
-    # both arms forward at the chest aiming the launcher. Held, breathing.
-    nova('pronto')
-    ombro = rig.data.bones['upperarm_l'].head_local
-    mira = juntar(fechar_maos(rig, {'l': 68, 'r': 62}), mirar(rig, {'r': Vector((-0.03, ombro.y - 0.29, ombro.z - 0.07)), 'l': Vector((0.055, ombro.y - 0.29, ombro.z - 0.08))}, Vector((0, -1, 0))))
-    for q in range(0, 61, 10):
-        f = math.sin(q / 60 * 2 * math.pi)
-        chave(rig, q, juntar(mira, {
-            'thigh_l': [((0, 1, 0), -13), ((1, 0, 0), -8)], 'thigh_r': [((0, 1, 0), 13), ((1, 0, 0), -8)],
-            'calf_l': [((1, 0, 0), 14 + f)], 'calf_r': [((1, 0, 0), 14 + f)],
-            'foot_l': [((0, 1, 0), 10)], 'foot_r': [((0, 1, 0), -10)],
-            'spine_02': [((1, 0, 0), 7 + f)],
-            'head': [((1, 0, 0), -9)],
-        }))
+    lancamento(rig, nova)
+    # Outside the launch sequence the bey rides in the left hand.
+    na_palma = bey_na_palma(rig, base_lancador(rig))
+    for acao in acoes:
+        if acao.name in ('parado', 'andando', 'comemorando'):
+            rig.animation_data.action = acao
+            guardar_bey(rig, [(q, True) for q in range(0, int(acao.frame_range[1]) + 1, 2)], na_palma)
     bpy.context.scene.render.fps = FPS
     rig.animation_data.action = acoes[0]
     return acoes
@@ -1351,14 +1499,13 @@ def preview(rig, png):
     quadros = []
     for nome, acao, quadro, pos, rot in (
         ('frente', 'parado', 0, (0, -3.6, 0.7), (90, 0, 0)),
-        ('lado', 'andando', 6, (3.6, 0, 0.7), (90, 0, 90)),
-        ('costas', 'comemorando', 30, (0, 3.6, 0.7), (90, 0, 180)),
-        ('pronto', 'pronto', 0, (1.6, -3.2, 0.8), (90, 0, 27)),
-        ('pronto-frente', 'pronto', 0, (0, -3.6, 0.7), (90, 0, 0)),
-        ('pronto-lado', 'pronto', 0, (3.6, 0, 0.7), (90, 0, 90)),
-        ('rosto', 'parado', 0, (0, -1.5, 1.24), (90, 0, 0)),
-        ('rosto34', 'parado', 0, (0.95, -1.15, 1.24), (90, 0, 40)),
-        ('rostolado', 'parado', 0, (1.5, 0.05, 1.24), (90, 0, 90)),
+        ('p1', 'preparo', 5, (2.6, -2.5, 0.8), (90, 0, 46)),
+        ('p2', 'preparo', 20, (2.6, -2.5, 0.8), (90, 0, 46)),
+        ('p3', 'preparo', 27, (2.6, -2.5, 0.8), (90, 0, 46)),
+        ('p4', 'preparo', 33, (2.6, -2.5, 0.8), (90, 0, 46)),
+        ('p5', 'preparo', 45, (2.6, -2.5, 0.8), (90, 0, 46)),
+        ('p6', 'preparo', 66, (2.6, -2.5, 0.8), (90, 0, 46)),
+        ('pfrente', 'pronto', 0, (0, -3.6, 0.7), (90, 0, 0)),
     ):
         rig.animation_data.action = bpy.data.actions[acao]
         sc.frame_set(quadro)

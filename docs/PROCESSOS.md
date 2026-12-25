@@ -58,3 +58,4 @@ Estado: definido pelo usuário e ainda não executado. Ajustar na primeira vez.
 - Ver em tamanho grande e na mesma pose: a miniatura esconde defeito.
 - Julgar pelo render do jogo: a prévia do Blender é mais escura e sem o traço.
 - Gerador com teste antes do lote: um personagem aprovado vem antes dos outros.
+- Limpar a pose do esqueleto entre clipes: osso sem quadro-chave guarda a pose do clipe anterior e desloca o que depende dele (a bey saiu da mão).

@@ -25,26 +25,29 @@ export function luzes({ lado, altura, preenchimento } = LUZ) {
   };
 }
 
-// Animações gravadas pelo script do Blender, todas em laço menos a comemoração.
+// Animações gravadas pelo script do Blender. `depois` é o clipe que entra quando este termina.
+// "preparo" é o ritual do lançamento: braço do lançador à frente, a outra mão encaixa a bey por
+// baixo e vai para a alça do cordão. Emenda em "pronto", a mesma pose parada, para a contagem.
 // "pronto" é a pose de lançamento do anime (pernas abertas, lançador apontado no peito):
 // a posição final de cada tela, como os bladers ficam antes do "3, 2, 1, Let it rip!".
 export const CLIPES = {
   parado: { laco: true },
   andando: { laco: true },
+  preparo: { laco: false, depois: 'pronto' },
   pronto: { laco: true },
   comemorando: { laco: false },
 };
 
-// Etapa da seleção → animação: escolhendo e girando o carrossel, parado; travado, pronto.
+// Etapa da seleção → animação: escolhendo e girando o carrossel, parado; travado, prepara e fica pronto.
 // A comemoração fica para a vitória.
-const POR_ETAPA = { character: 'parado', bey: 'parado', ready: 'pronto' };
+const POR_ETAPA = { character: 'parado', bey: 'parado', ready: 'preparo' };
 export const clipeDaEtapa = (etapa) => POR_ETAPA[etapa] ?? 'parado';
 
 // Um ciclo do clipe "andando" tem dois passos. Como nos quadros do GBA, o passo segue a
 // distância andada, não o relógio: freando, a perna desacelera junto e o pé não escorrega.
 export function faseDaCaminhada(pose, passadas) {
-  // Chegou à borda do prato: pose de lançamento, como no anime.
-  if (pose.fase !== 'andando') return { clipe: 'pronto', fase: null };
+  // Chegou à borda do prato: encaixa a bey e pega o cordão, antes da contagem.
+  if (pose.fase !== 'andando') return { clipe: 'preparo', fase: null };
   const ciclos = (pose.avanco * passadas) / 2;
   return { clipe: 'andando', fase: ciclos - Math.floor(ciclos) };
 }

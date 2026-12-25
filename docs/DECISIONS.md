@@ -15,6 +15,14 @@ Formato:
 
 ---
 
+## D-065: ritual do lançamento: uma mão no lançador, a outra encaixa a bey e pega o cordão
+
+- Data: 2026-12-25
+- Status: Aceita
+- Contexto: o usuário apontou que, com o lançador numa mão, a bey deve estar na outra, e descreveu a sequência.
+- Decisão: a bey fica na mão esquerda parado e andando. No clipe `preparo` (2,2 s), o braço do lançador vai à frente e fica firme, a esquerda encaixa a bey por baixo, gira para travar, desce e segura a alça do cordão; `pronto` mantém essa pose na contagem. Toca ao travar a escolha e ao chegar ao prato.
+- Consequências: a bey tem osso próprio (`bey`). O braço do lançador chega a 84% do comprimento, e não 100%, porque a outra mão precisa alcançar a parte de baixo. Pesquisa: guias e regras confirmam bey presa antes da contagem, lançador nivelado, puxada reta e soltura no fim da contagem ([guia](https://grandavehousing.calpoly.edu/news/beyblade-x-mastering-the-ripcord), [regras da WBO](https://cdn.shopify.com/s/files/1/1704/1809/files/wborules.pdf)); a posição dos braços é a pedida pelo usuário. Falta a puxada do cordão na largada.
+
 ## D-064: personagens 3D originais, com crânio em proporção real; piloto Ravi Torrente
 
 - Data: 2026-12-25

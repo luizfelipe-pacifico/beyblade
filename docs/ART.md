@@ -121,7 +121,7 @@ Como o script monta o personagem:
 6. **Rosto e cabelo:** traços desenhados na superfície do crânio; casca raspada mais mechas em curva, cada uma dividida em pontas.
 7. **Texturas** (`pintar`): cabelo, malha, lona e tecido pintados por código, em 512 px e repetíveis.
 8. **Lançador padrão** (`lancador.py`, D-061), só com as cores do personagem.
-9. **Animações** `parado`, `andando`, `pronto` e `comemorando`, pelas regras de [`ANIMACAO.md`](ANIMACAO.md).
+9. **Animações** `parado`, `andando`, `preparo` (encaixa a bey, D-065), `pronto` e `comemorando`, pelas regras de [`ANIMACAO.md`](ANIMACAO.md).
 
 | Tipo de crânio | Índice (largura ÷ comprimento × 100) |
 | --- | --- |

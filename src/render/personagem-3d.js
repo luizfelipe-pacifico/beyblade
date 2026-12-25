@@ -101,7 +101,13 @@ export class Personagem3D {
     this.scene.add(modelo);
     this.mixer = new AnimationMixer(modelo);
     this.acoes = Object.fromEntries(gltf.animations.map((a) => [a.name, this.mixer.clipAction(a)]));
-    this.tocar(this.clipe ?? 'parado');
+    this.mixer.addEventListener('finished', () => {
+      const depois = CLIPES[this.clipe]?.depois;
+      if (depois) this.trocar(depois);
+    });
+    const pedido = this.clipe ?? 'parado';
+    this.clipe = null;
+    this.tocar(pedido);
     return true;
   }
 
@@ -115,9 +121,16 @@ export class Personagem3D {
     if (this.modelo) this.modelo.rotation.y = radianos;
   }
 
-  // Troca de animação com transição curta; a comemoração fica parada no último quadro.
+  // A tela pede o mesmo clipe a cada quadro: só um pedido novo troca a animação, para o clipe que
+  // emenda em outro (`depois`) não recomeçar. Com movimento reduzido, vai direto para a pose final.
   tocar(nome) {
+    if (this.clipe === nome) return;
     this.clipe = nome;
+    this.trocar((this.movimentoReduzido && CLIPES[nome]?.depois) || nome);
+  }
+
+  // Transição curta; clipe sem laço fica parado no último quadro.
+  trocar(nome) {
     const acao = this.acoes?.[nome];
     if (!acao) return;
     if (this.atual === acao) return;
