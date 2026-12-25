@@ -33,7 +33,7 @@ Formato:
 - Status: Aceita
 - Contexto: o usuário achou o personagem liso e sem textura e pediu muito mais detalhe.
 - Decisão: `scripts/blender/detalhe.py` soma quatro camadas: relevo do tecido (cor e mapa de normal), dobras esculpidas, sombra por vértice (oclusão, vincos, rubor, raiz do cabelo) e pespontos. O orçamento sobe de 24 para **60 mil triângulos** por personagem.
-- Consequências: substitui o orçamento da D-064. O `.glb` do Ravi foi de cerca de 0,5 para 2,1 MB. **O desempenho em GPU integrada ainda não foi medido**; se faltar quadro, o primeiro corte é nas mechas.
+- Consequências: substitui o orçamento da D-064. O `.glb` do Ravi foi de cerca de 0,6 para 2,5 MB. **O desempenho em GPU integrada ainda não foi medido**; se faltar quadro, o primeiro corte é nas mechas.
 
 ## D-066: o turnaround aprovado é a referência do Ravi, com nota mínima 9
 
