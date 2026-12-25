@@ -224,7 +224,7 @@ def regiao(osso, co, ctx, base_pe):
 
 
 # How far each piece of clothing sits above the skin, in meters (loose clothes, as in the anime).
-VOLUME = {'pele': 0.0, 'luva': 0.004, 'calca': 0.018, 'tenis': 0.02, 'sola': 0.022, 'jaqueta': 0.022, 'punho': 0.024, 'camiseta': 0.012}
+VOLUME = {'pele': 0.0, 'luva': 0.004, 'calca': 0.018, 'tenis': 0.02, 'sola': 0.022, 'jaqueta': 0.022, 'punho': 0.024, 'camiseta': 0.02}
 
 
 def volume(reg, co, ctx):
@@ -280,10 +280,65 @@ def soltar(bm, osso, reg_vert, ctx, folga):
                 continue  # medial side: stays on the body
             k = folga.get('jaqueta' if reg == 'punho' else reg, 0.6)
             v.co = eixo(v.co) + radial * (r + (alvo - r) * k)
+    cair(bm, osso, reg_vert, ctx)
+    pendurar(bm, osso, reg_vert, ctx)
     pano = [v for v in bm.verts if reg_vert.get(v) in ROUPA_SOLTA
             and all(reg_vert.get(o) in ROUPA_SOLTA for e in v.link_edges for o in e.verts)]
     for _ in range(4):
         bmesh.ops.smooth_vert(bm, verts=pano, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+
+
+def cair(bm, osso, reg_vert, ctx):
+    """Below the chest a loose shirt and jacket fall straight: at each angle around the body
+    the cloth is never closer to the axis than it was higher up. No pinched waist."""
+    tronco = [v for v in bm.verts if reg_vert.get(v) in ('camiseta', 'jaqueta', 'punho') and osso(v) in TRONCO]
+    if not tronco:
+        return
+    cy = sum(v.co.y for v in tronco) / len(tronco)
+    peito = ctx['osso']('spine_03')[0].z
+    setor = lambda v: round(math.atan2(v.co.y - cy, v.co.x) / (2 * math.pi) * 24) % 24
+    raio = lambda v: math.hypot(v.co.x, v.co.y - cy)
+    por_setor = {}
+    for v in tronco:
+        if v.co.z <= peito + 0.03:
+            por_setor.setdefault(setor(v), []).append(v)
+    for vs in por_setor.values():
+        vs.sort(key=lambda v: -v.co.z)
+        maior = 0.0
+        for v in vs:
+            r = raio(v)
+            maior = max(maior, r)
+            if r > 1e-6 and r < maior:
+                k = 0.85 * (maior - r) / r
+                v.co.x += v.co.x * k
+                v.co.y += (v.co.y - cy) * k
+
+
+def pendurar(bm, osso, reg_vert, ctx):
+    """A loose shirt hangs from the chest straight down: no curve under the pecs and no groove
+    between them, which on a slim boy read as a bust. Each front vertex of the torso moves
+    forward to the most prominent point at or above its height (front is -Y)."""
+    bm.normal_update()
+    frente = [v for v in bm.verts if reg_vert.get(v) in ('camiseta', 'jaqueta') and osso(v) in TRONCO
+              and v.normal.y < -0.35 and v.co.z > ctx['barra_camiseta'] - 0.01]
+    if not frente:
+        return
+    faixa = lambda z: round(z / 0.015)
+    mais_a_frente = {}
+    for v in frente:
+        k = faixa(v.co.z)
+        mais_a_frente[k] = min(mais_a_frente.get(k, v.co.y), v.co.y)
+    # Walk from the top down, carrying the most forward point: the cloth falls from it.
+    pendura, atual = {}, None
+    for k in sorted(mais_a_frente, reverse=True):
+        atual = mais_a_frente[k] if atual is None else min(atual, mais_a_frente[k])
+        pendura[k] = atual
+    meia = max(abs(v.co.x) for v in frente)
+    for v in frente:
+        # Full drape in the middle, fading toward the sides, so the torso keeps its round sides.
+        peso = max(0.0, 1.0 - (abs(v.co.x) / meia) ** 2)
+        alvo = pendura[faixa(v.co.z)]
+        v.co.y += (alvo - v.co.y) * 0.9 * peso
 
 
 def vestir(corpo, rig, cfg, mats):
