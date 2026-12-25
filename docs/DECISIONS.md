@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-078: enquadramentos por peça na prévia dos personagens 3D
+
+- Data: 2026-12-25
+- Status: Aceita (pedido do usuário)
+- Decisão: além de corpo e rosto, a prévia tem camisa, estojo, lançador, bey, bermuda e tênis (`ENQUADRAMENTOS` em `src/content/personagens-3d.js`). A câmera mira os ossos da peça e **segue a animação**; cada peça abre na vista em que aparece melhor.
+- Consequências: o quadro é da câmera, e não mais um canvas três vezes maior. Peça nova = uma linha na tabela. As telas do jogo continuam em `corpo`, mas podem usar os outros.
+
 ## D-077: tênis casual construído por seções, com medidas de tênis reais
 
 - Data: 2026-12-25

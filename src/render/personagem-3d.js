@@ -4,12 +4,12 @@
 import {
   AnimationMixer, BackSide, Color, DataTexture, DirectionalLight, HemisphereLight, LinearFilter, LoopOnce, LoopRepeat,
   Mesh, MeshBasicMaterial, MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PlaneGeometry,
-  PMREMGenerator, Scene, ShadowMaterial, SkinnedMesh, SRGBColorSpace, WebGLRenderer,
+  PMREMGenerator, Scene, ShadowMaterial, SkinnedMesh, SRGBColorSpace, Vector3, WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { CLIPES, ENQUADRAMENTO, luzes } from '../content/personagens-3d.js';
+import { CLIPES, ENQUADRAMENTO, ENQUADRAMENTOS, luzes } from '../content/personagens-3d.js';
 
 const ESPESSURA = 0.0009; // metros: a borda só firma a silhueta, não é mais um traço de desenho
 const FILETE = 0.0022; // luz do jogador em volta da silhueta
@@ -186,6 +186,32 @@ export class Personagem3D {
     if (this.modelo) this.modelo.rotation.y = radianos;
   }
 
+  setEnquadramento(nome) {
+    this.quadro = ENQUADRAMENTOS[nome]?.ossos ? ENQUADRAMENTOS[nome] : null;
+  }
+
+  // Leva a câmera até o quadro pedido: o corpo inteiro (a distância vem do clipe) ou uma peça de
+  // perto, seguindo os ossos dela na animação.
+  mover(segundos) {
+    const alvo = new Vector3(0, ENQUADRAMENTO.olhar, 0);
+    let [distancia, subir] = [this.distancia ?? ENQUADRAMENTO.distancia, 0];
+    const ossos = (this.quadro?.ossos ?? []).map((n) => this.modelo?.getObjectByName(n)).filter(Boolean);
+    if (ossos.length) {
+      const p = new Vector3();
+      this.modelo.updateMatrixWorld(true);
+      alvo.set(0, 0, 0);
+      for (const o of ossos) alvo.add(o.getWorldPosition(p));
+      alvo.divideScalar(ossos.length).y += this.quadro.acima;
+      ({ distancia, subir } = this.quadro);
+    }
+    const lugar = new Vector3(alvo.x, alvo.y + subir, alvo.z + Math.sqrt(distancia ** 2 - subir ** 2));
+    const k = this.movimentoReduzido ? 1 : Math.min(1, segundos * 6);
+    this.mira ??= new Vector3(0, ENQUADRAMENTO.olhar, 0);
+    this.mira.lerp(alvo, k);
+    this.camera.position.lerp(lugar, k);
+    this.camera.lookAt(this.mira);
+  }
+
   // A tela pede o mesmo clipe a cada quadro: só um pedido novo troca a animação, para o clipe que
   // emenda em outro (`depois`) não recomeçar. Com movimento reduzido, vai direto para a pose final.
   tocar(nome) {
@@ -234,10 +260,7 @@ export class Personagem3D {
       else this.mixer.update(0);
     }
     if (this.modelo) this.modelo.rotation.y = this.virada;
-    if (this.camera && this.distancia) {
-      const z = this.camera.position.z;
-      this.camera.position.z = this.movimentoReduzido ? this.distancia : z + (this.distancia - z) * Math.min(1, segundos * 6);
-    }
+    if (this.camera) this.mover(segundos);
     this.renderer.render(this.scene, this.camera);
   }
 

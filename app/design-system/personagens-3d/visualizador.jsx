@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Personagem3D, useModelos3d } from '@/components/game/personagem-3d';
-import { CLIPES } from '@/content/personagens-3d';
+import { CLIPES, ENQUADRAMENTOS } from '@/content/personagens-3d';
 
 const NOMES = { parado: 'Parado', andando: 'Andando', preparo: 'Encaixar a bey', pronto: 'Na contagem', lancar: 'Puxar o cordão', assistindo: 'Assistindo', comemorando: 'Comemorando', festejando: 'Festejando' };
 const VISTAS = [['Frente', 0], ['3/4', 35], ['Lado', 90], ['Costas', 180]];
@@ -16,7 +16,7 @@ export function Visualizador() {
   const [clipe, setClipe] = useState('parado');
   const [graus, setGraus] = useState(0);
   const [girando, setGirando] = useState(false);
-  const [zoom, setZoom] = useState(1);
+  const [quadro, setQuadro] = useState('corpo');
   const slug = escolhido ?? slugs[0];
 
   useEffect(() => {
@@ -24,6 +24,12 @@ export function Visualizador() {
     const id = setInterval(() => setGraus((g) => (g + 1) % 360), 33);
     return () => clearInterval(id);
   }, [girando]);
+
+  // Cada peça abre na vista em que aparece melhor; depois dá para virar à vontade.
+  const enquadrar = (id) => {
+    setQuadro(id);
+    if (!girando && ENQUADRAMENTOS[id].vista != null) setGraus(ENQUADRAMENTOS[id].vista);
+  };
 
   return (
     <main className="grid h-dvh grid-cols-[18rem_1fr] bg-tinta text-papel">
@@ -41,8 +47,7 @@ export function Visualizador() {
           <Opcao ativa={girando} onClick={() => setGirando((v) => !v)}>Girar</Opcao>
         </Grupo>
         <Grupo titulo="Enquadramento">
-          <Opcao ativa={zoom === 1} onClick={() => setZoom(1)}>Corpo</Opcao>
-          <Opcao ativa={zoom > 1} onClick={() => setZoom(3)}>Rosto</Opcao>
+          {Object.entries(ENQUADRAMENTOS).map(([id, q]) => <Opcao key={id} ativa={quadro === id} onClick={() => enquadrar(id)}>{q.nome}</Opcao>)}
         </Grupo>
       </aside>
       <section className="relative overflow-hidden bg-[color-mix(in_oklch,var(--papel),var(--tinta)_32%)]">
@@ -52,10 +57,11 @@ export function Visualizador() {
             slug={slug}
             clipe={clipe}
             virada={(graus * Math.PI) / 180}
+            enquadramento={quadro}
             luz="var(--p1)"
             label={`${slug}, ${NOMES[clipe]}`}
-            className="absolute inset-x-0 top-0 w-full"
-            style={{ height: `${zoom * 100}%`, position: 'absolute', top: zoom > 1 ? '-15%' : 0 }}
+            className="absolute inset-0 h-full w-full"
+            style={{ position: 'absolute' }}
           />
         ) : null}
       </section>

@@ -137,7 +137,7 @@ Como o script monta o personagem:
 
 **Conferir com a referência (regra do usuário, D-060), sempre que o modelo mudar:**
 
-1. Abrir a ficha do personagem e a prévia ao vivo em `http://localhost:5000/design-system/personagens-3d`, que usa o render do jogo.
+1. Abrir a ficha do personagem e a prévia ao vivo em `http://localhost:5000/design-system/personagens-3d`, que usa o render do jogo. Em **Enquadramento** a câmera vai para cada peça (rosto, camisa, estojo, lançador, bey, bermuda e tênis) e a acompanha na animação (D-078).
    Compare em tamanho grande e na mesma pose: miniatura esconde defeito.
 2. Medir na imagem, não só olhar: cores por amostra de pixel e proporções (alturas de cabeça, altura do gancho).
 3. Listar os principais pontos que destoam, do mais visível ao menos, corrigir e comparar de novo.

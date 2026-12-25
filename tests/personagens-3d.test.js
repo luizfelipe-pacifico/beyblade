@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clipeDaEtapa, faseDaCaminhada, viradaDoLado, slugsComModelo, modelo3d, CLIPES, ENQUADRAMENTO, faixaVisivel, LUZ, luzes } from '../src/content/personagens-3d.js';
+import { clipeDaEtapa, faseDaCaminhada, viradaDoLado, slugsComModelo, modelo3d, CLIPES, ENQUADRAMENTO, ENQUADRAMENTOS, faixaVisivel, LUZ, luzes } from '../src/content/personagens-3d.js';
 import { WALK_IN, walkInPose } from '../src/game/walk-in.js';
 
 test('selection idles while choosing and takes the anime launch pose when locked', () => {
@@ -93,6 +93,34 @@ test('the camera frames the whole character, from the shoes to the tip of the ha
     assert.ok(max > 1.4 && max < topo - 0.02, `${slug}: hair tip at ${max.toFixed(2)} m, frame top at ${topo.toFixed(2)} m`);
     assert.ok(min > base, `${slug}: feet at ${min.toFixed(2)} m, frame bottom at ${base.toFixed(2)} m`);
   }
+});
+
+test('close-up framings aim at bones of the model and follow them, and the body framing comes back (D-078)', async () => {
+  const { Object3D, PerspectiveCamera, Vector3 } = await import('three');
+  const { Personagem3D } = await import('../src/render/personagem-3d.js');
+  for (const { slug, no } of await modelos()) {
+    for (const [id, q] of Object.entries(ENQUADRAMENTOS)) for (const o of q.ossos ?? []) assert.ok(no(o), `${slug}: ${id} aims at ${o}, which does not exist`);
+  }
+  const p = Object.create(Personagem3D.prototype);
+  p.camera = new PerspectiveCamera(ENQUADRAMENTO.fov, 1, 0.1, 20);
+  p.camera.position.set(0, ENQUADRAMENTO.olhar, ENQUADRAMENTO.distancia);
+  p.modelo = new Object3D();
+  const pe = new Object3D();
+  pe.name = 'foot_l';
+  p.modelo.add(pe);
+  const parar = () => { for (let i = 0; i < 200; i++) p.mover(0.016); p.camera.updateMatrixWorld(); };
+  p.setEnquadramento('tenis');
+  for (const x of [0.2, -0.3]) {
+    pe.position.set(x, 0.06, 0.1);
+    parar();
+    const alvo = pe.getWorldPosition(new Vector3());
+    assert.ok(Math.abs(p.camera.position.distanceTo(alvo) - ENQUADRAMENTOS.tenis.distancia) < 0.02, 'wrong distance');
+    const tela = alvo.project(p.camera);
+    assert.ok(Math.hypot(tela.x, tela.y) < 0.08, `shoe off the center: ${tela.x.toFixed(2)}, ${tela.y.toFixed(2)}`);
+  }
+  p.setEnquadramento('corpo');
+  parar();
+  assert.ok(p.camera.position.distanceTo(new Vector3(0, ENQUADRAMENTO.olhar, ENQUADRAMENTO.distancia)) < 0.01, 'the body framing did not come back');
 });
 
 test('the walk really moves the legs when the phase comes from the distance walked', async () => {
