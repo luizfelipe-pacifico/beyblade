@@ -1,32 +1,28 @@
-// Personagem 3D num canvas (D-059): carrega o .glb, troca o material por sombreamento em
-// faixas (estilo anime, D-022) com contorno escuro e toca as animações. Como o ArenaRenderer,
-// só desenha o que recebe: quem decide clipe, fase e virada é a tela (src/content/personagens-3d.js).
+// Personagem 3D num canvas (D-059): carrega o .glb, dá a ele materiais físicos com luz e sombra
+// projetada (D-070) e toca as animações. Como o ArenaRenderer, só desenha o que recebe: quem decide
+// clipe, fase e virada é a tela (src/content/personagens-3d.js).
 import {
-  AmbientLight, AnimationMixer, BackSide, Color, DataTexture, DirectionalLight, LinearFilter, LoopOnce, LoopRepeat,
-  Mesh, MeshBasicMaterial, MeshToonMaterial, PerspectiveCamera, PlaneGeometry, RedFormat, Scene, SkinnedMesh,
-  SRGBColorSpace, WebGLRenderer,
+  AnimationMixer, BackSide, Color, DataTexture, DirectionalLight, HemisphereLight, LinearFilter, LoopOnce, LoopRepeat,
+  Mesh, MeshBasicMaterial, MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PlaneGeometry,
+  PMREMGenerator, Scene, ShadowMaterial, SkinnedMesh, SRGBColorSpace, WebGLRenderer,
 } from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { CLIPES, ENQUADRAMENTO, luzes } from '../content/personagens-3d.js';
 
-const CONTORNO = '#0d1226'; // mesmo traço da arte 2D (ART.md)
-const ESPESSURA = 0.0026; // metros, empurrando a casca do contorno pela normal
+const ESPESSURA = 0.0009; // metros: a borda só firma a silhueta, não é mais um traço de desenho
+const FILETE = 0.0022; // luz do jogador em volta da silhueta
+const SOMBRA = 2048; // lado do mapa de sombra: ~1 mm por ponto no corpo todo
 const DPR_MAX = 1.5; // GPU integrada (ARCHITECTURE §8)
 
-// Sombra e luz chapadas com uma passagem curta e macia entre elas (D-066): a divisa dura
-// transformava cada volume do corpo numa mancha.
-function faixas() {
-  const tons = Uint8Array.from({ length: 64 }, (_, i) => {
-    const k = Math.min(1, Math.max(0, (i - 22) / 44));
-    return 62 + 193 * k * k * (3 - 2 * k);
-  });
-  const tex = new DataTexture(tons, tons.length, 1, RedFormat);
-  tex.minFilter = LinearFilter;
-  tex.magFilter = LinearFilter;
-  tex.needsUpdate = true;
-  return tex;
-}
+// Quanto cada superfície espalha a luz: olho molhado, mecha com brilho, pano fosco.
+const RUGOSIDADE = {
+  olho: 0.12, contorno: 0.5, iris_luz: 0.3, pele: 0.62, pele_sombra: 0.75, cabelo: 0.46, raspado: 0.85,
+  jaqueta: 0.74, painel: 0.8, calca: 0.9, legging: 0.82, faixa: 0.85, tenis: 0.7, sola: 0.6,
+};
+// Desenhos colados no rosto: não projetam sombra na pele logo atrás.
+const COLADOS = new Set(['olho', 'olho_sombra', 'iris_luz', 'contorno', 'pele_sombra', 'boca']);
 
 // Sombra de contato: sem ela o personagem parece flutuar.
 function sombraDeContato() {
@@ -49,8 +45,9 @@ function sombraDeContato() {
 // Casca do contorno (inverted hull): mesma malha e esqueleto, só as faces de trás, inflada.
 // Com `fundo`, a casca vai para trás de tudo e só aparece em volta da silhueta: é o filete na cor
 // do jogador, que separa o traço escuro do fundo escuro sem riscar o desenho por dentro.
-function contorno(mesh, { cor = CONTORNO, espessura = ESPESSURA, fundo = false } = {}) {
-  const mat = new MeshBasicMaterial({ color: cor, side: BackSide });
+function contorno(mesh, { cor = null, espessura = ESPESSURA, fundo = false } = {}) {
+  // Sem cor pedida, a borda é a própria peça escurecida: preto só onde a peça já é escura.
+  const mat = new MeshBasicMaterial({ color: cor ?? mesh.material.color.clone().multiplyScalar(0.3), map: cor ? null : mesh.material.map, side: BackSide });
   // Sem chave própria, o three reusa o programa entre as duas cascas (o texto da função é igual).
   mat.customProgramCacheKey = () => `contorno-${espessura}-${fundo}`;
   mat.onBeforeCompile = (shader) => {
@@ -65,6 +62,18 @@ function contorno(mesh, { cor = CONTORNO, espessura = ESPESSURA, fundo = false }
   else casca.material = mat;
   casca.frustumCulled = false;
   return casca;
+}
+
+// Sombra projetada no chão que some com a distância: inteira, cortava o fundo da tela.
+function sombraNoChao() {
+  const mat = new ShadowMaterial({ opacity: 0.26 });
+  mat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace('void main() {', 'varying vec2 vChao;\nvoid main() {\nvChao = position.xy;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('void main() {', 'varying vec2 vChao;\nvoid main() {')
+      .replace('#include <tonemapping_fragment>', 'gl_FragColor.a *= 1.0 - smoothstep(0.25, 1.0, length(vChao));\n#include <tonemapping_fragment>');
+  };
+  return mat;
 }
 
 const carregados = new Map(); // url → Promise<gltf>, um download por modelo
@@ -86,19 +95,40 @@ export class Personagem3D {
     this.movimentoReduzido = movimentoReduzido;
     this.renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
     this.renderer.outputColorSpace = SRGBColorSpace;
+    this.renderer.toneMapping = NeutralToneMapping; // guarda a cor da ficha e só segura o estouro do brilho
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = PCFShadowMap;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, DPR_MAX));
     this.scene = new Scene();
     this.camera = new PerspectiveCamera(ENQUADRAMENTO.fov, 1, 0.1, 20);
     this.camera.position.set(0, ENQUADRAMENTO.olhar, ENQUADRAMENTO.distancia);
     const luzCena = luzes(); // de cima à esquerda, como a arte 2D (docs/ANIMACAO.md)
-    this.scene.add(new AmbientLight('#e6ebff', luzCena.preenchimento));
-    const sol = new DirectionalLight('#ffffff', luzCena.principal);
+    // Céu frio e chão quente: o lado da sombra também tem volume, em vez de uma cor só.
+    this.scene.add(new HemisphereLight('#dfe8ff', '#a5705a', luzCena.preenchimento));
+    const sol = new DirectionalLight('#fff4e6', luzCena.principal);
     sol.position.set(...luzCena.posicao);
-    this.scene.add(sol);
+    sol.target.position.set(0, 0.8, 0);
+    sol.castShadow = true;
+    sol.shadow.mapSize.set(SOMBRA, SOMBRA);
+    Object.assign(sol.shadow.camera, { left: -1.1, right: 1.1, top: 1.1, bottom: -1.1, near: 0.1, far: 12 });
+    sol.shadow.normalBias = 0.006;
+    sol.shadow.bias = -0.0004;
+    sol.shadow.radius = 3;
+    const recorte = new DirectionalLight('#ffe9d6', luzCena.recorte); // por trás, do lado da sombra
+    recorte.position.set(-luzCena.posicao[0], luzCena.posicao[1], -Math.abs(luzCena.posicao[2]));
+    this.scene.add(sol, sol.target, recorte);
+    const pmrem = new PMREMGenerator(this.renderer);
+    this.ambiente = pmrem.fromScene(new RoomEnvironment(), 0.04);
+    pmrem.dispose();
+    this.scene.environment = this.ambiente.texture; // reflexos do olho, do cabelo e do plástico
+    this.scene.environmentIntensity = luzCena.reflexo;
+    this.projetada = new Mesh(new PlaneGeometry(4, 4), sombraNoChao());
+    this.projetada.rotation.x = -Math.PI / 2;
+    this.projetada.receiveShadow = true;
+    this.scene.add(this.projetada);
     this.chao = sombraDeContato();
     this.scene.add(this.chao);
     this.luz = new Color(luz);
-    this.gradiente = faixas();
     this.clipe = null;
     this.relogio = 0;
     this.virada = 0;
@@ -114,12 +144,14 @@ export class Personagem3D {
     modelo.traverse((o) => {
       if (!o.isMesh) return;
       const antigos = Array.isArray(o.material) ? o.material : [o.material];
-      const toon = antigos.map((m) => this.tecido(m));
-      o.material = Array.isArray(o.material) ? toon : toon[0];
+      const novos = antigos.map((m) => this.tecido(m));
+      o.material = Array.isArray(o.material) ? novos : novos[0];
+      o.castShadow = !COLADOS.has(antigos[0].name);
+      o.receiveShadow = true;
       o.frustumCulled = false;
       cascas.push(o);
     });
-    this.filetes = cascas.map((o) => contorno(o, { cor: this.luz, espessura: ESPESSURA * 1.8, fundo: true }));
+    this.filetes = cascas.map((o) => contorno(o, { cor: this.luz, espessura: FILETE, fundo: true }));
     cascas.forEach((o, i) => o.parent.add(contorno(o), this.filetes[i]));
     this.modelo = modelo;
     this.scene.add(modelo);
@@ -138,9 +170,9 @@ export class Personagem3D {
   // Material do jogo com o detalhe do modelo: textura, relevo do tecido e a oclusão pintada nos vértices.
   tecido(m) {
     for (const t of [m.map, m.normalMap]) if (t) t.anisotropy = 4;
-    return new MeshToonMaterial({
-      color: m.color, map: m.map, normalMap: m.normalMap, normalScale: m.normalScale,
-      vertexColors: m.vertexColors, gradientMap: this.gradiente,
+    return new MeshStandardMaterial({
+      name: m.name, color: m.color, map: m.map, normalMap: m.normalMap, normalScale: m.normalScale,
+      vertexColors: m.vertexColors, roughness: RUGOSIDADE[m.name] ?? 0.55, metalness: 0,
     });
   }
 
@@ -218,7 +250,8 @@ export class Personagem3D {
     });
     this.chao.material.map.dispose();
     this.chao.geometry.dispose();
-    this.gradiente.dispose();
+    this.projetada.geometry.dispose();
+    this.ambiente.dispose();
     this.renderer.dispose();
   }
 }

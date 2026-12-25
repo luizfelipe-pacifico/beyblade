@@ -34,10 +34,10 @@ A coluna "No jogo" é a nossa aplicação, não regra das fontes.
 
 1. **Principal (key):** de 30° a 45° para o lado e de 30° a 45° acima da câmera. É a mais forte e define o desenho da sombra.
 2. **Preenchimento (fill):** do lado oposto, mais suave, até metade da principal. Forte demais, achata; ausente, só em cena dramática.
-3. **Recorte (rim):** por trás, separa o personagem do fundo sem clarear a frente. No jogo, é o filete na cor do jogador.
+3. **Recorte (rim):** por trás, separa o personagem do fundo sem clarear a frente. No jogo, é uma luz fraca por trás (`recorte`) mais o filete na cor do jogador.
 4. **Olhar:** o maior contraste fica onde está a ação, normalmente rosto e lançador.
 5. **Coerência:** uma luz principal só. Brilho dos olhos, sombra e arte 2D apontam para o mesmo lado (de cima, à esquerda).
-6. **Traço anime:** sombra em 2 tons, com divisa limpa. Mancha solta é defeito de normal da malha, não de luz.
+6. **Profundidade (D-070):** no personagem 3D a sombra é projetada pela luz principal e a passagem é macia. O lado escuro ainda tem volume (céu frio, chão quente). Mancha solta é defeito de normal da malha, não de luz.
 
 Os valores ficam em `LUZ`, em `src/content/personagens-3d.js`, e o teste confere os itens 1 e 2.
 

@@ -15,6 +15,18 @@ Formato:
 
 ---
 
+## D-070: personagem 3D com luz e sombra reais, sem traço preto
+
+- Data: 2026-12-25
+- Status: Aceita
+- Contexto: o usuário pediu mais textura e detalhe (o cabelo por fios é o exemplo), linhas pretas bem mais suaves, aparência mais 3D e sombra que crie profundidade.
+- Decisão:
+  - material físico (`MeshStandardMaterial`) com rugosidade por peça, no lugar do sombreamento em faixas;
+  - **sombra projetada** da luz principal (franja no rosto, queixo no pescoço, braço no corpo e no chão), luz de céu e chão, recorte por trás e reflexo suave do ambiente;
+  - o traço `#0d1226` sai do personagem 3D: fica uma borda de 0,9 mm na cor escurecida da própria peça. O filete na cor do jogador continua, mais fino;
+  - cabelo com textura e relevo de fios de cerca de 1 mm e fios soltos de geometria em cada mecha.
+- Consequências: substitui, só no personagem 3D, o sombreamento em degradê curto da D-066 e o contorno escuro da D-022; retratos, menus e arena não mudam. Medido em 2026-12-25 na prévia, com um personagem, em Intel integrada (Arrow Lake): 16,7 ms por quadro (mediana) e 17,5 ms no percentil 95, ou seja, 60 quadros por segundo. Falta medir com dois personagens na tela.
+
 ## D-069: lançador e cordão são segurados com o punho fechado
 
 - Data: 2026-12-25

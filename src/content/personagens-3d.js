@@ -13,14 +13,17 @@ export function faixaVisivel({ fov, olhar, distancia } = ENQUADRAMENTO) {
 
 // Luz de três pontos (docs/ANIMACAO.md): principal de lado e acima da câmera, em graus; o
 // preenchimento é a luz ambiente, até metade da principal. As duas somam π: na luz, a cor sai
-// igual à do modelo, sem estourar. O recorte é o filete na cor do jogador.
-export const LUZ = { lado: -38, altura: 38, preenchimento: 0.48 };
-export function luzes({ lado, altura, preenchimento } = LUZ) {
+// igual à do modelo, sem estourar. O recorte vem de trás, do lado da sombra, e `reflexo` é a força do ambiente nos
+// brilhos (D-070). A luz do jogador é o filete em volta da silhueta.
+export const LUZ = { lado: -38, altura: 38, preenchimento: 0.4, recorte: 0.6, reflexo: 0.22 };
+export function luzes({ lado, altura, preenchimento, recorte, reflexo } = LUZ) {
   const [a, e] = [lado, altura].map((g) => g * (Math.PI / 180));
   const principal = Math.PI / (1 + preenchimento);
   return {
     principal,
     preenchimento: Math.PI - principal,
+    recorte,
+    reflexo,
     posicao: [Math.sin(a) * Math.cos(e) * 4, Math.sin(e) * 4, Math.cos(a) * Math.cos(e) * 4],
   };
 }
