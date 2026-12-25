@@ -1,19 +1,37 @@
 // npm run art:personagens3d [-- <slug>...]: generates the 3D characters in Blender (D-059)
 // from scripts/blender/personagens-3d.json and optimizes them (npm run art:3d).
+// npm run art:prova: does the same with the two dummies of prova-3d.json, in a temporary folder, and runs the
+// model tests on them: what works only for the pilot fails here (D-084).
 import { spawnSync } from 'node:child_process';
-import { readFileSync, readdirSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { existsSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { candidatosBlender } from './lib/blender.js';
+import { checarFicha } from './lib/ficha-3d.js';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
-const config = JSON.parse(readFileSync(join(raiz, 'scripts', 'blender', 'personagens-3d.json'), 'utf8'));
-const pedidos = process.argv.slice(2);
+const prova = process.argv.includes('--prova');
+// personagens-3d.local.json (fora do git, D-085): personagens feitos só para este PC, na pasta `elenco`.
+const fontes = (prova ? [['prova-3d.json', 'personagens']] : [['personagens-3d.json', 'personagens'], ['personagens-3d.local.json', 'elenco']])
+  .map(([nome, pasta]) => ({ arquivo: join(raiz, 'scripts', 'blender', nome), pasta }))
+  .filter((f) => existsSync(f.arquivo))
+  .map((f) => ({ ...f, fichas: JSON.parse(readFileSync(f.arquivo, 'utf8')) }));
+const config = Object.assign({}, ...fontes.map((f) => f.fichas));
+const fonteDe = (slug) => fontes.find((f) => f.fichas[slug]);
+const temporaria = prova ? mkdtempSync(join(tmpdir(), 'prova-3d-')) : null;
+const origem = prova ? join(temporaria, 'assets') : join(raiz, 'assets', '3d');
+const pedidos = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const slugs = pedidos.length ? pedidos : Object.keys(config);
 const desconhecidos = slugs.filter((s) => !config[s]);
 if (desconhecidos.length) {
   console.error(`Sem configuração em personagens-3d.json: ${desconhecidos.join(', ')}`);
+  process.exit(1);
+}
+
+const erros = slugs.flatMap((s) => checarFicha(s, config[s]).map((e) => `${s}: ${e}`));
+if (erros.length) {
+  for (const e of erros) console.error(e);
   process.exit(1);
 }
 
@@ -26,14 +44,15 @@ try {
 const blender = candidatosBlender({ env: process.env, home: homedir(), platform: process.platform, ferramentas })
   .find((b) => spawnSync(b, ['--version'], { stdio: 'ignore' }).status === 0);
 if (!blender) {
-  console.error('Blender não encontrado. Instale (docs/ART.md, "Personagens 3D") ou aponte BLENDER=/caminho/blender.');
+  console.error('Blender não encontrado. Instale (docs/arte/ART.md, "Personagens 3D") ou aponte BLENDER=/caminho/blender.');
   process.exit(1);
 }
 
 for (const slug of slugs) {
-  const saida = join(raiz, 'assets', '3d', 'personagens', slug, `${slug}.glb`);
+  const { arquivo, pasta } = fonteDe(slug);
+  const saida = join(origem, pasta, slug, `${slug}.glb`);
   console.log(`${slug}: gerando no Blender...`);
-  const r = spawnSync(blender, ['-b', '--python', join(raiz, 'scripts', 'blender', 'personagem.py'), '--', '--slug', slug, '--saida', saida], { encoding: 'utf8' });
+  const r = spawnSync(blender, ['-b', '--python', join(raiz, 'scripts', 'blender', 'personagem.py'), '--', '--slug', slug, '--saida', saida, '--config', arquivo], { encoding: 'utf8' });
   const linhas = `${r.stdout}\n${r.stderr}`.split('\n');
   for (const l of linhas) if (/^(TRIANGULOS|EXPORTADO)|Error|Traceback/.test(l)) console.log(`  ${l}`);
   if (r.status !== 0 || !linhas.some((l) => l.startsWith('EXPORTADO'))) {
@@ -41,5 +60,9 @@ for (const slug of slugs) {
     process.exit(1);
   }
 }
-const otimizar = spawnSync(process.execPath, [join(raiz, 'scripts', 'otimizar-3d.js')], { stdio: 'inherit' });
-process.exit(otimizar.status ?? 1);
+const destino = prova ? join(temporaria, 'public', '3d') : join(raiz, 'public', '3d');
+const otimizar = spawnSync(process.execPath, [join(raiz, 'scripts', 'otimizar-3d.js')], { stdio: 'inherit', env: { ...process.env, ORIGEM_3D: origem, DESTINO_3D: destino } });
+if (!prova || otimizar.status) process.exit(otimizar.status ?? 1);
+console.log(`modelos da prova em ${destino}`);
+const testes = spawnSync(process.execPath, ['--test', join(raiz, 'tests', 'personagens-3d.test.js')], { stdio: 'inherit', env: { ...process.env, MODELOS_3D: join(temporaria, 'public') } });
+process.exit(testes.status ?? 1);

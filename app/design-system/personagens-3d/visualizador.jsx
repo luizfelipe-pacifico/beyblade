@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Personagem3D, useModelos3d } from '@/components/game/personagem-3d';
-import { CLIPES, ENQUADRAMENTOS } from '@/content/personagens-3d';
+import { CLIPES, ENQUADRAMENTOS, FOLHAS } from '@/content/personagens-3d';
+import { Folha } from './folha';
 
 const NOMES = { parado: 'Parado', andando: 'Andando', preparo: 'Encaixar a bey', pronto: 'Contagem, reto', pronto_inclinado: 'Contagem, inclinado', lancar: 'Lançar reto', lancar_inclinado: 'Lançar inclinado', assistindo: 'Assistindo', comemorando: 'Comemorando', festejando: 'Festejando' };
 const VISTAS = [['Frente', 0], ['3/4', 325], ['Lado esquerdo', 270], ['Lado direito', 90], ['Costas', 180]];
@@ -11,13 +12,21 @@ const VISTAS = [['Frente', 0], ['3/4', 325], ['Lado esquerdo', 270], ['Lado dire
 // Prévia ao vivo dos modelos 3D, com o mesmo render do jogo: para validar a aparência a cada mudança.
 export function Visualizador() {
   const modelos = useModelos3d();
-  const slugs = [...(modelos ?? [])];
+  const slugs = [...(modelos?.keys() ?? [])];
   const [escolhido, setEscolhido] = useState(null);
+  const [folha, setFolha] = useState(null);
   const [clipe, setClipe] = useState('parado');
   const [graus, setGraus] = useState(0);
   const [girando, setGirando] = useState(false);
   const [quadro, setQuadro] = useState('corpo');
-  const slug = escolhido ?? slugs[0];
+  const slug = slugs.includes(escolhido) ? escolhido : slugs[0];
+
+  // ?slug=…&folha=… abre direto na folha: é o endereço que a esteira usa (docs/projeto/PROCESSOS.md).
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    if (p.get('slug')) setEscolhido(p.get('slug'));
+    if (Object.hasOwn(FOLHAS, p.get('folha') ?? '')) setFolha(p.get('folha'));
+  }, []);
 
   useEffect(() => {
     if (!girando) return undefined;
@@ -47,6 +56,10 @@ export function Visualizador() {
           {slugs.map((s) => <Opcao key={s} ativa={s === slug} onClick={() => setEscolhido(s)}>{s}</Opcao>)}
           {modelos && !slugs.length ? <p className="text-sm text-texto-2">Nenhum modelo gerado. Rode npm run art:personagens3d.</p> : null}
         </Grupo>
+        <Grupo titulo="Folha de conferência">
+          <Opcao ativa={!folha} onClick={() => setFolha(null)}>Ao vivo</Opcao>
+          {Object.entries(FOLHAS).map(([id, f]) => <Opcao key={id} ativa={folha === id} onClick={() => setFolha(id)}>{f.nome}</Opcao>)}
+        </Grupo>
         <Grupo titulo="Animação">
           {Object.keys(CLIPES).map((c) => <Opcao key={c} ativa={c === clipe} onClick={() => tocar(c)}>{NOMES[c] ?? c}</Opcao>)}
         </Grupo>
@@ -59,7 +72,8 @@ export function Visualizador() {
         </Grupo>
       </aside>
       <section className="relative overflow-hidden bg-[color-mix(in_oklch,var(--papel),var(--tinta)_32%)]">
-        {slug ? (
+        {slug && folha ? <Folha key={`${slug}-${folha}`} url={modelos.get(slug)} slug={slug} nome={folha} /> : null}
+        {slug && !folha ? (
           <Personagem3D
             key={slug}
             slug={slug}

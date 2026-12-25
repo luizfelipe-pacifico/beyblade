@@ -1,8 +1,10 @@
 // Personagens 3D (D-059): qual modelo e qual animação cada tela usa. Puro, sem three nem DOM.
 // Os modelos saem de scripts/blender/personagem.py e do `npm run art:3d` (ART.md).
 
-export const INDICE_3D = '/3d/personagens/index.json';
-export const modelo3d = (slug) => `/3d/personagens/${slug}.glb`;
+// `personagens` são os originais, versionados; `elenco` são os feitos só para o PC do usuário, fora do git (D-085).
+export const PASTAS_3D = ['personagens', 'elenco'];
+export const indice3d = (pasta) => `/3d/${pasta}/index.json`;
+export const modelo3d = (slug, pasta = PASTAS_3D[0]) => `/3d/${pasta}/${slug}.glb`;
 
 // Câmera do personagem, em metros: cabe do chão até a ponta do cabelo (mais alta que a altura do corpo).
 export const ENQUADRAMENTO = { fov: 24, olhar: 0.86, distancia: 4.5 };
@@ -25,7 +27,7 @@ export const ENQUADRAMENTOS = {
   tenis: { nome: 'Tênis', ossos: ['foot_l', 'foot_r', 'ball_l', 'ball_r'], acima: 0.01, distancia: 1.2, subir: 0.35, vista: 325 },
 };
 
-// Luz de três pontos (docs/ANIMACAO.md): principal de lado e acima da câmera, em graus; o
+// Luz de três pontos (docs/personagens-3d/ANIMACAO.md): principal de lado e acima da câmera, em graus; o
 // preenchimento é a luz ambiente, até metade da principal. As duas somam π: na luz, a cor sai
 // igual à do modelo, sem estourar. O recorte vem de trás, do lado da sombra, e `reflexo` é a força do ambiente nos
 // brilhos (D-070). A luz do jogador é o filete em volta da silhueta.
@@ -60,8 +62,9 @@ export const CLIPES = {
   lancar_inclinado: { laco: false, depois: 'assistindo', distancia: 5.8, largada: 11 / 30, chao: 21 / 30 },
   assistindo: { laco: true, distancia: 5.8 },
   // Ergue os braços em V com um pulo e emenda nos pulinhos com as mãos bombando.
-  comemorando: { laco: false, depois: 'festejando', distancia: 4.9 },
-  festejando: { laco: true, distancia: 4.9 },
+  // A distância cabe o personagem mais alto da prova (1,74 m) com os braços erguidos.
+  comemorando: { laco: false, depois: 'festejando', distancia: 5.2 },
+  festejando: { laco: true, distancia: 5.2 },
 };
 
 // Etapa da seleção → animação: escolhendo e girando o carrossel, parado; travado, prepara e fica pronto.
@@ -89,7 +92,30 @@ export function viradaDoLado(jogador, tela) {
 }
 
 // index.json → slugs com modelo. Aceita só slugs válidos, para nunca montar um caminho estranho.
-export function slugsComModelo(indice) {
-  const lista = Array.isArray(indice?.personagens) ? indice.personagens : [];
+export function slugsComModelo(indice, pasta = PASTAS_3D[0]) {
+  const lista = Array.isArray(indice?.[pasta]) ? indice[pasta] : [];
   return new Set(lista.filter((s) => typeof s === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s)));
 }
+
+// Folhas de conferência (D-084): as mesmas fotos, na mesma ordem, para todo personagem. Cada foto é
+// [clipe, quadro, virada em graus, enquadramento]; o enquadramento é um nome de ENQUADRAMENTOS ou um objeto igual.
+const PERTO = {
+  mao: { ossos: ['hand_l'], acima: -0.04, distancia: 0.42, subir: 0.05 },
+  mao_baixo: { ossos: ['hand_l'], acima: -0.04, distancia: 0.42, subir: -0.25 },
+  puxa: { ossos: ['hand_r'], acima: -0.03, distancia: 0.45, subir: 0.05 },
+  mecanica: { ossos: ['hand_l', 'cordao'], acima: 0, distancia: 0.62, subir: 0.35 },
+  mecanica_baixo: { ossos: ['bey'], acima: 0, distancia: 0.42, subir: -0.25 },
+  bey_cima: { ossos: ['bey'], acima: 0, distancia: 0.34, subir: 0.22 },
+  pe: { ossos: ['foot_l'], acima: 0.02, distancia: 0.7, subir: 0.5 },
+  pe_tras: { ossos: ['foot_r'], acima: 0, distancia: 0.9, subir: 0.15 },
+  cabeca: { ossos: ['head'], acima: 0.14, distancia: 1.5, subir: 0.05 },
+};
+export const FOLHAS = {
+  corpo: { nome: 'Corpo', colunas: 5, fotos: [0, 325, 270, 180, 90].map((g) => ['parado', 0, g, 'corpo']) },
+  rosto: { nome: 'Rosto e cabelo', colunas: 3, fotos: [[0, 'rosto'], [325, 'rosto'], [270, 'rosto'], [180, 'cabeca'], [90, 'cabeca'], [0, 'cabeca']].map(([g, q]) => ['parado', 0, g, PERTO[q] ?? q]) },
+  roupa: { nome: 'Roupa e tênis', colunas: 4, fotos: [['parado', 0, 0, 'camisa'], ['parado', 0, 180, 'camisa'], ['parado', 0, 270, 'camisa'], ['parado', 0, 0, 'bermuda'], ['parado', 0, 325, 'tenis'], ['parado', 0, 270, 'tenis'], ['parado', 0, 180, PERTO.pe], ['pronto', 0, 90, PERTO.pe_tras]] },
+  maos: { nome: 'Mãos', colunas: 3, fotos: [['pronto', 0, 0, PERTO.mao], ['pronto', 0, 315, PERTO.mao], ['pronto', 0, 0, PERTO.mao_baixo], ['parado', 0, 270, PERTO.mao], ['parado', 0, 90, PERTO.puxa], ['pronto', 0, 0, PERTO.puxa]] },
+  mecanica: { nome: 'Lançador e bey', colunas: 3, fotos: [['pronto', 0, 0, PERTO.mecanica], ['pronto', 0, 40, PERTO.mecanica], ['parado', 0, 270, PERTO.mecanica], ['assistindo', 0, 0, PERTO.bey_cima], ['pronto', 0, 0, PERTO.mecanica_baixo], ['parado', 0, 270, 'estojo']] },
+  lancamento: { nome: 'Lançamento', colunas: 5, fotos: [['preparo', 16, 325, 'corpo'], ['preparo', 26, 325, 'corpo'], ['preparo', 42, 325, 'corpo'], ['pronto', 0, 325, 'corpo'], ['pronto', 0, 270, 'corpo'], ['pronto_inclinado', 0, 270, 'corpo'], ['lancar', 9, 325, 'corpo'], ['lancar', 14, 325, 'corpo'], ['lancar', 34, 325, 'corpo'], ['assistindo', 10, 325, 'corpo']] },
+  poses: { nome: 'Outras poses', colunas: 5, fotos: [['andando', 0, 270, 'corpo'], ['andando', 8, 270, 'corpo'], ['comemorando', 12, 0, 'corpo'], ['festejando', 6, 0, 'corpo'], ['festejando', 6, 325, 'corpo']] },
+};

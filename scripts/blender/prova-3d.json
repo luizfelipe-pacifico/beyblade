@@ -1,0 +1,247 @@
+{
+  "prova-baixa": {
+    "nome": "Prova baixa",
+    "visual": "Boneco de prova do gerador (D-084): não é personagem do jogo",
+    "altura": 1.46,
+    "corpo": {
+      "gender": 1,
+      "age": 0.24,
+      "muscle": 0.1,
+      "weight": 0.35,
+      "proportions": 0.5,
+      "height": 0.5,
+      "cupsize": 0.5,
+      "firmness": 0.5,
+      "race": {
+        "asian": 0.2,
+        "caucasian": 0.4,
+        "african": 0.4
+      }
+    },
+    "estilo": {
+      "perna": 1.13,
+      "braco_espessura": 0.8,
+      "tronco_largura": 0.8,
+      "pe": 1.1,
+      "mao": 1.12,
+      "dedo": 1.22,
+      "ombro": 0.84,
+      "quadril": 0.88,
+      "perna_espessura": 0.98,
+      "tronco_fundo": 0.88,
+      "postura": {
+        "spine_01": 5,
+        "spine_03": -1,
+        "neck_01": -4
+      }
+    },
+    "cranio": {
+      "cefalico": "braquicefalo",
+      "facial": "mesoprosopo",
+      "cabecas": 5.8,
+      "rosto": 0.88,
+      "gonio": 0.82,
+      "queixo": 0.27,
+      "pescoco": 0.135,
+      "avanco": -0.012,
+      "fundo": 0.98,
+      "nuca": 0.43,
+      "topo": 1.1
+    },
+    "cores": {
+      "pele": "#8a5a3c",
+      "pele_sombra": "#7b472e",
+      "cabelo": "#23202b",
+      "cabelo_luz": "#7f6e5c",
+      "raspado": "#110f15",
+      "olho": "#7a4a1e",
+      "iris_luz": "#bda58f",
+      "jaqueta": "#8c2f39",
+      "jaqueta_linha": "#5f2027",
+      "painel": "#f0e4c8",
+      "calca": "#2f3a4a",
+      "calca_linha": "#1f2630",
+      "legging": "#252d3a",
+      "faixa": "#e0b02c",
+      "tenis": "#f2e7ce",
+      "sola": "#e0b02c",
+      "cadarco": "#8c2f39",
+      "gola": "#fbfaf6",
+      "contorno": "#14171f",
+      "boca": "#6e2f2a",
+      "lancador": "#f0e4c8",
+      "lancador_detalhe": "#8c2f39",
+      "bey": "#e0b02c",
+      "olho_sombra": "#c3d0da",
+      "jaqueta_ponto": "#b4787e",
+      "calca_ponto": "#6d7580",
+      "legging_linha": "#13171e",
+      "sola_linha": "#9d7b1f",
+      "estojo": "#542d52",
+      "bey_detalhe": "#8c2f39"
+    },
+    "cabelo": {
+      "estilo": "espetado",
+      "comprimento": 0.8
+    },
+    "traje": {
+      "manga": 0.12,
+      "bermuda": 0.35,
+      "gola": {
+        "altura": 0.45,
+        "ziper": false
+      },
+      "munhequeira": {
+        "lado": "l",
+        "de": 0.6,
+        "ate": 0.85
+      },
+      "faixa_peito": false,
+      "emblema": [
+        {
+          "pontos": [
+            [
+              0.15,
+              0.5
+            ],
+            [
+              -0.25,
+              -0.05
+            ],
+            [
+              0.1,
+              -0.02
+            ],
+            [
+              -0.15,
+              -0.5
+            ]
+          ],
+          "largura": 0.006,
+          "cor": "faixa"
+        }
+      ],
+      "divisas": false,
+      "listra_bermuda": false,
+      "listra_legging": false
+    },
+    "bey": {
+      "laminas": 4
+    },
+    "roupa": {
+      "folga": {
+        "jaqueta": 0.55,
+        "calca": 0.2
+      }
+    }
+  },
+  "prova-alta": {
+    "nome": "Prova alta",
+    "visual": "Boneco de prova do gerador (D-084): não é personagem do jogo",
+    "altura": 1.74,
+    "corpo": {
+      "gender": 1,
+      "age": 0.24,
+      "muscle": 0.1,
+      "weight": 0.12,
+      "proportions": 0.5,
+      "height": 0.5,
+      "cupsize": 0.5,
+      "firmness": 0.5,
+      "race": {
+        "asian": 0.2,
+        "caucasian": 0.4,
+        "african": 0.4
+      }
+    },
+    "estilo": {
+      "perna": 1.18,
+      "braco_espessura": 0.8,
+      "tronco_largura": 0.8,
+      "pe": 1.1,
+      "mao": 1.12,
+      "dedo": 1.22,
+      "ombro": 0.84,
+      "quadril": 0.88,
+      "perna_espessura": 0.98,
+      "tronco_fundo": 0.88,
+      "postura": {
+        "spine_01": 5,
+        "spine_03": -1,
+        "neck_01": -4
+      }
+    },
+    "cranio": {
+      "cefalico": "dolicocefalo",
+      "facial": "leptoprosopo",
+      "cabecas": 6.6,
+      "rosto": 0.88,
+      "gonio": 0.82,
+      "queixo": 0.27,
+      "pescoco": 0.135,
+      "avanco": -0.012,
+      "fundo": 0.98,
+      "nuca": 0.43,
+      "topo": 1.1
+    },
+    "cores": {
+      "pele": "#f0c8a8",
+      "pele_sombra": "#c09277",
+      "cabelo": "#d9c27a",
+      "cabelo_luz": "#e9cc8a",
+      "raspado": "#685d3b",
+      "olho": "#4a6fb5",
+      "iris_luz": "#a5b7da",
+      "jaqueta": "#3b4a8c",
+      "jaqueta_linha": "#28325f",
+      "painel": "#dfe6f2",
+      "calca": "#4a4038",
+      "calca_linha": "#302a24",
+      "legging": "#3a322c",
+      "faixa": "#5fb0c9",
+      "tenis": "#e2e9f3",
+      "sola": "#5fb0c9",
+      "cadarco": "#3b4a8c",
+      "gola": "#fbfaf6",
+      "contorno": "#14171f",
+      "boca": "#6e2f2a",
+      "lancador": "#dfe6f2",
+      "lancador_detalhe": "#3b4a8c",
+      "bey": "#5fb0c9",
+      "olho_sombra": "#c3d0da",
+      "jaqueta_ponto": "#8089b4",
+      "calca_ponto": "#807974",
+      "legging_linha": "#1e1a16",
+      "sola_linha": "#437b8d",
+      "estojo": "#2b3a7c",
+      "bey_detalhe": "#3b4a8c"
+    },
+    "cabelo": {
+      "estilo": "caido",
+      "comprimento": 1
+    },
+    "traje": {
+      "manga": 0.2,
+      "bermuda": 0.35,
+      "gola": {
+        "altura": 0.45,
+        "ziper": false
+      },
+      "munhequeira": null,
+      "faixa_peito": true,
+      "emblema": null,
+      "divisas": false,
+      "listra_bermuda": true,
+      "listra_legging": false
+    },
+    "bey": {
+      "laminas": 5
+    },
+    "roupa": {
+      "folga": {
+        "jaqueta": 0.55,
+        "calca": 0.2
+      }
+    }
+  }
+}

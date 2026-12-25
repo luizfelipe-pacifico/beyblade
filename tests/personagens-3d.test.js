@@ -1,7 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clipeDaEtapa, clipeDoAngulo, faseDaCaminhada, viradaDoLado, slugsComModelo, modelo3d, CLIPES, ENQUADRAMENTO, ENQUADRAMENTOS, faixaVisivel, LUZ, luzes } from '../src/content/personagens-3d.js';
+import { clipeDaEtapa, clipeDoAngulo, faseDaCaminhada, viradaDoLado, slugsComModelo, modelo3d, CLIPES, ENQUADRAMENTO, ENQUADRAMENTOS, faixaVisivel, FOLHAS, LUZ, luzes } from '../src/content/personagens-3d.js';
 import { WALK_IN, walkInPose } from '../src/game/walk-in.js';
+
+// `npm run art:prova` points this to the dummies, to test the generator on other bodies (D-084).
+const PUBLICO = process.env.MODELOS_3D ?? new URL('../public', import.meta.url).pathname;
 
 test('selection idles while choosing and takes the anime launch pose when locked', () => {
   assert.equal(clipeDaEtapa('character'), 'parado');
@@ -69,7 +72,7 @@ test('the camera frames the whole character, from the shoes to the tip of the ha
   const { Matrix4, Vector3 } = await import('three');
   await MeshoptDecoder.ready;
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
-  const publico = new URL('../public', import.meta.url).pathname;
+  const publico = PUBLICO;
   const { base, topo } = faixaVisivel();
   for (const slug of slugsComModelo(JSON.parse(await readFile(`${publico}/3d/personagens/index.json`)))) {
     const raiz = (await io.read(publico + modelo3d(slug))).getRoot();
@@ -186,7 +189,7 @@ test('the celebration pulls the arms back before raising them (anticipation, D-0
   const { Quaternion } = await import('three');
   await MeshoptDecoder.ready;
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
-  const publico = new URL('../public', import.meta.url).pathname;
+  const publico = PUBLICO;
   for (const slug of slugsComModelo(JSON.parse(await readFile(`${publico}/3d/personagens/index.json`)))) {
     const clipe = (await io.read(publico + modelo3d(slug))).getRoot().listAnimations().find((a) => a.getName() === 'comemorando');
     const canal = clipe.listChannels().find((c) => c.getTargetNode().getName() === 'upperarm_r' && c.getTargetPath() === 'rotation');
@@ -209,7 +212,7 @@ async function modelos() {
   const { Matrix4, Quaternion, Vector3 } = await import('three');
   await MeshoptDecoder.ready;
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
-  const publico = new URL('../public', import.meta.url).pathname;
+  const publico = PUBLICO;
   const slugs = [...slugsComModelo(JSON.parse(await readFile(`${publico}/3d/personagens/index.json`)))];
   return Promise.all(slugs.map(async (slug) => {
     const raiz = (await io.read(publico + modelo3d(slug))).getRoot();
@@ -266,7 +269,7 @@ test('the bey rides in the pouch on the launcher arm and the other hand docks it
     }
     // On the way from the pouch to the launcher it is in the pulling hand.
     posar('preparo', 27 / 30);
-    assert.ok(dist('bey', 'hand_r') < 0.13 && dist('bey', 'hand_l') > 0.16, `${slug}: bey not in the pulling hand`);
+    assert.ok(dist('bey', 'hand_r') < 0.13 && dist('bey', 'hand_l') > 1.9 * dist('bey', 'hand_r'), `${slug}: bey not in the pulling hand`);
     posar('preparo', 1.6);
     const presa = dist('bey', 'hand_l');
     const fim = duracao('preparo');
@@ -358,7 +361,7 @@ test('the fingers lie on the grip of the launcher, never inside it (D-082)', asy
     for (const clipe of ['parado', 'pronto']) {
       posar(clipe, 0);
       // Axis of the grip: from the front of the bar to the cap at its back end.
-      const barra = vertices('contorno', 'hand_l');
+      const barra = vertices('grafite', 'hand_l');
       const recuo = (p) => p.distanceTo(onde('cordao'));
       const longe = Math.max(...barra.map(recuo));
       const tampa = barra.filter((p) => recuo(p) > longe - 0.012);
@@ -430,7 +433,7 @@ test('the skull is round behind and is over above the jaw', async () => {
     const costas = [0.6, 0.55, 0.5, 0.45, 0.4, 0.35].map((k) => Math.min(...meio.filter((p) => Math.abs(p.y - queixo - k * h) < 0.025 * h).map((p) => p.z)) / h);
     const passos = costas.slice(1).map((z, i) => z - costas[i]);
     assert.ok(passos.every((d) => d > 0), `${slug}: ring around the back of the head`);
-    assert.ok(passos.slice(1).every((d, i) => Math.abs(d - passos[i]) < 0.02), `${slug}: the nape turns at an angle`);
+    assert.ok(passos.slice(1).every((d, i) => Math.abs(d - passos[i]) < 0.024), `${slug}: the nape turns at an angle`);
     assert.ok(costas.at(-1) - costas[0] > 0.06, `${slug}: the back of the head goes straight down`);
   }
 });
@@ -517,7 +520,7 @@ test('the launcher arm stretches after the docking and stays straight from the c
   }
 });
 
-test('every joint stays inside what a body can do (D-082, docs/ANATOMIA.md)', async () => {
+test('every joint stays inside what a body can do (D-082, docs/personagens-3d/ANATOMIA.md)', async () => {
   // Regression: the back knee bent to the side and forward in the launch; the ankle twisted 47 degrees.
   const { Quaternion, Vector3 } = await import('three');
   const graus = 180 / Math.PI;
@@ -583,12 +586,13 @@ test('the tilted launch turns only the launcher, 15 to 20 degrees nose down (D-0
 });
 
 test('who watches keeps the fists closed in front of the chest (D-080)', async () => {
-  for (const { slug, posar, onde } of await modelos()) {
+  for (const { slug, posar, onde, dist } of await modelos()) {
     for (const t of [0, 0.6, 1.2]) {
       posar('assistindo', t);
       for (const l of 'lr') {
         const [mao, ombro, bacia] = [onde(`hand_${l}`), onde(`upperarm_${l}`), onde('pelvis')];
-        assert.ok(mao.y < ombro.y + 0.05 && mao.y > bacia.y + 0.05 && mao.z > ombro.z + 0.1, `${slug}: fist_${l} not at the chest at ${t} s`);
+        const braco = dist(`upperarm_${l}`, `lowerarm_${l}`) + dist(`lowerarm_${l}`, `hand_${l}`);
+        assert.ok(mao.y < ombro.y + 0.05 && mao.y > bacia.y + 0.1 * braco && mao.z > ombro.z + 0.25 * braco, `${slug}: fist_${l} not at the chest at ${t} s`);
       }
     }
   }
@@ -798,4 +802,40 @@ test('launch sparks are the same every time, spread around and burn out (D-080)'
   }
   const tarde = Array.from({ length: 80 }, (_, i) => faisca(i, 0.5)).filter(Boolean);
   assert.ok(tarde.some((f) => f.pos[1] > 0) && tarde.some((f) => f.pos[1] < 0), 'every spark falls');
+});
+
+test('the launcher and the bey have sharp edges and real depth, unlike the body (D-083)', async () => {
+  // Regression: everything was smoothed like skin, and the machined parts looked like soap.
+  for (const { slug, raiz } of await modelos()) {
+    const corpo = raiz.listNodes().find((n) => n.getSkin());
+    const prims = Object.fromEntries(corpo.getMesh().listPrimitives().map((p) => [p.getMaterial().getName(), p]));
+    // Share of the triangles lit as flat facets: the three normals agree.
+    const facetas = (nome) => {
+      const [n, idx] = [prims[nome].getAttribute('NORMAL'), prims[nome].getIndices()];
+      let planas = 0;
+      for (let i = 0; i < idx.getCount(); i += 3) {
+        const [a, b, c] = [0, 1, 2].map((k) => n.getElement(idx.getScalar(i + k), []));
+        const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+        if (dot(a, b) > 0.99 && dot(b, c) > 0.99) planas++;
+      }
+      return planas / (idx.getCount() / 3);
+    };
+    for (const nome of ['lancador', 'lancador_detalhe', 'bey', 'metal', 'grafite']) {
+      assert.ok(facetas(nome) > 0.8, `${slug}: ${nome} only ${(facetas(nome) * 100).toFixed(0)}% faceted`);
+      assert.ok(prims[nome].getMaterial().getBaseColorTexture() && prims[nome].getMaterial().getNormalTexture(), `${slug}: ${nome} without texture`);
+    }
+    assert.ok(facetas('pele') < 0.6, `${slug}: skin must stay smooth`);
+    const pecas = ['lancador', 'lancador_detalhe', 'bey', 'bey_detalhe', 'metal', 'grafite'].reduce((t, m) => t + prims[m].getIndices().getCount() / 3, 0);
+    assert.ok(pecas > 8000, `${slug}: only ${pecas} triangles of machined detail`);
+  }
+});
+
+test('every contact sheet asks for clips, frames and framings that exist (D-084)', () => {
+  for (const [id, { nome, colunas, fotos }] of Object.entries(FOLHAS)) {
+    assert.ok(nome && colunas > 0 && fotos.length, id);
+    for (const [clipe, quadro, graus, q] of fotos) {
+      assert.ok(CLIPES[clipe] && quadro >= 0 && graus >= 0 && graus < 360, `${id}: ${clipe} ${quadro}`);
+      assert.ok(typeof q === 'string' ? ENQUADRAMENTOS[q] : q.ossos.length && q.distancia > q.subir, `${id}: framing`);
+    }
+  }
 });

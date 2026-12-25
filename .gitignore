@@ -33,3 +33,7 @@ site/.image-cache/
 
 # Saída intermediária do Blender (D-059): regerada por npm run art:personagens3d
 /assets/3d/**/*.glb
+
+# Personagens 3D de terceiros, feitos só para o PC do usuário (D-085): nunca no git
+/scripts/blender/personagens-3d.local.json
+/public/3d/elenco

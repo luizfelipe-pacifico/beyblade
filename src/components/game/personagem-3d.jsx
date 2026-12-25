@@ -1,15 +1,16 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { INDICE_3D, modelo3d, slugsComModelo } from '@/content/personagens-3d';
+import { indice3d, modelo3d, PASTAS_3D, slugsComModelo } from '@/content/personagens-3d';
 
-// Quais personagens têm modelo (public/3d/personagens/index.json, do `npm run art:3d`); um fetch só.
+// Quais personagens têm modelo (public/3d/<pasta>/index.json, do `npm run art:3d`): Map slug → arquivo; busca uma vez só.
 let indice = null;
 function buscarIndice() {
-  indice ??= fetch(INDICE_3D)
+  indice ??= Promise.all(PASTAS_3D.map((pasta) => fetch(indice3d(pasta))
     .then((r) => (r.ok ? r.json() : null))
-    .then(slugsComModelo)
-    .catch(() => new Set());
+    .catch(() => null)
+    .then((lista) => [...slugsComModelo(lista, pasta)].map((slug) => [slug, modelo3d(slug, pasta)]))))
+    .then((pastas) => new Map(pastas.flat()));
   return indice;
 }
 
@@ -60,7 +61,7 @@ export function Personagem3D({ slug, clipe = 'parado', fase = null, virada = 0, 
         motor.current = instancia;
         // Em desenvolvimento, para os scripts de verificação (como window.__batalha, D-036).
         if (process.env.NODE_ENV === 'development') (window.__personagens3d ??= new Set()).add(instancia);
-        if (!(await instancia.carregar(modelo3d(slug))) || cancelado) return;
+        if (!(await instancia.carregar(modelos.get(slug))) || cancelado) return;
         setPronto(true);
         const loop = (agora) => {
           const dt = ultimo ? Math.min(0.1, (agora - ultimo) / 1000) : 0;

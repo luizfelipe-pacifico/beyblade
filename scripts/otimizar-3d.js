@@ -10,8 +10,9 @@ import sharp from 'sharp';
 import { planejarModelos, otimizarDocumento, montarIndice } from './lib/modelos-3d.js';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
-const origem = join(raiz, 'assets', '3d');
-const destino = join(raiz, 'public', '3d');
+// As variáveis são da prova do gerador (npm run art:prova), que não pode mexer nos modelos do jogo.
+const origem = process.env.ORIGEM_3D ?? join(raiz, 'assets', '3d');
+const destino = process.env.DESTINO_3D ?? join(raiz, 'public', '3d');
 
 async function listar(pasta) {
   try {

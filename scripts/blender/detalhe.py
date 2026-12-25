@@ -11,6 +11,7 @@ from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
 import caimento
+import mecanica
 
 N = 1024
 
@@ -33,6 +34,16 @@ def _suave(n, celulas, semente, cy=None):
     return a * (1 - fy[:, None]) + b * fy[:, None]
 
 
+def _riscos(n, quantos, semente):
+    """Thin scratches in random directions, 0 to 1."""
+    rng, img = np.random.default_rng(semente), np.zeros((n, n))
+    for _ in range(quantos):
+        x, y, a, l = rng.random() * n, rng.random() * n, rng.random() * math.pi, int(n * (0.04 + 0.16 * rng.random()))
+        q = np.arange(l)
+        img[(y + q * math.sin(a)).astype(int) % n, (x + q * math.cos(a)).astype(int) % n] = np.sin(math.pi * q / l) * rng.uniform(0.4, 1)
+    return np.maximum(img, 0.5 * np.roll(img, 1, 0))
+
+
 def altura(tipo, n=N):
     """Height of the fabric, 0 to 1. The patterns are 5 to 12 mm wide (a tile is 24 cm): any finer
     and they vanish at the size the character has on screen."""
@@ -49,6 +60,13 @@ def altura(tipo, n=N):
         linha = np.floor(y * 40)
         d = np.hypot(((x * 40 + 0.5 * (linha % 2)) % 1) - 0.5, ((y * 40) % 1) - 0.5)
         return np.clip((d - 0.16) / 0.16, 0, 1) * 0.75 + 0.2 * _suave(n, 30, 3)
+    if tipo in ('plastico', 'fosco'):  # molded plastic: fine grain, flow marks and scratches from use
+        h = 0.42 * _suave(n, 256, 13) + 0.22 * _suave(n, 120, 14) + 0.12 * _suave(n, 9, 15)
+        if tipo == 'fosco':  # non-slip: rows of small pyramids
+            h = 0.4 * h + 0.6 * np.maximum(0, onda(x + y, 48) * onda(x - y, 48))
+        return h - _riscos(n, 46, 16) * 0.3
+    if tipo == 'escovado':  # machined metal: long strokes one way
+        return 0.55 * _suave(n, 5, 17, 340) + 0.25 * _suave(n, 12, 18, 160) + 0.2 * _suave(n, 40, 19) - _riscos(n, 34, 22) * 0.35
     if tipo == 'borracha':
         return 0.4 + 0.35 * (onda(y, 60) > 0.5) + 0.2 * _suave(n, 120, 4)
     if tipo == 'raspado':  # stubble: short strokes
@@ -67,6 +85,8 @@ TECIDO = {
     'legging': ('canelado', 0.7, 2.6), 'faixa': ('canelado', 0.34, 2.2), 'tenis': ('tela', 0.3, 2.2),
     'sola': ('borracha', 0.24, 1.4), 'raspado': ('raspado', 0.85, 1.6), 'cabelo': ('cabelo', 0.62, 1.5),
     'pele': ('pele', 0.14, 0.4),
+    'lancador': ('plastico', 0.14, 0.28), 'lancador_detalhe': ('plastico', 0.18, 0.28), 'bey': ('plastico', 0.16, 0.24),
+    'bey_detalhe': ('plastico', 0.18, 0.24), 'grafite': ('fosco', 0.4, 0.7), 'metal': ('escovado', 0.42, 0.5),
 }
 
 
@@ -177,16 +197,16 @@ def dobras(bm, osso, regiao, ctx, ao_longo, corpo_nu):
     """Folds sculpted in the clothes, where the cloth is squeezed: elbow, waist, crotch, knee and
     ankle. The cloth is subdivided first: the body mesh is too coarse for a 3 cm fold."""
     for tecido in ({'calca'}, {'jaqueta', 'painel'}):  # a hem that did not close opened in a slit
-        bmesh.ops.remove_doubles(bm, verts=[v for v in {v for f in caimento.pecas(bm, regiao, tecido) for v in f.verts} if v.is_boundary], dist=0.003)
+        bmesh.ops.remove_doubles(bm, verts=[v for v in dict.fromkeys(v for f in caimento.pecas(bm, regiao, tecido) for v in f.verts) if v.is_boundary], dist=0.003)
         peca = caimento.pecas(bm, regiao, tecido)
-        bmesh.ops.dissolve_degenerate(bm, edges=list({e for f in peca for e in f.edges}), dist=1e-4)
+        bmesh.ops.dissolve_degenerate(bm, edges=list(dict.fromkeys(e for f in peca for e in f.edges)), dist=1e-4)
         caimento.para_fora(bm, list(caimento.pecas(bm, regiao, tecido)))
     pano = [f for f in bm.faces if regiao(f) in ('jaqueta', 'painel', 'contorno', 'calca', 'legging', 'faixa') or (regiao(f) == 'pele' and all((osso(v) or '').startswith('lowerarm_') for v in f.verts))]
-    bmesh.ops.subdivide_edges(bm, edges=list({e for f in pano for e in f.edges if e.calc_length() > 0.009}), cuts=1, use_grid_fill=True)
+    bmesh.ops.subdivide_edges(bm, edges=list(dict.fromkeys(e for f in pano for e in f.edges if e.calc_length() > 0.009)), cuts=1, use_grid_fill=True)
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
     # The outer clothes once more: folds and seams need points every 6 mm.
     fino = [f for f in bm.faces if regiao(f) in ('jaqueta', 'painel', 'contorno', 'calca')]
-    bmesh.ops.subdivide_edges(bm, edges=list({e for f in fino for e in f.edges if e.calc_length() > 0.011}), cuts=1, use_grid_fill=True)
+    bmesh.ops.subdivide_edges(bm, edges=list(dict.fromkeys(e for f in fino for e in f.edges if e.calc_length() > 0.011)), cuts=1, use_grid_fill=True)
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
     macios = [v for v in bm.verts if v.link_faces and all(regiao(f) in ('jaqueta', 'calca', 'legging') for f in v.link_faces) and not v.is_boundary]
     bmesh.ops.smooth_vert(bm, verts=macios, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
@@ -292,11 +312,12 @@ def pintar_vertices(corpo, rosto, raio=0.11, raios=40):
             continue
         n = me.vertices[i].normal
         perto = 0.0
+        alcance = 0.03 if mat[i] in mecanica.DUROS else raio  # small parts: the crevice, not the hand far away
         for d in esfera:
             d = d if d.dot(n) > 0 else -d
-            hit = bvh.ray_cast(co + n * 0.004, d, raio)
+            hit = bvh.ray_cast(co + n * (0.0008 if alcance < raio else 0.004), d, alcance)
             if hit[0] is not None:
-                perto += (1 - hit[3] / raio) ** 0.7
+                perto += (1 - hit[3] / alcance) ** 0.7
         fecho.append(1 - min(1.0, perto / raios * 1.25))
     # One pass over the edges, so single rays do not leave specks.
     soma, conta = list(fecho), [1] * len(vs)

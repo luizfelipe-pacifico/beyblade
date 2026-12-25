@@ -21,7 +21,12 @@ const DPR_MAX = 1.5; // GPU integrada (ARCHITECTURE §8)
 const RUGOSIDADE = {
   olho: 0.12, contorno: 0.5, iris_luz: 0.3, pele: 0.62, pele_sombra: 0.75, cabelo: 0.46, raspado: 0.85,
   jaqueta: 0.74, painel: 0.8, calca: 0.9, legging: 0.82, faixa: 0.85, tenis: 0.7, sola: 0.6,
+  lancador: 0.36, lancador_detalhe: 0.4, bey: 0.26, bey_detalhe: 0.32, grafite: 0.58, metal: 0.3,
 };
+// Lançador e bey (D-083): plástico moldado e metal refletem o ambiente mais que pano e pele, e é esse
+// reflexo que desenha cada chanfro.
+const METAL = { metal: 0.85 };
+const REFLEXO = { lancador: 0.55, lancador_detalhe: 0.6, bey: 0.7, bey_detalhe: 0.7, grafite: 0.6, metal: 1.3 };
 // Desenhos colados no rosto: não projetam sombra na pele logo atrás.
 const COLADOS = new Set(['olho', 'olho_sombra', 'iris_luz', 'contorno', 'pele_sombra', 'boca']);
 
@@ -103,7 +108,7 @@ export class Personagem3D {
     this.scene = new Scene();
     this.camera = new PerspectiveCamera(ENQUADRAMENTO.fov, 1, 0.1, 20);
     this.camera.position.set(0, ENQUADRAMENTO.olhar, ENQUADRAMENTO.distancia);
-    const luzCena = luzes(); // de cima à esquerda, como a arte 2D (docs/ANIMACAO.md)
+    const luzCena = luzes(); // de cima à esquerda, como a arte 2D (docs/personagens-3d/ANIMACAO.md)
     // Céu frio e chão quente: o lado da sombra também tem volume, em vez de uma cor só.
     this.scene.add(new HemisphereLight('#dfe8ff', '#a5705a', luzCena.preenchimento));
     const sol = new DirectionalLight('#fff4e6', luzCena.principal);
@@ -172,9 +177,11 @@ export class Personagem3D {
   // Material do jogo com o detalhe do modelo: textura, relevo do tecido e a oclusão pintada nos vértices.
   tecido(m) {
     for (const t of [m.map, m.normalMap]) if (t) t.anisotropy = 4;
+    const reflexo = REFLEXO[m.name];
     return new MeshStandardMaterial({
+      ...(reflexo ? { envMap: this.ambiente.texture, envMapIntensity: reflexo } : null),
       name: m.name, color: m.color, map: m.map, normalMap: m.normalMap, normalScale: m.normalScale,
-      vertexColors: m.vertexColors, roughness: RUGOSIDADE[m.name] ?? 0.55, metalness: 0,
+      vertexColors: m.vertexColors, roughness: RUGOSIDADE[m.name] ?? 0.55, metalness: METAL[m.name] ?? 0,
     });
   }
 
@@ -188,8 +195,10 @@ export class Personagem3D {
     if (this.modelo) this.modelo.rotation.y = radianos;
   }
 
+  // Nome de ENQUADRAMENTOS ou um objeto igual ({ ossos, acima, distancia, subir }).
   setEnquadramento(nome) {
-    this.quadro = ENQUADRAMENTOS[nome]?.ossos ? ENQUADRAMENTOS[nome] : null;
+    const quadro = typeof nome === 'string' ? ENQUADRAMENTOS[nome] : nome;
+    this.quadro = quadro?.ossos ? quadro : null;
   }
 
   // Leva a câmera até o quadro pedido: o corpo inteiro (a distância vem do clipe) ou uma peça de
@@ -247,6 +256,20 @@ export class Personagem3D {
     this.atual.paused = true;
     this.atual.time = fase * this.atual.getClip().duration;
     this.atual.weight = 1;
+  }
+
+  // Foto parada de um quadro do clipe (30 por segundo), para as folhas de conferência (FOLHAS).
+  fotografar([clipe, quadro, graus, enquadramento]) {
+    this.clipe = clipe;
+    this.atual = null;
+    for (const acao of Object.values(this.acoes)) acao.stop();
+    this.trocar(clipe);
+    this.atual.paused = true;
+    this.atual.time = Math.min(quadro / 30, this.atual.getClip().duration);
+    this.setVirada((graus * Math.PI) / 180);
+    this.setEnquadramento(enquadramento);
+    this.desenhar(1);
+    return this.canvas;
   }
 
   desenhar(segundos) {

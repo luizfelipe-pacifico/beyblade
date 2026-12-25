@@ -74,7 +74,7 @@ def pecas(bm, regiao, principais):
 def _molde(faces, preso):
     """The pattern: the garment with points every MALHA meters. The thin drawn lines and the double
     hem collapse into one layer; on them the cloth crumpled like paper."""
-    vs = list({v for f in faces for v in f.verts})
+    vs = list(dict.fromkeys(v for f in faces for v in f.verts))
     ix = {v: i for i, v in enumerate(vs)}
     m = bmesh.new()
     pino = m.verts.layers.float.new('preso')
@@ -107,7 +107,7 @@ def _alisar(pontos, tris, vezes, livre):
 def _simular(nome, faces, preso, colisores):
     # It starts dressed: outside of everything below, or a hem ends up tucked in the shorts.
     baixo = [BVHTree.FromPolygons([v.co for v in o.data.vertices], [p.vertices[:] for p in o.data.polygons]) for o in colisores if o.name != 'forro']
-    for v in {v for f in faces for v in f.verts}:
+    for v in dict.fromkeys(v for f in faces for v in f.verts):
         if preso(v, faces) < 1:
             for arvore in baixo:
                 ponto, normal, _, dist = arvore.find_nearest(v.co)
@@ -197,7 +197,7 @@ def _simular(nome, faces, preso, colisores):
 def _apertar_cos(faces, corpo, topo):
     """The waistband holds the shorts by gripping the waist; loose, it poked through the shirt."""
     pele = BVHTree.FromPolygons(*corpo)
-    for v in {v for f in faces for v in f.verts}:
+    for v in dict.fromkeys(v for f in faces for v in f.verts):
         k = max(0.0, min(1.0, (v.co.z - topo + 0.075) / 0.045))
         if k > 0:
             ponto, normal, _, _ = pele.find_nearest(v.co)
@@ -208,7 +208,7 @@ def _apertar_cos(faces, corpo, topo):
 def _justar_barra(faces, colisores, fim, topo):
     """The hem of the shirt follows the hips: at each angle and height the cloth stops FOLGA_BARRA
     away from what is below, fully at the hem and fading out by `topo`."""
-    vs = {v for f in faces for v in f.verts if v.co.z < topo}
+    vs = dict.fromkeys(v for f in faces for v in f.verts if v.co.z < topo)
     cy = sum(v.co.y for v in vs) / len(vs)
     arvores = [BVHTree.FromPolygons([v.co for v in o.data.vertices], [p.vertices[:] for p in o.data.polygons]) for o in colisores]
     A, Z = 72, 14
@@ -245,7 +245,7 @@ def vestir_com_fisica(bm, corpo, regiao, ctx):
     dobrada = lambda v, z, k: k * max(0.0, min(1.0, (z - v.co.z) / 0.02))
     _apertar_cos(calca, corpo, topo)
     _simular('bermuda', calca, lambda v, fs: 1.0 if fora(v, fs) or v.co.z > topo - 0.035 else dobrada(v, base + 0.045, 0.6), [pele])
-    vs = list({v for f in calca for v in f.verts})
+    vs = list(dict.fromkeys(v for f in calca for v in f.verts))
     ix = {v: i for i, v in enumerate(vs)}
     por_baixo = _colisor('bermuda_colisor', [v.co.copy() for v in vs], [[ix[v] for v in f.verts] for f in calca])
     camisa = pecas(bm, regiao, {'jaqueta', 'painel'})

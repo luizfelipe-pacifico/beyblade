@@ -27,6 +27,8 @@
     "art:wiki": "node scripts/retratos-wiki.js",
     "art:3d": "node scripts/otimizar-3d.js",
     "art:personagens3d": "node scripts/gerar-personagens-3d.js",
+    "art:novo": "node scripts/novo-personagem-3d.js",
+    "art:prova": "node scripts/gerar-personagens-3d.js --prova",
     "playtest": "node scripts/playtest.js",
     "cpu:duelo": "node scripts/cpu-duelo.js"
   },
