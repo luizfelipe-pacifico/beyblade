@@ -6,6 +6,7 @@ import { nextRandom } from './rng.js';
 import { LAUNCH, createLaunch, launchHud, launchMisses, launchSpin, perfectLaunch, stepLaunchSlot } from './launch.js';
 import {
   ARENA_RADIUS,
+  BANK,
   BOWL,
   DT,
   GRAVITY,
@@ -68,6 +69,7 @@ function makeBey(def, slot) {
     // Desvio próprio da inclinação do eixo (radianos), além da que vem da rampa (D-053).
     tx: 0,
     ty: 0,
+    bank: 0, // quanto ainda vale o lançamento inclinado, de 0 a 1 (D-080)
     spin: 0,
     special: 0,
     attackCharge: 0,
@@ -205,7 +207,8 @@ function launchBeys(state) {
     // Os dois entram girando no mesmo sentido em volta do centro, como no lançamento do anime.
     // Um desvio sorteado (com semente) de ângulo e força: lançamentos idênticos fariam órbitas
     // espelhadas que nunca se cruzam, e a rodada acabaria sempre empatada.
-    const speed = (P.launchSpeed + P.launchSpeedPerPower * power) * (0.85 - torto / 2 + (0.3 + torto) * nextRandom(state));
+    const speed = (P.launchSpeed + P.launchSpeedPerPower * power) * (0.85 - torto / 2 + (0.3 + torto) * nextRandom(state)) * (1 - BANK.speed * l.tilt);
+    b.bank = l.tilt;
     const aim = (nextRandom(state) - 0.5) * (0.9 + torto);
     const along = slot === 0 ? -1 : 1;
     b.vx = Math.sin(aim) * speed * along + (slot === 0 ? P.launchDrift : -P.launchDrift);
@@ -477,8 +480,9 @@ function moveBey(state, b, h, inp) {
     // 2) Ponta: inclinada na rampa, empurra a bey de lado no sentido da rotação. Giro baixo inclina mais.
     const wobble = spin < BOWL.wobbleSpin ? ((BOWL.wobbleSpin - spin) / BOWL.wobbleSpin) * BOWL.wobbleTilt : 0;
     // Inclinação total: a da rampa (para fora) mais o desvio próprio da bey (D-053).
-    const lx = ux * (slope + wobble) + b.tx;
-    const ly = uy * (slope + wobble) + b.ty;
+    const rampa = slope * (1 - BANK.fall * b.bank) + wobble;
+    const lx = ux * rampa + b.tx;
+    const ly = uy * rampa + b.ty;
     const lm = Math.hypot(lx, ly);
     const tilt = Math.min(TILT.max, lm);
     const desvio = Math.hypot(b.tx, b.ty);
@@ -570,8 +574,9 @@ function moveBey(state, b, h, inp) {
     b.ty *= endireita;
     // Inclinada, a borda raspa o chão e gasta giro.
     b.spin -= TILT.scrape * Math.hypot(b.tx, b.ty) * h;
+    b.bank *= Math.exp((-Math.LN2 / BANK.halfLife) * h);
     b.egCd = Math.max(0, b.egCd - h);
-    b.spin -= ((P.spinDecay * (1.6 - b.sta) * desgaste * state.regras.giro) / m.sta + (b.guard ? P.guardDrain : 0)) * h;
+    b.spin -= ((P.spinDecay * (1.6 - b.sta) * desgaste * state.regras.giro * (1 - BANK.save * b.bank)) / m.sta + (b.guard ? P.guardDrain : 0)) * h;
     b.special = Math.min(1, b.special + P.specialPassive * h);
     b.dashCd = Math.max(0, b.dashCd - h);
     b.jumpCd = Math.max(0, b.jumpCd - h);
@@ -678,8 +683,10 @@ function collide(state, a, b, finishes) {
   // O peso do giro é moderado: maior, ele virava bola de neve (quem perde giro primeiro bate cada vez
   // mais fraco e perde sempre), como o playtest mostrou.
   const forca_ = (x, mx) => (2 * mx / tot) * (0.75 + 0.25 * Math.max(0, x.spin));
-  dmgB *= forca_(a, ma);
-  dmgA *= forca_(b, mb);
+  // Lançada inclinada (D-080), a bey assenta no centro e perde embalo: quanto mais ataque tem, mais fraco bate.
+  const leve = (x) => 1 - BANK.soft * Math.max(0, x.atk - BANK.softFrom) * x.bank;
+  dmgB *= forca_(a, ma) * leve(a);
+  dmgA *= forca_(b, mb) * leve(b);
   dmgA *= cA > 0 ? 1 + HIT_ANGLE.back * cA : 1 - HIT_ANGLE.front * -cA;
   dmgB *= cB > 0 ? 1 + HIT_ANGLE.back * cB : 1 - HIT_ANGLE.front * -cB;
   if (cA < 0 && cB < 0) {

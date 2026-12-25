@@ -167,6 +167,18 @@ export const TILT = {
   loseGrip: 0.6,
 };
 
+// Lançamento inclinado (D-080, docs/LAUNCH.md). Reto, a bey cai chapada na rampa e gira pela parte de
+// fora: é o comportamento de base. Inclinado, entra no ângulo da rampa e desce para o centro: estável e
+// econômica, mas quem vive do ataque bate mais fraco, até o efeito acabar.
+export const BANK = {
+  fall: 0.75, // quanto a ponta deixa de empurrar a bey pela rampa (0–1)
+  speed: 0.45, // velocidade de entrada a menos
+  halfLife: 7, // segundos até o efeito cair pela metade
+  save: 0.35, // desgaste de giro a menos
+  soft: 0.8, // golpe mais fraco, por unidade do atributo de ataque (0–1) acima de `softFrom`
+  softFrom: 0.55,
+};
+
 // Golpe pelas costas tira mais giro; de frente tira menos e o dano se divide entre os dois (D-053).
 export const HIT_ANGLE = {
   back: 0.6,

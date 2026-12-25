@@ -13,6 +13,8 @@ A cada "olhada" (o tempo de reação do nível) a CPU avalia a situação e esco
 5. **Carregar e investir** (✕) com o oponente perto: no nível alto, mira o crítico (espera o alvo ficar entre ela e a borda e solta no estalo); sem mirar, solta antes de encher.
 6. **Mover:** a ataque ronda perto da borda, longe dos bolsos ("sobe na rampa e mergulha", como no app da Burst); defesa, resistência e equilíbrio voltam para o fundo da tigela.
 
+Na contagem, escolhe o ângulo do lançador pelo tipo da bey: ataque reto, defesa quase todo inclinado (`cpuLaunchTilt`, D-080).
+
 No lançamento, trava a barra quando ela passa da força que o nível espera (com um pouco de sorte).
 
 ## Níveis (`NIVEIS`)

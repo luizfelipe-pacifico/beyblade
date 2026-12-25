@@ -466,7 +466,7 @@ function Placar({ personagens, hud, modo, etapa }) {
       <p className="font-extrabold">{modo === 'arcade' ? `Arcade · luta ${etapa + 1} · melhor de 3` : 'Melhor de 3'}</p>
       <RoundRow rounds={hud?.rounds ?? []} total={3} feraP1={personagens[0].fera ?? undefined} feraP2={personagens[1].fera ?? undefined} className="w-full" />
       <p className="text-sm font-semibold tabular-nums text-texto-2">
-        {lancando ? 'Mire com ← → na contagem; depois aperte ✕ (F / K) quando o anel fechar, 10 vezes' : `Rodada ${hud?.round ?? 1} · ${hud?.restante ?? ROUND_SECONDS}s`}
+        {lancando ? 'Mire com ← → e incline o lançador com ↓ na contagem; depois aperte ✕ (F / K) quando o anel fechar, 10 vezes' : `Rodada ${hud?.round ?? 1} · ${hud?.restante ?? ROUND_SECONDS}s`}
       </p>
     </div>
   );
@@ -577,6 +577,12 @@ function Ritmo({ r, energia, i }) {
             <div className="relative h-2 rounded-full bg-texto-2/30">
               <span className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ left: `${50 + 50 * r.aim}%`, background: cor }} />
             </div>
+          ) : null}
+          {r?.fase === 'mira' ? (
+            <span className="flex items-center gap-2 text-sm font-semibold">
+              <span className="block h-1 w-8 rounded-full" style={{ background: cor, transform: `rotate(${LAUNCH.tiltDegrees * r.tilt}deg)` }} aria-hidden="true" />
+              {r.tilt < 0.1 ? '↕ Reto' : `↕ Inclinado ${Math.round(r.tilt * LAUNCH.tiltDegrees)}°`}
+            </span>
           ) : (
             <div className="flex gap-1">
               {Array.from({ length: LAUNCH.beats }, (_, n) => (

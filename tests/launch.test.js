@@ -5,9 +5,11 @@ import {
   beatTick,
   beatWindow,
   cpuLaunchPress,
+  cpuLaunchTilt,
   createLaunch,
   judge,
   launchEndTick,
+  launchHud,
   launchMisses,
   launchSpin,
   perfectLaunch,
@@ -78,6 +80,26 @@ test('pressing during the countdown is a premature launch with no energy', () =>
 test('the stick moves the aim during the countdown and it is clamped', () => {
   const l = rodar([], (tick) => ({ move: { x: tick < LAUNCH.aimTicks ? 1 : 0, y: 0 }, pressed: {} }));
   assert.equal(l.aim, 1);
+});
+
+test('stick down tilts the launcher during the countdown, up levels it, and aiming does not tilt (D-080)', () => {
+  const mirar = (move, l = createLaunch()) => { for (let q = 1; q < LAUNCH.aimTicks; q++) stepLaunchSlot(l, q, { move, pressed: {} }); return l; };
+  assert.equal(createLaunch().tilt, 0);
+  const inclinado = mirar({ x: 0, y: 1 });
+  assert.equal(inclinado.tilt, 1);
+  assert.equal(launchHud(inclinado, 1).tilt, 1);
+  assert.equal(mirar({ x: 0, y: -1 }, inclinado).tilt, 0);
+  assert.equal(mirar({ x: 1, y: 0.5 }).tilt, 0);
+  // Locked with the first beat.
+  const l = mirar({ x: 0, y: 1 });
+  stepLaunchSlot(l, LAUNCH.aimTicks + 1, { move: { x: 0, y: -1 }, pressed: {} });
+  assert.equal(l.tilt, 1);
+  assert.ok(LAUNCH.tiltDegrees >= 15 && LAUNCH.tiltDegrees <= 20);
+});
+
+test('the cpu launches attack level and tilts the ones that live in the centre (D-080)', () => {
+  assert.equal(cpuLaunchTilt('attack'), 0);
+  assert.ok(cpuLaunchTilt('defense') > cpuLaunchTilt('balance'));
 });
 
 test('the cpu is deterministic by seed and better at higher levels', () => {

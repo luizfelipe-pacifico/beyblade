@@ -300,3 +300,35 @@ test('the bit-beast boosts the bey for a limited time and cannot stack', async (
   assert.ok(fim, 'a fera não voltou');
   assert.ok(!a.effects.some((e) => e.fx === 'fera'));
 });
+
+test('launched level the bey circles outside; tilted it follows the slope to the centre (D-080)', () => {
+  // Measured alone in the bowl, over the first 5 seconds and several seeds.
+  const medir = (tilt, tipo) => {
+    let raio = 0;
+    let vel = 0;
+    let gasto = 0;
+    for (let seed = 1; seed <= 8; seed++) {
+      const s = createMatch({ beys: [bey({ tipo }), bey({ tipo })], seed });
+      s.launch[0].tilt = tilt;
+      toBattle(s);
+      const b = s.beys[0];
+      Object.assign(s.beys[1], { state: 'out', x: 9999 });
+      s.phase = 'finishing';
+      const giro = b.spin;
+      for (let t = 0; t < ticks(5); t++) {
+        s.phaseTicks = 0;
+        stepMatch(s);
+        raio += Math.hypot(b.x, b.y) / ARENA_RADIUS;
+        vel += Math.hypot(b.vx, b.vy);
+      }
+      gasto += giro - b.spin;
+    }
+    return { raio, vel, gasto };
+  };
+  for (const tipo of ['attack', 'balance', 'defense']) {
+    const [reto, inclinado] = [medir(0, tipo), medir(1, tipo)];
+    assert.ok(inclinado.raio < reto.raio * 0.92, `${tipo}: radius ${reto.raio.toFixed(0)} level, ${inclinado.raio.toFixed(0)} tilted`);
+    assert.ok(inclinado.vel < reto.vel, `${tipo}: tilted is faster`);
+    assert.ok(inclinado.gasto < reto.gasto, `${tipo}: tilted spends more spin`);
+  }
+});

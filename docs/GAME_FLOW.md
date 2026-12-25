@@ -72,7 +72,7 @@ Os textos de dica do próprio jogo (`TIP: ...`, ROM `0x08382924`–`0x08383676`)
 | Combo forte, depois de um "HIT!" | ↑, ↓, A | ↑, ↓, ✕ |
 | Combo médio | ←, →, A | ←, →, ✕ |
 | Combo fraco | →, ←, A | →, ←, ✕ |
-| Lançar | A (com timing) | ← → mira na contagem; ✕ no ritmo, 10 batidas (D-049) |
+| Lançar | A (com timing) | ← → mira e ↓ ↑ ângulo do lançador na contagem (D-080); ✕ no ritmo, 10 batidas (D-049) |
 
 Efeitos sonoros do jogo batem com essas ações: `impact1`–`3`, `jump`, `land`, `evade`, `defend`, `eg_active`, `beast1`–`2`, `ripper`, `ripperboost`, `ripperpulled` **(ROM)**.
 
@@ -117,6 +117,6 @@ O protótipo está fiel ao brinquedo, e por isso parece apertado. **Proposta:** 
 
 ## Preparo do lançamento nos personagens 3D (D-065, D-068)
 
-Ao travar a escolha e ao parar na beira do prato, o personagem 3D estende o lançador, tira a bey do estojo preso nesse braço com a outra mão, encaixa por baixo e segura a alça do cordão. O gesto dura 2,3 s e termina antes de a batalha abrir, então a contagem começa com a mão no cordão. Com movimento reduzido, a pose final aparece direto.
+Ao travar a escolha e ao parar na beira do prato, o personagem 3D põe o joelho no chão (D-082), estende o lançador, tira a bey do estojo preso nesse braço com a outra mão, encaixa por baixo e segura a alça do ripcord. O gesto dura 2,3 s e termina antes de a batalha abrir, então a contagem começa com a mão no ripcord. Com movimento reduzido, a pose final aparece direto.
 
-A puxada do cordão (`lancar`, 1,6 s) está pronta na prévia e entra no jogo quando a tela de batalha tiver o personagem 3D.
+A puxada do ripcord (`lancar`, 1,9 s, reto ou inclinado: D-080) está pronta na prévia e entra no jogo quando a tela de batalha tiver o personagem 3D.

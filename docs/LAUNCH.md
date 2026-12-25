@@ -22,12 +22,32 @@ Substitui o lançamento atual (uma barra em triângulo de 0,9 s, um aperto de �
 
 ### Fluxo
 
+0. **Escolher o ângulo (na contagem, D-080).** ↓ inclina o lançador, ↑ endireita; ver [Reto ou inclinado](#reto-ou-inclinado-d-080).
 1. **Mirar (contagem 3-2-1).** O analógico esquerdo, ou as setas, posiciona o **ponto de entrada** na beira do estádio, num arco de cerca de 90° do lado de cada jogador. Esse é o "lugar exato" do app: lançar perto do inimigo arrisca um choque logo de cara; lançar longe dá tempo de pegar velocidade. A direção inicial segue tangente à tigela, como hoje.
 2. **Puxar o ripcord: 10 batidas.** Um **anel se fecha sobre o alvo**, em cima da bey, 10 vezes seguidas, num ritmo que acelera de leve (0,42 s → 0,30 s por batida, ~3,6 s no total). O jogador aperta **✕** (teclado: F para o P1, K para o P2) quando o anel encosta no alvo.
    - A janela de acerto **estreita a cada batida**, como no app: de ±110 ms na primeira a ±45 ms na décima.
    - Cada batida é julgada: **Perfeito** (terço central da janela), **Bom** (resto da janela) ou **Errou** (fora dela ou sem apertar).
    - Apertar duas vezes na mesma batida conta como erro: tocar o botão sem parar não compensa.
 3. **Soltar.** Depois da décima batida, a bey entra na arena com a energia acumulada.
+
+### Reto ou inclinado (D-080)
+
+Só o lançador muda de ângulo; o corpo é o mesmo.
+
+| | Reto (paralelo ao chão) | Inclinado (bico para baixo, 18°) |
+| --- | --- | --- |
+| Como cai | chapada na rampa | no ângulo da rampa |
+| Para onde vai | gira pela parte de fora | desce para o centro |
+| Bom para | ataque: mais rápido e golpe cheio | defesa: gasta menos giro e segura o centro |
+
+- Comando: analógico ou seta **para baixo** inclina, **para cima** endireita, só na contagem. Começa reto. Só vale se o comando for mais vertical que lateral, para a mira não inclinar sem querer.
+- Números em `BANK` (`src/sim/constants.js`): a ponta empurra 75% menos pela rampa, a entrada é 45% mais lenta, o giro gasta 35% menos e o golpe perde força conforme o ataque da bey. O efeito cai pela metade a cada 7 s. O reto é a física de antes, sem mudança.
+- Medido com a bey sozinha, nos primeiros 5 s (raio médio, 1 = beira da arena): ataque 0,62 → 0,55; equilíbrio 0,48 → 0,36; defesa 0,39 → 0,29; resistência 0,22 → 0,18.
+- Vitórias em 60 partidas automáticas por confronto, reto → inclinado: defesa × defesa 45% → 65%; ataque × ataque 48% → 45%; equilíbrio × equilíbrio 52% → 47%. Diferenças de poucos pontos estão dentro do acaso.
+- CPU: ataque lança reto; equilíbrio inclina 40% do curso, resistência 60% e defesa 80%.
+- No 3D, `clipeDoAngulo` escolhe entre `lancar` e `lancar_inclinado`. Falta ligar na batalha, que ainda não mostra o personagem 3D.
+
+Isso é regra do jogo, pedida pelo usuário, e não a física dos brinquedos: guias de lançamento descrevem o reto como o mais estável e o inclinado como o mais agressivo ([Beyblade Art Shop](https://beybladeartshop.com/blogs/articles/launch-techniques-beyblade-battles)).
 
 ### Energia → giro
 
@@ -62,7 +82,7 @@ A CPU "aperta" com um erro sorteado conforme `cpuNivel` (1–5): no nível 1 ace
 
 O sim continua puro e determinístico, a 60 ticks/s:
 
-- **estado:** `state.launch[slot] = { aim, beat, hits: [...], energy, early }`;
+- **estado:** `state.launch[slot] = { aim, tilt, beat, hits: [...], energy, early }`;
 - **eventos:**
   - `launchBeat` (`slot`, `n`, `ticks até o alvo`), para a interface desenhar o anel;
   - `launchHit` (`slot`, `n`, `nota: 'perfeito' | 'bom' | 'errou'`, `energy`);

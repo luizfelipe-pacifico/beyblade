@@ -3,7 +3,7 @@
 // Raciocínio: a cada "olhada" (o tempo de reação do nível) avalia a situação e escolhe uma intenção;
 // entre olhadas, segue o plano. Cada decisão fica em `log` com o motivo, para o relatório CPU × CPU.
 import { ARENA_RADIUS, DT, PHYSICS, POCKETS } from './constants.js';
-import { cpuLaunchPress } from './launch.js';
+import { LAUNCH, cpuLaunchPress, cpuLaunchTilt } from './launch.js';
 
 const R = ARENA_RADIUS;
 
@@ -60,6 +60,8 @@ export function createCpu({ slot, nivel = 3, seed = 1 }) {
     // Lançamento no ritmo (D-049): aperta perto de cada batida, com o acerto do nível. O tick do lançamento
     // que este aperto vai valer é o próximo (a partida avança antes de ler o comando).
     if (state.phase === 'launch') {
+      // Na mira, inclina o lançador até o ângulo do tipo (D-080).
+      if (state.phaseTicks < LAUNCH.aimTicks) return frame({}, { x: 0, y: state.launch[slot].tilt < cpuLaunchTilt(eu.tipo) ? 1 : 0 });
       const aperta = cpuLaunchPress(state.launch[slot], state.phaseTicks + 1, nivelNum, rnd);
       return aperta ? frame({ attack: true }, undefined, { attack: true }) : frame();
     }

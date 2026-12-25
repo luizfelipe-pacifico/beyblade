@@ -15,6 +15,48 @@ Formato:
 
 ---
 
+## D-082: base do lançamento com o joelho no chão, e articulações nos limites do corpo
+
+- Data: 2026-12-25
+- Status: Aceita (pedido do usuário); substitui a base larga e agachada da D-079 e os "pés que não saem do lugar" da D-074
+- Contexto: o usuário viu que o joelho de trás dobrava para o lado ("quebrou a perna do cara"), pediu para pesquisar a anatomia e descreveu a pose, com a [foto de uma passada](https://w7academia.com.br/wp-content/uploads/2024/09/passada-a-importancia-do-exercicio-e-alternativas-para-um-treino-completo.png).
+- Decisão:
+  - perna da frente com o pé inteiro no chão, canela reta para cima, joelho a 90° e coxa na altura do quadril;
+  - perna de trás com a coxa descendo um pouco para trás, **joelho e canela no chão** e o pé na ponta, com a **sola virada para trás**;
+  - o tênis **dobra nos dedos** junto com o pé;
+  - o braço do lançador encaixa a bey dobrado, perto do corpo, e **depois estica** e fica esticado até o fim do lançamento;
+  - joelho e cotovelo são **dobradiças**: só dobram para o lado certo. Quem gira a palma é o antebraço. Os limites estão em [`ANATOMIA.md`](ANATOMIA.md);
+  - os dedos **pousam por fora do cabo** do lançador (`pegada`), nunca dentro dele, e o mindinho tem cerca de 80% do anelar.
+- Consequências: `afundo`, `dobradica`, `pernas_plantadas` e `braco` em `scripts/blender/personagem.py`. Um teste confere **todas as articulações, em todos os quadros, de todos os clipes**.
+
+## D-081: tênis justo no tornozelo e camisa reta na cintura
+
+- Data: 2026-12-25
+- Status: Aceita (pedido do usuário); completa a D-077 e substitui a cintura justa da D-073
+- Contexto: vista de cima, a boca do tênis cabia mais de uma canela (2 cm de sobra de cada lado). E a camisa apertava a cintura: 20,7 cm sobre uma barra de 26,7 cm.
+- Decisão:
+  - a boca é cortada na medida da perna (`medida`), o cabedal fecha sobre o tornozelo e um **rolo acolchoado** (`acolchoado`) preenche o que sobra, encostado na perna em toda a volta;
+  - a camisa **cai reta**: cintura com largura parecida com a da barra (`CORTE_CAMISA`).
+
+## D-080: lançamento básico de Burst, com ripcord, efeitos, roupa que balança e ângulo reto ou inclinado
+
+- Data: 2026-12-25
+- Status: Aceita (pedido do usuário); substitui o cordão da D-068 e da D-076
+- Contexto: o usuário pediu o lançamento **padrão** da 1ª temporada de Burst (não os especiais, com pulo e giro), só com o ripcord, com faíscas e luz, roupa que se mexe e uma postura nova para assistir.
+- Decisão:
+  - **ripcord** é uma régua dentada e rígida: desliza para fora, sai inteira e fica na mão que puxou. Nenhuma linha sai do lançador;
+  - **efeitos** no momento da saída: clarão, anéis, raios na cor do jogador e faíscas (`src/render/efeito-lancamento.js`). Com movimento reduzido, não aparecem;
+  - **assistir**: punhos fechados na frente do peito, corpo inclinado para a arena;
+  - **roupa**: ossos nas barras da camisa e da bermuda, movidos por molas já gravadas nos clipes (`scripts/blender/pano.py`). Com a coxa levantada, a barra da camisa sobe e se apoia nela;
+  - **ângulo**: só o lançador muda, o corpo é o mesmo. **Reto**, paralelo ao chão, a bey cai chapada e gira pela parte de fora. **Inclinado**, com o bico para baixo, ela segue a rampa e vai para o centro. A inclinação é de **18°** (o usuário pediu entre 15° e 20°).
+- Consequências: regras e números em [`LAUNCH.md`](LAUNCH.md); tempos em [`ANIMACAO.md`](ANIMACAO.md).
+
+## D-079: lançador na mão esquerda, puxada com a direita
+
+- Data: 2026-12-25
+- Status: Aceita (pedido do usuário); inverte as mãos da D-068, da D-074 e da D-076. A base agachada foi substituída pela D-082
+- Decisão: o lançador e o estojo ficam no braço esquerdo, e a mão direita pega a bey e puxa. No script, os clipes são escritos com o lançador na direita e espelhados ao gravar (`chave(..., espelha=True)`).
+
 ## D-078: enquadramentos por peça na prévia dos personagens 3D
 
 - Data: 2026-12-25
@@ -35,7 +77,7 @@ Formato:
 ## D-076: lançador reto, segurado com a palma para baixo e puxado pelo lado
 
 - Data: 2026-12-25
-- Status: Aceita; substitui a forma do lançador da D-061 e a pegada da D-069 (o punho fechado continua)
+- Status: Aceita, com o cordão substituído pela D-080 e as mãos invertidas pela D-079; substitui a forma do lançador da D-061 e a pegada da D-069 (o punho fechado continua)
 - Contexto: o usuário mandou a [foto de um lançador](https://i.ytimg.com/vi/Oi6zIM1lRiE/maxresdefault.jpg) e apontou que ele é reto, sem o cabo a 90° que fizemos.
 - Decisão:
   - o lançador é uma **barra**: a mão fecha na ponta de trás, a bey fica sob a outra, e o cordão sai por essa ponta;

@@ -28,6 +28,8 @@ Fontes: [Beyblade Wiki: Type](https://beyblade.fandom.com/wiki/Type), [Beyblade 
 
 O triângulo **não é regra rígida**: peças, lançamento e habilidade mudam o resultado ([Wikipedia](https://en.wikipedia.org/wiki/Beyblade)). Exceções conhecidas: resistência de formato circular e centro de gravidade baixo aguenta ataque; upper attack derruba quase qualquer tipo que consiga "pegar por baixo".
 
+O **ângulo do lançamento** também muda o comportamento (D-080): reto, a bey gira por fora; inclinado, desce a rampa e vai para o centro. Regras e números em [`LAUNCH.md`](LAUNCH.md#reto-ou-inclinado-d-080).
+
 ### Sentido de rotação
 
 - **Mesma rotação:** no ponto de contato as superfícies andam em sentidos opostos → choques mais fortes e **mais recuo** → mais ring out (de quem apanha e de quem bate). Melhor para quem quer derrubar; a defesa por peso vai bem aqui.

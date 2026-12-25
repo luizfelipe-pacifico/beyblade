@@ -14,6 +14,8 @@ export const LAUNCH = {
   perfectCount: 8,
   perfectSpin: 1.1, // acima do máximo, como no app
   aimSpeed: 1.2, // da mira por segundo com o analógico no fim
+  tiltDegrees: 18, // do lançador todo inclinado, bico para baixo (15 a 20 por pedido do usuário); mais que isso, a bey bateria as pontas na arena
+  tiltSpeed: 1.6, // do ângulo do lançador por segundo: do reto ao todo inclinado em ~0,6 s
   tail: 12, // ticks depois da última janela até soltar
 };
 
@@ -40,7 +42,7 @@ export function judge(n, delta, t = LAUNCH) {
 export const launchEndTick = (t = LAUNCH) => beatTick(t.beats - 1, t) + Math.ceil(beatWindow(t.beats - 1, t)) + t.tail;
 
 export function createLaunch() {
-  return { aim: 0, beat: 0, hits: [], energy: 0, early: false, done: false };
+  return { aim: 0, tilt: 0, beat: 0, hits: [], energy: 0, early: false, done: false };
 }
 
 // Avança um tick do lançamento de um jogador. tick: ticks desde o início; input: InputFrame ({ move, pressed }).
@@ -50,7 +52,11 @@ export function stepLaunchSlot(l, tick, input, { bonus = 0, t = LAUNCH } = {}) {
   if (l.done) return events;
   const press = Boolean(input?.pressed?.attack);
   if (tick <= t.aimTicks) {
-    l.aim = Math.max(-1, Math.min(1, l.aim + (input?.move?.x ?? 0) * (t.aimSpeed / 60)));
+    const { x = 0, y = 0 } = input?.move ?? {};
+    l.aim = Math.max(-1, Math.min(1, l.aim + x * (t.aimSpeed / 60)));
+    // Ângulo do lançador (D-080): para baixo inclina, para cima endireita. Só com o comando mais
+    // vertical que lateral, para mirar não inclinar sem querer.
+    if (Math.abs(y) > Math.abs(x)) l.tilt = Math.max(0, Math.min(1, l.tilt + y * (t.tiltSpeed / 60)));
     // Lançamento antecipado (GBA): soltar ainda na mira entra na hora, sem energia.
     if (press) {
       l.early = true;
@@ -87,6 +93,10 @@ export function launchSpin(l, t = LAUNCH) {
   return 0.55 + 0.45 * l.energy;
 }
 
+// Ângulo que a CPU escolhe pelo tipo: ataque lança reto para correr por fora, quem vive do centro inclina.
+const CPU_TILT = { balance: 0.4, defense: 0.8, stamina: 0.6 };
+export const cpuLaunchTilt = (tipo) => CPU_TILT[tipo] ?? 0;
+
 export const launchMisses = (l) => (l.early ? 3 : l.hits.filter((h) => h === 'errou').length);
 
 // CPU: aperta perto da batida com erro sorteado pelo nível (1–5). rand() em [0, 1), da semente da partida.
@@ -115,5 +125,5 @@ export function launchHud(l, tick, t = LAUNCH) {
     const antes = l.beat ? beatTick(l.beat - 1, t) : t.aimTicks;
     anel = Math.max(0, Math.min(1, (alvo - tick) / Math.max(1, alvo - antes)));
   }
-  return { fase, aim: l.aim, hits: [...l.hits], beat: l.beat, anel, energy: l.energy, early: l.early, contagem: Math.max(0, Math.ceil((t.aimTicks - tick) / 60)) };
+  return { fase, aim: l.aim, tilt: l.tilt, hits: [...l.hits], beat: l.beat, anel, energy: l.energy, early: l.early, contagem: Math.max(0, Math.ceil((t.aimTicks - tick) / 60)) };
 }
