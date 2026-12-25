@@ -236,6 +236,56 @@ def volume(reg, co, ctx):
     return v
 
 
+ROUPA_SOLTA = ('jaqueta', 'camiseta', 'calca', 'punho')
+
+
+def soltar(bm, osso, reg_vert, ctx, folga):
+    """Loose cloth instead of painted skin: around each bone the cloth section moves toward
+    a tube (radius pulled to the widest point of that stretch), then gets smoothed, so it
+    hides the muscles of the body below. Never toward the midline (crotch, armpits), where
+    the tubes of two limbs would cross."""
+    grupos = {}
+    for v in bm.verts:
+        reg = reg_vert.get(v)
+        if reg not in ROUPA_SOLTA:
+            continue
+        b = osso(v)
+        if b is None:
+            continue
+        if b in TRONCO:
+            chave_ = ('tronco', round(v.co.z / 0.02))
+        elif b.startswith(('thigh_', 'calf_', 'upperarm_', 'lowerarm_')):
+            chave_ = (b, round(ao_longo(ctx, b, v.co) * 8))
+        else:
+            continue
+        grupos.setdefault(chave_, []).append((v, reg))
+    for (b, _), itens in grupos.items():
+        if b == 'tronco':
+            cy = sum(v.co.y for v, _ in itens) / len(itens)
+            eixo = lambda co: Vector((0.0, cy, co.z))
+        else:
+            a, c = ctx['osso'](b)
+            d = c - a
+
+            def eixo(co, a=a, d=d):
+                t = max(0.0, min(1.0, (co - a).dot(d) / d.length_squared))
+                return a + d * t
+        raios = [(v.co - eixo(v.co)).length for v, _ in itens]
+        alvo = max(raios)
+        for (v, reg), r in zip(itens, raios):
+            if r < 1e-6:
+                continue
+            radial = (v.co - eixo(v.co)) / r
+            if b != 'tronco' and radial.x * math.copysign(1.0, v.co.x) < -0.2:
+                continue  # medial side: stays on the body
+            k = folga.get('jaqueta' if reg == 'punho' else reg, 0.6)
+            v.co = eixo(v.co) + radial * (r + (alvo - r) * k)
+    pano = [v for v in bm.verts if reg_vert.get(v) in ROUPA_SOLTA
+            and all(reg_vert.get(o) in ROUPA_SOLTA for e in v.link_edges for o in e.verts)]
+    for _ in range(4):
+        bmesh.ops.smooth_vert(bm, verts=pano, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+
+
 def vestir(corpo, rig, cfg, mats):
     ordem = list(mats)
     # Slots first: clearing the materials after writing the mesh resets every face to slot 0.
@@ -280,6 +330,14 @@ def vestir(corpo, rig, cfg, mats):
         f.material_index = ordem.index(reg)
         f.smooth = True
         vol_face[f] = volume(reg, centro, ctx)
+    # A vertex belongs to the cloth of most of its faces.
+    reg_vert = {}
+    for v in bm.verts:
+        regs = [ordem[f.material_index] for f in v.link_faces]
+        if regs:
+            reg_vert[v] = max(set(regs), key=regs.count)
+    soltar(bm, osso, reg_vert, ctx, cfg['roupa'].get('folga', {}))
+    bm.normal_update()
     # Each vertex rises by the average of its faces, so seams stay closed.
     for v in bm.verts:
         vols = [vol_face[f] for f in v.link_faces] or [0.0]
@@ -544,8 +602,8 @@ def animar(rig):
             'foot_l': [((0, 1, 0), 10)], 'foot_r': [((0, 1, 0), -10)],
             'spine_02': [((1, 0, 0), 7 + f)],
             'head': [((1, 0, 0), -9)],
-            'upperarm_l': [((1, 0, 0), -38), ((0, 0, 1), -14)], 'upperarm_r': [((1, 0, 0), -42), ((0, 0, 1), 12)],
-            'lowerarm_l': [((1, 0, 0), -50), ((0, 0, 1), -52)], 'lowerarm_r': [((1, 0, 0), -50), ((0, 0, 1), 24)],
+            'upperarm_l': [((1, 0, 0), -28), ((0, 0, 1), -10)], 'upperarm_r': [((1, 0, 0), -42), ((0, 0, 1), 12)],
+            'lowerarm_l': [((1, 0, 0), -32), ((0, 0, 1), -50)], 'lowerarm_r': [((1, 0, 0), -50), ((0, 0, 1), 24)],
         }))
     bpy.context.scene.render.fps = FPS
     rig.animation_data.action = acoes[0]

@@ -6,9 +6,9 @@
     "corpo": {
       "gender": 1.0,
       "age": 0.24,
-      "muscle": 0.35,
-      "weight": 0.35,
-      "proportions": 1.0,
+      "muscle": 0.1,
+      "weight": 0.3,
+      "proportions": 0.5,
       "height": 0.5,
       "cupsize": 0.5,
       "firmness": 0.5,
@@ -45,8 +45,13 @@
       "bey": "#2f6fd6"
     },
     "roupa": {
-      "aberta": 0.15,
-      "punho": 0.45
+      "aberta": 0.1,
+      "punho": 0.45,
+      "folga": {
+        "jaqueta": 0.75,
+        "camiseta": 0.6,
+        "calca": 0.8
+      }
     },
     "cabelo": {
       "rabo": 0.3

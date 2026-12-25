@@ -45,3 +45,15 @@ test('index only lists valid slugs', () => {
   assert.equal(slugsComModelo(null).size, 0);
   assert.equal(modelo3d('tyson-granger'), '/3d/personagens/tyson-granger.glb');
 });
+
+test('3d characters stay slim kids in loose clothes, not muscular bodies in painted clothes', async () => {
+  // Tyson v1 and v2 were rejected: an athletic MPFB body and clothes that followed every muscle.
+  const { readFile } = await import('node:fs/promises');
+  const cfg = JSON.parse(await readFile(new URL('../scripts/blender/personagens-3d.json', import.meta.url)));
+  for (const [slug, p] of Object.entries(cfg)) {
+    assert.ok(p.corpo.muscle <= 0.2, `${slug}: muscle`);
+    assert.ok(p.corpo.proportions <= 0.6, `${slug}: proportions (1.0 is the athletic ideal)`);
+    assert.ok(p.estilo.cabeca >= 1.2, `${slug}: anime head`);
+    for (const peca of ['jaqueta', 'camiseta', 'calca']) assert.ok((p.roupa.folga?.[peca] ?? 0) >= 0.5, `${slug}: loose ${peca}`);
+  }
+});
