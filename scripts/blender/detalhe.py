@@ -162,7 +162,13 @@ def esculpir_corpo(bm, osso, ctx):
             d = (r - eixo * r.dot(eixo))
             if d.length > 1e-5:
                 d.normalize()
-                m += d * 0.0075 * k * p['definicao'] * g(t, 0.24, 0.2) * max(0.0, d.dot(la) + 0.35 * abs(d.dot(fr)))
+                # The upper arm is the thickest part of the arm: a round deltoid that ends in a point halfway down,
+                # the biceps in front, fullest just past the middle, and the triceps behind, longer and higher.
+                f_, l_ = d.dot(fr), d.dot(la)
+                m += d * 0.0135 * k * p['braco'] * g(t, 0.2, 0.2) * max(0.0, l_ + 0.4 * abs(f_))
+                m += d * 0.026 * k * p['braco'] * g(t, 0.62, 0.17) * max(0.0, f_) ** 0.7
+                m += d * 0.025 * k * p['braco'] * g(t, 0.56, 0.2) * max(0.0, -f_ + 0.25 * l_) ** 0.7
+                m -= d * 0.0045 * k * p['braco'] * g(t, 0.41, 0.055) * max(0.0, l_ + 0.3 * f_)  # where the deltoid ends, over the biceps
         elif b.startswith(('lowerarm_', 'hand_')):
             a, eixo, comp, fr, la = quadros['lowerarm_' + b[-1]]
             r = v.co - a

@@ -40,7 +40,7 @@ Formato:
 - Status: Aceita
 - Contexto: pedidos do usuário vendo as folhas: peito alto sem volume, ombro colado no tronco, pulso fino, rosto quadrado, testa à mostra, boca parada, jaqueta aberta que mexe como camisa, falta de pose para mostrar a bey e de versão de derrota.
 - Decisão:
-  - corpo: ombro 1,0 a 1,12, pulso com pelo menos 19 mm de raio, músculo desenhado por sombra; continua adolescente;
+  - corpo: ombro 1,0 a 1,12, pulso com pelo menos 19 mm de raio, braço no ponto de "3 meses de treino" (deltoide redondo, bíceps e tríceps com perto de 90% da largura do ombro), músculo desenhado por sombra; continua adolescente;
   - rosto: maxilar mais alto, queixo fino, olho amendoado e franja sobre a testa, com vãos para os olhos;
   - expressões, molas de cabelo e pano, vento e roupa surrada rodam no jogo, por cima de qualquer clipe; todo clipe tem uma expressão;
   - clipes novos: `mostrar`/`mostrando` (braço esticado, topo da bey para o adversário) e `derrota`/`derrotado` (cai num joelho, bravo e sem fôlego).

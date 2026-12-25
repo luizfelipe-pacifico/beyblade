@@ -733,6 +733,13 @@ test('limbs swell at the muscle and narrow at the joints', async () => {
       assert.ok(antebraco(0.2, 0.4) > antebraco(0.9, 1) * 1.25, `${slug}: forearm_${m} is a pipe`);
       // Regression (D-089): "the wrists are thin", 15.5 mm of radius under a trained forearm.
       assert.ok(antebraco(0.9, 1) > 0.019, `${slug}: thin wrist_${m}, ${(antebraco(0.9, 1) * 1000).toFixed(1)} mm`);
+      // Regression (D-089): "no biceps, triceps or shoulder". Middle of the upper arm against the shoulder and the forearm.
+      const braco = (de, fim) => raio('jaqueta', `upperarm_${m}`, `lowerarm_${m}`, de, fim);
+      if (slug === 'ravi-torrente') {
+        const [ombro, meio] = [braco(0.1, 0.3), braco(0.5, 0.7)];
+        assert.ok(meio > ombro * 0.84 && meio < ombro, `${slug}: biceps_${m} ${(meio * 1000).toFixed(0)} mm, shoulder ${(ombro * 1000).toFixed(0)} mm`);
+        assert.ok(meio > antebraco(0.2, 0.4) * 1.3, `${slug}: upper arm_${m} as thin as the forearm`);
+      }
       assert.ok(perna(0.25, 0.4) > perna(0, 0.08) * 1.15 && perna(0.25, 0.4) > perna(0.75, 0.9) * 1.8, `${slug}: calf_${m} without a muscle`);
     }
   }

@@ -298,7 +298,7 @@ def contexto_roupa(rig, cfg):
         'traje': traje,
         # Build: how marked the muscles are, volume of the upper chest, width of the wrist, and how much
         # of the chest shows through the shirt.
-        'porte': {'definicao': 1.0, 'peito': 1.0, 'pulso': 1.0, 'justa': 1.0, **cfg.get('porte', {})},
+        'porte': {'definicao': 1.0, 'peito': 1.0, 'pulso': 1.0, 'braco': 1.0, 'justa': 1.0, **cfg.get('porte', {})},
         'palma': lambda l: palma_do(rig, l),
         'tecido': cfg['roupa'].get('tecido', {}),
         'dobras': cfg['roupa'].get('dobras', {}),
