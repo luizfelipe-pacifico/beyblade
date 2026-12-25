@@ -25,6 +25,22 @@ export function planejarModelos(arquivos) {
   return { jobs, ignorados };
 }
 
+// public/3d/<categoria>/*.glb → { <categoria>: [slugs] }, lido pelo jogo (src/content/personagens-3d.js)
+// para saber quem tem modelo; quem não tem continua com a arte 2D.
+export function montarIndice(arquivos) {
+  const indice = {};
+  for (const arquivo of arquivos) {
+    const partes = arquivo.split(/[\\/]/);
+    if (partes.length !== 2 || !partes[1].endsWith('.glb')) continue;
+    const [categoria, nome] = partes;
+    const slug = nome.slice(0, -4);
+    if (!SLUG.test(categoria) || !SLUG.test(slug)) continue;
+    (indice[categoria] ??= []).push(slug);
+  }
+  for (const lista of Object.values(indice)) lista.sort();
+  return indice;
+}
+
 export function contarTriangulos(doc) {
   let total = 0;
   for (const mesh of doc.getRoot().listMeshes()) {

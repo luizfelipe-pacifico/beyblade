@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cn } from 'cn';
 import { roster, retrato } from '@/content/roster';
 import { ps1Beast, ps1Portrait } from '@/content/ps1';
+import { clipeDaEtapa, viradaDoLado } from '@/content/personagens-3d';
+import { Personagem3D } from './personagem-3d';
 import generated from '@/content/beys.generated.json';
 import { beysByCharacter } from '@/game/bey-options';
 import { activeSlot, battleQuery, cardCount, createSelect, defaultStages, isRandomCard, reduceSelect } from '@/game/select-state';
@@ -197,25 +199,43 @@ function Lado({ jogador, s, romData, ps1, flash }) {
                 aria-hidden="true"
               />
             ) : null}
-            {ps1?.personagens?.[emFoco.slug] ? (
-              <img
-                key={`${emFoco.slug}-${slot.step}`}
-                src={ps1Portrait(emFoco.slug, POSE[slot.step], direita ? 'b' : 'a')}
-                alt={emFoco.nome}
-                className={cn('sel-figura absolute bottom-0 h-auto max-h-[78vh] w-full max-w-[34rem] object-contain object-bottom', direita ? 'right-0' : 'left-0')}
-                data-entrando="true"
-                style={{ '--luz': cor, '--entra-de': direita ? '40px' : '-40px' }}
-              />
-            ) : (
-              <img
-                key={emFoco.slug}
-                src={retrato(emFoco.slug)}
-                alt={emFoco.nome}
-                className={cn('sel-figura absolute bottom-0 h-full max-h-[78vh] w-auto object-contain', direita ? 'right-0 -scale-x-100' : 'left-0')}
-                data-entrando="true"
-                style={{ '--luz': cor, '--entra-de': direita ? '40px' : '-40px' }}
-              />
-            )}
+            {/* Modelo 3D quando existe (D-059); senão o retrato do PS1 ou o próprio, como antes. */}
+            <Personagem3D
+              key={`3d-${emFoco.slug}`}
+              slug={emFoco.slug}
+              clipe={clipeDaEtapa(slot.step)}
+              virada={viradaDoLado(jogador, 'selecao')}
+              luz={cor}
+              label={emFoco.nome}
+              // Corpo inteiro: quando o carrossel das beys aparece em cima, o personagem encolhe para baixo dele.
+              className={cn(
+                'sel-figura absolute bottom-0 max-h-[78vh] w-full max-w-[34rem] transition-[height] duration-300 ease-out motion-reduce:transition-none',
+                slot.step === 'character' ? 'h-full' : 'h-[60%]',
+                direita ? 'right-0' : 'left-0',
+              )}
+              style={{ '--entra-de': direita ? '40px' : '-40px' }}
+              fallback={
+                ps1?.personagens?.[emFoco.slug] ? (
+                  <img
+                    key={`${emFoco.slug}-${slot.step}`}
+                    src={ps1Portrait(emFoco.slug, POSE[slot.step], direita ? 'b' : 'a')}
+                    alt={emFoco.nome}
+                    className={cn('sel-figura absolute bottom-0 h-auto max-h-[78vh] w-full max-w-[34rem] object-contain object-bottom', direita ? 'right-0' : 'left-0')}
+                    data-entrando="true"
+                    style={{ '--luz': cor, '--entra-de': direita ? '40px' : '-40px' }}
+                  />
+                ) : (
+                  <img
+                    key={emFoco.slug}
+                    src={retrato(emFoco.slug)}
+                    alt={emFoco.nome}
+                    className={cn('sel-figura absolute bottom-0 h-full max-h-[78vh] w-auto object-contain', direita ? 'right-0 -scale-x-100' : 'left-0')}
+                    data-entrando="true"
+                    style={{ '--luz': cor, '--entra-de': direita ? '40px' : '-40px' }}
+                  />
+                )
+              }
+            />
           </>
         ) : (
           <div className="grid h-full place-items-center">

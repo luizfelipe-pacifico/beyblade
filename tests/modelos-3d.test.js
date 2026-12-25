@@ -8,6 +8,7 @@ import {
   razaoSimplificacao,
   checarOrcamento,
   otimizarDocumento,
+  montarIndice,
 } from '../scripts/lib/modelos-3d.js';
 
 // Flat grid of n×n quads (2n² triangles), indexed like a Blender export.
@@ -91,4 +92,14 @@ test('compresses geometry with meshopt for the three.js loader', async () => {
   await otimizarDocumento(doc);
   const usados = doc.getRoot().listExtensionsUsed().map((e) => e.extensionName);
   assert.ok(usados.includes('EXT_meshopt_compression'));
+});
+
+test('index lists the optimized models per category, ignoring strays', () => {
+  assert.deepEqual(montarIndice([
+    'personagens/tyson-granger.glb',
+    'personagens/kai-hiwatari.glb',
+    'personagens/index.json',
+    'personagens/sub/x.glb',
+    'personagens/Ray.glb',
+  ]), { personagens: ['kai-hiwatari', 'tyson-granger'] });
 });

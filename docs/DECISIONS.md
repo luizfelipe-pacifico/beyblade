@@ -15,6 +15,23 @@ Formato:
 
 ---
 
+## D-059: personagens 3D gerados por script no Blender, primeiro na seleção e na entrada
+
+- Data: 2026-12-25
+- Status: Aceita (em andamento)
+- Contexto: o usuário pediu para começar a reestruturar os personagens em 3D e escolheu de onde vêm os modelos, onde aparecem primeiro e o piloto.
+- Decisão:
+  - os modelos são **gerados por script Python no Blender sem tela**: corpo e esqueleto do MPFB (D-057), mais cabelo, roupa e cores do README de cada personagem, em estilo anime; o script fica versionado e o usuário pode ajustar à mão depois;
+  - aparecem primeiro na **seleção de personagem** (no lugar do retrato) e na **entrada na arena** (no lugar dos sprites do GBA, D-052); arena e batalha em 3D ficam para depois (D-006);
+  - **piloto: Tyson**, para acertar o fluxo antes dos outros 9.
+- Consequências:
+  - `scripts/blender/personagem.py` + `personagens-3d.json` (cores e corpo de cada um) geram o modelo; `npm run art:personagens3d` acha o Blender, gera e otimiza (`art:3d`), que também escreve `public/3d/personagens/index.json`. O `.glb` otimizado é versionado (arte própria CC0, e o CI não tem Blender); a saída intermediária em `assets/3d/` não;
+  - no jogo, `src/render/personagem-3d.js` (Three.js imperativo: sombreamento em 3 faixas, contorno `#0d1226` por casca invertida, luz de cima à esquerda e de recorte na cor do jogador) e `src/components/game/personagem-3d.jsx` (cai na arte 2D sem modelo ou sem WebGL); a lógica pura (animação por etapa, fase do passo pela distância, virada) em `src/content/personagens-3d.js`;
+  - Tyson v1 (10 756 triângulos) foi reprovado pelo usuário ("está ruim o Tyson"): corpo de adolescente realista, cabeça pequena, roupa colada. A **v2 foi conferida com a arte oficial do G-Rev** (Beyblade Wiki, `File:TysonGRev.jpeg`): 1,55 m (12–13 anos, a idade da dublagem no G-Rev; a wiki não dá altura nem peso oficiais), corpo magro, cabeça 1,28× (proporção de anime, ~5,5 cabeças), pernas um pouco mais longas, pés e mãos maiores; boné azul com a parte de trás vermelha, cabelo volumoso com pontas para os lados e para trás, franja até os olhos e rabo longo; olhos vinho (cor do V-Force e G-Rev); jaqueta vermelha curta com gola branca grande e manga dobrada até o cotovelo; camiseta amarela solta até o quadril; luva azul sem dedos; jeans azul-acinzentado largo; lançador na mão direita. 11 436 triângulos, 273 KB;
+  - **Posição final = pose de lançamento do anime** (pedido do usuário): animação `pronto` (pernas abertas, joelhos dobrados, tronco para a frente, lançador apontado na altura do peito com a outra mão na corda). É a pose ao travar na seleção e ao chegar à borda do prato na entrada; `comemorando` fica para a vitória;
+  - achados: o MPFB cria em decímetros com escala 0,1 no objeto (o contorno sumia; a escala é aplicada antes de exportar) e limpar os materiais depois de gravar a malha zera o material das faces;
+  - o jogo 2D continua funcionando; sem o `.glb` de um personagem, a tela cai no retrato e nos sprites de hoje. Testes em `tests/personagens-3d.test.js`, `tests/modelos-3d.test.js` e `tests/blender.test.js`.
+
 ## D-058: bibliotecas 3D (`three`, `@pixiv/three-vrm`, glTF Transform) e `npm run art:3d`
 
 - Data: 2026-12-25

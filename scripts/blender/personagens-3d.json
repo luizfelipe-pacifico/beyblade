@@ -1,0 +1,55 @@
+{
+  "tyson-granger": {
+    "nome": "Tyson",
+    "visual": "G-Revolution (D-046), conferido com a arte oficial de intervalo do G-Rev (Beyblade Wiki, File:TysonGRev.jpeg): boné de copa azul com a parte de trás vermelha, cabelo azul-marinho volumoso e espetado com franja na testa e rabo longo, olhos vinho grandes, jaqueta vermelha curta e larga com gola branca e manga até o cotovelo com punho branco dobrado, camiseta amarela solta, luva sem dedos azul, jeans azul-acinzentado solto, tênis vermelho e branco",
+    "altura": 1.55,
+    "corpo": {
+      "gender": 1.0,
+      "age": 0.24,
+      "muscle": 0.35,
+      "weight": 0.35,
+      "proportions": 1.0,
+      "height": 0.5,
+      "cupsize": 0.5,
+      "firmness": 0.5,
+      "race": {
+        "asian": 0.8,
+        "caucasian": 0.2,
+        "african": 0.0
+      }
+    },
+    "estilo": {
+      "cabeca": 1.28,
+      "perna": 1.06,
+      "braco_espessura": 0.85,
+      "tronco_largura": 0.92,
+      "pe": 1.15,
+      "mao": 1.1
+    },
+    "cores": {
+      "pele": "#f6cfab",
+      "cabelo": "#25397c",
+      "olho": "#7a2c33",
+      "camiseta": "#f5c331",
+      "jaqueta": "#d9363e",
+      "gola": "#f4f4f8",
+      "luva": "#2457c5",
+      "calca": "#4f6d9c",
+      "tenis": "#d8343a",
+      "sola": "#f4f4f8",
+      "bone": "#2457c5",
+      "bone_tras": "#d8343a",
+      "bone_aba": "#2457c5",
+      "contorno": "#0d1226",
+      "lancador": "#c9ced8",
+      "bey": "#2f6fd6"
+    },
+    "roupa": {
+      "aberta": 0.15,
+      "punho": 0.45
+    },
+    "cabelo": {
+      "rabo": 0.3
+    }
+  }
+}

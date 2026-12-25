@@ -1,13 +1,13 @@
 // npm run art:3d: optimizes the .glb exported from Blender/MPFB (D-057, D-058)
 // from assets/3d/<categoria>/<slug>/<slug>.glb into public/3d/<categoria>/<slug>.glb.
-import { readdir, mkdir } from 'node:fs/promises';
+import { readdir, mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import sharp from 'sharp';
-import { planejarModelos, otimizarDocumento } from './lib/modelos-3d.js';
+import { planejarModelos, otimizarDocumento, montarIndice } from './lib/modelos-3d.js';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const origem = join(raiz, 'assets', '3d');
@@ -50,5 +50,11 @@ for (const job of jobs) {
     console.error(`  fora do orçamento: ${problema}`);
     falhou = true;
   }
+}
+// Índice de cada categoria com tudo o que está em public/3d (inclusive modelos já versionados).
+const indice = montarIndice((await listar(destino)).filter((a) => a.endsWith('.glb')));
+for (const [categoria, slugs] of Object.entries(indice)) {
+  await writeFile(join(destino, categoria, 'index.json'), `${JSON.stringify({ [categoria]: slugs }, null, 2)}\n`);
+  console.log(`${categoria}/index.json: ${slugs.join(', ')}`);
 }
 process.exit(falhou ? 1 : 0);

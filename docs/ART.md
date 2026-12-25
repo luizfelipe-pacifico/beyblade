@@ -81,8 +81,8 @@ Para o render 3D (D-006), os corpos dos personagens saem do **MakeHuman**, na ve
 
 ### Instalação (Arch Linux)
 
-1. Blender pelo repositório oficial: `sudo pacman -S blender`.
-2. MPFB2 pela plataforma de extensões do Blender ([extensions.blender.org/add-ons/mpfb](https://extensions.blender.org/add-ons/mpfb/)): em *Edit → Preferences → Get Extensions*, busque "MPFB" e instale. Pela linha de comando, o Blender 4.2+ tem `blender --command extension install`; confira as opções com `blender --command extension install --help`, porque ainda não foi testado nesta máquina. Há relato de que a 2.0.15 falha no Blender 4.5: confira a compatibilidade com a versão instalada (no Arch, 5.3.1 em 2026-12-25).
+1. Blender pelo repositório oficial (`sudo pacman -S blender`) ou, sem `sudo`, a versão portátil de [download.blender.org](https://download.blender.org/release/) extraída em `~/Tools/blender-<versão>-linux-x64/` (confira o `.sha256` do release). Nesta máquina: Blender 5.3.1 portátil em `~/Tools`, conferido pelo SHA-256 oficial.
+2. MPFB2 pela plataforma de extensões do Blender ([extensions.blender.org/add-ons/mpfb](https://extensions.blender.org/add-ons/mpfb/)): em *Edit → Preferences → Get Extensions*, busque "MPFB" e instale, ou pela linha de comando: `blender --online-mode --command extension install --sync --enable mpfb` (sem `--online-mode` o Blender recusa sincronizar). Testado: MPFB build 20261010 no Blender 5.3.1.
 3. Os assets do MakeHuman (roupas, cabelos, olhos) são baixados à parte, pelo painel *Apply assets* do MPFB, e ficam na pasta de dados do Blender do usuário.
 
 No Windows, o Blender vem do instalador oficial e o passo 2 é igual.
@@ -95,10 +95,34 @@ No Windows, o Blender vem do instalador oficial e o passo 2 é igual.
 
 ### Regras dos modelos
 
-- Arquivo-fonte `.blend` em `assets/3d/personagens/<slug>/` e saída `.glb` em `public/3d/personagens/<slug>.glb`, com o slug do elenco (o mesmo dos retratos).
+- A fonte é o script (`scripts/blender/`), não um `.blend`. Saída intermediária em `assets/3d/personagens/<slug>/<slug>.glb` (fora do git) e final em `public/3d/personagens/<slug>.glb` (versionada: arte própria CC0, e o CI não tem Blender), com o slug do elenco.
 - Esqueleto do MPFB (*game engine rig*, mais leve que o padrão) para os quadros de caminhada e lançamento da entrada na arena (D-052).
 - Orçamento para GPU integrada (ARCHITECTURE §8): até ~15 mil triângulos por personagem, texturas de 1024 px, materiais PBR simples, sem *shape keys* além das de expressão que o jogo usar.
 - O estilo do jogo é anime (D-022): o corpo do MPFB é a base de proporção e de esqueleto; cabelo, roupa e rosto do personagem são modelados por cima, seguindo o README de cada um.
+
+### Gerar os personagens: `npm run art:personagens3d` (D-059)
+
+Os personagens não são modelados à mão: `scripts/blender/personagem.py` gera cada um no Blender sem tela, a partir de `scripts/blender/personagens-3d.json` (parâmetros do corpo no MPFB, cores do README do personagem, cabelo e chapéu).
+
+```
+npm run art:personagens3d              # todos os do JSON
+npm run art:personagens3d -- tyson-granger
+```
+
+O comando acha o Blender (`$BLENDER`, o `PATH` ou o mais novo em `~/Tools/blender-*`), gera `assets/3d/personagens/<slug>/<slug>.glb` e roda o `art:3d`. Para ver o resultado sem o jogo: `blender -b --python scripts/blender/personagem.py -- --slug <slug> --saida /tmp/x.glb --preview /tmp/x.png` grava frente, lado (andando), costas (comemorando), a pose de lançamento (frente, lado e 3/4) e o rosto.
+
+Como o script monta o personagem:
+
+1. **Corpo:** MPFB com os parâmetros do JSON (o Tyson: menino, `age` 0,24, magro) e o esqueleto *game engine* (53 ossos). Tira a geometria auxiliar do MakeHuman (olhos, dentes, cubos de junta) e reduz o corpo a ~9 mil triângulos.
+2. **Proporção de anime** (`estilo` no JSON): escala por osso aplicada na malha e no esqueleto (cabeça 1,28×, pernas 1,06×, braços e tronco mais finos, pés e mãos maiores) e depois a altura-alvo (`altura`, em metros: o Tyson tem 1,55 m). Sempre confira com uma arte oficial de corpo inteiro do personagem (o JSON diz qual) antes de dar por pronto.
+3. **Roupa na mesma malha:** cada face ganha a cor da peça pelo osso dominante (mão → luva, coxa → calça, braço → manga...), com cortes retos onde a roupa muda (barra da jaqueta, as duas bordas da camiseta da jaqueta aberta) e um volume para fora por peça (jaqueta 13 mm, calça 7 mm...). Nada fica escondido embaixo da roupa e nada atravessa o corpo.
+4. **Peças da cabeça** presas ao osso `head`: casca do cabelo medida pelo crânio, franja em mechas achatadas, costeletas, rabo de cavalo (meio na cabeça, meio no pescoço), boné e aba, olhos de anime sobre os olhos do MakeHuman, sobrancelhas e gola.
+5. **Escala em metros** aplicada (o MPFB cria em decímetros com o objeto em 0,1; sem isso o contorno do jogo some).
+6. **Animações** (rotações em torno dos eixos do esqueleto em repouso, então "−X leva a perna para a frente" vale para todo osso): `parado` (2 s, respiração), `andando` (1 ciclo = 2 passos em 1 s), `pronto` (a pose de lançamento do anime, a posição final das telas) e `comemorando` (punho para cima, fica no fim; para a vitória).
+
+**No jogo** (`src/render/personagem-3d.js`): material trocado por sombreamento em 3 faixas (como o cel shading dos retratos), contorno `#0d1226` de 6 mm por casca invertida, luz de cima à esquerda e luz de recorte na cor do jogador. Seleção: corpo inteiro, menor quando o carrossel das beys aparece em cima; parado escolhendo, pose de lançamento ao travar. Entrada na arena: de lado, com o passo preso à distância andada (`faseDaCaminhada`) e a pose de lançamento ao chegar ao prato. Sem modelo em `public/3d/personagens/index.json`, ou sem WebGL, cada tela usa a arte 2D de antes.
+
+**Próximos passos do piloto:** rosto próprio no lugar do rosto realista do MakeHuman (nariz e boca de anime), lançador nas duas mãos, física no rabo de cavalo; depois os outros 9 personagens no mesmo JSON. Para animações de captura de movimento, o MPFB também tem o esqueleto `mixamo` e há a extensão *Moveset Free* (55 animações para esqueletos humanoides).
 
 ### Otimizar para o jogo: `npm run art:3d`
 
@@ -115,7 +139,7 @@ O script (`scripts/otimizar-3d.js`, com glTF Transform e meshoptimizer, D-058) g
 3. reduz as texturas a no máximo 1024 px e converte para WebP;
 4. comprime a geometria com meshopt (`EXT_meshopt_compression`).
 
-Mostra os triângulos antes e depois e sai com erro se algo continuar fora do orçamento. Arquivo `.glb` fora do padrão `<categoria>/<slug>/<slug>.glb` é avisado e ignorado. No jogo, o `GLTFLoader` do Three.js precisa do decodificador:
+Mostra os triângulos antes e depois, escreve `public/3d/<categoria>/index.json` com os slugs que têm modelo (o jogo lê esse índice) e sai com erro se algo continuar fora do orçamento. Arquivo `.glb` fora do padrão `<categoria>/<slug>/<slug>.glb` é avisado e ignorado. No jogo, o `GLTFLoader` do Three.js precisa do decodificador:
 
 ```js
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';

@@ -31,6 +31,7 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - `npm start`: servidor normal
 - `npm run playtest`: joga partidas automáticas e confere física e equilíbrio (`docs/PLAYTEST.md`); rode depois de mexer em física ou regras
 - `npm run cpu:duelo -- --p1 <bey> --p2 <bey> --n1 <1-5> --n2 <1-5> [--log]`: duas CPUs batalham sem tela, com relatório do comportamento (`docs/IA.md`)
+- `npm run art:personagens3d [-- <slug>]`: gera os personagens 3D no Blender + MPFB (`scripts/blender/`) e otimiza; precisa do Blender (`$BLENDER`, `PATH` ou `~/Tools/blender-*`) (D-059)
 - `npm run art:3d`: otimiza os `.glb` de `assets/3d/` (Blender/MPFB) para `public/3d/`, dentro do orçamento de GPU integrada (D-057, D-058; `docs/ART.md`)
 - `npm test`: roda todos os testes (`node --test`, arquivos `tests/*.test.js`)
 - `npm run db:up` / `db:down`: sobe/para o PostgreSQL no Docker (precisa do Docker Desktop e do `.env`, copiado de `.env.example`)
@@ -46,6 +47,7 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - `src/validate.js`: validação de tudo que chega pela API (`parse*` retorna `{ value }` ou `{ error }`)
 - `app/(jogo)/`: telas do jogo com as abas Início, Personagens e Batalha; `app/design-system/`: galeria do design system
 - `electron/main.js`: janela do Electron (segurança em `docs/SECURITY.md`); `scripts/dev-all.js`: o `dev:all`
+- `scripts/blender/`: geração dos personagens 3D (Python do Blender) e `personagens-3d.json`; `public/3d/` com os `.glb` otimizados (versionados)
 - `src/sim/` (simulação, sem DOM), `src/input/` (controle e teclado → `InputFrame`), `src/render/` (canvas), `src/components/game/` (telas e HUD)
 - `public/art/`, `public/audio/` e `src/content/beys.generated.json`: gerados por `scripts/sync-art.js` (fora do git)
 - `tests/`: testes (`*.test.js`), incluindo os de regressão

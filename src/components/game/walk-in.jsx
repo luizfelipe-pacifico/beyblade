@@ -7,6 +7,8 @@ import { ps1Portrait } from '@/content/ps1';
 import { WALK_FRAME_SIZE } from '@/content/gba';
 import { desenharEstadio } from '@/render/estadio-preview';
 import { WALK_IN, walkInPose } from '@/game/walk-in';
+import { faseDaCaminhada, viradaDoLado } from '@/content/personagens-3d';
+import { Personagem3D } from './personagem-3d';
 
 const ESCALA = 6; // pixel do sprite do GBA → pixels da tela
 const LARGURA_PRATO = 'min(62vh, 52vw)';
@@ -85,24 +87,34 @@ function Andante({ p, i, pose, romData }) {
   return (
     <div className="absolute left-1/2 top-[58%]" style={{ transform: `translate(calc(-50% + ${x}), -100%)` }}>
       <div className="relative grid justify-items-center">
-        {andando ? (
-          <div
-            role="img"
-            aria-label={p.nome}
-            className="sel-andando"
-            style={{
-              width: WALK_FRAME_SIZE.width * ESCALA,
-              height: alto,
-              backgroundImage: `url(${andando.sprite})`,
-              backgroundSize: `${romData.walk.frameCount * 100}% 100%`,
-              backgroundPosition: `${(pose.quadro / (romData.walk.frameCount - 1)) * 100}% 0`,
-              transform: `translateY(${-pose.pulo * ESCALA}px) scaleX(${i === 0 ? -1 : 1})`,
-            }}
-          />
-        ) : (
-          // Sem boneco no GBA: o retrato entra deslizando, com um balanço leve no ritmo do passo.
-          <img src={retrato(p.slug)} alt={p.nome} className="w-auto object-contain" style={{ height: alto, transform: `translateY(${-pose.pulo * 4}px)` }} />
-        )}
+        {/* Modelo 3D quando existe (D-059): a perna segue a distância andada, como os quadros do GBA. */}
+        <Personagem3D
+          slug={p.slug}
+          {...faseDaCaminhada(pose, WALK_IN.passadas)}
+          virada={viradaDoLado(i, 'entrada')}
+          luz={i === 0 ? 'var(--p1)' : 'var(--p2)'}
+          label={p.nome}
+          className="block"
+          style={{ width: alto * 0.8, height: alto * 1.1, marginBottom: -alto * 0.05 }}
+          fallback={andando ? (
+            <div
+              role="img"
+              aria-label={p.nome}
+              className="sel-andando"
+              style={{
+                width: WALK_FRAME_SIZE.width * ESCALA,
+                height: alto,
+                backgroundImage: `url(${andando.sprite})`,
+                backgroundSize: `${romData.walk.frameCount * 100}% 100%`,
+                backgroundPosition: `${(pose.quadro / (romData.walk.frameCount - 1)) * 100}% 0`,
+                transform: `translateY(${-pose.pulo * ESCALA}px) scaleX(${i === 0 ? -1 : 1})`,
+              }}
+            />
+          ) : (
+            // Sem boneco no GBA: o retrato entra deslizando, com um balanço leve no ritmo do passo.
+            <img src={retrato(p.slug)} alt={p.nome} className="w-auto object-contain" style={{ height: alto, transform: `translateY(${-pose.pulo * 4}px)` }} />
+          )}
+        />
         {/* Sombra no chão: some um pouco quando o pé sai do chão. */}
         <span
           aria-hidden="true"

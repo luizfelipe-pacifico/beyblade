@@ -2,7 +2,7 @@
 
 Como o Beyblade Arena é organizado: processos, módulos, fluxo de dados e os padrões de jogos profissionais que adotamos (e por quê). Decisões que sustentam este documento: D-004 (Electron + Next.js), D-005 (fluxo estilo jogo de luta), D-006 (2D agora, 3D depois), D-011 (Prisma), D-012 (PostgreSQL no Docker, só no desenvolvimento), D-013 (Next serve UI e API) e D-014 (SQLite no `.exe`). Ver [`DECISIONS.md`](DECISIONS.md).
 
-> **Estado atual vs. alvo.** Já existem: a API (`server.js`, Express 5, que repassa ao Next o que não é `/api`), `src/validate.js`, `src/db.js` (Prisma → PostgreSQL no Docker), o app Next com as abas Início, Personagens e Batalha (`app/(jogo)/`), a simulação determinística (`src/sim/`), o input de controle e teclado (`src/input/`), o render em canvas (`src/render/`) e a janela do Electron (`electron/main.js`), aberta por `pnpm run dev:all` (D-025). O que ainda é alvo está no [`ROADMAP.md`](ROADMAP.md).
+> **Estado atual vs. alvo.** Já existem: a API (`server.js`, Express 5, que repassa ao Next o que não é `/api`), `src/validate.js`, `src/db.js` (Prisma → PostgreSQL no Docker), o app Next com as abas Início, Personagens e Batalha (`app/(jogo)/`), a simulação determinística (`src/sim/`), o input de controle e teclado (`src/input/`), o render em canvas (`src/render/`), os personagens 3D na seleção e na entrada (Three.js, D-059) e a janela do Electron (`electron/main.js`), aberta por `pnpm run dev:all` (D-025). O que ainda é alvo está no [`ROADMAP.md`](ROADMAP.md).
 
 ---
 
@@ -159,7 +159,7 @@ electron/                main.js (janela, servidor, segurança) e preload.js
 src/
   sim/                   simulação determinística (sem DOM)
   input/                 gamepad + teclado → InputFrame
-  render/                render 2D (canvas); render 3D depois
+  render/                render 2D (canvas); personagens 3D (personagem-3d.js, Three.js); batalha 3D depois
   audio/                 reprodução dos sons sintetizados
   content/  beyblade/    dados e cálculo de atributos
   validate.js  db.js     ✅ validação e acesso ao banco

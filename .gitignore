@@ -30,3 +30,6 @@ site/.image-cache/
 /public/video
 # Imagens do anime escolhidas pelo usuário e os retratos vetorizados delas (D-033): nunca no git
 /assets-usuario
+
+# Saída intermediária do Blender (D-059): regerada por npm run art:personagens3d
+/assets/3d/**/*.glb
