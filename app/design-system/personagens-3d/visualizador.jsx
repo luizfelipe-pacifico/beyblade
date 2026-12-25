@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Personagem3D, useModelos3d } from '@/components/game/personagem-3d';
 import { CLIPES, ENQUADRAMENTOS } from '@/content/personagens-3d';
 
-const NOMES = { parado: 'Parado', andando: 'Andando', preparo: 'Encaixar a bey', pronto: 'Na contagem', lancar: 'Puxar o cordão', assistindo: 'Assistindo', comemorando: 'Comemorando', festejando: 'Festejando' };
-const VISTAS = [['Frente', 0], ['3/4', 35], ['Lado', 90], ['Costas', 180]];
+const NOMES = { parado: 'Parado', andando: 'Andando', preparo: 'Encaixar a bey', pronto: 'Contagem, reto', pronto_inclinado: 'Contagem, inclinado', lancar: 'Lançar reto', lancar_inclinado: 'Lançar inclinado', assistindo: 'Assistindo', comemorando: 'Comemorando', festejando: 'Festejando' };
+const VISTAS = [['Frente', 0], ['3/4', 325], ['Lado esquerdo', 270], ['Lado direito', 90], ['Costas', 180]];
 
 // Prévia ao vivo dos modelos 3D, com o mesmo render do jogo: para validar a aparência a cada mudança.
 export function Visualizador() {
@@ -25,6 +25,14 @@ export function Visualizador() {
     return () => clearInterval(id);
   }, [girando]);
 
+  // Clicar de novo num clipe que não repete (o lançamento) toca outra vez.
+  const tocar = (c) => {
+    if (c === clipe && CLIPES[c].laco === false) {
+      setClipe('parado');
+      setTimeout(() => setClipe(c), 60);
+    } else setClipe(c);
+  };
+
   // Cada peça abre na vista em que aparece melhor; depois dá para virar à vontade.
   const enquadrar = (id) => {
     setQuadro(id);
@@ -40,7 +48,7 @@ export function Visualizador() {
           {modelos && !slugs.length ? <p className="text-sm text-texto-2">Nenhum modelo gerado. Rode npm run art:personagens3d.</p> : null}
         </Grupo>
         <Grupo titulo="Animação">
-          {Object.keys(CLIPES).map((c) => <Opcao key={c} ativa={c === clipe} onClick={() => setClipe(c)}>{NOMES[c] ?? c}</Opcao>)}
+          {Object.keys(CLIPES).map((c) => <Opcao key={c} ativa={c === clipe} onClick={() => tocar(c)}>{NOMES[c] ?? c}</Opcao>)}
         </Grupo>
         <Grupo titulo="Vista">
           {VISTAS.map(([nome, g]) => <Opcao key={nome} ativa={!girando && graus === g} onClick={() => { setGirando(false); setGraus(g); }}>{nome}</Opcao>)}

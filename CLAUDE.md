@@ -48,8 +48,8 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - `src/validate.js`: validação de tudo que chega pela API (`parse*` retorna `{ value }` ou `{ error }`)
 - `app/(jogo)/`: telas do jogo com as abas Início, Personagens e Batalha; `app/design-system/`: galeria do design system
 - `electron/main.js`: janela do Electron (segurança em `docs/SECURITY.md`); `scripts/dev-all.js`: o `dev:all`
-- `scripts/blender/`: geração dos personagens 3D (Python do Blender) e `personagens-3d.json`, `proporcoes.json` (crânio e corpo, com fontes), com o lançador padrão em `lancador.py` (D-061), as camadas de detalhe em `detalhe.py` (D-067) e o caimento da roupa em `caimento.py` (D-073); `public/3d/` com os `.glb` otimizados (versionados)
-- `src/sim/` (simulação, sem DOM), `src/input/` (controle e teclado → `InputFrame`), `src/render/` (canvas), `src/components/game/` (telas e HUD)
+- `scripts/blender/`: geração dos personagens 3D (Python do Blender) e `personagens-3d.json`, `proporcoes.json` (crânio e corpo, com fontes), com o lançador padrão em `lancador.py` (D-061), as camadas de detalhe em `detalhe.py` (D-067) o caimento da roupa em `caimento.py` (D-073) e o balanço dela em `pano.py` (D-080); `public/3d/` com os `.glb` otimizados (versionados)
+- `src/sim/` (simulação, sem DOM), `src/input/` (controle e teclado → `InputFrame`), `src/render/` (canvas, personagem 3D e `efeito-lancamento.js`), `src/components/game/` (telas e HUD)
 - `public/art/`, `public/audio/` e `src/content/beys.generated.json`: gerados por `scripts/sync-art.js` (fora do git)
 - `tests/`: testes (`*.test.js`), incluindo os de regressão
 - `.githooks/pre-push`: roda `npm test` antes de todo push (ativado por `core.hooksPath`)
@@ -113,6 +113,7 @@ Atualize no mesmo commit da mudança (e crie novos arquivos quando surgir um ass
 - `docs/DECISIONS.md`: registro de decisões (ler sempre primeiro)
 - `docs/PROCESSOS.md`: esteiras padrão (todo pedido, personagem 3D, card 3:4 com Gemini, bug, física) e aprendizados
 - `docs/ANIMACAO.md`: regras de animação (12 princípios de Thomas e Johnston, da Disney) e de luz, com lista de conferência
+- `docs/ANATOMIA.md`: o que cada articulação faz, limites e como o script os respeita (D-082)
 - `docs/ART.md`: padrão visual, retratos, ícone e geração dos personagens 3D
 - `docs/AUDIO.md`: sons sintetizados e receitas
 - `docs/BEYBLADES.md`: catálogo, peças, lançadores e cálculo dos atributos

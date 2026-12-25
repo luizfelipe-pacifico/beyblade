@@ -16,7 +16,7 @@ A coluna "No jogo" é a nossa aplicação, não regra das fontes.
 | Princípio | O que pede | No jogo |
 | --- | --- | --- |
 | Comprimir e esticar | Dá peso e flexão, sempre com o mesmo volume | Rosto e bey no impacto; nunca no esqueleto inteiro, que descola da colisão |
-| Antecipação | Preparar antes de agir, para o olho acompanhar | Recuar o braço antes de erguer ou puxar o cordão |
+| Antecipação | Preparar antes de agir, para o olho acompanhar | Recuar o braço antes de erguer ou puxar o ripcord |
 | Encenação | Uma ideia por vez, legível até em silhueta | Lançador fora do contorno do corpo |
 | Direto ou pose a pose | Definir as poses principais e cuidar dos intervalos | Poses no script; conferir também os quadros do meio |
 | Continuidade e sobreposição | As partes não param juntas: o quadril puxa, a ponta atrasa | Tronco, depois cabeça, depois antebraço, com 2 a 5 quadros de atraso |
@@ -48,6 +48,7 @@ Os valores ficam em `LUZ`, em `src/content/personagens-3d.js`, e o teste confere
 - [ ] Alguma parte chega atrasada, ou tudo para junto?
 - [ ] A pose mantida continua viva?
 - [ ] Os dois lados do corpo estão diferentes?
+- [ ] Toda articulação está no limite do corpo ([`ANATOMIA.md`](ANATOMIA.md))?
 - [ ] O pé não escorrega e a mão faz arco?
 - [ ] Mão que segura algo está fechada em volta dele, com o polegar por cima, e o pulso na linha da força (D-069)?
 - [ ] A luz principal está na faixa e o rosto se destaca do fundo?
@@ -57,14 +58,30 @@ Os valores ficam em `LUZ`, em `src/content/personagens-3d.js`, e o teste confere
 
 - `parado`: cabeça e antebraços atrasados em relação ao tronco e peso num lado só.
 - `andando`: antebraço e cabeça atrasados em relação ao tronco.
-- `preparo`: recuo antes de esticar o braço, passagem do ponto, mão que contorna em arco do estojo ao lançador, encaixe com um leve tranco e olhar na bey (D-068).
-- `lancar`: recuo curto, puxada que acelera, passagem do ponto e tranco do lançador; os braços descem um depois do outro, e a bey quica ao cair. O lançador fica atravessado na frente do peito, palma para baixo, e o cordão sai pelo lado (D-076).
-- `assistindo`: respiração, com o olhar na bey girando.
-- `lancar`: o corpo carrega, quadril, coluna e ombro abrem em sequência e o braço chega por último, atrás e acima; os pés não saem do lugar e a pose é segurada (D-074).
+- `preparo`: recuo antes de esticar o braço, passagem do ponto, mão que contorna em arco do estojo ao lançador, encaixe com um leve tranco e olhar na bey (D-068); só depois do encaixe o braço do lançador estica para a contagem (D-082).
+- `lancar`: recuo curto, puxada que acelera, passagem do ponto; a bey quica ao cair. O lançador fica atravessado na frente do peito, palma para baixo, e o ripcord sai inteiro pelo lado (D-076, D-080).
+- `assistindo`: punhos fechados na frente do peito, corpo para a frente, socos curtos fora de fase e olhar na bey (D-080).
+- `lancar`: o corpo carrega, quadril, coluna e ombro abrem em sequência e o braço chega por último, atrás e acima; o joelho de trás fica no chão e a pose é segurada (D-074, D-082). Só depois o pé de trás dá um passo para assistir.
+- Roupa: as barras atrasam em relação ao corpo, são sopradas no lançamento e assentam (`pano.py`, D-080).
 - Braço em repouso: cotovelo para trás e para fora, mão junto ao quadril, palma para a coxa (`braco_solto`, D-075). Dobrar o cotovelo num eixo qualquer abre o antebraço para fora.
 - Altura dos pés se mede em todo clipe parado: os dois no mesmo chão (`pernas_plantadas`).
 - `comemorando`: agacha com os braços para trás, pula e abre os braços em V, passando do ponto (D-072).
 - `festejando`: pulinhos em laço; as mãos descem ao agachar e sobem no pulo, atrasadas e em tempos diferentes.
 - Luz principal a 38° de lado e 38° de altura, com preenchimento abaixo da metade.
+
+## Lançamento básico de Burst: tempos medidos (D-080)
+
+Vistos no navegador: [todos os lançamentos da 1ª temporada](https://www.youtube.com/watch?v=7JZ3-EAUU_g) e o [episódio 15 no canal oficial](https://www.youtube.com/watch?v=P-EV9KUi5No). Só o lançamento comum; os especiais, com pulo e giro, ficaram de fora.
+
+| Momento | No anime | No jogo |
+| --- | --- | --- |
+| Puxada | ~0,1 s | quadros 6 a 11 (0,17 s) |
+| Clarão no lançador | 0,1 a 0,25 s | 0,2 s |
+| Anéis dourados | ~0,3 s | 0,38 s |
+| Raios na cor da bey | junto com os anéis | 0,45 s |
+| Faíscas | ~0,6 s | até 0,9 s, abrindo e sumindo |
+| Pose segurada | sim | até o quadro 34 |
+
+Os efeitos são função do tempo desde a saída da bey: o mesmo quadro sempre mostra a mesma imagem.
 
 Falta: movimento próprio do cabelo e da gola e expressão do rosto.

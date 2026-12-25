@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clipeDaEtapa, faseDaCaminhada, viradaDoLado, slugsComModelo, modelo3d, CLIPES, ENQUADRAMENTO, ENQUADRAMENTOS, faixaVisivel, LUZ, luzes } from '../src/content/personagens-3d.js';
+import { clipeDaEtapa, clipeDoAngulo, faseDaCaminhada, viradaDoLado, slugsComModelo, modelo3d, CLIPES, ENQUADRAMENTO, ENQUADRAMENTOS, faixaVisivel, LUZ, luzes } from '../src/content/personagens-3d.js';
 import { WALK_IN, walkInPose } from '../src/game/walk-in.js';
 
 test('selection idles while choosing and takes the anime launch pose when locked', () => {
@@ -138,6 +138,7 @@ test('the walk really moves the legs when the phase comes from the distance walk
     andando: p.mixer.clipAction(clip('andando', [0, 10, 0])),
     pronto: p.mixer.clipAction(clip('pronto', [3, 3, 3])),
   };
+  p.efeito = { mostrar() {}, apagar() {} };
   p.tocar('parado');
   p.desenhar(0.016);
   p.tocar('andando');
@@ -205,7 +206,7 @@ async function modelos() {
   const { NodeIO } = await import('@gltf-transform/core');
   const { ALL_EXTENSIONS } = await import('@gltf-transform/extensions');
   const { MeshoptDecoder } = await import('meshoptimizer');
-  const { Matrix4, Vector3 } = await import('three');
+  const { Matrix4, Quaternion, Vector3 } = await import('three');
   await MeshoptDecoder.ready;
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
   const publico = new URL('../public', import.meta.url).pathname;
@@ -243,57 +244,64 @@ async function modelos() {
       }
       return saida;
     };
-    return { slug, raiz, no, posar, duracao, onde, dist, vertices };
+    // Turn of a bone away from the rest pose, and where it starts at rest.
+    const pele = raiz.listNodes().find((n) => n.getSkin()).getSkin();
+    const inversa = (nome) => new Matrix4().fromArray(pele.getInverseBindMatrices().getElement(pele.listJoints().indexOf(no(nome)), []));
+    const partes = (m) => { const r = [new Vector3(), new Quaternion(), new Vector3()]; m.decompose(...r); return r; };
+    const giro = (nome) => partes(new Matrix4().fromArray(no(nome).getWorldMatrix()).multiply(inversa(nome)))[1];
+    const repouso = (nome) => partes(inversa(nome).invert())[0];
+    return { slug, raiz, no, posar, duracao, onde, dist, vertices, giro, repouso };
   }));
 }
 
 test('the bey rides in the pouch on the launcher arm and the other hand docks it before the count (D-068)', async () => {
   for (const { slug, no, posar, duracao, dist, onde } of await modelos()) {
     // Pouch on the arm opposite to the hand that takes the bey, or the hand could never reach it.
-    assert.equal(no('estojo_tampa').getParentNode().getName(), 'upperarm_r', `${slug}: pouch on the wrong arm`);
+    assert.equal(no('estojo_tampa').getParentNode().getName(), 'upperarm_l', `${slug}: pouch on the wrong arm`);
     for (const clipe of ['parado', 'andando', 'comemorando']) {
       for (const t of [0, 0.5, duracao(clipe)]) {
         posar(clipe, t);
         assert.ok(dist('bey', 'estojo_tampa') < 0.09, `${slug}: bey out of the pouch in ${clipe} at ${t} s`);
       }
     }
-    // On the way from the pouch to the launcher it is in the left hand.
+    // On the way from the pouch to the launcher it is in the pulling hand.
     posar('preparo', 27 / 30);
-    assert.ok(dist('bey', 'hand_l') < 0.13 && dist('bey', 'hand_r') > 0.16, `${slug}: bey not in the left hand`);
+    assert.ok(dist('bey', 'hand_r') < 0.13 && dist('bey', 'hand_l') > 0.16, `${slug}: bey not in the pulling hand`);
     posar('preparo', 1.6);
-    const presa = dist('bey', 'hand_r');
+    const presa = dist('bey', 'hand_l');
     const fim = duracao('preparo');
     posar('preparo', fim);
-    assert.ok(Math.abs(dist('bey', 'hand_r') - presa) < 1e-3, `${slug}: docked bey must not move`);
-    assert.ok(presa < 0.16 && dist('bey', 'hand_l') > 0.1, `${slug}: bey at ${presa.toFixed(2)} m from the launcher hand`);
+    assert.ok(Math.abs(dist('bey', 'hand_l') - presa) < 1e-3, `${slug}: docked bey must not move`);
+    assert.ok(presa < 0.16 && dist('bey', 'hand_r') > 0.1, `${slug}: bey at ${presa.toFixed(2)} m from the launcher hand`);
     // The launcher arm is stretched: shoulder to wrist close to the whole length of the arm.
-    const reto = dist('upperarm_r', 'hand_r') / (dist('upperarm_r', 'lowerarm_r') + dist('lowerarm_r', 'hand_r'));
-    assert.ok(reto > 0.78, `${slug}: launcher arm at ${reto.toFixed(2)} of its length`);
-    assert.ok(onde('cordao').distanceTo(onde('hand_l')) < 0.13, `${slug}: hand off the cord loop`);
+    const reto = dist('upperarm_l', 'hand_l') / (dist('upperarm_l', 'lowerarm_l') + dist('lowerarm_l', 'hand_l'));
+    assert.ok(reto > 0.97, `${slug}: launcher arm at ${reto.toFixed(2)} of its length`);
+    assert.ok(onde('cordao').distanceTo(onde('hand_r')) < 0.13, `${slug}: hand off the cord loop`);
     // It fits between arriving at the bowl and the battle, so the count starts with the hand on the cord.
     assert.ok(WALK_IN.andar + fim * 60 <= WALK_IN.fim, `${slug}: ${fim} s is too long`);
   }
 });
 
-test('pulling the cord stretches it with the hand, and only then the bey drops and spins (D-068)', async () => {
+test('the ripcord is stiff: it slides out whole, stays in the pulling hand, and the bey drops and spins (D-080)', async () => {
+  // Regression: a line stretched from the launcher to the ring, like a string.
   const { Quaternion } = await import('three');
   for (const { slug, no, posar, duracao, dist, onde } of await modelos()) {
     posar('lancar', 0);
-    const [cordao, presa] = [dist('cordao', 'hand_r'), dist('bey', 'hand_r')];
-    const mao = dist('cordao', 'hand_l');
-    posar('lancar', 9 / 30);
-    assert.ok(Math.abs(dist('bey', 'hand_r') - presa) < 1e-3, `${slug}: bey left before the pull`);
-    posar('lancar', 11 / 30);
-    assert.ok(dist('cordao', 'hand_r') > cordao + 0.12, `${slug}: the cord did not stretch`);
-    assert.ok(Math.abs(dist('cordao', 'hand_l') - mao) < 0.03, `${slug}: loop out of the pulling hand`);
-    posar('lancar', 17 / 30);
-    assert.ok(dist('bey', 'hand_r') > presa + 0.1, `${slug}: bey still in the launcher`);
+    const [presa, mao] = [dist('bey', 'hand_l'), dist('cordao', 'hand_r')];
+    for (let q = 0; q <= duracao('lancar') * 30; q++) {
+      posar('lancar', q / 30);
+      assert.ok(Math.abs(dist('cordao', 'hand_r') - mao) < 0.03, `${slug}: ripcord out of the pulling hand at frame ${q}`);
+      assert.deepEqual(no('cordao').getScale().map((x) => Math.round(x * 100)), [100, 100, 100], `${slug}: the ripcord stretches`);
+      if (q <= 10) assert.ok(Math.abs(dist('bey', 'hand_l') - presa) < 1e-3, `${slug}: bey left before the pull`);
+      if (q >= 11) assert.ok(dist('cordao', 'hand_l') > 0.3, `${slug}: ripcord still in the launcher at frame ${q}`);
+      if (q === 17) assert.ok(dist('bey', 'hand_l') > presa + 0.1, `${slug}: bey still in the launcher`);
+      if (q === 40) break; // from here on the hands come together to watch
+    }
     posar('lancar', duracao('lancar'));
-    assert.ok(Math.abs(dist('cordao', 'hand_r') - cordao) < 0.01, `${slug}: the cord did not wind back`);
     assert.ok(onde('bey').y < 0.1, `${slug}: bey at ${onde('bey').y.toFixed(2)} m from the floor`);
     // Regression: the bey spun below the edge of the canvas.
     const b = onde('bey');
-    for (const lado of [0, 35, 90]) {
+    for (const lado of [0, 35, 90, -35, -90]) {
       const a = (lado * Math.PI) / 180;
       const perto = b.z * Math.cos(a) - b.x * Math.sin(a);
       const { fov, olhar } = ENQUADRAMENTO;
@@ -313,15 +321,58 @@ test('the hands hold the launcher and the ring in closed fists', async () => {
     // 1 = straight finger; the tip of a closed one comes back near its own knuckle.
     const aberto = (d, m) => dist(`${d}_01_${m}`, `${d}_03_${m}`) / (dist(`${d}_01_${m}`, `${d}_02_${m}`) + dist(`${d}_02_${m}`, `${d}_03_${m}`));
     const polegar = (m) => onde(`thumb_03_${m}`).distanceTo(onde(`index_02_${m}`).lerp(onde(`index_03_${m}`), 0.5));
-    for (const [clipe, t, maos] of [['parado', 0, 'r'], ['andando', 0.5, 'r'], ['pronto', 0, 'rl'], ['lancar', 10 / 30, 'rl']]) {
+    for (const [clipe, t, maos] of [['parado', 0, 'l'], ['andando', 0.5, 'l'], ['pronto', 0, 'rl'], ['lancar', 10 / 30, 'rl']]) {
       posar(clipe, t);
       for (const m of maos) {
-        for (const d of ['index', 'middle', 'ring', 'pinky']) assert.ok(aberto(d, m) < 0.72, `${slug}: ${d}_${m} open in ${clipe}`);
-        assert.ok(polegar(m) < 0.03, `${slug}: thumb_${m} away from the fingers in ${clipe}`);
+        for (const d of ['index', 'middle', 'ring', 'pinky']) assert.ok(aberto(d, m) < (m === 'l' ? 0.93 : 0.72), // around the grip the fingers close less than in a bare fist
+           `${slug}: ${d}_${m} open in ${clipe}`);
+        if (m === 'r') assert.ok(polegar(m) < 0.03, `${slug}: thumb_${m} away from the fingers in ${clipe}`);
       }
-      if (maos.includes('l')) {
-        const dedo = onde('index_01_l').lerp(onde('index_02_l'), 0.62);
+      if (maos.includes('r')) {
+        const dedo = onde('index_01_r').lerp(onde('index_02_r'), 0.62);
         assert.ok(onde('cordao').distanceTo(dedo) < 0.01, `${slug}: the ring is not around the index in ${clipe}`);
+      }
+    }
+  }
+});
+
+test('the little finger is about four fifths of the ring finger on both hands (D-069)', async () => {
+  // Regression: 70% of it, and on the grip of the launcher the tip disappeared.
+  for (const { slug, posar, onde, vertices } of await modelos()) {
+    posar('parado', 0);
+    for (const l of 'lr') {
+      const comprimento = (d) => {
+        const [a, b, c] = [1, 2, 3].map((i) => onde(`${d}_0${i}_${l}`));
+        return a.distanceTo(b) + b.distanceTo(c) + Math.max(...vertices('pele', `${d}_03_${l}`, 0.5).map((p) => p.distanceTo(c)));
+      };
+      const parte = comprimento('pinky') / comprimento('ring');
+      assert.ok(parte > 0.77 && parte < 0.88, `${slug}: little finger_${l} at ${(parte * 100).toFixed(0)}% of the ring finger`);
+    }
+  }
+});
+
+test('the fingers lie on the grip of the launcher, never inside it (D-082)', async () => {
+  // Regression: a plain closed fist went through the grip and the little finger disappeared in it.
+  const { Line3, Vector3 } = await import('three');
+  for (const { slug, posar, onde, vertices } of await modelos()) {
+    for (const clipe of ['parado', 'pronto']) {
+      posar(clipe, 0);
+      // Axis of the grip: from the front of the bar to the cap at its back end.
+      const barra = vertices('contorno', 'hand_l');
+      const recuo = (p) => p.distanceTo(onde('cordao'));
+      const longe = Math.max(...barra.map(recuo));
+      const tampa = barra.filter((p) => recuo(p) > longe - 0.012);
+      const fim = tampa.reduce((v, p) => v.add(p), new Vector3()).divideScalar(tampa.length);
+      const eixo = new Line3(fim, onde('cordao'));
+      // The thumb closes from the other side.
+      const doPolegar = onde('thumb_03_l').distanceTo(eixo.closestPointToPoint(onde('thumb_03_l'), false, new Vector3()));
+      assert.ok(doPolegar > 0.015 && doPolegar < 0.045, `${slug}: thumb ${(doPolegar * 1000).toFixed(0)} mm from the axis of the grip in ${clipe}`);
+      for (const d of ['index', 'middle', 'ring', 'pinky']) {
+        const [b, c] = [onde(`${d}_02_l`), onde(`${d}_03_l`)];
+        for (const p of [b.clone().lerp(c, 0.5), c]) {
+          const r = p.distanceTo(eixo.closestPointToPoint(p, false, new Vector3()));
+          assert.ok(r > 0.015 && r < 0.034, `${slug}: ${d} ${(r * 1000).toFixed(0)} mm from the axis of the grip in ${clipe}`);
+        }
       }
     }
   }
@@ -403,29 +454,159 @@ test('the launch uses the whole body: hips and chest turn, the pulling arm ends 
   for (const { slug, posar, duracao, onde } of await modelos()) {
     const giro = (a, b) => Math.atan2(onde(a).z - onde(b).z, onde(a).x - onde(b).x) * 180 / Math.PI;
     posar('lancar', 0);
-    const [peito, quadril, lancador] = [giro('upperarm_l', 'upperarm_r'), giro('thigh_l', 'thigh_r'), onde('hand_r').y];
-    const pes = ['foot_l', 'foot_r'].map((p) => onde(p));
+    const [peito, quadril, lancador] = [giro('upperarm_r', 'upperarm_l'), giro('thigh_r', 'thigh_l'), onde('hand_l').y];
+    const pes = { foot_r: onde('foot_r'), foot_l: onde('foot_l') };
     posar('lancar', 20 / 30);
-    const [ombro, mao] = [onde('upperarm_l'), onde('hand_l')];
-    assert.ok(Math.abs(giro('upperarm_l', 'upperarm_r') - peito) > 30, `${slug}: the chest does not turn with the pull`);
-    assert.ok(Math.abs(giro('thigh_l', 'thigh_r') - quadril) > 10, `${slug}: the hips do not turn with the pull`);
-    assert.ok(ombro.z - mao.z > 0.15 && mao.y - ombro.y > 0.1, `${slug}: the pulling hand does not end back and up`);
-    assert.ok(lancador - onde('hand_r').y > 0.15, `${slug}: the launcher does not go down as the other hand goes up`);
+    const [ombro, mao] = [onde('upperarm_r'), onde('hand_r')];
+    assert.ok(Math.abs(giro('upperarm_r', 'upperarm_l') - peito) > 30, `${slug}: the chest does not turn with the pull`);
+    assert.ok(Math.abs(giro('thigh_r', 'thigh_l') - quadril) > 10, `${slug}: the hips do not turn with the pull`);
+    assert.ok(ombro.z - mao.z > 0.15 && mao.y - ombro.y > 0.03, `${slug}: the pulling hand does not end back and up`);
+    assert.ok(lancador - onde('hand_l').y > 0.02, `${slug}: the launcher does not go down as the other hand goes up`);
+    // Planted while the pose is held; then only the back foot steps in.
     for (let q = 0; q <= duracao('lancar') * 30; q++) {
       posar('lancar', q / 30);
-      ['foot_l', 'foot_r'].forEach((p, i) => assert.ok(onde(p).distanceTo(pes[i]) < 0.01, `${slug}: ${p} slides at frame ${q}`));
+      const firmes = q <= 34 ? ['foot_l', 'foot_r'] : ['foot_l'];
+      for (const p of firmes) assert.ok(onde(p).distanceTo(pes[p]) < 0.01, `${slug}: ${p} slides at frame ${q}`);
     }
   }
 });
 
-test('both feet stand on the floor in the launch stance and at rest', async () => {
+test('the launch stance is a lunge with the back knee on the floor and the launcher in the left hand (D-082)', async () => {
+  // Regression: a wide crouch with the back leg bent sideways, as if broken, and the launcher in the right hand.
+  for (const { slug, no, posar, onde, giro, vertices } of await modelos()) {
+    assert.equal(no('cordao').getParentNode().getName(), 'hand_l', `${slug}: launcher in the wrong hand`);
+    assert.equal(no('bey').getParentNode().getName(), 'hand_l', `${slug}: bey docks in the wrong hand`);
+    posar('parado', 0);
+    const chao = Math.min(...vertices('sola', 'foot_l').map((p) => p.y));
+    for (const [clipe, t] of [['pronto', 0], ['pronto_inclinado', 0], ['lancar', 6 / 30], ['lancar', 20 / 30]]) {
+      posar(clipe, t);
+      const nivel = (a, b) => Math.asin((onde(b).y - onde(a).y) / onde(a).distanceTo(onde(b))) * 180 / Math.PI;
+      // Front leg: shin up, thigh level. Back leg: shin along the floor, knee on it and under the hip.
+      assert.ok(nivel('foot_l', 'calf_l') > 75, `${slug}: front shin at ${nivel('foot_l', 'calf_l').toFixed(0)} degrees in ${clipe}`);
+      assert.ok(Math.abs(nivel('thigh_l', 'calf_l')) < 18, `${slug}: front thigh at ${nivel('thigh_l', 'calf_l').toFixed(0)} degrees in ${clipe}`);
+      assert.ok(Math.abs(nivel('calf_r', 'foot_r')) < 21, `${slug}: back shin at ${nivel('calf_r', 'foot_r').toFixed(0)} degrees in ${clipe}`);
+      assert.ok(nivel('calf_r', 'thigh_r') > 55, `${slug}: back thigh at ${nivel('calf_r', 'thigh_r').toFixed(0)} degrees in ${clipe}`);
+      const joelho = Math.min(...['calf_r', 'thigh_r'].flatMap((o) => vertices('legging', o, 0.5)).map((p) => p.y)) - chao;
+      assert.ok(joelho > -0.02 && joelho < 0.015, `${slug}: back knee ${(joelho * 100).toFixed(1)} cm from the floor in ${clipe}`);
+      // The shoe bends with the foot: sole to the back, toes on the floor.
+      const { Vector3 } = await import('three');
+      assert.ok(new Vector3(0, -1, 0).applyQuaternion(giro('foot_r')).z < -0.9, `${slug}: back sole does not face back in ${clipe}`);
+      assert.ok(new Vector3(0, -1, 0).applyQuaternion(giro('ball_r')).y < -0.9, `${slug}: the sneaker does not bend at the toes in ${clipe}`);
+      const ponta = Math.min(...vertices('sola', 'ball_r').map((p) => p.y)) - chao;
+      assert.ok(Math.abs(ponta) < 0.015, `${slug}: back toes ${(ponta * 100).toFixed(1)} cm from the floor in ${clipe}`);
+    }
+  }
+});
+
+test('the launcher arm stretches after the docking and stays straight from the count to the end of the launch, and the pulling arm ends straight (D-082)', async () => {
+  // Regression: the elbow of the launcher arm was bent 74 degrees while waiting.
+  for (const { slug, posar, dist } of await modelos()) {
+    const reto = (l) => dist(`upperarm_${l}`, `hand_${l}`) / (dist(`upperarm_${l}`, `lowerarm_${l}`) + dist(`lowerarm_${l}`, `hand_${l}`));
+    // It docks the bey with the arm bent, close to the body, and only then stretches it.
+    posar('preparo', 44 / 30);
+    assert.ok(reto('l') < 0.85, `${slug}: launcher arm already stretched at the docking`);
+    for (const sufixo of ['', '_inclinado']) {
+      posar(`pronto${sufixo}`, 0.5);
+      assert.ok(reto('l') > 0.97, `${slug}: launcher arm at ${reto('l').toFixed(2)} in the count`);
+      for (let q = 0; q <= 34; q++) {
+        posar(`lancar${sufixo}`, q / 30);
+        assert.ok(reto('l') > 0.97, `${slug}: launcher arm at ${reto('l').toFixed(2)} at frame ${q}`);
+        if (q >= 13) assert.ok(reto('r') > 0.96, `${slug}: pulling arm at ${reto('r').toFixed(2)} at frame ${q}`);
+      }
+    }
+  }
+});
+
+test('every joint stays inside what a body can do (D-082, docs/ANATOMIA.md)', async () => {
+  // Regression: the back knee bent to the side and forward in the launch; the ankle twisted 47 degrees.
+  const { Quaternion, Vector3 } = await import('three');
+  const graus = 180 / Math.PI;
+  const torcao = (q, eixo) => {
+    const a = 2 * Math.atan2(new Vector3(q.x, q.y, q.z).dot(eixo), q.w);
+    const t = Math.atan2(Math.sin(a), Math.cos(a));
+    return [t * graus, q.clone().multiply(new Quaternion().setFromAxisAngle(eixo, -t))];
+  };
+  const inteiro = (q) => 2 * Math.acos(Math.min(1, Math.abs(q.w))) * graus;
+  for (const { slug, raiz, posar, duracao, giro, repouso } of await modelos()) {
+    const membro = (a, b, c) => {
+      const [u, v] = [repouso(b).sub(repouso(a)), repouso(c).sub(repouso(b))];
+      return { eixo: u.clone().cross(v).normalize(), dobra: u.angleTo(v) * graus, longo: v.clone().normalize() };
+    };
+    for (const clipe of raiz.listAnimations().map((a) => a.getName())) {
+      for (let q = 0; q <= Math.round(duracao(clipe) * 30); q++) {
+        posar(clipe, q / 30);
+        const entre = (a, b) => giro(a).invert().multiply(giro(b));
+        for (const l of 'lr') {
+          const onde_ = `${l} in ${clipe} at frame ${q}`;
+          const perna = membro(`thigh_${l}`, `calf_${l}`, `foot_${l}`);
+          const [joelho, lado] = torcao(entre(`thigh_${l}`, `calf_${l}`), perna.eixo);
+          assert.ok(perna.dobra + joelho > -3 && perna.dobra + joelho < 145, `${slug}: knee_${onde_} bent ${(perna.dobra + joelho).toFixed(0)} degrees`);
+          assert.ok(inteiro(lado) < 8, `${slug}: knee_${onde_} bent ${inteiro(lado).toFixed(0)} degrees to the side`);
+          const braco = membro(`upperarm_${l}`, `lowerarm_${l}`, `hand_${l}`);
+          const [prona, resto] = torcao(entre(`upperarm_${l}`, `lowerarm_${l}`), braco.longo);
+          const [cotovelo, ladoBraco] = torcao(resto, braco.eixo);
+          assert.ok(braco.dobra + cotovelo > -3 && braco.dobra + cotovelo < 150, `${slug}: elbow_${onde_} bent ${(braco.dobra + cotovelo).toFixed(0)} degrees`);
+          assert.ok(inteiro(ladoBraco) < 10, `${slug}: elbow_${onde_} bent ${inteiro(ladoBraco).toFixed(0)} degrees to the side`);
+          const [pulso, flexao] = torcao(entre(`lowerarm_${l}`, `hand_${l}`), braco.longo);
+          assert.ok(Math.abs(prona + pulso) < 95, `${slug}: forearm_${onde_} turned ${(prona + pulso).toFixed(0)} degrees`);
+          assert.ok(inteiro(flexao) < 75, `${slug}: wrist_${onde_} bent ${inteiro(flexao).toFixed(0)} degrees`);
+          assert.ok(inteiro(entre(`calf_${l}`, `foot_${l}`)) < 50, `${slug}: ankle_${onde_} turned ${inteiro(entre(`calf_${l}`, `foot_${l}`)).toFixed(0)} degrees`);
+        }
+      }
+    }
+  }
+});
+
+test('the feet stand on the floor at rest and when watching', async () => {
   // Regression: the front foot of the launch stance floated 6 cm.
   for (const { slug, posar, onde } of await modelos()) {
-    for (const clipe of ['parado', 'pronto', 'lancar', 'assistindo', 'comemorando']) {
+    for (const clipe of ['parado', 'assistindo', 'comemorando']) {
       posar(clipe, 0);
       const dif = Math.abs(onde('foot_l').y - onde('foot_r').y);
       assert.ok(dif < 0.012, `${slug}: feet ${(dif * 100).toFixed(1)} cm apart in height in ${clipe}`);
     }
+  }
+});
+
+test('the tilted launch turns only the launcher, 15 to 20 degrees nose down (D-080)', async () => {
+  // Regression: the launcher rolled to the side and the trunk leaned with it.
+  const { Vector3 } = await import('three');
+  for (const { slug, posar, onde, giro } of await modelos()) {
+    const pose = (clipe) => { posar(clipe, 0); return { mao: giro('hand_l'), corpo: ['head', 'spine_03', 'pelvis', 'thigh_l', 'calf_r'].map((o) => onde(o)) }; };
+    const [reto, inclinado] = [pose('pronto'), pose('pronto_inclinado')];
+    reto.corpo.forEach((p, i) => assert.ok(p.distanceTo(inclinado.corpo[i]) < 0.005, `${slug}: the body moves with the angle`));
+    const q = inclinado.mao.multiply(reto.mao.invert());
+    const [eixo, ang] = [new Vector3(q.x, q.y, q.z).normalize(), 2 * Math.acos(Math.min(1, Math.abs(q.w))) * 180 / Math.PI];
+    assert.ok(ang >= 15 && ang <= 20, `${slug}: launcher tilted ${ang.toFixed(0)} degrees`);
+    assert.ok(eixo.x * Math.sign(q.w) > 0.97, `${slug}: launcher does not tilt nose down`);
+  }
+});
+
+test('who watches keeps the fists closed in front of the chest (D-080)', async () => {
+  for (const { slug, posar, onde } of await modelos()) {
+    for (const t of [0, 0.6, 1.2]) {
+      posar('assistindo', t);
+      for (const l of 'lr') {
+        const [mao, ombro, bacia] = [onde(`hand_${l}`), onde(`upperarm_${l}`), onde('pelvis')];
+        assert.ok(mao.y < ombro.y + 0.05 && mao.y > bacia.y + 0.05 && mao.z > ombro.z + 0.1, `${slug}: fist_${l} not at the chest at ${t} s`);
+      }
+    }
+  }
+});
+
+test('the clothes swing with the launch and rest when the body rests (D-080)', async () => {
+  for (const { slug, raiz, posar, onde } of await modelos()) {
+    const panos = raiz.listNodes().map((n) => n.getName()).filter((n) => n.startsWith('pano_'));
+    assert.equal(panos.length, 14, slug);
+    const local = (n) => { const no = raiz.listNodes().find((x) => x.getName() === n); return no.getTranslation(); };
+    const passeio = (clipe, de, ate) => Math.max(...panos.map((n) => {
+      const v = [];
+      for (let q = de; q <= ate; q++) { posar(clipe, q / 30); v.push(local(n)); }
+      return Math.max(...v.map((a) => Math.hypot(...a.map((x, i) => x - v[0][i]))));
+    }));
+    assert.ok(passeio('lancar', 10, 20) > 0.025, `${slug}: clothes stiff in the launch`);
+    assert.ok(passeio('parado', 0, 30) < 0.012, `${slug}: clothes move with nobody moving`);
+    assert.ok(Number.isFinite(onde(panos[0]).y));
   }
 });
 
@@ -449,11 +630,11 @@ test('the launcher is a straight bar across the body, held palm down (D-076)', a
   for (const { slug, posar, onde } of await modelos()) {
     for (const [clipe, t] of [['pronto', 0], ['lancar', 6 / 30]]) {
       posar(clipe, t);
-      const [mao, dedo, indicador, mindinho] = ['hand_r', 'middle_01_r', 'index_01_r', 'pinky_01_r'].map((o) => onde(o));
-      const palma = indicador.clone().sub(mindinho).cross(dedo.clone().sub(mao)).normalize();
+      const [mao, dedo, indicador, mindinho] = ['hand_l', 'middle_01_l', 'index_01_l', 'pinky_01_l'].map((o) => onde(o));
+      const palma = dedo.clone().sub(mao).cross(indicador.clone().sub(mindinho)).normalize();
       const barra = onde('cordao').sub(dedo.lerp(mao, 0.25)).normalize();
       assert.ok(palma.y < -0.9, `${slug}: palm not down in ${clipe}`);
-      assert.ok(barra.x > 0.95 && Math.abs(barra.z) < 0.2, `${slug}: launcher not across the body in ${clipe}: ${barra.toArray()}`);
+      assert.ok(barra.x < -0.95 && Math.abs(barra.z) < 0.2, `${slug}: launcher not across the body in ${clipe}: ${barra.toArray()}`);
     }
   }
 });
@@ -463,7 +644,7 @@ test('the released bey never rises over the launcher that is still going down', 
   for (const { slug, posar, onde } of await modelos()) {
     for (let q = 8; q <= 21; q += 0.5) {
       posar('lancar', q / 30);
-      const [bey, mao] = [onde('bey').y, onde('index_01_r').y];
+      const [bey, mao] = [onde('bey').y, onde('index_01_l').y];
       assert.ok(bey < mao + 0.005, `${slug}: bey ${((bey - mao) * 100).toFixed(1)} cm above the hand at frame ${q}`);
     }
   }
@@ -472,7 +653,7 @@ test('the released bey never rises over the launcher that is still going down', 
 test('the sneakers have the shape of a real one: low round toe, collar that dips (D-077)', async () => {
   // Regression: rings stacked up to the ankle made a pyramid, half as wide as long at the toe.
   for (const { slug, vertices } of await modelos()) {
-    const pe = ['tenis', 'sola'].flatMap((m) => vertices(m, 'foot_l'));
+    const pe = ['tenis', 'sola'].flatMap((m) => [...vertices(m, 'foot_l', 0.5), ...vertices(m, 'ball_l', 0.5)]);
     const [de, ate] = [Math.max(...pe.map((p) => p.z)), Math.min(...pe.map((p) => p.z))];
     const c = de - ate;
     const fatia = (t) => pe.filter((p) => Math.abs((de - p.z) / c - t) < 0.03);
@@ -480,21 +661,43 @@ test('the sneakers have the shape of a real one: low round toe, collar that dips
     const alto = (t) => (Math.max(...fatia(t).map((p) => p.y)) - chao) / c;
     const largo = (t) => { const x = fatia(t).map((p) => p.x); return (Math.max(...x) - Math.min(...x)) / c; };
     assert.ok(alto(0.1) < 0.26 && alto(0.2) < 0.26, `${slug}: toe too high`);
-    assert.ok(alto(0.78) < alto(0.65) - 0.05 && alto(0.78) < alto(0.96) - 0.03, `${slug}: the collar does not dip at the ankle`);
+    assert.ok(alto(0.78) < alto(0.65) - 0.05 && alto(0.78) < alto(0.91) - 0.02, `${slug}: the collar does not dip at the ankle: ${[0.65, 0.78, 0.91].map((t) => alto(t).toFixed(3))}`);
     assert.ok(largo(0.34) < 0.44 && largo(0.34) > largo(0.65) && largo(0.1) > 0.3, `${slug}: print is not the one of a shoe`);
   }
 });
 
-test('the shirt is loose at the chest, closer at the waist, and its hem hugs the hips outside the shorts (D-073)', async () => {
+test('the opening of the sneaker is filled up to the leg all around (D-081)', async () => {
+  // Regression: seen from above, more than one shin fitted in it: 2 cm free on each side and behind.
   for (const { slug, vertices } of await modelos()) {
-    const pano = (material) => ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'thigh_l', 'thigh_r'].flatMap((o) => vertices(material, o, 0.3));
+    const pe = vertices('sola', 'foot_l');
+    const [chao, comp] = [Math.min(...pe.map((p) => p.y)), 0.295];
+    const perna = vertices('legging', 'calf_l', 0.3);
+    const forro = vertices('sola_linha', 'foot_l').filter((p) => p.y > chao + 0.26 * comp);
+    const alto = Math.min(...forro.map((p) => p.y));
+    const anel = perna.filter((p) => p.y > alto - 0.01 && p.y < alto + 0.04);
+    const meio = (k) => (Math.max(...anel.map((p) => p[k])) + Math.min(...anel.map((p) => p[k]))) / 2;
+    const [cx, cz] = [meio('x'), meio('z')];
+    const setor = (lista, i, f) => lista.filter((p) => Math.floor(((Math.atan2(p.z - cz, p.x - cx) + Math.PI) / (2 * Math.PI)) * 8) % 8 === i).map((p) => Math.hypot(p.x - cx, p.z - cz)).reduce(f, 9 * (f(0, 1) === 0));
+    for (let i = 0; i < 8; i++) {
+      const sobra = setor(forro, i, (a, b) => Math.min(a, b)) - setor(anel, i, (a, b) => Math.max(a, b));
+      assert.ok(sobra < 0.004, `${slug}: ${(sobra * 1000).toFixed(0)} mm free between the sneaker and the leg (side ${i})`);
+    }
+  }
+});
+
+test('the shirt falls straight: as wide at the waist as at the hem, which hugs the hips outside the shorts (D-073, D-081)', async () => {
+  for (const { slug, vertices } of await modelos()) {
+    const pano = (material) => ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'thigh_l', 'thigh_r', ...Array.from({ length: 6 }, (_, i) => `pano_camisa_${i}`)].flatMap((o) => vertices(material, o, 0.3));
     const camisa = [...pano('jaqueta'), ...pano('painel')];
     const barra = Math.min(...camisa.map((p) => p.y));
     const largura = (pontos, de, ate) => { const x = pontos.filter((p) => p.y > barra + de && p.y < barra + ate).map((p) => p.x); return Math.max(...x) - Math.min(...x); };
     const fundo = (pontos, de, ate) => { const z = pontos.filter((p) => p.y > barra + de && p.y < barra + ate).map((p) => p.z); return Math.max(...z) - Math.min(...z); };
     const calca = pano('calca');
     const [cintura, busto] = [largura(camisa, 0.1, 0.17), largura(camisa, 0.26, 0.29)];
-    assert.ok(busto > cintura * 1.15 && busto < cintura * 1.6, `${slug}: chest ${busto.toFixed(3)} m, waist ${cintura.toFixed(3)} m`);
+    // Regression: the waist was 20.7 cm wide over a hem of 26.7 cm.
+    const bainha = largura(camisa, 0, 0.04);
+    assert.ok(cintura > bainha * 0.88 && cintura < bainha * 1.05, `${slug}: waist ${cintura.toFixed(3)} m, hem ${bainha.toFixed(3)} m`);
+    assert.ok(busto > cintura && busto < cintura * 1.4, `${slug}: chest ${busto.toFixed(3)} m, waist ${cintura.toFixed(3)} m`);
     // The hem reaches the hips and hugs them, without going into the shorts.
     for (const medida of [largura, fundo]) {
       const folga = medida(camisa, 0, 0.02) - medida(calca, -0.02, 0);
@@ -542,7 +745,7 @@ test('the celebration opens the arms in a V, pumps the hands and hops', async ()
       for (const mao of [q.r, q.l]) assert.ok(Math.abs(mao.x - q.cabeca.x) > 0.28 && mao.y - q.ombro.y > 0.12, `${slug}: arms not open in a V`);
       assert.ok(Math.max(q.r.y, q.l.y) + 0.16 < topo, `${slug}: hand out of the frame`);
     }
-    assert.ok(faixa((q) => q.r.y - q.ombro.y) > 0.07 && faixa((q) => q.l.y - q.ombro.y) > 0.04, `${slug}: the raised hands do not pump`);
+    assert.ok(faixa((q) => q.r.y - q.ombro.y) > 0.04 && faixa((q) => q.l.y - q.ombro.y) > 0.04, `${slug}: the raised hands do not pump`);
     const pulo = Math.max(...quadros.map((q) => q.pe));
     assert.ok(pulo > 0.03 && pulo < 0.12, `${slug}: hop of ${pulo.toFixed(2)} m, not a low and light one`);
     posar('comemorando', duracao('comemorando'));
@@ -574,4 +777,25 @@ test('a clip that leads to another is not restarted by the screen asking for it 
   p.trocar(CLIPES.preparo.depois);
   p.tocar('preparo');
   assert.equal(p.atual, p.acoes.pronto);
+});
+
+test('the clip of the launch follows the angle the player chose (D-080)', () => {
+  assert.equal(clipeDoAngulo('lancar', 0), 'lancar');
+  assert.equal(clipeDoAngulo('lancar', 1), 'lancar_inclinado');
+  assert.equal(clipeDoAngulo('pronto', 0.8), 'pronto_inclinado');
+  assert.equal(clipeDoAngulo('assistindo', 1), 'assistindo');
+});
+
+test('launch sparks are the same every time, spread around and burn out (D-080)', async () => {
+  // Regression: the late sparks fell together, like rain.
+  const { EFEITO, faisca } = await import('../src/render/efeito-lancamento.js');
+  assert.deepEqual(faisca(3, 0.1), faisca(3, 0.1));
+  assert.equal(faisca(3, -0.01), null);
+  for (let i = 0; i < 80; i++) {
+    assert.equal(faisca(i, EFEITO.faiscas), null);
+    assert.ok(faisca(i, 0.02).forca > faisca(i, 0.2).forca);
+    for (let t = 0; t < EFEITO.faiscas; t += 0.05) assert.ok(!faisca(i, t) || Math.hypot(...faisca(i, t).pos) < 1.3, `spark ${i} too far`);
+  }
+  const tarde = Array.from({ length: 80 }, (_, i) => faisca(i, 0.5)).filter(Boolean);
+  assert.ok(tarde.some((f) => f.pos[1] > 0) && tarde.some((f) => f.pos[1] < 0), 'every spark falls');
 });

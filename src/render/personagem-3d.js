@@ -9,6 +9,7 @@ import {
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { EfeitoLancamento } from './efeito-lancamento.js';
 import { CLIPES, ENQUADRAMENTO, ENQUADRAMENTOS, luzes } from '../content/personagens-3d.js';
 
 const ESPESSURA = 0.0009; // metros: a borda só firma a silhueta, não é mais um traço de desenho
@@ -129,6 +130,7 @@ export class Personagem3D {
     this.chao = sombraDeContato();
     this.scene.add(this.chao);
     this.luz = new Color(luz);
+    this.efeito = new EfeitoLancamento(this.scene, this.luz);
     this.clipe = null;
     this.relogio = 0;
     this.virada = 0;
@@ -261,11 +263,31 @@ export class Personagem3D {
     }
     if (this.modelo) this.modelo.rotation.y = this.virada;
     if (this.camera) this.mover(segundos);
+    this.brilhar();
     this.renderer.render(this.scene, this.camera);
+  }
+
+  // Efeitos do lançamento (D-080), presos ao tempo do clipe: a partir do instante em que a bey sai.
+  brilhar() {
+    const [nome, acao] = Object.entries(this.acoes ?? {}).find(([, a]) => a === this.atual) ?? [];
+    const { largada, chao } = CLIPES[nome] ?? {};
+    const t = largada == null || this.movimentoReduzido ? -1 : acao.time - largada;
+    const bey = this.modelo?.getObjectByName('bey');
+    if (!bey || t < 0) {
+      this.saida = null;
+      return this.efeito.apagar();
+    }
+    this.modelo.updateMatrixWorld(true);
+    const onde = bey.getWorldPosition(new Vector3());
+    this.saida ??= onde.clone();
+    this.efeito.mostrar(t, chao - largada, this.saida, onde);
+    // Tranco curto da câmera, só no clarão.
+    if (t < 0.16) this.camera.position.y += 0.012 * (1 - t / 0.16) * Math.sin(t * 90);
   }
 
   destruir() {
     this.destruido = true;
+    this.efeito.destruir();
     this.mixer?.stopAllAction();
     this.scene.traverse((o) => {
       if (!o.isMesh) return;

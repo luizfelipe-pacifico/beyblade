@@ -1,7 +1,7 @@
 """Standard launcher, the same for every character; only the colors change (D-061).
 
 Own design (D-076): one straight bar. The fist closes over the back end, palm down; the bey hangs
-under the other end, and the toothed winder comes out of that tip, pulled by a loop.
+under the other end, and the toothed ripcord comes out of that tip, pulled by a loop.
 Meters, bar along Y with the tip at -Y, back of the hand at +Z and the origin in the fist. Materials: `lancador` (body),
 `lancador_detalhe` (trim and loop) and `contorno` (dark parts).
 
@@ -16,8 +16,9 @@ from mathutils import Matrix, Vector
 
 
 BEY = Vector((0, -0.118, -0.034))  # docked bey
-PONTA = -0.158  # tip of the bar, where the cord comes out
+PONTA = -0.158  # tip of the bar, where the ripcord comes out
 ALCA = Vector((0, -0.206, 0.005))  # pull loop
+REGUA = 0.25  # ripcord (D-080): from the loop to its free end, which docked lies hidden inside the bar
 
 
 def _prisma(lados, raio, meia_altura, pos, escala=(1, 1), giro=0.0, topo=1.0, chanfro=0.0):
@@ -58,6 +59,25 @@ def _alca(centro, raio, tubo, seg=14, lados=6):
     return bm
 
 
+def _regua(dentes=16):
+    """Ripcord: one stiff flat strip with teeth along one edge."""
+    ini, fim = ALCA.y + 0.014, ALCA.y + REGUA
+    passo = (fim - ini) / dentes
+    borda = [(-0.0032, fim), (-0.0032, ini)]
+    for i in range(dentes):
+        borda += [(0.0052, ini + passo * i), (0.0026, ini + passo * (i + 0.8))]
+    bm = bmesh.new()
+    a, b = ([bm.verts.new((x, y, ALCA.z + z)) for x, y in borda] for z in (-0.0017, 0.0017))
+    bm.faces.new(a)
+    bm.faces.new(b)
+    for i in range(len(borda)):
+        j = (i + 1) % len(borda)
+        bm.faces.new((a[i], a[j], b[j], b[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+    return bm
+
+
 def pecas():
     """[(name, material, bmesh)] of the whole launcher."""
     y = BEY.y
@@ -80,13 +100,11 @@ def pecas():
         ('lancador_trava_base', 'contorno', _caixa((0.0026, 0.0115, 0.0036), (0.0205, -0.104, -0.001), 0, 0.001)),
         ('lancador_bico', 'lancador_detalhe', _caixa((0.0125, 0.007, 0.0078), (0, PONTA + 0.004, 0.003), 0, 0.003)),
         ('lancador_soquete', 'contorno', _prisma(12, 0.017, 0.005, (0, y, -0.012))),
-        ('lancador_cordao', 'contorno', _caixa((0.0035, 0.0165, 0.0022), (0, PONTA - 0.0165, 0.005), 0, 0)),
+        ('lancador_regua', 'lancador', _regua()),
         ('lancador_alca', 'lancador_detalhe', _alca(ALCA, 0.017, 0.0046)),
     ]
     for i, dy in enumerate((-0.036, -0.012, 0.012, 0.036)):  # dark rubber bands of the grip
         itens.append((f'lancador_faixa{i}', 'contorno', _caixa((0.0137, 0.0045, 0.0114), (0, 0.002 + dy, 0), 0, 0)))
-    for i in range(9):  # teeth of the winder
-        itens.append((f'lancador_dente{i}', 'contorno', _caixa((0.002, 0.001, 0.0022), (0.0045, PONTA - 0.004 - i * 0.003, 0.005), 0, 0)))
     for i in range(3):  # prongs that hold the bey
         a = 2 * math.pi * i / 3 + math.pi / 2
         itens.append((f'lancador_garra{i}', 'lancador_detalhe', _caixa((0.0035, 0.0035, 0.006), (math.cos(a) * 0.012, y + math.sin(a) * 0.012, -0.021), 0, 0.001)))
