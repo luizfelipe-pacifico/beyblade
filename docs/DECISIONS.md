@@ -15,6 +15,14 @@ Formato:
 
 ---
 
+## D-061: um lançador padrão para todos os personagens, mudando só as cores
+
+- Data: 2026-12-25
+- Status: Aceita
+- Contexto: o usuário pediu um lançador de cordão único para todos os personagens, ajustando apenas as cores, e indicou como referência um modelo do Cults3D ("Beyblade X Custom Winder Launcher"). A página recusou a leitura automática (403) e a licença não foi confirmada.
+- Decisão: o lançador é uma peça de **desenho próprio**, em `scripts/blender/lancador.py` (corpo hexagonal, cabo inclinado, cordão dentado com alça, 688 triângulos). Cada personagem define só as cores `lancador` (corpo) e `lancador_detalhe` (detalhes e alça). O arquivo do Cults3D não foi baixado nem copiado.
+- Consequências: falta ligar a peça ao gerador de personagens (`personagem.py`), que ainda usa o lançador simples. Prévia: `blender -b --python scripts/blender/lancador.py -- saida.png "#corpo" "#detalhe"`.
+
 ## D-060: todo personagem 3D é comparado com a imagem de referência
 
 - Data: 2026-12-25
