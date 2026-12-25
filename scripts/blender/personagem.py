@@ -629,6 +629,8 @@ class Cranio:
     width (W): cephalic index -> length, facial index -> face height, gonial ratio -> jaw corners.
     The anime only shortens the face (`rosto`). The features are drawn on its surface."""
 
+    OCCIPITAL = 0.925  # depth of the back at eye height, of the fullest point above it
+
     def __init__(self, c, altura, q, prop):
         cm = prop['cm']
         w = cm['largura_rosto'] / 2
@@ -653,7 +655,10 @@ class Cranio:
         # The sides of the face go down almost straight to the corner of the jaw (gonion), at the
         # height of the mouth and about 90% as wide as the face: it is the jaw, not the cheek, that
         # makes the corner seen from the front. `macio` rounds every turn, as flesh does over the bone.
-        self.t_tras = [(0, t * 1.0), (0.2, t * 0.94), (0.3, t * 0.84), (0.39, t * 0.35), (0.45, 0.06), (0.56, 0.0), (0.68, -0.06), (0.76, -0.16), (0.82, f * 0.29), (0.89, f * 0.47), (0.95, f * 0.61), (1, f * 0.74)]
+        # The back is fullest above the ear, turns in below it and the skull is over at the earlobe,
+        # higher than the jaw: going straight down to the jaw line, the head was a box. It starts
+        # from the same depth where the vault ends (`anel`), or a ring shows around the head.
+        self.t_tras = [(0, t * self.OCCIPITAL), (0.05, t * 0.903), (0.1, t * 0.874), (0.2, t * 0.8), (0.3, t * 0.71), (0.39, t * 0.35), (0.45, 0.06), (0.56, 0.0), (0.68, -0.06), (0.76, -0.16), (0.82, f * 0.29), (0.89, f * 0.47), (0.95, f * 0.61), (1, f * 0.74)]
         self.t_meio = [(0, 0.0), (0.4, f * 0.05), (0.6, f * 0.1), (0.75, f * 0.19), (0.86, f * 0.46), (1, f * 0.79)]
 
     def anel(self, t):
@@ -668,7 +673,7 @@ class Cranio:
         cresce = cresce * cresce * (3 - 2 * cresce)
         larg = (1.02 + (self.larg - 1.02) * cresce) * arco(0.38, 2.1)
         return (larg, self.frente_y * (0.97 + 0.03 * cresce) * arco(0.3, 2.2),
-                self.tras * (0.93 + 0.07 * cresce) * arco(0.25, 2.2), 0.0, n * self.alto)
+                self.tras * (self.OCCIPITAL + (1 - self.OCCIPITAL) * math.sin(math.pi / 2 * min(1.0, n / 0.38))) * arco(0.25, 2.2), 0.0, n * self.alto)
 
     @staticmethod
     def macio(tabela, t, raio=0.075):
@@ -688,11 +693,27 @@ class Cranio:
         dorso = (0.055 + 0.165 * desce) * passo(-z, -0.36, -0.14) * (1 - passo(-z, 0.54, 0.68))
         nariz = dorso * math.exp(-abs(x / (0.105 + 0.045 * desce)) ** 2.6)
         nariz += 0.045 * g(abs(x), 0.13, 0.055) * g(z, -0.56, 0.07)  # wings
-        cova = 0.05 * g(z, 0.06, 0.2) * g(abs(x), 0.27, 0.13)  # inner corner of the eye socket
+        # The eye sits inside its socket, behind the brow and the forehead: all in one plane, the
+        # eyes looked like stickers. The ridge of the brow is one soft bar from temple to temple.
+        cova = 0.12 * g(z, -0.03, 0.24) * passo(abs(x), 0.12, 0.34) * (1 - passo(abs(x), 0.66, 1.0))
+        arco = 0.075 * g(z, 0.42, 0.2) * (1 - passo(abs(x), 0.45, 0.98))
         k = self.baixo / 1.33
-        return (nariz + 0.03 * g(z, 0.38, 0.16) * g(x, 0, 0.3) - cova
-                + 0.03 * g(z, -0.83 * k, 0.1) * g(x, 0, 0.24) - 0.03 * g(z, -0.97 * k, 0.07) * g(x, 0, 0.3)
-                + 0.045 * g(z, -1.2 * k, 0.14) * g(x, 0, 0.3))
+        # A face is not a flat wall: the cheekbones and the mouth stand out, the cheeks go in.
+        maca = 0.075 * g(abs(x), 0.62, 0.22) * g(z, -0.38, 0.16)
+        bochecha = 0.085 * g(abs(x), 0.6, 0.2) * g(z, -0.84, 0.22)
+        boca = 0.05 * g(x, 0, 0.3) * g(z, -0.92, 0.2)
+        return (nariz + arco - cova + maca - bochecha + boca
+                + 0.03 * g(z, -0.83 * k, 0.08) * g(x, 0, 0.24) - 0.05 * g(z, -0.98 * k, 0.07) * g(x, 0, 0.32)
+                + 0.06 * g(z, -1.2 * k, 0.13) * g(x, 0, 0.27))
+
+    @staticmethod
+    def afundado(x, z):
+        """How much a point of the face lies in a hollow (0 to 1), for the painted shade."""
+        g = lambda v, meio, s: math.exp(-((v - meio) / s) ** 2)
+        x = abs(x)
+        return min(1.0, 0.45 * g(x, 0.7, 0.2) * g(z, -0.8, 0.27) + 0.55 * g(x, 0.24, 0.1) * g(z, 0.12, 0.16)
+                   + 0.5 * g(x, 0.92, 0.12) * g(z, 0.35, 0.25) + 0.45 * g(x, 0, 0.16) * g(z, -1.13, 0.06)
+                   + 0.35 * g(x, 0.33, 0.07) * g(z, -0.86, 0.16))
 
     E = 0.86  # flatter than an ellipse: the front of a face is a plane that turns at the cheekbones
 
@@ -706,6 +727,7 @@ class Cranio:
             g = lambda v, m, s: math.exp(-((v - m) / s) ** 2)
             x *= 1 + 0.04 * g(t, 0.63, 0.11) * abs(se) ** 6 - 0.05 * g(t, 0.6, 0.14) * g(co, 0.62, 0.22)
         if co > 0:
+            x *= 1 - 0.05 * math.exp(-((z - 0.32) / 0.24) ** 2 - ((co - 0.42) / 0.24) ** 2)  # temples
             y -= self.relevo(x, z) * min(1.0, co * 2)
         return self.c + Vector((x, y, z)) * self.W
 
@@ -718,7 +740,7 @@ class Cranio:
 
     def malha(self, seg=40):
         bm = bmesh.new()
-        ts = [-math.cos(math.radians(a)) for a in range(12, 91, 13)] + [i / 30 for i in range(2, 28)] + [0.925, 0.945, 0.96, 0.975, 0.988, 0.996, 1.0]
+        ts = [-math.cos(math.radians(a)) for a in range(12, 65, 13)] + [-0.36, -0.31, -0.27, -0.23, -0.19, -0.15, -0.11, -0.07, -0.03] + [i / 30 for i in range(2, 28)] + [0.925, 0.945, 0.96, 0.975, 0.988, 0.996, 1.0]
         # Denser at the front, where the nose and the mouth are.
         angulo = lambda i: (lambda a: a - 0.72 * math.sin(a))(2 * math.pi * i / seg)
         aneis = [[bm.verts.new(self.ponto(t, angulo(i))) for i in range(seg)] for t in ts]
@@ -1098,7 +1120,7 @@ def acessorios(corpo, rig, cfg, mats, prop):
     # Neck: wide where it leaves the shoulders (trapezius), up into the skull behind the jaw. The
     # back half opens towards the top (nape and the muscle behind the ear) and meets the skull in one
     # shallow curve: the head must not end in a step over the neck.
-    ini, fim = pescoco + Vector((0, 0, -0.045)), Vector((0, c.y + W * 0.16, c.z - W * 0.3))
+    ini, fim = pescoco + Vector((0, 0, -0.045)), Vector((0, c.y + W * 0.16, c.z - W * 0.38))
     colunas = {  # by height along the neck: half width, then depth of the front and of the back
         'rx': [(0, 0.86), (0.2, 0.78), (0.42, 0.73), (0.7, 0.71), (1, 0.72)],
         'ry': [(0, 0.64), (0.2, 0.63), (0.42, 0.63), (0.7, 0.64), (1, 0.66)],
@@ -1117,7 +1139,7 @@ def acessorios(corpo, rig, cfg, mats, prop):
         if x and tras_:
             d = p.normalized()
             n_ = max(range(240), key=lambda i: borda[i].normalized().dot(d))
-            alvo = borda[n_] * 1.004 - inclina[n_] * 0.4 * W * (1 - math.exp(-(fim.z - ini.z) * (1 - k) / (0.4 * W)))
+            alvo = borda[n_] * 1.004 - inclina[n_] * 0.22 * W * (1 - math.exp(-(fim.z - ini.z) * (1 - k) / (0.22 * W)))
             p = p.lerp(Vector((alvo.x, alvo.y, 0)), x * x * (3 - 2 * x) * min(1.0, tras_ * 2.2) ** 0.8)
         return ini.lerp(fim, k) + p + p.normalized() * folga * W
 
@@ -1129,8 +1151,8 @@ def acessorios(corpo, rig, cfg, mats, prop):
         n_ = max((no_pescoco(k, math.pi * i / 60) - ini.lerp(fim, k) for i in range(61)), key=lambda v: v.normalized().dot(r.normalized()))
         return r.y > 0 and r.length < n_.length - 0.07 * W  # keeps an overlap
 
-    # Hairline of the nape, in W from the ear: a diagonal from behind the ear down to a soft point.
-    linha_nuca = lambda y: -0.42 - 0.62 * max(0.0, min(1.0, (y - 0.3) / 0.68)) ** 1.1
+    # Hairline of the nape, in W from the ear: from behind the ear down to the nape in an even curve, level at both ends.
+    linha_nuca = lambda y: -0.42 - 0.6 * (lambda k: k * k * (3 - 2 * k))(max(0.0, min(1.0, (y - 0.16) / 0.66)))
     bm = bmesh.new()
     aneis = [[bm.verts.new(no_pescoco(k, 2 * math.pi * i / 32)) for i in range(32)] for k in [i / 14 for i in range(15)]]
     for a_, b_ in zip(aneis, aneis[1:]):
@@ -1196,21 +1218,21 @@ def acessorios(corpo, rig, cfg, mats, prop):
     # game is soft and seen from the front the straight line of the nose vanished.
     for s, forca in ((1, 1.0), (-1, 0.4)):
         lateral = [(s * x, z) for x, z in ((0.2, 0.2), (0.145, 0.06), (0.13, -0.12), (0.135, -0.32), (0.15, -0.5))]
-        por(f'nariz_lado{s}', rosto.traco(lateral, [l * forca for l in (0.012, 0.045, 0.04, 0.03, 0.01)], 1), 'pele_sombra')
+        por(f'nariz_lado{s}', rosto.traco(lateral, [l * forca for l in (0.008, 0.024, 0.022, 0.016, 0.006)], 1), 'pele_sombra')
     por('labio', rosto.traco([(-0.1, -1.09), (0.01, -1.11), (0.11, -1.085)], (0.01, 0.022, 0.01), 1), 'pele_sombra')
     # Closed crooked smile, higher on one side.
     por('boca', rosto.traco([(-0.21, -0.935), (-0.07, -0.95), (0.09, -0.948), (0.22, -0.925)], (0.012, 0.026, 0.026, 0.012), 0), 'boca')
 
     # Undercut: a shaved shell all around, long copper hair combed over to the left (+x).
-    def casca(nome, mat, folga, tira, seg=80, linhas=46):
+    def casca(nome, mat, folga, tira, seg=72, linhas=29):
         """Hair lying on the real surface of the skull, `folga` (in W) above it."""
         bm = bmesh.new()
         uv = bm.loops.layers.uv.new('UVMap')
         ts = [-0.995 + 1.45 * i / linhas for i in range(linhas + 1)]
         eixo = c + Vector((0, 0, W * 0.2))
         testa = lambda u: 0.56 - 0.16 * u * u - 0.22 * max(0.0, abs(u) - 0.6)
-        # Thins out to the nape, so that the hair ends on the neck instead of in a ledge.
-        acima = lambda p: p + (p - eixo).normalized() * W * min(folga, max(0.012, folga * ((p.z - c.z) / W + 0.45) / 0.45))
+        # Thins out where the hair of the neck comes over it, so that no lip shows.
+        acima = lambda p: p + (p - eixo).normalized() * W * folga * (0.55 + 0.45 * max(0.0, min(1.0, ((p.z - c.z) / W + 0.42) / 0.26)))
         aneis, angulo = [], {}
         for t in ts:
             aneis.append([bm.verts.new(acima(rosto.ponto(t, 2 * math.pi * i / seg))) for i in range(seg)])
@@ -1258,11 +1280,11 @@ def acessorios(corpo, rig, cfg, mats, prop):
             k = (baixo_ + cima) / 2
             d = (no_pescoco(k, a) - c) / W
             baixo_, cima = (k, cima) if d.z < linha_nuca(d.y) else (baixo_, k)
-        coluna = [no_pescoco(cima + (1 - cima) * q_ / 8, a, 0.004 + 0.024 * min(1.0, q_ / 4)) for q_ in range(9)]
+        coluna = [no_pescoco(cima + (1 - cima) * q_ / 8, a, 0.004 + 0.018 * min(1.0, q_ / 4)) for q_ in range(9)]
         # It goes on up the skull, under the shell of the head, so that the two overlap without a seam.
         d = (coluna[-1] - fim).normalized()
         phi = 2 * math.pi * max(range(240), key=lambda n_: borda[n_].normalized().dot(d)) / 240
-        for t_, alto_ in ((0.15, 0.027), (0.1, 0.021), (0.05, 0.01)):
+        for t_, alto_ in ((0.19, 0.02), (0.14, 0.013), (0.09, 0.006)):
             p = rosto.ponto(t_, phi)
             coluna.append(p + (p - c).normalized() * alto_ * W)
         fitas.append([bm.verts.new(p) for p in coluna])
@@ -1277,7 +1299,7 @@ def acessorios(corpo, rig, cfg, mats, prop):
     if sum(f.normal.y for f in bm.faces) < 0:
         bmesh.ops.reverse_faces(bm, faces=bm.faces)
     por('raspado_nuca', bm, 'raspado', {'neck_01': 0.7, 'head': 0.3})
-    casca('cabelo', 'cabelo', 0.1, lambda u, fr, w: u < -0.4 or (w < 0.1 and u < 0.35))
+    casca('cabelo', 'cabelo', 0.1, lambda u, fr, w: u < -0.4 or (w < 0.1 and u < 0.35), seg=48, linhas=26)  # mostly hidden by the locks
     # Thick curved spikes, each leaving the skull along its normal and bending to the tip. Tips in W
     # from the ear at eye height: (angle of the root over the head, forward, up).
     LEQUE = ((38, 1.95, -0.05), (43, 2.4, 0.25), (50, 2.7, 1.05), (58, 2.35, 1.75), (67, 2.0, 2.3), (76, 1.3, 2.85), (86, 0.65, 2.75),
@@ -1295,6 +1317,13 @@ def acessorios(corpo, rig, cfg, mats, prop):
         comp = (ponta - r).length
         k = r + n * comp * solta + (ponta - r) * 0.18
         por(nome, mecha_curva(c + r * 0.88 * W, c + k * W, c + ponta * W, larg * W, n, 0.62, u0=random.Random(nome).random()), 'cabelo')
+        # Loose hairs around the lock: hair is made of strands, not of solid spikes.
+        sorte = random.Random(nome + ' fios')
+        for i in range(2):
+            solto = Vector([sorte.uniform(-1, 1) for _ in range(3)])
+            lado_ = (solto - n * solto.dot(n)).normalized() * larg
+            fim_ = ponta + lado_ * sorte.uniform(0.2, 0.42) + (r - ponta) * sorte.uniform(-0.04, 0.2)
+            por(f'fio {nome} {i}', mecha_curva(c + (r * 0.95 + lado_ * 0.3) * W, c + (k + lado_ * 0.42 + n * larg * 0.1) * W, c + fim_ * W, larg * 0.11 * W, n, 0.8, 4, 3, sorte.random()), 'cabelo')
 
     # Seen from the front the crest sweeps to the left in arcs, from a parting on the right; only
     # the top stands, and the back leans to the right. Offsets measured on the approved turnaround.
@@ -1309,8 +1338,8 @@ def acessorios(corpo, rig, cfg, mats, prop):
     # Left side: locks that fall over the ear, the front one longer.
     for i, (g, fr, up) in enumerate(((28, 1.35, -1.25), (45, 0.95, -0.6), (62, 0.7, -0.95), (84, 0.1, -0.45), (106, -0.35, -0.85), (128, -0.95, -0.55), (146, -1.35, -1.0))):
         espeto(f'queda{i}', raiz(0.98, g), Vector((1.32 + 0.14 * (i % 2), -fr, up)), 0.62, 0.42)
-    # Back: rows of shingles down to the nape, tips flicked out.
-    for fila, (g, up, sai) in enumerate(((128, 0.55, 1.95), (146, -0.05, 1.85), (162, -0.6, 1.65), (176, -1.12, 1.4))):
+    # Back: rows of shingles that follow the skull in to the nape; hanging straight, they hid its curve.
+    for fila, (g, up, sai) in enumerate(((128, 0.55, 1.95), (146, -0.02, 1.76), (162, -0.55, 1.42), (176, -0.98, 1.06))):
         for j in range(6):
             x = -0.66 + 0.32 * j + 0.16 * (fila % 2)
             espeto(f'nuca{fila}{j}', raiz(max(-0.7, min(1.0, x)), g), Vector((x * 1.22, sai - 0.35 * x * x * 0.6, up + 0.12 * (-1) ** j)), 0.72, 0.36)

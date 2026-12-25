@@ -51,7 +51,7 @@ def altura(tipo, n=N):
     if tipo == 'raspado':  # stubble: short strokes
         return 0.55 * _suave(n, 200, 5, 60) + 0.45 * _suave(n, 90, 6, 30)
     if tipo == 'cabelo':  # strands along v
-        fios = 0.72 * _suave(n, 12, 7, 1) + 0.2 * _suave(n, 34, 8, 2) + 0.08 * _suave(n, 110, 9, 3)
+        fios = 0.36 * _suave(n, 14, 7, 1) + 0.32 * _suave(n, 64, 8, 2) + 0.32 * _suave(n, 190, 9, 3)  # tufts, then strands about 1 mm wide
         return (fios - fios.min()) / np.ptp(fios)
     if tipo == 'pele':
         return 0.5 * _suave(n, 14, 10) + 0.3 * _suave(n, 60, 11) + 0.2 * _suave(n, 180, 12)
@@ -62,8 +62,8 @@ def altura(tipo, n=N):
 TECIDO = {
     'jaqueta': ('ripstop', 0.24, 2.0), 'painel': ('ripstop', 0.14, 1.6), 'calca': ('sarja', 0.62, 2.4),
     'legging': ('canelado', 0.7, 2.6), 'faixa': ('canelado', 0.34, 2.2), 'tenis': ('tela', 0.3, 2.2),
-    'sola': ('borracha', 0.24, 1.4), 'raspado': ('raspado', 0.85, 1.6), 'cabelo': ('cabelo', 0.62, 3.0),
-    'pele': ('pele', 0.12, 0.0),
+    'sola': ('borracha', 0.24, 1.4), 'raspado': ('raspado', 0.85, 1.6), 'cabelo': ('cabelo', 0.62, 1.5),
+    'pele': ('pele', 0.14, 0.4),
 }
 
 
@@ -216,6 +216,9 @@ def pintar_vertices(corpo, rosto, raio=0.11, raios=40):
             elif co.z < c.z - 4 * W:
                 rubor = 0.3 + 0.3 * noise.noise(co * 60)  # hands: warmer than the arms
             cor = Vector((cor.x, cor.y * (1 - 0.24 * rubor), cor.z * (1 - 0.3 * rubor)))
+            if p.length < 3 and p.y < 0:  # the light of the game flattens the face from the front
+                f = rosto.afundado(p.x, p.z)
+                cor = Vector((cor.x * (1 - 0.2 * f), cor.y * (1 - 0.3 * f), cor.z * (1 - 0.32 * f)))
         elif mat[i] == 'cabelo':
             cor *= 0.62 + 0.38 * min(1.0, fio.get(i, 1) / 0.45)
         camada.data[i].color = (*[max(0.0, min(1.0, x)) for x in cor], 1.0)

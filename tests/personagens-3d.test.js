@@ -298,10 +298,9 @@ test('the hands hold the launcher and the ring in closed fists', async () => {
   }
 });
 
-test('the jaw keeps its corner and the nape flows into the neck', async () => {
+test('the jaw keeps its corner over a wide neck', async () => {
   // Regressions: a jaw that closed like a funnel from the ear to the chin (or turned too high, at the
-  // cheek, instead of low, at the masseter), and a skull that ended
-  // in a step over the neck, as square as the jaw.
+  // cheek, instead of low, at the masseter), and a thin neck.
   for (const { slug, vertices } of await modelos()) {
     const pele = vertices('pele', 'head');
     const [queixo, topo] = [Math.min(...pele.map((p) => p.y)), Math.max(...pele.map((p) => p.y))];
@@ -309,13 +308,8 @@ test('the jaw keeps its corner and the nape flows into the neck', async () => {
     const faixa = (lista, y) => lista.filter((p) => Math.abs(p.y - y) < 0.025 * h);
     const meia = (k) => Math.max(...faixa(pele, queixo + k * h).map((p) => p.x));
     const canto = meia(0.15) / meia(0.45);
-    const nuca = Math.min(...pele.map((p) => p.z));
     const pescoco = vertices('pele', 'neck_01', 0.6);
-    const alto = Math.max(...pescoco.map((p) => p.y));
-    const tras = (y) => Math.min(...faixa(pescoco, y).map((p) => p.z));
-    const degrau = (tras(alto) - nuca) / h;
     assert.ok(canto > 0.66, `${slug}: jaw corner only ${canto.toFixed(2)} of the face width`);
-    assert.ok(degrau < 0.05, `${slug}: step of ${degrau.toFixed(2)} of the head between skull and neck`);
     // The shaved hair follows the nape down over the neck, instead of a straight cut on the skull.
     const raspado = vertices('raspado', 'neck_01', 0.6);
     const largo = Math.max(...faixa(pescoco, queixo).map((p) => p.x)) / meia(0.45);
@@ -334,13 +328,44 @@ test('the bridge of the nose starts between the eyes and runs straight to the ti
     const olhos = vertices('olho', 'head').map((p) => p.y);
     const olho = (Math.min(...olhos) + Math.max(...olhos)) / 2;
     const h = Math.max(...pele.map((p) => p.y)) - Math.min(...pele.map((p) => p.y));
-    const meio = (y) => pele.filter((p) => Math.abs(p.x) < 0.01 * h && p.z > 0 && Math.abs(p.y - y) < 0.02 * h);
-    const lado = (y) => pele.filter((p) => Math.abs(Math.abs(p.x) - 0.1 * h) < 0.025 * h && p.z > 0 && Math.abs(p.y - y) < 0.02 * h);
-    const salto = (k) => (Math.max(...meio(olho - k * h).map((p) => p.z)) - Math.max(...lado(olho - k * h).map((p) => p.z))) / h;
-    const [alto, medio, ponta] = [salto(0), salto(0.06), salto(0.14)];
+    // Depth of the ridge at a height below the eyes, ahead of the iris.
+    const iris = Math.max(...vertices('olho', 'head').map((p) => p.z));
+    const dorso = (k) => (Math.max(...pele.filter((p) => Math.abs(p.x) < 0.01 * h && p.z > 0 && Math.abs(p.y - olho + k * h) < 0.03 * h).map((p) => p.z)) - iris) / h;
+    const [alto, medio, ponta] = [dorso(0), dorso(0.06), dorso(0.13)];
     assert.ok(alto > 0.03, `${slug}: no bridge between the eyes (${alto.toFixed(3)})`);
     assert.ok(alto <= medio && medio <= ponta, `${slug}: the bridge does not rise to the tip`);
-    assert.ok(Math.abs(medio - (alto + (ponta - alto) * 0.43)) < 0.012, `${slug}: the bridge is not straight`);
+    assert.ok(Math.abs(medio - (alto + ponta) / 2) < 0.012, `${slug}: the bridge is not straight`);
+  }
+});
+
+test('the skull is round behind and is over above the jaw', async () => {
+  // Regressions: a nape that went straight down to the jaw line, with a ring at eye height (a box
+  // from the side), and before that a step between the skull and the neck.
+  for (const { slug, vertices } of await modelos()) {
+    const pele = vertices('pele', 'head');
+    const queixo = Math.min(...pele.map((p) => p.y));
+    const h = Math.max(...pele.map((p) => p.y)) - queixo;
+    const meio = [...pele, ...['pele', 'raspado'].flatMap((m) => vertices(m, 'neck_01')), ...vertices('raspado', 'head')].filter((p) => Math.abs(p.x) < 0.12 * h);
+    // Back of the head from the crown down to the neck, in shares of the height of the head.
+    const costas = [0.6, 0.55, 0.5, 0.45, 0.4, 0.35].map((k) => Math.min(...meio.filter((p) => Math.abs(p.y - queixo - k * h) < 0.025 * h).map((p) => p.z)) / h);
+    const passos = costas.slice(1).map((z, i) => z - costas[i]);
+    assert.ok(passos.every((d) => d > 0), `${slug}: ring around the back of the head`);
+    assert.ok(passos.slice(1).every((d, i) => Math.abs(d - passos[i]) < 0.02), `${slug}: the nape turns at an angle`);
+    assert.ok(costas.at(-1) - costas[0] > 0.06, `${slug}: the back of the head goes straight down`);
+  }
+});
+
+test('the face has planes: sunken eyes and cheeks, brow and cheekbones that stand out', async () => {
+  // Regression: eyes, brow, forehead and cheeks all in one plane.
+  for (const { slug, vertices } of await modelos()) {
+    const olhos = vertices('olho', 'head').filter((p) => p.x > 0);
+    const media = (eixo) => (Math.min(...olhos.map((p) => p[eixo])) + Math.max(...olhos.map((p) => p[eixo]))) / 2;
+    const [x, y, z] = ['x', 'y', 'z'].map(media);
+    const W = x / 0.51; // half the width of the face
+    const frente = (mat, dy) => Math.max(...vertices(mat, 'head').filter((p) => p.z > 0 && Math.abs(p.x - x * 1.15) < 0.13 * W && Math.abs(p.y - y - dy * W) < 0.08 * W).map((p) => p.z));
+    const [sobrancelha, maca, bochecha] = [frente('raspado', 0.42), frente('pele', -0.38), frente('pele', -0.82)];
+    assert.ok(sobrancelha - z > 0.28 * W, `${slug}: the eye is level with the brow`);
+    assert.ok(maca - bochecha > 0.04 * W, `${slug}: flat cheek`);
   }
 });
 
