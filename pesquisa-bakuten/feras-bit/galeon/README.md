@@ -58,7 +58,7 @@ Nomes no dub em inglês: "Black Thunder" / "Dark Lightning" (a wiki usa os dois)
 | Raio (núcleo / corpo / luz) | `#fbf7ff` / `#2a0f5c` / `#c9a6ff` |
 | Contorno | `#0d1226` |
 
-Corpo escuro: o overlay usa `blend: "normal"`. Atenção: o retrato de Lee usa um disco com cor **proposta** (`#4e5396`); pela regra de `docs/ART.md` ele deveria usar `cores.primaria` daqui (`#2b2840`), ou um tom mais claro se o contraste ficar ruim.
+Corpo escuro: o overlay usa `blend: "normal"`. Atenção: o retrato de Lee usa um disco com cor **proposta** (`#4e5396`); pela regra de `docs/arte/ART.md` ele deveria usar `cores.primaria` daqui (`#2b2840`), ou um tom mais claro se o contraste ficar ruim.
 
 ## Animações
 - **idle.svg** (loop de 2,8 s): ronda com flutuação, respiração, cabeça baixa oscilando e rosnando, juba eriçando (escala), cauda chicoteando com o tufo balançando à parte, aura violeta pulsando, raios negros piscando ao redor e partículas subindo.

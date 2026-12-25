@@ -1,6 +1,6 @@
 // Decodificador dos conjuntos de quadros (sprites) do Beyblade G-Revolution.
 // Reimplementa copyFrameToVramARM (ROM 0x083D36F4, copiada para a IWRAM no boot); formato em
-// docs/REVERSE_ENGINEERING.md. Devolve os tiles de cada quadro já no formato da VRAM do GBA.
+// docs/referencias/REVERSE_ENGINEERING.md. Devolve os tiles de cada quadro já no formato da VRAM do GBA.
 
 // Dicionário de linhas de cor única (ROM 0x083D2808): a palavra i repete o nibble i nos 8 pixels.
 const ROW_DICTIONARY = Array.from({ length: 16 }, (_, i) => (i * 0x11111111) >>> 0);

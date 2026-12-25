@@ -3,9 +3,9 @@
 Repositório: `C:\Users\luizf\Projects\beyblade-gaming\beyblade`. Jogo de Beyblade baseado em **Bakuten Shoot Beyblade** (2001–2003).
 
 ## Leia antes de começar
-- `CLAUDE.md` e `docs/DECISIONS.md` (principalmente D-005 a D-010)
-- `docs/BEYBLADES.md` (schemas de peça, bey, lançador e fera bit: **siga à risca**)
-- `docs/ART.md` (padrão visual) e `docs/AUDIO.md` (sons)
+- `CLAUDE.md` e `docs/projeto/DECISIONS.md` (principalmente D-005 a D-010)
+- `docs/jogo/BEYBLADES.md` (schemas de peça, bey, lançador e fera bit: **siga à risca**)
+- `docs/arte/ART.md` (padrão visual) e `docs/arte/AUDIO.md` (sons)
 - `pesquisa-bakuten/README.md` e os `README.md`/`dados.json` das beys relevantes em `pesquisa-bakuten/personagens/`
 
 ## Regras
@@ -18,7 +18,7 @@ Repositório: `C:\Users\luizf\Projects\beyblade-gaming\beyblade`. Jogo de Beybla
 - JSON: valide todos com `node -e "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'))" <arquivo>`.
 
 ## Ferramentas prontas
-- **Sons**: `node scripts/synth.js <sons.json> <pasta-saida>` (formato em `docs/AUDIO.md`).
+- **Sons**: `node scripts/synth.js <sons.json> <pasta-saida>` (formato em `docs/arte/AUDIO.md`).
 - **Ver um SVG** (inclusive frames de animação): `npx electron scripts/svg-preview.cjs <pasta-saida-png> <arquivo.svg> [mais.svg] --times=0,0.6,1.2 --size=512`. Gera PNGs que você pode abrir com a ferramenta Read para **olhar** o resultado. Use isso para revisar e melhorar a arte até ficar boa; ponha os PNGs no seu scratchpad, não no repositório.
 
 ## Relatório final (até 15 linhas)

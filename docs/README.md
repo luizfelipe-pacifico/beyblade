@@ -1,0 +1,48 @@
+# Documentação
+
+Para IA em sessão nova: comece por [`memory-ai/`](../memory-ai/README.md).
+
+## Projeto
+
+- [`DECISIONS.md`](projeto/DECISIONS.md): registro de decisões (ler sempre primeiro)
+- [`PROCESSOS.md`](projeto/PROCESSOS.md): esteiras padrão (todo pedido, personagem 3D, card 3:4 com Gemini, bug, física) e aprendizados
+- [`ROADMAP.md`](projeto/ROADMAP.md): funcionalidades concluídas ou planejadas
+- [`BEST_PRACTICES.md`](projeto/BEST_PRACTICES.md): guia completo de boas práticas (leia antes de tarefas maiores)
+- [`CI.md`](projeto/CI.md): GitHub Actions (testes em Linux e Windows, builds, auditoria), Dependabot e próximos processos
+- [`SKILLS.md`](projeto/SKILLS.md): skills e plugins do Claude Code disponíveis e recomendados, com o uso de cada um no projeto
+
+## Jogo
+
+- [`BEYBLADES.md`](jogo/BEYBLADES.md): catálogo, peças, lançadores e cálculo dos atributos
+- [`GAME_FLOW.md`](jogo/GAME_FLOW.md): telas da partida (personagem, bey, P2/CPU, arena, entrada, lançamento, batalha) e controles da batalha
+- [`LAUNCH.md`](jogo/LAUNCH.md): lançamento no ritmo estilo Beyblade Burst app (mira, 10 batidas, energia, Lançamento Perfeito), pesquisa e contrato com o sim
+- [`BEY_BEHAVIOR.md`](jogo/BEY_BEHAVIOR.md): comportamento na arena por tipo (ataque, equilíbrio, defesa, resistência) e aparência da arena estilo Burst
+- [`CENARIOS.md`](jogo/CENARIOS.md): lugares clássicos do anime (episódio, visual, regra) e os que já viraram estádio no jogo
+- [`PLAYTEST.md`](jogo/PLAYTEST.md): como testar jogando (playtest automático e na tela), princípios de física e o que já foi achado
+- [`IA.md`](jogo/IA.md): como a CPU raciocina, níveis, CPU × CPU por comando e pontos de melhoria
+- [`PERSONAGENS.md`](jogo/PERSONAGENS.md): personalidade (G-Revolution), bordões e golpes com fonte (EN, JP, PT-BR) e sugestões de falas e de perfil de CPU para os 10 personagens do elenco
+
+## Técnico
+
+- [`CONTROLLERS.md`](tecnico/CONTROLLERS.md): DualShock 4, mapeamentos, Gamepad API
+- [`ARCHITECTURE.md`](tecnico/ARCHITECTURE.md): estrutura, módulos, fluxo de dados
+- [`DATABASE.md`](tecnico/DATABASE.md): schema, migrações, operação do PostgreSQL no Docker
+- [`SECURITY.md`](tecnico/SECURITY.md): validação, exposição de rede, dependências
+
+## Arte e som
+
+- [`ART.md`](arte/ART.md): padrão visual dos SVGs, retratos e ícone
+- [`AUDIO.md`](arte/AUDIO.md): sons sintetizados e receitas
+- [`DESIGN_SYSTEM.md`](arte/DESIGN_SYSTEM.md): identidade, tokens e componentes
+
+## Personagens 3D
+
+- [`ANIMACAO.md`](personagens-3d/ANIMACAO.md): regras de animação (12 princípios de Thomas e Johnston, da Disney) e de luz, com lista de conferência
+- [`ANATOMIA.md`](personagens-3d/ANATOMIA.md): o que cada articulação faz, limites e como o script os respeita (D-082)
+- [`PERSONAGENS_3D.md`](personagens-3d/PERSONAGENS_3D.md): Blender, gerador, orçamento e otimização dos personagens 3D
+
+## Jogos de referência
+
+- [`REVERSE_ENGINEERING.md`](referencias/REVERSE_ENGINEERING.md): ROM de GBA de referência, descobertas e extração de dados/assets
+- [`PS1.md`](referencias/PS1.md): jogo de PS1 (Bey Battle Tournament 2) como segunda referência, extraído fora do repositório
+- [`NDS_METAL_FUSION.md`](referencias/NDS_METAL_FUSION.md): jogo de DS (Beyblade: Metal Fusion) como referência de design de combate (controles, fluxo, vitória, medidores); extraído fora do repositório, sem usar beys/personagens

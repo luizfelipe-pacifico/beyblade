@@ -1,6 +1,6 @@
 # Lançadores (shooters / launchers)
 
-Catálogo dos lançadores usados pelos 10 personagens no anime **Bakuten Shoot Beyblade** (S1, V-Force, G-Revolution) e dos modelos de brinquedo Takara/Hasbro da época ([D-010](../../docs/DECISIONS.md#d-010-lançadores-fazem-parte-do-catálogo)). Cada pasta tem `dados.json` (schema da "Ficha do lançador" em [`docs/BEYBLADES.md`](../../docs/BEYBLADES.md)) e `README.md`. O `lancador.svg` será gerado por `scripts/render-art.js` a partir de `forma`.
+Catálogo dos lançadores usados pelos 10 personagens no anime **Bakuten Shoot Beyblade** (S1, V-Force, G-Revolution) e dos modelos de brinquedo Takara/Hasbro da época ([D-010](../../docs/projeto/DECISIONS.md#d-010-lançadores-fazem-parte-do-catálogo)). Cada pasta tem `dados.json` (schema da "Ficha do lançador" em [`docs/jogo/BEYBLADES.md`](../../docs/jogo/BEYBLADES.md)) e `README.md`. O `lancador.svg` será gerado por `scripts/render-art.js` a partir de `forma`.
 
 - [`ripcords/`](ripcords/): catálogo de ripcords (D-021), ver a seção [Ripcords](#ripcords).
 - [`_mapa.json`](_mapa.json): `"<personagem>/<bey>": "lancadores/<slug>"` para as 46 beys do [INDICE](../INDICE.md) (o lançador **principal** daquela bey no anime) e, na chave `personagens`, todos os lançadores que cada personagem usa.
@@ -113,7 +113,7 @@ O lançador principal de cada bey no anime (o mesmo de [`_mapa.json`](_mapa.json
 
 ## Ripcords
 
-A corda dentada é uma peça própria ([D-021](../../docs/DECISIONS.md#d-021-ripcords-catalogados-junto-com-os-lançadores)). As fichas ficam em [`ripcords/`](ripcords/). Cada lançador tem `ripcord_de_fabrica` e `ripcords_compativeis` no `dados.json`, e `_mapa.json` tem a chave `ripcords` (`"<personagem>/<bey>": "lancadores/ripcords/<slug>"`).
+A corda dentada é uma peça própria ([D-021](../../docs/projeto/DECISIONS.md#d-021-ripcords-catalogados-junto-com-os-lançadores)). As fichas ficam em [`ripcords/`](ripcords/). Cada lançador tem `ripcord_de_fabrica` e `ripcords_compativeis` no `dados.json`, e `_mapa.json` tem a chave `ripcords` (`"<personagem>/<bey>": "lancadores/ripcords/<slug>"`).
 
 | Ripcord | Tipo | Sentido | Dentes | Mult. rpm | Desgaste/batalha | Spin | Facil. | Durab. |
 |---|---|---|---|---|---|---|---|---|
@@ -135,7 +135,7 @@ O que dá para afirmar:
 
 - **Anime:** todos os 10 personagens puxam **ripcord/winder dentado**; nenhuma fonte mostra alguém usando barbante (o String Shooter é só brinquedo). Confirmados: o **ripcord alongado** do Tyson (S1 ep. 1), o winder **preto** do Ray (EZ Shooter, Driger Shooter, Customize Grip), o **Ultimate Winder verde** (V-Force ep. 12+) e o **G-Winder azul** do Ray na BEGA. Os demais são inferidos do brinquedo (Dragon Winder nas Dragoon, G-Winder no HMS) ou padrão.
 - **Brinquedo:** winder padrão (o mais curto, com anel), Dragon Winder (68 dentes, pegador de dragão), Neo-Dragon Winder (pegador vertical, nas Dragoon posteriores e nas RC), G-Winder (único do HMS, mais grosso), Turbo Winder (corda do Engine Gear), Ultimate Winder (V-Force), barbante do String Shooter e o ripcord Hasbro (45 dentes, segundo a wiki). O A-118 "Spring Winder & EZ Shooter" e os A-73/74 "Winder Grip" existem na lista da Takara, mas sem descrição, e não foram catalogados.
-- **GBA:** a ROM tem 4 ripcords (ids 1 Competition a 4 Plastic). Eles não somam stats; a durabilidade (máx. 100) cai id + strength por batalha (ver [`docs/REVERSE_ENGINEERING.md`](../../docs/REVERSE_ENGINEERING.md), "Lançadores e cordas"). Fichas `gba-*`.
+- **GBA:** a ROM tem 4 ripcords (ids 1 Competition a 4 Plastic). Eles não somam stats; a durabilidade (máx. 100) cai id + strength por batalha (ver [`docs/referencias/REVERSE_ENGINEERING.md`](../../docs/referencias/REVERSE_ENGINEERING.md), "Lançadores e cordas"). Fichas `gba-*`.
 
 ## Como funciona um lançamento
 

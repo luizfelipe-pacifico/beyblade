@@ -1,4 +1,4 @@
-// Lançamento no ritmo, estilo Beyblade Burst app (D-049, docs/LAUNCH.md). Puro e em ticks de 60 Hz.
+// Lançamento no ritmo, estilo Beyblade Burst app (D-049, docs/jogo/LAUNCH.md). Puro e em ticks de 60 Hz.
 // Mira na contagem, depois 10 batidas: um anel fecha sobre a bey e o jogador aperta ✕ no encontro. A janela
 // estreita a cada batida; Perfeito e Bom enchem a energia, e 8 Perfeitos dão o Lançamento Perfeito.
 

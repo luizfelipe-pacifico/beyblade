@@ -1,5 +1,5 @@
 // Compressão "ECD" do Bey Battle Tournament 2 (PS1) e texturas TIM. Reimplementa a função do executável em
-// 0x800211B0 (SLPM_871.30); formato em docs/PS1.md.
+// 0x800211B0 (SLPM_871.30); formato em docs/referencias/PS1.md.
 //
 // Cabeçalho de 16 bytes, campos big-endian: "ECD\x01", bytes iniciais sem compressão, tamanho total dos
 // dados (inclui os iniciais) e tamanho descomprimido. Depois vem um LZSS com janela de 1 KB:

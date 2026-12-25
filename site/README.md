@@ -33,7 +33,7 @@ As imagens otimizadas em `public/images/` são versionadas e o build não depend
 
 ## Design system
 
-Jogo e landing compartilham a identidade documentada em `../docs/DESIGN_SYSTEM.md`: Dela Gothic One + Barlow, tinta azul profunda, superfícies azuis e amarelo de ação na proporção de referência 60/30/10. As cores das feras ficam no conteúdo dos personagens.
+Jogo e landing compartilham a identidade documentada em `../docs/arte/DESIGN_SYSTEM.md`: Dela Gothic One + Barlow, tinta azul profunda, superfícies azuis e amarelo de ação na proporção de referência 60/30/10. As cores das feras ficam no conteúdo dos personagens.
 
 A fonte única dos tokens é `../design-system/tokens.json`. Na raiz do repositório, `node scripts/sync-design-tokens.js` atualiza `app/tokens.css`, que é versionado para permitir o build independente desta pasta. Não edite esse CSS gerado à mão.
 
@@ -43,7 +43,7 @@ Entradas na rolagem usam IntersectionObserver e keyframes CSS, uma vez por bloco
 
 No celular, a ilustração aparece logo após o título, antes da descrição. O menu nativo permite saltar às seções e fecha com Escape ou ao sair com Tab. Personagens exibem retrato e vetor da beyblade; as quatro artes estão em `public/beyblades/`.
 
-O fluxo da partida usa abas operáveis por setas e Home/End. O guia de comandos alterna entre DualShock 4 e teclado, seguindo `../docs/CONTROLLERS.md`. São prévias de funcionalidades planejadas. O roadmap mostra a etapa atual e expande as seguintes; a área de download explica que o instalador depende da primeira release. Créditos, termos e privacidade compartilham navegação e link para pular ao conteúdo.
+O fluxo da partida usa abas operáveis por setas e Home/End. O guia de comandos alterna entre DualShock 4 e teclado, seguindo `../docs/tecnico/CONTROLLERS.md`. São prévias de funcionalidades planejadas. O roadmap mostra a etapa atual e expande as seguintes; a área de download explica que o instalador depende da primeira release. Créditos, termos e privacidade compartilham navegação e link para pular ao conteúdo.
 
 A hero usa a Dragoon S real vetorizada de fotografia, com versões WebP responsivas de 480/960/1440px. `HeroBey.jsx` liga três voltas da bey ao progresso da rolagem da hero, com eventos passivos e no máximo uma atualização por frame. A rolagem não é presa; sem rolar, não há um loop de animação. Fora da tela, com a aba oculta ou com movimento reduzido, o efeito não processa frames.
 

@@ -1,4 +1,4 @@
-// Game attributes (1–10) derived from part data. Model and sources: docs/BEYBLADES.md and
+// Game attributes (1–10) derived from part data. Model and sources: docs/jogo/BEYBLADES.md and
 // pesquisa-bakuten/ATRIBUTOS-ORIGEM.md. Pure functions, shared by the game and the research build.
 import { isRunningCore, resolveTip } from './tips.js';
 

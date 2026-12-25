@@ -1,6 +1,6 @@
 // Ponte entre o jogo e os dados da ROM do Beyblade G-Revolution (D-007, D-023).
 // Aqui ficam só índices e endereços (versionados); números, nomes e imagens são gerados por
-// scripts/build-rom-assets.js em public/rom/ (fora do git). Formato da ROM: docs/REVERSE_ENGINEERING.md.
+// scripts/build-rom-assets.js em public/rom/ (fora do git). Formato da ROM: docs/referencias/REVERSE_ENGINEERING.md.
 
 // Bey da pesquisa (slug em pesquisa-bakuten/) → índice na tabela de beys da ROM (0x0807A1F4).
 // Beys do anime que não existem no jogo de GBA ficam de fora e usam só os dados da pesquisa.

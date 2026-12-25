@@ -1,6 +1,6 @@
 // Efeitos do lançamento 3D (D-080): clarão no lançador, anéis de luz em volta da bey, faíscas, raios na
 // cor do jogador e o arranhão no chão. Tempos medidos nos lançamentos básicos da 1ª temporada de Burst
-// (docs/ANIMACAO.md). Tudo é função do tempo desde a saída da bey, sem estado: parar ou voltar o clipe
+// (docs/personagens-3d/ANIMACAO.md). Tudo é função do tempo desde a saída da bey, sem estado: parar ou voltar o clipe
 // mostra sempre o mesmo quadro.
 import {
   AdditiveBlending, Color, DataTexture, DoubleSide, Group, InstancedMesh, LinearFilter, Mesh, MeshBasicMaterial,

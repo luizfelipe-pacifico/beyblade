@@ -69,7 +69,7 @@ export const PHYSICS = {
   maxImpact: 600 * S,
 };
 
-// Tigela funda (docs/BEY_BEHAVIOR.md, física da tigela): quem move a bey é a gravidade na rampa e o
+// Tigela funda (docs/jogo/BEY_BEHAVIOR.md, física da tigela): quem move a bey é a gravidade na rampa e o
 // atrito da ponta que gira, não um motor. Perfil h(r) = d·(r/R)² + (rim·d/3)·(r/R)⁶: parabólico no meio e
 // mais íngreme perto da parede. Com d = 0,2·R o período de pêndulo fica em ~2 s.
 export const GRAVITY = 9810;
@@ -167,7 +167,7 @@ export const TILT = {
   loseGrip: 0.6,
 };
 
-// Lançamento inclinado (D-080, docs/LAUNCH.md). Reto, a bey cai chapada na rampa e gira pela parte de
+// Lançamento inclinado (D-080, docs/jogo/LAUNCH.md). Reto, a bey cai chapada na rampa e gira pela parte de
 // fora: é o comportamento de base. Inclinado, entra no ângulo da rampa e desce para o centro: estável e
 // econômica, mas quem vive do ataque bate mais fraco, até o efeito acabar.
 export const BANK = {

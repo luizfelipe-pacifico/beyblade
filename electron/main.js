@@ -1,6 +1,6 @@
 // Processo principal do Electron (D-004): abre a janela do jogo servido em 127.0.0.1:5000.
 // Em desenvolvimento o servidor é subido por scripts/dev-all.js; aqui só a janela e a segurança
-// (checklist em docs/SECURITY.md#electron).
+// (checklist em docs/tecnico/SECURITY.md#electron).
 import path from 'node:path';
 import { app, BrowserWindow, powerSaveBlocker, session, shell } from 'electron';
 
@@ -17,7 +17,7 @@ const isGameUrl = (raw) => {
 };
 
 if (!app.requestSingleInstanceLock()) app.quit();
-// Ícone na janela e na barra de tarefas (arte em docs/ART.md, "Ícone do jogo"). O AppUserModelId faz o
+// Ícone na janela e na barra de tarefas (arte em docs/arte/ART.md, "Ícone do jogo"). O AppUserModelId faz o
 // Windows agrupar a janela com o ícone do jogo, e não com o do Electron.
 const ICON = path.join(import.meta.dirname, '..', process.platform === 'win32' ? 'build/icon.ico' : 'public/icon-512.png');
 if (process.platform === 'win32') app.setAppUserModelId('com.beyblade.arena');

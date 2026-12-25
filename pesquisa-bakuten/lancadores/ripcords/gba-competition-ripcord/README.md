@@ -37,7 +37,7 @@ Dados em [`dados.json`](dados.json). A arte será gerada a partir de `forma` (co
 
 ## No jogo de GBA
 
-Na ROM (docs/REVERSE_ENGINEERING.md, seção "Lançadores e cordas"), lançador e ripcord são itens separados, quatro de cada, comprados na loja e equipados. O ripcord **não soma stats** à bey. A cada batalha a durabilidade (máx. 100) cai **id + strength do jogador**; ao chegar a 0, o item quebra. Este é o id 1: dura 100 batalhas com strength 0. O multiplicador de rpm em `mecanica_jogo` é uma extrapolação deste projeto para o mini-game; no GBA ele seria 1.
+Na ROM (docs/referencias/REVERSE_ENGINEERING.md, seção "Lançadores e cordas"), lançador e ripcord são itens separados, quatro de cada, comprados na loja e equipados. O ripcord **não soma stats** à bey. A cada batalha a durabilidade (máx. 100) cai **id + strength do jogador**; ao chegar a 0, o item quebra. Este é o id 1: dura 100 batalhas com strength 0. O multiplicador de rpm em `mecanica_jogo` é uma extrapolação deste projeto para o mini-game; no GBA ele seria 1.
 
 ## Compatibilidade
 
@@ -66,4 +66,4 @@ Estimados (1–10). Na ROM, o ripcord não soma stats à bey; o efeito encontrad
 
 ## Fontes
 
-- docs/REVERSE_ENGINEERING.md, seção "Lançadores e cordas" (ROM BB2E)
+- docs/referencias/REVERSE_ENGINEERING.md, seção "Lançadores e cordas" (ROM BB2E)

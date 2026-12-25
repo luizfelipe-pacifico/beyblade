@@ -555,7 +555,7 @@ function Resultado({ personagens, fim, salvo, arcade, onArcade, onRevanche, onTr
   );
 }
 
-// Lançamento no ritmo (D-049, docs/LAUNCH.md): na contagem, a mira; depois o anel que fecha sobre o alvo,
+// Lançamento no ritmo (D-049, docs/jogo/LAUNCH.md): na contagem, a mira; depois o anel que fecha sobre o alvo,
 // as 10 batidas (Perfeito, Bom, Errou) e a energia acumulada.
 const NOTA = { perfeito: 'bg-chamada', bom: 'bg-papel', errou: 'bg-texto-2/30' };
 function Ritmo({ r, energia, i }) {

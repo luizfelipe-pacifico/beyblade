@@ -1,6 +1,6 @@
 # Controles
 
-Controle de referência: **DualShock 4 (PS4)**, dois jogadores ([D-001](DECISIONS.md#d-001-controle-principal-é-o-dualshock-4-ps4)). Teclado é fallback.
+Controle de referência: **DualShock 4 (PS4)**, dois jogadores ([D-001](../projeto/DECISIONS.md#d-001-controle-principal-é-o-dualshock-4-ps4)). Teclado é fallback.
 
 ## Mapeamento "standard" do DualShock 4 na Gamepad API
 
@@ -29,7 +29,7 @@ Quando o navegador reconhece o controle, `gamepad.mapping === 'standard'` e os �
 
 ## Mapeamento padrão das ações
 
-Segue os comandos do jogo de GBA, confirmados nos textos de dica da ROM ([D-024](DECISIONS.md#d-024-controles-da-batalha-iguais-aos-do-jogo-de-gba), [`GAME_FLOW.md`](GAME_FLOW.md#controles-da-batalha-rom-e-proposta-para-o-dualshock-4)).
+Segue os comandos do jogo de GBA, confirmados nos textos de dica da ROM ([D-024](../projeto/DECISIONS.md#d-024-controles-da-batalha-iguais-aos-do-jogo-de-gba), [`GAME_FLOW.md`](../jogo/GAME_FLOW.md#controles-da-batalha-rom-e-proposta-para-o-dualshock-4)).
 
 | Ação | DualShock 4 | Equivalente no GBA |
 | --- | --- | --- |
@@ -50,7 +50,7 @@ Atualize esta tabela e registre em `DECISIONS.md` se o mapeamento padrão mudar.
 
 ## Teclado
 
-Quem não tiver controle joga pelo teclado ([D-015](DECISIONS.md#d-015-jogo-completo-pelo-teclado-quando-não-há-controle)): batalha, menus e configurações. Os dois jogadores podem dividir o mesmo teclado, ou um usa o DualShock 4 e o outro o teclado.
+Quem não tiver controle joga pelo teclado ([D-015](../projeto/DECISIONS.md#d-015-jogo-completo-pelo-teclado-quando-não-há-controle)): batalha, menus e configurações. Os dois jogadores podem dividir o mesmo teclado, ou um usa o DualShock 4 e o outro o teclado.
 
 ### Mapeamento padrão
 

@@ -25,7 +25,7 @@ npm run db:down      # para o container (os dados ficam no volume)
 
 ## Schema
 
-Fonte da verdade: [`prisma/schema.prisma`](../prisma/schema.prisma). Nomes no banco em `snake_case` (via `@map`), no código em `camelCase`.
+Fonte da verdade: [`prisma/schema.prisma`](../../prisma/schema.prisma). Nomes no banco em `snake_case` (via `@map`), no código em `camelCase`.
 
 ### `controller_configs`
 

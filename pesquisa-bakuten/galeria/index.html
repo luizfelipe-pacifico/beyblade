@@ -101,7 +101,7 @@
 <script>
   const DATA = window.GALERIA ?? { personagens: [], feras: {}, sons: {} };
   const LABELS = { ataque: 'Ataque', defesa: 'Defesa', stamina: 'Stamina', velocidade: 'Velocidade', peso: 'Peso', equilibrio: 'Equilíbrio', resistencia_knockout: 'Resist. KO' };
-  const ANCHOR = [256, 448]; // where the bey sits inside the 512×512 beast art (docs/ART.md)
+  const ANCHOR = [256, 448]; // where the bey sits inside the 512×512 beast art (docs/arte/ART.md)
   const state = { char: null, bey: null, tab: 'attrs', beastTimer: null, plays: 0 };
   const $ = (id) => document.getElementById(id);
   const el = (tag, props = {}, ...children) => {

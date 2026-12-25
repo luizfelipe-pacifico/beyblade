@@ -75,6 +75,6 @@
   "descricao": "Ripcord id 4 do Beyblade G-Revolution de GBA (Atari/Hasbro, 2003). Item separado do lançador, comprado na loja e com durabilidade.",
   "duvidas": [],
   "fontes": [
-    "docs/REVERSE_ENGINEERING.md, seção \"Lançadores e cordas\" (ROM BB2E)"
+    "docs/referencias/REVERSE_ENGINEERING.md, seção \"Lançadores e cordas\" (ROM BB2E)"
   ]
 }

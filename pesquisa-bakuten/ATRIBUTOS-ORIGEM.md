@@ -1,6 +1,6 @@
 # Como os criadores pensaram os atributos
 
-Pesquisa sobre a origem dos números de Ataque/Defesa/Stamina das peças, como Takara, Hasbro e os jogos da época mostravam atributos, e qual física a comunidade usa. No fim há uma proposta de como combinar tudo nos atributos 1–10 do nosso jogo ([D-009](../docs/DECISIONS.md)).
+Pesquisa sobre a origem dos números de Ataque/Defesa/Stamina das peças, como Takara, Hasbro e os jogos da época mostravam atributos, e qual física a comunidade usa. No fim há uma proposta de como combinar tudo nos atributos 1–10 do nosso jogo ([D-009](../docs/projeto/DECISIONS.md)).
 
 Legenda de confiança: **confirmado** (duas fontes batem ou conferido por nós), **provável** (uma fonte boa, sem contradição), **não confirmado**.
 
@@ -68,7 +68,7 @@ Portanto a imagem da Dranzer V2 é a **tela de peças e atributos de um dos jogo
 - Não encontramos um gráfico de "power" total impresso pela Takara para a bey. O total somado é cálculo de fã.
 
 **Hasbro.**
-- Usava os tipos Attack / Defense / Endurance e **"Combination Type"/"Combo Type"** (no lugar de Balance) até o HMS (wiki, página "Type"). A ROM do G-Revolution (Atari/Hasbro) confirma esses quatro textos: "Attack type" … "Combination type" (ver [REVERSE_ENGINEERING.md](../docs/REVERSE_ENGINEERING.md)).
+- Usava os tipos Attack / Defense / Endurance e **"Combination Type"/"Combo Type"** (no lugar de Balance) até o HMS (wiki, página "Type"). A ROM do G-Revolution (Atari/Hasbro) confirma esses quatro textos: "Attack type" … "Combination type" (ver [REVERSE_ENGINEERING.md](../docs/referencias/REVERSE_ENGINEERING.md)).
 - Magne Power e Engine Power **não** aparecem nos produtos Hasbro (wiki, "Statistic").
 - **Não confirmado:** barras ou medidores de atributos na embalagem Hasbro da era 2002–2004. Nenhuma fonte acessível descreve isso. As barras Attack/Defense/Stamina da Hasbro que aparecem nas buscas são da era Metal Fight (2009+), fora do nosso escopo.
 
@@ -110,7 +110,7 @@ Padrão comum: **os jogos não usam as estrelas da caixa diretamente.** Todos de
 - **Upper Attack:** rampa que entra por baixo e levanta o adversário, tirando sua defesa; precisa de rotação alta e bey baixa.
 - **Spin stealing / spin absorption ("Zombie"):** em rotações opostas, os contatos funcionam como engrenagens e a bey com menos rotação "puxa" giro da outra; contornos redondos e pontas com rolamento (bearing) ajudam. **Life After Death (LAD):** continuar girando deitada no fim; depende de um contorno inferior redondo (Wide Survivor).
 - **Compact:** bey pesada com peso no centro (Ten Heavy + Heavy Metal Core) = rotação alta e difícil de desequilibrar.
-- **Atrito da ponta:** quanto mais atrito, mais velocidade de deslocamento e mais perda de spin (grip > flat > semi-flat > ball > sharp > bearing); valores de referência em [`docs/BEYBLADES.md`](../docs/BEYBLADES.md).
+- **Atrito da ponta:** quanto mais atrito, mais velocidade de deslocamento e mais perda de spin (grip > flat > semi-flat > ball > sharp > bearing); valores de referência em [`docs/jogo/BEYBLADES.md`](../docs/jogo/BEYBLADES.md).
 - **Distribuição de peso no WD:** periferia aumenta o momento de inércia (I ≈ m·(r_int² + r_ext²)/2 para um anel), ou seja, mais stamina e mais força no choque; centro dá estabilidade e velocidade angular alta.
 
 ## Implicações para o nosso modelo
@@ -148,7 +148,7 @@ Os pesos 0,6/0,4 dão prioridade à intenção da Takara e deixam a física dese
 
 **5. Uso do resto.**
 - **Tipo da bey** (attack/defense/endurance/balance): sai do maior `Of_X` (ou do texto oficial). O triângulo deve **surgir da física**: Attack bate e empurra; Stamina sobrevive mais que Defense; Defense devolve recoil ao Attack. No máximo, um multiplicador pequeno (±10%) se o teste mostrar que a física sozinha não basta.
-- **Rotação** como recurso que se gasta (Sleep/Spin/RPM dos jogos): RPM inicial vem do lançador ([D-010](../docs/DECISIONS.md)); a perda por tempo vem da Stamina e do μ; a perda por choque vem do recoil e da diferença de Ataque/Defesa; a absorção de spin aparece em rotações opostas com AR redondo.
+- **Rotação** como recurso que se gasta (Sleep/Spin/RPM dos jogos): RPM inicial vem do lançador ([D-010](../docs/projeto/DECISIONS.md)); a perda por tempo vem da Stamina e do μ; a perda por choque vem do recoil e da diferença de Ataque/Defesa; a absorção de spin aparece em rotações opostas com AR redondo.
 - **Magne Power / Engine Power:** atributos de gimmick (0–4 estrelas), usados como modificadores (atração/repulsão; liberação de rotação extra), não como eixo principal.
 - **Bit Chip:** não altera atributos; só define fera, emblema e especial. Bit Protector idem (0,6 g).
 - **Calibração:** quando a engenharia reversa do G-Revolution achar as tabelas de stats (`stats_gba`), comparar a ordem das beys com o nosso cálculo. As seis barras dos GBA japoneses (Sleep/Attack/Guard/Speed/Weight/Search) são uma segunda referência de como os criadores separavam os eixos (o Search pode virar o alcance de perseguição da IA).
@@ -162,7 +162,7 @@ Os pesos 0,6/0,4 dão prioridade à intenção da Takara e deixam a física dese
 - Blog de estratégia do GBA japonês: [ベイブレード2002 激戦チームバトル!! — ステータス関係](http://beyblade2002-team.blog.jp/archives/78951068.html)
 - Screenshot local da tela de stats: `pesquisa-bakuten/personagens/bryan-kuznetsov/beyblades/falborg/referencia/pecas-gba-pecas-e-stats.png`
 - PS1: [PSX Data Center, SLUS-01489](https://psxdatacenter.com/games/U/B/SLUS-01489.html); [GameFAQs, guias](https://gamefaqs.gamespot.com/ps/915143-beyblade-let-it-rip/faqs) (não acessível, 403)
-- G-Revolution GBA: [Vizzed, tópico do jogo](https://www.vizzed.com/boards/thread.php?id=18711) (estrelas ATK/DEF/END, EXP da bey, RPM); [`docs/REVERSE_ENGINEERING.md`](../docs/REVERSE_ENGINEERING.md) (tipos e blader stats na ROM)
+- G-Revolution GBA: [Vizzed, tópico do jogo](https://www.vizzed.com/boards/thread.php?id=18711) (estrelas ATK/DEF/END, EXP da bey, RPM); [`docs/referencias/REVERSE_ENGINEERING.md`](../docs/referencias/REVERSE_ENGINEERING.md) (tipos e blader stats na ROM)
 - Super Tournament Battle: [guia básico no speedrun.com](https://www.speedrun.com/beyblade_vforce_super_tournament_battle/guides/3qjnt) (HP, Spin 0–9999, Legend Power, citado via busca; página 403), [AbsolutCheats](https://www.absolutcheats.com/gcube/beyblade-super-tournament-battle-cheats) (peças "Gamma")
 - Ultimate Blader Jam: [Nintendo World Report, review](https://nintendoworldreport.com/review/4209)
 - Tipos: [Wikipedia, Beyblade](https://en.wikipedia.org/wiki/Beyblade)

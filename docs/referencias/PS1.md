@@ -1,6 +1,6 @@
 # Engenharia reversa: Bey Battle Tournament 2 (PS1)
 
-Segunda referência do jogo ([D-031](DECISIONS.md#d-031-jogo-de-ps1-como-segunda-referência-extraído-fora-do-repositório)): *Bakuten Shoot Beyblade 2002: Bey Battle Tournament 2* (PlayStation, Japão). As funcionalidades dele estão mais próximas da proposta final e ele é **3D**, o que faz dele a base natural para a refatoração 3D (D-006). Por enquanto ele fica **separado**: convertido e guardado fora do repositório, sem afetar o jogo. Cada coisa aproveitada vem depois, em atualizações com decisão própria.
+Segunda referência do jogo ([D-031](../projeto/DECISIONS.md#d-031-jogo-de-ps1-como-segunda-referência-extraído-fora-do-repositório)): *Bakuten Shoot Beyblade 2002: Bey Battle Tournament 2* (PlayStation, Japão). As funcionalidades dele estão mais próximas da proposta final e ele é **3D**, o que faz dele a base natural para a refatoração 3D (D-006). Por enquanto ele fica **separado**: convertido e guardado fora do repositório, sem afetar o jogo. Cada coisa aproveitada vem depois, em atualizações com decisão própria.
 
 ## O disco
 

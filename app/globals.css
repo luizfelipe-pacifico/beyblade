@@ -4,7 +4,7 @@
 @import "shadcn/tailwind.css";
 
 /*
-  Design system do jogo: "Abertura do Anime". Documentação em docs/DESIGN_SYSTEM.md
+  Design system do jogo: "Abertura do Anime". Documentação em docs/arte/DESIGN_SYSTEM.md
   e rota viva em /design-system. A fonte única é design-system/tokens.json; tokens.css é gerado para o jogo e a landing.
   src/design/tokens.js expõe os mesmos valores para o canvas e os testes de contraste.
 */
@@ -63,7 +63,7 @@
 :root {
   color-scheme: dark;
 
-  /* Chão e superfícies: a tinta de contorno da arte própria (docs/ART.md), em passos de claridade. */
+  /* Chão e superfícies: a tinta de contorno da arte própria (docs/arte/ART.md), em passos de claridade. */
 
   /* Amarelo de chamada: VS, contagem, foco do controle e a ação principal. Nada mais. */
 
@@ -88,7 +88,7 @@
   --accent-foreground: var(--papel);
   --ring: var(--chamada);
 
-  /* Movimento (docs/DESIGN_SYSTEM.md#movimento). */
+  /* Movimento (docs/arte/DESIGN_SYSTEM.md#movimento). */
 
   /* Linhas de velocidade: listras de borda dura, nunca esmaecidas. */
   --linhas-cor: rgb(255 255 255 / 0.16);

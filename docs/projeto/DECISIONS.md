@@ -15,6 +15,53 @@ Formato:
 
 ---
 
+## D-086: `docs/` em subpastas e `memory-ai/` com a memória da IA
+
+- Data: 2026-12-25
+- Status: Aceita
+- Contexto: a documentação vai crescer, e o usuário quer que, depois de um `/clear`, a IA recupere todo o conhecimento de criação de personagens.
+- Decisão:
+  - `docs/` se divide em `projeto/`, `jogo/`, `tecnico/`, `arte/`, `personagens-3d/` e `referencias/`, com índice em [`docs/README.md`](../README.md);
+  - [`memory-ai/`](../../memory-ai/README.md) guarda o que se aprendeu fazendo: preferências do usuário, esteira, ficha, receitas, armadilhas e estado. É lida no começo de toda tarefa de personagem e atualizada no mesmo commit;
+  - uma skill para outros projetos só depois de a esteira estar provada com mais personagens.
+- Consequências: o teste `every doc is listed in CLAUDE.md` percorre as subpastas.
+
+## D-085: personagens do anime em 3D, só no PC do usuário
+
+- Data: 2026-12-25
+- Status: Aceita; substitui a parte "só originais" da D-064
+- Contexto: com o Ravi pronto como modelo, o usuário pediu o Tyson e depois o resto do elenco pela mesma esteira.
+- Decisão:
+  - os personagens do elenco são feitos pelo mesmo gerador, a partir do estudo de imagens de referência, para o uso pessoal da D-007;
+  - como o repositório é público, a ficha (`personagens-3d.local.json`) e os modelos (`public/3d/elenco/`) ficam **fora do git**, como a ROM (D-007) e os retratos (D-033);
+  - nenhuma imagem de terceiros vira textura, e não se usa logotipo de marca;
+  - personagens originais, como o Ravi, continuam versionados em `public/3d/personagens/`.
+- Consequências: o jogo lê os dois índices. Em outra máquina, o elenco se perde se a ficha local não for copiada: ela é o arquivo a guardar.
+
+## D-084: personagem é dado; o gerador é provado em dois corpos diferentes
+
+- Data: 2026-12-25
+- Status: Aceita
+- Contexto: cabelo, gola, faixa, emblema, listras e mangas do Ravi estavam escritos no código. O segundo personagem sairia vestido de Ravi.
+- Decisão:
+  - tudo o que varia fica na ficha (`cabelo`, `traje`, `bey`, `cores`), com estilos de cabelo em `cabelos.py`;
+  - `npm run art:novo` abre a ficha com valores neutros, e `checarFicha` recusa ficha incompleta antes de abrir o Blender;
+  - `npm run art:prova` gera um boneco de 1,46 m e outro de 1,74 m, com outro crânio, cabelo e bey, e roda neles todos os testes do modelo;
+  - as folhas de conferência (`FOLHAS`) mostram as mesmas fotos de todo personagem na prévia.
+- Consequências: a prova achou quatro erros que só não apareciam no Ravi (punhos do `assistindo`, barra dentro da bermuda, mão fora do quadro e limites de teste em metros).
+
+## D-083: lançador e bey em superfície dura, com quina viva e profundidade
+
+- Data: 2026-12-25
+- Status: Aceita; o orçamento da D-071 vai a 95 mil triângulos por modelo
+- Contexto: o usuário apontou que lançador e bey estavam arredondados e sem detalhe, e pediu quinas, partes fundas e textura peça por peça.
+- Decisão:
+  - `mecanica.py` traz as ferramentas de superfície dura: aresta viva acima de 24°, chanfros, engrenagens, placas com recorte real e relevo polar;
+  - o lançador ganha poço com roda dentada, janelas com engrenagens, cremalheira, bolsos com vigas por baixo, parafusos rebaixados e boca com fenda;
+  - a bey (`bey.py`) tem três camadas: lâminas em gancho com janelas e fio de metal, disco dentado e ponteira. O número e a forma das lâminas vêm da ficha;
+  - plástico com grão e riscos, cabo antiderrapante e metal escovado, com reflexo próprio no render.
+- Consequências: os 15 mil triângulos a mais são só dessas peças. O desempenho em GPU integrada continua sem medição.
+
 ## D-082: base do lançamento com o joelho no chão, e articulações nos limites do corpo
 
 - Data: 2026-12-25
@@ -25,7 +72,7 @@ Formato:
   - perna de trás com a coxa descendo um pouco para trás, **joelho e canela no chão** e o pé na ponta, com a **sola virada para trás**;
   - o tênis **dobra nos dedos** junto com o pé;
   - o braço do lançador encaixa a bey dobrado, perto do corpo, e **depois estica** e fica esticado até o fim do lançamento;
-  - joelho e cotovelo são **dobradiças**: só dobram para o lado certo. Quem gira a palma é o antebraço. Os limites estão em [`ANATOMIA.md`](ANATOMIA.md);
+  - joelho e cotovelo são **dobradiças**: só dobram para o lado certo. Quem gira a palma é o antebraço. Os limites estão em [`ANATOMIA.md`](../personagens-3d/ANATOMIA.md);
   - os dedos **pousam por fora do cabo** do lançador (`pegada`), nunca dentro dele, e o mindinho tem cerca de 80% do anelar.
 - Consequências: `afundo`, `dobradica`, `pernas_plantadas` e `braco` em `scripts/blender/personagem.py`. Um teste confere **todas as articulações, em todos os quadros, de todos os clipes**.
 
@@ -49,7 +96,7 @@ Formato:
   - **assistir**: punhos fechados na frente do peito, corpo inclinado para a arena;
   - **roupa**: ossos nas barras da camisa e da bermuda, movidos por molas já gravadas nos clipes (`scripts/blender/pano.py`). Com a coxa levantada, a barra da camisa sobe e se apoia nela;
   - **ângulo**: só o lançador muda, o corpo é o mesmo. **Reto**, paralelo ao chão, a bey cai chapada e gira pela parte de fora. **Inclinado**, com o bico para baixo, ela segue a rampa e vai para o centro. A inclinação é de **18°** (o usuário pediu entre 15° e 20°).
-- Consequências: regras e números em [`LAUNCH.md`](LAUNCH.md); tempos em [`ANIMACAO.md`](ANIMACAO.md).
+- Consequências: regras e números em [`LAUNCH.md`](../jogo/LAUNCH.md); tempos em [`ANIMACAO.md`](../personagens-3d/ANIMACAO.md).
 
 ## D-079: lançador na mão esquerda, puxada com a direita
 
@@ -201,10 +248,10 @@ Formato:
 ## D-064: personagens 3D originais, com crânio em proporção real; piloto Ravi Torrente
 
 - Data: 2026-12-25
-- Status: Aceita, com o orçamento de triângulos substituído pela D-067
+- Status: Aceita, com o orçamento substituído pela D-067 e o "só originais" pela D-085
 - Contexto: o piloto 3D copiava um personagem de terceiros (D-059). O usuário pediu crânio com proporção documentada, pescoço, mais detalhe, mechas e textura, e aprovou trocar o piloto por um personagem original.
 - Decisão:
-  - os personagens 3D são **originais**; o piloto é o **Ravi Torrente** (ficha em [`PERSONAGENS.md`](PERSONAGENS.md)), e o modelo anterior saiu do jogo;
+  - os personagens 3D são **originais**; o piloto é o **Ravi Torrente** (ficha em [`PERSONAGENS.md`](../jogo/PERSONAGENS.md)), e o modelo anterior saiu do jogo;
   - o crânio sai de `scripts/blender/proporcoes.json`: médias do NIST (1977) para meninos de 13,5 a 14,5 anos, índice cefálico e índice facial de Martin e Saller. Cada personagem escolhe um tipo; o anime só encurta o rosto (`rosto`) e aumenta a cabeça (`cabecas`);
   - texturas próprias, pintadas por código no gerador;
   - o orçamento sobe de 15 para **24 mil triângulos** por personagem, por causa das mechas;
@@ -216,7 +263,7 @@ Formato:
 - Data: 2026-12-25
 - Status: Aceita
 - Contexto: o usuário pediu para pesquisar o manual de animação feito dentro da Disney e aplicar sempre as regras de movimento, luz e sombra.
-- Decisão: [`ANIMACAO.md`](ANIMACAO.md) é a referência. Movimento segue os 12 princípios de Frank Thomas e Ollie Johnston; luz segue os três pontos (principal, preenchimento e recorte), porque os princípios não trazem regra técnica de luz.
+- Decisão: [`ANIMACAO.md`](../personagens-3d/ANIMACAO.md) é a referência. Movimento segue os 12 princípios de Frank Thomas e Ollie Johnston; luz segue os três pontos (principal, preenchimento e recorte), porque os princípios não trazem regra técnica de luz.
 - Consequências: toda animação ou cena 3D passa pela lista de conferência antes de ser dada como pronta. Os valores de luz ficam em `LUZ` (`src/content/personagens-3d.js`), com teste.
 
 ## D-062: documentação sempre atual e processos mapeados em esteiras
@@ -239,7 +286,7 @@ Formato:
 
 - Data: 2026-12-25
 - Status: Aceita (pedido do usuário)
-- Decisão: a cada mudança no modelo, comparar o resultado com a arte oficial, **encontrar os principais pontos que destoam** e corrigir, antes de dar por pronto. Repetir em rodadas, com nota de 0 a 10, **até passar de 8**; a nota que vale é a do usuário. O passo a passo está em `docs/ART.md`.
+- Decisão: a cada mudança no modelo, comparar o resultado com a arte oficial, **encontrar os principais pontos que destoam** e corrigir, antes de dar por pronto. Repetir em rodadas, com nota de 0 a 10, **até passar de 8**; a nota que vale é a do usuário. O passo a passo está em `docs/arte/ART.md`.
 - Motivo: o Tyson foi dado como pronto cedo demais várias vezes (corpo forte, roupa colada, rosto realista, boné cortado pela câmera); a comparação teria mostrado isso antes.
 
 ## D-059: personagens 3D gerados por script no Blender, primeiro na seleção e na entrada
@@ -273,7 +320,7 @@ Formato:
   - **glTF Transform** (`@gltf-transform/core`, `extensions`, `functions`) e **`meshoptimizer`**, como dependências de desenvolvimento, no script `npm run art:3d` (`scripts/otimizar-3d.js`): lê `assets/3d/<categoria>/<slug>/<slug>.glb`, remove o repetido e o que não é usado, simplifica só o que passar de 15 mil triângulos, reduz as texturas a 1024 px em WebP (com o `sharp` que já existia) e comprime a malha com meshopt, gravando em `public/3d/<categoria>/<slug>.glb`; sai com erro se algo continuar fora do orçamento;
   - **sem a CLI** `@gltf-transform/cli`: ela trouxe 3 vulnerabilidades moderadas pelo parser de linha de comando (`caporal` → `glob` → `minimatch`); as bibliotecas fazem o mesmo sem elas;
   - **sem `@react-three/fiber`**: o 3D continua num renderer imperativo que só lê o estado da simulação, como o `ArenaRenderer` (ARCHITECTURE §2).
-- Consequências: testes em `tests/modelos-3d.test.js` (arquivos planejados, orçamento, simplificação só acima do limite, compressão meshopt). Verificado de ponta a ponta: um modelo de 28 800 triângulos (522 KB) saiu com 14 249 (48 KB) e o `GLTFLoader` do Three.js, com o `MeshoptDecoder` e o plugin VRM, leu o resultado. Justificativas em [`SECURITY.md`](SECURITY.md#dependências); fluxo em [`ART.md`](ART.md#otimizar-para-o-jogo-npm-run-art3d).
+- Consequências: testes em `tests/modelos-3d.test.js` (arquivos planejados, orçamento, simplificação só acima do limite, compressão meshopt). Verificado de ponta a ponta: um modelo de 28 800 triângulos (522 KB) saiu com 14 249 (48 KB) e o `GLTFLoader` do Three.js, com o `MeshoptDecoder` e o plugin VRM, leu o resultado. Justificativas em [`SECURITY.md`](../tecnico/SECURITY.md#dependências); fluxo em [`ART.md`](../arte/ART.md#otimizar-para-o-jogo-npm-run-art3d).
 
 ## D-057: MakeHuman (MPFB2 no Blender) para os corpos 3D; Ready Player Me descartado
 
@@ -283,8 +330,8 @@ Formato:
 - Decisão:
   - **MakeHuman pela versão atual, o add-on MPFB2 do Blender**, escolhido pelo usuário. É **ferramenta de arte**, instalada na máquina e fora do repositório e do `package.json`: o jogo nunca carrega o MakeHuman, só os modelos exportados dele. O Blender exporta `.glb` (glTF 2.0), o formato que o Three.js carrega (`GLTFLoader`);
   - licença: código do MakeHuman AGPL e do MPFB GPL, o que não afeta o jogo (não distribuímos nem ligamos o código deles); os **assets e os modelos exportados são CC0**, então podem ir para o git e para o `.exe` como arte própria (D-008);
-  - **Ready Player Me fica fora**: não há mais o que instalar. O usuário pediu a pesquisa de um substituto que sirva à stack web; a comparação está em [`ART.md`](ART.md#personagens-3d-d-057) e a escolha vira decisão própria.
-- Consequências: passo a passo, regras dos modelos e a comparação em [`ART.md`](ART.md#personagens-3d-d-057); a ferramenta e o motivo de não ser dependência em [`SECURITY.md`](SECURITY.md#ferramentas-de-arte-fora-do-packagejson). Nada muda no jogo 2D até o render 3D (D-006) começar.
+  - **Ready Player Me fica fora**: não há mais o que instalar. O usuário pediu a pesquisa de um substituto que sirva à stack web; a comparação está em [`ART.md`](../personagens-3d/PERSONAGENS_3D.md) e a escolha vira decisão própria.
+- Consequências: passo a passo, regras dos modelos e a comparação em [`ART.md`](../personagens-3d/PERSONAGENS_3D.md); a ferramenta e o motivo de não ser dependência em [`SECURITY.md`](../tecnico/SECURITY.md#ferramentas-de-arte-fora-do-packagejson). Nada muda no jogo 2D até o render 3D (D-006) começar.
 
 ## D-056: cenários com marcos de cada lugar e o nome na tela
 
@@ -300,7 +347,7 @@ Formato:
 - Status: Aceita
 - Contexto: o usuário pediu que a mesma música não se repita sempre: playlist de batalha com mais de uma faixa, playlist da escolha de personagens etc., e que a abertura também possa tocar na batalha.
 - Decisão: `src/audio/playlist.js` (puro) define as playlists por contexto — `inicio` (abre com a abertura), `menus`, `selecao`, `batalha` (com a abertura) e `decisiva` (abre com o tema tenso) — e `proximaFaixa` sorteia a próxima sem repetir a anterior. `src/audio/music.js` toca uma faixa por vez, sem laço: quando acaba, toca a próxima da mesma playlist; arquivo faltando pula para a próxima. A casca escolhe o contexto pela tela; a batalha troca para `decisiva` no 1 a 1. Substitui o laço de uma faixa só da D-030/D-038.
-- Consequências: testes em `tests/playlist.test.js`; mapa das faixas em [`AUDIO.md`](AUDIO.md#músicas-de-fundo-d-030).
+- Consequências: testes em `tests/playlist.test.js`; mapa das faixas em [`AUDIO.md`](../arte/AUDIO.md#músicas-de-fundo-d-030).
 
 ## D-053: giro como vida, lado do golpe, pisão, inclinação e Engine Gear
 
@@ -339,7 +386,7 @@ Formato:
 - Status: Aceita
 - Contexto: o usuário pediu que a CPU raciocine (ataque, defenda, ative o Engine Gear e a fera bit, escolha como se mover) e que dê para pôr duas CPUs para batalhar só por comando, para testar e mapear o comportamento e os pontos de melhoria.
 - Decisão: `src/sim/ai.js` (`createCpu({ slot, nivel, seed })`), pura e determinística, com sorteio próprio: a cada olhada escolhe uma intenção (fera, Engine Gear, defender, esquivar, carregar/investir, rondar ou segurar o centro), registrada com o motivo em `log`; níveis 1 a 5 mudam reação, precisão no estalo, mira, ousadia, defesa e lançamento. A batalha usa a CPU no P2 em 1 × CPU e arcade (`cpuNivel`, padrão 3); no treino o P2 é um boneco. `npm run cpu:duelo` joga CPU × CPU sem tela e imprime o relatório com pontos de melhoria. Achado no caminho: o loop da batalha apagava as bordas de todos os comandos nos ticks extras do frame, o que perderia o aperto do lançamento da CPU; agora só as do controle.
-- Consequências: [`IA.md`](IA.md) (raciocínio, níveis, medições, pontos de melhoria); testes em `tests/ai.test.js` (determinismo, lançamento, usa ataque/defesa/fera/Engine Gear, nível alto solta mais no estalo, defende a investida).
+- Consequências: [`IA.md`](../jogo/IA.md) (raciocínio, níveis, medições, pontos de melhoria); testes em `tests/ai.test.js` (determinismo, lançamento, usa ataque/defesa/fera/Engine Gear, nível alto solta mais no estalo, defende a investida).
 
 ## D-050: estádio de verdade para a entrada na arena e a escolha do estádio
 
@@ -362,7 +409,7 @@ Formato:
 - Data: 2026-10-25
 - Status: Aceita (implementada em 2026-10-25: `src/sim/launch.js`; ver LAUNCH.md)
 - Contexto: o usuário pediu para trazer o lançamento do Beyblade Burst app ("acertar o local exato no clique e ir aumentando a energia final"), pesquisado na web e documentado.
-- Decisão: mira do ponto de entrada na contagem; 10 batidas com um anel que se fecha sobre a bey e janela que estreita (±110 → ±45 ms); Perfeito +10%, Bom +6%; **8 Perfeitos = Lançamento Perfeito** com giro 1,1 (acima do máximo, como no app); erros entortam o lançamento; o lançamento antecipado do GBA solta na hora sem energia; ripcord e lançador dão efeitos pequenos para o lançamento não decidir a partida. Detalhes, contrato com o sim e fontes em [`LAUNCH.md`](LAUNCH.md).
+- Decisão: mira do ponto de entrada na contagem; 10 batidas com um anel que se fecha sobre a bey e janela que estreita (±110 → ±45 ms); Perfeito +10%, Bom +6%; **8 Perfeitos = Lançamento Perfeito** com giro 1,1 (acima do máximo, como no app); erros entortam o lançamento; o lançamento antecipado do GBA solta na hora sem energia; ripcord e lançador dão efeitos pequenos para o lançamento não decidir a partida. Detalhes, contrato com o sim e fontes em [`LAUNCH.md`](../jogo/LAUNCH.md).
 - Consequências: substitui a barra em triângulo de um aperto (`src/sim/match.js`); testes listados em LAUNCH.md.
 
 ## D-047: bey aleatória na seleção
@@ -383,7 +430,7 @@ Formato:
   - fundo: preenchimento a partir das bordas, por cor parecida (fundo branco) ou por teste de cor (fundo estampado azul do Brooklyn, parede verde do Robert), parado pelo contorno escuro do anime;
   - **raster embutido em vez de vetor:** traçar imagens tão pequenas (160–340 px) deu 2–4 MB de ruído por retrato. O PNG ampliado com Lanczos vai dentro de um `retrato.svg` (~0,4–0,6 MB), então o caminho `retrato(slug)` não muda;
   - como na D-033, tudo fica em `assets-usuario/` (fora do git) e o `sync-art` põe o retrato no lugar do próprio; apagar `assets-usuario/personagens/vetor/<slug>.svg` volta ao retrato próprio.
-- Consequências: o recorte e o fundo de cada um estão em `RETRATOS_WIKI` (versionado, só nomes de arquivo e números). Robert sai de um quadro do anime, com resto de parede no canto; trocar por arte oficial quando aparecer. Passo a passo em [`ART.md`](ART.md#retratos-do-g-revolution-da-wiki-d-046).
+- Consequências: o recorte e o fundo de cada um estão em `RETRATOS_WIKI` (versionado, só nomes de arquivo e números). Robert sai de um quadro do anime, com resto de parede no canto; trocar por arte oficial quando aparecer. Passo a passo em [`ART.md`](../arte/ART.md#retratos-do-g-revolution-da-wiki-d-046).
 
 ## D-045: sem burst; só vitória por giro e por ring out
 
@@ -407,7 +454,7 @@ Formato:
 - Status: Aceita
 - Contexto: o usuário pediu um md para eu testar o jogo jogando e achar falhas básicas, sempre pensando em física e em como as coisas deveriam se comportar.
 - Decisão:
-  - [`PLAYTEST.md`](PLAYTEST.md) com os princípios de física (momento, energia, gravidade na tigela, atrito, giro, tipos, colisão) e o roteiro do playtest na tela; `npm run playtest` (`scripts/playtest.js`) joga partidas com jogadores roteirizados (`nada`, `afobado`, `preciso`), confere invariantes a cada tick (NaN, fora da arena, giro fora de 0–1, velocidade absurda, beys atravessadas) e expectativas de equilíbrio por tipo e por cenário;
+  - [`PLAYTEST.md`](../jogo/PLAYTEST.md) com os princípios de física (momento, energia, gravidade na tigela, atrito, giro, tipos, colisão) e o roteiro do playtest na tela; `npm run playtest` (`scripts/playtest.js`) joga partidas com jogadores roteirizados (`nada`, `afobado`, `preciso`), confere invariantes a cada tick (NaN, fora da arena, giro fora de 0–1, velocidade absurda, beys atravessadas) e expectativas de equilíbrio por tipo e por cenário;
   - o primeiro playtest achou um erro de física: o crítico multiplicava o empurrão inteiro e jogava a defesa a ~3,5 m/s, mais rápido do que o ataque chegou. O empurrão de cada bey agora é limitado pela parte do impulso que cabe a ela (conservação do momento) mais um empurrão normal do giro; no crítico, o giro no ponto certo rende até 1,6× essa parte (`CRITICAL.pushShare`). Para o crítico continuar valendo sem inventar energia, ele tira mais giro do alvo (×3) e quem acerta sente metade do choque (`CRITICAL.selfDamage`);
   - medido depois (20 partidas): ataque afobada vence a defesa em 5%, a precisa (quadro a quadro) em 40%; parada, 0%.
 - Consequências: o evento `hit` leva o empurrão de cada bey (`empurrao`); regressão em `tests/critico.test.js`, confirmada falhando sem a correção. Rodar o playtest depois de mexer em física ou regras.
@@ -453,7 +500,7 @@ Formato:
 - Status: Aceita
 - Contexto: o usuário pediu os cenários clássicos do anime (a piscina pública, o parque etc.) dentro do jogo, mapeados e, no início, sorteados.
 - Decisão:
-  - mapa de 26 lugares, com episódio, quem batalhou, descrição de cima, paleta sugerida e regra, em [`CENARIOS.md`](CENARIOS.md). A lembrança da piscina foi corrigida: é no G-Revolution, ep. 3, com o Daichi; a boia é ideia do jogo, não do anime;
+  - mapa de 26 lugares, com episódio, quem batalhou, descrição de cima, paleta sugerida e regra, em [`CENARIOS.md`](../jogo/CENARIOS.md). A lembrança da piscina foi corrigida: é no G-Revolution, ep. 3, com o Daichi; a boia é ideia do jogo, não do anime;
   - primeira leva de **10 cenários** em `src/content/cenarios.js` (módulo puro, também lido pela seleção): piscina pública, parque do lago, terraço dos Blade Sharks, BB Shop, becos de Hong Kong, torres da China, lago Baikal, prato de gelo da final, praia de treino e estádio da BEGA;
   - cada um tem **regras** que a simulação aplica (`createMatch({ regras })`): `atrito` (gelo 0,4; areia 1,8), `ringOut: false` (parede alta ou grade), `saida` (sair mais fácil, ex.: torres 0,7), `vento` (terraço) e `giro` (frio drena mais), e um **tema** que o render desenha uma vez em cache: o chão do lugar em volta do prato (`src/render/cenario-fundo.js`), as cores da tigela e da parede, a boia da piscina e as grades da BEGA;
   - contrato da arena: `arena=<slug>` | `rom-0…rom-5` (tigela com a imagem do estádio do GBA, sem regra) | ausente ou `aleatoria` → sorteio entre os cenários do anime, de novo a cada partida. O painel mostra o lugar, o episódio e a regra;
@@ -466,7 +513,7 @@ Formato:
 - Status: Aceita
 - Contexto: o usuário mandou a abertura do anime em vídeo (MP4) para ser a abertura do jogo e o MP3 só com a música, como opção.
 - Decisão: o vídeo fica em `public/video/abertura.mp4` e a música em `public/audio/musica/abertura.mp3`, **fora do git** como as outras faixas (D-030). Ao abrir o jogo pela tela inicial, o vídeo toca em tela cheia **uma vez por sessão** (`sessionStorage`); ✕ / F / Enter, ○ ou Esc pulam. A tela inicial só monta depois, para o mesmo botão não confirmar as duas coisas. Sem o arquivo, ou se o navegador recusar tocar, a abertura some sem erro. A tela inicial passa a tocar a música da abertura; a faixa de fundo #2 (`inicio`) fica para as outras telas de menu (modos, arcade).
-- Consequências: `src/components/game/intro-video.jsx`; mapa das faixas em [`AUDIO.md`](AUDIO.md#músicas-de-fundo-d-030).
+- Consequências: `src/components/game/intro-video.jsx`; mapa das faixas em [`AUDIO.md`](../arte/AUDIO.md#músicas-de-fundo-d-030).
 
 ## D-037: ROM de DS (Metal Fusion) como referência de design de combate
 
@@ -474,7 +521,7 @@ Formato:
 - Status: Aceita
 - Contexto: o usuário mandou a ROM de DS *Beyblade: Metal Fusion* para engenharia reversa da gameplay (controles, estilo de combate), avisando que as beys e personagens desse jogo não entram no nosso.
 - Decisão: a ROM é só referência de **design de combate**. `scripts/extract-nds.js` (com `scripts/lib/nitrofs.js`: cabeçalho, FNT/FAT, overlays, NARC, LZ10/LZ11) extrai para `../nds-metal-fusion/`, fora do repositório, e recusa saída dentro dele; nada da ROM vai para o git (mesmas regras da D-007 e da D-031). Não se extrai arte, beys nem personagens.
-- Consequências: achados em [`NDS_METAL_FUSION.md`](NDS_METAL_FUSION.md). O combate de lá é todo na caneta (deslizar = investida com rastro de fogo, tocar = pulo, tocar na própria bey = defesa, segurar = recuperar giro e equilíbrio), com medidor SPIRIT em barras e pontos por tipo de vitória; as ideias para o DualShock 4 estão no fim do doc e cada uma entra por decisão própria.
+- Consequências: achados em [`NDS_METAL_FUSION.md`](../referencias/NDS_METAL_FUSION.md). O combate de lá é todo na caneta (deslizar = investida com rastro de fogo, tocar = pulo, tocar na própria bey = defesa, segurar = recuperar giro e equilíbrio), com medidor SPIRIT em barras e pontos por tipo de vitória; as ideias para o DualShock 4 estão no fim do doc e cada uma entra por decisão própria.
 
 ## D-036: choques que afastam pela força, investida mirada e a fera bit que sai
 
@@ -521,7 +568,7 @@ Formato:
 - Status: Aceita
 - Contexto: o usuário pediu os personagens com a aparência real do G-Revolution, a partir de imagens do anime vetorizadas. A ROM do GBA não tem retratos (só bonecos 16×32; levantado pela outra sessão).
 - Decisão: o usuário escolhe e salva as imagens em `assets-usuario/personagens/<slug>.*`; `scripts/vetorizar-retratos.js` (sharp para quantizar com paleta exata e alfa binário, imagetracerjs para traçar em 2×) gera o SVG 512×640, e o `sync-art` usa esse vetor no lugar do retrato próprio. O projeto não baixa frames do anime. Tudo em `assets-usuario/` fica fora do git, como a ROM (D-007).
-- Consequências: `imagetracerjs` e `sharp` como dependências de desenvolvimento; passo a passo em [`ART.md`](ART.md#retratos-do-anime-vetorizados-d-033). D-032 fica reservada para a física do movimento (em andamento).
+- Consequências: `imagetracerjs` e `sharp` como dependências de desenvolvimento; passo a passo em [`ART.md`](../arte/ART.md#retratos-do-anime-vetorizados-d-033). D-032 fica reservada para a física do movimento (em andamento).
 
 ## D-031: jogo de PS1 como segunda referência, extraído fora do repositório
 
@@ -532,7 +579,7 @@ Formato:
   - o disco (BIN/CUE) é convertido e extraído por `scripts/extract-ps1.js` para **`../ps1-bbt2/`, fora do repositório** (ISO, arquivos e `manifest.json`); o script recusa uma saída dentro do repositório;
   - nada do PS1 entra no jogo por enquanto; cada coisa aproveitada vem depois, em atualizações próprias, com decisão registrada;
   - as mesmas regras da D-007 valem: o disco e tudo o que sair dele nunca vão para o git.
-- Consequências: código do extrator e testes (ISO sintética) no repositório; mapa do disco e próximos passos em [`PS1.md`](PS1.md). O jogo de PS1 é 3D, então é a referência natural para a refatoração 3D (D-006).
+- Consequências: código do extrator e testes (ISO sintética) no repositório; mapa do disco e próximos passos em [`PS1.md`](../referencias/PS1.md). O jogo de PS1 é 3D, então é a referência natural para a refatoração 3D (D-006).
 
 ## D-030: músicas de fundo baixadas pelo usuário, fora do git
 
@@ -540,13 +587,13 @@ Formato:
 - Status: Aceita
 - Contexto: o usuário baixou quatro faixas "unreleased" do Beyblade (duas de fundo e duas versões do tema de batalha) e pediu que fossem renomeadas e usadas por contexto.
 - Decisão: as faixas ficam em `public/audio/musica/` com nomes por contexto (`menu-inicio`, `menu-selecao`, `batalha`, `batalha-decisiva`), **nunca no git**, como a ROM (D-007): são gravações com direitos autorais, só para uso pessoal. `src/audio/music.js` toca uma por vez, em laço, e a falta de um arquivo deixa a tela em silêncio, sem erro. As cópias repetidas do download foram ignoradas (mesmo hash).
-- Consequências: mapa das faixas em [`AUDIO.md`](AUDIO.md#músicas-de-fundo-d-030). Um build para distribuir não pode levar essas faixas.
+- Consequências: mapa das faixas em [`AUDIO.md`](../arte/AUDIO.md#músicas-de-fundo-d-030). Um build para distribuir não pode levar essas faixas.
 
 ## D-029: arena e beys com volume, no estilo do estádio da Burst
 
 - Data: 2026-10-25
 - Status: Aceita
-- Contexto: o usuário achou o estilo "mais criança, mais flat" e pediu algo mais realista e fiel ao anime; a [`BEY_BEHAVIOR.md`](BEY_BEHAVIOR.md) pede a arena com as cores do estádio da Burst.
+- Contexto: o usuário achou o estilo "mais criança, mais flat" e pediu algo mais realista e fiel ao anime; a [`BEY_BEHAVIOR.md`](../jogo/BEY_BEHAVIOR.md) pede a arena com as cores do estádio da Burst.
 - Decisão: na **batalha**, a regra "flat, sem brilho nem degradê" da D-022 deixa de valer para o canvas. A arena ganha tigela de plástico azul translúcido (clara no fundo, saturada na borda), curvas de nível calculadas de `bowlHeight`, linhas radiais, círculo central, tornado ridge claro, parede com luz de cima à esquerda, oclusão e bolsos escuros. As beys ganham sombra que se afasta com a altura na rampa e no pulo, escala leve pela altura, borrão de giro, rastro da velocidade e faíscas aditivas. Para continuar leve na GPU integrada, todo degradê e desfoque é desenhado **uma vez** em canvas de cache; por frame só há `drawImage`, arcos e linhas. Com movimento reduzido, não há rastro nem borrão. Menus e HUD continuam na D-022.
 - Consequências: tudo isso fica em `src/render/arena-renderer.js`; a simulação não muda. Substitui em parte a D-022 (só o canvas da batalha).
 
@@ -554,7 +601,7 @@ Formato:
 
 - Data: 2026-10-25
 - Status: Aceita
-- Contexto: o usuário pediu que cada tipo de bey se comporte como no brinquedo (ataque rápido que para antes; resistência sempre puxada para o centro; defesa girando num círculo pequeno em volta do centro) e notou que a bey "corria como se a arena fosse plana". A especificação está em [`BEY_BEHAVIOR.md`](BEY_BEHAVIOR.md).
+- Contexto: o usuário pediu que cada tipo de bey se comporte como no brinquedo (ataque rápido que para antes; resistência sempre puxada para o centro; defesa girando num círculo pequeno em volta do centro) e notou que a bey "corria como se a arena fosse plana". A especificação está em [`BEY_BEHAVIOR.md`](../jogo/BEY_BEHAVIOR.md).
 - Decisão:
   - a tigela é **funda** (perfil `h(r)` parabólico com borda íngreme, profundidade 0,2·R, período de pêndulo ~2,1 s): a gravidade na rampa substitui o empurrão constante do protótipo;
   - a **ponta** (de `calculo.ponta` no catálogo) define o movimento: empurrão lateral na rampa, impulso para frente, tração máxima e atrito; o tipo só cobre massa, recuo e *life after death* na equalização de giro; o comando do jogador inclina a bey e é limitado pela tração da ponta;
@@ -574,7 +621,7 @@ Formato:
 
 - Data: 2026-10-25
 - Status: Proposta (aguardando confirmação do usuário); implementada para o protótipo M1
-- Contexto: o usuário pediu para já batalhar dentro do Electron. O placar é decisão de design ([`GAME_FLOW.md`](GAME_FLOW.md#finais-e-regras)), e o usuário achou a arena pequena (proporção do brinquedo, ~9:1).
+- Contexto: o usuário pediu para já batalhar dentro do Electron. O placar é decisão de design ([`GAME_FLOW.md`](../jogo/GAME_FLOW.md#finais-e-regras)), e o usuário achou a arena pequena (proporção do brinquedo, ~9:1).
 - Decisão: partida em **melhor de 3 rodadas**, como num jogo de luta (D-005); cada rodada termina em **Parada** (spin finish), **Fora** (ring out) ou **Burst**; aos 60 s vence quem tem mais giro (**Decisão**); empate não pontua. Arena com **raio de 360 mm** (~16:1, como o GBA), beys no tamanho real, velocidades e limiares escalados ×1,8 para o ritmo não mudar. Especiais genéricos por tipo de bey até os efeitos de cada fera (M3).
 - Consequências: `src/sim/constants.js` concentra os números (calibração no M1/M3); `tests/sim.test.js` cobre lançamento, colisão, finais, desempate e determinismo. Combos depois de um "HIT!" (D-024) ainda não existem.
 
@@ -595,7 +642,7 @@ Formato:
 - Status: Aceita (substitui o "mapeamento padrão das ações, proposta inicial" do `CONTROLLERS.md`)
 - Contexto: as FAQs na web se contradizem sobre os botões do jogo de GBA; os textos de dica da própria ROM definem os comandos. O usuário escolheu manter os comandos do GBA adaptados ao DualShock 4.
 - Decisão: ✕ ataca e ○ defende (segurar carrega), L1 pula, R1 esquiva, L1+R1 segurados soltam a fera bit, ✕+○ segurados ativam o Engine Gear, combos com direcional + ✕ depois de um "HIT!", ✕ com timing no lançamento e Options para pausar e para o P2 entrar.
-- Consequências: as ações por jogador passam a ser `attack`, `defend`, `jump`, `dodge`, `launch`, `pause` e as direções; as combinações saem delas. `src/validate.js` (`ACTIONS`) e os testes mudam quando o input for implementado. Tabela em [`CONTROLLERS.md`](CONTROLLERS.md#mapeamento-padrão-das-ações).
+- Consequências: as ações por jogador passam a ser `attack`, `defend`, `jump`, `dodge`, `launch`, `pause` e as direções; as combinações saem delas. `src/validate.js` (`ACTIONS`) e os testes mudam quando o input for implementado. Tabela em [`CONTROLLERS.md`](../tecnico/CONTROLLERS.md#mapeamento-padrão-das-ações).
 
 ## D-023: fluxo de partida estilo Street Fighter, entrada do 2º jogador e entrada na arena
 
@@ -608,8 +655,8 @@ Formato:
   - **2º jogador:** se alguém apertar **Options (Start)** num segundo controle durante a seleção (ou a tecla de Start do P2 no teclado, D-015), abre o cursor do **Player 2**. Se ninguém apertar, a mesma pessoa escolhe em seguida o personagem (e a bey) da **CPU**;
   - depois dos personagens, **seleção da arena** (estádio);
   - antes da batalha, **animação de entrada**: os personagens escolhidos andam até a arena; em seguida vêm o lançamento e a batalha;
-  - **jogabilidade com dados do jogo de GBA** (D-007): beys e peças com seus stats, lançadores e ripcords, controles e regras de batalha confirmados na ROM. Detalhes em [`GAME_FLOW.md`](GAME_FLOW.md).
-- Consequências: a máquina de estados das telas ([`ARCHITECTURE.md`](ARCHITECTURE.md#5-modelo-de-entidades-ecs-leve)) ganha `stageSelect` e `walkIn` entre `beySelect` e `launch`, e a seleção precisa tratar a entrada do P2 a qualquer momento antes de confirmar. Respostas do usuário: Aleatório sorteia só o personagem; sem P2, o P1 escolhe personagem e bey da CPU; elenco com os 10 personagens do roster; o P2 entra a qualquer momento da seleção.
+  - **jogabilidade com dados do jogo de GBA** (D-007): beys e peças com seus stats, lançadores e ripcords, controles e regras de batalha confirmados na ROM. Detalhes em [`GAME_FLOW.md`](../jogo/GAME_FLOW.md).
+- Consequências: a máquina de estados das telas ([`ARCHITECTURE.md`](../tecnico/ARCHITECTURE.md#5-modelo-de-entidades-ecs-leve)) ganha `stageSelect` e `walkIn` entre `beySelect` e `launch`, e a seleção precisa tratar a entrada do P2 a qualquer momento antes de confirmar. Respostas do usuário: Aleatório sorteia só o personagem; sem P2, o P1 escolhe personagem e bey da CPU; elenco com os 10 personagens do roster; o P2 entra a qualquer momento da seleção.
 
 ## D-022: direção visual "Abertura do Anime" e shadcn/ui no jogo
 
@@ -620,7 +667,7 @@ Formato:
   - toda tela do jogo é um quadro da abertura de Bakuten Shoot: o **campo da fera bit** do personagem toma a área inteira, com linhas de velocidade de borda dura, nome em cartela de título (Dela Gothic One) e VS amarelo inclinado;
   - **shadcn/ui** (base Radix, estilo `radix-nova`, JavaScript) para os componentes de interface, ajustados aos tokens: cantos retos, foco amarelo de 4px (o cursor de quem joga no controle), pressão em `scale(0.97)`, sem desfoque nem `transition-all`;
   - componentes do jogo em `src/components/game/` e a galeria viva em `/design-system`.
-- Consequências: os tokens seguem a fonte única da D-018. O Express em `server.js` repassa ao Next tudo o que não é `/api`, para o jogo e a API ficarem juntos na porta 5000 até a D-013 ser confirmada. A arte própria (D-008) é copiada de `pesquisa-bakuten/` para `public/art/` por `scripts/sync-art.js` (gerado, fora do git). Detalhes em [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md#componentes-do-jogo).
+- Consequências: os tokens seguem a fonte única da D-018. O Express em `server.js` repassa ao Next tudo o que não é `/api`, para o jogo e a API ficarem juntos na porta 5000 até a D-013 ser confirmada. A arte própria (D-008) é copiada de `pesquisa-bakuten/` para `public/art/` por `scripts/sync-art.js` (gerado, fora do git). Detalhes em [`DESIGN_SYSTEM.md`](../arte/DESIGN_SYSTEM.md#componentes-do-jogo).
 
 ## D-021: ripcords catalogados junto com os lançadores
 
@@ -628,7 +675,7 @@ Formato:
 - Status: Aceita
 - Contexto: o usuário pediu para lembrar dos ripcords. No brinquedo, a corda dentada é uma peça própria (curta, longa, de lançador de corda, de Engine Gear, com pegador diferente); no jogo de GBA, lançador e ripcord são itens separados (4 de cada), com durabilidade que cai a cada batalha.
 - Decisão: cada ripcord vira uma ficha em `pesquisa-bakuten/lancadores/ripcords/<slug>/` (medidas, nº de dentes, comprimento, material, sentido, compatibilidade com lançadores, atributos de lançamento e arte gerada). Cada lançador indica os ripcords compatíveis, e cada personagem/bey aponta para o ripcord que usa no anime quando a fonte disser.
-- Consequências: no mini-game de lançamento, a força vem do lançador e o comprimento/dentes do ripcord definem quanto spin a puxada entrega (ver [`BEYBLADES.md`](BEYBLADES.md)).
+- Consequências: no mini-game de lançamento, a força vem do lançador e o comprimento/dentes do ripcord definem quanto spin a puxada entrega (ver [`BEYBLADES.md`](../jogo/BEYBLADES.md)).
 
 ## D-020: modelos físicos reais como referência das artes da landing
 
@@ -652,7 +699,7 @@ Formato:
 - Status: Aceita
 - Contexto: o usuário pediu a refatoração da landing com Taste, Impeccable e Emil Kowalski, unificando o design system durante o processo e seguindo o princípio de menos é mais.
 - Decisão: usar Dela Gothic One e Barlow; tinta azul profunda como base (60%), superfícies azuis de apoio (30%) e amarelo de ação (10%). As cores das feras ficam no conteúdo de identidade. Tokens comuns em `design-system/tokens.json`, com CSS gerado para jogo e landing. Animações da landing disparam na rolagem, uma vez por bloco, respeitando movimento reduzido.
-- Consequências: `docs/DESIGN_SYSTEM.md` documenta o contrato; testes detectam divergências entre as saídas. `site/` continua independente para o build na Vercel. Pesquisa e backend em andamento não entram nesta refatoração.
+- Consequências: `docs/arte/DESIGN_SYSTEM.md` documenta o contrato; testes detectam divergências entre as saídas. `site/` continua independente para o build na Vercel. Pesquisa e backend em andamento não entram nesta refatoração.
 
 ## D-016: landing page pública em Next.js, com download do `.exe` pelo GitHub Releases
 
@@ -667,7 +714,7 @@ Formato:
   - **imagens do anime** (*Beyblade*, Bakuten Shoot) podem ser usadas na landing, por decisão do usuário (substitui a proposta inicial de usar só imagens livres). Fonte e créditos ficam em `site/CREDITS.md`;
   - a página é **`noindex`** (meta `robots` + cabeçalho `X-Robots-Tag` na Vercel): não aparece em buscadores e só é acessada por quem recebe o link;
   - **contato público** pelas Issues do GitHub (sem e-mail exposto).
-- Consequências: o `noindex` reduz a exposição, mas não muda os direitos autorais: o detentor ainda pode pedir remoção à Vercel/GitHub. Por isso o nome "Beyblade" e as imagens do anime vêm com aviso de **projeto de fã, sem fins lucrativos e não afiliado à Takara Tomy, Hasbro, Nelvana ou d-rights**. A página não coleta dados (sem analytics, cookies ou formulários), o que mantém a política de privacidade simples. O instalador não pode conter material extraído da ROM (D-007): só arte própria (D-008). Detalhes em [`LANDING.md`](LANDING.md).
+- Consequências: o `noindex` reduz a exposição, mas não muda os direitos autorais: o detentor ainda pode pedir remoção à Vercel/GitHub. Por isso o nome "Beyblade" e as imagens do anime vêm com aviso de **projeto de fã, sem fins lucrativos e não afiliado à Takara Tomy, Hasbro, Nelvana ou d-rights**. A página não coleta dados (sem analytics, cookies ou formulários), o que mantém a política de privacidade simples. O instalador não pode conter material extraído da ROM (D-007): só arte própria (D-008). Detalhes em [`site/README.md`](../../site/README.md).
 
 ## D-017: licença MIT para o código
 
@@ -686,14 +733,14 @@ Formato:
   - **tudo** é jogável pelo teclado, não só a batalha: menus, seleção de personagem e bey, lançamento, pausa e tela de Controles;
   - **dois jogadores no mesmo teclado**, com blocos de teclas separados (P1 à esquerda, P2 à direita), e também **misto** (um no DualShock 4, outro no teclado);
   - sem controle na porta do jogador, o teclado dele fica ativo automaticamente e a interface mostra as teclas em vez dos símbolos do PS4; com controle, os dois funcionam ao mesmo tempo;
-  - teclas remapeáveis na tela de Controles e salvas no banco, como os botões do controle. Mapeamento padrão em [`CONTROLLERS.md`](CONTROLLERS.md#teclado).
-- Consequências: o input converte teclado e gamepad no mesmo `InputFrame` ([`ARCHITECTURE.md`](ARCHITECTURE.md#6-input)), então a simulação não sabe de onde veio o comando. Teclados de notebook têm limite de teclas simultâneas (*ghosting*), por isso o layout padrão evita juntar as teclas dos dois jogadores na mesma região. Os testes de input cobrem o teclado, e "pronto" exige testar com teclado também.
+  - teclas remapeáveis na tela de Controles e salvas no banco, como os botões do controle. Mapeamento padrão em [`CONTROLLERS.md`](../tecnico/CONTROLLERS.md#teclado).
+- Consequências: o input converte teclado e gamepad no mesmo `InputFrame` ([`ARCHITECTURE.md`](../tecnico/ARCHITECTURE.md#6-input)), então a simulação não sabe de onde veio o comando. Teclados de notebook têm limite de teclas simultâneas (*ghosting*), por isso o layout padrão evita juntar as teclas dos dois jogadores na mesma região. Os testes de input cobrem o teclado, e "pronto" exige testar com teclado também.
 
 ## D-014: PostgreSQL só no desenvolvimento; SQLite no `.exe`
 
 - Data: 2026-10-25
 - Status: Aceita
-- Contexto: D-012 deixava o `.exe` dependente do Docker Desktop para salvar dados (risco registrado em [`DATABASE.md`](DATABASE.md#risco-conhecido) e no [`ROADMAP.md`](ROADMAP.md)). O usuário definiu o papel de cada banco.
+- Contexto: D-012 deixava o `.exe` dependente do Docker Desktop para salvar dados (risco registrado em [`DATABASE.md`](../tecnico/DATABASE.md#risco-conhecido) e no [`ROADMAP.md`](ROADMAP.md)). O usuário definiu o papel de cada banco.
 - Decisão:
   - **PostgreSQL no Docker** é usado só no desenvolvimento e nos testes em `localhost`;
   - o **`.exe` empacotado usa SQLite**: um arquivo local na pasta de dados do usuário (`app.getPath('userData')`), sem Docker nem serviço externo.
@@ -709,7 +756,7 @@ Formato:
 - Status: Proposta (aguardando confirmação do usuário)
 - Contexto: com D-004 (Electron + Next.js) e D-012 (PostgreSQL), falta definir quem fala com o banco. O `server.js` com Express é da stack original e duplicaria o servidor do Next.
 - Decisão: o servidor do Next.js (App Router) roda em `127.0.0.1:5000` e expõe a API em *route handlers* (`app/api/**/route.js`), que usam `src/validate.js` e o Prisma. O processo principal do Electron sobe esse servidor (`next dev -p 5000` em dev, saída `standalone` no build) e abre a janela nele. O renderer não tem acesso a Node (`contextIsolation`, `sandbox`); tudo passa pela API HTTP local.
-- Consequências: o Express em `server.js` é **transitório** e sai quando as rotas forem migradas (marco M0 do [`ROADMAP.md`](ROADMAP.md)). Detalhes em [`ARCHITECTURE.md`](ARCHITECTURE.md).
+- Consequências: o Express em `server.js` é **transitório** e sai quando as rotas forem migradas (marco M0 do [`ROADMAP.md`](ROADMAP.md)). Detalhes em [`ARCHITECTURE.md`](../tecnico/ARCHITECTURE.md).
 
 ## D-012: banco PostgreSQL em container Docker
 
@@ -717,7 +764,7 @@ Formato:
 - Status: Aceita, restrita ao desenvolvimento pela D-014
 - Contexto: o usuário pediu o banco rodando em container Docker. O SQLite é um arquivo embutido no processo e não roda como serviço, então foi preciso escolher um banco cliente-servidor. Opções apresentadas: PostgreSQL no Docker, manter SQLite sem Docker, ou SQLite agora e Postgres depois. O usuário escolheu PostgreSQL no Docker.
 - Decisão: **PostgreSQL 18** (`postgres:18-alpine`) via `docker-compose.yml`, publicado só em `127.0.0.1:5434` (5432/5433 já estavam ocupadas na máquina), volume nomeado `pgdata`, healthcheck com `pg_isready` e credenciais no `.env` (fora do git).
-- Consequências: substitui o "SQLite nativo via `node:sqlite`" da stack original e define a persistência que a D-004 deixou em aberto. O Docker Desktop precisa estar rodando para o jogo salvar dados (`npm run db:up`); isso entra como risco para o `.exe` no [`ROADMAP.md`](ROADMAP.md). Schema, migrações e operação em [`DATABASE.md`](DATABASE.md).
+- Consequências: substitui o "SQLite nativo via `node:sqlite`" da stack original e define a persistência que a D-004 deixou em aberto. O Docker Desktop precisa estar rodando para o jogo salvar dados (`npm run db:up`); isso entra como risco para o `.exe` no [`ROADMAP.md`](ROADMAP.md). Schema, migrações e operação em [`DATABASE.md`](../tecnico/DATABASE.md).
 
 ## D-011: Prisma como ORM
 
@@ -733,14 +780,14 @@ Formato:
 - Status: Aceita
 - Contexto: o usuário pediu os lançadores junto com as beyblades; o fluxo de D-005 tem uma etapa de lançamento.
 - Decisão: cada lançador usado no anime (e os modelos de brinquedo da época) vira uma ficha em `pesquisa-bakuten/lancadores/` com medidas, material, sentido de rotação, atributos (força, RPM, precisão, controle) e arte própria. Cada personagem aponta para o lançador que usa.
-- Consequências: a fase de lançamento do jogo usa os atributos do lançador junto com os da beyblade (ver [`BEYBLADES.md`](BEYBLADES.md)).
+- Consequências: a fase de lançamento do jogo usa os atributos do lançador junto com os da beyblade (ver [`BEYBLADES.md`](../jogo/BEYBLADES.md)).
 
 ## D-009: atributos calculados a partir das peças
 
 - Data: 2026-10-25
 - Status: Aceita
 - Contexto: o usuário quer atributos base (velocidade, força etc.) mapeados como os criadores pensaram, para cada peça e para a bey completa.
-- Decisão: cada peça tem medidas físicas (mm, g), material, os stats oficiais Ataque/Defesa/Stamina (wiki/Takara) e, quando extraídos, os valores do jogo de GBA (D-007). Os atributos da bey são **calculados** dessas peças por fórmulas documentadas em [`BEYBLADES.md`](BEYBLADES.md) e implementadas em `src/beyblade/stats.js` (com testes). Um ajuste separado (`ajuste_anime`) representa o desempenho exagerado do anime.
+- Decisão: cada peça tem medidas físicas (mm, g), material, os stats oficiais Ataque/Defesa/Stamina (wiki/Takara) e, quando extraídos, os valores do jogo de GBA (D-007). Os atributos da bey são **calculados** dessas peças por fórmulas documentadas em [`BEYBLADES.md`](../jogo/BEYBLADES.md) e implementadas em `src/beyblade/stats.js` (com testes). Um ajuste separado (`ajuste_anime`) representa o desempenho exagerado do anime.
 - Consequências: os atributos escritos à mão na primeira pesquisa passam a ser só referência; o valor de jogo é o calculado. Mudou peça → recalcula com `npm run build:research`.
 
 ## D-008: arte e som próprios gerados a partir dos dados
@@ -750,8 +797,8 @@ Formato:
 - Contexto: o usuário quer imagens padronizadas e de qualidade bem superior às baixadas da wiki (que são de terceiros, de tamanhos e ângulos variados e, em parte, bloqueadas pelo CDN), além de feras bit animadas com som para aparecer em cima da beyblade.
 - Decisão:
   - peças, beys montadas, vistas explodidas e lançadores são **SVG gerados por script** a partir dos parâmetros de forma de cada peça (`scripts/build-research.js`), com padrão único de ângulo, escala (mm) e iluminação;
-  - feras bit e retratos de personagens são **SVG vetoriais originais**, com animações CSS (idle, invocação, ataque) seguindo [`ART.md`](ART.md);
-  - sons das feras e da batalha são **sintetizados** a partir de receitas JSON (`scripts/synth.js`, ver [`AUDIO.md`](AUDIO.md));
+  - feras bit e retratos de personagens são **SVG vetoriais originais**, com animações CSS (idle, invocação, ataque) seguindo [`ART.md`](../arte/ART.md);
+  - sons das feras e da batalha são **sintetizados** a partir de receitas JSON (`scripts/synth.js`, ver [`AUDIO.md`](../arte/AUDIO.md));
   - fotos da wiki ficam só como referência, em subpastas `referencia/`.
 - Consequências: esses assets são próprios e podem ir para o git (diferente do material extraído da ROM em D-007). A extração de sprites da ROM continua possível, mas não é a fonte desses assets.
 
@@ -764,7 +811,7 @@ Formato:
   - a ROM `Beyblade G-Revolution (USA).gba` (código `BB2E`, SHA-1 `a89f7b4eb77dc986022201db51a676451ba7c5e4`) é a referência de engenharia reversa: regras, números, fluxo de telas e dados de peças;
   - **inicialmente**, sprites, retratos e sons podem ser **extraídos da ROM** para uso no jogo; depois serão ajustados ou trocados aos poucos;
   - a ROM e tudo o que for extraído dela **nunca entram no git** (ficam fora do repositório ou em pasta no `.gitignore`).
-- Consequências: substitui em parte a regra de assets de [`BEST_PRACTICES.md`](BEST_PRACTICES.md#13-assets-e-direitos-autorais) para este uso pessoal; o build/exe não deve ser distribuído. Descobertas da engenharia reversa vão em [`REVERSE_ENGINEERING.md`](REVERSE_ENGINEERING.md).
+- Consequências: substitui em parte a regra de assets de [`BEST_PRACTICES.md`](BEST_PRACTICES.md#13-assets-e-direitos-autorais) para este uso pessoal; o build/exe não deve ser distribuído. Descobertas da engenharia reversa vão em [`REVERSE_ENGINEERING.md`](../referencias/REVERSE_ENGINEERING.md).
 
 ## D-006: batalha em 2D agora, refatoração para 3D depois
 
@@ -816,6 +863,6 @@ Formato:
 - Contexto: o jogo é para dois jogadores locais com controle. Precisamos de um controle de referência para mapeamentos padrão, textos da interface e testes.
 - Decisão: o jogo é projetado e testado primeiro com **dois controles DualShock 4 (PS4)**. O teclado continua como fallback e outros controles devem funcionar via remapeamento, mas não são a referência.
 - Consequências:
-  - mapeamento padrão dos botões baseado no layout do DualShock 4 (ver [`CONTROLLERS.md`](CONTROLLERS.md));
+  - mapeamento padrão dos botões baseado no layout do DualShock 4 (ver [`CONTROLLERS.md`](../tecnico/CONTROLLERS.md));
   - interface mostra os símbolos do PS4 (✕ ○ □ △, L1/R1, L2/R2, Options);
   - toda funcionalidade de input é testada com DualShock 4 antes de ser dada como pronta.

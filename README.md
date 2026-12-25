@@ -2,7 +2,7 @@
 
 Jogo de luta de Beyblade para PC, feito por fã, em português. Escolha o blader, escolha a beyblade, lance e lute contra um amigo no mesmo computador, com dois controles de PS4 (DualShock 4) ou pelo teclado.
 
-> **Status:** em desenvolvimento (marco M0, fundação técnica). Ainda não há versão jogável. Veja o [roadmap](docs/ROADMAP.md).
+> **Status:** em desenvolvimento (marco M0, fundação técnica). Ainda não há versão jogável. Veja o [roadmap](docs/projeto/ROADMAP.md).
 
 ## Baixar
 
@@ -15,7 +15,7 @@ Get-FileHash .\BeybladeArena-Setup.exe -Algorithm SHA256
 ## Como jogar
 
 - **1 contra 1** no mesmo PC, **contra a CPU**, **Arcade** e **Treino**.
-- **Controles:** dois DualShock 4 (USB ou Bluetooth), os dois no teclado (P1 em `WASD`, P2 nas setas) ou misto. Detalhes em [docs/CONTROLLERS.md](docs/CONTROLLERS.md).
+- **Controles:** dois DualShock 4 (USB ou Bluetooth), os dois no teclado (P1 em `WASD`, P2 nas setas) ou misto. Detalhes em [docs/tecnico/CONTROLLERS.md](docs/tecnico/CONTROLLERS.md).
 
 ## Desenvolvimento
 
@@ -40,7 +40,7 @@ npm run images                          # regenera os WebP a partir de images.js
 
 ## Documentação
 
-Decisões em [docs/DECISIONS.md](docs/DECISIONS.md), arquitetura em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), boas práticas em [docs/BEST_PRACTICES.md](docs/BEST_PRACTICES.md). Regras para agentes de IA em [CLAUDE.md](CLAUDE.md).
+Decisões em [docs/projeto/DECISIONS.md](docs/projeto/DECISIONS.md), arquitetura em [docs/tecnico/ARCHITECTURE.md](docs/tecnico/ARCHITECTURE.md), boas práticas em [docs/projeto/BEST_PRACTICES.md](docs/projeto/BEST_PRACTICES.md). Regras para agentes de IA em [CLAUDE.md](CLAUDE.md).
 
 ## Licença e aviso de fã
 

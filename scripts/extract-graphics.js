@@ -1,7 +1,7 @@
 // Extrai os gráficos da ROM para PNG: node scripts/extract-graphics.js <rom.gba> [pasta-saida]
 // Sprites (conjuntos de quadros) vão para sprites/ e os estádios para stadiums/.
 // Paleta, em ordem: a do registro da bey; a do blader (bonecos do mapa); a que aparece logo depois do ponteiro
-// do sprite nos scripts do jogo (heurística, ver docs/REVERSE_ENGINEERING.md); senão, tons de cinza.
+// do sprite nos scripts do jogo (heurística, ver docs/referencias/REVERSE_ENGINEERING.md); senão, tons de cinza.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';

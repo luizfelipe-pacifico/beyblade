@@ -1,0 +1,21 @@
+# Como o usuário trabalha
+
+- Fala português, escreve rápido e com erros de digitação: leia a intenção. Responda em português, curto, dizendo o que mudou e o que falta.
+- **Acompanha ao vivo.** Quer ver cada rodada no Chrome dele, no localhost, e manda correções no meio do trabalho. Mensagem nova entra na tarefa atual, não substitui a anterior.
+- Manda **foto de referência** e descreve a forma em palavras. Traduza para medida, aplique e confira lado a lado.
+- A nota que vale é a dele, de 0 a 10; a meta é **9 ou mais** (D-066). Diga o que ainda destoa antes que ele precise achar.
+- Quer pesquisa antes de criar: anatomia real, física real, vídeo real, várias fotos de vários ângulos.
+- Quer processo: cada criação vira esteira, para a próxima sair mais rápida com a mesma qualidade.
+- Documentação sempre atualizada no mesmo commit (D-062), e todo erro corrigido ganha teste.
+
+## O que ele sempre cobra na aparência
+
+1. **Corpo não tem quina.** Junções suaves e uniformes, quase nunca marcadas ou pontudas.
+2. **Máquina tem quina.** Lançador e bey: pontas, cortes, camadas, partes fundas, peça por peça, com textura (D-083).
+3. **Nada é plano.** Rosto, corpo e roupa têm partes que saltam e partes que afundam; é isso que dá qualidade.
+4. Adolescente atlético e magro, "atleta de atletismo do ensino médio", nunca musculoso.
+5. Roupa descolada do corpo, com caimento real, mais larga em uns pontos e mais justa em outros.
+6. Menos linha preta, mais textura, sombra e profundidade.
+7. Mão fechada **em volta** do objeto, nunca dentro dele, e dedos com proporção real.
+8. Articulação só dobra para onde o corpo dobra.
+9. Movimento com o corpo todo, e a roupa acompanha.

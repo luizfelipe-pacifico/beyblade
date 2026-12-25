@@ -1,6 +1,6 @@
 # Fluxo da partida
 
-Como uma partida começa e acontece, do menu à batalha ([D-023](DECISIONS.md#d-023-fluxo-de-partida-estilo-street-fighter-entrada-do-2º-jogador-e-entrada-na-arena), que detalha a [D-005](DECISIONS.md#d-005-formato-de-luta-estilo-street-fighter-e-modos-de-jogo)). A jogabilidade segue o *Beyblade G-Revolution* de GBA; o que foi confirmado na ROM está marcado como **(ROM)**, com o endereço em [`REVERSE_ENGINEERING.md`](REVERSE_ENGINEERING.md).
+Como uma partida começa e acontece, do menu à batalha ([D-023](../projeto/DECISIONS.md#d-023-fluxo-de-partida-estilo-street-fighter-entrada-do-2º-jogador-e-entrada-na-arena), que detalha a [D-005](../projeto/DECISIONS.md#d-005-formato-de-luta-estilo-street-fighter-e-modos-de-jogo)). A jogabilidade segue o *Beyblade G-Revolution* de GBA; o que foi confirmado na ROM está marcado como **(ROM)**, com o endereço em [`REVERSE_ENGINEERING.md`](../referencias/REVERSE_ENGINEERING.md).
 
 ## Telas, em ordem
 
@@ -58,7 +58,7 @@ Padrão dos menus de jogo de luta, aplicado na seleção. Sons sintetizados na h
 
 ## Controles da batalha (ROM) e proposta para o DualShock 4
 
-Os textos de dica do próprio jogo (`TIP: ...`, ROM `0x08382924`–`0x08383676`) definem os comandos. A coluna DualShock 4 é o padrão ([D-024](DECISIONS.md#d-024-controles-da-batalha-iguais-aos-do-jogo-de-gba), [`CONTROLLERS.md`](CONTROLLERS.md)):
+Os textos de dica do próprio jogo (`TIP: ...`, ROM `0x08382924`–`0x08383676`) definem os comandos. A coluna DualShock 4 é o padrão ([D-024](../projeto/DECISIONS.md#d-024-controles-da-batalha-iguais-aos-do-jogo-de-gba), [`CONTROLLERS.md`](../tecnico/CONTROLLERS.md)):
 
 | Ação | GBA (ROM) | DualShock 4 |
 | --- | --- | --- |
@@ -112,7 +112,7 @@ O protótipo está fiel ao brinquedo, e por isso parece apertado. **Proposta:** 
 - **Aleatório** sorteia só o personagem; a escolha da bey continua.
 - Sem o P2, o **P1 escolhe o personagem e a bey da CPU**, nas mesmas telas.
 - Elenco: os **10 personagens** de `src/content/roster.js`, cada um com as suas beys. Os outros bladers da ROM ficam de fora.
-- Controles da batalha **iguais aos do GBA**, adaptados ao DualShock 4 como na tabela acima ([D-024](DECISIONS.md#d-024-controles-da-batalha-iguais-aos-do-jogo-de-gba)).
+- Controles da batalha **iguais aos do GBA**, adaptados ao DualShock 4 como na tabela acima ([D-024](../projeto/DECISIONS.md#d-024-controles-da-batalha-iguais-aos-do-jogo-de-gba)).
 - Padrão adotado sem pergunta: o P2 pode entrar **a qualquer momento da seleção de personagem**, como no Street Fighter.
 
 ## Preparo do lançamento nos personagens 3D (D-065, D-068)

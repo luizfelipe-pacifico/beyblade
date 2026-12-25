@@ -7,7 +7,7 @@ export const INSTALLER = 'BeybladeArena-Setup.exe';
 export const DOWNLOAD_URL = `${REPO}/releases/latest/download/${INSTALLER}`;
 export const RELEASES_URL = `${REPO}/releases`;
 export const ISSUES_URL = `${REPO}/issues`;
-export const ROADMAP_URL = `${REPO}/blob/main/docs/ROADMAP.md`;
+export const ROADMAP_URL = `${REPO}/blob/main/docs/projeto/ROADMAP.md`;
 export const LICENSE_URL = `${REPO}/blob/main/LICENSE`;
 
 export const UPDATED_AT = '25 de outubro de 2026';
@@ -96,7 +96,7 @@ export const BLADERS = [
   },
 ];
 
-// Marcos do docs/ROADMAP.md. Atualize junto com o roadmap.
+// Marcos do docs/projeto/ROADMAP.md. Atualize junto com o roadmap.
 export const MILESTONES = [
   { name: 'Fundação técnica', status: 'Em andamento', note: 'Banco, API, testes e base do app' },
   { name: 'Protótipo da batalha', status: 'Próximo', note: 'Física, colisão e as finalizações' },

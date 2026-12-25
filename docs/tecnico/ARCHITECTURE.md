@@ -1,8 +1,8 @@
 # Arquitetura
 
-Como o Beyblade Arena é organizado: processos, módulos, fluxo de dados e os padrões de jogos profissionais que adotamos (e por quê). Decisões que sustentam este documento: D-004 (Electron + Next.js), D-005 (fluxo estilo jogo de luta), D-006 (2D agora, 3D depois), D-011 (Prisma), D-012 (PostgreSQL no Docker, só no desenvolvimento), D-013 (Next serve UI e API) e D-014 (SQLite no `.exe`). Ver [`DECISIONS.md`](DECISIONS.md).
+Como o Beyblade Arena é organizado: processos, módulos, fluxo de dados e os padrões de jogos profissionais que adotamos (e por quê). Decisões que sustentam este documento: D-004 (Electron + Next.js), D-005 (fluxo estilo jogo de luta), D-006 (2D agora, 3D depois), D-011 (Prisma), D-012 (PostgreSQL no Docker, só no desenvolvimento), D-013 (Next serve UI e API) e D-014 (SQLite no `.exe`). Ver [`DECISIONS.md`](../projeto/DECISIONS.md).
 
-> **Estado atual vs. alvo.** Já existem: a API (`server.js`, Express 5, que repassa ao Next o que não é `/api`), `src/validate.js`, `src/db.js` (Prisma → PostgreSQL no Docker), o app Next com as abas Início, Personagens e Batalha (`app/(jogo)/`), a simulação determinística (`src/sim/`), o input de controle e teclado (`src/input/`), o render em canvas (`src/render/`), os personagens 3D na seleção e na entrada (Three.js, D-059) e a janela do Electron (`electron/main.js`), aberta por `pnpm run dev:all` (D-025). O que ainda é alvo está no [`ROADMAP.md`](ROADMAP.md).
+> **Estado atual vs. alvo.** Já existem: a API (`server.js`, Express 5, que repassa ao Next o que não é `/api`), `src/validate.js`, `src/db.js` (Prisma → PostgreSQL no Docker), o app Next com as abas Início, Personagens e Batalha (`app/(jogo)/`), a simulação determinística (`src/sim/`), o input de controle e teclado (`src/input/`), o render em canvas (`src/render/`), os personagens 3D na seleção e na entrada (Three.js, D-059) e a janela do Electron (`electron/main.js`), aberta por `pnpm run dev:all` (D-025). O que ainda é alvo está no [`ROADMAP.md`](../projeto/ROADMAP.md).
 
 ---
 
@@ -119,7 +119,7 @@ Grandes jogos com muitas entidades usam **Entity Component System**: o Overwatch
 Como nos jogos de luta, números não ficam no código: personagens, beys, peças, lançadores e arenas são **dados** (JSON validado), e o código só interpreta.
 
 - Fonte: `pesquisa-bakuten/` (perfis e `dados.json`), com atributos **calculados** das peças (D-009) e lançadores (D-010).
-- Referência de calibração: valores extraídos da ROM do GBA (D-007, [`REVERSE_ENGINEERING.md`](REVERSE_ENGINEERING.md)).
+- Referência de calibração: valores extraídos da ROM do GBA (D-007, [`REVERSE_ENGINEERING.md`](../referencias/REVERSE_ENGINEERING.md)).
 - Arte e som gerados por script a partir dos mesmos dados (D-008).
 - Balanceamento = editar dados e rodar os testes, sem mexer na física.
 
@@ -138,7 +138,7 @@ Meta: **60 FPS estáveis em 1080p numa GPU integrada** (ex.: Intel UHD / Iris Xe
 | **Interpolação** em vez de mais ticks | Movimento suave sem custo de física |
 | `powerSaveBlocker` durante a partida | Evita a tela apagar ou a CPU reduzir o clock no meio da luta |
 
-Medir antes de otimizar: painel Performance do DevTools e contador de FPS/tempo de frame em modo debug. O render 3D (D-006) vai reavaliar isso (WebGL/WebGPU). Ele usará o **Three.js** (D-058), também como renderer imperativo que só lê o estado, com personagens em `.glb` otimizados por `npm run art:3d` (limite de 60 mil triângulos e texturas de 1024 px por personagem, [`ART.md`](ART.md#personagens-3d-d-057)).
+Medir antes de otimizar: painel Performance do DevTools e contador de FPS/tempo de frame em modo debug. O render 3D (D-006) vai reavaliar isso (WebGL/WebGPU). Ele usará o **Three.js** (D-058), também como renderer imperativo que só lê o estado, com personagens em `.glb` otimizados por `npm run art:3d` (limite de 60 mil triângulos e texturas de 1024 px por personagem, [`ART.md`](../arte/ART.md#personagens-3d-d-057)).
 
 ## 9. Persistência
 

@@ -39,7 +39,7 @@
 | Equilíbrio | 6,6 | — | **6,6** |
 | Resistência a KO | 6,2 | +1 | **7,2** |
 
-Calculado por `src/beyblade/stats.js` a partir de: ponta metal-semi-flat (atrito 0,3), contato slope (recoil 0,8), peso do WD na equilibrado, Engine Gear (clutch). Modelo em [docs/BEYBLADES.md](../../../../../docs/BEYBLADES.md).
+Calculado por `src/beyblade/stats.js` a partir de: ponta metal-semi-flat (atrito 0,3), contato slope (recoil 0,8), peso do WD na equilibrado, Engine Gear (clutch). Modelo em [docs/jogo/BEYBLADES.md](../../../../../docs/jogo/BEYBLADES.md).
 
 ### Fera bit em cima da bey
 

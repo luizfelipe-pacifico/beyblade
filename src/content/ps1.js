@@ -1,7 +1,7 @@
 // Ponte com o jogo de PS1 (D-031, D-040): só índices versionados. As imagens são geradas em public/ps1/
 // por scripts/build-ps1-assets.js a partir do disco extraído (fora do git).
 
-// Arquivo BCHR de cada personagem do roster que existe no PS1 (docs/PS1.md).
+// Arquivo BCHR de cada personagem do roster que existe no PS1 (docs/referencias/PS1.md).
 export const PS1_PORTRAITS = {
   'tyson-granger': 'BCHR00D',
   'kai-hiwatari': 'BCHR01D',

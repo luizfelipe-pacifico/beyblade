@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-- Jogo: Electron + Next.js no Windows (`.exe`), ver `docs/DECISIONS.md` (D-004, D-013, D-014).
+- Jogo: Electron + Next.js no Windows (`.exe`), ver `docs/projeto/DECISIONS.md` (D-004, D-013, D-014).
 - Landing page: app Next.js separado em `site/`, export estático, publicado na Vercel (D-016). Ícones `lucide-react`. Imagens em WebP otimizadas por `site/scripts/optimize-images.mjs`.
 
 ## Users
@@ -32,7 +32,7 @@ Beyblade Arena é um jogo de luta de Beyblade para PC, feito por fã, em portugu
 
 ## Capabilities and Constraints
 
-- O jogo está **em desenvolvimento** (marco M0 do `docs/ROADMAP.md`). Ainda não há release publicada; o botão aponta para `releases/latest/download/BeybladeArena-Setup.exe` e passa a funcionar quando a primeira release sair.
+- O jogo está **em desenvolvimento** (marco M0 do `docs/projeto/ROADMAP.md`). Ainda não há release publicada; o botão aponta para `releases/latest/download/BeybladeArena-Setup.exe` e passa a funcionar quando a primeira release sair.
 - Somente Windows.
 - A página não coleta dados: sem analytics, cookies, formulários ou contas. Página `noindex`.
 - Contato público só pelas Issues do GitHub.

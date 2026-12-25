@@ -2,7 +2,7 @@
 
 Base de conhecimento para o jogo offline de Beyblade. Cobre o anime **Bakuten Shoot Beyblade** (爆転シュート ベイブレード, 2001–2003) em suas três temporadas, os 10 principais personagens que batalham e **todas as beyblades que cada um usa no anime**, estudadas individualmente.
 
-Tudo o que é visual ou sonoro aqui é **arte própria** ([D-008](../docs/DECISIONS.md)): retratos, feras bit animadas, sons sintetizados e desenhos gerados das peças, beys, lançadores e ripcords, em escala real (mm). As fotos de terceiros (Beyblade Wiki, Takara/Hasbro) ficam só nas subpastas `referencia/`, como material de estudo, e nunca vão para o jogo.
+Tudo o que é visual ou sonoro aqui é **arte própria** ([D-008](../docs/projeto/DECISIONS.md)): retratos, feras bit animadas, sons sintetizados e desenhos gerados das peças, beys, lançadores e ripcords, em escala real (mm). As fotos de terceiros (Beyblade Wiki, Takara/Hasbro) ficam só nas subpastas `referencia/`, como material de estudo, e nunca vão para o jogo.
 
 **Comece pela [galeria](galeria/index.html)** (abra o arquivo no navegador): escolha um personagem e uma bey, veja a bey girando, invoque a fera bit com som e consulte atributos, peças, vistas montada e explodida, lançador e ripcord.
 
@@ -31,7 +31,7 @@ pesquisa-bakuten/
   _template/               ← briefs e templates usados na pesquisa
 ```
 
-Os arquivos marcados como gerados saem de `npm run build:research` a partir dos `dados.json` (detalhes em [docs/BEYBLADES.md](../docs/BEYBLADES.md#build)). Sons: `node scripts/synth.js <sons.json> <pasta>` ([docs/AUDIO.md](../docs/AUDIO.md)). Padrão visual: [docs/ART.md](../docs/ART.md).
+Os arquivos marcados como gerados saem de `npm run build:research` a partir dos `dados.json` (detalhes em [docs/jogo/BEYBLADES.md](../docs/jogo/BEYBLADES.md#build)). Sons: `node scripts/synth.js <sons.json> <pasta>` ([docs/arte/AUDIO.md](../docs/arte/AUDIO.md)). Padrão visual: [docs/arte/ART.md](../docs/arte/ART.md).
 
 ## As temporadas
 
@@ -89,7 +89,7 @@ De cima para baixo:
 
 ## Atributos
 
-Sete atributos de 1 a 10 (Ataque, Defesa, Stamina, Velocidade, Peso, Equilíbrio, Resistência a KO), **calculados das peças** como a Takara pensava: estrelas oficiais de 0 a 4 por peça somadas (AR + WD + Base, mais Engine Gear e anéis extras) com 60% de peso, e física medida (massa, inércia, atrito da ponta, recoil, tipo de contato) com 40%. Velocidade, Peso, Equilíbrio e Resistência a KO vêm só das medidas. Um `ajuste_anime` por bey (–3 a +3, justificado no README) representa o desempenho no anime. Modelo completo e fontes: [docs/BEYBLADES.md](../docs/BEYBLADES.md#modelo-de-atributos-do-jogo) e [ATRIBUTOS-ORIGEM.md](ATRIBUTOS-ORIGEM.md); código em `src/beyblade/stats.js`.
+Sete atributos de 1 a 10 (Ataque, Defesa, Stamina, Velocidade, Peso, Equilíbrio, Resistência a KO), **calculados das peças** como a Takara pensava: estrelas oficiais de 0 a 4 por peça somadas (AR + WD + Base, mais Engine Gear e anéis extras) com 60% de peso, e física medida (massa, inércia, atrito da ponta, recoil, tipo de contato) com 40%. Velocidade, Peso, Equilíbrio e Resistência a KO vêm só das medidas. Um `ajuste_anime` por bey (–3 a +3, justificado no README) representa o desempenho no anime. Modelo completo e fontes: [docs/jogo/BEYBLADES.md](../docs/jogo/BEYBLADES.md#modelo-de-atributos-do-jogo) e [ATRIBUTOS-ORIGEM.md](ATRIBUTOS-ORIGEM.md); código em `src/beyblade/stats.js`.
 
 ## Fontes gerais
 - Beyblade Wiki (fandom): https://beyblade.fandom.com — páginas `Spin_Gear_System`, `Magnacore_System`, `Engine_Gear_System`, `Beystadium`, e as páginas individuais de cada personagem/beyblade/peça citadas em cada estudo.

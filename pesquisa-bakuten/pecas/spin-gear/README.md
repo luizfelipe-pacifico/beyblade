@@ -1,6 +1,6 @@
 # Catálogo: Spin Gears, Neo SGs, Engine Gears e Running Cores
 
-Categoria `spin-gear` de [`docs/BEYBLADES.md`](../../../docs/BEYBLADES.md). Inclui Spin Gears (SG) comuns e com gimmick, Neo SGs com núcleo, Engine Gears (EG), a Customize Gear do Zeus e os Running Cores (RC) do HMS. Mapa bey → peça em [`../_mapa/spin-gear.json`](../_mapa/spin-gear.json).
+Categoria `spin-gear` de [`docs/jogo/BEYBLADES.md`](../../../docs/jogo/BEYBLADES.md). Inclui Spin Gears (SG) comuns e com gimmick, Neo SGs com núcleo, Engine Gears (EG), a Customize Gear do Zeus e os Running Cores (RC) do HMS. Mapa bey → peça em [`../_mapa/spin-gear.json`](../_mapa/spin-gear.json).
 
 ## Decisão: uma peça = o que vem montado na bey
 

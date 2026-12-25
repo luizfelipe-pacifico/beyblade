@@ -8,7 +8,7 @@ As fontes são **Dela Gothic One 400** para cartelas e títulos principais e **B
 
 ## Fonte única dos tokens
 
-Edite [`design-system/tokens.json`](../design-system/tokens.json). As cores, campos de fera, escala tipográfica, espaçamento, geometria e curvas de movimento ficam nessa fonte. Execute:
+Edite [`design-system/tokens.json`](../../design-system/tokens.json). As cores, campos de fera, escala tipográfica, espaçamento, geometria e curvas de movimento ficam nessa fonte. Execute:
 
 ```sh
 node scripts/sync-design-tokens.js
@@ -67,7 +67,7 @@ As regras deste documento seguem os tokens implementados. O brief histórico em 
 
 ## Componentes do jogo
 
-Direção "Abertura do Anime" ([D-022](DECISIONS.md#d-022-direção-visual-abertura-do-anime-e-shadcnui-no-jogo)). Base de interface: shadcn/ui em `src/components/ui/`, ajustado aos tokens. Componentes próprios em `src/components/game/`, todos vistos funcionando em `/design-system`:
+Direção "Abertura do Anime" ([D-022](../projeto/DECISIONS.md#d-022-direção-visual-abertura-do-anime-e-shadcnui-no-jogo)). Base de interface: shadcn/ui em `src/components/ui/`, ajustado aos tokens. Componentes próprios em `src/components/game/`, todos vistos funcionando em `/design-system`:
 
 | Componente | Arquivo | Regra |
 | --- | --- | --- |

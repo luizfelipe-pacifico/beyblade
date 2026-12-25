@@ -414,7 +414,7 @@ export default function DesignSystemPage() {
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-end justify-between gap-6 px-6 py-14">
           <p className="cartela text-[clamp(2.5rem,6vw,4rem)] uppercase">Beyblade Arena</p>
           <p className="max-w-[48ch] text-base font-semibold">
-            Fonte da verdade: app/globals.css e docs/DESIGN_SYSTEM.md. Projeto de fã, sem fins lucrativos, não afiliado à Takara Tomy,
+            Fonte da verdade: app/globals.css e docs/arte/DESIGN_SYSTEM.md. Projeto de fã, sem fins lucrativos, não afiliado à Takara Tomy,
             Hasbro, Nelvana ou d-rights.
           </p>
         </div>

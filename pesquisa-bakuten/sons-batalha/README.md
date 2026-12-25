@@ -1,6 +1,6 @@
 # Sons de batalha
 
-Sons próprios, sintetizados a partir de [`sons.json`](sons.json) ([`docs/AUDIO.md`](../../docs/AUDIO.md)). Para regerar:
+Sons próprios, sintetizados a partir de [`sons.json`](sons.json) ([`docs/arte/AUDIO.md`](../../docs/arte/AUDIO.md)). Para regerar:
 
 ```
 node scripts/synth.js pesquisa-bakuten/sons-batalha/sons.json pesquisa-bakuten/sons-batalha/sons

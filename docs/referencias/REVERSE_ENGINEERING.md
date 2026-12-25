@@ -1,6 +1,6 @@
 # Engenharia reversa: Beyblade G-Revolution (GBA)
 
-Referência do jogo ([D-007](DECISIONS.md#d-007-rom-de-gba-como-referência-e-fonte-inicial-de-assets)). Aqui ficam as descobertas sobre a ROM: formato, onde estão os dados e o que já foi extraído. A ROM e os arquivos extraídos **nunca vão para o git**.
+Referência do jogo ([D-007](../projeto/DECISIONS.md#d-007-rom-de-gba-como-referência-e-fonte-inicial-de-assets)). Aqui ficam as descobertas sobre a ROM: formato, onde estão os dados e o que já foi extraído. A ROM e os arquivos extraídos **nunca vão para o git**.
 
 Outras referências, com doc próprio: o disco de PS1 *Bey Battle Tournament 2* em [`PS1.md`](PS1.md) e a ROM de DS *Beyblade: Metal Fusion* (só design de combate, extraída com `scripts/extract-nds.js`) em [`NDS_METAL_FUSION.md`](NDS_METAL_FUSION.md).
 
@@ -80,7 +80,7 @@ Os fundos são blocos **LZ77 da BIOS** (cabeçalho `0x10` + tamanho; 214 blocos 
 
 ### Controles e regras pelos textos do jogo
 
-As dicas do próprio jogo (`TIP: ...`, `0x08382924`–`0x08383676`, nos 5 idiomas) definem os comandos da batalha: **A** ataca (segurar carrega), **B** defende (segurar carrega), **L** pula, **R** esquiva, **L+R** segurados soltam a fera bit, **A+B** segurados ativam o Engine Gear e, depois de um "HIT!", ↑↓A / ←→A / →←A fazem combo forte, médio e fraco. Finais: "Ring out" e "Spin down" (`0x083836BC`, `0x083836EC`). Lançamento: "Premature launch" (`0x083A49D4`). Lançadores e ripcords quebram ("Your launcher has broken!", `0x083A3E18`). A tabela completa, com a proposta para o DualShock 4, está em [`GAME_FLOW.md`](GAME_FLOW.md#controles-da-batalha-rom-e-proposta-para-o-dualshock-4).
+As dicas do próprio jogo (`TIP: ...`, `0x08382924`–`0x08383676`, nos 5 idiomas) definem os comandos da batalha: **A** ataca (segurar carrega), **B** defende (segurar carrega), **L** pula, **R** esquiva, **L+R** segurados soltam a fera bit, **A+B** segurados ativam o Engine Gear e, depois de um "HIT!", ↑↓A / ←→A / →←A fazem combo forte, médio e fraco. Finais: "Ring out" e "Spin down" (`0x083836BC`, `0x083836EC`). Lançamento: "Premature launch" (`0x083A49D4`). Lançadores e ripcords quebram ("Your launcher has broken!", `0x083A3E18`). A tabela completa, com a proposta para o DualShock 4, está em [`GAME_FLOW.md`](../jogo/GAME_FLOW.md#controles-da-batalha-rom-e-proposta-para-o-dualshock-4).
 
 ### Quadros dos personagens principais
 

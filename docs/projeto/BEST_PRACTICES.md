@@ -1,6 +1,6 @@
 # Boas práticas de desenvolvimento
 
-Guia de referência do projeto **Beyblade Arena** (Node.js 24, Electron + Next.js, PostgreSQL no Docker via Prisma; jogo local para dois jogadores com controles). Arquitetura em [`ARCHITECTURE.md`](ARCHITECTURE.md). As regras curtas e obrigatórias ficam no [`CLAUDE.md`](../CLAUDE.md); aqui está o porquê e o detalhe.
+Guia de referência do projeto **Beyblade Arena** (Node.js 24, Electron + Next.js, PostgreSQL no Docker via Prisma; jogo local para dois jogadores com controles). Arquitetura em [`ARCHITECTURE.md`](../tecnico/ARCHITECTURE.md). As regras curtas e obrigatórias ficam no [`CLAUDE.md`](../../CLAUDE.md); aqui está o porquê e o detalhe.
 
 ---
 
@@ -17,7 +17,7 @@ Guia de referência do projeto **Beyblade Arena** (Node.js 24, Electron + Next.j
 
 ## 2. Fluxo de trabalho
 
-1. **Releia os docs.** Comece sempre por `docs/DECISIONS.md` e pelos docs do assunto da tarefa (ex.: input → `docs/CONTROLLERS.md`). Em tarefas longas, releia antes de cada decisão importante.
+1. **Releia os docs.** Comece sempre por `docs/projeto/DECISIONS.md` e pelos docs do assunto da tarefa (ex.: input → `docs/tecnico/CONTROLLERS.md`). Em tarefas longas, releia antes de cada decisão importante.
 2. **Entenda antes de mudar.** Leia o código envolvido.
 3. **Planeje** tarefas maiores (o que muda, em quais arquivos, como verificar).
 4. **Implemente em passos pequenos**, cada um verificável, **documentando durante o caminho** (seção 12): decisão tomada → `DECISIONS.md` na hora.
@@ -109,7 +109,7 @@ refactor(db): extract match queries into prepared statements
 
 ## 6. Banco de dados (PostgreSQL + Prisma)
 
-> Decisões D-011 e D-012. Schema, comandos e operação em [`DATABASE.md`](DATABASE.md).
+> Decisões D-011 e D-012. Schema, comandos e operação em [`DATABASE.md`](../tecnico/DATABASE.md).
 
 - **Só pelo Prisma Client.** Ele parametriza tudo por construção. SQL manual (agregações que o Prisma não expressa) **só com `prisma.$queryRaw` em template literal**; `$queryRawUnsafe` e concatenação de strings são proibidos.
 - **Um único `PrismaClient` por processo** (em `src/db.js`), criado no carregamento do módulo; nunca um por requisição.
@@ -158,7 +158,7 @@ refactor(db): extract match queries into prepared statements
 
 ### Gamepad API
 
-> Controle de referência: **DualShock 4 (PS4)**. Mapeamento de botões e cuidados específicos em [`CONTROLLERS.md`](CONTROLLERS.md).
+> Controle de referência: **DualShock 4 (PS4)**. Mapeamento de botões e cuidados específicos em [`CONTROLLERS.md`](../tecnico/CONTROLLERS.md).
 
 - **Não existem eventos de botão/eixo**, só `gamepadconnected`/`gamepaddisconnected`. É preciso fazer polling.
 - **Chame `navigator.getGamepads()` a cada tick.** Os objetos retornados são snapshots; guardar a referência congela os valores (no Chrome).
@@ -186,10 +186,10 @@ refactor(db): extract match queries into prepared statements
 - **XSS:** nomes de jogadores e qualquer texto vindo do usuário ou do banco vão para o DOM via `textContent`, nunca `innerHTML`.
 - **SQL injection:** só prepared statements (seção 6).
 - **Dependências:** poucas, atualizadas, `npm audit` periodicamente e `package-lock.json` versionado.
-- **Electron:** `contextIsolation` + `sandbox` + sem `nodeIntegration`, preload mínimo com `contextBridge`, validar o `sender` do IPC, bloquear navegação, sem `file://` (checklist completo em `docs/SECURITY.md`).
+- **Electron:** `contextIsolation` + `sandbox` + sem `nodeIntegration`, preload mínimo com `contextBridge`, validar o `sender` do IPC, bloquear navegação, sem `file://` (checklist completo em `docs/tecnico/SECURITY.md`).
 - **Mensagens de erro** genéricas para o cliente; detalhes só no log do servidor.
 - **CSP** (`Content-Security-Policy`) se o app for servido além de localhost.
-- Detalhes e decisões específicas ficam em `docs/SECURITY.md`.
+- Detalhes e decisões específicas ficam em `docs/tecnico/SECURITY.md`.
 
 ## 10. Testes
 
@@ -211,7 +211,7 @@ Um teste de regressão garante que um bug corrigido **nunca volte**. Fluxo obrig
 3. **Corrija o código**, na causa e não no sintoma.
 4. **Veja o teste passar**, junto com a suíte inteira (`npm test` verde).
 5. **Mantenha o teste para sempre.** Nunca apague um teste de regressão para "fazer passar".
-6. **Documente a causa** no doc do assunto se ela não for óbvia (ex.: comportamento estranho do DualShock 4 → `docs/CONTROLLERS.md`).
+6. **Documente a causa** no doc do assunto se ela não for óbvia (ex.: comportamento estranho do DualShock 4 → `docs/tecnico/CONTROLLERS.md`).
 7. **Commit** com `fix(escopo): ...` contendo o teste e a correção juntos.
 
 Exemplo:
@@ -241,7 +241,7 @@ Se o bug não for reproduzível em teste automático (ex.: depende do hardware d
 - Canvas: desenhe só o necessário, reutilize objetos, pré-carregue imagens e sons antes da partida.
 - Imagens otimizadas (WebP/PNG comprimido, dimensões adequadas); nada de imagens de vários MB no jogo.
 - No servidor: prepared statements reutilizados, índices, listagens paginadas.
-- **Notebook sem placa de vídeo (GPU integrada) é o alvo mínimo.** Arena e fundos estáticos desenhados uma vez em canvas fora da tela; sprites pré-renderizados em vez de caminhos complexos; sem `shadowBlur`/`filter` por frame; teto de `devicePixelRatio`; teto de partículas com object pool; presets de qualidade. Detalhes em [`ARCHITECTURE.md`](ARCHITECTURE.md#8-renderização-e-performance-em-notebook-sem-placa-de-vídeo).
+- **Notebook sem placa de vídeo (GPU integrada) é o alvo mínimo.** Arena e fundos estáticos desenhados uma vez em canvas fora da tela; sprites pré-renderizados em vez de caminhos complexos; sem `shadowBlur`/`filter` por frame; teto de `devicePixelRatio`; teto de partículas com object pool; presets de qualidade. Detalhes em [`ARCHITECTURE.md`](../tecnico/ARCHITECTURE.md#8-renderização-e-performance-em-notebook-sem-placa-de-vídeo).
 
 ## 12. Documentação
 
@@ -249,14 +249,14 @@ O projeto é desenvolvido com apoio de IA, que **não lembra de sessões anterio
 
 ### Documentação contínua
 
-- **Documente durante o processo, não no fim.** Quando uma decisão é tomada, ela vai para `docs/DECISIONS.md` na hora. Exemplo real: "vamos jogar com controle de PS4" virou a decisão [D-001](DECISIONS.md#d-001-controle-principal-é-o-dualshock-4-ps4) e gerou o `docs/CONTROLLERS.md`.
+- **Documente durante o processo, não no fim.** Quando uma decisão é tomada, ela vai para `docs/projeto/DECISIONS.md` na hora. Exemplo real: "vamos jogar com controle de PS4" virou a decisão [D-001](DECISIONS.md#d-001-controle-principal-é-o-dualshock-4-ps4) e gerou o `docs/tecnico/CONTROLLERS.md`.
 - **Assunto novo sem doc → crie um `.md` novo em `docs/`** (ex.: `PHYSICS.md`, `AUDIO.md`, `BEYBLADES.md`) e adicione-o à tabela abaixo e à lista do `CLAUDE.md`.
 - **Registre descobertas**, não só decisões: limitações de navegador, valores calibrados (deadzone, atrito, velocidade), causas de bugs.
 - **Decisões não se apagam:** quando mudam, uma nova entrada substitui a antiga, que fica marcada como substituída.
 
 ### Sempre reler
 
-- No início de toda tarefa: `docs/DECISIONS.md` + docs do assunto.
+- No início de toda tarefa: `docs/projeto/DECISIONS.md` + docs do assunto.
 - Em tarefas longas: releia antes de decisões importantes, para não contradizer algo já decidido.
 - Se o código e o doc discordarem, descubra qual está certo e corrija o outro.
 
@@ -266,14 +266,14 @@ Atualize no mesmo commit da mudança:
 
 | Arquivo                 | Atualize quando...                                       |
 | ----------------------- | -------------------------------------------------------- |
-| `docs/DECISIONS.md`     | Qualquer decisão de produto ou técnica (ler sempre primeiro) |
-| `docs/CONTROLLERS.md`   | Mudar mapeamentos, suporte a controles ou input          |
+| `docs/projeto/DECISIONS.md`     | Qualquer decisão de produto ou técnica (ler sempre primeiro) |
+| `docs/tecnico/CONTROLLERS.md`   | Mudar mapeamentos, suporte a controles ou input          |
 | `README.md`             | Mudar instalação, execução ou requisitos                 |
-| `docs/ARCHITECTURE.md`  | Mudar estrutura de pastas, módulos ou fluxo de dados     |
-| `docs/DATABASE.md`      | Mudar schema, migrações ou PRAGMAs                       |
-| `docs/SECURITY.md`      | Mudar validação, exposição de rede ou dependências       |
-| `docs/ROADMAP.md`       | Concluir, adicionar ou repriorizar funcionalidades       |
-| `docs/BEST_PRACTICES.md`| Adotar ou abandonar uma prática                          |
+| `docs/tecnico/ARCHITECTURE.md`  | Mudar estrutura de pastas, módulos ou fluxo de dados     |
+| `docs/tecnico/DATABASE.md`      | Mudar schema, migrações ou PRAGMAs                       |
+| `docs/tecnico/SECURITY.md`      | Mudar validação, exposição de rede ou dependências       |
+| `docs/projeto/ROADMAP.md`       | Concluir, adicionar ou repriorizar funcionalidades       |
+| `docs/projeto/BEST_PRACTICES.md`| Adotar ou abandonar uma prática                          |
 | `CLAUDE.md`             | Surgir uma regra que precisaria ser repetida toda sessão |
 
 Documentação desatualizada é pior que nenhuma: corrija ou apague.
@@ -285,7 +285,7 @@ Documentação desatualizada é pior que nenhuma: corrija ou apague.
 
 ## 14. Checklist de "pronto"
 
-- [ ] Docs relidos no início e decisões tomadas registradas em `docs/DECISIONS.md`.
+- [ ] Docs relidos no início e decisões tomadas registradas em `docs/projeto/DECISIONS.md`.
 - [ ] Funciona de verdade em `http://localhost:5000` (testado com DualShock 4 e/ou teclado).
 - [ ] Entradas novas validadas no servidor.
 - [ ] `npm test` verde, com teste de regressão para todo bug corrigido.

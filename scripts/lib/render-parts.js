@@ -1,7 +1,7 @@
 import { isRunningCore, tipTypeFromName } from '../../src/beyblade/tips.js';
 
-// SVG generator for parts, assembled beys, exploded views and launchers (docs/ART.md).
-// Everything is drawn in millimetres; `forma` follows the contract in docs/BEYBLADES.md.
+// SVG generator for parts, assembled beys, exploded views and launchers (docs/arte/ART.md).
+// Everything is drawn in millimetres; `forma` follows the contract in docs/jogo/BEYBLADES.md.
 
 const INK = '#0d1226';
 const PAPER = '#f4f1ea';
@@ -522,7 +522,7 @@ export function renderLauncher(launcher) {
   return frame(w, h, s, launcher.nome);
 }
 
-// Ripcord seen from above: toothed strip at real length plus the handle (docs/BEYBLADES.md).
+// Ripcord seen from above: toothed strip at real length plus the handle (docs/jogo/BEYBLADES.md).
 export function renderRipcord(ripcord) {
   const fm = ripcord.forma ?? {};
   const L = num(ripcord.medidas?.comprimento_mm) ?? fm.comprimento_mm ?? 300;

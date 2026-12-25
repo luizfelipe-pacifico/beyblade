@@ -1,6 +1,6 @@
 # Catálogo: Weight Disks
 
-Categoria `weight-disk` de [`docs/BEYBLADES.md`](../../../docs/BEYBLADES.md). Mapa bey → peça em [`../_mapa/weight-disk.json`](../_mapa/weight-disk.json).
+Categoria `weight-disk` de [`docs/jogo/BEYBLADES.md`](../../../docs/jogo/BEYBLADES.md). Mapa bey → peça em [`../_mapa/weight-disk.json`](../_mapa/weight-disk.json).
 
 ## Peças
 

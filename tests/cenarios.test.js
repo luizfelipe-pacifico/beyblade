@@ -4,7 +4,7 @@ import { ALEATORIA, CENARIOS, cenario, regrasDe, resolverArena } from '../src/co
 import { createMatch, stepMatch } from '../src/sim/match.js';
 import { ARENA_RADIUS as R, DT, PHYSICS, POCKETS } from '../src/sim/constants.js';
 
-// Cenários do anime (D-039, docs/CENARIOS.md).
+// Cenários do anime (D-039, docs/jogo/CENARIOS.md).
 const attrs = { ataque: 6, defesa: 6, stamina: 6, velocidade: 6, peso: 6, equilibrio: 6, resistencia_knockout: 6 };
 const bey = (over = {}) => ({ slug: 't', nome: 'T', tipo: 'balance', rotacao: 'direita', atributos: attrs, medidas: { diametro_mm: 46, peso_g: 38 }, ponta: 'semi-flat', ...over });
 const ticks = (s) => Math.round(s / DT);

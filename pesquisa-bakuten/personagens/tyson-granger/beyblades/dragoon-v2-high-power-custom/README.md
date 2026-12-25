@@ -38,7 +38,7 @@
 | Equilíbrio | 7,3 | — | **7,3** |
 | Resistência a KO | 6,4 | +1 | **7,4** |
 
-Calculado por `src/beyblade/stats.js` a partir de: ponta semi-flat (atrito 0,3), contato spike (recoil 0,8). Modelo em [docs/BEYBLADES.md](../../../../../docs/BEYBLADES.md).
+Calculado por `src/beyblade/stats.js` a partir de: ponta semi-flat (atrito 0,3), contato spike (recoil 0,8). Modelo em [docs/jogo/BEYBLADES.md](../../../../../docs/jogo/BEYBLADES.md).
 
 ### Fera bit em cima da bey
 

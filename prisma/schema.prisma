@@ -1,4 +1,4 @@
-// Schema do banco do jogo (PostgreSQL). Documentação: docs/DATABASE.md.
+// Schema do banco do jogo (PostgreSQL). Documentação: docs/tecnico/DATABASE.md.
 // Toda mudança aqui vira uma migração nova com `npm run db:migrate -- --name <nome>`.
 
 generator client {

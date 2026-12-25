@@ -4,21 +4,22 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 
 ## Contexto: sempre reler os docs
 
-- **No início de toda tarefa**, releia `docs/DECISIONS.md` e os docs relacionados ao que vai mexer (ex.: input → `docs/CONTROLLERS.md`). Em tarefas longas, releia de novo antes de decisões importantes. Os docs são a memória do projeto entre sessões.
-- **Decisões já registradas valem.** Não contradiga uma decisão de `docs/DECISIONS.md` sem perguntar; se ela mudar, registre uma nova entrada que substitua a anterior.
+- **Sessão nova ou depois de `/clear`:** leia primeiro [`memory-ai/README.md`](memory-ai/README.md) e, para personagem 3D, todos os arquivos dela, na ordem indicada (D-086). Atualize `memory-ai/estado.md` ao terminar cada tarefa.
+- **No início de toda tarefa**, releia `docs/projeto/DECISIONS.md` e os docs relacionados ao que vai mexer (ex.: input → `docs/tecnico/CONTROLLERS.md`). Em tarefas longas, releia de novo antes de decisões importantes. Os docs são a memória do projeto entre sessões.
+- **Decisões já registradas valem.** Não contradiga uma decisão de `docs/projeto/DECISIONS.md` sem perguntar; se ela mudar, registre uma nova entrada que substitua a anterior.
 - Decisões atuais que mais afetam o código: o jogo é feito para **dois controles DualShock 4 (PS4)**, com teclado como fallback (D-001); testes rodam automaticamente antes de todo push (D-003); Electron + Next.js (D-004); simulação separada do render para virar 3D depois (D-006); Prisma (D-011) com PostgreSQL no Docker só no desenvolvimento (D-012) e SQLite no `.exe` (D-014).
 
 ## Documentação contínua
 
-- **Documente durante o trabalho, não no fim.** Toda decisão, requisito ou preferência que o usuário disser (ex.: "vamos jogar com controle de PS4") vira uma entrada em `docs/DECISIONS.md` na hora.
+- **Documente durante o trabalho, não no fim.** Toda decisão, requisito ou preferência que o usuário disser (ex.: "vamos jogar com controle de PS4") vira uma entrada em `docs/projeto/DECISIONS.md` na hora.
 - Descobertas técnicas (limitações de navegador, bugs e causas, valores calibrados) vão no doc do assunto. Se o assunto não tiver doc, **crie um novo `.md` em `docs/`** e adicione-o à lista da seção Documentação.
-- **Nunca deixe documentação desatualizada (pedido do usuário, D-062).** Todo comando do usuário termina com os docs atingidos atualizados no mesmo commit: doc do assunto, `docs/ROADMAP.md`, este arquivo (comando, estrutura ou doc novo) e `docs/DECISIONS.md` se mudou regra ou preferência.
-- **Mapeie os processos.** Antes de criar algo, siga a esteira em `docs/PROCESSOS.md`; se não houver e o trabalho for se repetir, crie-a junto com a entrega. Ao terminar, anote o que deu retrabalho e otimize a esteira.
+- **Nunca deixe documentação desatualizada (pedido do usuário, D-062).** Todo comando do usuário termina com os docs atingidos atualizados no mesmo commit: doc do assunto, `docs/projeto/ROADMAP.md`, este arquivo (comando, estrutura ou doc novo) e `docs/projeto/DECISIONS.md` se mudou regra ou preferência.
+- **Mapeie os processos.** Antes de criar algo, siga a esteira em `docs/projeto/PROCESSOS.md`; se não houver e o trabalho for se repetir, crie-a junto com a entrega. Ao terminar, anote o que deu retrabalho e otimize a esteira.
 
 ## Stack
 
 - Node.js **>= 24.11**, ES Modules (`"type": "module"`)
-- Electron **45** + Next.js **16** / React **19** (D-004); a arquitetura alvo está em `docs/ARCHITECTURE.md`
+- Electron **45** + Next.js **16** / React **19** (D-004); a arquitetura alvo está em `docs/tecnico/ARCHITECTURE.md`
 - PostgreSQL **18** em Docker (`docker-compose.yml`, `127.0.0.1:5434`), **só para desenvolvimento e testes em localhost** (D-012)
 - SQLite no `.exe` empacotado, em `app.getPath('userData')` (D-014); `src/db.js` usa só recursos comuns aos dois bancos
 - Prisma ORM **7** com `@prisma/adapter-pg`; client gerado em `src/generated/prisma/` (D-011)
@@ -30,10 +31,12 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - `pnpm run dev:all` (ou `npm run dev:all`): banco no Docker, jogo na 5000, landing na 3000 e a janela do Electron com o jogo; fechar a janela encerra tudo
 - `npm run dev`: servidor que reinicia só quando `server.js`, `src/db.js` ou `src/validate.js` mudam (o resto do app já tem recarga do Next; vigiar tudo entrava em laço com o `.next/`)
 - `npm start`: servidor normal
-- `npm run playtest`: joga partidas automáticas e confere física e equilíbrio (`docs/PLAYTEST.md`); rode depois de mexer em física ou regras
-- `npm run cpu:duelo -- --p1 <bey> --p2 <bey> --n1 <1-5> --n2 <1-5> [--log]`: duas CPUs batalham sem tela, com relatório do comportamento (`docs/IA.md`)
+- `npm run playtest`: joga partidas automáticas e confere física e equilíbrio (`docs/jogo/PLAYTEST.md`); rode depois de mexer em física ou regras
+- `npm run cpu:duelo -- --p1 <bey> --p2 <bey> --n1 <1-5> --n2 <1-5> [--log]`: duas CPUs batalham sem tela, com relatório do comportamento (`docs/jogo/IA.md`)
 - `npm run art:personagens3d [-- <slug>]`: gera os personagens 3D no Blender + MPFB (`scripts/blender/`) e otimiza; precisa do Blender (`$BLENDER`, `PATH` ou `~/Tools/blender-*`) (D-059)
-- `npm run art:3d`: otimiza os `.glb` de `assets/3d/` (Blender/MPFB) para `public/3d/`, dentro do orçamento de GPU integrada (D-057, D-058; `docs/ART.md`)
+- `npm run art:novo -- <slug> "<Nome>" [--local]`: abre a ficha de um personagem 3D novo; `--local` deixa fora do git (D-084, D-085)
+- `npm run art:prova`: gera dois bonecos bem diferentes do piloto e roda neles os testes do modelo; rode sempre que mexer em `scripts/blender/`
+- `npm run art:3d`: otimiza os `.glb` de `assets/3d/` (Blender/MPFB) para `public/3d/`, dentro do orçamento de GPU integrada (D-057, D-058; `docs/arte/ART.md`)
 - `npm test`: roda todos os testes (`node --test`, arquivos `tests/*.test.js`)
 - `npm run db:up` / `db:down`: sobe/para o PostgreSQL no Docker (precisa do Docker Desktop e do `.env`, copiado de `.env.example`)
 - `npm run db:migrate -- --name <nome>`: nova migração (dev); `npm run db:deploy`: aplica migrações pendentes; `npm run db:studio`: Prisma Studio
@@ -47,15 +50,16 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - `docker-compose.yml`: PostgreSQL; `.env` (fora do git) com credenciais e `DATABASE_URL`
 - `src/validate.js`: validação de tudo que chega pela API (`parse*` retorna `{ value }` ou `{ error }`)
 - `app/(jogo)/`: telas do jogo com as abas Início, Personagens e Batalha; `app/design-system/`: galeria do design system
-- `electron/main.js`: janela do Electron (segurança em `docs/SECURITY.md`); `scripts/dev-all.js`: o `dev:all`
-- `scripts/blender/`: geração dos personagens 3D (Python do Blender) e `personagens-3d.json`, `proporcoes.json` (crânio e corpo, com fontes), com o lançador padrão em `lancador.py` (D-061), as camadas de detalhe em `detalhe.py` (D-067) o caimento da roupa em `caimento.py` (D-073) e o balanço dela em `pano.py` (D-080); `public/3d/` com os `.glb` otimizados (versionados)
+- `electron/main.js`: janela do Electron (segurança em `docs/tecnico/SECURITY.md`); `scripts/dev-all.js`: o `dev:all`
+- `scripts/blender/`: geração dos personagens 3D (Python do Blender) e `personagens-3d.json`, `proporcoes.json` (crânio e corpo, com fontes), com o lançador padrão em `lancador.py` (D-061), as camadas de detalhe em `detalhe.py` (D-067) o caimento da roupa em `caimento.py` (D-073) e o balanço dela em `pano.py` (D-080), penteados em `cabelos.py` (D-084), e lançador e bey em superfície dura com `mecanica.py` e `bey.py` (D-083); `public/3d/` com os `.glb` otimizados (versionados)
 - `src/sim/` (simulação, sem DOM), `src/input/` (controle e teclado → `InputFrame`), `src/render/` (canvas, personagem 3D e `efeito-lancamento.js`), `src/components/game/` (telas e HUD)
 - `public/art/`, `public/audio/` e `src/content/beys.generated.json`: gerados por `scripts/sync-art.js` (fora do git)
 - `tests/`: testes (`*.test.js`), incluindo os de regressão
 - `.githooks/pre-push`: roda `npm test` antes de todo push (ativado por `core.hooksPath`)
 - `src/generated/prisma/`: client gerado pelo `prisma generate` (**nunca versionar**)
 - `pesquisa-bakuten/`: material de referência (imagens de terceiros); não usar no jogo sem verificar a licença
-- `docs/`: documentação; veja a seção Documentação
+- `memory-ai/`: memória da IA (preferências do usuário, esteira, receitas, armadilhas, estado)
+- `docs/`: documentação em subpastas; índice em `docs/README.md`
 
 ## Porta
 
@@ -75,13 +79,13 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 ## Regras de código
 
 - ES Modules e prefixo `node:` nos módulos nativos (`node:fs`, `node:path`).
-- Prefira recursos nativos do Node (`node:test`, `--watch`, `process.loadEnvFile`) a dependências novas; justifique qualquer dependência adicionada em `docs/SECURITY.md`.
+- Prefira recursos nativos do Node (`node:test`, `--watch`, `process.loadEnvFile`) a dependências novas; justifique qualquer dependência adicionada em `docs/tecnico/SECURITY.md`.
 - Valide toda entrada da API em `src/validate.js` (allowlist) antes de usar ou gravar. Erros no formato `{ "error": "mensagem" }`, com o status HTTP correto.
 - Banco **só pelo Prisma Client**; SQL manual só com `prisma.$queryRaw` em template literal (parametrizado), **nunca** `$queryRawUnsafe` nem concatenação. Várias escritas relacionadas vão em uma transação (`create` aninhado ou `$transaction`).
 - Mudanças de schema via `prisma migrate dev` (migração versionada em `prisma/migrations/`); nunca edite uma migração já aplicada.
 - Texto vindo do usuário (nomes de jogadores etc.) entra no DOM via `textContent`, nunca `innerHTML`.
 - Game loop com `requestAnimationFrame` + timestep fixo; lógica de simulação separada da renderização.
-- Gamepad: controle de referência é o DualShock 4 (mapeamento em `docs/CONTROLLERS.md`); chame `navigator.getGamepads()` a cada tick (não guarde o objeto), trate slots `null`, aplique deadzone e mantenha o teclado como fallback.
+- Gamepad: controle de referência é o DualShock 4 (mapeamento em `docs/tecnico/CONTROLLERS.md`); chame `navigator.getGamepads()` a cada tick (não guarde o objeto), trate slots `null`, aplique deadzone e mantenha o teclado como fallback.
 - Textos da interface e mensagens de erro da API em português; código, nomes e commits em inglês.
 - Siga o estilo do código existente: comentários curtos, só para explicar o porquê.
 
@@ -102,37 +106,38 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 
 - Antes de dar uma tarefa por concluída: `npm test` verde e o app testado de verdade em `http://localhost:5000` (com DualShock 4 e/ou teclado), com o banco no ar (`npm run db:up`).
 
-- Animação ou cena 3D nova ou alterada? Passe pela lista de conferência de `docs/ANIMACAO.md` (D-063).
+- Animação ou cena 3D nova ou alterada? Passe pela lista de conferência de `docs/personagens-3d/ANIMACAO.md` (D-063).
 - **Mudou a aparência de algo? Valide sempre no localhost pelo Chrome do usuário (extensão)**: ele acompanha e dá instruções no processo. Personagens 3D: `http://localhost:5000/design-system/personagens-3d`.
-- Personagem 3D mudou? Compare com a ficha dele (personagens são originais, D-064), liste os principais pontos que destoam e corrija antes de concluir (D-060; passo a passo em `docs/ART.md`).
+- Personagem 3D mudou? Compare com a ficha dele (personagens são originais, D-064), liste os principais pontos que destoam e corrija antes de concluir (D-060; passo a passo em `docs/arte/ART.md`).
 
 ## Documentação
 
 Atualize no mesmo commit da mudança (e crie novos arquivos quando surgir um assunto sem doc):
 
-- `docs/DECISIONS.md`: registro de decisões (ler sempre primeiro)
-- `docs/PROCESSOS.md`: esteiras padrão (todo pedido, personagem 3D, card 3:4 com Gemini, bug, física) e aprendizados
-- `docs/ANIMACAO.md`: regras de animação (12 princípios de Thomas e Johnston, da Disney) e de luz, com lista de conferência
-- `docs/ANATOMIA.md`: o que cada articulação faz, limites e como o script os respeita (D-082)
-- `docs/ART.md`: padrão visual, retratos, ícone e geração dos personagens 3D
-- `docs/AUDIO.md`: sons sintetizados e receitas
-- `docs/BEYBLADES.md`: catálogo, peças, lançadores e cálculo dos atributos
-- `docs/DESIGN_SYSTEM.md`: identidade, tokens e componentes
-- `docs/CONTROLLERS.md`: DualShock 4, mapeamentos, Gamepad API
-- `docs/ARCHITECTURE.md`: estrutura, módulos, fluxo de dados
-- `docs/DATABASE.md`: schema, migrações, operação do PostgreSQL no Docker
-- `docs/SECURITY.md`: validação, exposição de rede, dependências
-- `docs/ROADMAP.md`: funcionalidades concluídas ou planejadas
-- `docs/BEST_PRACTICES.md`: guia completo de boas práticas (leia antes de tarefas maiores)
-- `docs/REVERSE_ENGINEERING.md`: ROM de GBA de referência, descobertas e extração de dados/assets
-- `docs/GAME_FLOW.md`: telas da partida (personagem, bey, P2/CPU, arena, entrada, lançamento, batalha) e controles da batalha
-- `docs/LAUNCH.md`: lançamento no ritmo estilo Beyblade Burst app (mira, 10 batidas, energia, Lançamento Perfeito), pesquisa e contrato com o sim
-- `docs/BEY_BEHAVIOR.md`: comportamento na arena por tipo (ataque, equilíbrio, defesa, resistência) e aparência da arena estilo Burst
-- `docs/CI.md`: GitHub Actions (testes em Linux e Windows, builds, auditoria), Dependabot e próximos processos
-- `docs/PS1.md`: jogo de PS1 (Bey Battle Tournament 2) como segunda referência, extraído fora do repositório
-- `docs/NDS_METAL_FUSION.md`: jogo de DS (Beyblade: Metal Fusion) como referência de design de combate (controles, fluxo, vitória, medidores); extraído fora do repositório, sem usar beys/personagens
-- `docs/CENARIOS.md`: lugares clássicos do anime (episódio, visual, regra) e os que já viraram estádio no jogo
-- `docs/PLAYTEST.md`: como testar jogando (playtest automático e na tela), princípios de física e o que já foi achado
-- `docs/IA.md`: como a CPU raciocina, níveis, CPU × CPU por comando e pontos de melhoria
-- `docs/PERSONAGENS.md`: personalidade (G-Revolution), bordões e golpes com fonte (EN, JP, PT-BR) e sugestões de falas e de perfil de CPU para os 10 personagens do elenco
-- `docs/SKILLS.md`: skills e plugins do Claude Code disponíveis e recomendados, com o uso de cada um no projeto
+- `docs/projeto/DECISIONS.md`: registro de decisões (ler sempre primeiro)
+- `docs/projeto/PROCESSOS.md`: esteiras padrão (todo pedido, personagem 3D, card 3:4 com Gemini, bug, física) e aprendizados
+- `docs/projeto/ROADMAP.md`: funcionalidades concluídas ou planejadas
+- `docs/projeto/BEST_PRACTICES.md`: guia completo de boas práticas (leia antes de tarefas maiores)
+- `docs/projeto/CI.md`: GitHub Actions (testes em Linux e Windows, builds, auditoria), Dependabot e próximos processos
+- `docs/projeto/SKILLS.md`: skills e plugins do Claude Code disponíveis e recomendados, com o uso de cada um no projeto
+- `docs/jogo/BEYBLADES.md`: catálogo, peças, lançadores e cálculo dos atributos
+- `docs/jogo/GAME_FLOW.md`: telas da partida (personagem, bey, P2/CPU, arena, entrada, lançamento, batalha) e controles da batalha
+- `docs/jogo/LAUNCH.md`: lançamento no ritmo estilo Beyblade Burst app (mira, 10 batidas, energia, Lançamento Perfeito), pesquisa e contrato com o sim
+- `docs/jogo/BEY_BEHAVIOR.md`: comportamento na arena por tipo (ataque, equilíbrio, defesa, resistência) e aparência da arena estilo Burst
+- `docs/jogo/CENARIOS.md`: lugares clássicos do anime (episódio, visual, regra) e os que já viraram estádio no jogo
+- `docs/jogo/PLAYTEST.md`: como testar jogando (playtest automático e na tela), princípios de física e o que já foi achado
+- `docs/jogo/IA.md`: como a CPU raciocina, níveis, CPU × CPU por comando e pontos de melhoria
+- `docs/jogo/PERSONAGENS.md`: personalidade (G-Revolution), bordões e golpes com fonte (EN, JP, PT-BR) e sugestões de falas e de perfil de CPU para os 10 personagens do elenco
+- `docs/tecnico/CONTROLLERS.md`: DualShock 4, mapeamentos, Gamepad API
+- `docs/tecnico/ARCHITECTURE.md`: estrutura, módulos, fluxo de dados
+- `docs/tecnico/DATABASE.md`: schema, migrações, operação do PostgreSQL no Docker
+- `docs/tecnico/SECURITY.md`: validação, exposição de rede, dependências
+- `docs/arte/ART.md`: padrão visual dos SVGs, retratos e ícone
+- `docs/arte/AUDIO.md`: sons sintetizados e receitas
+- `docs/arte/DESIGN_SYSTEM.md`: identidade, tokens e componentes
+- `docs/personagens-3d/ANIMACAO.md`: regras de animação (12 princípios de Thomas e Johnston, da Disney) e de luz, com lista de conferência
+- `docs/personagens-3d/ANATOMIA.md`: o que cada articulação faz, limites e como o script os respeita (D-082)
+- `docs/personagens-3d/PERSONAGENS_3D.md`: Blender, gerador, orçamento e otimização dos personagens 3D
+- `docs/referencias/REVERSE_ENGINEERING.md`: ROM de GBA de referência, descobertas e extração de dados/assets
+- `docs/referencias/PS1.md`: jogo de PS1 (Bey Battle Tournament 2) como segunda referência, extraído fora do repositório
+- `docs/referencias/NDS_METAL_FUSION.md`: jogo de DS (Beyblade: Metal Fusion) como referência de design de combate (controles, fluxo, vitória, medidores); extraído fora do repositório, sem usar beys/personagens

@@ -1,4 +1,4 @@
-// Cenários clássicos do anime adaptados para estádios do jogo (D-039; mapa completo em docs/CENARIOS.md).
+// Cenários clássicos do anime adaptados para estádios do jogo (D-039; mapa completo em docs/jogo/CENARIOS.md).
 // Módulo puro (sem DOM): a seleção lê a lista para montar a grade e a batalha resolve o parâmetro arena.
 // A arte é toda própria e desenhada em código; nenhum quadro do anime é usado.
 //

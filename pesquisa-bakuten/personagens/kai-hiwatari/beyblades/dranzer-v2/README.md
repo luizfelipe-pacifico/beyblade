@@ -40,7 +40,7 @@
 | Equilíbrio | 6 | — | **6** |
 | Resistência a KO | 5,3 | — | **5,3** |
 
-Calculado por `src/beyblade/stats.js` a partir de: ponta sharp (atrito 0,2), contato upper (recoil 0,4), peso do WD na equilibrado. Modelo em [docs/BEYBLADES.md](../../../../../docs/BEYBLADES.md).
+Calculado por `src/beyblade/stats.js` a partir de: ponta sharp (atrito 0,2), contato upper (recoil 0,4), peso do WD na equilibrado. Modelo em [docs/jogo/BEYBLADES.md](../../../../../docs/jogo/BEYBLADES.md).
 
 ### Fera bit em cima da bey
 

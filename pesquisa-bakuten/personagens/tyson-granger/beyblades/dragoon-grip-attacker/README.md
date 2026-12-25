@@ -37,7 +37,7 @@
 | Equilíbrio | 5,3 | — | **5,3** |
 | Resistência a KO | 5,2 | — | **5,2** |
 
-Calculado por `src/beyblade/stats.js` a partir de: ponta grip (atrito 0,9), contato smash (recoil 0,3), peso do WD na periferia. Modelo em [docs/BEYBLADES.md](../../../../../docs/BEYBLADES.md).
+Calculado por `src/beyblade/stats.js` a partir de: ponta grip (atrito 0,9), contato smash (recoil 0,3), peso do WD na periferia. Modelo em [docs/jogo/BEYBLADES.md](../../../../../docs/jogo/BEYBLADES.md).
 <!-- auto:fim -->
 
 | Campo | Valor |

@@ -1,6 +1,6 @@
 # Brief: fase 2 dos READMEs de beyblades (narrativa + ajuste do anime)
 
-Leia antes: `CLAUDE.md`, `docs/BEYBLADES.md` (principalmente "Modelo de atributos do jogo"), `pesquisa-bakuten/ATRIBUTOS-ORIGEM.md` e `pesquisa-bakuten/INDICE.md`.
+Leia antes: `CLAUDE.md`, `docs/jogo/BEYBLADES.md` (principalmente "Modelo de atributos do jogo"), `pesquisa-bakuten/ATRIBUTOS-ORIGEM.md` e `pesquisa-bakuten/INDICE.md`.
 
 Cada README de bey agora começa com um **bloco gerado** entre `<!-- auto:inicio ... -->` e `<!-- auto:fim -->`: ficha, tabela de peças (catálogo em `pesquisa-bakuten/pecas/`), vista explodida e atributos calculados. **Nunca edite esse bloco nem rode `npm run build:research`** (o coordenador roda no fim; rodar em paralelo apaga o trabalho dos outros). Não edite o `dados.json` exceto o campo `ajuste_anime`.
 

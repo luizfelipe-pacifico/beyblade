@@ -1,4 +1,4 @@
-# Banco do jogo: PostgreSQL em container (ver docs/DATABASE.md).
+# Banco do jogo: PostgreSQL em container (ver docs/tecnico/DATABASE.md).
 # Suba com `npm run db:up`. As variáveis vêm do .env (copie de .env.example).
 name: beyblade
 

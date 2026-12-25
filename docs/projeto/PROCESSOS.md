@@ -19,17 +19,15 @@ Cada criação repetida tem uma esteira aqui (D-062). Siga os passos na ordem, e
 
 ## Personagem 3D
 
-Detalhes em [`ART.md`](ART.md#personagens-3d-d-057).
+O passo a passo, com comando e critério de cada etapa, está em [`memory-ai/esteira.md`](../../memory-ai/esteira.md); o gerador, em [`PERSONAGENS_3D.md`](../personagens-3d/PERSONAGENS_3D.md). Em resumo:
 
-1. **Ficha:** personagem original, com nome, idade, altura, personalidade, silhueta, cabelo, roupa e paleta. Personagem de terceiros não é modelado nem adaptado com pequenas trocas.
-2. **Dados:** entrada em `scripts/blender/personagens-3d.json` (corpo, crânio, estilo, cores).
-3. **Peças próprias:** cabelo e acessórios que dão a silhueta. O lançador é o padrão, só com cores próprias (D-061).
-4. **Gerar:** `npm run art:personagens3d -- <slug>`.
-5. **Validar no localhost, no Chrome do usuário pela extensão**, em `/design-system/personagens-3d`, a cada rodada: ele acompanha e dá instruções no meio do processo.
-   Comparar com a ficha (D-060): frente, lado, 3/4 e rosto, em tamanho grande. Listar o que destoa, dar nota de 0 a 10 por item, corrigir e repetir até 9 ou mais (D-066). Com imagem de referência, comparar lado a lado, no mesmo tamanho. A nota que vale é a do usuário.
-6. **Animação e luz:** passar pela lista de [`ANIMACAO.md`](ANIMACAO.md) (D-063).
-7. **No jogo:** seleção, pose de lançamento e entrada na arena.
-8. **Card:** esteira abaixo.
+1. **Referências e ficha** ([`PERSONAGENS.md`](../jogo/PERSONAGENS.md)): original, ou do anime só no PC do usuário (D-085).
+2. **Abrir:** `npm run art:novo -- <slug> "<Nome>"` e preencher ([`memory-ai/ficha.md`](../../memory-ai/ficha.md)).
+3. **Gerar:** `npm run art:personagens3d -- <slug>`.
+4. **Conferir no Chrome do usuário**, nas folhas de `/design-system/personagens-3d?slug=<slug>&folha=corpo`, dar nota por item, corrigir e repetir até 9 (D-060, D-066). A nota que vale é a do usuário.
+5. **Animação e luz:** lista de [`ANIMACAO.md`](../personagens-3d/ANIMACAO.md).
+6. **Testar:** `npm test`. Mexeu no gerador, também `npm run art:prova`.
+7. **No jogo** e, com o modelo aprovado, o card abaixo.
 
 ## Card do personagem (3:4)
 
@@ -49,7 +47,7 @@ Estado: definido pelo usuário e ainda não executado. Ajustar na primeira vez.
 
 ## Física, regras ou CPU
 
-1. Mudar em `src/sim/`. 2. `npm run playtest` ([`PLAYTEST.md`](PLAYTEST.md)) e, se for CPU, `npm run cpu:duelo` ([`IA.md`](IA.md)). 3. Travar o resultado medido em teste. 4. Jogar na tela.
+1. Mudar em `src/sim/`. 2. `npm run playtest` ([`PLAYTEST.md`](../jogo/PLAYTEST.md)) e, se for CPU, `npm run cpu:duelo` ([`IA.md`](../jogo/IA.md)). 3. Travar o resultado medido em teste. 4. Jogar na tela.
 
 ## Aprendizados
 
@@ -71,3 +69,6 @@ Estado: definido pelo usuário e ainda não executado. Ajustar na primeira vez.
 - Limite de teste sai da medida do modelo bom e do ruim, não de palpite.
 - Relevo do rosto se confere também de frente no render do jogo: o dorso do nariz estava certo na malha e sumia na luz suave.
 - Mão se confere em close, nunca só de corpo inteiro: o polegar solto e o anel fora do dedo só apareceram assim. Objeto na mão se prende a um ponto calculado do dedo dobrado, não à palma.
+- Prove o gerador num corpo diferente antes do segundo personagem (`npm run art:prova`): medida em metros que serve ao piloto falha em outro.
+- Ferramenta de conferência que mora no navegador ou na pasta temporária se perde: vira recurso do projeto na primeira vez que for útil.
+- Peça mecânica e corpo pedem superfícies opostas: aresta viva em uma, tudo suave no outro.

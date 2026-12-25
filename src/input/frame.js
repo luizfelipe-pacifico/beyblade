@@ -1,5 +1,5 @@
 // Conversão pura de controle e teclado em InputFrame (ARCHITECTURE.md §6). Sem DOM: testável em Node.
-// Mapas padrão de docs/CONTROLLERS.md (D-001, D-015).
+// Mapas padrão de docs/tecnico/CONTROLLERS.md (D-001, D-015).
 
 export const ACTIONS = ['attack', 'defend', 'jump', 'dodge', 'pause', 'confirm', 'back', 'prevTab', 'nextTab'];
 

@@ -114,4 +114,4 @@ Os testes (`tests/`) devem cobrir:
 - Hasbro Newsroom, lançamento do app: https://newsroom.hasbro.com/node/13216
 - World Beyblade Organization, dicas de lançamento: https://worldbeyblade.org/Thread-Tips-for-getting-the-best-launches-and-types-of-shooting-techniques
 - Beyblade Art Shop, técnicas de lançamento: https://beybladeartshop.com/blogs/articles/launch-techniques-beyblade-battles
-- ROM do GBA (lançamento antecipado, lançadores, ripcords): [REVERSE_ENGINEERING.md](REVERSE_ENGINEERING.md)
+- ROM do GBA (lançamento antecipado, lançadores, ripcords): [REVERSE_ENGINEERING.md](../referencias/REVERSE_ENGINEERING.md)

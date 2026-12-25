@@ -1,5 +1,5 @@
 // Procedural synth: turns a JSON recipe into a 16-bit mono WAV buffer.
-// Recipe format is documented in docs/AUDIO.md.
+// Recipe format is documented in docs/arte/AUDIO.md.
 
 const TAU = Math.PI * 2;
 const FILTER_UPDATE_EVERY = 32; // samples between coefficient updates

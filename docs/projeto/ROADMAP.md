@@ -27,7 +27,7 @@ Base para todo o resto.
 - ✅ App Next (App Router) do jogo na 5000, servido pelo `server.js` junto com a API (D-022, D-025)
 - ⬜ Confirmar D-013 (Next serve UI e API sem Express)
 - ⬜ Migrar as rotas do Express para route handlers do Next e remover `express`
-- ✅ `electron/main.js`: janela do jogo com o checklist de segurança ([`SECURITY.md`](SECURITY.md#electron)); o servidor é subido pelo `dev:all`
+- ✅ `electron/main.js`: janela do jogo com o checklist de segurança ([`SECURITY.md`](../tecnico/SECURITY.md#electron)); o servidor é subido pelo `dev:all`
 - ✅ `pnpm run dev:all`: banco, jogo (5000), landing (3000) e Electron juntos (D-025)
 - ⬜ Pipeline de conteúdo: dados de personagens, beys, peças e lançadores validados (D-009, D-010)
 
@@ -37,7 +37,7 @@ Base para todo o resto.
 
 Responder: **é divertido?** Gráficos simples (círculos) e números de teste.
 
-- ✅ Game loop com timestep fixo de 60 Hz, 2 subpassos de física e interpolação ([`ARCHITECTURE.md`](ARCHITECTURE.md#3-game-loop-timestep-fixo-com-interpolação))
+- ✅ Game loop com timestep fixo de 60 Hz, 2 subpassos de física e interpolação ([`ARCHITECTURE.md`](../tecnico/ARCHITECTURE.md#3-game-loop-timestep-fixo-com-interpolação))
 - ✅ Simulação determinística em `src/sim/` (PRNG com semente, estado serializável), testável em Node
 - ✅ Arena em tigela: inclinação puxando ao centro, parede e zonas de saída (tigela funda, raio 450 mm, D-028)
 - ✅ Física das beys: movimento, colisão bey×bey e bey×parede, perda de giro, efeito do sentido de rotação (igual = mais recuo; oposto = equalização de giro)
@@ -56,7 +56,7 @@ Uma partida **com cara de produto final**, de ponta a ponta, com 2 personagens.
 
 - ✅ Fluxo D-005: modo → seleção de personagem → seleção de bey → arena → entrada → lançamento → batalha → resultado
 - ✅ Tyson (Dragoon) e Kai (Dranzer) completos: dados e atributos das peças extraídos da ROM, retratos do PS1, sprites de caminhada do GBA (D-007, D-040)
-- ✅ Fase de lançamento no ritmo, estilo Beyblade Burst app: mira, 10 batidas, energia e Lançamento Perfeito (D-049, [`LAUNCH.md`](LAUNCH.md)); ⬜ efeito do lançador e do ripcord de cada personagem (D-010)
+- ✅ Fase de lançamento no ritmo, estilo Beyblade Burst app: mira, 10 batidas, energia e Lançamento Perfeito (D-049, [`LAUNCH.md`](../jogo/LAUNCH.md)); ⬜ efeito do lançador e do ripcord de cada personagem (D-010)
 - ✅ Arenas finalizadas: 10 cenários do anime e 6 estádios do GBA, em tigela funda (D-028, D-039, D-050)
 - ✅ HUD: giro, especial, escudo, placar, cronômetro
 - ✅ Sons sintetizados (D-008), sons de interface e vibração do DualShock 4
@@ -70,6 +70,8 @@ Uma partida **com cara de produto final**, de ponta a ponta, com 2 personagens.
 
 Tudo que o MVP terá, mesmo sem polimento.
 
+- ✅ Esteira dos personagens 3D: ficha em dados, prova em dois corpos, folhas de conferência, lançador e bey em superfície dura (D-083, D-084) e memória da IA em `memory-ai/` (D-086)
+- 🔄 Elenco do anime em 3D pela esteira, só no PC do usuário (D-085), começando pelo Tyson
 - 🔄 Personagens 3D originais gerados no Blender (D-064): Ravi Torrente modelado, com prévia em `/design-system/personagens-3d`, estojo da bey no braço e puxada do ripcord (D-080) com os punhos fechados (D-069), luz e sombra reais (D-070), roupa com caimento por simulação (D-073) e lançamento com o joelho no chão, efeitos e roupa que balança (D-080, D-082), em corpo inteiro (D-074), lançador reto segurado com a palma para baixo (D-076) e tênis casual (D-077); faltam bey, retrato, falas e card para entrar no elenco
 - ✅ Os 10 personagens com suas beys, com a aparência do G-Revolution: retratos do PS1 e da Beyblade Wiki (D-005, D-040, D-046)
 - ✅ Especiais por bey (fera bit com animação, Engine Gear, crítico, escudo com vida) (D-036, D-041, D-042)
@@ -78,7 +80,7 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ⬜ Histórico e ranking (jogadores, beys, tipos de finalização)
 - ⬜ Configurações: volume, presets de qualidade gráfica (Alta/Média/Baixa/Automático), tela cheia
 - ⬜ Pausa, desconexão de controle no meio da partida e reconexão (com opção de continuar pelo teclado)
-- ⬜ Valores da física calibrados com a ROM do GBA (D-007, [`REVERSE_ENGINEERING.md`](REVERSE_ENGINEERING.md))
+- ⬜ Valores da física calibrados com a ROM do GBA (D-007, [`REVERSE_ENGINEERING.md`](../referencias/REVERSE_ENGINEERING.md))
 
 **Pronto quando:** todo modo e personagem é jogável do início ao fim.
 
@@ -88,7 +90,7 @@ Tudo que o MVP terá, mesmo sem polimento.
 
 - ✅ CI no GitHub Actions: testes em Linux e Windows, builds do jogo e da landing, auditoria ([`CI.md`](CI.md))
 - ⬜ Balanceamento: matriz de vitórias entre beys (simulações automáticas usando o determinismo), ajustes só nos dados
-- ⬜ Performance: 60 FPS estáveis em 1080p numa **GPU integrada**, medidos e documentados ([`ARCHITECTURE.md`](ARCHITECTURE.md#8-renderização-e-performance-em-notebook-sem-placa-de-vídeo))
+- ⬜ Performance: 60 FPS estáveis em 1080p numa **GPU integrada**, medidos e documentados ([`ARCHITECTURE.md`](../tecnico/ARCHITECTURE.md#8-renderização-e-performance-em-notebook-sem-placa-de-vídeo))
 - ⬜ Empacotamento `.exe` (Electron + Next standalone) com banco SQLite em `userData` (D-014) e migrações aplicadas na primeira execução
 - ⬜ Checklist de segurança do Electron completo
 - ⬜ Sessões de teste com jogadores; bugs registrados e corrigidos com teste de regressão

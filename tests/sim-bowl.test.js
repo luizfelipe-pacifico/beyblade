@@ -4,7 +4,7 @@ import { createMatch, stepMatch, NEUTRAL_INPUT } from '../src/sim/match.js';
 import { beatTick } from '../src/sim/launch.js';
 import { ARENA_RADIUS as R, BOWL, DT, GRAVITY, PHYSICS, POCKETS, TYPES, bowlHeight } from '../src/sim/constants.js';
 
-// Física da tigela e comportamento por ponta (docs/BEY_BEHAVIOR.md).
+// Física da tigela e comportamento por ponta (docs/jogo/BEY_BEHAVIOR.md).
 const ticks = (s) => Math.round(s / DT);
 const attrs = { ataque: 6, defesa: 6, stamina: 6, velocidade: 6, peso: 6, equilibrio: 6, resistencia_knockout: 6 };
 const bey = (over = {}) => ({ slug: 't', nome: 'T', tipo: 'balance', rotacao: 'direita', atributos: attrs, medidas: { diametro_mm: 46, peso_g: 38 }, ...over });

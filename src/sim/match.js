@@ -52,7 +52,7 @@ function makeBey(def, slot) {
     mass: def.medidas?.peso_g ?? 38,
     dir: def.rotacao === 'esquerda' ? -1 : 1,
     tipo: def.tipo ?? 'balance',
-    // Comportamento na arena: a ponta manda (docs/BEY_BEHAVIOR.md); o tipo cobre massa e recuo.
+    // Comportamento na arena: a ponta manda (docs/jogo/BEY_BEHAVIOR.md); o tipo cobre massa e recuo.
     tip: def.tip ?? TIPS[tipClass(def.ponta, def.tipo)],
     kind: TYPES[def.tipo] ?? TYPES.balance,
     peso: unit(a.peso),

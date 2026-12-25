@@ -1,5 +1,5 @@
 // Leitura das tabelas de dados da ROM do Beyblade G-Revolution (GBA, código BB2E).
-// Endereços e formato dos registros documentados em docs/REVERSE_ENGINEERING.md.
+// Endereços e formato dos registros documentados em docs/referencias/REVERSE_ENGINEERING.md.
 
 const ROM_BASE = 0x08000000;
 const LANGS = ['en', 'fr', 'es', 'it', 'de'];

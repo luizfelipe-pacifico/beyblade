@@ -1,4 +1,4 @@
-# Integração contínua (docs/CI.md): testes em Linux e Windows, build do jogo e da landing e auditoria.
+# Integração contínua (docs/projeto/CI.md): testes em Linux e Windows, build do jogo e da landing e auditoria.
 # A ROM do GBA não existe na CI (D-007): os testes usam ROM sintética e o jogo builda sem public/rom.
 name: CI
 

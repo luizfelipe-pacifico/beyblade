@@ -1,6 +1,6 @@
 # Engenharia reversa: Beyblade: Metal Fusion (Nintendo DS)
 
-Terceira referência, só para **design de combate**: como a batalha funciona (controles, fluxo, condições de vitória, medidores, especiais). Mesmas regras da ROM de GBA ([D-007](DECISIONS.md#d-007-rom-de-gba-como-referência-e-fonte-inicial-de-assets)) e do disco de PS1 ([D-031](DECISIONS.md#d-031-jogo-de-ps1-como-segunda-referência-extraído-fora-do-repositório)): a ROM e tudo que sai dela **nunca vão para o git**. **As beys e os personagens de Metal Fusion não são usados no nosso jogo** (pedido do usuário); não extraímos sprites nem arte, e os nomes só aparecem aqui quando explicam uma mecânica.
+Terceira referência, só para **design de combate**: como a batalha funciona (controles, fluxo, condições de vitória, medidores, especiais). Mesmas regras da ROM de GBA ([D-007](../projeto/DECISIONS.md#d-007-rom-de-gba-como-referência-e-fonte-inicial-de-assets)) e do disco de PS1 ([D-031](../projeto/DECISIONS.md#d-031-jogo-de-ps1-como-segunda-referência-extraído-fora-do-repositório)): a ROM e tudo que sai dela **nunca vão para o git**. **As beys e os personagens de Metal Fusion não são usados no nosso jogo** (pedido do usuário); não extraímos sprites nem arte, e os nomes só aparecem aqui quando explicam uma mecânica.
 
 ## A ROM
 

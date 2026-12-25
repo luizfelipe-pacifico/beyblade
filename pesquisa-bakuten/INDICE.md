@@ -1,6 +1,6 @@
 # Índice de beyblades
 
-Gerado por `npm run build:research` a partir dos `dados.json` (não edite à mão). Atributos calculados das peças + ajuste do anime ([docs/BEYBLADES.md](../docs/BEYBLADES.md)): **Atq / Def / Sta / Vel / Peso / Equil / Res. KO** (1–10).
+Gerado por `npm run build:research` a partir dos `dados.json` (não edite à mão). Atributos calculados das peças + ajuste do anime ([docs/jogo/BEYBLADES.md](../docs/jogo/BEYBLADES.md)): **Atq / Def / Sta / Vel / Peso / Equil / Res. KO** (1–10).
 
 | Personagem | Beyblade | Tipo | Sistema | Rotação | Peso | Atributos |
 |---|---|---|---|---|---|---|

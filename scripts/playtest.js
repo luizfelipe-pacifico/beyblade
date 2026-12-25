@@ -1,4 +1,4 @@
-// `npm run playtest`: joga partidas automáticas e confere a física e o equilíbrio (docs/PLAYTEST.md).
+// `npm run playtest`: joga partidas automáticas e confere a física e o equilíbrio (docs/jogo/PLAYTEST.md).
 // Não substitui jogar de verdade; acha cedo o que quebra: bey atravessando a outra ou a parede,
 // velocidade absurda, giro fora de 0–1, um tipo que nunca vence, rodada curta ou longa demais.
 // Uso: node scripts/playtest.js [partidas por confronto, padrão 20]

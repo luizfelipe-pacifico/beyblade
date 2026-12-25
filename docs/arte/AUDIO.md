@@ -1,6 +1,6 @@
 # Áudio: sons sintetizados
 
-Todos os sons próprios são gerados por `scripts/synth.js` a partir de receitas JSON ([D-008](DECISIONS.md#d-008-arte-e-som-próprios-gerados-a-partir-dos-dados)). Saída: WAV PCM 16-bit mono, 44,1 kHz, normalizado, com fade de 10 ms nas bordas. Mesma receita gera sempre o mesmo arquivo (ruído com semente).
+Todos os sons próprios são gerados por `scripts/synth.js` a partir de receitas JSON ([D-008](../projeto/DECISIONS.md#d-008-arte-e-som-próprios-gerados-a-partir-dos-dados)). Saída: WAV PCM 16-bit mono, 44,1 kHz, normalizado, com fade de 10 ms nas bordas. Mesma receita gera sempre o mesmo arquivo (ruído com semente).
 
 ```
 node scripts/synth.js pesquisa-bakuten/feras-bit/dragoon/sons.json pesquisa-bakuten/feras-bit/dragoon/sons
@@ -75,8 +75,8 @@ As gravações do anime (temas de abertura e encerramento, trilha de fundo e dub
 
 ### Catálogo
 
-- [`pesquisa-bakuten/audio/trilhas.json`](../pesquisa-bakuten/audio/trilhas.json): temas das três temporadas como **metadado** (título, artista, episódios, compositor da trilha de fundo), com fonte na Wikipédia japonesa, e os espaços de música do jogo (`menu`, `selecao`, `lancamento`, `batalha`, `vitoria`, `resultado`), cada um com a fonte planejada e o status.
-- [`pesquisa-bakuten/audio/falas.json`](../pesquisa-bakuten/audio/falas.json): por personagem, as frases do anime já registradas nos READMEs (dublagem em inglês, com tradução nossa) e o grito de especial da bey do jogo. `origem: "jogo"` marca falas escritas para o jogo, que nunca são atribuídas ao anime. `tests/audio-catalog.test.js` garante isso.
+- [`pesquisa-bakuten/audio/trilhas.json`](../../pesquisa-bakuten/audio/trilhas.json): temas das três temporadas como **metadado** (título, artista, episódios, compositor da trilha de fundo), com fonte na Wikipédia japonesa, e os espaços de música do jogo (`menu`, `selecao`, `lancamento`, `batalha`, `vitoria`, `resultado`), cada um com a fonte planejada e o status.
+- [`pesquisa-bakuten/audio/falas.json`](../../pesquisa-bakuten/audio/falas.json): por personagem, as frases do anime já registradas nos READMEs (dublagem em inglês, com tradução nossa) e o grito de especial da bey do jogo. `origem: "jogo"` marca falas escritas para o jogo, que nunca são atribuídas ao anime. `tests/audio-catalog.test.js` garante isso.
 
 ### Músicas de fundo (D-030)
 
@@ -99,7 +99,7 @@ O vídeo da abertura (`public/video/abertura.mp4`, fora do git) toca uma vez por
 ### Extração da ROM (a fazer)
 
 1. Identificar o motor de som do jogo (muitos jogos de GBA usam o MP2K/"Sappy" da Nintendo; **não confirmado** para este) com o mGBA e uma ferramenta como o agbplay.
-2. Exportar cada música e efeito para `assets-rom/audio/` e anotar o endereço na ROM em [`REVERSE_ENGINEERING.md`](REVERSE_ENGINEERING.md).
+2. Exportar cada música e efeito para `assets-rom/audio/` e anotar o endereço na ROM em [`REVERSE_ENGINEERING.md`](../referencias/REVERSE_ENGINEERING.md).
 3. Preencher o campo `rom` dos espaços em `trilhas.json`. Uma análise do jogo indica só uma música de combate e poucas no modo RPG, então várias telas vão precisar de trilha original.
 
 ### Trilhas originais (a fazer)

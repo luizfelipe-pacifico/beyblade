@@ -1,6 +1,6 @@
 # Beyblades: dados, peças, lançadores e atributos
 
-Como o catálogo de `pesquisa-bakuten/` é organizado e como os atributos de jogo são calculados ([D-009](DECISIONS.md#d-009-atributos-calculados-a-partir-das-peças), [D-010](DECISIONS.md#d-010-lançadores-fazem-parte-do-catálogo)). Arte em [`ART.md`](ART.md); som em [`AUDIO.md`](AUDIO.md).
+Como o catálogo de `pesquisa-bakuten/` é organizado e como os atributos de jogo são calculados ([D-009](../projeto/DECISIONS.md#d-009-atributos-calculados-a-partir-das-peças), [D-010](../projeto/DECISIONS.md#d-010-lançadores-fazem-parte-do-catálogo)). Arte em [`ART.md`](../arte/ART.md); som em [`AUDIO.md`](../arte/AUDIO.md).
 
 ## Estrutura
 
@@ -163,7 +163,7 @@ Mantém os campos da primeira pesquisa e passa a apontar para o catálogo:
 
 ## Ficha do ripcord (`lancadores/ripcords/<slug>/dados.json`)
 
-[D-021](DECISIONS.md#d-021-ripcords-catalogados-junto-com-os-lançadores). O lançador dá a força; o ripcord (comprimento e dentes) define quanto giro a puxada entrega.
+[D-021](../projeto/DECISIONS.md#d-021-ripcords-catalogados-junto-com-os-lançadores). O lançador dá a força; o ripcord (comprimento e dentes) define quanto giro a puxada entrega.
 
 ```jsonc
 {
@@ -209,7 +209,7 @@ Os agentes de pesquisa acrescentaram campos opcionais; todos são válidos e o b
 
 ## Como os criadores pensaram os atributos
 
-Resumo das duas pesquisas (detalhes e fontes em [`pesquisa-bakuten/ATRIBUTOS-ORIGEM.md`](../pesquisa-bakuten/ATRIBUTOS-ORIGEM.md) e [`REVERSE_ENGINEERING.md`](REVERSE_ENGINEERING.md#como-o-jogo-pensa-os-atributos)):
+Resumo das duas pesquisas (detalhes e fontes em [`pesquisa-bakuten/ATRIBUTOS-ORIGEM.md`](../../pesquisa-bakuten/ATRIBUTOS-ORIGEM.md) e [`REVERSE_ENGINEERING.md`](../referencias/REVERSE_ENGINEERING.md#como-o-jogo-pensa-os-atributos)):
 
 - **Takara (o brinquedo):** cada peça tinha estrelas de 攻撃力 Ataque, 防御力 Defesa e 持久力 Stamina, de **0 a 4 com meia estrela**. O total da bey é **AR + WD + Blade Base** (ou Running Core / Engine Gear quando não há base); Spin Gear, Support Part e Bit Chip não entram. Ex.: Dranzer V2 = Cross Dranzer 2/2/1 + Ten Balance 1/2/3 + Customize Clutch Base 3/1/3 = **6/5/7**. Magnacore e Engine Gear tinham estrelas à parte (Magne Power, Engine Power). O HMS acrescentou peso oficial e "Battle Spec Data" (peso, rotação, velocidade).
 - **Beyblade Wiki:** o `AttackStat/DefenseStat/StaminaStat` de cada peça é cópia dessas estrelas, arredondando meia estrela para cima (e com alguns erros, ex. War Lion).
@@ -219,7 +219,7 @@ Resumo das duas pesquisas (detalhes e fontes em [`pesquisa-bakuten/ATRIBUTOS-ORI
 
 ## Modelo de atributos do jogo
 
-Implementado em [`src/beyblade/stats.js`](../src/beyblade/stats.js) (testes em `tests/stats.test.js` e `tests/tips.test.js`). Segue a lógica oficial e completa o que ela não cobre com as medidas físicas do catálogo:
+Implementado em [`src/beyblade/stats.js`](../../src/beyblade/stats.js) (testes em `tests/stats.test.js` e `tests/tips.test.js`). Segue a lógica oficial e completa o que ela não cobre com as medidas físicas do catálogo:
 
 1. **Estrelas Takara somadas** por eixo: `Of_X = AR_X + WD_X + (Base | Running Core | Engine Gear)_X` para Ataque, Defesa e Stamina. Peça com estrelas mas sem um dos valores conta 2 (neutro); se faltar estrela em alguma das três peças, a soma é escalada para três peças. Normalização: `of10 = 1 + 9·(Of − 2)/10` (somas reais vão de ~2 a ~12).
 2. **Física medida** (0..1), a partir de `medidas`, `fisica` e `forma`:

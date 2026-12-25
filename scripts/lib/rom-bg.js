@@ -1,5 +1,5 @@
 // Fundos (backgrounds) da ROM: blocos LZ77 da BIOS com um contêiner de tiles + mapa dentro.
-// Formato em docs/REVERSE_ENGINEERING.md (seção Estádios e fundos).
+// Formato em docs/referencias/REVERSE_ENGINEERING.md (seção Estádios e fundos).
 import { bgr555 } from './gba-gfx.js';
 
 const ROM_BASE = 0x08000000;

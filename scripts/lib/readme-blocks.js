@@ -72,7 +72,7 @@ export function beyBlock({ bey, used, ownerName, root, launcher, beast, referenc
     c.engine_gear && `Engine Gear (${c.engine_gear})`,
     c.stats_oficiais && `estrelas Takara de ${c.stats_oficiais.partes} peça(s)`,
   ].filter(Boolean);
-  lines.push('', `Calculado por \`src/beyblade/stats.js\` a partir de: ${bits.join(', ') || 'medidas das peças'}. Modelo em [docs/BEYBLADES.md](${root}../docs/BEYBLADES.md).`, '');
+  lines.push('', `Calculado por \`src/beyblade/stats.js\` a partir de: ${bits.join(', ') || 'medidas das peças'}. Modelo em [docs/jogo/BEYBLADES.md](${root}../docs/jogo/BEYBLADES.md).`, '');
   if (beast) {
     lines.push('### Fera bit em cima da bey', '');
     lines.push(`<img src="${root}feras-bit/${beast.id}/idle.svg" width="240" alt="${cell(beast.nome)}"> <img src="sprite.svg" width="120" alt="sprite">`, '');

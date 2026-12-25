@@ -38,7 +38,7 @@
 | Equilíbrio | 7,8 | — | **7,8** |
 | Resistência a KO | 6 | — | **6** |
 
-Calculado por `src/beyblade/stats.js` a partir de: ponta flat (atrito 0,5), contato upper (recoil 0,3), peso do WD na centro. Modelo em [docs/BEYBLADES.md](../../../../../docs/BEYBLADES.md).
+Calculado por `src/beyblade/stats.js` a partir de: ponta flat (atrito 0,5), contato upper (recoil 0,3), peso do WD na centro. Modelo em [docs/jogo/BEYBLADES.md](../../../../../docs/jogo/BEYBLADES.md).
 <!-- auto:fim -->
 
 > **Uso temporário, fora de batalha.** A wiki lista a Master Dragoon como "Generic model; borrowed" no infobox do Tyson. No anime, ela aparece como bey genérica usada por bladers amadores sem fera bit. O único uso confirmado pelo Tyson é no **V-Force ep. 28**: com as beys dele em conserto, ele lança a "practice blade" que recebeu na BBA de Nova York para **estourar o pneu do carro dos ladrões** que roubaram a pedra das feras bit. **Não houve batalha** contra outra bey. Se o jogo exigir uso em batalha, pode ser tratada só como bey genérica e destravável.

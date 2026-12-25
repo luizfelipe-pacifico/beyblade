@@ -1,5 +1,5 @@
 // Rebuilds generated research assets: part/bey/launcher SVGs, computed attributes and the index.
-// Usage: node scripts/build-research.js   (see docs/BEYBLADES.md)
+// Usage: node scripts/build-research.js   (see docs/jogo/BEYBLADES.md)
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { computeAttributes } from '../src/beyblade/stats.js';
@@ -252,7 +252,7 @@ function writeIndex(rows) {
   const lines = rows.map(({ who, slug, bey }) => `| ${who} | [${bey.nome}](personagens/${who}/beyblades/${slug}/) | ${bey.tipo ?? '?'} | ${bey.sistema ?? '?'} | ${bey.rotacao ?? '?'} | ${String(bey.medidas?.peso_g ?? '?').replace('.', ',')} g | ${['ataque', 'defesa', 'stamina', 'velocidade', 'peso', 'equilibrio', 'resistencia_knockout'].map((k) => a(bey, k)).join(' / ')} |`);
   writeFileSync(join(ROOT, 'INDICE.md'), `# Índice de beyblades
 
-Gerado por \`npm run build:research\` a partir dos \`dados.json\` (não edite à mão). Atributos calculados das peças + ajuste do anime ([docs/BEYBLADES.md](../docs/BEYBLADES.md)): **Atq / Def / Sta / Vel / Peso / Equil / Res. KO** (1–10).
+Gerado por \`npm run build:research\` a partir dos \`dados.json\` (não edite à mão). Atributos calculados das peças + ajuste do anime ([docs/jogo/BEYBLADES.md](../docs/jogo/BEYBLADES.md)): **Atq / Def / Sta / Vel / Peso / Equil / Res. KO** (1–10).
 
 | Personagem | Beyblade | Tipo | Sistema | Rotação | Peso | Atributos |
 |---|---|---|---|---|---|---|

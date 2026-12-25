@@ -1,6 +1,6 @@
 # Personagens: personalidade, bordões e uso no jogo
 
-Os 10 personagens do elenco (`src/content/roster.js`) na versão **G-Revolution**, que é a do jogo. Complementa os READMEs em `pesquisa-bakuten/personagens/<slug>/README.md` (história, visual, beys e um perfil de IA em números) e o catálogo de falas [`pesquisa-bakuten/audio/falas.json`](../pesquisa-bakuten/audio/falas.json) (ver [AUDIO.md](AUDIO.md#catálogo)). Aqui fica o que faltava: como cada um fala, os bordões com fonte, os nomes dos golpes em japonês e sugestões de fala e de CPU para o jogo.
+Os 10 personagens do elenco (`src/content/roster.js`) na versão **G-Revolution**, que é a do jogo. Complementa os READMEs em `pesquisa-bakuten/personagens/<slug>/README.md` (história, visual, beys e um perfil de IA em números) e o catálogo de falas [`pesquisa-bakuten/audio/falas.json`](../../pesquisa-bakuten/audio/falas.json) (ver [AUDIO.md](../arte/AUDIO.md#catálogo)). Aqui fica o que faltava: como cada um fala, os bordões com fonte, os nomes dos golpes em japonês e sugestões de fala e de CPU para o jogo.
 
 Pesquisa feita em 2026-12-25. Fontes e o que foi descartado estão no fim.
 

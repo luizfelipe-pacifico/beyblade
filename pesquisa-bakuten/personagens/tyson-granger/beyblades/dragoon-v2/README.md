@@ -40,7 +40,7 @@
 | Equilíbrio | 6 | — | **6** |
 | Resistência a KO | 5,2 | +1 | **6,2** |
 
-Calculado por `src/beyblade/stats.js` a partir de: ponta grip (atrito 0,9), contato spike (recoil 0,8), peso do WD na equilibrado. Modelo em [docs/BEYBLADES.md](../../../../../docs/BEYBLADES.md).
+Calculado por `src/beyblade/stats.js` a partir de: ponta grip (atrito 0,9), contato spike (recoil 0,8), peso do WD na equilibrado. Modelo em [docs/jogo/BEYBLADES.md](../../../../../docs/jogo/BEYBLADES.md).
 
 ### Fera bit em cima da bey
 
