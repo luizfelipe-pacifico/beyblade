@@ -2,7 +2,7 @@
 // from scripts/blender/personagens-3d.json and optimizes them (npm run art:3d).
 // npm run art:prova: does the same with the two dummies of prova-3d.json, in a temporary folder, and runs the
 // model tests on them: what works only for the pilot fails here (D-084).
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -48,21 +48,36 @@ if (!blender) {
   process.exit(1);
 }
 
-for (const slug of slugs) {
+async function gerar(slug) {
   const { arquivo, pasta } = fonteDe(slug);
   const saida = join(origem, pasta, slug, `${slug}.glb`);
   console.log(`${slug}: gerando no Blender...`);
-  const r = spawnSync(blender, ['-b', '--python', join(raiz, 'scripts', 'blender', 'personagem.py'), '--', '--slug', slug, '--saida', saida, '--config', arquivo], { encoding: 'utf8' });
-  const linhas = `${r.stdout}\n${r.stderr}`.split('\n');
-  for (const l of linhas) if (/^(TRIANGULOS|EXPORTADO)|Error|Traceback/.test(l)) console.log(`  ${l}`);
-  if (r.status !== 0 || !linhas.some((l) => l.startsWith('EXPORTADO'))) {
+  const linhas = [];
+  const status = await new Promise((fim) => {
+    const p = spawn(blender, ['-b', '--python', join(raiz, 'scripts', 'blender', 'personagem.py'), '--', '--slug', slug, '--saida', saida, '--config', arquivo]);
+    let texto = '';
+    for (const s of [p.stdout, p.stderr]) s.setEncoding('utf8').on('data', (t) => { texto += t; });
+    p.on('close', (codigo) => { linhas.push(...texto.split('\n')); fim(codigo); });
+  });
+  for (const l of linhas) if (/^(TRIANGULOS|EXPORTADO)|Error|Traceback|File .*scripts.blender/.test(l)) console.log(`  ${slug}: ${l}`);
+  if (status !== 0 || !linhas.some((l) => l.startsWith('EXPORTADO'))) {
     console.error(`${slug}: falhou no Blender`);
-    process.exit(1);
+    return false;
   }
+  return true;
 }
+
+// Três por vez: cada Blender usa perto de 1 GB. Um que falha não derruba os outros.
+const fila = [...slugs];
+const certos = await Promise.all([1, 2, 3].map(async () => {
+  let ok = true;
+  while (fila.length) ok = (await gerar(fila.shift())) && ok;
+  return ok;
+}));
+if (prova && certos.includes(false)) process.exit(1);
 const destino = prova ? join(temporaria, 'public', '3d') : join(raiz, 'public', '3d');
 const otimizar = spawnSync(process.execPath, [join(raiz, 'scripts', 'otimizar-3d.js')], { stdio: 'inherit', env: { ...process.env, ORIGEM_3D: origem, DESTINO_3D: destino } });
-if (!prova || otimizar.status) process.exit(otimizar.status ?? 1);
+if (!prova || otimizar.status) process.exit(otimizar.status || (certos.includes(false) ? 1 : 0));
 console.log(`modelos da prova em ${destino}`);
 const testes = spawnSync(process.execPath, ['--test', join(raiz, 'tests', 'personagens-3d.test.js')], { stdio: 'inherit', env: { ...process.env, MODELOS_3D: join(temporaria, 'public') } });
 process.exit(testes.status ?? 1);

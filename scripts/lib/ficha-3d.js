@@ -6,15 +6,15 @@ export const CORES_DA_FICHA = [
   'calca', 'calca_linha', 'legging', 'faixa', 'tenis', 'sola', 'cadarco', 'gola', 'contorno', 'boca', 'lancador',
   'lancador_detalhe', 'bey', 'olho_sombra', 'jaqueta_ponto', 'calca_ponto', 'legging_linha', 'sola_linha', 'estojo', 'bey_detalhe',
 ];
-export const ESTILOS_DE_CABELO = ['varrido', 'espetado', 'caido']; // scripts/blender/cabelos.py
+export const ESTILOS_DE_CABELO = ['varrido', 'espetado', 'caido', 'livre']; // scripts/blender/cabelos.py
 
 const HEX = /^#[0-9a-f]{6}$/i;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // Faixas em que o gerador foi conferido. Fora delas, primeiro ajuste o gerador e a prova.
 const FAIXAS = {
   altura: [1.4, 1.8], 'corpo.muscle': [0, 0.2], 'corpo.proportions': [0, 0.6], 'cranio.cabecas': [5, 6.6],
-  'estilo.tronco_largura': [0.6, 0.8], 'estilo.ombro': [0.7, 0.85], 'roupa.folga.jaqueta': [0.5, 1],
-  'traje.manga': [0.05, 0.3], 'traje.bermuda': [0.2, 0.5], 'traje.gola.altura': [0.2, 1.1], 'bey.laminas': [2, 5],
+  'estilo.tronco_largura': [0.6, 0.95], 'estilo.ombro': [0.7, 1.2], 'roupa.folga.jaqueta': [0.5, 1],
+  'traje.manga': [-1.2, 0.95], 'traje.bermuda': [-0.95, 0.5], 'traje.gola.altura': [0.2, 1.3], 'bey.laminas': [2, 5],
 };
 const pegar = (obj, caminho) => caminho.split('.').reduce((o, k) => o?.[k], obj);
 

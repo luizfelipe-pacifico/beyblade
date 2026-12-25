@@ -77,7 +77,13 @@ def caido(p):
             yield f'franja{i}', x * 0.8, 38, Vector((x * 1.35 + 0.08, -1.75 + 0.45 * abs(x), 0.32 - 0.3 * abs(x) + 0.08 * (-1) ** i)), 0.5, 0.4
 
 
-ESTILOS = {'varrido': varrido, 'espetado': espetado, 'caido': caido}
+def livre(p):
+    """Only the locks written in `mechas`; `nuca` true adds the shingles of the nape."""
+    if p.get('nuca'):
+        yield from _nuca(p['nuca'] if isinstance(p['nuca'], list) else VARRIDO['nuca'])
+
+
+ESTILOS = {'livre': livre, 'varrido': varrido, 'espetado': espetado, 'caido': caido}
 
 
 def mechas(cfg):

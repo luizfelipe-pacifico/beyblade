@@ -9,7 +9,10 @@ import {
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { Balanco } from './balanco.js';
 import { EfeitoLancamento } from './efeito-lancamento.js';
+import { Expressao } from './expressao.js';
+import { sujar } from './surrado.js';
 import { CLIPES, ENQUADRAMENTO, ENQUADRAMENTOS, luzes } from '../content/personagens-3d.js';
 
 const ESPESSURA = 0.0009; // metros: a borda só firma a silhueta, não é mais um traço de desenho
@@ -21,14 +24,16 @@ const DPR_MAX = 1.5; // GPU integrada (ARCHITECTURE §8)
 const RUGOSIDADE = {
   olho: 0.12, contorno: 0.5, iris_luz: 0.3, pele: 0.62, pele_sombra: 0.75, cabelo: 0.46, raspado: 0.85,
   jaqueta: 0.74, painel: 0.8, calca: 0.9, legging: 0.82, faixa: 0.85, tenis: 0.7, sola: 0.6,
+  // Figurino (D-087)
+  camiseta: 0.85, manga: 0.76, luva: 0.8, bico: 0.55, bone: 0.8, bone_tras: 0.8, cachecol: 0.88, testeira: 0.8, cinto: 0.55, cabelo_tras: 0.46, pelo: 0.95, dourado: 0.32, marca: 0.7,
   lancador: 0.36, lancador_detalhe: 0.4, bey: 0.26, bey_detalhe: 0.32, grafite: 0.58, metal: 0.3,
 };
 // Lançador e bey (D-083): plástico moldado e metal refletem o ambiente mais que pano e pele, e é esse
 // reflexo que desenha cada chanfro.
-const METAL = { metal: 0.85 };
-const REFLEXO = { lancador: 0.55, lancador_detalhe: 0.6, bey: 0.7, bey_detalhe: 0.7, grafite: 0.6, metal: 1.3 };
+const METAL = { metal: 0.85, dourado: 0.75 };
+const REFLEXO = { lancador: 0.55, lancador_detalhe: 0.6, bey: 0.7, bey_detalhe: 0.7, grafite: 0.6, metal: 1.3, dourado: 1.2 };
 // Desenhos colados no rosto: não projetam sombra na pele logo atrás.
-const COLADOS = new Set(['olho', 'olho_sombra', 'iris_luz', 'contorno', 'pele_sombra', 'boca']);
+const COLADOS = new Set(['olho', 'olho_sombra', 'iris_luz', 'contorno', 'pele_sombra', 'boca', 'marca', 'dentes', 'lingua']);
 
 // Sombra de contato: sem ela o personagem parece flutuar.
 function sombraDeContato() {
@@ -136,6 +141,9 @@ export class Personagem3D {
     this.scene.add(this.chao);
     this.luz = new Color(luz);
     this.efeito = new EfeitoLancamento(this.scene, this.luz);
+    this.surrado = { value: 0 }; // 0 limpo, 1 depois de apanhar
+    this.vento = 0;
+    this.expressao = null;
     this.clipe = null;
     this.relogio = 0;
     this.virada = 0;
@@ -161,6 +169,10 @@ export class Personagem3D {
     this.filetes = cascas.map((o) => contorno(o, { cor: this.luz, espessura: FILETE, fundo: true }));
     cascas.forEach((o, i) => o.parent.add(contorno(o), this.filetes[i]));
     this.modelo = modelo;
+    // Medidos na pose de repouso, antes de qualquer clipe e da virada.
+    modelo.updateMatrixWorld(true);
+    this.rosto = new Expressao(modelo);
+    this.balanco = new Balanco(modelo);
     this.scene.add(modelo);
     this.mixer = new AnimationMixer(modelo);
     this.acoes = Object.fromEntries(gltf.animations.map((a) => [a.name, this.mixer.clipAction(a)]));
@@ -178,11 +190,12 @@ export class Personagem3D {
   tecido(m) {
     for (const t of [m.map, m.normalMap]) if (t) t.anisotropy = 4;
     const reflexo = REFLEXO[m.name];
-    return new MeshStandardMaterial({
+    const material = new MeshStandardMaterial({
       ...(reflexo ? { envMap: this.ambiente.texture, envMapIntensity: reflexo } : null),
       name: m.name, color: m.color, map: m.map, normalMap: m.normalMap, normalScale: m.normalScale,
       vertexColors: m.vertexColors, roughness: RUGOSIDADE[m.name] ?? 0.55, metalness: METAL[m.name] ?? 0,
     });
+    return sujar(material, this.surrado);
   }
 
   setLuz(cor) {
@@ -199,6 +212,13 @@ export class Personagem3D {
   setEnquadramento(nome) {
     const quadro = typeof nome === 'string' ? ENQUADRAMENTOS[nome] : nome;
     this.quadro = quadro?.ossos ? quadro : null;
+  }
+
+  // Rosto por cima do clipe (nome de EXPRESSOES; null volta ao do clipe), vento em m/s² e roupa surrada (null: a do clipe).
+  setExtras({ expressao = null, vento = 0, surrado = null } = {}) {
+    this.expressao = expressao;
+    this.vento = vento;
+    this.sujo = surrado;
   }
 
   // Leva a câmera até o quadro pedido: o corpo inteiro (a distância vem do clipe) ou uma peça de
@@ -242,6 +262,7 @@ export class Personagem3D {
     acao.play();
     if (this.atual) this.atual.crossFadeTo(acao, 0.2, false);
     this.atual = acao;
+    this.nome = nome;
     this.distancia = CLIPES[nome]?.distancia ?? ENQUADRAMENTO.distancia;
   }
 
@@ -259,16 +280,28 @@ export class Personagem3D {
   }
 
   // Foto parada de um quadro do clipe (30 por segundo), para as folhas de conferência (FOLHAS).
-  fotografar([clipe, quadro, graus, enquadramento]) {
+  fotografar([clipe, quadro, graus, enquadramento, expressao = null]) {
     this.clipe = clipe;
     this.atual = null;
     for (const acao of Object.values(this.acoes)) acao.stop();
     this.trocar(clipe);
     this.atual.paused = true;
-    this.atual.time = Math.min(quadro / 30, this.atual.getClip().duration);
     this.setVirada((graus * Math.PI) / 180);
     this.setEnquadramento(enquadramento);
+    this.expressao = expressao;
+    // As molas chegam ao quadro com o movimento que veio antes dele: a foto sai sempre igual.
+    this.modelo.rotation.y = this.virada;
+    this.balanco.parar();
+    const fim = Math.min(quadro / 30, this.atual.getClip().duration);
+    for (let n = this.movimentoReduzido ? 0 : 20; n >= 0; n--) {
+      this.atual.time = Math.max(0, fim - n / 30);
+      this.mixer.update(0);
+      this.balanco.mover(n ? 1 / 30 : 0);
+    }
+    this.foto = true;
     this.desenhar(1);
+    this.foto = false;
+    this.expressao = null;
     return this.canvas;
   }
 
@@ -284,7 +317,15 @@ export class Personagem3D {
       if (this.atual && !this.atual.paused && !this.movimentoReduzido) this.mixer.update(segundos);
       else this.mixer.update(0);
     }
-    if (this.modelo) this.modelo.rotation.y = this.virada;
+    if (this.modelo) {
+      this.modelo.rotation.y = this.virada;
+      const { expressao, surrado = 0 } = CLIPES[this.nome] ?? {};
+      const parada = this.foto || this.movimentoReduzido;
+      this.rosto.aplicar(this.expressao ?? expressao, segundos, parada);
+      this.balanco.mover(parada ? 0 : segundos, this.vento);
+      const sujo = this.sujo ?? surrado;
+      this.surrado.value = parada ? sujo : this.surrado.value + (sujo - this.surrado.value) * Math.min(1, segundos * 4);
+    }
     if (this.camera) this.mover(segundos);
     this.brilhar();
     this.renderer.render(this.scene, this.camera);

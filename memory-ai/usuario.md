@@ -13,7 +13,7 @@
 1. **Corpo não tem quina.** Junções suaves e uniformes, quase nunca marcadas ou pontudas.
 2. **Máquina tem quina.** Lançador e bey: pontas, cortes, camadas, partes fundas, peça por peça, com textura (D-083).
 3. **Nada é plano.** Rosto, corpo e roupa têm partes que saltam e partes que afundam; é isso que dá qualidade.
-4. Adolescente atlético e magro, "atleta de atletismo do ensino médio", nunca musculoso.
+4. Adolescente atlético que treina força: ombro para fora do tronco, pulso largo, peito alto com volume, músculo desenhado por sombra (D-089). Rosto fino, nunca quadrado; franja sobre a testa.
 5. Roupa descolada do corpo, com caimento real, mais larga em uns pontos e mais justa em outros.
 6. Menos linha preta, mais textura, sombra e profundidade.
 7. Mão fechada **em volta** do objeto, nunca dentro dele, e dedos com proporção real.

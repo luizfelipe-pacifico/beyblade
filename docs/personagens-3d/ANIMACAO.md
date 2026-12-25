@@ -84,4 +84,11 @@ Vistos no navegador: [todos os lançamentos da 1ª temporada](https://www.youtub
 
 Os efeitos são função do tempo desde a saída da bey: o mesmo quadro sempre mostra a mesma imagem.
 
-Falta: movimento próprio do cabelo e da gola e expressão do rosto.
+## Rosto, partes soltas e derrota (D-089)
+
+- **Expressões:** a tabela está em `src/content/expressoes.js`; `src/render/expressao.js` move os ossos `face_*` por cima do clipe. Clipe novo precisa de `expressao` em `CLIPES`.
+- **Partes soltas:** cabelo, rabo, trança, cachecol e abas da jaqueta aberta têm ossos `solto_*` com mola em `src/render/balanco.js`, uma linha de números por tipo. A camisa fechada segue animada no Blender (`pano.py`). O vento vem de `setExtras({ vento })`. Pano leve (cachecol) sobe com o vento e tremula, com a onda da raiz para a ponta e cada ponta no próprio tempo; trança pesa e pendula; cada tufo de cabelo tem a própria fase.
+- **Surrado:** `src/render/surrado.js` pinta poeira e rasgos em qualquer roupa, sem textura nova.
+- **Armadilha:** o exportador de glTF lê as propriedades do osso de pose. Gravadas no osso do esqueleto, elas somem e toda expressão sai igual.
+
+Falta: movimento próprio da gola.

@@ -81,8 +81,12 @@ def _molde(faces, preso):
     for v in vs:
         m.verts.new(v.co)[pino] = preso(v, faces)
     m.verts.ensure_lookup_table()
-    for f in faces:
-        m.faces.new([m.verts[ix[v]] for v in f.verts])
+    feitas = set()
+    for f in faces:  # two layers on the same points count once
+        chave = frozenset(f.verts)
+        if chave not in feitas:
+            feitas.add(chave)
+            m.faces.new([m.verts[ix[v]] for v in f.verts])
     bmesh.ops.remove_doubles(m, verts=m.verts, dist=MALHA)
     bmesh.ops.dissolve_degenerate(m, edges=m.edges, dist=1e-4)
     bmesh.ops.triangulate(m, faces=m.faces)
@@ -104,7 +108,7 @@ def _alisar(pontos, tris, vezes, livre):
     return pontos
 
 
-def _simular(nome, faces, preso, colisores):
+def _simular(nome, faces, preso, colisores, corte=None):
     # It starts dressed: outside of everything below, or a hem ends up tucked in the shorts.
     baixo = [BVHTree.FromPolygons([v.co for v in o.data.vertices], [p.vertices[:] for p in o.data.polygons]) for o in colisores if o.name != 'forro']
     for v in dict.fromkeys(v for f in faces for v in f.verts):
@@ -119,7 +123,7 @@ def _simular(nome, faces, preso, colisores):
     for i, p in enumerate(pinos):
         if p > 0:
             grupo.add([i], p, 'REPLACE')
-    t = TECIDOS[nome]
+    t = {**TECIDOS[nome], **(corte or {})}  # the sheet may ask for lighter cloth or a larger cut
     m = ob.modifiers.new('tecido', 'CLOTH')
     s, c = m.settings, m.collision_settings
     s.quality = 20
@@ -244,7 +248,7 @@ def vestir_com_fisica(bm, corpo, regiao, ctx):
     # A hem is cloth folded twice: stiffer than the rest, it keeps its round.
     dobrada = lambda v, z, k: k * max(0.0, min(1.0, (z - v.co.z) / 0.02))
     _apertar_cos(calca, corpo, topo)
-    _simular('bermuda', calca, lambda v, fs: 1.0 if fora(v, fs) or v.co.z > topo - 0.035 else dobrada(v, base + 0.045, 0.6), [pele])
+    _simular('bermuda', calca, lambda v, fs: 1.0 if fora(v, fs) or v.co.z > topo - 0.035 else dobrada(v, base + 0.045, 0.6), [pele], ctx['tecido'].get('calca'))
     vs = list(dict.fromkeys(v for f in calca for v in f.verts))
     ix = {v: i for i, v in enumerate(vs)}
     por_baixo = _colisor('bermuda_colisor', [v.co.copy() for v in vs], [[ix[v] for v in f.verts] for f in calca])
@@ -263,11 +267,11 @@ def vestir_com_fisica(bm, corpo, regiao, ctx):
     camada.verts.index_update()
     forro = _colisor('forro', [v.co - v.normal * FORRO for v in vs], [[v.index for v in f.verts] for f in camada.faces], atrito=5)
     camada.free()
-    _simular('camisa', camisa, lambda v, fs: 1.0 if fora(v, fs) or v.co.z > gola - 0.03 else dobrada(v, ctx['barra_jaqueta'] + 0.01, 0.85), [pele, por_baixo, forro])
+    _simular('camisa', camisa, lambda v, fs: 1.0 if fora(v, fs) or v.co.z > gola - 0.03 else dobrada(v, ctx['barra_jaqueta'] + 0.01, 0.85), [pele, por_baixo, forro], ctx['tecido'].get('jaqueta'))
     fim = min(v.co.z for f in camisa for v in f.verts)
     _justar_barra(camisa, [pele, por_baixo], fim, ctx['barra_jaqueta'] + 0.06)
     # The shorts never show above the hem: what stays under the shirt only costs triangles.
-    bmesh.ops.delete(bm, geom=[f for f in pecas(bm, regiao, {'calca'}) if min(v.co.z for v in f.verts) > fim + 0.03], context='FACES')
+    bmesh.ops.delete(bm, geom=[f for f in pecas(bm, regiao, {'calca'}) if min(v.co.z for v in f.verts) > max(fim, ctx['barra_jaqueta'] - 0.09) + 0.03], context='FACES')
     for o in (pele, por_baixo, forro):
         bpy.data.objects.remove(o)
     bpy.context.scene.frame_set(0)

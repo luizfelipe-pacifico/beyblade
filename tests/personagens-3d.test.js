@@ -57,8 +57,8 @@ test('3d characters stay slim kids in loose clothes, not muscular bodies in pain
     assert.ok(p.corpo.muscle <= 0.2, `${slug}: muscle`);
     assert.ok(p.corpo.proportions <= 0.6, `${slug}: proportions (1.0 is the athletic ideal)`);
     assert.ok(p.cranio.cabecas >= 5 && p.cranio.cabecas <= 6.6, `${slug}: anime head`);
-    // "The torso is too wide": a high school runner, not a grown man.
-    assert.ok(p.estilo.tronco_largura <= 0.8 && p.estilo.ombro <= 0.85, `${slug}: narrow torso and shoulders`);
+    // An athlete who trains strength, still a teenager (D-089): shoulders out of the trunk, but not a grown man's.
+    assert.ok(p.estilo.tronco_largura <= 0.9 && p.estilo.ombro >= 1 && p.estilo.ombro <= 1.12, `${slug}: torso and shoulders`);
     assert.ok((p.roupa.folga?.jaqueta ?? 0) >= 0.5, `${slug}: loose shirt`);
   }
 });
@@ -238,11 +238,14 @@ async function modelos() {
       const m = new Matrix4().fromArray(juntas[o].getWorldMatrix())
         .multiply(new Matrix4().fromArray(corpo.getSkin().getInverseBindMatrices().getElement(o, [])));
       const saida = [];
+      // The bones of the expressions carry parts of the head: at rest, they are the head.
+      const conta = new Set(juntas.flatMap((j, i) => (i === o || (osso === 'head' && j.getName().startsWith('face_')) ? [i] : [])));
       for (const prim of corpo.getMesh().listPrimitives()) {
         if (prim.getMaterial().getName() !== material) continue;
         const [pos, jun, pes] = ['POSITION', 'JOINTS_0', 'WEIGHTS_0'].map((n) => prim.getAttribute(n));
         for (let i = 0; i < pos.getCount(); i++) {
-          if (jun.getElement(i, [])[0] === o && pes.getElement(i, [])[0] > peso) saida.push(new Vector3(...pos.getElement(i, [])).applyMatrix4(m));
+          const w = pes.getElement(i, []);
+          if (jun.getElement(i, []).reduce((t, j, k) => t + (conta.has(j) ? w[k] : 0), 0) > peso) saida.push(new Vector3(...pos.getElement(i, [])).applyMatrix4(m));
         }
       }
       return saida;
@@ -392,7 +395,9 @@ test('the jaw keeps its corner over a wide neck', async () => {
     const meia = (k) => Math.max(...faixa(pele, queixo + k * h).map((p) => p.x));
     const canto = meia(0.15) / meia(0.45);
     const pescoco = vertices('pele', 'neck_01', 0.6);
-    assert.ok(canto > 0.66, `${slug}: jaw corner only ${canto.toFixed(2)} of the face width`);
+    // D-089: a finer face than the first pilot (it was over 0.66), still with a corner.
+    // The dummies of the proof may have a wide jaw on purpose.
+    assert.ok(canto > 0.54 && (slug !== 'ravi-torrente' || canto < 0.66), `${slug}: jaw corner ${canto.toFixed(2)} of the face width`);
     // The shaved hair follows the nape down over the neck, instead of a straight cut on the skull.
     const raspado = vertices('raspado', 'neck_01', 0.6);
     const largo = Math.max(...faixa(pescoco, queixo).map((p) => p.x)) / meia(0.45);
@@ -725,7 +730,9 @@ test('limbs swell at the muscle and narrow at the joints', async () => {
     for (const m of 'lr') {
       const antebraco = (de, fim) => raio('pele', `lowerarm_${m}`, `hand_${m}`, de, fim);
       const perna = (de, fim) => raio('legging', `calf_${m}`, `foot_${m}`, de, fim);
-      assert.ok(antebraco(0.2, 0.4) > antebraco(0.9, 1) * 1.6, `${slug}: forearm_${m} is a pipe`);
+      assert.ok(antebraco(0.2, 0.4) > antebraco(0.9, 1) * 1.25, `${slug}: forearm_${m} is a pipe`);
+      // Regression (D-089): "the wrists are thin", 15.5 mm of radius under a trained forearm.
+      assert.ok(antebraco(0.9, 1) > 0.019, `${slug}: thin wrist_${m}, ${(antebraco(0.9, 1) * 1000).toFixed(1)} mm`);
       assert.ok(perna(0.25, 0.4) > perna(0, 0.08) * 1.15 && perna(0.25, 0.4) > perna(0.75, 0.9) * 1.8, `${slug}: calf_${m} without a muscle`);
     }
   }
@@ -837,5 +844,49 @@ test('every contact sheet asks for clips, frames and framings that exist (D-084)
       assert.ok(CLIPES[clipe] && quadro >= 0 && graus >= 0 && graus < 360, `${id}: ${clipe} ${quadro}`);
       assert.ok(typeof q === 'string' ? ENQUADRAMENTOS[q] : q.ossos.length && q.distancia > q.subir, `${id}: framing`);
     }
+  }
+});
+
+test('the face has the bones of the expressions, with their measures, and the loose parts say what they are', async () => {
+  // Regression: the custom properties were lost in the export and every expression looked the same.
+  for (const { slug, raiz } of await modelos()) {
+    const nos = new Map(raiz.listNodes().map((n) => [n.getName(), n]));
+    for (const osso of ['mandibula', 'canto_l', 'canto_r', 'sobrancelha_l', 'sobrancelha_r', 'palpebra_l', 'palpebra_r']) {
+      const ponta = nos.get(`face_${osso}`)?.getExtras().ponta;
+      assert.ok(ponta && Math.hypot(...ponta) > 0.003, `${slug}: face_${osso} without its measure`);
+    }
+    const soltos = [...nos].filter(([n]) => n.startsWith('solto_'));
+    assert.ok(soltos.length >= 6, `${slug}: hair in one block`);
+    for (const [n, no] of soltos) assert.ok(no.getExtras().solto && Math.hypot(...no.getExtras().ponta) > 0.01, `${slug}: ${n} without its kind or tip`);
+  }
+});
+
+test('to show the bey the arm is straight ahead, the feet wide apart and the top of the bey faces the opponent', async () => {
+  const { Vector3 } = await import('three');
+  for (const { slug, posar, onde, giro } of await modelos()) {
+    posar('mostrando', 0);
+    const [ombro, cotovelo, mao] = ['upperarm_r', 'lowerarm_r', 'hand_r'].map(onde);
+    const reto = mao.distanceTo(ombro) / (ombro.distanceTo(cotovelo) + cotovelo.distanceTo(mao));
+    assert.ok(reto > 0.97, `${slug}: bent arm, ${reto.toFixed(2)}`);
+    assert.ok(mao.clone().sub(ombro).normalize().z > 0.9, `${slug}: the arm does not point ahead`);
+    assert.ok(onde('foot_l').distanceTo(onde('foot_r')) > 1.2 * onde('upperarm_l').distanceTo(onde('upperarm_r')), `${slug}: feet too close`);
+    assert.ok(onde('bey').distanceTo(mao) < 0.13, `${slug}: the bey is not in the hand`);
+    posar('assistindo', 0); // spinning on the floor, top side up
+    const doTopo = new Vector3(0, 1, 0).applyQuaternion(giro('bey').invert());
+    posar('mostrando', 0);
+    const topo = doTopo.applyQuaternion(giro('bey'));
+    assert.ok(topo.z > 0.8, `${slug}: the top of the bey does not face the opponent (${topo.toArray().map((v) => v.toFixed(2))})`);
+  }
+});
+
+test('the defeat ends on one knee, with the head down, and looks up again', async () => {
+  assert.equal(CLIPES.derrota.depois, 'derrotado');
+  for (const { slug, posar, onde } of await modelos()) {
+    posar('parado', 0);
+    const alto = onde('head').y;
+    posar('derrotado', 0);
+    const [baixo, joelho] = [onde('head').y, Math.min(onde('calf_l').y, onde('calf_r').y)];
+    assert.ok(baixo < alto * 0.78, `${slug}: still standing`);
+    assert.ok(joelho < 0.09, `${slug}: knee ${(joelho * 100).toFixed(1)} cm from the floor`);
   }
 });

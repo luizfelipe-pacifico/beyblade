@@ -39,10 +39,13 @@ def preparar(corpo, rig):
     pesos = lambda i: {nomes[g.group]: g.weight for g in me.vertices[i].groups if g.weight > 0.001}
     tronco = ('pelvis', 'spine_01', 'spine_02', 'spine_03', 'thigh_l', 'thigh_r')
     ossos, partes = [], []
+    # Long trousers swing from the shin, shorts from the thigh.
+    curta = min(co[i].z for i in _faixa(corpo, ('calca',), lambda p: True)[1]) > o['calf_l'].head_local.z
+    perna = 'thigh' if curta else 'calf'
     for nome, materiais, conta, pai, filtro in (
-        ('camisa', ('jaqueta', 'painel'), CAMISA, 'pelvis', lambda p: True),
-        ('perna_l', ('calca',), PERNA, 'thigh_l', lambda p: p.x > 0.01),
-        ('perna_r', ('calca',), PERNA, 'thigh_r', lambda p: p.x < -0.01),
+        ('camisa', ('jaqueta', 'painel', 'camiseta'), CAMISA, 'pelvis', lambda p: True),
+        ('perna_l', ('calca',), PERNA, f'{perna}_l', lambda p: p.x > 0.01),
+        ('perna_r', ('calca',), PERNA, f'{perna}_r', lambda p: p.x < -0.01),
     ):
         faces, ids = _faixa(corpo, materiais, filtro)
         if nome == 'camisa':  # the sleeves stay with the arms
@@ -56,6 +59,11 @@ def preparar(corpo, rig):
         fatia = 2 * math.pi / conta
         for k in range(conta):
             perto = [i for i in orla if abs((ang(co[i]) - k * fatia + math.pi) % (2 * math.pi) - math.pi) < fatia / 2]
+            if not perto:  # an uneven hem ends higher on this side: its own lowest points
+                setor = sorted((i for i in ids if abs((ang(co[i]) - k * fatia + math.pi) % (2 * math.pi) - math.pi) < fatia / 2), key=lambda i: co[i].z)
+                perto = [i for i in setor if co[i].z < co[setor[0]].z + 0.03]
+            if not perto:  # an open coat has no cloth there at all: the closest edge carries that bone
+                perto = sorted(orla, key=lambda i: abs((ang(co[i]) - k * fatia + math.pi) % (2 * math.pi) - math.pi))[:6]
             lugar = sum((co[i] for i in perto), Vector()) / len(perto)
             soma = {}
             for i in perto:
@@ -78,8 +86,8 @@ def preparar(corpo, rig):
     grupos = {nome: corpo.vertex_groups.new(name=nome) for nome, _, _ in ossos}
     por_nome = {g.name: g for g in corpo.vertex_groups}
     usa = lambda *m: {v for p in me.polygons if me.materials[p.material_index].name in m for v in p.vertices}
-    do_corpo = usa('pele', 'legging') - usa('calca', 'jaqueta', 'painel')  # a shared point goes with the cloth, or it stays behind as a spike
-    outro = {'camisa': usa('calca'), 'perna_l': usa('jaqueta', 'painel'), 'perna_r': usa('jaqueta', 'painel')}  # a cloth does not pull the other
+    do_corpo = usa('pele', 'legging') - usa('calca', 'jaqueta', 'painel', 'camiseta')  # a shared point goes with the cloth, or it stays behind as a spike
+    outro = {'camisa': usa('calca'), 'perna_l': usa('jaqueta', 'painel', 'camiseta'), 'perna_r': usa('jaqueta', 'painel', 'camiseta')}  # a cloth does not pull the other
     mexidos = 0
     for i, p in enumerate(co):
         if i in do_corpo:
@@ -88,7 +96,7 @@ def preparar(corpo, rig):
             if i in outro[nome] or not barra - 0.01 < p.z < barra + alto:
                 continue
             # The cloth itself and what is sewn on it: trims, stitches and stripes lie on its surface.
-            if arvore.find_nearest(p, 0.006)[0] is None:
+            if arvore.find_nearest(p, 0.012)[0] is None:
                 continue
             x = max(0.0, min(1.0, 1 - (p.z - barra) / alto))
             peso = 0.92 * x * x * (3 - 2 * x)

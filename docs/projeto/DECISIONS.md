@@ -15,6 +15,14 @@ Formato:
 
 ---
 
+## D-091: elenco original no lugar das recriações em 3D
+
+- Data: 2026-12-25
+- Status: Proposta (substitui a D-085 se o usuário aceitar)
+- Contexto: aproximar os modelos dos personagens do anime é recriar personagem protegido, mesmo só no PC.
+- Decisão: a IA não refina nem gera mais esses modelos. O elenco 3D passa a ser original, com nome, forma e cores próprios, feito pela mesma esteira a partir do Ravi. Os modelos locais que já existem ficam onde estão, fora do git.
+- Consequências: pedidos de estilo (rosto fino, franja, olho amendoado, roupa solta) valem para os originais.
+
 ## D-090: sessões do Claude em terminais diferentes sabem umas das outras
 
 - Data: 2026-12-25
@@ -25,6 +33,25 @@ Formato:
   - o quadro avisa e nunca bloqueia: a divisão é combinada por mensagem, por arquivo;
   - as regras ficam em [`EQUIPE.md`](EQUIPE.md).
 - Consequências: `scripts/equipe.js` com teste do caso real em `tests/equipe.test.js`. Os números D-087 a D-089 estão reservados por outras sessões.
+
+## D-089: corpo de atleta, rosto que se expressa, partes soltas e derrota
+
+- Data: 2026-12-25
+- Status: Aceita
+- Contexto: pedidos do usuário vendo as folhas: peito alto sem volume, ombro colado no tronco, pulso fino, rosto quadrado, testa à mostra, boca parada, jaqueta aberta que mexe como camisa, falta de pose para mostrar a bey e de versão de derrota.
+- Decisão:
+  - corpo: ombro 1,0 a 1,12, pulso com pelo menos 19 mm de raio, músculo desenhado por sombra; continua adolescente;
+  - rosto: maxilar mais alto, queixo fino, olho amendoado e franja sobre a testa, com vãos para os olhos;
+  - expressões, molas de cabelo e pano, vento e roupa surrada rodam no jogo, por cima de qualquer clipe; todo clipe tem uma expressão;
+  - clipes novos: `mostrar`/`mostrando` (braço esticado, topo da bey para o adversário) e `derrota`/`derrotado` (cai num joelho, bravo e sem fôlego).
+- Consequências: o teste do corpo magro mudou de faixa. Detalhes em [`ANIMACAO.md`](../personagens-3d/ANIMACAO.md).
+
+## D-087: figurino por peças na ficha
+
+- Data: 2026-12-25
+- Status: Aceita
+- Contexto: cada personagem precisa de roupa diferente sem mudar o gerador.
+- Decisão: `figurino.py` monta gola, abertura, cachecol, trança, cintas, faixas e barras a partir de `traje` na ficha. Faixa e barra são recortadas na malha do pano, não coladas por cima. O gerador faz três personagens ao mesmo tempo.
 
 ## D-092: arte original da fera bit nos chips, só no PC do usuário
 

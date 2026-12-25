@@ -4,9 +4,11 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Personagem3D, useModelos3d } from '@/components/game/personagem-3d';
 import { CLIPES, ENQUADRAMENTOS, FOLHAS } from '@/content/personagens-3d';
+import { EXPRESSOES } from '@/content/expressoes';
 import { Folha } from './folha';
 
-const NOMES = { parado: 'Parado', andando: 'Andando', preparo: 'Encaixar a bey', pronto: 'Contagem, reto', pronto_inclinado: 'Contagem, inclinado', lancar: 'Lançar reto', lancar_inclinado: 'Lançar inclinado', assistindo: 'Assistindo', comemorando: 'Comemorando', festejando: 'Festejando' };
+const NOMES = { parado: 'Parado', andando: 'Andando', preparo: 'Encaixar a bey', pronto: 'Contagem, reto', pronto_inclinado: 'Contagem, inclinado', lancar: 'Lançar reto', lancar_inclinado: 'Lançar inclinado', assistindo: 'Assistindo', comemorando: 'Comemorando', festejando: 'Festejando', mostrar: 'Mostrar a bey', mostrando: 'Mostrando a bey', derrota: 'Derrota', derrotado: 'Derrotado' };
+const VENTOS = [['Sem vento', 0], ['Brisa', 9], ['Ventania', 26]];
 const VISTAS = [['Frente', 0], ['3/4', 325], ['Lado esquerdo', 270], ['Lado direito', 90], ['Costas', 180]];
 
 // Prévia ao vivo dos modelos 3D, com o mesmo render do jogo: para validar a aparência a cada mudança.
@@ -19,6 +21,9 @@ export function Visualizador() {
   const [graus, setGraus] = useState(0);
   const [girando, setGirando] = useState(false);
   const [quadro, setQuadro] = useState('corpo');
+  const [expressao, setExpressao] = useState(null);
+  const [vento, setVento] = useState(0);
+  const [surrado, setSurrado] = useState(null);
   const slug = slugs.includes(escolhido) ? escolhido : slugs[0];
 
   // ?slug=…&folha=… abre direto na folha: é o endereço que a esteira usa (docs/projeto/PROCESSOS.md).
@@ -63,6 +68,16 @@ export function Visualizador() {
         <Grupo titulo="Animação">
           {Object.keys(CLIPES).map((c) => <Opcao key={c} ativa={c === clipe} onClick={() => tocar(c)}>{NOMES[c] ?? c}</Opcao>)}
         </Grupo>
+        <Grupo titulo="Expressão">
+          <Opcao ativa={!expressao} onClick={() => setExpressao(null)}>Do clipe</Opcao>
+          {Object.entries(EXPRESSOES).map(([id, e]) => <Opcao key={id} ativa={expressao === id} onClick={() => setExpressao(id)}>{e.nome}</Opcao>)}
+        </Grupo>
+        <Grupo titulo="Vento">
+          {VENTOS.map(([nome, v]) => <Opcao key={nome} ativa={vento === v} onClick={() => setVento(v)}>{nome}</Opcao>)}
+        </Grupo>
+        <Grupo titulo="Roupa">
+          {[['Do clipe', null], ['Limpa', 0], ['Surrada', 1]].map(([nome, v]) => <Opcao key={nome} ativa={surrado === v} onClick={() => setSurrado(v)}>{nome}</Opcao>)}
+        </Grupo>
         <Grupo titulo="Vista">
           {VISTAS.map(([nome, g]) => <Opcao key={nome} ativa={!girando && graus === g} onClick={() => { setGirando(false); setGraus(g); }}>{nome}</Opcao>)}
           <Opcao ativa={girando} onClick={() => setGirando((v) => !v)}>Girar</Opcao>
@@ -80,6 +95,9 @@ export function Visualizador() {
             clipe={clipe}
             virada={(graus * Math.PI) / 180}
             enquadramento={quadro}
+            expressao={expressao}
+            vento={vento}
+            surrado={surrado}
             luz="var(--p1)"
             label={`${slug}, ${NOMES[clipe]}`}
             className="absolute inset-0 h-full w-full"

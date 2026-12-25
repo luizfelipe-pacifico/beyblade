@@ -82,9 +82,12 @@ def altura(tipo, n=N):
 # Fabric of each material: pattern, how much the grooves darken the color, relief of the normals.
 TECIDO = {
     'jaqueta': ('ripstop', 0.24, 2.0), 'painel': ('ripstop', 0.14, 1.6), 'calca': ('sarja', 0.62, 2.4),
-    'legging': ('canelado', 0.7, 2.6), 'faixa': ('canelado', 0.34, 2.2), 'tenis': ('tela', 0.3, 2.2),
+    'legging': ('canelado', 0.7, 2.6), 'bota': ('borracha', 0.14, 0.8), 'faixa': ('canelado', 0.34, 2.2), 'tenis': ('tela', 0.3, 2.2),
     'sola': ('borracha', 0.24, 1.4), 'raspado': ('raspado', 0.85, 1.6), 'cabelo': ('cabelo', 0.62, 1.5),
     'pele': ('pele', 0.14, 0.4),
+    # Wardrobe of the sheets (figurino.py)
+    'camiseta': ('sarja', 0.16, 0.9), 'manga': ('ripstop', 0.24, 2.0), 'luva': ('sarja', 0.4, 1.8), 'bico': ('borracha', 0.14, 0.8),
+    'bone': ('sarja', 0.2, 0.9), 'bone_tras': ('sarja', 0.2, 0.9), 'cabelo_tras': ('cabelo', 0.62, 1.5), 'pelo': ('raspado', 0.5, 1.2), 'cachecol': ('canelado', 0.3, 2.0), 'testeira': ('sarja', 0.3, 1.6), 'cinto': ('fosco', 0.3, 0.8),
     'lancador': ('plastico', 0.14, 0.28), 'lancador_detalhe': ('plastico', 0.18, 0.28), 'bey': ('plastico', 0.16, 0.24),
     'bey_detalhe': ('plastico', 0.18, 0.24), 'grafite': ('fosco', 0.4, 0.7), 'metal': ('escovado', 0.42, 0.5),
 }
@@ -128,6 +131,101 @@ def quadro_do_membro(ctx, nome):
     return a, eixo, d.length, fr, la
 
 
+def esculpir_corpo(bm, osso, ctx):
+    """An athlete under the clothes, sculpted before anything is dressed. The top of the chest is
+    almost as far forward as its lower edge (the MPFB boy leans back 33 mm up to the collarbone, and
+    the chest looked like it ended at the armpits), the deltoid rounds the shoulder off outside the
+    chest, and the wrist is a flat bone about as wide as the heel of the hand, not a stick."""
+    g = lambda v, meio, s: math.exp(-((v - meio) / s) ** 2)
+    entre = lambda v, a, b: (lambda k: k * k * (3 - 2 * k))(max(0.0, min(1.0, (v - a) / (b - a))))
+    p = ctx['porte']
+    ombro = ctx['osso']('upperarm_l')[0]
+    k = ombro.z / 1.215  # the pilot was measured at this height
+    quadros = {f'{n}_{l}': quadro_do_membro(ctx, f'{n}_{l}') for n in ('upperarm', 'lowerarm') for l in 'lr'}
+    bm.normal_update()
+    mover = {}
+    for v in bm.verts:
+        b = osso(v)
+        if b is None:
+            continue
+        m = Vector()
+        if b.startswith(('spine_', 'clavicle_', 'upperarm_', 'neck_01')):
+            h, x = (v.co.z - ombro.z) / k, abs(v.co.x) / ombro.x
+            frente = entre(-v.normal.y, 0.1, 0.6)
+            alto = entre(h, -0.095, -0.012) * (1 - entre(h, 0.03, 0.075))
+            m.y -= 0.0165 * k * p['peito'] * alto * (1 - entre(x, 0.62, 1.02)) * (0.72 + 0.28 * entre(x, 0.05, 0.3)) * frente
+            m.y -= 0.004 * k * p['peito'] * g(h, -0.075, 0.035) * g(x, 0.45, 0.32) * frente
+        if b.startswith('upperarm_'):
+            a, eixo, comp, fr, la = quadros[b]
+            r = v.co - a
+            t = r.dot(eixo) / comp
+            d = (r - eixo * r.dot(eixo))
+            if d.length > 1e-5:
+                d.normalize()
+                m += d * 0.0075 * k * p['definicao'] * g(t, 0.24, 0.2) * max(0.0, d.dot(la) + 0.35 * abs(d.dot(fr)))
+        elif b.startswith(('lowerarm_', 'hand_')):
+            a, eixo, comp, fr, la = quadros['lowerarm_' + b[-1]]
+            r = v.co - a
+            t = r.dot(eixo) / comp
+            r -= eixo * r.dot(eixo)
+            if 0.5 < t < 1.3 and r.length > 1e-5:
+                # Radius and ulna: wider from side to side (along the palm) than thick.
+                palma = ctx['palma'](b[-1])
+                lado = abs(r.normalized().dot(palma))
+                m += r * p['pulso'] * (g(t, 0.98, 0.24) if t < 0.98 else g(t, 0.98, 0.13)) * (0.2 + 0.26 * lado)
+        if m.length > 1e-6:
+            mover[v] = m
+    for v, m in mover.items():
+        v.co += m
+    bm.normal_update()
+
+
+def sombra_dos_musculos(ctx):
+    """How dark a point of the torso or the arms is (0 to 1) because of the muscles: the light of the
+    game is soft, and shape alone did not read. Lines where one muscle meets another, soft at the edges."""
+    g = lambda v, meio, s: math.exp(-((v - meio) / s) ** 2)
+    entre = lambda v, a, b: (lambda k: k * k * (3 - 2 * k))(max(0.0, min(1.0, (v - a) / (b - a))))
+    ombro, cy = ctx['osso']('upperarm_l')[0], ctx['osso']('spine_03')[0].y
+    k = ombro.z / 1.215
+    quadros = [quadro_do_membro(ctx, f'{n}_{l}') for n in ('upperarm', 'lowerarm') for l in 'lr']
+
+    def tronco(p):
+        x, h = abs(p.x) / k, (p.z - ombro.z) / k
+        if p.y > cy + 0.02:  # back: the furrow of the spine and the edge of the shoulder blades
+            return 0.4 * g(x, 0, 0.012) * entre(h, -0.24, -0.14) * (1 - entre(h, -0.02, 0.03)) + 0.35 * g(h, -0.085 - 0.5 * (x - 0.06), 0.014) * g(x, 0.07, 0.035)
+        peito = -0.112 + 0.055 * (x / 0.1) ** 2.4  # lower edge, rising to the armpit
+        s = 0.95 * g(h, peito - 0.006, 0.011 if h < peito else 0.007) * entre(x, 0.006, 0.03) * (1 - entre(x, 0.105, 0.13))
+        s += 0.3 * g(h, peito + 0.012, 0.02) * g(x, 0.055, 0.045)
+        s += 0.75 * g(x, 0, 0.0075) * entre(h, -0.125, -0.09) * (1 - entre(h, -0.02, 0.015))  # between the two halves
+        s += 0.6 * g(h, 0.0 + 0.14 * x, 0.0085) * entre(x, 0.015, 0.035) * (1 - entre(x, 0.1, 0.13))  # under the collarbone
+        s += 0.55 * g(x, 0.105 + 0.25 * (h + 0.03), 0.011) * g(h, -0.035, 0.045)  # chest and shoulder
+        abd = 1 - entre(h, -0.135, -0.12)
+        s += abd * (0.5 * g(x, 0, 0.007) + 0.45 * g(x, 0.052, 0.012) + 0.4 * (g(h, -0.172, 0.007) + g(h, -0.215, 0.007)) * (1 - entre(x, 0.04, 0.055)))
+        return s
+
+    def braco(p):
+        for i, (a, eixo, comp, fr, la) in enumerate(quadros):
+            r = p - a
+            t = r.dot(eixo) / comp
+            r -= eixo * r.dot(eixo)
+            if not -0.05 < t < 1.02 or not 1e-5 < r.length < 0.075:
+                continue
+            f, o = r.normalized().dot(fr), r.normalized().dot(la)
+            if i < 2:  # deltoid ending in a V, biceps and triceps on the two sides of the arm
+                v = 0.7 * g(t, 0.5 - 0.22 * abs(f), 0.05) * entre(o, 0.0, 0.5)
+                return v + 0.55 * g(f, 0.05, 0.2) * g(t, 0.66, 0.17) + 0.4 * g(t, 0.94, 0.06) * entre(f, 0.2, 0.8)
+            return (0.5 * g(f, 0.45, 0.17) * entre(o, 0.0, 0.5) * g(t, 0.32, 0.2) + 0.4 * g(f, 0.1, 0.18) * entre(-o, 0.0, 0.5) * g(t, 0.35, 0.22)
+                    + 0.3 * g(o, 0.0, 0.16) * entre(f, 0.2, 0.7) * g(t, 0.84, 0.13))  # tendons of the wrist
+        return None
+
+    def sombra(p):
+        b = braco(p)
+        if b is not None and abs(p.x) > ombro.x * 0.98:
+            return min(1.0, b)
+        return min(1.0, tronco(p)) if ombro.z - 0.3 * k < p.z < ombro.z + 0.06 * k and abs(p.x) < ombro.x * 1.1 else 0.0
+    return sombra
+
+
 def musculos(bm, osso, regiao, ctx):
     """The body is not a set of tubes: every limb swells where the muscle is and narrows at the
     joint and the tendon. The forearm is widest just below the elbow, thicker than the elbow and the
@@ -155,7 +253,7 @@ def musculos(bm, osso, regiao, ctx):
         if b.startswith('lowerarm_'):
             k = (0.12 + 0.44 * g(t, 0.28, 0.2) * (0.8 + 0.2 * abs(f))  # flexors and extensors
                  + 0.16 * g(t, 0.2, 0.16) * lado(0.7 * f + 0.7 * o)  # brachioradialis, on the thumb side
-                 - 0.12 * g(t, 1.0, 0.16) - 0.08 * g(t, 0.92, 0.12) * abs(o))  # tendons; the wrist is flat
+                 - 0.12 * g(t, 1.0, 0.16))  # tendons; the bone of the wrist is in esculpir_corpo
         elif b.startswith('upperarm_'):
             k = 0.17 * g(t, 0.26, 0.17) * lado(o) + 0.13 * g(t, 0.62, 0.17) * lado(f) + 0.12 * g(t, 0.5, 0.2) * lado(-f) - 0.07 * g(t, 0.42, 0.07) * lado(o)
         else:
@@ -167,9 +265,11 @@ def musculos(bm, osso, regiao, ctx):
                  + 0.16 * g(s, -0.07, 0.035) * lado(0.8 * f - 0.6 * o) + 0.1 * g(s, -0.1, 0.05) * lado(0.6 * f + 0.8 * o)  # lower thigh
                  + 0.12 * g(s, -0.24, 0.1) * lado(f) + 0.1 * g(s, -0.2, 0.1) * lado(-f))
             if reg == 'calca':
-                k *= 0.6
+                k *= 0.6 if ctx['barra_bermuda'] > ctx['joelho'] else 0.12  # long trousers hang straight over the calf
         if b.startswith('lowerarm_') and reg == 'jaqueta':
             k *= 0.35  # inside the cuff
+        if b.startswith(('upperarm_', 'lowerarm_')):
+            k *= ctx['porte']['definicao']
         mover[v] = d * (r.length * k)
     for v, m in mover.items():
         v.co += m
@@ -201,7 +301,7 @@ def dobras(bm, osso, regiao, ctx, ao_longo, corpo_nu):
         peca = caimento.pecas(bm, regiao, tecido)
         bmesh.ops.dissolve_degenerate(bm, edges=list(dict.fromkeys(e for f in peca for e in f.edges)), dist=1e-4)
         caimento.para_fora(bm, list(caimento.pecas(bm, regiao, tecido)))
-    pano = [f for f in bm.faces if regiao(f) in ('jaqueta', 'painel', 'contorno', 'calca', 'legging', 'faixa') or (regiao(f) == 'pele' and all((osso(v) or '').startswith('lowerarm_') for v in f.verts))]
+    pano = [f for f in bm.faces if regiao(f) in ('jaqueta', 'painel', 'contorno', 'calca', 'legging', 'faixa') or (regiao(f) == 'pele' and all((osso(v) or '').startswith(('lowerarm_', 'upperarm_')) for v in f.verts))]
     bmesh.ops.subdivide_edges(bm, edges=list(dict.fromkeys(e for f in pano for e in f.edges if e.calc_length() > 0.009)), cuts=1, use_grid_fill=True)
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
     # The outer clothes once more: folds and seams need points every 6 mm.
@@ -215,7 +315,7 @@ def dobras(bm, osso, regiao, ctx, ao_longo, corpo_nu):
     caimento.vestir_com_fisica(bm, corpo_nu, regiao, ctx)
     crista = lambda x: (1 - abs(math.sin(x))) ** 1.6  # sharp crest, wide valley: how cloth folds
     entre = lambda v, a, b: max(0.0, min(1.0, (v - a) / (b - a)))
-    barra, bermuda, quadril = ctx['barra_jaqueta'], ctx['barra_bermuda'], ctx['quadril']
+    barra, quadril = ctx['barra_jaqueta'], ctx['quadril']
     mover = {}
     for v in bm.verts:
         if not v.link_faces or v.is_boundary:
@@ -232,12 +332,17 @@ def dobras(bm, osso, regiao, ctx, ao_longo, corpo_nu):
             aperto = math.exp(-((t - 0.02) / 0.09) ** 2) + 0.9 * math.exp(-((t - 0.95) / 0.1) ** 2)
             h = 0.006 * aperto * crista(t * 42 + 2 * math.sin(g * 2) + r * 3)
         elif reg == 'calca':
+            bermuda = ctx['barra_da_perna'](co.x)
             lado = math.copysign(1.0, co.x)
             dx, dz = abs(co.x) - 0.005, co.z - (quadril - 0.06)
             raio = math.hypot(dx, dz)
             leque = math.exp(-((raio - 0.07) / 0.07) ** 2) * crista(math.atan2(dz, dx + 0.02) * 5.5 + r * 2)
             queda = entre(quadril - co.z, 0.03, quadril - bermuda) * crista(math.atan2(co.y, co.x - lado * 0.1) * 3 + r * 2.5)
             h = 0.017 * leque * falha + 0.014 * queda * entre(co.z, bermuda + 0.004, bermuda + 0.03)
+            if bermuda < ctx['joelho']:  # long trousers crease behind the knee and pile up over the shoe
+                t = ao_longo(ctx, 'calf_' + ('l' if co.x > 0 else 'r'), co)
+                h *= 0.8
+                h += (0.018 * math.exp(-((t - 0.02) / 0.11) ** 2) + 0.024 * math.exp(-((t - 0.78) / 0.16) ** 2)) * crista(t * 26 + 2 * math.sin(g * 2) + r * 3) * falha * entre(co.z, bermuda, bermuda + 0.02)
             h *= entre(barra - 0.034 - co.z, 0.0, 0.025)  # under the hem of the shirt it stays flat, or it pokes through
         elif b.startswith(('upperarm_', 'lowerarm_')):
             t = ao_longo(ctx, 'upperarm_' + b[-1], co)
@@ -254,7 +359,7 @@ def dobras(bm, osso, regiao, ctx, ao_longo, corpo_nu):
                  + 0.016 * puxa * crista((co.z + 0.9 * abs(co.x)) * 44 + r * 2) * falha)
         if reg in ('painel', 'contorno') or any(regiao(f) == 'contorno' for f in v.link_faces):
             h *= 0.55  # the printed band keeps a clean edge
-        mover[v] = h * (1.25 if reg == 'legging' else ESCULPE)
+        mover[v] = h * (1.25 if reg == 'legging' else ESCULPE * ctx['dobras'].get('calca' if reg == 'calca' else 'jaqueta', 1.0))
     # Sleeve and torso fold by different rules: averaged, the folds cross the seam instead of tearing it.
     for _ in range(2):
         mover = {v: h * 0.5 + 0.5 * sum(mover.get(e.other_vert(v), 0.0) for e in v.link_edges) / len(v.link_edges) for v, h in mover.items()}
@@ -280,7 +385,7 @@ def dobras(bm, osso, regiao, ctx, ao_longo, corpo_nu):
     bm.normal_update()
 
 
-def pintar_vertices(corpo, rosto, raio=0.11, raios=40):
+def pintar_vertices(corpo, rosto, raio=0.11, raios=40, ctx=None):
     """Vertex colors, multiplied by the texture: ambient occlusion in the creases and under the
     parts, blush on the skin and hair that is darker at the root."""
     me = corpo.data
@@ -300,7 +405,7 @@ def pintar_vertices(corpo, rosto, raio=0.11, raios=40):
     uv = me.uv_layers['UVMap'].data
     fio = {}
     for l in me.loops:
-        if mat[l.vertex_index] == 'cabelo':
+        if mat[l.vertex_index] in ('cabelo', 'cabelo_tras'):
             fio[l.vertex_index] = min(fio.get(l.vertex_index, 9), uv[l.index].uv.y)
     c, W = rosto.c, rosto.W
     g = lambda a, b, s: math.exp(-((a - b) / s) ** 2)
@@ -343,7 +448,9 @@ def pintar_vertices(corpo, rosto, raio=0.11, raios=40):
             soma_v[a] += vale[b]
             soma_v[b] += vale[a]
         vale = [v / conta[i] for i, v in enumerate(soma_v)]
-    pano = ('jaqueta', 'painel', 'calca', 'legging', 'tenis')
+    pano = ('jaqueta', 'painel', 'calca', 'legging', 'tenis', 'camiseta', 'manga')
+    musculo = sombra_dos_musculos(ctx)
+    forca = ctx['porte']['definicao']
     camada = me.color_attributes.new('Cor', 'FLOAT_COLOR', 'POINT')
     for i, co in enumerate(vs):
         k = soma[i] / conta[i] if mat[i] not in sem else 1.0
@@ -369,7 +476,12 @@ def pintar_vertices(corpo, rosto, raio=0.11, raios=40):
             if p.length < 3 and p.y < 0:  # the light of the game flattens the face from the front
                 f = rosto.afundado(p.x, p.z)
                 cor = Vector((cor.x * (1 - 0.2 * f), cor.y * (1 - 0.3 * f), cor.z * (1 - 0.32 * f)))
-        elif mat[i] == 'cabelo':
+            if co.z < c.z - 1.5 * W:
+                f = min(1.0, forca * musculo(co))
+                cor = Vector((cor.x * (1 - 0.34 * f), cor.y * (1 - 0.46 * f), cor.z * (1 - 0.5 * f)))
+        elif mat[i] in ('jaqueta', 'painel', 'camiseta', 'manga'):  # the chest shows through the shirt, softly
+            cor *= 1 - 0.32 * ctx['porte']['justa'] * min(1.0, forca * musculo(co))
+        elif mat[i] in ('cabelo', 'cabelo_tras'):
             cor *= 0.62 + 0.38 * min(1.0, fio.get(i, 1) / 0.45)
         camada.data[i].color = (*[max(0.0, min(1.0, x)) for x in cor], 1.0)
     me.color_attributes.active_color = camada

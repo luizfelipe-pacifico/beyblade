@@ -1,0 +1,39 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { EXPRESSOES, piscada, rostoEm, silabas } from '../src/content/expressoes.js';
+import { CLIPES } from '../src/content/personagens-3d.js';
+
+const dezSegundos = Array.from({ length: 1001 }, (_, i) => i / 100);
+
+test('every clip has a facial expression that exists', () => {
+  for (const [nome, clipe] of Object.entries(CLIPES)) {
+    assert.ok(Object.hasOwn(EXPRESSOES, clipe.expressao ?? ''), `${nome}: ${clipe.expressao}`);
+  }
+});
+
+test('syllables and blinks stay between 0 and 1', () => {
+  for (const f of [silabas, piscada]) {
+    const v = dezSegundos.map(f);
+    assert.ok(Math.min(...v) >= 0 && Math.max(...v) <= 1, f.name);
+  }
+  assert.ok(Math.max(...dezSegundos.map(piscada)) > 0.9, 'the eyes close when blinking');
+});
+
+test('the talking mouth opens and closes several times in 10 s', () => {
+  const abre = dezSegundos.map((t) => rostoEm('fala', t)[0]);
+  const [min, max] = [Math.min(...abre), Math.max(...abre)];
+  assert.ok(max > 2.5 * min && max > 5, `${min} a ${max} graus`);
+  const meio = (min + max) / 2;
+  const viradas = abre.filter((a, i) => i && (a > meio) !== (abre[i - 1] > meio)).length;
+  assert.ok(viradas >= 10, `${viradas} viradas`);
+});
+
+test('a still face does not depend on the time (photos and reduced motion)', () => {
+  for (const nome of Object.keys(EXPRESSOES)) {
+    for (const t of [0.05, 1.3, 7.7]) assert.deepEqual(rostoEm(nome, t, true), rostoEm(nome, 0, true), nome);
+  }
+});
+
+test('an unknown expression falls back to neutral', () => {
+  for (const nome of ['nenhuma', undefined, null]) assert.deepEqual(rostoEm(nome, 1), rostoEm('neutro', 1));
+});
