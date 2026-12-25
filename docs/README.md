@@ -9,6 +9,7 @@ Para IA em sessão nova: comece por [`memory-ai/`](../memory-ai/README.md).
 - [`ROADMAP.md`](projeto/ROADMAP.md): funcionalidades concluídas ou planejadas
 - [`BEST_PRACTICES.md`](projeto/BEST_PRACTICES.md): guia completo de boas práticas (leia antes de tarefas maiores)
 - [`CI.md`](projeto/CI.md): GitHub Actions (testes em Linux e Windows, builds, auditoria), Dependabot e próximos processos
+- [`EQUIPE.md`](projeto/EQUIPE.md): vários terminais do Claude trabalhando juntos, quadro automático e regras de divisão
 - [`SKILLS.md`](projeto/SKILLS.md): skills e plugins do Claude Code disponíveis e recomendados, com o uso de cada um no projeto
 
 ## Jogo

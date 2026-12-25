@@ -15,6 +15,17 @@ Formato:
 
 ---
 
+## D-090: sessões do Claude em terminais diferentes sabem umas das outras
+
+- Data: 2026-12-25
+- Status: Aceita
+- Contexto: com três terminais abertos na mesma pasta, dois receberam pedidos que levavam à mesma rota (`/design-system/beys-3d`), e a repetição só não aconteceu porque o arquivo foi notado a tempo. O usuário pediu que os contextos saibam que trabalham juntos.
+- Decisão:
+  - hooks em `.claude/settings.json` mantêm um quadro em `.git/equipe/` e mostram a cada sessão as outras, o pedido e os arquivos de cada uma;
+  - o quadro avisa e nunca bloqueia: a divisão é combinada por mensagem, por arquivo;
+  - as regras ficam em [`EQUIPE.md`](EQUIPE.md).
+- Consequências: `scripts/equipe.js` com teste do caso real em `tests/equipe.test.js`. Os números D-087 a D-089 estão reservados por outras sessões.
+
 ## D-086: `docs/` em subpastas e `memory-ai/` com a memória da IA
 
 - Data: 2026-12-25

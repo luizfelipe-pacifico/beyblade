@@ -14,6 +14,7 @@
     "art:sync": "node scripts/sync-art.js",
     "build:research": "node scripts/build-research.js",
     "test": "node --test",
+    "equipe": "node scripts/equipe.js",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "db:migrate": "prisma migrate dev",

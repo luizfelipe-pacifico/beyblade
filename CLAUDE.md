@@ -5,6 +5,7 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 ## Contexto: sempre reler os docs
 
 - **Sessão nova ou depois de `/clear`:** leia primeiro [`memory-ai/README.md`](memory-ai/README.md) e, para personagem 3D, todos os arquivos dela, na ordem indicada (D-086). Atualize `memory-ai/estado.md` ao terminar cada tarefa.
+- **Outra sessão pode estar trabalhando nesta pasta** (D-090): leia o quadro que os hooks mostram, não refaça o que ela já faz, divida por arquivo e siga `docs/projeto/EQUIPE.md`.
 - **No início de toda tarefa**, releia `docs/projeto/DECISIONS.md` e os docs relacionados ao que vai mexer (ex.: input → `docs/tecnico/CONTROLLERS.md`). Em tarefas longas, releia de novo antes de decisões importantes. Os docs são a memória do projeto entre sessões.
 - **Decisões já registradas valem.** Não contradiga uma decisão de `docs/projeto/DECISIONS.md` sem perguntar; se ela mudar, registre uma nova entrada que substitua a anterior.
 - Decisões atuais que mais afetam o código: o jogo é feito para **dois controles DualShock 4 (PS4)**, com teclado como fallback (D-001); testes rodam automaticamente antes de todo push (D-003); Electron + Next.js (D-004); simulação separada do render para virar 3D depois (D-006); Prisma (D-011) com PostgreSQL no Docker só no desenvolvimento (D-012) e SQLite no `.exe` (D-014).
@@ -37,6 +38,7 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - `npm run art:novo -- <slug> "<Nome>" [--local]`: abre a ficha de um personagem 3D novo; `--local` deixa fora do git (D-084, D-085)
 - `npm run art:prova`: gera dois bonecos bem diferentes do piloto e roda neles os testes do modelo; rode sempre que mexer em `scripts/blender/`
 - `npm run art:3d`: otimiza os `.glb` de `assets/3d/` (Blender/MPFB) para `public/3d/`, dentro do orçamento de GPU integrada (D-057, D-058; `docs/arte/ART.md`)
+- `npm run equipe`: mostra as sessões do Claude ativas nesta pasta, o pedido e os arquivos de cada uma (D-090)
 - `npm test`: roda todos os testes (`node --test`, arquivos `tests/*.test.js`)
 - `npm run db:up` / `db:down`: sobe/para o PostgreSQL no Docker (precisa do Docker Desktop e do `.env`, copiado de `.env.example`)
 - `npm run db:migrate -- --name <nome>`: nova migração (dev); `npm run db:deploy`: aplica migrações pendentes; `npm run db:studio`: Prisma Studio
@@ -119,6 +121,7 @@ Atualize no mesmo commit da mudança (e crie novos arquivos quando surgir um ass
 - `docs/projeto/ROADMAP.md`: funcionalidades concluídas ou planejadas
 - `docs/projeto/BEST_PRACTICES.md`: guia completo de boas práticas (leia antes de tarefas maiores)
 - `docs/projeto/CI.md`: GitHub Actions (testes em Linux e Windows, builds, auditoria), Dependabot e próximos processos
+- `docs/projeto/EQUIPE.md`: vários terminais do Claude trabalhando juntos, quadro automático e regras de divisão
 - `docs/projeto/SKILLS.md`: skills e plugins do Claude Code disponíveis e recomendados, com o uso de cada um no projeto
 - `docs/jogo/BEYBLADES.md`: catálogo, peças, lançadores e cálculo dos atributos
 - `docs/jogo/GAME_FLOW.md`: telas da partida (personagem, bey, P2/CPU, arena, entrada, lançamento, batalha) e controles da batalha
