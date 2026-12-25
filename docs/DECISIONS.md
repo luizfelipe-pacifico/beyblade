@@ -15,6 +15,18 @@ Formato:
 
 ---
 
+## D-069: lançador e cordão são segurados com o punho fechado
+
+- Data: 2026-12-25
+- Status: Aceita
+- Contexto: o usuário mandou uma foto de alguém lançando e apontou que as mãos ficam em punho fechado. As do Ravi estavam meio abertas, com o polegar solto e o anel só encostado nos dedos.
+- Decisão:
+  - a mão do lançador fecha os quatro dedos no cabo, com o polegar por cima, em todas as animações;
+  - a mão da puxada fecha o punho com o anel **em volta do indicador**, e o pulso se alinha ao cordão durante a puxada;
+  - a bey é levada com os dedos fechados em volta dela, passando perto do peito, longe da mão do lançador;
+  - as mãos ficam quase sem simplificação de malha (~4,8 mil triângulos), e os dedos são 22% mais grossos (`estilo.dedo`).
+- Consequências: vale para todo personagem gerado, porque a pose é calculada do esqueleto (`fechar_maos`, `polegar_no_punho`, `gancho`). O Ravi vai a 59,7 mil triângulos, **no limite** dos 60 mil da D-067: detalhe novo exige cortar em outro lugar. Teste: `the hands hold the launcher and the ring in closed fists`.
+
 ## D-068: a bey viaja num estojo no braço do lançador, e o cordão é puxado na largada
 
 - Data: 2026-12-25

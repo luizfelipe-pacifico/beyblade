@@ -136,11 +136,23 @@ def limpar_corpo(corpo):
     for g in list(corpo.vertex_groups):
         if g.name not in ossos:
             corpo.vertex_groups.remove(g)
-    tris = sum(len(p.vertices) - 2 for p in corpo.data.polygons)
-    dec = corpo.modifiers.new('reduzir', 'DECIMATE')
-    dec.ratio = min(1.0, ALVO_TRIANGULOS_CORPO / tris)
-    bpy.ops.object.modifier_move_to_index(modifier=dec.name, index=0)
-    bpy.ops.object.modifier_apply(modifier=dec.name)
+    # The hands keep most of their mesh: simplified, a closed fist turned into spikes.
+    dom = osso_dominante(corpo)
+    da_mao = [d is not None and d.startswith(('hand_', *DEDOS)) for d in dom]
+    for poly in corpo.data.polygons:
+        poly.select = not any(da_mao[i] for i in poly.vertices)
+    for e in corpo.data.edges:
+        e.select = not any(da_mao[i] for i in e.vertices)
+    for v in corpo.data.vertices:
+        v.select = not da_mao[v.index]
+    tris = sum(len(p.vertices) - 2 for p in corpo.data.polygons if p.select)
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.decimate(ratio=min(1.0, ALVO_TRIANGULOS_CORPO / tris))
+    bpy.ops.mesh.select_all(action='INVERT')
+    bpy.ops.mesh.decimate(ratio=0.7)
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.object.mode_set(mode='OBJECT')
+    print('MAOS', sum(len(p.vertices) - 2 for p in corpo.data.polygons) - ALVO_TRIANGULOS_CORPO, 'triangulos')
     return olhos
 
 
@@ -162,6 +174,9 @@ def estilizar(corpo, rig, cfg, olhos):
         pb[f'foot_{lado}'].scale = (e['pe'],) * 3
         pb[f'ball_{lado}'].scale = (e['pe'],) * 3
         pb[f'hand_{lado}'].scale = (e['mao'],) * 3
+        for n in DEDOS:
+            for k in (1, 2, 3):
+                pb[f'{n}0{k}_{lado}'].scale = (e['dedo'], 1, e['dedo'])
     pb['pelvis'].scale = (e['quadril'], 1, e['quadril'])
     for n in ('spine_01', 'spine_02', 'spine_03'):
         pb[n].scale = (e['tronco_largura'], 1, e['tronco_fundo'])
@@ -1423,7 +1438,7 @@ def alisar_normais(corpo, nomes):
 
 
 BEY = Vector((0, -0.06, -0.034))  # docked bey, in the launcher
-ALCA = Vector((0.094, -0.043, 0.006))  # pull loop of the winder, in the launcher
+ALCA = Vector((0.098, -0.043, 0.006))  # pull loop of the winder, in the launcher
 
 
 def palma(rig, lado):
@@ -1584,23 +1599,90 @@ def chave(rig, quadro, poses):
         pb.keyframe_insert('rotation_quaternion', frame=quadro)
 
 
-def fechar_maos(rig, graus):
-    """Curls the fingers toward the palm: {'l': degrees per joint, 'r': ...}."""
-    pose = {}
+# Joints of a closed fist, in degrees: knuckle, middle and tip of each finger.
+PUNHO = {'index': (70, 88, 32), 'middle': (75, 88, 34), 'ring': (77, 86, 32), 'pinky': (76, 80, 26)}
+FECHADO = 78  # value of `fechar_maos` for the whole fist
+_polegar = {}
+
+
+def cadeia(rig, ossos, pose):
+    """Forward kinematics of a finger in the rest space of the hand: [(head, tail, rotation)]."""
+    o, g, pos, saida = rig.data.bones, Quaternion(), None, []
+    for i, nome in enumerate(ossos):
+        b = o[nome]
+        pos = b.head_local.copy() if pos is None else pos + g @ (b.head_local - o[ossos[i - 1]].head_local)
+        q = Quaternion()
+        for eixo, graus in pose.get(nome, []):
+            q = Quaternion(Vector(eixo), math.radians(graus)) @ q
+        g = g @ q
+        saida.append((pos.copy(), pos + g @ (b.tail_local - b.head_local), g.copy()))
+    return saida
+
+
+def dedos_da_mao(rig, lado, k):
+    """The four fingers at `k` of the fist (0 open, 1 closed), brought together as they close."""
     o = rig.data.bones
-    for lado, g in graus.items():
-        atraves = o[f'index_01_{lado}'].head_local - o[f'pinky_01_{lado}'].head_local
-        dedo = (o[f'middle_01_{lado}'].tail_local - o[f'middle_01_{lado}'].head_local).normalized()
-        palma = atraves.cross(dedo).normalized()
-        if palma.z > 0:  # at rest (A-pose) the palms face down
-            palma.negate()
-        eixo = tuple(dedo.cross(palma).normalized())
-        for nome in ('index', 'middle', 'ring', 'pinky'):
-            for k in (1, 2, 3):
-                pose[f'{nome}_0{k}_{lado}'] = [(eixo, g)]
-        for k in (2, 3):
-            pose[f'thumb_0{k}_{lado}'] = [(eixo, g * 0.5)]
+    n = palma(rig, lado)[1]
+    meio = o[f'middle_01_{lado}']
+    dedo = (meio.tail_local - meio.head_local).normalized()
+    pose = {}
+    for nome, juntas in PUNHO.items():
+        b = o[f'{nome}_01_{lado}']
+        d = b.tail_local - b.head_local
+        d = (d - n * d.dot(n)).normalized()
+        alvo = (dedo - n * dedo.dot(n)).normalized()
+        proprio = d.cross(n).normalized()
+        junta = math.degrees(math.atan2(n.dot(d.cross(alvo)), d.dot(alvo)))
+        for j, graus in enumerate(juntas):
+            # Each finger bends in its own plane; the knuckle also swings it next to the others.
+            pose[f'{nome}_0{j + 1}_{lado}'] = [(tuple(proprio), graus * k)] + ([(tuple(n), junta * 0.9 * k)] if j == 0 else [])
     return pose
+
+
+def polegar_no_punho(rig, lado):
+    """Rotations of the thumb that lay it over the closed index and middle fingers."""
+    if lado in _polegar:
+        return _polegar[lado]
+    n = palma(rig, lado)[1]
+    fechada = dedos_da_mao(rig, lado, 1)
+    falange = lambda f: cadeia(rig, [f'{f}_0{k}_{lado}' for k in (1, 2, 3)], fechada)[1]
+    a, b = falange('index'), falange('middle')
+    alvo = (a[0] + a[1]).lerp(b[0] + b[1], 0.45) / 2 + n * 0.017
+    ossos = [f'thumb_0{k}_{lado}' for k in (1, 2, 3)]
+    giros = [Quaternion() for _ in ossos]
+    limite = [math.radians(g) for g in (62, 48, 60)]
+    pose = lambda: {o_: [(tuple(q.axis), math.degrees(q.angle))] for o_, q in zip(ossos, giros)}
+    for _ in range(80):
+        for j in (2, 1, 0):
+            elos = cadeia(rig, ossos, pose())
+            pai = elos[j - 1][2] if j else Quaternion()
+            dq = Quaternion().slerp((elos[2][1] - elos[j][0]).rotation_difference(alvo - elos[j][0]), 0.35)
+            q = pai.inverted() @ dq @ pai @ giros[j]
+            if q.w < 0:
+                q.negate()
+            if q.angle > limite[j]:
+                q = Quaternion(q.axis, limite[j])
+            giros[j] = q
+    print(f'POLEGAR {lado}: {(cadeia(rig, ossos, pose())[2][1] - alvo).length * 1000:.0f} mm do alvo')
+    _polegar[lado] = pose()
+    return _polegar[lado]
+
+
+def fechar_maos(rig, graus):
+    """Closes the hands: {'l': 0 open to FECHADO, a whole fist with the thumb over the fingers}."""
+    pose = {}
+    for lado, g in graus.items():
+        k = g / FECHADO
+        pose.update(dedos_da_mao(rig, lado, k))
+        for osso, giros in polegar_no_punho(rig, lado).items():
+            pose[osso] = [(eixo, a * k) for eixo, a in giros]
+    return pose
+
+
+def gancho(rig, lado):
+    """Where the pull ring sits in the closed fist: around the index, next to the knuckle."""
+    a, b, _ = cadeia(rig, [f'index_0{k}_{lado}' for k in (1, 2, 3)], dedos_da_mao(rig, lado, 1))[0]
+    return a.lerp(b, 0.62)
 
 
 def giro_da_mao(rig, lado, dedos, normal):
@@ -1614,9 +1696,9 @@ def giro_da_mao(rig, lado, dedos, normal):
     return Quaternion(eixo, ang) @ q
 
 
-def braco(rig, lado, punho, giro):
+def braco(rig, lado, punho, giro, alto=0.0):
     """Two-bone IK solved once: rotations (in chave's rest axes) that take the wrist to `punho`
-    with the hand turned by `giro`, elbow out and down."""
+    with the hand turned by `giro`, elbow out and down, or level with the hand (`alto` = 1)."""
     o = rig.data.bones
     a, b, m = (o[f'{n}_{lado}'].head_local for n in ('upperarm', 'lowerarm', 'hand'))
     l1, l2 = (b - a).length, (m - b).length
@@ -1626,7 +1708,7 @@ def braco(rig, lado, punho, giro):
     dist = min(ida.length, (l1 + l2) * 0.995)
     ida.normalize()
     x = (l1 * l1 - l2 * l2 + dist * dist) / (2 * dist)
-    polo = Vector((1 if lado == 'l' else -1, 0.2, -0.75))
+    polo = Vector((1 if lado == 'l' else -1, 0.2, -0.75 + 0.7 * alto))
     polo = (polo - ida * polo.dot(ida)).normalized()
     cotovelo = a + ida * x + polo * math.sqrt(max(0.0, l1 * l1 - x * x))
     q1 = (b - a).rotation_difference(cotovelo - a)
@@ -1663,7 +1745,7 @@ def lancamento(rig, nova):
     # Right arm: almost straight, launcher level, in front of the middle of the chest.
     ombro = o['upperarm_r'].head_local
     alcance = (o['lowerarm_r'].head_local - ombro).length + (o['hand_r'].head_local - o['lowerarm_r'].head_local).length
-    punho_r = ombro + Vector((0.44, -1, -0.12)).normalized() * alcance * 0.82
+    punho_r = ombro + Vector((0.38, -1, -0.14)).normalized() * alcance * 0.8
     giro_r = giro_da_mao(rig, 'r', Vector((0, -1, 0)), Vector((1, 0, 0)))
     no_mundo = lambda p: punho_r + giro_r @ (base @ p - o['hand_r'].head_local)
     direita = braco(rig, 'r', punho_r, giro_r)
@@ -1672,10 +1754,10 @@ def lancamento(rig, nova):
     leva = lambda graus: giro_da_mao(rig, 'l', Vector((-math.sin(math.radians(graus)), -math.cos(math.radians(graus)), 0)), cima)
     bey_l = na_palma @ (base @ BEY)
     sob = lambda g, dz: no_mundo(BEY) + Vector((0, 0, dz)) - leva(g) @ (bey_l - m_l)
-    puxa = giro_da_mao(rig, 'l', Vector((-0.75, -0.65, 0)), Vector((-0.2, 0.25, -1)))
-    centro_l = palma(rig, 'l')[0]
-    dedos_l = o['middle_01_l'].tail_local
-    na_alca = lambda folga: no_mundo(ALCA) + Vector((folga, folga * 0.4, 0)) - puxa @ (centro_l.lerp(dedos_l, 0.6) - m_l)
+    puxa = giro_da_mao(rig, 'l', Vector((-0.62, -0.78, 0)), Vector((-0.2, 0.2, -1)))
+    # Pulling, the wrist lines up with the cord.
+    puxando = giro_da_mao(rig, 'l', Vector((-0.55, -0.83, 0.05)), Vector((-0.1, 0.1, -1)))
+    na_alca = lambda folga, giro=puxa: no_mundo(ALCA) + Vector((folga, folga * 0.4, 0)) - giro @ (gancho(rig, 'l') - m_l)
     suave = lambda x: x * x * (3 - 2 * x)
     # Pouch, carried by the stretched arm: the palm comes down on it.
     eixo_, graus_ = direita['upperarm_r'][0]
@@ -1690,11 +1772,11 @@ def lancamento(rig, nova):
     def esquerda(q):
         """(wrist, hand rotation, finger curl) of the left hand at a frame."""
         chaves = (
-            (t_['alcanca'], no_estojo(0.05), sobre, 4), (t_['pega'], no_estojo(0), sobre, 26), (t_['tira'], no_estojo(0.1), sobre, 30),
-            (t_['contorna'], ombro_l + Vector((0.09, -0.27, -0.06)), sobre.slerp(leva(35), 0.6), 30),
-            (t_['chega'], sob(35, -0.085), leva(35), 22), (t_['encaixa'], sob(35, 0), leva(35), 26),
+            (t_['alcanca'], no_estojo(0.05), sobre, 4), (t_['pega'], no_estojo(0), sobre, 34), (t_['tira'], no_estojo(0.1), sobre, 36),
+            (t_['contorna'], ombro_l + Vector((0.1, -0.19, -0.07)), sobre.slerp(leva(35), 0.6), 30),
+            (t_['chega'], sob(35, -0.085), leva(35), 34), (t_['encaixa'], sob(35, 0), leva(35), 34),
             (t_['trava'], sob(48, 0), leva(48), 30), (t_['desce'], sob(42, -0.06), leva(42), 8),
-            (t_['alca'], na_alca(0.012), puxa, 14), (t_['fecha'], na_alca(0), puxa, 74), (t_['fim'], na_alca(0.004), puxa, 78),
+            (t_['alca'], na_alca(0.012), puxa, 14), (t_['fecha'], na_alca(0), puxa, FECHADO), (t_['fim'], na_alca(0), puxa, FECHADO),
         )
         for (q0, p0, g0, d0), (q1, p1, g1, d1) in zip(chaves, chaves[1:]):
             if q <= q1:
@@ -1713,11 +1795,11 @@ def lancamento(rig, nova):
         }
 
     nova('preparo')
-    solto = juntar(abaixar_bracos(rig), fechar_maos(rig, {'l': 26, 'r': 62}))
+    solto = juntar(abaixar_bracos(rig), fechar_maos(rig, {'l': 26, 'r': FECHADO}))
     chave(rig, 0, juntar(solto, corpo(0.0), {'hand_l': [((1, 0, 0), 0)], 'hand_r': [((1, 0, 0), 0)], 'lowerarm_l': [((1, 0, 0), -14)], 'lowerarm_r': [((1, 0, 0), -20)]}))
     # Anticipation: a small dip and the arm goes back before it shoots forward.
     chave(rig, 5, juntar(solto, corpo(0.12, 4), {'upperarm_r': [((1, 0, 0), 14)], 'lowerarm_l': [((1, 0, 0), -30)], 'lowerarm_r': [((1, 0, 0), -34)]}))
-    dedos = lambda e: fechar_maos(rig, {'l': e, 'r': 62})
+    dedos = lambda e: fechar_maos(rig, {'l': e, 'r': FECHADO})
     chave(rig, t_['braco'] - 1, juntar(direita, corpo(1.1)))  # past the pose, then it settles
     chave(rig, t_['braco'] + 3, juntar(direita, corpo(1.0)))
     for q in range(t_['alcanca'], t_['fim'] + 1):
@@ -1742,7 +1824,7 @@ def lancamento(rig, nova):
     u_ = PUXADA
     nova('lancar')
     lado_ = giro_r @ (base.to_3x3() @ Vector((1, 0, 0)))
-    puxao = lambda k: lado_ * 0.185 * k + Vector((0, 0.035, -0.02)) * k  # as far as the arm reaches
+    puxao = lambda k: lado_ * 0.18 * k + Vector((0, 0.06, -0.02)) * k  # as far as the arm reaches
     ritmo = ((0, 0.0), (u_['recua'], -0.05), (u_['solta'], 0.8), (u_['passa'], 1.05), (u_['para'], 1.0), (u_['larga'], 1.0))
 
     def quanto(q):
@@ -1758,15 +1840,20 @@ def lancamento(rig, nova):
         """Arms coming down after the cord is released, one a little later than the other."""
         k = suave(max(0.0, min(1.0, (q - u_['larga']) / (u_['baixa'] - u_['larga']))))
         k2 = suave(max(0.0, min(1.0, (q - u_['larga'] - 5) / (u_['fim'] - u_['larga'] - 5))))
-        fim_l = na_alca(0.004) + puxao(1)
-        return juntar(braco(rig, 'r', punho_r.lerp(baixo_r, k2), giro_r.slerp(giro_b, k2)), braco(rig, 'l', fim_l.lerp(baixo_l, k), puxa.slerp(giro_l, k)),
-                      fechar_maos(rig, {'l': 78 - 50 * math.sin(math.pi * k) - 8 * k, 'r': 62}))
+        fim_l = na_alca(0, puxando) + puxao(1)
+        return juntar(braco(rig, 'r', punho_r.lerp(baixo_r, k2), giro_r.slerp(giro_b, k2)), braco(rig, 'l', fim_l.lerp(baixo_l, k), puxando.slerp(giro_l, k), 1 - k),
+                      fechar_maos(rig, {'l': FECHADO - 50 * math.sin(math.pi * k) - 30 * k, 'r': FECHADO}))
+
+    def puxada(k):
+        x = max(0.0, min(1.0, k))
+        giro = puxa.slerp(puxando, x)
+        return braco(rig, 'l', na_alca(0, giro) + puxao(k), giro, x)
     for q in range(0, u_['fim'] + 1):
         k = quanto(q)
         torce = {'spine_03': [((0, 0, 1), 7 * k * (1 - suave(max(0.0, min(1.0, (q - u_['larga']) / 18)))))]}
         tranco = 3 * max(0.0, 1 - abs(q - u_['passa']) / 4)
         if q <= u_['larga']:
-            pose = juntar(direita, braco(rig, 'l', na_alca(0.004) + puxao(k), puxa), dedos(78))
+            pose = juntar(direita, puxada(k), dedos(FECHADO))
         else:
             pose = depois(q)
         desce = suave(max(0.0, min(1.0, (q - u_['solta']) / 12)))
@@ -1800,7 +1887,7 @@ def lancamento(rig, nova):
 
 
 def animar(rig):
-    base = juntar(abaixar_bracos(rig), fechar_maos(rig, {'l': 22, 'r': 55}))
+    base = juntar(abaixar_bracos(rig), fechar_maos(rig, {'l': 28, 'r': FECHADO}))
     rig.animation_data_create()
     acoes = []
 
@@ -1879,14 +1966,22 @@ def preview(rig, png):
         ('rosto', 'parado', 0, 0, 0.5, 1.45), ('rostolado', 'parado', 0, -90, 0.5, 1.45), ('rostotres', 'parado', 0, -40, 0.5, 1.45),
         *((f'r{q:02d}', 'preparo', q, 40, 1.3, 1.1) for q in (5, 16, 20, 25, 30, 36, 42, 60, 69)),
         *((f's{q:02d}', 'lancar', q, 40, 1.9, 0.86) for q in (4, 8, 10, 14, 19, 24, 32, 48)),
+        *((f'm{i}', acao, q, g, 0.34, osso) for i, (acao, q, g, osso) in enumerate((
+            ('parado', 0, -40, 'hand_r'), ('pronto', 0, 0, 'cordao'), ('pronto', 0, 60, 'cordao'), ('pronto', 0, -70, 'cordao'),
+            ('lancar', 10, 0, 'hand_l'), ('lancar', 10, 60, 'hand_l'), ('preparo', 25, 0, 'hand_l'), ('preparo', 38, 20, 'hand_l')))),
         ('pronto', 'pronto', 0, 40, 1.8, 0.86), ('prontolado', 'pronto', 0, -90, 1.8, 0.86),
     ):
         rig.animation_data.action = bpy.data.actions[acao]
         sc.frame_set(quadro)
         a = math.radians(graus)
         cam.data.ortho_scale = escala
-        cam.location = (4 * math.sin(a), -4 * math.cos(a), alto)
-        cam.rotation_euler = (math.pi / 2, 0, a)
+        if isinstance(alto, str):  # close-up: follows a bone, from a little above
+            alvo = rig.matrix_world @ rig.pose.bones[alto].tail
+            cam.location = alvo + Vector((4 * math.sin(a), -4 * math.cos(a), 1.6))
+            cam.rotation_euler = (alvo - cam.location).to_track_quat('-Z', 'Y').to_euler()
+        else:
+            cam.location = (4 * math.sin(a), -4 * math.cos(a), alto)
+            cam.rotation_euler = (math.pi / 2, 0, a)
         sc.render.filepath = png.replace('.png', f'-{nome}.png')
         bpy.ops.render.render(write_still=True)
         quadros.append(sc.render.filepath)

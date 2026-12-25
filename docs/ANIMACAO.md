@@ -49,6 +49,7 @@ Os valores ficam em `LUZ`, em `src/content/personagens-3d.js`, e o teste confere
 - [ ] A pose mantida continua viva?
 - [ ] Os dois lados do corpo estão diferentes?
 - [ ] O pé não escorrega e a mão faz arco?
+- [ ] Mão que segura algo está fechada em volta dele, com o polegar por cima, e o pulso na linha da força (D-069)?
 - [ ] A luz principal está na faixa e o rosto se destaca do fundo?
 - [ ] Com movimento reduzido ligado, a pose ainda funciona?
 
@@ -57,7 +58,7 @@ Os valores ficam em `LUZ`, em `src/content/personagens-3d.js`, e o teste confere
 - `parado`: cabeça e antebraços atrasados em relação ao tronco e peso num lado só.
 - `andando`: antebraço e cabeça atrasados em relação ao tronco.
 - `preparo`: recuo antes de esticar o braço, passagem do ponto, mão que contorna em arco do estojo ao lançador, encaixe com um leve tranco e olhar na bey (D-068).
-- `lancar`: recuo curto, puxada que acelera, passagem do ponto e tranco do lançador; os braços descem um depois do outro, e a bey quica ao cair.
+- `lancar`: recuo curto, puxada que acelera, passagem do ponto e tranco do lançador; os braços descem um depois do outro, e a bey quica ao cair. O pulso se alinha ao cordão enquanto puxa (D-069).
 - `assistindo`: respiração, com o olhar na bey girando.
 - `comemorando`: recuo antes de erguer o punho, passagem do ponto e acomodação.
 - Luz principal a 38° de lado e 38° de altura, com preenchimento abaixo da metade.

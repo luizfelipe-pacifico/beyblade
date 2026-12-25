@@ -63,7 +63,7 @@ def pecas():
         ('lancador_cabo', 'lancador', _caixa((0.012, 0.015, 0.036), (0, 0.004, -0.034), -12)),
         ('lancador_soquete', 'contorno', _prisma(12, 0.017, 0.005, (0, y, -0.012))),
         ('lancador_cordao', 'contorno', _caixa((0.05, 0.0035, 0.0022), (0.03, y + 0.017, 0.006), 0, 0)),
-        ('lancador_alca', 'lancador_detalhe', _alca((0.094, y + 0.017, 0.006), 0.014, 0.0038)),
+        ('lancador_alca', 'lancador_detalhe', _alca((0.098, y + 0.017, 0.006), 0.017, 0.0042)),
     ]
     for i, dz in enumerate((-0.016, -0.036, -0.056)):  # rubber bands of the grip
         itens.append((f'lancador_faixa{i}', 'lancador_detalhe', _caixa((0.0135, 0.0165, 0.004), (0, 0.004 + (dz + 0.034) * 0.21, dz), -12, 0)))

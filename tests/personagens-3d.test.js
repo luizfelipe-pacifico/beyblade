@@ -278,6 +278,26 @@ test('pulling the cord stretches it with the hand, and only then the bey drops a
   assert.equal(CLIPES.lancar.depois, 'assistindo');
 });
 
+test('the hands hold the launcher and the ring in closed fists', async () => {
+  // Regression: half open fingers around the grip, the thumb sticking up and the ring only touching the fingers.
+  for (const { slug, posar, dist, onde } of await modelos()) {
+    // 1 = straight finger; the tip of a closed one comes back near its own knuckle.
+    const aberto = (d, m) => dist(`${d}_01_${m}`, `${d}_03_${m}`) / (dist(`${d}_01_${m}`, `${d}_02_${m}`) + dist(`${d}_02_${m}`, `${d}_03_${m}`));
+    const polegar = (m) => onde(`thumb_03_${m}`).distanceTo(onde(`index_02_${m}`).lerp(onde(`index_03_${m}`), 0.5));
+    for (const [clipe, t, maos] of [['parado', 0, 'r'], ['andando', 0.5, 'r'], ['pronto', 0, 'rl'], ['lancar', 10 / 30, 'rl']]) {
+      posar(clipe, t);
+      for (const m of maos) {
+        for (const d of ['index', 'middle', 'ring', 'pinky']) assert.ok(aberto(d, m) < 0.72, `${slug}: ${d}_${m} open in ${clipe}`);
+        assert.ok(polegar(m) < 0.03, `${slug}: thumb_${m} away from the fingers in ${clipe}`);
+      }
+      if (maos.includes('l')) {
+        const dedo = onde('index_01_l').lerp(onde('index_02_l'), 0.62);
+        assert.ok(onde('cordao').distanceTo(dedo) < 0.01, `${slug}: the ring is not around the index in ${clipe}`);
+      }
+    }
+  }
+});
+
 test('the jaw keeps its corner and the nape flows into the neck', async () => {
   // Regressions: a jaw that closed like a funnel from the ear to the chin (or turned too high, at the
   // cheek, instead of low, at the masseter), and a skull that ended

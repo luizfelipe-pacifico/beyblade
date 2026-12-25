@@ -113,14 +113,14 @@ O comando acha o Blender (`$BLENDER`, o `PATH` ou o mais novo em `~/Tools/blende
 
 Como o script monta o personagem:
 
-1. **Corpo:** MPFB com os parâmetros do JSON (menino magro, `muscle` 0,1) e o esqueleto *game engine* (53 ossos), reduzido a ~9 mil triângulos.
+1. **Corpo:** MPFB com os parâmetros do JSON (menino magro, `muscle` 0,1) e o esqueleto *game engine* (53 ossos), com o corpo reduzido a ~9 mil triângulos e as mãos quase inteiras (~4,8 mil): simplificada, a mão fechada virava pontas.
 2. **Altura e proporção:** `estilo` escala osso por osso. A cabeça tem altura fixa (`altura / cabecas`) e o corpo ocupa o que sobra depois do pescoço (`pescoco`), que por isso sempre aparece.
 3. **Crânio** (classe `Cranio`): sai de `proporcoes.json`. O índice cefálico dá o comprimento, o facial dá a altura do rosto, `gonio` a mandíbula e `queixo` a ponta. A lateral do rosto desce quase reta até o canto do maxilar, a 75% da distância entre o olho e o queixo e com cerca de 90% da largura do rosto, e dali afina em diagonal até o queixo. Quem faz essa quina, de frente, é o volume do masseter para fora, não a bochecha. Osso coberto por carne não faz quina: `macio` arredonda as viradas do crânio e `arredondar`, os traços do rosto. Na nuca, o topo do pescoço (`no_pescoco`) nasce na superfície do crânio, com a mesma inclinação, e o cabelo raspado desce por ele em diagonal até uma ponta suave (`linha_nuca`). `rosto` é a única redução de anime.
 4. **Roupa na mesma malha:** cada face ganha a cor da peça pelo osso dominante, com cortes retos nas barras; depois o pano cai (`roupa.folga`). A faixa do corta-vento é cortada **depois** do caimento, senão sai em zigue-zague.
 5. **Costuras e dobras** (classe `Costura`): traços colados na roupa pronta.
 6. **Rosto e cabelo:** traços desenhados na superfície do crânio; casca raspada mais mechas em curva, cada uma dividida em pontas.
 7. **Detalhe** (`detalhe.py`, D-067): relevo do tecido em cor e normal, dobras esculpidas e sombra por vértice.
-8. **Lançador padrão** (`lancador.py`, D-061), só com as cores do personagem, e **estojo da bey** no mesmo braço (`estojo`, D-068).
+8. **Lançador padrão** (`lancador.py`, D-061), só com as cores do personagem, e **estojo da bey** no mesmo braço (`estojo`, D-068). **Punho fechado** (D-069): `fechar_maos` dobra cada dedo no próprio plano, `polegar_no_punho` procura a pose do polegar sobre o indicador e o médio, e `gancho` diz onde o anel passa no indicador. O `--preview` também grava closes das mãos.
 9. **Animações** `parado`, `andando`, `preparo` (tira a bey do estojo e encaixa), `pronto`, `lancar` (puxa o cordão), `assistindo` e `comemorando`, pelas regras de [`ANIMACAO.md`](ANIMACAO.md).
 
 | Tipo de crânio | Índice (largura ÷ comprimento × 100) |
