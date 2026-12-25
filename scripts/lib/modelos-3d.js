@@ -4,7 +4,7 @@ import { dedup, prune, weld, simplify, textureCompress, meshopt } from '@gltf-tr
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 
 // Per model, measured on the exported .glb (ART.md, "Regras dos modelos").
-export const ORCAMENTO_3D = { triangulos: 24000, textura: 1024 };
+export const ORCAMENTO_3D = { triangulos: 60000, textura: 1024 };
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const TRIANGLES = 4;

@@ -1,7 +1,7 @@
 {
   "ravi-torrente": {
     "nome": "Ravi",
-    "visual": "Personagem original (ficha em docs/PERSONAGENS.md): velocista de 14 anos, cabelo cobre jogado para um lado e raspado do outro, corta-vento verde-petróleo com faixa creme em diagonal e uma manga curta, bermuda grafite sobre legging com listra laranja, munhequeira laranja e tênis de corrida",
+    "visual": "Personagem original (ficha em docs/PERSONAGENS.md): velocista de 14 anos, cabelo cobre espetado para um lado e raspado do outro com dois riscos, corta-vento verde-petróleo de gola alta e mangas dobradas, faixa creme em diagonal na frente e duas divisas nas costas, bermuda grafite sobre legging com listra laranja, munhequeira laranja e tênis de corrida",
     "altura": 1.6,
     "corpo": {
       "gender": 1.0,
@@ -19,53 +19,69 @@
       }
     },
     "estilo": {
-      "perna": 1.06,
+      "perna": 1.13,
       "braco_espessura": 0.8,
       "tronco_largura": 0.8,
-      "pe": 1.12,
+      "pe": 1.1,
       "mao": 1.12,
       "ombro": 0.84,
       "quadril": 0.88,
-      "perna_espessura": 0.92
+      "perna_espessura": 0.98,
+      "tronco_fundo": 0.88,
+      "postura": {
+        "spine_01": 5,
+        "spine_03": -1,
+        "neck_01": -4
+      }
     },
     "cranio": {
       "cefalico": "mesocefalo",
-      "facial": "mesoprosopo",
-      "cabecas": 5.4,
-      "rosto": 0.82,
-      "gonio": 0.72,
-      "queixo": 0.36,
-      "pescoco": 0.135
+      "facial": "leptoprosopo",
+      "cabecas": 6.4,
+      "rosto": 0.88,
+      "gonio": 0.74,
+      "queixo": 0.27,
+      "pescoco": 0.135,
+      "avanco": -0.012,
+      "fundo": 0.98,
+      "nuca": 0.43,
+      "topo": 1.1
     },
     "cores": {
-      "pele": "#dda47a",
-      "pele_sombra": "#b57a52",
-      "cabelo": "#c25f2c",
-      "cabelo_luz": "#f0a060",
-      "raspado": "#54281b",
-      "olho": "#2f7d5b",
-      "iris_luz": "#7cc79a",
-      "jaqueta": "#1f7a78",
-      "jaqueta_linha": "#114846",
-      "painel": "#efe6d2",
-      "calca": "#363b47",
-      "calca_linha": "#1d212b",
-      "legging": "#23262f",
-      "faixa": "#ef7d2b",
-      "tenis": "#efe6d2",
-      "sola": "#ef7d2b",
+      "pele": "#dc9a70",
+      "pele_sombra": "#b5744d",
+      "cabelo": "#b4541f",
+      "cabelo_luz": "#e58a3e",
+      "raspado": "#552a1a",
+      "olho": "#2a8a80",
+      "iris_luz": "#7fd3c2",
+      "jaqueta": "#1b7073",
+      "jaqueta_linha": "#13504f",
+      "painel": "#e9dfcd",
+      "calca": "#353540",
+      "calca_linha": "#24242d",
+      "legging": "#2a2932",
+      "faixa": "#ec7124",
+      "tenis": "#ebe1d3",
+      "sola": "#e4691f",
       "cadarco": "#1f7a78",
       "gola": "#fbfaf6",
       "contorno": "#14171f",
       "boca": "#6e2f2a",
       "lancador": "#efe6d2",
       "lancador_detalhe": "#1f7a78",
-      "bey": "#ef7d2b"
+      "bey": "#ef7d2b",
+      "olho_sombra": "#c3d0da",
+      "jaqueta_ponto": "#4fa7a3",
+      "calca_ponto": "#6f6f82",
+      "legging_linha": "#17161d",
+      "sola_linha": "#a8480f",
+      "estojo": "#2b4a78"
     },
     "roupa": {
       "folga": {
-        "jaqueta": 0.75,
-        "calca": 0.8
+        "jaqueta": 0.55,
+        "calca": 0.5
       }
     }
   }

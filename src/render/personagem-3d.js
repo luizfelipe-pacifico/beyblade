@@ -2,8 +2,8 @@
 // faixas (estilo anime, D-022) com contorno escuro e toca as animações. Como o ArenaRenderer,
 // só desenha o que recebe: quem decide clipe, fase e virada é a tela (src/content/personagens-3d.js).
 import {
-  AmbientLight, AnimationMixer, BackSide, Color, DataTexture, DirectionalLight, LoopOnce, LoopRepeat,
-  MeshBasicMaterial, MeshToonMaterial, NearestFilter, PerspectiveCamera, RedFormat, Scene, SkinnedMesh,
+  AmbientLight, AnimationMixer, BackSide, Color, DataTexture, DirectionalLight, LinearFilter, LoopOnce, LoopRepeat,
+  Mesh, MeshBasicMaterial, MeshToonMaterial, PerspectiveCamera, PlaneGeometry, RedFormat, Scene, SkinnedMesh,
   SRGBColorSpace, WebGLRenderer,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -11,17 +11,39 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { CLIPES, ENQUADRAMENTO, luzes } from '../content/personagens-3d.js';
 
 const CONTORNO = '#0d1226'; // mesmo traço da arte 2D (ART.md)
-const ESPESSURA = 0.006; // metros, empurrando a casca do contorno pela normal
+const ESPESSURA = 0.0026; // metros, empurrando a casca do contorno pela normal
 const DPR_MAX = 1.5; // GPU integrada (ARCHITECTURE §8)
 
-// Dois tons, base e sombra, com a divisa um pouco para dentro da luz: o cel shading do anime.
+// Sombra e luz chapadas com uma passagem curta e macia entre elas (D-066): a divisa dura
+// transformava cada volume do corpo numa mancha.
 function faixas() {
-  const tons = Uint8Array.from({ length: 32 }, (_, i) => (i < 18 ? 40 : 255));
+  const tons = Uint8Array.from({ length: 64 }, (_, i) => {
+    const k = Math.min(1, Math.max(0, (i - 22) / 44));
+    return 62 + 193 * k * k * (3 - 2 * k);
+  });
   const tex = new DataTexture(tons, tons.length, 1, RedFormat);
-  tex.minFilter = NearestFilter;
-  tex.magFilter = NearestFilter;
+  tex.minFilter = LinearFilter;
+  tex.magFilter = LinearFilter;
   tex.needsUpdate = true;
   return tex;
+}
+
+// Sombra de contato: sem ela o personagem parece flutuar.
+function sombraDeContato() {
+  const n = 64;
+  const px = new Uint8Array(n * n * 4);
+  for (let i = 0; i < n * n; i++) {
+    const d = Math.hypot((i % n) - 31.5, Math.floor(i / n) - 31.5) / 31.5;
+    px[i * 4 + 3] = 110 * Math.max(0, 1 - d) ** 1.4;
+  }
+  const map = new DataTexture(px, n, n);
+  map.magFilter = LinearFilter;
+  map.needsUpdate = true;
+  const chao = new Mesh(new PlaneGeometry(1.15, 0.75), new MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
+  chao.rotation.x = -Math.PI / 2;
+  chao.position.y = 0.002;
+  chao.renderOrder = -1;
+  return chao;
 }
 
 // Casca do contorno (inverted hull): mesma malha e esqueleto, só as faces de trás, inflada.
@@ -73,6 +95,8 @@ export class Personagem3D {
     const sol = new DirectionalLight('#ffffff', luzCena.principal);
     sol.position.set(...luzCena.posicao);
     this.scene.add(sol);
+    this.chao = sombraDeContato();
+    this.scene.add(this.chao);
     this.luz = new Color(luz);
     this.gradiente = faixas();
     this.clipe = null;
@@ -90,7 +114,7 @@ export class Personagem3D {
     modelo.traverse((o) => {
       if (!o.isMesh) return;
       const antigos = Array.isArray(o.material) ? o.material : [o.material];
-      const toon = antigos.map((m) => new MeshToonMaterial({ color: m.color, map: m.map, gradientMap: this.gradiente }));
+      const toon = antigos.map((m) => this.tecido(m));
       o.material = Array.isArray(o.material) ? toon : toon[0];
       o.frustumCulled = false;
       cascas.push(o);
@@ -109,6 +133,15 @@ export class Personagem3D {
     this.clipe = null;
     this.tocar(pedido);
     return true;
+  }
+
+  // Material do jogo com o detalhe do modelo: textura, relevo do tecido e a oclusão pintada nos vértices.
+  tecido(m) {
+    for (const t of [m.map, m.normalMap]) if (t) t.anisotropy = 4;
+    return new MeshToonMaterial({
+      color: m.color, map: m.map, normalMap: m.normalMap, normalScale: m.normalScale,
+      vertexColors: m.vertexColors, gradientMap: this.gradiente,
+    });
   }
 
   setLuz(cor) {
@@ -140,6 +173,7 @@ export class Personagem3D {
     acao.play();
     if (this.atual) this.atual.crossFadeTo(acao, 0.2, false);
     this.atual = acao;
+    this.distancia = CLIPES[nome]?.distancia ?? ENQUADRAMENTO.distancia;
   }
 
   // Fase 0–1 dentro do clipe (a caminhada segue a distância andada, não o relógio).
@@ -168,6 +202,10 @@ export class Personagem3D {
       else this.mixer.update(0);
     }
     if (this.modelo) this.modelo.rotation.y = this.virada;
+    if (this.camera && this.distancia) {
+      const z = this.camera.position.z;
+      this.camera.position.z = this.movimentoReduzido ? this.distancia : z + (this.distancia - z) * Math.min(1, segundos * 6);
+    }
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -178,6 +216,8 @@ export class Personagem3D {
       if (!o.isMesh) return;
       for (const m of [].concat(o.material)) m.dispose();
     });
+    this.chao.material.map.dispose();
+    this.chao.geometry.dispose();
     this.gradiente.dispose();
     this.renderer.dispose();
   }

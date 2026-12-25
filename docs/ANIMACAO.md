@@ -56,8 +56,10 @@ Os valores ficam em `LUZ`, em `src/content/personagens-3d.js`, e o teste confere
 
 - `parado`: cabeça e antebraços atrasados em relação ao tronco e peso num lado só.
 - `andando`: antebraço e cabeça atrasados em relação ao tronco.
-- `preparo`: recuo antes de esticar o braço, passagem do ponto, encaixe com um leve tranco e olhar na bey (D-065).
+- `preparo`: recuo antes de esticar o braço, passagem do ponto, mão que contorna em arco do estojo ao lançador, encaixe com um leve tranco e olhar na bey (D-068).
+- `lancar`: recuo curto, puxada que acelera, passagem do ponto e tranco do lançador; os braços descem um depois do outro, e a bey quica ao cair.
+- `assistindo`: respiração, com o olhar na bey girando.
 - `comemorando`: recuo antes de erguer o punho, passagem do ponto e acomodação.
 - Luz principal a 38° de lado e 38° de altura, com preenchimento abaixo da metade.
 
-Falta: movimento próprio do cabelo e da gola, expressão do rosto e o puxão do cordão.
+Falta: movimento próprio do cabelo e da gola e expressão do rosto.

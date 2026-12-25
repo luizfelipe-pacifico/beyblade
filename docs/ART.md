@@ -97,7 +97,7 @@ No Windows, o Blender vem do instalador oficial e o passo 2 é igual.
 
 - A fonte é o script (`scripts/blender/`), não um `.blend`. Saída intermediária em `assets/3d/personagens/<slug>/<slug>.glb` (fora do git) e final em `public/3d/personagens/<slug>.glb` (versionada: arte própria CC0, e o CI não tem Blender), com o slug do elenco.
 - Esqueleto do MPFB (*game engine rig*, mais leve que o padrão) para os quadros de caminhada e lançamento da entrada na arena (D-052).
-- Orçamento para GPU integrada (ARCHITECTURE §8): até 24 mil triângulos por personagem (D-064), texturas de 1024 px, materiais PBR simples, sem *shape keys* além das de expressão que o jogo usar.
+- Orçamento para GPU integrada (ARCHITECTURE §8): até 60 mil triângulos por personagem (D-067), texturas de 1024 px, materiais PBR simples, sem *shape keys* além das de expressão que o jogo usar.
 - O estilo do jogo é anime (D-022): o corpo do MPFB é a base de proporção e de esqueleto; cabelo, roupa e rosto do personagem são modelados por cima, seguindo o README de cada um.
 
 ### Gerar os personagens: `npm run art:personagens3d` (D-059)
@@ -115,13 +115,13 @@ Como o script monta o personagem:
 
 1. **Corpo:** MPFB com os parâmetros do JSON (menino magro, `muscle` 0,1) e o esqueleto *game engine* (53 ossos), reduzido a ~9 mil triângulos.
 2. **Altura e proporção:** `estilo` escala osso por osso. A cabeça tem altura fixa (`altura / cabecas`) e o corpo ocupa o que sobra depois do pescoço (`pescoco`), que por isso sempre aparece.
-3. **Crânio** (classe `Cranio`): sai de `proporcoes.json`. O índice cefálico dá o comprimento, o facial dá a altura do rosto, `gonio` a mandíbula e `queixo` a ponta. `rosto` é a única redução de anime.
+3. **Crânio** (classe `Cranio`): sai de `proporcoes.json`. O índice cefálico dá o comprimento, o facial dá a altura do rosto, `gonio` a mandíbula e `queixo` a ponta. A mandíbula desce da orelha até um canto a 75% da altura do rosto e só ali vira para o queixo. Na nuca, a metade de trás do pescoço se abre até encontrar o crânio, sem degrau. `rosto` é a única redução de anime.
 4. **Roupa na mesma malha:** cada face ganha a cor da peça pelo osso dominante, com cortes retos nas barras; depois o pano cai (`roupa.folga`). A faixa do corta-vento é cortada **depois** do caimento, senão sai em zigue-zague.
 5. **Costuras e dobras** (classe `Costura`): traços colados na roupa pronta.
 6. **Rosto e cabelo:** traços desenhados na superfície do crânio; casca raspada mais mechas em curva, cada uma dividida em pontas.
-7. **Texturas** (`pintar`): cabelo, malha, lona e tecido pintados por código, em 512 px e repetíveis.
-8. **Lançador padrão** (`lancador.py`, D-061), só com as cores do personagem.
-9. **Animações** `parado`, `andando`, `preparo` (encaixa a bey, D-065), `pronto` e `comemorando`, pelas regras de [`ANIMACAO.md`](ANIMACAO.md).
+7. **Detalhe** (`detalhe.py`, D-067): relevo do tecido em cor e normal, dobras esculpidas e sombra por vértice.
+8. **Lançador padrão** (`lancador.py`, D-061), só com as cores do personagem, e **estojo da bey** no mesmo braço (`estojo`, D-068).
+9. **Animações** `parado`, `andando`, `preparo` (tira a bey do estojo e encaixa), `pronto`, `lancar` (puxa o cordão), `assistindo` e `comemorando`, pelas regras de [`ANIMACAO.md`](ANIMACAO.md).
 
 | Tipo de crânio | Índice (largura ÷ comprimento × 100) |
 | --- | --- |
@@ -143,9 +143,9 @@ Como o script monta o personagem:
 3. Listar os principais pontos que destoam, do mais visível ao menos, corrigir e comparar de novo.
 4. Dizer ao usuário o que ainda destoa.
 
-**No jogo** (`src/render/personagem-3d.js`): material trocado por sombreamento em 2 tons (base e sombra), contorno `#0d1226` de 6 mm por casca invertida, luz de cima à esquerda e um filete na cor do jogador em volta da silhueta (segunda casca, atrás de tudo). Seleção: corpo inteiro, menor quando o carrossel das beys aparece em cima; parado escolhendo, pose de lançamento ao travar. Entrada na arena: de lado, com o passo preso à distância andada (`faseDaCaminhada`) e a pose de lançamento ao chegar ao prato. Sem modelo em `public/3d/personagens/index.json`, ou sem WebGL, cada tela usa a arte 2D de antes.
+**No jogo** (`src/render/personagem-3d.js`): material trocado por sombreamento em degradê curto (D-066), com textura, normal e cor de vértice, contorno `#0d1226` fino por casca invertida, luz de cima à esquerda e um filete na cor do jogador em volta da silhueta (segunda casca, atrás de tudo). Seleção: corpo inteiro, menor quando o carrossel das beys aparece em cima; parado escolhendo, pose de lançamento ao travar. Entrada na arena: de lado, com o passo preso à distância andada (`faseDaCaminhada`) e a pose de lançamento ao chegar ao prato. Sem modelo em `public/3d/personagens/index.json`, ou sem WebGL, cada tela usa a arte 2D de antes.
 
-**Próximos passos do piloto:** bey, retrato e falas do Ravi para ele entrar no elenco, movimento do cabelo e puxão do cordão; depois, outros personagens originais no mesmo JSON. Para animações de captura de movimento, o MPFB também tem o esqueleto `mixamo` e há a extensão *Moveset Free* (55 animações para esqueletos humanoides).
+**Próximos passos do piloto:** bey, retrato e falas do Ravi para ele entrar no elenco, movimento do cabelo e medição na GPU integrada; depois, outros personagens originais no mesmo JSON. Para animações de captura de movimento, o MPFB também tem o esqueleto `mixamo` e há a extensão *Moveset Free* (55 animações para esqueletos humanoides).
 
 ### Otimizar para o jogo: `npm run art:3d`
 
@@ -158,7 +158,7 @@ npm run art:3d
 O script (`scripts/otimizar-3d.js`, com glTF Transform e meshoptimizer, D-058) grava `public/3d/<categoria>/<slug>.glb`:
 
 1. remove dados repetidos e o que não é usado, e junta vértices iguais;
-2. simplifica a malha **só** se passar de 24 mil triângulos (mira um pouco abaixo, porque o simplificador para perto do alvo);
+2. simplifica a malha **só** se passar de 60 mil triângulos (mira um pouco abaixo, porque o simplificador para perto do alvo);
 3. reduz as texturas a no máximo 1024 px e converte para WebP;
 4. comprime a geometria com meshopt (`EXT_meshopt_compression`).
 

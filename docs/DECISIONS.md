@@ -15,10 +15,38 @@ Formato:
 
 ---
 
-## D-065: ritual do lançamento: uma mão no lançador, a outra encaixa a bey e pega o cordão
+## D-068: a bey viaja num estojo no braço do lançador, e o cordão é puxado na largada
 
 - Data: 2026-12-25
 - Status: Aceita
+- Contexto: o usuário pediu que ninguém ande com a bey na mão. Ela fica num estojo pequeno no braço, é tirada na hora da batalha e encaixada no lançador. Pediu também a animação de puxar o cordão.
+- Decisão:
+  - o estojo fica **sempre no braço oposto ao da mão que pega a bey**, ou seja, no braço do lançador (direito): a mão não alcança um estojo preso no próprio braço;
+  - `preparo` (2,3 s): estica o braço do lançador, abre o estojo, tira a bey, encaixa por baixo, gira para travar e segura a alça. `pronto` mantém a pose na contagem;
+  - `lancar` (1,6 s): recuo curto, puxada reta e rápida, o cordão estica, a bey se solta, cai e quica girando, e o cordão recolhe. Segue para `assistindo`, em laço;
+  - a ideia do estojo é comum no gênero; a forma, as cores e o emblema de ondas são próprios do Ravi.
+- Consequências: substitui, na D-065, a bey na mão esquerda e o "falta a puxada". Ossos novos: `estojo_tampa` e `cordao`. A bey fica a 72% do tamanho dentro do estojo e volta a 100% na mão. `lancar` e `assistindo` por enquanto só aparecem na prévia: a tela de batalha ainda não tem personagem 3D.
+
+## D-067: camadas de detalhe e orçamento de 60 mil triângulos
+
+- Data: 2026-12-25
+- Status: Aceita
+- Contexto: o usuário achou o personagem liso e sem textura e pediu muito mais detalhe.
+- Decisão: `scripts/blender/detalhe.py` soma quatro camadas: relevo do tecido (cor e mapa de normal), dobras esculpidas, sombra por vértice (oclusão, vincos, rubor, raiz do cabelo) e pespontos. O orçamento sobe de 24 para **60 mil triângulos** por personagem.
+- Consequências: substitui o orçamento da D-064. O `.glb` do Ravi foi de cerca de 0,5 para 2,1 MB. **O desempenho em GPU integrada ainda não foi medido**; se faltar quadro, o primeiro corte é nas mechas.
+
+## D-066: o turnaround aprovado é a referência do Ravi, com nota mínima 9
+
+- Data: 2026-12-25
+- Status: Aceita
+- Contexto: o usuário mandou imagens de frente, lado, costas e perfil de como o Ravi deve ficar, e pediu para avaliar, dar nota e ajustar até chegar a 9 ou mais.
+- Decisão: cada rodada compara o modelo com o turnaround, lado a lado e no mesmo tamanho. As imagens ficam fora do repositório e não viram textura. A sombra passa de 2 tons para um degradê curto. Correções de anatomia pedidas: a mandíbula desce da orelha e dobra num canto marcado, longe do pescoço; a nuca não tem quina, segue o pescoço numa curva rasa.
+- Consequências: vale a nota do usuário. Mandíbula e nuca têm teste de regressão.
+
+## D-065: ritual do lançamento: uma mão no lançador, a outra encaixa a bey e pega o cordão
+
+- Data: 2026-12-25
+- Status: Aceita, com a posição da bey e a puxada substituídas pela D-068
 - Contexto: o usuário apontou que, com o lançador numa mão, a bey deve estar na outra, e descreveu a sequência.
 - Decisão: a bey fica na mão esquerda parado e andando. No clipe `preparo` (2,2 s), o braço do lançador vai à frente e fica firme, a esquerda encaixa a bey por baixo, gira para travar, desce e segura a alça do cordão; `pronto` mantém essa pose na contagem. Toca ao travar a escolha e ao chegar ao prato.
 - Consequências: a bey tem osso próprio (`bey`). O braço do lançador chega a 84% do comprimento, e não 100%, porque a outra mão precisa alcançar a parte de baixo. Pesquisa: guias e regras confirmam bey presa antes da contagem, lançador nivelado, puxada reta e soltura no fim da contagem ([guia](https://grandavehousing.calpoly.edu/news/beyblade-x-mastering-the-ripcord), [regras da WBO](https://cdn.shopify.com/s/files/1/1704/1809/files/wborules.pdf)); a posição dos braços é a pedida pelo usuário. Falta a puxada do cordão na largada.
@@ -26,7 +54,7 @@ Formato:
 ## D-064: personagens 3D originais, com crânio em proporção real; piloto Ravi Torrente
 
 - Data: 2026-12-25
-- Status: Aceita
+- Status: Aceita, com o orçamento de triângulos substituído pela D-067
 - Contexto: o piloto 3D copiava um personagem de terceiros (D-059). O usuário pediu crânio com proporção documentada, pescoço, mais detalhe, mechas e textura, e aprovou trocar o piloto por um personagem original.
 - Decisão:
   - os personagens 3D são **originais**; o piloto é o **Ravi Torrente** (ficha em [`PERSONAGENS.md`](PERSONAGENS.md)), e o modelo anterior saiu do jogo;

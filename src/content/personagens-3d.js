@@ -26,8 +26,8 @@ export function luzes({ lado, altura, preenchimento } = LUZ) {
 }
 
 // Animações gravadas pelo script do Blender. `depois` é o clipe que entra quando este termina.
-// "preparo" é o ritual do lançamento: braço do lançador à frente, a outra mão encaixa a bey por
-// baixo e vai para a alça do cordão. Emenda em "pronto", a mesma pose parada, para a contagem.
+// "preparo" é o ritual do lançamento: braço do lançador à frente, a outra mão tira a bey do estojo
+// preso nesse braço, encaixa por baixo e vai para a alça do cordão. Emenda em "pronto", a mesma pose parada, para a contagem.
 // "pronto" é a pose de lançamento do anime (pernas abertas, lançador apontado no peito):
 // a posição final de cada tela, como os bladers ficam antes do "3, 2, 1, Let it rip!".
 export const CLIPES = {
@@ -35,6 +35,10 @@ export const CLIPES = {
   andando: { laco: true },
   preparo: { laco: false, depois: 'pronto' },
   pronto: { laco: true },
+  // A largada: puxa o cordão, a bey cai girando, e ele acompanha. A câmera recua (`distancia`)
+  // para a bey no chão, à frente dele, caber no quadro.
+  lancar: { laco: false, depois: 'assistindo', distancia: 5.8 },
+  assistindo: { laco: true, distancia: 5.8 },
   comemorando: { laco: false },
 };
 

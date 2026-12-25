@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Personagem3D, useModelos3d } from '@/components/game/personagem-3d';
 import { CLIPES } from '@/content/personagens-3d';
 
-const NOMES = { parado: 'Parado', andando: 'Andando', preparo: 'Encaixar a bey', pronto: 'Na contagem', comemorando: 'Comemorando' };
+const NOMES = { parado: 'Parado', andando: 'Andando', preparo: 'Encaixar a bey', pronto: 'Na contagem', lancar: 'Puxar o cordão', assistindo: 'Assistindo', comemorando: 'Comemorando' };
 const VISTAS = [['Frente', 0], ['3/4', 35], ['Lado', 90], ['Costas', 180]];
 
 // Prévia ao vivo dos modelos 3D, com o mesmo render do jogo: para validar a aparência a cada mudança.
@@ -45,7 +45,7 @@ export function Visualizador() {
           <Opcao ativa={zoom > 1} onClick={() => setZoom(3)}>Rosto</Opcao>
         </Grupo>
       </aside>
-      <section className="relative overflow-hidden bg-[color-mix(in_oklch,var(--papel),var(--tinta)_18%)]">
+      <section className="relative overflow-hidden bg-[color-mix(in_oklch,var(--papel),var(--tinta)_32%)]">
         {slug ? (
           <Personagem3D
             key={slug}

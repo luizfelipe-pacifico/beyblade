@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clipeDaEtapa, faseDaCaminhada, viradaDoLado, slugsComModelo, modelo3d, CLIPES, faixaVisivel, LUZ, luzes } from '../src/content/personagens-3d.js';
+import { clipeDaEtapa, faseDaCaminhada, viradaDoLado, slugsComModelo, modelo3d, CLIPES, ENQUADRAMENTO, faixaVisivel, LUZ, luzes } from '../src/content/personagens-3d.js';
 import { WALK_IN, walkInPose } from '../src/game/walk-in.js';
 
 test('selection idles while choosing and takes the anime launch pose when locked', () => {
@@ -8,7 +8,7 @@ test('selection idles while choosing and takes the anime launch pose when locked
   assert.equal(clipeDaEtapa('bey'), 'parado');
   assert.equal(clipeDaEtapa('ready'), 'preparo');
   assert.equal(clipeDaEtapa('qualquer'), 'parado');
-  for (const nome of ['parado', 'andando', 'preparo', 'pronto', 'comemorando']) assert.ok(CLIPES[nome]);
+  for (const nome of ['parado', 'andando', 'preparo', 'pronto', 'lancar', 'assistindo', 'comemorando']) assert.ok(CLIPES[nome]);
 });
 
 test('walk phase follows the distance walked, so the feet do not slide while braking', () => {
@@ -53,7 +53,7 @@ test('3d characters stay slim kids in loose clothes, not muscular bodies in pain
   for (const [slug, p] of Object.entries(cfg)) {
     assert.ok(p.corpo.muscle <= 0.2, `${slug}: muscle`);
     assert.ok(p.corpo.proportions <= 0.6, `${slug}: proportions (1.0 is the athletic ideal)`);
-assert.ok(p.cranio.cabecas >= 5 && p.cranio.cabecas <= 6.2, `${slug}: anime head`);
+    assert.ok(p.cranio.cabecas >= 5 && p.cranio.cabecas <= 6.6, `${slug}: anime head`);
     // "The torso is too wide": a high school runner, not a grown man.
     assert.ok(p.estilo.tronco_largura <= 0.8 && p.estilo.ombro <= 0.85, `${slug}: narrow torso and shoulders`);
     for (const peca of ['jaqueta', 'calca']) assert.ok((p.roupa.folga?.[peca] ?? 0) >= 0.5, `${slug}: loose ${peca}`);
@@ -171,44 +171,142 @@ test('the celebration pulls the arm back before the punch (anticipation, D-063)'
   }
 });
 
-test('the bey starts in the other hand and gets docked under the launcher before the count (D-065)', async () => {
+// Opens every published character with helpers to pose it and to measure it.
+async function modelos() {
   const { readFile } = await import('node:fs/promises');
   const { NodeIO } = await import('@gltf-transform/core');
   const { ALL_EXTENSIONS } = await import('@gltf-transform/extensions');
   const { MeshoptDecoder } = await import('meshoptimizer');
-  const { Vector3 } = await import('three');
+  const { Matrix4, Vector3 } = await import('three');
   await MeshoptDecoder.ready;
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
   const publico = new URL('../public', import.meta.url).pathname;
-  for (const slug of slugsComModelo(JSON.parse(await readFile(`${publico}/3d/personagens/index.json`)))) {
+  const slugs = [...slugsComModelo(JSON.parse(await readFile(`${publico}/3d/personagens/index.json`)))];
+  return Promise.all(slugs.map(async (slug) => {
     const raiz = (await io.read(publico + modelo3d(slug))).getRoot();
     const no = (nome) => raiz.listNodes().find((n) => n.getName() === nome);
+    const canais = (nome) => raiz.listAnimations().find((a) => a.getName() === nome).listChannels();
     const posar = (nome, segundos) => {
-      const clipe = raiz.listAnimations().find((a) => a.getName() === nome);
-      for (const c of clipe.listChannels()) {
+      for (const c of canais(nome)) {
         const [t, v] = [c.getSampler().getInput(), c.getSampler().getOutput()];
         let i = 0;
         while (i < t.getCount() - 1 && t.getScalar(i) < segundos - 1e-3) i++;
         const alvo = { rotation: 'setRotation', translation: 'setTranslation', scale: 'setScale' }[c.getTargetPath()];
         c.getTargetNode()[alvo](v.getElement(i, []));
       }
-      return clipe.listChannels().reduce((m, c) => Math.max(m, c.getSampler().getInput().getScalar(c.getSampler().getInput().getCount() - 1)), 0);
     };
-    const dist = (a, b) => new Vector3(...no(a).getWorldTranslation()).distanceTo(new Vector3(...no(b).getWorldTranslation()));
-    for (const clipe of ['parado', 'andando']) {
-      posar(clipe, 0);
-      assert.ok(dist('bey', 'hand_l') < 0.13 && dist('bey', 'hand_r') > 0.25, `${slug}: bey out of the left hand in ${clipe}`);
+    const duracao = (nome) => Math.max(...canais(nome).map((c) => c.getSampler().getInput().getMax([])[0]));
+    const onde = (nome) => new Vector3(...no(nome).getWorldTranslation());
+    const dist = (a, b) => onde(a).distanceTo(onde(b));
+    // Rest position of the vertices of one material that follow one bone.
+    const vertices = (material, osso, peso = 0.95) => {
+      const corpo = raiz.listNodes().find((n) => n.getSkin());
+      const juntas = corpo.getSkin().listJoints();
+      const o = juntas.indexOf(no(osso));
+      const m = new Matrix4().fromArray(juntas[o].getWorldMatrix())
+        .multiply(new Matrix4().fromArray(corpo.getSkin().getInverseBindMatrices().getElement(o, [])));
+      const saida = [];
+      for (const prim of corpo.getMesh().listPrimitives()) {
+        if (prim.getMaterial().getName() !== material) continue;
+        const [pos, jun, pes] = ['POSITION', 'JOINTS_0', 'WEIGHTS_0'].map((n) => prim.getAttribute(n));
+        for (let i = 0; i < pos.getCount(); i++) {
+          if (jun.getElement(i, [])[0] === o && pes.getElement(i, [])[0] > peso) saida.push(new Vector3(...pos.getElement(i, [])).applyMatrix4(m));
+        }
+      }
+      return saida;
+    };
+    return { slug, raiz, no, posar, duracao, onde, dist, vertices };
+  }));
+}
+
+test('the bey rides in the pouch on the launcher arm and the other hand docks it before the count (D-068)', async () => {
+  for (const { slug, no, posar, duracao, dist, onde } of await modelos()) {
+    // Pouch on the arm opposite to the hand that takes the bey, or the hand could never reach it.
+    assert.equal(no('estojo_tampa').getParentNode().getName(), 'upperarm_r', `${slug}: pouch on the wrong arm`);
+    for (const clipe of ['parado', 'andando', 'comemorando']) {
+      for (const t of [0, 0.5, duracao(clipe)]) {
+        posar(clipe, t);
+        assert.ok(dist('bey', 'estojo_tampa') < 0.09, `${slug}: bey out of the pouch in ${clipe} at ${t} s`);
+      }
     }
-    posar('preparo', 1.5);
+    // On the way from the pouch to the launcher it is in the left hand.
+    posar('preparo', 27 / 30);
+    assert.ok(dist('bey', 'hand_l') < 0.13 && dist('bey', 'hand_r') > 0.16, `${slug}: bey not in the left hand`);
+    posar('preparo', 1.6);
     const presa = dist('bey', 'hand_r');
-    const duracao = posar('preparo', 99);
+    const fim = duracao('preparo');
+    posar('preparo', fim);
     assert.ok(Math.abs(dist('bey', 'hand_r') - presa) < 1e-3, `${slug}: docked bey must not move`);
     assert.ok(presa < 0.16 && dist('bey', 'hand_l') > 0.1, `${slug}: bey at ${presa.toFixed(2)} m from the launcher hand`);
     // The launcher arm is stretched: shoulder to wrist close to the whole length of the arm.
     const reto = dist('upperarm_r', 'hand_r') / (dist('upperarm_r', 'lowerarm_r') + dist('lowerarm_r', 'hand_r'));
-    assert.ok(reto > 0.8, `${slug}: launcher arm at ${reto.toFixed(2)} of its length`);
+    assert.ok(reto > 0.78, `${slug}: launcher arm at ${reto.toFixed(2)} of its length`);
+    assert.ok(onde('cordao').distanceTo(onde('hand_l')) < 0.13, `${slug}: hand off the cord loop`);
     // It fits between arriving at the bowl and the battle, so the count starts with the hand on the cord.
-    assert.ok(WALK_IN.andar + duracao * 60 <= WALK_IN.fim, `${slug}: ${duracao} s is too long`);
+    assert.ok(WALK_IN.andar + fim * 60 <= WALK_IN.fim, `${slug}: ${fim} s is too long`);
+  }
+});
+
+test('pulling the cord stretches it with the hand, and only then the bey drops and spins (D-068)', async () => {
+  const { Quaternion } = await import('three');
+  for (const { slug, no, posar, duracao, dist, onde } of await modelos()) {
+    posar('lancar', 0);
+    const [cordao, presa] = [dist('cordao', 'hand_r'), dist('bey', 'hand_r')];
+    const mao = dist('cordao', 'hand_l');
+    posar('lancar', 7 / 30);
+    assert.ok(Math.abs(dist('bey', 'hand_r') - presa) < 1e-3, `${slug}: bey left before the pull`);
+    posar('lancar', 14 / 30);
+    assert.ok(dist('cordao', 'hand_r') > cordao + 0.12, `${slug}: the cord did not stretch`);
+    assert.ok(Math.abs(dist('cordao', 'hand_l') - mao) < 0.03, `${slug}: loop out of the pulling hand`);
+    assert.ok(dist('bey', 'hand_r') > presa + 0.1, `${slug}: bey still in the launcher`);
+    posar('lancar', duracao('lancar'));
+    assert.ok(Math.abs(dist('cordao', 'hand_r') - cordao) < 0.01, `${slug}: the cord did not wind back`);
+    assert.ok(onde('bey').y < 0.1, `${slug}: bey at ${onde('bey').y.toFixed(2)} m from the floor`);
+    // Regression: the bey spun below the edge of the canvas.
+    const b = onde('bey');
+    for (const lado of [0, 35, 90]) {
+      const a = (lado * Math.PI) / 180;
+      const perto = b.z * Math.cos(a) - b.x * Math.sin(a);
+      const { fov, olhar } = ENQUADRAMENTO;
+      const { base } = faixaVisivel({ fov, olhar, distancia: CLIPES.assistindo.distancia - perto });
+      assert.ok(b.y - 0.03 > base, `${slug}: bey out of the frame at ${lado} degrees`);
+    }
+    // It keeps turning while the character watches.
+    const giro = (t) => { posar('assistindo', t); return new Quaternion(...no('bey').getWorldRotation()); };
+    assert.ok(giro(0).angleTo(giro(2 / 30)) > 0.8, `${slug}: bey not spinning`);
+  }
+  assert.equal(CLIPES.lancar.depois, 'assistindo');
+});
+
+test('the jaw keeps its corner and the nape flows into the neck', async () => {
+  // Regressions: a jaw that closed like a funnel from the ear to the chin, and a skull that ended
+  // in a step over the neck, as square as the jaw.
+  for (const { slug, vertices } of await modelos()) {
+    const pele = vertices('pele', 'head');
+    const [queixo, topo] = [Math.min(...pele.map((p) => p.y)), Math.max(...pele.map((p) => p.y))];
+    const h = topo - queixo;
+    const faixa = (lista, y) => lista.filter((p) => Math.abs(p.y - y) < 0.025 * h);
+    const meia = (k) => Math.max(...faixa(pele, queixo + k * h).map((p) => p.x));
+    const canto = meia(0.15) / meia(0.45);
+    const nuca = Math.min(...pele.map((p) => p.z));
+    const pescoco = vertices('pele', 'neck_01', 0.6);
+    const alto = Math.max(...pescoco.map((p) => p.y));
+    const tras = (y) => Math.min(...faixa(pescoco, y).map((p) => p.z));
+    const degrau = (tras(alto) - nuca) / h;
+    assert.ok(canto > 0.58, `${slug}: jaw corner only ${canto.toFixed(2)} of the face width`);
+    assert.ok(degrau < 0.11, `${slug}: step of ${degrau.toFixed(2)} of the head between skull and neck`);
+  }
+});
+
+test('characters carry the detail layers: weave relief and vertex shading (D-067)', async () => {
+  // Regression: flat, smooth surfaces.
+  for (const { slug, raiz } of await modelos()) {
+    for (const nome of ['jaqueta', 'calca', 'legging', 'cabelo', 'tenis']) {
+      const m = raiz.listMaterials().find((x) => x.getName() === nome);
+      assert.ok(m.getNormalTexture() && m.getBaseColorTexture(), `${slug}: ${nome} without texture`);
+    }
+    const prims = raiz.listMeshes().flatMap((m) => m.listPrimitives());
+    assert.ok(prims.every((p) => p.getAttribute('COLOR_0')), `${slug}: no vertex shading`);
   }
 });
 

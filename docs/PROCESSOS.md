@@ -26,7 +26,7 @@ Detalhes em [`ART.md`](ART.md#personagens-3d-d-057).
 3. **Peças próprias:** cabelo e acessórios que dão a silhueta. O lançador é o padrão, só com cores próprias (D-061).
 4. **Gerar:** `npm run art:personagens3d -- <slug>`.
 5. **Validar no localhost, no Chrome do usuário pela extensão**, em `/design-system/personagens-3d`, a cada rodada: ele acompanha e dá instruções no meio do processo.
-   Comparar com a ficha (D-060): frente, lado, 3/4 e rosto, em tamanho grande. Listar o que destoa, dar nota de 0 a 10, corrigir e repetir até passar de 8. A nota que vale é a do usuário.
+   Comparar com a ficha (D-060): frente, lado, 3/4 e rosto, em tamanho grande. Listar o que destoa, dar nota de 0 a 10 por item, corrigir e repetir até 9 ou mais (D-066). Com imagem de referência, comparar lado a lado, no mesmo tamanho. A nota que vale é a do usuário.
 6. **Animação e luz:** passar pela lista de [`ANIMACAO.md`](ANIMACAO.md) (D-063).
 7. **No jogo:** seleção, pose de lançamento e entrada na arena.
 8. **Card:** esteira abaixo.
@@ -58,4 +58,7 @@ Estado: definido pelo usuário e ainda não executado. Ajustar na primeira vez.
 - Ver em tamanho grande e na mesma pose: a miniatura esconde defeito.
 - Julgar pelo render do jogo: a prévia do Blender é mais escura e sem o traço.
 - Gerador com teste antes do lote: um personagem aprovado vem antes dos outros.
+- Comparar lado a lado desde a primeira rodada: a orelha virada para dentro e o topete em pé só apareceram assim.
+- Anatomia pedida com foto vira medida no crânio e teste: mandíbula e nuca foram refeitas mais de uma vez no olho.
+- Conferir cada clipe em quadros-chave lado a lado antes de abrir no navegador.
 - Limpar a pose do esqueleto entre clipes: osso sem quadro-chave guarda a pose do clipe anterior e desloca o que depende dele (a bey saiu da mão).

@@ -115,6 +115,8 @@ O protótipo está fiel ao brinquedo, e por isso parece apertado. **Proposta:** 
 - Controles da batalha **iguais aos do GBA**, adaptados ao DualShock 4 como na tabela acima ([D-024](DECISIONS.md#d-024-controles-da-batalha-iguais-aos-do-jogo-de-gba)).
 - Padrão adotado sem pergunta: o P2 pode entrar **a qualquer momento da seleção de personagem**, como no Street Fighter.
 
-## Preparo do lançamento nos personagens 3D (D-065)
+## Preparo do lançamento nos personagens 3D (D-065, D-068)
 
-Ao travar a escolha e ao parar na beira do prato, o personagem 3D estende o lançador, encaixa a bey por baixo com a outra mão e segura a alça do cordão. O gesto dura 2,2 s e termina antes de a batalha abrir, então a contagem começa com a mão no cordão. Com movimento reduzido, a pose final aparece direto.
+Ao travar a escolha e ao parar na beira do prato, o personagem 3D estende o lançador, tira a bey do estojo preso nesse braço com a outra mão, encaixa por baixo e segura a alça do cordão. O gesto dura 2,3 s e termina antes de a batalha abrir, então a contagem começa com a mão no cordão. Com movimento reduzido, a pose final aparece direto.
+
+A puxada do cordão (`lancar`, 1,6 s) está pronta na prévia e entra no jogo quando a tela de batalha tiver o personagem 3D.
