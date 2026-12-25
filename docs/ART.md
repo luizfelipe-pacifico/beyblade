@@ -74,3 +74,67 @@ Fonte: `assets/icon/fonte.jpg` (arte enviada pelo usuário: emblema circular com
 - `public/icon-512.png`: ícone da janela do Electron.
 
 O Next usa `app/icon.svg` e `app/favicon.ico` sozinho (convenção do App Router). O script reaproveita o `sharp` e o VTracer de `site/node_modules`.
+
+## Personagens 3D (D-057)
+
+Para o render 3D (D-006), os corpos dos personagens saem do **MakeHuman**, na versão atual: o add-on **MPFB2** dentro do **Blender**. É ferramenta de arte, instalada na máquina, fora do repositório e do `package.json`; o jogo só recebe o `.glb` exportado. O Three.js carrega glTF 2.0 com o `GLTFLoader`.
+
+### Instalação (Arch Linux)
+
+1. Blender pelo repositório oficial: `sudo pacman -S blender`.
+2. MPFB2 pela plataforma de extensões do Blender ([extensions.blender.org/add-ons/mpfb](https://extensions.blender.org/add-ons/mpfb/)): em *Edit → Preferences → Get Extensions*, busque "MPFB" e instale. Pela linha de comando, o Blender 4.2+ tem `blender --command extension install`; confira as opções com `blender --command extension install --help`, porque ainda não foi testado nesta máquina. Há relato de que a 2.0.15 falha no Blender 4.5: confira a compatibilidade com a versão instalada (no Arch, 5.3.1 em 2026-12-25).
+3. Os assets do MakeHuman (roupas, cabelos, olhos) são baixados à parte, pelo painel *Apply assets* do MPFB, e ficam na pasta de dados do Blender do usuário.
+
+No Windows, o Blender vem do instalador oficial e o passo 2 é igual.
+
+### Licença
+
+- Código: MakeHuman sob AGPL, MPFB sob GPL. Não distribuímos nem ligamos esse código ao jogo, então não afeta a licença MIT do projeto (D-017).
+- **Assets e modelos exportados: CC0.** Um corpo feito no MPFB pode ir para o git e para o `.exe` como arte própria (D-008). Assets de terceiros baixados pela comunidade do MakeHuman têm licença própria: confira cada um antes de usar.
+- Fonte: [MakeHuman: licença](https://static.makehumancommunity.org/about/license.html) e [mudança de 2020](https://static.makehumancommunity.org/oldsite/faq/what_changed_regarding_the_license_in_2020.html).
+
+### Regras dos modelos
+
+- Arquivo-fonte `.blend` em `assets/3d/personagens/<slug>/` e saída `.glb` em `public/3d/personagens/<slug>.glb`, com o slug do elenco (o mesmo dos retratos).
+- Esqueleto do MPFB (*game engine rig*, mais leve que o padrão) para os quadros de caminhada e lançamento da entrada na arena (D-052).
+- Orçamento para GPU integrada (ARCHITECTURE §8): até ~15 mil triângulos por personagem, texturas de 1024 px, materiais PBR simples, sem *shape keys* além das de expressão que o jogo usar.
+- O estilo do jogo é anime (D-022): o corpo do MPFB é a base de proporção e de esqueleto; cabelo, roupa e rosto do personagem são modelados por cima, seguindo o README de cada um.
+
+### Otimizar para o jogo: `npm run art:3d`
+
+Exporte do Blender em glTF binário (*File → Export → glTF 2.0*, formato `.glb`, com o esqueleto e as animações) para `assets/3d/<categoria>/<slug>/<slug>.glb`, ao lado do `.blend`. Depois:
+
+```
+npm run art:3d
+```
+
+O script (`scripts/otimizar-3d.js`, com glTF Transform e meshoptimizer, D-058) grava `public/3d/<categoria>/<slug>.glb`:
+
+1. remove dados repetidos e o que não é usado, e junta vértices iguais;
+2. simplifica a malha **só** se passar de 15 mil triângulos (mira um pouco abaixo, porque o simplificador para perto do alvo);
+3. reduz as texturas a no máximo 1024 px e converte para WebP;
+4. comprime a geometria com meshopt (`EXT_meshopt_compression`).
+
+Mostra os triângulos antes e depois e sai com erro se algo continuar fora do orçamento. Arquivo `.glb` fora do padrão `<categoria>/<slug>/<slug>.glb` é avisado e ignorado. No jogo, o `GLTFLoader` do Three.js precisa do decodificador:
+
+```js
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+// VRoid (se escolhido): loader.register((p) => new VRMLoaderPlugin(p)) de @pixiv/three-vrm
+```
+
+Medido no teste de ponta a ponta: 28 800 triângulos e 522 KB → 14 249 triângulos e 48 KB, lido pelo Three.js.
+
+### Criador de avatares: substituto do Ready Player Me
+
+O Ready Player Me foi comprado pela Netflix (dez/2025) e a plataforma pública, com o criador, as APIs e os SDKs, foi desligada em 31/01/2026 ([Wikipedia](https://en.wikipedia.org/wiki/Ready_Player_Me), [TechCrunch](https://techcrunch.com/2025/12/19/netflix-acquires-gaming-avatar-maker-ready-player-me/)). Candidatos que servem à stack web (Electron + Next.js + Three.js), pesquisados em 2026-12-25:
+
+| Opção | Como entra na stack web | Estilo | Custo e licença | Observação |
+| --- | --- | --- | --- | --- |
+| **VRoid Studio** + `@pixiv/three-vrm` | Personagem feito no VRoid (desktop) e exportado em VRM; o jogo carrega com `@pixiv/three-vrm` (MIT) em cima do `GLTFLoader` | **Anime** | Grátis; uso comercial permitido por padrão ([diretrizes](https://vroid.com/en/studio/guidelines)) | Mais próximo do estilo do jogo (D-022). VRoid Studio só tem versão Windows e macOS; no Linux, pela Steam com Proton |
+| **Avatar SDK (MetaPerson Creator)** | Criador embutido por iframe + API JavaScript, exporta GLB/glTF ([site](https://avatarsdk.com/metaperson-creator/)) | Realista, a partir de selfie | Pago, nuvem | Precisa de internet, o que vai contra o jogo offline (SECURITY.md) |
+| **Avaturn** | Criador web, exporta GLB | Realista | Ver termos atuais | Pouca informação verificada |
+| **Genies Avatar SDK** | Web SDK (Three.js) em acesso antecipado; sem exportar `.glb` | Estilizado | Nuvem | Avatar só carrega pelo SDK deles |
+
+Como o elenco é fixo (os 10 personagens do G-Revolution) e o jogo é offline, um criador dentro do jogo não é necessário; o caminho que mais combina é **VRoid Studio + `@pixiv/three-vrm`** para os personagens em estilo anime, com o MPFB2 como base de corpo e esqueleto. A escolha fica para o usuário e entra como decisão própria. Parte das comparações acima vem de blogs de concorrentes do Ready Player Me ([Avatar SDK](https://avatarsdk.com/ready-player-me-alternative/), [talking-avatar.dev](https://talking-avatar.dev/alternatives/7-best-ready-player-me-alternatives-2026)); confira nos sites oficiais antes de decidir.

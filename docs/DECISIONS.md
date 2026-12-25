@@ -15,6 +15,29 @@ Formato:
 
 ---
 
+## D-058: bibliotecas 3D (`three`, `@pixiv/three-vrm`, glTF Transform) e `npm run art:3d`
+
+- Data: 2026-12-25
+- Status: Aceita
+- Contexto: depois da D-057, o usuário perguntou se havia bibliotecas para ajudar com os modelos 3D na stack web e pediu para instalar as recomendadas.
+- Decisão:
+  - **`three`** (motor 3D do render futuro, D-006) e **`@pixiv/three-vrm`** (carrega modelos VRM do VRoid, caso ele seja escolhido como substituto do Ready Player Me), como dependências do jogo; ficam paradas até o render 3D começar;
+  - **glTF Transform** (`@gltf-transform/core`, `extensions`, `functions`) e **`meshoptimizer`**, como dependências de desenvolvimento, no script `npm run art:3d` (`scripts/otimizar-3d.js`): lê `assets/3d/<categoria>/<slug>/<slug>.glb`, remove o repetido e o que não é usado, simplifica só o que passar de 15 mil triângulos, reduz as texturas a 1024 px em WebP (com o `sharp` que já existia) e comprime a malha com meshopt, gravando em `public/3d/<categoria>/<slug>.glb`; sai com erro se algo continuar fora do orçamento;
+  - **sem a CLI** `@gltf-transform/cli`: ela trouxe 3 vulnerabilidades moderadas pelo parser de linha de comando (`caporal` → `glob` → `minimatch`); as bibliotecas fazem o mesmo sem elas;
+  - **sem `@react-three/fiber`**: o 3D continua num renderer imperativo que só lê o estado da simulação, como o `ArenaRenderer` (ARCHITECTURE §2).
+- Consequências: testes em `tests/modelos-3d.test.js` (arquivos planejados, orçamento, simplificação só acima do limite, compressão meshopt). Verificado de ponta a ponta: um modelo de 28 800 triângulos (522 KB) saiu com 14 249 (48 KB) e o `GLTFLoader` do Three.js, com o `MeshoptDecoder` e o plugin VRM, leu o resultado. Justificativas em [`SECURITY.md`](SECURITY.md#dependências); fluxo em [`ART.md`](ART.md#otimizar-para-o-jogo-npm-run-art3d).
+
+## D-057: MakeHuman (MPFB2 no Blender) para os corpos 3D; Ready Player Me descartado
+
+- Data: 2026-12-25
+- Status: Aceita (substituto do Ready Player Me em aberto)
+- Contexto: o usuário pediu para instalar o **MakeHuman** (gerador paramétrico de corpos humanos, livre) e o **Ready Player Me** (SDK de criador de avatares 3D para Unity, Unreal e Web/Three.js) e documentar os dois, lembrando que a stack é web (Electron + Next.js, D-004; render 3D futuro, D-006). Na pesquisa, o Ready Player Me foi comprado pela Netflix (19/12/2025) e a plataforma pública, com o criador, as APIs e os SDKs, foi desligada em 31/01/2026; o SDK de Unity está arquivado.
+- Decisão:
+  - **MakeHuman pela versão atual, o add-on MPFB2 do Blender**, escolhido pelo usuário. É **ferramenta de arte**, instalada na máquina e fora do repositório e do `package.json`: o jogo nunca carrega o MakeHuman, só os modelos exportados dele. O Blender exporta `.glb` (glTF 2.0), o formato que o Three.js carrega (`GLTFLoader`);
+  - licença: código do MakeHuman AGPL e do MPFB GPL, o que não afeta o jogo (não distribuímos nem ligamos o código deles); os **assets e os modelos exportados são CC0**, então podem ir para o git e para o `.exe` como arte própria (D-008);
+  - **Ready Player Me fica fora**: não há mais o que instalar. O usuário pediu a pesquisa de um substituto que sirva à stack web; a comparação está em [`ART.md`](ART.md#personagens-3d-d-057) e a escolha vira decisão própria.
+- Consequências: passo a passo, regras dos modelos e a comparação em [`ART.md`](ART.md#personagens-3d-d-057); a ferramenta e o motivo de não ser dependência em [`SECURITY.md`](SECURITY.md#ferramentas-de-arte-fora-do-packagejson). Nada muda no jogo 2D até o render 3D (D-006) começar.
+
 ## D-056: cenários com marcos de cada lugar e o nome na tela
 
 - Data: 2026-10-25

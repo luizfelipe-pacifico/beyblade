@@ -72,11 +72,25 @@ Seguindo o [guia oficial de segurança do Electron](https://www.electronjs.org/d
 | `express` | API atual; **sai** quando as rotas forem para o Next (D-013) |
 | `tailwindcss`, `@tailwindcss/postcss`, `tw-animate-css` | Estilos do jogo com os tokens do design system (D-018, D-022) |
 | `shadcn`, `radix-ui`, `class-variance-authority`, `cn`, `lucide-react` | Componentes de interface acessíveis do shadcn/ui (D-022); `cn` é do próprio mantenedor do shadcn |
+| `three` | Motor do render 3D (D-006, D-058): `GLTFLoader` e `MeshoptDecoder` para os `.glb` dos personagens. MIT, sem dependências |
+| `@pixiv/three-vrm` | Carrega modelos VRM (VRoid) no Three.js, se o VRoid for o substituto do Ready Player Me (D-057, D-058). MIT, da pixiv |
+| `@gltf-transform/core`, `@gltf-transform/extensions`, `@gltf-transform/functions` (dev) | Otimizar os `.glb` do Blender/MPFB no `npm run art:3d` (D-058). MIT. A CLI do mesmo projeto **não** foi instalada: trazia 3 vulnerabilidades pelo parser de comandos |
+| `meshoptimizer` (dev) | Simplificar e comprimir a malha no `art:3d` (D-058). MIT, WebAssembly sem script de instalação |
 
 - `package-lock.json` versionado; `npm ci` em instalação limpa.
-- `npm audit` a cada atualização de dependências (estado atual: 0 vulnerabilidades).
+- `npm audit` a cada atualização de dependências. Estado em 2026-12-25: **14 vulnerabilidades já existentes antes da D-058** (1 crítica, 4 altas, 9 moderadas: `cross-spawn`, `effect`, `mysql2`, `hono`, `next` 16.0–16.4.4, `glob`, `minimatch`, `semver` e outras), nenhuma vinda das bibliotecas 3D. Revisar e atualizar em uma tarefa própria.
 - O npm 11 avisa sobre **scripts de instalação** ainda não aprovados (`prisma`, `@prisma/engines`, `electron`). Revise com `npm install-scripts ls` e aprove só os conhecidos.
 - Cada dependência nova precisa de justificativa nesta tabela.
+
+### Ferramentas de arte (fora do `package.json`)
+
+Programas instalados na máquina para produzir assets; o jogo nunca os carrega, só os arquivos que eles exportam.
+
+| Ferramenta | Por quê | Cuidado |
+| --- | --- | --- |
+| Blender + add-on MPFB2 (MakeHuman) | Corpos e esqueletos dos personagens 3D, exportados em `.glb` (D-057) | Instalar o Blender pelo repositório oficial da distro ou pelo site oficial, e o MPFB2 só pela plataforma de extensões do Blender. Assets de terceiros da comunidade do MakeHuman: conferir a licença de cada um |
+
+O Ready Player Me foi descartado (plataforma desligada em 31/01/2026, D-057). Um criador de avatares que dependa de nuvem iria contra o "nada de conteúdo remoto" da seção Electron.
 
 ## Fontes
 

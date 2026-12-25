@@ -21,6 +21,7 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - PostgreSQL **18** em Docker (`docker-compose.yml`, `127.0.0.1:5434`), **só para desenvolvimento e testes em localhost** (D-012)
 - SQLite no `.exe` empacotado, em `app.getPath('userData')` (D-014); `src/db.js` usa só recursos comuns aos dois bancos
 - Prisma ORM **7** com `@prisma/adapter-pg`; client gerado em `src/generated/prisma/` (D-011)
+- Three.js (`three`, `@pixiv/three-vrm`) para o render 3D futuro; modelos `.glb` do Blender + MPFB2 (MakeHuman), otimizados com glTF Transform (D-057, D-058)
 - Express **5** em `server.js`: transitório, sai quando a API for para route handlers do Next (D-013, proposta)
 
 ## Comandos
@@ -30,6 +31,7 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - `npm start`: servidor normal
 - `npm run playtest`: joga partidas automáticas e confere física e equilíbrio (`docs/PLAYTEST.md`); rode depois de mexer em física ou regras
 - `npm run cpu:duelo -- --p1 <bey> --p2 <bey> --n1 <1-5> --n2 <1-5> [--log]`: duas CPUs batalham sem tela, com relatório do comportamento (`docs/IA.md`)
+- `npm run art:3d`: otimiza os `.glb` de `assets/3d/` (Blender/MPFB) para `public/3d/`, dentro do orçamento de GPU integrada (D-057, D-058; `docs/ART.md`)
 - `npm test`: roda todos os testes (`node --test`, arquivos `tests/*.test.js`)
 - `npm run db:up` / `db:down`: sobe/para o PostgreSQL no Docker (precisa do Docker Desktop e do `.env`, copiado de `.env.example`)
 - `npm run db:migrate -- --name <nome>`: nova migração (dev); `npm run db:deploy`: aplica migrações pendentes; `npm run db:studio`: Prisma Studio

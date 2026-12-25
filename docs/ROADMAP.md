@@ -99,7 +99,7 @@ Tudo que o MVP terá, mesmo sem polimento.
 
 ## Fora do MVP (depois do Beta)
 
-- Render 3D da batalha (D-006): a simulação já fica pronta para isso
+- Render 3D da batalha (D-006): a simulação já fica pronta para isso; personagens 3D com corpo e esqueleto do MakeHuman (MPFB2 no Blender), exportados em `.glb` (D-057); criador de avatares substituto do Ready Player Me ainda em escolha
 - Replays (gravação dos `InputFrame`)
 - Jogo online (rollback no estilo GGPO), que exige a simulação determinística do M1
 - Modo história, customização de peças, desbloqueáveis
