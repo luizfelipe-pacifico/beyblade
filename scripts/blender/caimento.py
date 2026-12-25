@@ -1,0 +1,239 @@
+"""Drape of the clothes by cloth simulation (D-073): the body holds the cloth up, gravity pulls it
+down and the stiffness of the fabric decides the size of the folds."""
+import math
+
+import bmesh
+import bpy
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
+
+QUADROS = 70
+MALHA = 0.012
+FORRO = 0.009
+RAIO = 0.013  # reach of each point of the pattern on the garment
+# Knitted shirt: soft, bends in small folds. Twill shorts: heavier and stiffer, few and wide folds.
+TECIDOS = {
+    'camisa': {'massa': 0.12, 'tensao': 30, 'compressao': 12, 'cisalha': 8, 'dobra': 2.5, 'sobra': 0.006},
+    'bermuda': {'massa': 0.2, 'tensao': 45, 'compressao': 25, 'cisalha': 20, 'dobra': 6, 'sobra': 0.004},
+}
+
+
+def _objeto(nome, verts, faces):
+    me = bpy.data.meshes.new(nome)
+    me.from_pydata(verts, [], faces)
+    me.update()
+    ob = bpy.data.objects.new(nome, me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+def _colisor(nome, verts, faces, atrito=12):
+    ob = _objeto(nome, verts, faces)
+    ob.modifiers.new('colisao', 'COLLISION')
+    ob.collision.thickness_outer = 0.002
+    ob.collision.thickness_inner = 0.02
+    ob.collision.cloth_friction = atrito
+    ob.collision.use_culling = True
+    ob.collision.use_normal = True  # a point that got through comes back out
+    return ob
+
+
+def copia(bm):
+    """The bare body, before anything is loosened: what holds the clothes."""
+    bm.verts.index_update()
+    return [v.co.copy() for v in bm.verts], [[v.index for v in f.verts] for f in bm.faces]
+
+
+def para_fora(bm, faces):
+    """Normals out. Blender guesses the side of an open surface, and a shirt has four openings."""
+    bmesh.ops.recalc_face_normals(bm, faces=faces)
+    lado = 0.0
+    for f in faces:
+        m = f.calc_center_median()
+        lado += f.calc_area() * (f.normal.x * math.copysign(1.0, m.x) * min(1.0, abs(m.x) / 0.05))
+    if lado < 0:
+        bmesh.ops.reverse_faces(bm, faces=faces)
+
+
+def pecas(bm, regiao, principais):
+    """Faces of a garment: its own materials and the drawn lines joined to them."""
+    aceita = {*principais, 'contorno'}
+    pilha = [f for f in bm.faces if regiao(f) in principais]
+    vistas = set(pilha)
+    while pilha:
+        for e in pilha.pop().edges:
+            for f in e.link_faces:
+                if f not in vistas and regiao(f) in aceita:
+                    vistas.add(f)
+                    pilha.append(f)
+    return vistas
+
+
+def _molde(faces, preso):
+    """The pattern: the garment with points every MALHA meters. The thin drawn lines and the double
+    hem collapse into one layer; on them the cloth crumpled like paper."""
+    vs = list({v for f in faces for v in f.verts})
+    ix = {v: i for i, v in enumerate(vs)}
+    m = bmesh.new()
+    pino = m.verts.layers.float.new('preso')
+    for v in vs:
+        m.verts.new(v.co)[pino] = preso(v, faces)
+    m.verts.ensure_lookup_table()
+    for f in faces:
+        m.faces.new([m.verts[ix[v]] for v in f.verts])
+    bmesh.ops.remove_doubles(m, verts=m.verts, dist=MALHA)
+    bmesh.ops.dissolve_degenerate(m, edges=m.edges, dist=1e-4)
+    bmesh.ops.triangulate(m, faces=m.faces)
+    bmesh.ops.beautify_fill(m, faces=m.faces, edges=[e for e in m.edges if len(e.link_faces) == 2])
+    para_fora(m, list(m.faces))
+    m.verts.index_update()
+    saida = ([v.co.copy() for v in m.verts], list({frozenset(v.index for v in f.verts): [v.index for v in f.verts] for f in m.faces}.values()), [v[pino] for v in m.verts])
+    m.free()
+    return vs, saida
+
+
+def _alisar(pontos, tris, vezes, livre):
+    viz = [set() for _ in pontos]
+    for t in tris:
+        for i in t:
+            viz[i].update(j for j in t if j != i)
+    for _ in range(vezes):
+        pontos = [p.lerp(sum((pontos[j] for j in viz[i]), Vector()) / len(viz[i]), 0.5) if viz[i] and livre[i] else p for i, p in enumerate(pontos)]
+    return pontos
+
+
+def _simular(nome, faces, preso, colisores):
+    # It starts dressed: outside of everything below, or a hem ends up tucked in the shorts.
+    baixo = [BVHTree.FromPolygons([v.co for v in o.data.vertices], [p.vertices[:] for p in o.data.polygons]) for o in colisores if o.name != 'forro']
+    for v in {v for f in faces for v in f.verts}:
+        if preso(v, faces) < 1:
+            for arvore in baixo:
+                ponto, normal, _, dist = arvore.find_nearest(v.co)
+                if ponto is not None and dist < 0.04 and (v.co - ponto).dot(normal) < 0.007:
+                    v.co = v.co + normal * (0.007 - (v.co - ponto).dot(normal))
+    vs, (pontos, tris, pinos) = _molde(faces, preso)
+    ob = _objeto(nome, pontos, tris)
+    grupo = ob.vertex_groups.new(name='preso')
+    for i, p in enumerate(pinos):
+        if p > 0:
+            grupo.add([i], p, 'REPLACE')
+    t = TECIDOS[nome]
+    m = ob.modifiers.new('tecido', 'CLOTH')
+    s, c = m.settings, m.collision_settings
+    s.quality = 20
+    s.mass, s.air_damping = t['massa'], 2
+    s.tension_stiffness = t['tensao']
+    s.compression_stiffness, s.shear_stiffness = t['compressao'], t['cisalha']
+    s.bending_stiffness, s.bending_damping = t['dobra'], 0.5
+    s.shrink_min = -t['sobra']  # cloth cut a little larger than the shape it starts from
+    s.vertex_group_mass = 'preso'
+    s.pin_stiffness = 1
+    c.collision_quality, c.distance_min = 8, 0.003
+    c.use_self_collision, c.self_distance_min = True, 0.003
+    m.point_cache.frame_start, m.point_cache.frame_end = 1, QUADROS
+    for q in range(1, QUADROS + 1):
+        bpy.context.scene.frame_set(q)
+    dep = bpy.context.evaluated_depsgraph_get()
+    fim = [v.co.copy() for v in ob.evaluated_get(dep).data.vertices]
+    if not all(math.isfinite(x) for co in fim for x in co) or max((a - b).length for a, b in zip(fim, pontos)) > 0.2:
+        raise RuntimeError(f'the cloth of {nome} blew up')
+    borda = {}
+    for t in tris:
+        for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])):
+            borda[frozenset((a, b))] = borda.get(frozenset((a, b)), 0) + 1
+    solta = {i for e, n in borda.items() if n == 1 for i in e}
+    fim = _alisar(fim, tris, 4, [p == 0 and i not in solta for i, p in enumerate(pinos)])  # soft folds
+    # Each point of the garment moves like the pattern around it. By position and not by edge, so
+    # points that share a place never come apart in a slit.
+    arvore = KDTree(len(pontos))
+    for i, co in enumerate(pontos):
+        arvore.insert(co, i)
+    arvore.balance()
+
+    def media(co, valores):
+        soma, peso = Vector(), 1e-9
+        for _, i, dist in arvore.find_range(co, 3 * RAIO):
+            w = math.exp(-((dist / RAIO) ** 2))
+            soma += valores[i] * w
+            peso += w
+        return soma / peso
+    move = [b - a for a, b in zip(pontos, fim)]
+    solto = [1 - preso(v, faces) for v in vs]
+    destino = [v.co + media(v.co, move) * min(1.0, k * 4) for v, k in zip(vs, solto)]
+    # Never under the skin: how much each point has to come out, spread to the ones around it.
+    peles = [BVHTree.FromPolygons([v.co for v in o.data.vertices], [p.vertices[:] for p in o.data.polygons]) for o in colisores if o.name != 'forro']
+    dentro = 0
+    for _ in range(3):
+        sai = KDTree(len(vs))
+        falta = []
+        for v, co, k in zip(vs, destino, solto):
+            pior = Vector()
+            for pele in peles:
+                ponto, normal, _, dist = pele.find_nearest(co)
+                if ponto is not None and k > 0 and dist < 0.03:
+                    falta_ = 0.004 - (co - ponto).dot(normal)
+                    if falta_ > pior.length:
+                        pior = normal * falta_
+            if pior.length > 0:
+                sai.insert(co, len(falta))
+                falta.append(pior)
+        sai.balance()
+        dentro += len(falta)
+        if not falta:
+            break
+        for n, (co, k) in enumerate(zip(destino, solto)):
+            perto = [(falta[i], math.exp(-((d / 0.012) ** 2))) for _, i, d in sai.find_range(co, 0.03)]
+            if perto and k > 0:
+                maior = max(perto, key=lambda x: x[0].length * x[1])
+                destino[n] = co + maior[0] * maior[1]
+    for v, co in zip(vs, destino):
+        v.co = co
+    print(f'CAIMENTO {nome}: molde de {len(pontos)} pontos para {len(vs)}, {dentro} empurrados para fora da pele, moveu {sum(m.length for m in move) / len(move) * 1000:.1f} mm em media')
+    bpy.data.objects.remove(ob)
+
+
+def _apertar_cos(faces, corpo, topo):
+    """The waistband holds the shorts by gripping the waist; loose, it poked through the shirt."""
+    pele = BVHTree.FromPolygons(*corpo)
+    for v in {v for f in faces for v in f.verts}:
+        k = max(0.0, min(1.0, (v.co.z - topo + 0.075) / 0.045))
+        if k > 0:
+            ponto, normal, _, _ = pele.find_nearest(v.co)
+            k = k * k * (3 - 2 * k)
+            v.co = v.co.lerp(ponto + normal * 0.003, k)
+
+
+def vestir_com_fisica(bm, corpo, regiao, ctx):
+    """Shorts first, over the body; then the shirt, over the body and the shorts."""
+    fora = lambda v, faces: any(f not in faces for f in v.link_faces)
+    pele = _colisor('pele_colisor', *corpo)
+    calca = pecas(bm, regiao, {'calca'})
+    topo, base = (k(v.co.z for f in calca for v in f.verts) for k in (max, min))
+    # A hem is cloth folded twice: stiffer than the rest, it keeps its round.
+    dobrada = lambda v, z, k: k * max(0.0, min(1.0, (z - v.co.z) / 0.02))
+    _apertar_cos(calca, corpo, topo)
+    _simular('bermuda', calca, lambda v, fs: 1.0 if fora(v, fs) or v.co.z > topo - 0.035 else dobrada(v, base + 0.045, 0.6), [pele])
+    vs = list({v for f in calca for v in f.verts})
+    ix = {v: i for i, v in enumerate(vs)}
+    por_baixo = _colisor('bermuda_colisor', [v.co.copy() for v in vs], [[ix[v] for v in f.verts] for f in calca])
+    camisa = pecas(bm, regiao, {'jaqueta', 'painel'})
+    gola = ctx['gola']
+    # A smooth layer right under the shirt: the cloth goes over the chest from one side to the other
+    # instead of sinking between the muscles.
+    _, (pontos, tris, _) = _molde(camisa, lambda v, fs: 0.0)
+    camada = bmesh.new()
+    vs = [camada.verts.new(p) for p in pontos]
+    for t in tris:
+        if min(pontos[i].z for i in t) > ctx['barra_jaqueta'] + 0.1:  # the waist and the hem hang free
+            camada.faces.new([vs[i] for i in t])
+    bmesh.ops.smooth_vert(camada, verts=[v for v in camada.verts if not v.is_boundary], factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    camada.normal_update()
+    camada.verts.index_update()
+    forro = _colisor('forro', [v.co - v.normal * FORRO for v in vs], [[v.index for v in f.verts] for f in camada.faces], atrito=5)
+    camada.free()
+    _simular('camisa', camisa, lambda v, fs: 1.0 if fora(v, fs) or v.co.z > gola - 0.03 else dobrada(v, ctx['barra_jaqueta'] + 0.01, 0.85), [pele, por_baixo, forro])
+    for o in (pele, por_baixo, forro):
+        bpy.data.objects.remove(o)
+    bpy.context.scene.frame_set(0)
+    bm.normal_update()

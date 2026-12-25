@@ -8,6 +8,9 @@ import bmesh
 import numpy as np
 from mathutils import Vector, noise
 from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
+
+import caimento
 
 N = 1024
 
@@ -90,6 +93,9 @@ def normal_do_tecido(tipo, relevo, n=N):
     return v / np.linalg.norm(v, axis=2, keepdims=True) * 0.5 + 0.5
 
 
+ESCULPE = 0.45  # what the hand adds to the folds of the simulation
+
+
 def quadro_do_membro(ctx, nome):
     """Head, axis, length, front and outer directions of a limb."""
     a, b = ctx['osso'](nome)
@@ -147,9 +153,7 @@ def musculos(bm, osso, regiao, ctx):
         mover[v] = d * (r.length * k)
     for v, m in mover.items():
         v.co += m
-    # Torso, under a loose shirt: broad chest without a groove, shoulder blades, the furrow of the
-    # spine and the collarbones. The shirt
-    # falls straight at the waist: pinched, it read as a corset.
+    # Torso, under a loose shirt: broad chest without a groove, collarbones, and a back in a V.
     alto, baixo_ = ctx['osso']('neck_01')[0].z, ctx['barra_jaqueta']
     cy = ctx['osso']('spine_02')[0].y
     tronco = ('spine_01', 'spine_02', 'spine_03', 'clavicle_l', 'clavicle_r', 'pelvis')
@@ -160,16 +164,23 @@ def musculos(bm, osso, regiao, ctx):
         z, x = (v.co.z - baixo_) / (alto - baixo_), abs(v.co.x)
         frente, tras = max(0.0, -v.normal.y), max(0.0, v.normal.y)
         y = -(0.011 * g(z, 0.7, 0.13) * g(x, 0.055, 0.05) + 0.005 * g(z, 0.93, 0.035) * g(x, 0.06, 0.05) - 0.006 * g(z, 0.45, 0.12)) * frente
-        y += (0.014 * g(z, 0.72, 0.12) * g(x, 0.07, 0.034) - 0.009 * g(z, 0.55, 0.3) * g(x, 0, 0.022) + 0.004 * g(z, 0.45, 0.15) * g(x, 0.035, 0.02)) * tras
-        mover[v] = Vector((v.co.x * 0.1 * g(z, 0.32, 0.2) * abs(v.normal.x) + v.co.x * 0.05 * g(z, 0.68, 0.13) * abs(v.normal.x), y, 0))
+        # Back: round at the top, a little in at the lower back; the furrow of the spine is a hint,
+        # because the cloth goes from one shoulder blade to the other.
+        y += (0.007 * g(z, 0.74, 0.14) * g(x, 0.065, 0.05) - 0.006 * g(z, 0.36, 0.13) * g(x, 0, 0.1) - 0.0015 * g(z, 0.45, 0.2) * g(x, 0, 0.018)) * tras
+        mover[v] = Vector((v.co.x * 0.13 * g(z, 0.64, 0.14) * min(1.0, abs(v.normal.x) + 0.5 * tras), y, 0))  # the lats, under the arm: a V
     for v, m in mover.items():
         v.co += m
     bm.normal_update()
 
 
-def dobras(bm, osso, regiao, ctx, ao_longo):
+def dobras(bm, osso, regiao, ctx, ao_longo, corpo_nu):
     """Folds sculpted in the clothes, where the cloth is squeezed: elbow, waist, crotch, knee and
     ankle. The cloth is subdivided first: the body mesh is too coarse for a 3 cm fold."""
+    for tecido in ({'calca'}, {'jaqueta', 'painel'}):  # a hem that did not close opened in a slit
+        bmesh.ops.remove_doubles(bm, verts=[v for v in {v for f in caimento.pecas(bm, regiao, tecido) for v in f.verts} if v.is_boundary], dist=0.003)
+        peca = caimento.pecas(bm, regiao, tecido)
+        bmesh.ops.dissolve_degenerate(bm, edges=list({e for f in peca for e in f.edges}), dist=1e-4)
+        caimento.para_fora(bm, list(caimento.pecas(bm, regiao, tecido)))
     pano = [f for f in bm.faces if regiao(f) in ('jaqueta', 'painel', 'contorno', 'calca', 'legging', 'faixa') or (regiao(f) == 'pele' and all((osso(v) or '').startswith('lowerarm_') for v in f.verts))]
     bmesh.ops.subdivide_edges(bm, edges=list({e for f in pano for e in f.edges if e.calc_length() > 0.009}), cuts=1, use_grid_fill=True)
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
@@ -181,6 +192,7 @@ def dobras(bm, osso, regiao, ctx, ao_longo):
     bmesh.ops.smooth_vert(bm, verts=macios, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     bm.normal_update()
     musculos(bm, osso, regiao, ctx)
+    caimento.vestir_com_fisica(bm, corpo_nu, regiao, ctx)
     crista = lambda x: (1 - abs(math.sin(x))) ** 1.6  # sharp crest, wide valley: how cloth folds
     entre = lambda v, a, b: max(0.0, min(1.0, (v - a) / (b - a)))
     barra, bermuda, quadril = ctx['barra_jaqueta'], ctx['barra_bermuda'], ctx['quadril']
@@ -222,12 +234,29 @@ def dobras(bm, osso, regiao, ctx, ao_longo):
                  + 0.016 * puxa * crista((co.z + 0.9 * abs(co.x)) * 44 + r * 2) * falha)
         if reg in ('painel', 'contorno') or any(regiao(f) == 'contorno' for f in v.link_faces):
             h *= 0.55  # the printed band keeps a clean edge
-        mover[v] = h * 1.25
+        mover[v] = h * (1.25 if reg == 'legging' else ESCULPE)
     # Sleeve and torso fold by different rules: averaged, the folds cross the seam instead of tearing it.
     for _ in range(2):
         mover = {v: h * 0.5 + 0.5 * sum(mover.get(e.other_vert(v), 0.0) for e in v.link_edges) / len(v.link_edges) for v, h in mover.items()}
     for v, h in mover.items():
         v.co += v.normal * h
+    # The seam between sleeve and torso stays soft: cloth there never ends in a dent.
+    axila = Vector((0.122, ctx['osso']('spine_03')[0].y - 0.075, barra + 0.27))
+    perto = [v for v in bm.verts if v.link_faces and not v.is_boundary and all(regiao(f) in ('jaqueta', 'painel', 'contorno') for f in v.link_faces)
+             and (Vector((abs(v.co.x), v.co.y, v.co.z)) - axila).length < 0.095]
+    antes = [v.co.copy() for v in perto]
+    for k in range(24):
+        raio = 0.095 * (1 - k / 48)  # smoother in the middle than at the edge
+        bmesh.ops.smooth_vert(bm, verts=[v for v in perto if (Vector((abs(v.co.x), v.co.y, v.co.z)) - axila).length < raio], factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    # Moved together with the points around, so the drawn lines of the band stay straight.
+    arvore = KDTree(len(perto))
+    for i, co in enumerate(antes):
+        arvore.insert(co, i)
+    arvore.balance()
+    delta = [v.co - co for v, co in zip(perto, antes)]
+    for v, co in zip(perto, antes):
+        viz = [(delta[i], math.exp(-((d / 0.009) ** 2))) for _, i, d in arvore.find_range(co, 0.024)]
+        v.co = co + sum((d * w for d, w in viz), Vector()) / sum(w for _, w in viz)
     bm.normal_update()
 
 

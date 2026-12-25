@@ -64,6 +64,8 @@ Estado: definido pelo usuário e ainda não executado. Ajustar na primeira vez.
 - Limpar a pose do esqueleto entre clipes: osso sem quadro-chave guarda a pose do clipe anterior e desloca o que depende dele (a bey saiu da mão).
 - Corpo também se confere em cor lisa: na textura, o antebraço em cano e a camisa em balão passavam.
 - Passo feito para um estilo antigo se revê quando o estilo muda: o alisamento de normais das faixas apagava as dobras na luz real.
+- Tecido se simula num molde grosso e limpo, com a peça já por fora do que está embaixo e as normais para fora; senão ela amassa, rasga ou entra na peça de baixo.
+- Movimento de referência: folha de contato do vídeo, quadro a quadro, só para estudo; nada dela entra no repositório.
 - Forma da cabeça se confere **sem o cabelo**, de perfil e em cor lisa: o anel na altura dos olhos e a nuca reta passaram rodadas escondidos pelas mechas.
 - Limite de teste sai da medida do modelo bom e do ruim, não de palpite.
 - Relevo do rosto se confere também de frente no render do jogo: o dorso do nariz estava certo na malha e sumia na luz suave.

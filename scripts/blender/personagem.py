@@ -18,10 +18,12 @@ import math
 import os
 import sys
 from mathutils import Matrix, Quaternion, Vector
+from mathutils.bvhtree import BVHTree
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 _sys.path.insert(0, AQUI)
 _sys.dont_write_bytecode = True
+import caimento  # noqa: E402
 import detalhe  # noqa: E402
 import lancador  # noqa: E402
 # Whole character, before the optimizer (budget in docs/ART.md).
@@ -360,13 +362,30 @@ def soltar(bm, osso, reg_vert, ctx, folga):
             if b != 'tronco' and radial.x * math.copysign(1.0, v.co.x) < -0.2:
                 continue  # medial side: stays on the body
             k = folga.get(reg, 0.6)
-            v.co = eixo(v.co) + radial * (r + (alvo - r) * k)
+            sobra = SOBRA_MANGA * min(1.0, max(0.0, ao_longo(ctx, b, v.co) / 0.35)) if b.startswith('upperarm_') else 0.0
+            v.co = eixo(v.co) + radial * (r + (alvo - r) * k + sobra)
     cair(bm, osso, reg_vert, ctx)
     pendurar(bm, osso, reg_vert, ctx)
+    cortar_camisa(bm, osso, reg_vert, ctx)
     pano = [v for v in bm.verts if reg_vert.get(v) in ROUPA_SOLTA
             and all(reg_vert.get(o) in ROUPA_SOLTA for e in v.link_edges for o in e.verts)]
     for _ in range(8):
         bmesh.ops.smooth_vert(bm, verts=pano, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+
+
+SOBRA_MANGA = 0.008  # meters added to the radius of the sleeve
+# Cut of the shirt: how much wider than the draped shape, by height above the hem. Loose at the
+# chest, so the body does not show through, and closer at the waist.
+CORTE_CAMISA = ((-0.05, 1.0), (0.0, 0.99), (0.06, 0.93), (0.12, 0.94), (0.2, 1.05), (0.28, 1.09), (0.34, 1.05), (0.4, 1.0))
+
+
+def cortar_camisa(bm, osso, reg_vert, ctx):
+    tronco = [v for v in bm.verts if reg_vert.get(v) == 'jaqueta' and osso(v) in TRONCO]
+    cy = sum(v.co.y for v in tronco) / len(tronco)
+    for v in tronco:
+        k = curva(CORTE_CAMISA, v.co.z - ctx['barra_jaqueta'])
+        v.co.x *= k
+        v.co.y = cy + (v.co.y - cy) * k
 
 
 def cair(bm, osso, reg_vert, ctx):
@@ -390,7 +409,7 @@ def cair(bm, osso, reg_vert, ctx):
             r = raio(v)
             maior = max(maior, r)
             if r > 1e-6 and r < maior:
-                k = 0.12 * (maior - r) / r
+                k = 0.7 * (maior - r) / r
                 v.co.x += v.co.x * k
                 v.co.y += (v.co.y - cy) * k
 
@@ -501,6 +520,7 @@ def vestir(corpo, rig, cfg, mats):
     nomes = {g.index: g.name for g in corpo.vertex_groups}
     bm = bmesh.new()
     bm.from_mesh(corpo.data)
+    corpo_nu = caimento.copia(bm)
     deform = bm.verts.layers.deform.active
 
     def osso(v):
@@ -552,9 +572,9 @@ def vestir(corpo, rig, cfg, mats):
     ix = ordem.index
     barra_solta(bm, {ix('jaqueta')}, {ix('calca')}, ix('jaqueta'), ix('contorno'), lambda co: abs(co.z - ctx['barra_jaqueta']) < 0.05, 0.03, ((0.5, 0.004), (1.0, 0.006)), 0.05, 1.05)
     for lado in (-1, 1):
-        barra_solta(bm, {ix('calca')}, {ix('legging')}, ix('calca'), ix('contorno'), lambda co, lado=lado: co.x * lado > 0 and abs(co.z - ctx['barra_bermuda']) < 0.05, 0.034, ((0.12, 0.0), (0.13, 0.006), (1.0, 0.006)), 0.07, 0.94)
+        barra_solta(bm, {ix('calca')}, {ix('legging')}, ix('calca'), ix('contorno'), lambda co, lado=lado: co.x * lado > 0 and abs(co.z - ctx['barra_bermuda']) < 0.05, 0.034, ((0.12, 0.0), (0.13, 0.006), (1.0, 0.006)), 0.07, 0.86)
     painel(bm, ordem, ctx)
-    detalhe.dobras(bm, osso, lambda f: ordem[f.material_index], ctx, ao_longo)
+    detalhe.dobras(bm, osso, lambda f: ordem[f.material_index], ctx, ao_longo, corpo_nu)
     bm.to_mesh(corpo.data)
     bm.free()
 
@@ -932,23 +952,35 @@ def costuras(co, ctx):
 def punhos(corpo, rig, por):
     """Rolled up sleeves: a thick cuff around the forearm, right below the elbow."""
     dom = osso_dominante(corpo)
+    pele = BVHTree.FromPolygons([v.co for v in corpo.data.vertices], [p.vertices[:] for p in corpo.data.polygons])
     for lado in 'lr':
         b = rig.data.bones[f'lowerarm_{lado}']
         a, d = b.head_local, b.tail_local - b.head_local
         eixo = d.normalized()
-        pano = [v.co for v, o in zip(corpo.data.vertices, dom) if o == f'lowerarm_{lado}' and 0 < (v.co - a).dot(d) / d.length_squared < MANGA[lado]]
         u = eixo.orthogonal().normalized()
         w = eixo.cross(u)
-        # Center and radii from the extent of the sleeve: the vertices are not evenly spread.
-        (u0, u1), (w0, w1) = ((min(k), max(k)) for k in ([(p - a).dot(n) for p in pano] for n in (u, w)))
-        centro = a + u * (u0 + u1) / 2 + w * (w0 + w1) / 2
+        N = 20
+        raio_dir = [u * math.cos(2 * math.pi * i / N) + w * math.sin(2 * math.pi * i / N) for i in range(N)]
+        meio = sum((p for p in (v.co for v, o in zip(corpo.data.vertices, dom) if o == f'lowerarm_{lado}' and 0 < (v.co - a).dot(d) / d.length_squared < MANGA[lado])), Vector())
+        meio = a + (lambda m: m - eixo * m.dot(eixo))(meio / max(1, sum(1 for v, o in zip(corpo.data.vertices, dom) if o == f'lowerarm_{lado}' and 0 < (v.co - a).dot(d) / d.length_squared < MANGA[lado])) - a)
+
+        def contorno(t):
+            """Radius of the arm around it, measured on the mesh and evened: the cuff never cuts the skin."""
+            r = []
+            for v in raio_dir:
+                hit = pele.ray_cast(meio + d * t + v * 0.11, -v, 0.11)
+                r.append(0.11 - hit[3] if hit[0] is not None else 0.03)
+            r = [max(r[i - 1], r[i], r[(i + 1) % N]) for i in range(N)]
+            for _ in range(3):
+                r = [(r[i - 1] + 2 * r[i] + r[(i + 1) % N]) / 4 for i in range(N)]
+            return r
         bm = bmesh.new()
         aneis = []
-        for t, k in ((-0.09, 0.8), (-0.06, 0.93), (-0.02, 0.98), (0.03, 0.99), (0.08, 0.96), (0.12, 0.99), (0.15, 0.95), (0.158, 0.84), (0.135, 0.7)):
-            aneis.append([bm.verts.new(centro + d * t + (u * math.cos(g) * (u1 - u0) + w * math.sin(g) * (w1 - w0)) / 2 * k) for g in (2 * math.pi * i / 16 for i in range(16))])
+        for t, sobra in ((-0.07, -0.003), (-0.045, 0.004), (-0.01, 0.008), (0.03, 0.009), (0.075, 0.0065), (0.115, 0.0095), (0.15, 0.0085), (0.162, 0.005), (0.15, -0.002)):
+            aneis.append([bm.verts.new(meio + d * t + v * (r + sobra)) for v, r in zip(raio_dir, contorno(t))])
         for x, y in zip(aneis, aneis[1:]):
-            for i in range(16):
-                bm.faces.new((x[i], x[(i + 1) % 16], y[(i + 1) % 16], y[i]))
+            for i in range(N):
+                bm.faces.new((x[i], x[(i + 1) % N], y[(i + 1) % N], y[i]))
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         por(f'punho_{lado}', bm, 'jaqueta', {f'lowerarm_{lado}': 1.0})
 
@@ -1586,19 +1618,39 @@ def puxar_cordao(rig, quadros):
         pb.keyframe_insert('location', frame=q)
 
 
-def abaixar_bracos(rig):
-    # The MPFB rig rests in A-pose; the character stands with the arms down.
-    pose = {}
-    for lado, sinal in (('l', 1), ('r', -1)):
-        b = rig.data.bones[f'upperarm_{lado}']
-        dirc = (b.tail_local - b.head_local).normalized()
-        angulo = math.degrees(math.acos(max(-1, min(1, -dirc.z)))) - 17
-        pose[f'upperarm_{lado}'] = [((0, 1, 0), sinal * angulo)]
-    return pose
+def braco_solto(rig, lado, balanco=0.0, cotovelo=18.0):
+    """Arm hanging at rest (D-075): the elbow points back and out, so the forearm comes forward and
+    in, the hand ends beside the hip and the palm faces the thigh. `balanco` swings the whole arm
+    (degrees, forward), `cotovelo` bends the elbow."""
+    o = rig.data.bones
+    x = 1 if lado == 'l' else -1
+    a, b, m = (o[f'{n}_{lado}'].head_local for n in ('upperarm', 'lowerarm', 'hand'))
+    abre, dentro = math.radians(19), math.radians(16)  # elbow away from the ribs; forearm turned in
+    frente = Quaternion((1, 0, 0), math.radians(-balanco))
+    cima = frente @ Vector((x * math.sin(abre), 0.1, -math.cos(abre))).normalized()
+    # The elbow is a hinge: it bends forward and a little toward the middle of the body.
+    reto = frente @ Vector((x * math.sin(math.radians(3)), 0, -1)).normalized()
+    adiante = frente @ Vector((-x * math.sin(dentro), -math.cos(dentro), 0))
+    c = math.radians(cotovelo)
+    baixo = (reto * math.cos(c) + adiante * math.sin(c)).normalized()
+    cotovelo_ = a + cima * (b - a).length
+    punho = cotovelo_ + baixo * (m - b).length
+    giro = giro_da_mao(rig, lado, baixo + Vector((0, -0.08, -0.12)), Vector((-x, 0.25, 0)))
+    return braco(rig, lado, punho, giro, polo=cotovelo_ - a)
+
+
+def abaixar_bracos(rig, balanco=0.0, l=18.0, r=34.0):
+    """Both arms at rest; the right one bends a little more, with the weight of the launcher."""
+    return juntar(braco_solto(rig, 'l', balanco, l), braco_solto(rig, 'r', -balanco, r))
 
 
 def chave(rig, quadro, poses):
     for nome, rotacoes in poses.items():
+        if nome == 'lugar':  # where the pelvis goes, in meters
+            pb = rig.pose.bones['pelvis']
+            pb.location = pb.bone.matrix_local.to_3x3().inverted() @ sum(rotacoes, Vector())
+            pb.keyframe_insert('location', frame=quadro)
+            continue
         pb = rig.pose.bones[nome]
         pb.rotation_mode = 'QUATERNION'
         # Rotations are given about axes of the armature at rest (X = side, Y = back, Z = up),
@@ -1711,7 +1763,7 @@ def giro_da_mao(rig, lado, dedos, normal):
     return Quaternion(eixo, ang) @ q
 
 
-def braco(rig, lado, punho, giro, alto=0.0):
+def braco(rig, lado, punho, giro, alto=0.0, polo=None):
     """Two-bone IK solved once: rotations (in chave's rest axes) that take the wrist to `punho`
     with the hand turned by `giro`, elbow out and down, or level with the hand (`alto` = 1)."""
     o = rig.data.bones
@@ -1723,7 +1775,7 @@ def braco(rig, lado, punho, giro, alto=0.0):
     dist = min(ida.length, (l1 + l2) * 0.995)
     ida.normalize()
     x = (l1 * l1 - l2 * l2 + dist * dist) / (2 * dist)
-    polo = Vector((1 if lado == 'l' else -1, 0.2, -0.75 + 0.7 * alto))
+    polo = polo or Vector((1 if lado == 'l' else -1, 0.2, -0.75 + 0.7 * alto))
     polo = (polo - ida * polo.dot(ida)).normalized()
     cotovelo = a + ida * x + polo * math.sqrt(max(0.0, l1 * l1 - x * x))
     q1 = (b - a).rotation_difference(cotovelo - a)
@@ -1732,6 +1784,50 @@ def braco(rig, lado, punho, giro, alto=0.0):
     for osso, q in (('upperarm', q1), ('lowerarm', q1.inverted() @ q2), ('hand', q2.inverted() @ giro)):
         eixo, ang = q.to_axis_angle()
         pose[f'{osso}_{lado}'] = [(tuple(eixo), math.degrees(ang))]
+    return pose
+
+
+def giro_da_lista(rotacoes):
+    q = Quaternion()
+    for eixo, graus in rotacoes:
+        q = Quaternion(Vector(eixo), math.radians(graus)) @ q
+    return q
+
+
+def pes_no_chao(rig, pernas, sobe=0.0, ponta=0.0):
+    """Feet flat on the floor under where the angles in `pernas` would leave them. Set by the angles
+    alone, the front foot of the launch stance floated 6 cm."""
+    pes = {}
+    for l in 'lr':
+        perna = cadeia(rig, [f'{n}_{l}' for n in ('thigh', 'calf', 'foot')], pernas)
+        a = perna[2][0]
+        pes[l] = (perna, Vector((a.x, a.y, rig.data.bones[f'foot_{l}'].head_local.z + sobe)), Quaternion((1, 0, 0), math.radians(ponta)))
+    return pes
+
+
+def pernas_plantadas(rig, bacia, pes):
+    """Legs that keep the feet where `pes` says while the pelvis moves by `bacia`: for each side, the
+    leg bent as it likes to bend, the place of the ankle and the turn of the foot."""
+    pose = {}
+    inversa = bacia.inverted()
+    for lado, (((h, _, g_coxa), (k, _, g_canela), (a, _, _)), onde, g_pe) in pes.items():
+        alvo = inversa @ onde
+        l1, l2 = (k - h).length, (a - k).length
+        ida = alvo - h
+        if ida.length > (l1 + l2) * 0.999:
+            print(f'ALTURA fora do alcance: pe {lado}, faltam {ida.length - (l1 + l2):.3f} m')
+        dist = min(ida.length, (l1 + l2) * 0.999)
+        ida.normalize()
+        x = (l1 * l1 - l2 * l2 + dist * dist) / (2 * dist)
+        polo = k - h
+        polo = (polo - ida * polo.dot(ida)).normalized()  # the knee keeps pointing where it did
+        joelho = h + ida * x + polo * math.sqrt(max(0.0, l1 * l1 - x * x))
+        coxa = (k - h).rotation_difference(joelho - h) @ g_coxa
+        canela = (a - k).rotation_difference(h + ida * dist - joelho) @ g_canela
+        pe = inversa.to_quaternion() @ g_pe
+        for osso, q in (('thigh', coxa), ('calf', coxa.inverted() @ canela), ('foot', canela.inverted() @ pe)):
+            eixo, ang = q.to_axis_angle()
+            pose[f'{osso}_{lado}'] = [(tuple(eixo), math.degrees(ang))]
     return pose
 
 
@@ -1744,7 +1840,7 @@ def juntar(*dicts):
 
 
 PREPARO = {'braco': 10, 'alcanca': 16, 'pega': 20, 'tira': 25, 'contorna': 30, 'chega': 36, 'encaixa': 42, 'trava': 47, 'desce': 51, 'alca': 60, 'fecha': 64, 'fim': 69}
-PUXADA = {'recua': 4, 'solta': 8, 'passa': 10, 'para': 14, 'larga': 19, 'recolhe': 25, 'chao': 19, 'baixa': 38, 'fim': 48}
+PUXADA = {'recua': 6, 'solta': 10, 'larga': 11, 'tras': 15, 'recolhe': 17, 'chao': 21, 'segura': 34, 'fim': 54}
 GIRO = 50  # degrees per frame of the spinning bey
 
 
@@ -1799,21 +1895,26 @@ def lancamento(rig, nova):
                 return p0.lerp(p1, k), g0.slerp(g1, k), d0 + (d1 - d0) * k
         return chaves[-1][1:]
 
+    BAIXA = 0.045  # how much the pelvis goes down in the stance
+    pernas = lambda k: {
+        'thigh_l': [((0, 1, 0), -13 * k), ((1, 0, 0), -14 * k)], 'thigh_r': [((0, 1, 0), 11 * k), ((1, 0, 0), 4 * k)],
+        'calf_l': [((1, 0, 0), 20 * k)], 'calf_r': [((1, 0, 0), 6 * k)],
+    }
+
     def corpo(k, f=0.0, cab=0.0):
         """Launch stance, from standing (0) to set (1): front leg bent, back leg firm."""
+        lugar = Vector((0, 0, -BAIXA * k))
         return {
-            'thigh_l': [((0, 1, 0), -13 * k), ((1, 0, 0), -14 * k)], 'thigh_r': [((0, 1, 0), 11 * k), ((1, 0, 0), 4 * k)],
-            'calf_l': [((1, 0, 0), 20 * k)], 'calf_r': [((1, 0, 0), 6 * k)],
-            'foot_l': [((0, 1, 0), 10 * k), ((1, 0, 0), -6 * k)], 'foot_r': [((0, 1, 0), -9 * k)],
+            'lugar': [lugar], **pernas_plantadas(rig, Matrix.Translation(lugar), pes_no_chao(rig, pernas(k))),
             'spine_02': [((1, 0, 0), 6 * k + f)],
             'head': [((1, 0, 0), -7 * k + cab)],
         }
 
     nova('preparo')
     solto = juntar(abaixar_bracos(rig), fechar_maos(rig, {'l': 26, 'r': FECHADO}))
-    chave(rig, 0, juntar(solto, corpo(0.0), {'hand_l': [((1, 0, 0), 0)], 'hand_r': [((1, 0, 0), 0)], 'lowerarm_l': [((1, 0, 0), -14)], 'lowerarm_r': [((1, 0, 0), -20)]}))
+    chave(rig, 0, juntar(solto, corpo(0.0)))
     # Anticipation: a small dip and the arm goes back before it shoots forward.
-    chave(rig, 5, juntar(solto, corpo(0.12, 4), {'upperarm_r': [((1, 0, 0), 14)], 'lowerarm_l': [((1, 0, 0), -30)], 'lowerarm_r': [((1, 0, 0), -34)]}))
+    chave(rig, 5, juntar(braco_solto(rig, 'l', 0, 32), braco_solto(rig, 'r', -16, 48), fechar_maos(rig, {'l': 26, 'r': FECHADO}), corpo(0.12, 4)))
     dedos = lambda e: fechar_maos(rig, {'l': e, 'r': FECHADO})
     chave(rig, t_['braco'] - 1, juntar(direita, corpo(1.1)))  # past the pose, then it settles
     chave(rig, t_['braco'] + 3, juntar(direita, corpo(1.0)))
@@ -1835,47 +1936,95 @@ def lancamento(rig, nova):
         chave(rig, q, juntar(fim, corpo(1.0, f, -f * 0.6)))
     guardar_bey(rig, [(0, 'lancador'), (60, 'lancador')], na_palma)
 
-    # The pull: a small push in, a fast straight pull past the end, then the cord winds back.
+    # The pull uses the whole body (D-074): it coils over the launcher; hips, spine and shoulder open
+    # one after the other, and the arm arrives last, flung back and up, while the launcher goes down
+    # and ahead. The feet stay planted. Then the pose is held before the arms come down.
     u_ = PUXADA
     nova('lancar')
-    lado_ = giro_r @ (base.to_3x3() @ Vector((1, 0, 0)))
-    puxao = lambda k: lado_ * 0.18 * k + Vector((0, 0.06, -0.02)) * k  # as far as the arm reaches
-    ritmo = ((0, 0.0), (u_['recua'], -0.05), (u_['solta'], 0.8), (u_['passa'], 1.05), (u_['para'], 1.0), (u_['larga'], 1.0))
-
-    def quanto(q):
-        for (q0, k0), (q1, k1) in zip(ritmo, ritmo[1:]):
-            if q <= q1:
-                x = (q - q0) / (q1 - q0)
-                return k0 + (k1 - k0) * (x ** 1.6 if q1 == u_['solta'] else suave(x))
-        return 1.0
+    firme = corpo(1.0)
     baixo_r, giro_b = ombro + Vector((0.12, -0.72, -0.62)).normalized() * alcance * 0.86, giro_da_mao(rig, 'r', Vector((0.1, -1, -0.35)), Vector((1, 0, 0)))
     baixo_l, giro_l = ombro_l + Vector((0.13, -0.16, -0.33)), giro_da_mao(rig, 'l', Vector((-0.35, -0.9, 0.1)), Vector((-0.6, 0.2, -0.7)))
+    MOLE = FECHADO - 30
+    c_, s_, l_, t2, seg, fim_q = (u_[n] for n in ('recua', 'solta', 'larga', 'tras', 'segura', 'fim'))
+    tab = lambda q, *pontos: curva(list(pontos), q)
 
-    def depois(q):
-        """Arms coming down after the cord is released, one a little later than the other."""
-        k = suave(max(0.0, min(1.0, (q - u_['larga']) / (u_['baixa'] - u_['larga']))))
-        k2 = suave(max(0.0, min(1.0, (q - u_['larga'] - 5) / (u_['fim'] - u_['larga'] - 5))))
-        fim_l = na_alca(0, puxando) + puxao(1)
-        return juntar(braco(rig, 'r', punho_r.lerp(baixo_r, k2), giro_r.slerp(giro_b, k2)), braco(rig, 'l', fim_l.lerp(baixo_l, k), puxando.slerp(giro_l, k), 1 - k),
-                      fechar_maos(rig, {'l': FECHADO - 50 * math.sin(math.pi * k) - 30 * k, 'r': FECHADO}))
+    def tronco(q):
+        """Pelvis (place, turn) and spine at a frame: each part starts a little after the one below."""
+        abre = lambda atraso: tab(q, (0, 0.0), (c_, -0.3), (c_ + 2 + atraso, 0.15), (t2 - 2 + atraso, 1.05), (t2 + 4 + atraso, 1.0), (seg, 0.97), (fim_q - 6 + atraso, 0.0), (fim_q + 1, 0.0))
+        desce = tab(q, (0, 0.0), (c_, 0.35), (t2 - 1, 1.08), (t2 + 5, 1.0), (seg, 1.0), (fim_q - 3, 0.0), (fim_q, 0.0))
+        lean = tab(q, (0, 0.0), (c_, 7.0), (t2 - 2, 19.0), (t2 + 4, 16.0), (seg, 17.0), (fim_q - 3, 0.0), (fim_q, 0.0))
+        olho = 9 * suave(max(0.0, min(1.0, (q - s_) / 12)))
+        giro = (18 * abre(-1), 9 * abre(0), 11 * abre(1), 12 * abre(2))
+        return Vector((0.0, -0.055, -0.075)) * desce + Vector((0, 0, -BAIXA)), {
+            'pelvis': [((0, 0, 1), giro[0])], 'spine_01': [((1, 0, 0), lean * 0.4), ((0, 0, 1), giro[1])],
+            'spine_02': [((1, 0, 0), 6 + lean * 0.35), ((0, 0, 1), giro[2])], 'spine_03': [((1, 0, 0), lean * 0.25), ((0, 0, 1), giro[3])],
+            # The eyes stay on the bowl while the shoulders turn.
+            'neck_01': [((0, 0, 1), -sum(giro) * 0.4), ((1, 0, 0), -lean * 0.3)], 'head': [((0, 0, 1), -sum(giro) * 0.5), ((1, 0, 0), -7 - lean * 0.35 + olho)],
+        }
 
-    def puxada(k):
-        x = max(0.0, min(1.0, k))
-        giro = puxa.slerp(puxando, x)
-        return braco(rig, 'l', na_alca(0, giro) + puxao(k), giro, x)
-    for q in range(0, u_['fim'] + 1):
-        k = quanto(q)
-        torce = {'spine_03': [((0, 0, 1), 7 * k * (1 - suave(max(0.0, min(1.0, (q - u_['larga']) / 18)))))]}
-        tranco = 3 * max(0.0, 1 - abs(q - u_['passa']) / 4)
-        if q <= u_['larga']:
-            pose = juntar(direita, puxada(k), dedos(FECHADO))
+    def quadro(lugar, pose, ossos):
+        """Where the parent of a limb went: matrix from rest to pose."""
+        m = Matrix.Translation(lugar)
+        for nome in ossos:
+            h = Matrix.Translation(o[nome].head_local)
+            m = m @ h @ giro_da_lista(pose.get(nome, [])).to_matrix().to_4x4() @ h.inverted()
+        return m
+
+    pes = pes_no_chao(rig, pernas(1.0))
+    TORAX = ('pelvis', 'spine_01', 'spine_02', 'spine_03')
+    parado = quadro(Vector(), firme, TORAX).to_3x3()
+    # Wrist seen from its own shoulder, in the axes of the world: (frame, vector, easing from the last one).
+    acelera, freia = (lambda x: x ** 1.7), (lambda x: 1 - (1 - x) ** 2)
+    r0, r_fim, l_fim = parado @ (punho_r - ombro), parado @ (baixo_r - ombro), parado @ (baixo_l - ombro_l)
+    r_baixo = Vector((0.2, -0.72, -0.66)).normalized() * alcance * 0.97
+    vias_r = ((0, r0, suave), (c_, r0 * 0.86 + Vector((0.02, 0, 0.03)), suave), (l_, r_baixo, acelera), (seg, r_baixo, suave), (fim_q, r_fim, suave))
+    l_lado = Vector((0.86, -0.42, 0.08)).normalized() * alcance * 0.97
+    l_tras = Vector((0.5, 0.62, 0.6)).normalized() * alcance * 0.985
+    l_passa = Vector((0.4, 0.68, 0.62)).normalized() * alcance * 0.985
+
+    def caminho(vias, q):
+        """Along an arc around the shoulder, so the hand never crosses the body."""
+        for (q0, a, _), (q1, b, ritmo) in zip(vias, vias[1:]):
+            if q <= q1:
+                x = ritmo(max(0.0, (q - q0) / (q1 - q0)))
+                d = Quaternion().slerp(a.rotation_difference(b), x) @ a.normalized()
+                return d * (a.length + (b.length - a.length) * x)
+        return vias[-1][1]
+    giro_seg_l = giro_da_mao(rig, 'l', l_tras, Vector((0.3, 0.5, -0.8)))
+    base_r, mundo_b = parado.to_quaternion() @ giro_r, giro_da_mao(rig, 'r', Vector((0.3, -0.85, -0.5)), Vector((1, 0, 0)))
+    cordao_, coil = [], {}
+    for q in range(0, fim_q + 1):
+        lugar, dorso = tronco(q)
+        lugar += Vector((0, 0, 0.004 * math.sin((q - t2) / 14 * math.pi))) * (t2 < q < seg)  # breathes in the held pose
+        torax = quadro(lugar, dorso, TORAX)
+        volta = torax.to_quaternion().inverted()
+        pose = juntar(dorso, pernas_plantadas(rig, quadro(lugar, dorso, ('pelvis',)), pes))
+        desfaz = suave(max(0.0, min(1.0, (q - seg) / (fim_q - seg))))
+        abaixa = suave(max(0.0, min(1.0, (q - c_) / (l_ - c_))))
+        g_r = base_r.slerp(mundo_b, abaixa).slerp(parado.to_quaternion() @ giro_b, desfaz)
+        p_r, g_r = ombro + volta @ caminho(vias_r, q), volta @ g_r
+        # Left hand: on the loop until it pulls, then around the shoulder.
+        x = max(0.0, min(1.0, (q - c_) / 3))
+        g_alca = g_r @ giro_r.inverted() @ puxa
+        alca = lambda g: p_r + g_r @ (base @ ALCA - o['hand_r'].head_local) - g @ (gancho(rig, 'l') - m_l)
+        if q <= c_:
+            g_l, p_l = g_alca, alca(g_alca)
+            coil['v'] = torax.to_3x3() @ (p_l - ombro_l)
         else:
-            pose = depois(q)
-        desce = suave(max(0.0, min(1.0, (q - u_['solta']) / 12)))
-        chave(rig, q, juntar(pose, torce, corpo(1.0, tranco - 2 * (k < 0), 9 * desce)))
-    na_mao_r = giro_r.inverted()
-    puxar_cordao(rig, [(q, na_mao_r @ puxao(quanto(q))) for q in range(0, u_['larga'] + 1)]
-                 + [(q, na_mao_r @ puxao(1 - suave((q - u_['larga']) / (u_['recolhe'] - u_['larga'])))) for q in range(u_['larga'] + 1, u_['recolhe'] + 1)])
+            vias_l = ((c_, coil['v'], suave), (l_, l_lado, acelera), (t2, l_passa, freia), (t2 + 5, l_tras, suave), (seg, l_tras, suave), (fim_q, l_fim, suave))
+            p_l = ombro_l + volta @ caminho(vias_l, q)
+            g_l = g_alca.slerp(volta @ giro_da_mao(rig, 'l', caminho(vias_l, q), Vector((0.1, 0.1, -1))), x)
+            if q > l_:
+                g_l = g_l.slerp(volta @ giro_seg_l, suave(min(1.0, (q - l_) / 5))).slerp(volta @ parado.to_quaternion() @ giro_l, desfaz)
+        larga = suave(max(0.0, min(1.0, (q - seg) / 10)))
+        pose = juntar(pose, braco(rig, 'r', p_r, g_r, 0.0), braco(rig, 'l', p_l, g_l, min(1.0, max(0.0, (q - c_) / 3)) * (1 - desfaz)),
+                      fechar_maos(rig, {'l': FECHADO + (MOLE - FECHADO) * larga, 'r': FECHADO}))
+        chave(rig, q, {**pose, 'lugar': [lugar]})
+        if q <= l_:  # the cord goes from the launcher to the fist
+            anel = p_l + g_l @ (gancho(rig, 'l') - m_l)
+            cordao_.append((q, g_r.inverted() @ (anel - p_r) + o['hand_r'].head_local - base @ ALCA))
+    ultimo = cordao_[-1][1]
+    puxar_cordao(rig, cordao_ + [(q, ultimo * (1 - suave((q - l_) / (u_['recolhe'] - l_)))) for q in range(l_ + 1, u_['recolhe'] + 1)])
     # The bey leaves the launcher upright, falls ahead and keeps spinning on the ground.
     de_pe = (base.to_3x3() @ Vector((0, 0, 1))).rotation_difference(Vector((0, 0, 1))).to_matrix().to_4x4()
     chao = Vector((0.04, -0.86, 0.022))
@@ -1894,7 +2043,7 @@ def lancamento(rig, nova):
     guardar_bey(rig, [(q, 'lancador') for q in range(0, u_['solta'])] + [(q, queda(q)) for q in range(u_['solta'], u_['fim'] + 1)], na_palma)
 
     nova('assistindo')
-    fim = depois(u_['fim'])
+    fim = juntar(braco(rig, 'r', baixo_r, giro_b), braco(rig, 'l', baixo_l, giro_l), fechar_maos(rig, {'l': MOLE, 'r': FECHADO}))
     for q in range(0, 73, 6):
         f = math.sin(q / 72 * 2 * math.pi)
         chave(rig, q, juntar(fim, corpo(1.0, f, 9 - f * 0.6)))
@@ -1949,24 +2098,19 @@ def comemoracao(rig, nova, base):
     def corpo(q, forca=1.0):
         a, ar, lado = 17 * agacha(q) * forca, voo(q) * forca, math.sin(math.pi * q / PULO)
         desce = perna * (1 - math.cos(math.radians(a)))
-        pb = rig.pose.bones['pelvis']
-        pb.location = pb.bone.matrix_local.to_3x3().inverted() @ Vector((0, 0, 0.075 * ar - desce))
-        ponta = 17 * ar  # the toes point down in the air
+        lugar = Vector((0, 0, 0.075 * ar - desce - 0.004))
+        dobra = {'thigh_l': [((1, 0, 0), -a), ((0, 1, 0), -3)], 'thigh_r': [((1, 0, 0), -a), ((0, 1, 0), 3)], 'calf_l': [((1, 0, 0), 2 * a)], 'calf_r': [((1, 0, 0), 2 * a)]}
+        # In the air the knees give a little and the toes point down.
+        pes = pes_no_chao(rig, dobra, 0.085 * ar, 17 * ar)
         return {
-            'thigh_l': [((1, 0, 0), -a), ((0, 1, 0), -3)], 'thigh_r': [((1, 0, 0), -a - 6 * ar), ((0, 1, 0), 3)],
-            'calf_l': [((1, 0, 0), 2 * a + 6 * ar)], 'calf_r': [((1, 0, 0), 2 * a + 14 * ar)],
-            'foot_l': [((1, 0, 0), -a + ponta), ((0, 1, 0), 3)], 'foot_r': [((1, 0, 0), -a + ponta), ((0, 1, 0), -3)],
+            'lugar': [lugar], **pernas_plantadas(rig, Matrix.Translation(lugar), pes),
             'spine_01': [((1, 0, 0), 5 * agacha(q) * forca), ((0, 1, 0), 2 * lado)],
             'spine_02': [((1, 0, 0), -5 * forca)],
             'spine_03': [((0, 1, 0), -2.5 * lado)],
             'head': [((1, 0, 0), -6 * forca + 5 * agacha(q - 2)), ((0, 0, 1), 3 * lado)],
         }
 
-    def grava(q, pose):
-        chave(rig, q, pose)
-        rig.pose.bones['pelvis'].keyframe_insert('location', frame=q)
-
-    soltos = juntar(base, {'lowerarm_l': [((1, 0, 0), -14)], 'lowerarm_r': [((1, 0, 0), -20)]})
+    soltos = base
     nova('comemorando')
     # Crouch with the arms back (anticipation), up with the jump, past the pose, settle.
     sobe = [(0, 0), (6, -0.14), (9, -0.16), (15, 0.75), (18, 1.05), (22, 1.0), (28, 1.0)]
@@ -1974,14 +2118,15 @@ def comemoracao(rig, nova, base):
     for q in range(0, fim + 1):
         fase = 1.0 + (q - 9) / (fim - 9) * (PULO - 1.0) if q > 9 else 1.0  # meets the loop at the start of a hop
         forca = min(1.0, q / 8) ** 2 * (3 - 2 * min(1.0, q / 8))
-        grava(q, juntar(corpo(fase, forca), misturar(soltos, erguidos(fase), curva(sobe, q))))
+        chave(rig, q, juntar(corpo(fase, forca), misturar(soltos, erguidos(fase), curva(sobe, q))))
     nova('festejando')
     for q in range(0, 2 * PULO + 1):
-        grava(q, juntar(corpo(q), erguidos(q)))
+        chave(rig, q, juntar(corpo(q), erguidos(q)))
 
 
 def animar(rig):
-    base = juntar(abaixar_bracos(rig), fechar_maos(rig, {'l': 28, 'r': FECHADO}))
+    maos = fechar_maos(rig, {'l': 28, 'r': FECHADO})
+    base = juntar(abaixar_bracos(rig), maos)
     rig.animation_data_create()
     acoes = []
 
@@ -2003,25 +2148,22 @@ def animar(rig):
     nova('parado')
     for q in range(0, 61, 5):
         f, cab, ant = onda(q, 60), onda(q, 60, 5), onda(q, 60, 8)
-        chave(rig, q, juntar(base, {
+        chave(rig, q, juntar(abaixar_bracos(rig, 0, 18 + 1.5 * ant, 34 + 1.5 * ant), maos, {
             'spine_01': [((0, 1, 0), 1.5)],
             'spine_02': [((1, 0, 0), -2 * f)],
             'spine_03': [((0, 1, 0), -2)],
             'head': [((1, 0, 0), 1.5 * cab), ((0, 0, 1), 3 + 2 * cab)],
             'thigh_l': [((0, 1, 0), -3)], 'thigh_r': [((1, 0, 0), -5), ((0, 1, 0), 2)], 'calf_r': [((1, 0, 0), 8)],
-            'lowerarm_l': [((1, 0, 0), -14 - 2 * ant)], 'lowerarm_r': [((1, 0, 0), -20 - 2 * ant)],
         }))
     # andando: one cycle (two steps) in 1 s; in the game the phase follows the distance walked.
     nova('andando')
     for q in range(0, 31, 3):
         fase = q / 30 * 2 * math.pi
         s, ant, cab = math.sin(fase), onda(q, 30, 3), onda(q, 30, 2)
-        chave(rig, q, juntar(base, {
+        chave(rig, q, juntar(abaixar_bracos(rig, -22 * s, 30 - 10 * ant, 34 + 10 * ant), maos, {
             'thigh_l': [((1, 0, 0), -28 * s)], 'thigh_r': [((1, 0, 0), 28 * s)],
             'calf_l': [((1, 0, 0), 35 * max(0, math.sin(fase + 1.2)))],
             'calf_r': [((1, 0, 0), 35 * max(0, math.sin(fase + 1.2 + math.pi)))],
-            'upperarm_l': [((1, 0, 0), 22 * s)], 'upperarm_r': [((1, 0, 0), -22 * s)],
-            'lowerarm_l': [((1, 0, 0), -26 + 10 * ant)], 'lowerarm_r': [((1, 0, 0), -26 - 10 * ant)],
             'spine_01': [((0, 0, 1), 4 * s)], 'spine_03': [((0, 0, 1), -5 * s)],
             'head': [((0, 0, 1), 2 * cab)],
         }))

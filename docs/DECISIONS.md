@@ -15,6 +15,36 @@ Formato:
 
 ---
 
+## D-075: braço em repouso com o cotovelo para fora e a mão junto ao quadril
+
+- Data: 2026-12-25
+- Status: Aceita
+- Contexto: o usuário apontou que, parado, o cotovelo ficava colado no corpo e o antebraço abria para fora.
+- Decisão: `braco_solto` calcula o braço pela anatomia: cotovelo afastado das costelas e apontando para trás, antebraço à frente e levemente para dentro, palma voltada para a coxa. Vale em `parado`, `andando` e no início de `preparo` e `comemorando`.
+- Fonte: em pé e relaxado, as palmas se voltam para o corpo ([Radiopaedia](https://radiopaedia.org/articles/anatomical-position)); o ângulo de 5 a 15° do antebraço para fora só vale com a palma para a frente ([MedlinePlus](https://medlineplus.gov/ency/article/002316.htm)).
+
+## D-074: lançamento com o corpo inteiro
+
+- Data: 2026-12-25
+- Status: Aceita
+- Contexto: o usuário pediu para estudar os lançamentos do anime (Shu Kurenai, 1ª temporada de Burst): não é só o braço que puxa.
+- Observado nos vídeos: o corpo se fecha sobre o lançador; na puxada o tronco gira e se inclina, o braço que puxa termina esticado **atrás e acima**, o do lançador vai **para baixo e à frente**, com pernas abertas e joelhos dobrados; a pose é segurada. A [wiki](https://beyblade.fandom.com/wiki/Crux_Boost) descreve os braços formando um "X" (lido pelo resumo da busca).
+- Decisão: `lancar` carrega (6 quadros), gira quadril, coluna e ombro em sequência (cerca de 50° no peito e 18° no quadril), solta a bey no quadro 10, segura a pose até o 34 e relaxa. A cabeça continua olhando para a arena. Usamos os princípios do movimento, não a pose de assinatura do personagem (D-064).
+- Consequências: os pés ficam plantados por cinemática inversa (`pernas_plantadas`), também em `pronto`, `assistindo`, `comemorando` e `festejando`. Antes, o pé da frente flutuava 6 cm na pose de lançamento. O clipe passa de 48 para 54 quadros.
+
+## D-073: caimento da roupa por simulação de tecido
+
+- Data: 2026-12-25
+- Status: Aceita
+- Contexto: o usuário mostrou fotos de camiseta e bermuda no corpo e pediu o caimento pela física, com regiões mais largas e outras mais justas.
+- Decisão: `scripts/blender/caimento.py` veste o personagem com o simulador de tecido do Blender. O corpo sustenta, a gravidade puxa e a rigidez à dobra define o tamanho das pregas: a camisa (malha) é mole, a bermuda (sarja) é mais pesada e rígida.
+  - a simulação roda num **molde** com pontos a cada 12 mm, e a malha fina acompanha; direto nela, o tecido amassava como papel;
+  - a camisa tem folga no busto e na manga e é mais justa na cintura (`CORTE_CAMISA`, `SOBRA_MANGA`); passa lisa por cima do peito e das escápulas, sem marcar o corpo;
+  - a bermuda aperta no cós e desce reta; as barras dobradas são mais rígidas;
+  - costas em V, com as asas abaixo do braço, a lombar levemente para dentro e o sulco da coluna quase invisível sob o tecido.
+- Consequências: a simulação acontece só ao gerar o modelo; no jogo não custa nada, e o tecido não balança com o movimento. A folga da bermuda (`folga.calca`) cai de 0,5 para 0,2.
+- Fontes: caimento como equilíbrio entre peso e rigidez à dobra ([Plus Maths](https://plus.maths.org/comment/3159)); parâmetros de tecido ([PMC8584912](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8584912/), [manual do Blender](https://docs.blender.org/manual/en/dev/physics/cloth/settings/physical_properties.html)).
+
 ## D-072: comemoração com os braços em V, mãos bombando e pulinhos
 
 - Data: 2026-12-25
