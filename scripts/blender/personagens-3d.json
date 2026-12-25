@@ -1,8 +1,8 @@
 {
-  "tyson-granger": {
-    "nome": "Tyson",
-    "visual": "G-Revolution (D-046), conferido com a arte oficial de intervalo do G-Rev (Beyblade Wiki, File:TysonGRev.jpeg): boné de copa azul com a parte de trás vermelha, cabelo azul-marinho volumoso e espetado com franja na testa e rabo longo, olhos vinho grandes, jaqueta vermelha curta e larga com gola branca e manga até o cotovelo com punho branco dobrado, camiseta amarela solta, luva sem dedos azul, jeans azul-acinzentado solto, tênis vermelho e branco",
-    "altura": 1.55,
+  "ravi-torrente": {
+    "nome": "Ravi",
+    "visual": "Personagem original (ficha em docs/PERSONAGENS.md): velocista de 14 anos, cabelo cobre jogado para um lado e raspado do outro, corta-vento verde-petróleo com faixa creme em diagonal e uma manga curta, bermuda grafite sobre legging com listra laranja, munhequeira laranja e tênis de corrida",
+    "altura": 1.6,
     "corpo": {
       "gender": 1.0,
       "age": 0.24,
@@ -13,54 +13,60 @@
       "cupsize": 0.5,
       "firmness": 0.5,
       "race": {
-        "asian": 0.8,
-        "caucasian": 0.2,
-        "african": 0.0
+        "asian": 0.2,
+        "caucasian": 0.4,
+        "african": 0.4
       }
     },
     "estilo": {
-      "cabeca": 1.52,
-      "perna": 1.12,
+      "perna": 1.06,
       "braco_espessura": 0.8,
-      "tronco_largura": 0.76,
-      "pe": 1.2,
-      "mao": 1.35,
-      "ombro": 0.8,
-      "quadril": 0.86,
-      "perna_espessura": 0.9
+      "tronco_largura": 0.8,
+      "pe": 1.12,
+      "mao": 1.12,
+      "ombro": 0.84,
+      "quadril": 0.88,
+      "perna_espessura": 0.92
+    },
+    "cranio": {
+      "cefalico": "mesocefalo",
+      "facial": "mesoprosopo",
+      "cabecas": 5.4,
+      "rosto": 0.82,
+      "gonio": 0.72,
+      "queixo": 0.36,
+      "pescoco": 0.135
     },
     "cores": {
-      "pele": "#f6cfab",
-      "cabelo": "#2f4864",
-      "olho": "#6b2b2b",
-      "camiseta": "#f0cc6a",
-      "jaqueta": "#b8304a",
-      "gola": "#f4f4f8",
-      "luva": "#3f7cba",
-      "calca": "#526888",
-      "tenis": "#b8304a",
-      "sola": "#f4f4f8",
-      "bone": "#3f7cba",
-      "bone_tras": "#b8304a",
-      "bone_aba": "#b8304a",
-      "contorno": "#0d1226",
-      "lancador": "#c9ced8",
-      "bey": "#2f6fd6",
-      "boca": "#7d2f3a",
-      "lingua": "#e08a80",
-      "cabelo_luz": "#5f7c9a"
+      "pele": "#dda47a",
+      "pele_sombra": "#b57a52",
+      "cabelo": "#c25f2c",
+      "cabelo_luz": "#f0a060",
+      "raspado": "#54281b",
+      "olho": "#2f7d5b",
+      "iris_luz": "#7cc79a",
+      "jaqueta": "#1f7a78",
+      "jaqueta_linha": "#114846",
+      "painel": "#efe6d2",
+      "calca": "#363b47",
+      "calca_linha": "#1d212b",
+      "legging": "#23262f",
+      "faixa": "#ef7d2b",
+      "tenis": "#efe6d2",
+      "sola": "#ef7d2b",
+      "cadarco": "#1f7a78",
+      "gola": "#fbfaf6",
+      "contorno": "#14171f",
+      "boca": "#6e2f2a",
+      "lancador": "#efe6d2",
+      "lancador_detalhe": "#1f7a78",
+      "bey": "#ef7d2b"
     },
     "roupa": {
-      "aberta": 0.085,
-      "punho": 0.32,
       "folga": {
         "jaqueta": 0.75,
-        "camiseta": 0.85,
         "calca": 0.8
       }
-    },
-    "cabelo": {
-      "rabo": 0.3
     }
   }
 }

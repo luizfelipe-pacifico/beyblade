@@ -61,13 +61,13 @@ test('accepts windows path separators', () => {
 test('keeps models within budget and aims a little under the limit', () => {
   assert.equal(razaoSimplificacao(9000), 1);
   assert.equal(razaoSimplificacao(ORCAMENTO_3D.triangulos), 1);
-  const r = razaoSimplificacao(60000);
+  const r = razaoSimplificacao(ORCAMENTO_3D.triangulos * 4);
   assert.ok(r < 0.25 && r > 0.2);
 });
 
 test('flags triangles and textures above the integrated gpu budget', () => {
   assert.deepEqual(checarOrcamento({ triangulos: 12000, texturas: [[1024, 1024]] }), []);
-  const problemas = checarOrcamento({ triangulos: 20000, texturas: [[2048, 1024]] });
+  const problemas = checarOrcamento({ triangulos: ORCAMENTO_3D.triangulos + 1, texturas: [[2048, 1024]] });
   assert.equal(problemas.length, 2);
 });
 

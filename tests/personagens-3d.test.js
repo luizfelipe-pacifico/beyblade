@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { clipeDaEtapa, faseDaCaminhada, viradaDoLado, slugsComModelo, modelo3d, CLIPES, faixaVisivel } from '../src/content/personagens-3d.js';
+import { clipeDaEtapa, faseDaCaminhada, viradaDoLado, slugsComModelo, modelo3d, CLIPES, faixaVisivel, LUZ, luzes } from '../src/content/personagens-3d.js';
 import { WALK_IN, walkInPose } from '../src/game/walk-in.js';
 
 test('selection idles while choosing and takes the anime launch pose when locked', () => {
@@ -47,16 +47,16 @@ test('index only lists valid slugs', () => {
 });
 
 test('3d characters stay slim kids in loose clothes, not muscular bodies in painted clothes', async () => {
-  // Tyson v1 and v2 were rejected: an athletic MPFB body and clothes that followed every muscle.
+  // The first pilot was rejected twice: an athletic MPFB body and clothes that followed every muscle.
   const { readFile } = await import('node:fs/promises');
   const cfg = JSON.parse(await readFile(new URL('../scripts/blender/personagens-3d.json', import.meta.url)));
   for (const [slug, p] of Object.entries(cfg)) {
     assert.ok(p.corpo.muscle <= 0.2, `${slug}: muscle`);
     assert.ok(p.corpo.proportions <= 0.6, `${slug}: proportions (1.0 is the athletic ideal)`);
-    assert.ok(p.estilo.cabeca >= 1.2, `${slug}: anime head`);
+assert.ok(p.cranio.cabecas >= 5 && p.cranio.cabecas <= 6.2, `${slug}: anime head`);
     // "The torso is too wide": a high school runner, not a grown man.
     assert.ok(p.estilo.tronco_largura <= 0.8 && p.estilo.ombro <= 0.85, `${slug}: narrow torso and shoulders`);
-    for (const peca of ['jaqueta', 'camiseta', 'calca']) assert.ok((p.roupa.folga?.[peca] ?? 0) >= 0.5, `${slug}: loose ${peca}`);
+    for (const peca of ['jaqueta', 'calca']) assert.ok((p.roupa.folga?.[peca] ?? 0) >= 0.5, `${slug}: loose ${peca}`);
   }
 });
 
@@ -120,4 +120,53 @@ test('the walk really moves the legs when the phase comes from the distance walk
   p.tocar('pronto');
   for (let i = 0; i < 30; i++) p.desenhar(0.016);
   assert.ok(Math.abs(perna.position.x - 3) < 0.01, `launch pose at ${perna.position.x}, expected 3`);
+});
+
+test('skull presets stay inside the documented ranges and every character uses one (D-064)', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const ler = async (f) => JSON.parse(await readFile(new URL(`../scripts/blender/${f}`, import.meta.url)));
+  const [prop, cfg] = [await ler('proporcoes.json'), await ler('personagens-3d.json')];
+  for (const tabela of ['indice_cefalico', 'indice_facial']) {
+    for (const [nome, { faixa, valor }] of Object.entries(prop[tabela])) assert.ok(valor >= faixa[0] && valor <= faixa[1], nome);
+  }
+  // The measured average boy falls in the type used as the default.
+  const indice = (prop.cm.largura_cranio / prop.cm.comprimento_cranio) * 100;
+  const [min, max] = prop.indice_cefalico.mesocefalo.faixa;
+  assert.ok(indice >= min && indice <= max);
+  for (const [slug, { cranio }] of Object.entries(cfg)) {
+    assert.ok(prop.indice_cefalico[cranio.cefalico] && prop.indice_facial[cranio.facial], slug);
+    // Regression: "the character has no neck".
+    assert.ok(cranio.pescoco >= 0.12, `${slug}: neck`);
+  }
+});
+
+test('three point light: key 30 to 45 degrees aside and above, fill up to half of it (D-063)', () => {
+  assert.ok(Math.abs(LUZ.lado) >= 30 && Math.abs(LUZ.lado) <= 45);
+  assert.ok(LUZ.altura >= 30 && LUZ.altura <= 45);
+  const { principal, preenchimento, posicao } = luzes();
+  assert.ok(preenchimento <= principal / 2);
+  assert.ok(Math.abs(principal + preenchimento - Math.PI) < 1e-9); // colors neither burn nor fade
+  assert.ok(posicao[0] < 0 && posicao[1] > 0 && posicao[2] > 0); // from the top left, in front
+});
+
+test('the celebration pulls the arm back before the punch (anticipation, D-063)', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { NodeIO } = await import('@gltf-transform/core');
+  const { ALL_EXTENSIONS } = await import('@gltf-transform/extensions');
+  const { MeshoptDecoder } = await import('meshoptimizer');
+  const { Quaternion } = await import('three');
+  await MeshoptDecoder.ready;
+  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
+  const publico = new URL('../public', import.meta.url).pathname;
+  for (const slug of slugsComModelo(JSON.parse(await readFile(`${publico}/3d/personagens/index.json`)))) {
+    const clipe = (await io.read(publico + modelo3d(slug))).getRoot().listAnimations().find((a) => a.getName() === 'comemorando');
+    const canal = clipe.listChannels().find((c) => c.getTargetNode().getName() === 'upperarm_r' && c.getTargetPath() === 'rotation');
+    const saida = canal.getSampler().getOutput();
+    const q = (i) => new Quaternion(...saida.getElement(i, []));
+    const inicio = q(0).invert();
+    const giro = (i) => { const d = inicio.clone().multiply(q(i)); return d.w < 0 ? [-d.x, -d.y, -d.z] : [d.x, d.y, d.z]; };
+    const fim = giro(saida.getCount() - 1);
+    const lados = Array.from({ length: saida.getCount() }, (_, i) => giro(i).reduce((s, v, k) => s + v * fim[k], 0));
+    assert.ok(Math.min(...lados) < -0.05, `${slug}: no anticipation`);
+  }
 });

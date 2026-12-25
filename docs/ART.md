@@ -97,7 +97,7 @@ No Windows, o Blender vem do instalador oficial e o passo 2 é igual.
 
 - A fonte é o script (`scripts/blender/`), não um `.blend`. Saída intermediária em `assets/3d/personagens/<slug>/<slug>.glb` (fora do git) e final em `public/3d/personagens/<slug>.glb` (versionada: arte própria CC0, e o CI não tem Blender), com o slug do elenco.
 - Esqueleto do MPFB (*game engine rig*, mais leve que o padrão) para os quadros de caminhada e lançamento da entrada na arena (D-052).
-- Orçamento para GPU integrada (ARCHITECTURE §8): até ~15 mil triângulos por personagem, texturas de 1024 px, materiais PBR simples, sem *shape keys* além das de expressão que o jogo usar.
+- Orçamento para GPU integrada (ARCHITECTURE §8): até 24 mil triângulos por personagem (D-064), texturas de 1024 px, materiais PBR simples, sem *shape keys* além das de expressão que o jogo usar.
 - O estilo do jogo é anime (D-022): o corpo do MPFB é a base de proporção e de esqueleto; cabelo, roupa e rosto do personagem são modelados por cima, seguindo o README de cada um.
 
 ### Gerar os personagens: `npm run art:personagens3d` (D-059)
@@ -106,33 +106,46 @@ Os personagens não são modelados à mão: `scripts/blender/personagem.py` gera
 
 ```
 npm run art:personagens3d              # todos os do JSON
-npm run art:personagens3d -- tyson-granger
+npm run art:personagens3d -- ravi-torrente
 ```
 
 O comando acha o Blender (`$BLENDER`, o `PATH` ou o mais novo em `~/Tools/blender-*`), gera `assets/3d/personagens/<slug>/<slug>.glb` e roda o `art:3d`. Para ver o resultado sem o jogo: `blender -b --python scripts/blender/personagem.py -- --slug <slug> --saida /tmp/x.glb --preview /tmp/x.png` grava frente, lado (andando), costas (comemorando), a pose de lançamento (frente, lado e 3/4) e o rosto.
 
 Como o script monta o personagem:
 
-1. **Corpo:** MPFB com os parâmetros do JSON (o Tyson: menino, `age` 0,24, `muscle` 0,1, `proportions` 0,5; 1,0 é o corpo atlético "ideal" do MakeHuman, que deixava ele forte demais) e o esqueleto *game engine* (53 ossos). Tira a geometria auxiliar do MakeHuman (olhos, dentes, cubos de junta) e reduz o corpo a ~9 mil triângulos.
-2. **Proporção de anime** (`estilo` no JSON): escala por osso aplicada na malha e no esqueleto (cabeça 1,28×, pernas 1,06×, braços e tronco mais finos, pés e mãos maiores) e depois a altura-alvo (`altura`, em metros: o Tyson tem 1,55 m). Sempre confira com uma arte oficial de corpo inteiro do personagem (o JSON diz qual) antes de dar por pronto.
-3. **Roupa na mesma malha:** cada face ganha a cor da peça pelo osso dominante (mão → luva, coxa → calça, braço → manga...), com cortes retos onde a roupa muda (barra da jaqueta, as duas bordas da camiseta da jaqueta aberta) e um volume para fora por peça (jaqueta 13 mm, calça 7 mm...). Depois a roupa **cai como pano** (`roupa.folga` por peça, de 0 a 1): em volta de cada osso, a seção se aproxima de um tubo com o raio do ponto mais largo e é suavizada, escondendo os músculos; o lado de dentro (virilha, axila) não se mexe, para as pernas e os braços não se cruzarem. No tronco, a camiseta e a jaqueta caem reto a partir do peito (sem cintura marcada nem busto). Sem isso a roupa parece pintada no corpo. Nada fica escondido embaixo da roupa e nada atravessa o corpo.
-4. **Cabeça própria** (classe `Rosto`), no lugar da realista do MakeHuman: crânio largo, olhos baixos, bochecha cheia e queixo curto. Olhos, cílios, sobrancelhas, nariz e boca são desenhados sobre a superfície, em camadas de 1,6 mm (`mancha` = forma cheia, `traco` = linha de caneta). Cabelo em **poucas mechas grandes e curvas** (`mecha_curva`), boné, aba, rabo e gola.
-   - A abertura da jaqueta é cortada **depois** do caimento (`abrir_jaqueta`), com uma linha escura na borda: cortada antes, saía em zigue-zague.
-   - O tênis é uma peça própria: pintado no pé, os dedos apareciam.
-5. **Escala em metros** aplicada (o MPFB cria em decímetros com o objeto em 0,1; sem isso o contorno do jogo some).
-6. **Animações** (rotações em torno dos eixos do esqueleto em repouso, então "−X leva a perna para a frente" vale para todo osso): `parado` (2 s, respiração), `andando` (1 ciclo = 2 passos em 1 s), `pronto` (a pose de lançamento do anime, a posição final das telas) e `comemorando` (punho para cima, fica no fim; para a vitória).
+1. **Corpo:** MPFB com os parâmetros do JSON (menino magro, `muscle` 0,1) e o esqueleto *game engine* (53 ossos), reduzido a ~9 mil triângulos.
+2. **Altura e proporção:** `estilo` escala osso por osso. A cabeça tem altura fixa (`altura / cabecas`) e o corpo ocupa o que sobra depois do pescoço (`pescoco`), que por isso sempre aparece.
+3. **Crânio** (classe `Cranio`): sai de `proporcoes.json`. O índice cefálico dá o comprimento, o facial dá a altura do rosto, `gonio` a mandíbula e `queixo` a ponta. `rosto` é a única redução de anime.
+4. **Roupa na mesma malha:** cada face ganha a cor da peça pelo osso dominante, com cortes retos nas barras; depois o pano cai (`roupa.folga`). A faixa do corta-vento é cortada **depois** do caimento, senão sai em zigue-zague.
+5. **Costuras e dobras** (classe `Costura`): traços colados na roupa pronta.
+6. **Rosto e cabelo:** traços desenhados na superfície do crânio; casca raspada mais mechas em curva, cada uma dividida em pontas.
+7. **Texturas** (`pintar`): cabelo, malha, lona e tecido pintados por código, em 512 px e repetíveis.
+8. **Lançador padrão** (`lancador.py`, D-061), só com as cores do personagem.
+9. **Animações** `parado`, `andando`, `pronto` e `comemorando`, pelas regras de [`ANIMACAO.md`](ANIMACAO.md).
+
+| Tipo de crânio | Índice (largura ÷ comprimento × 100) |
+| --- | --- |
+| `dolicocefalo`, alongado | 70 a 74,9 |
+| `mesocefalo`, médio | 75 a 79,9 |
+| `braquicefalo`, largo | 80 a 84,9 |
+
+| Tipo de rosto | Índice (altura ÷ largura × 100) |
+| --- | --- |
+| `euriprosopo`, largo | 79 a 83,9 |
+| `mesoprosopo`, médio | 84 a 87,9 |
+| `leptoprosopo`, fino | 88 a 92,9 |
 
 **Conferir com a referência (regra do usuário, D-060), sempre que o modelo mudar:**
 
-1. Abrir a arte oficial de corpo inteiro (o campo `visual` do JSON diz qual) e o `--preview` lado a lado, mais a tela do jogo.
+1. Abrir a ficha do personagem e a prévia ao vivo em `http://localhost:5000/design-system/personagens-3d`, que usa o render do jogo.
    Compare em tamanho grande e na mesma pose: miniatura esconde defeito.
 2. Medir na imagem, não só olhar: cores por amostra de pixel e proporções (alturas de cabeça, altura do gancho).
 3. Listar os principais pontos que destoam, do mais visível ao menos, corrigir e comparar de novo.
-4. Dizer ao usuário o que ainda destoa. A imagem é só referência: não entra no git nem vira textura.
+4. Dizer ao usuário o que ainda destoa.
 
 **No jogo** (`src/render/personagem-3d.js`): material trocado por sombreamento em 2 tons (base e sombra), contorno `#0d1226` de 6 mm por casca invertida, luz de cima à esquerda e um filete na cor do jogador em volta da silhueta (segunda casca, atrás de tudo). Seleção: corpo inteiro, menor quando o carrossel das beys aparece em cima; parado escolhendo, pose de lançamento ao travar. Entrada na arena: de lado, com o passo preso à distância andada (`faseDaCaminhada`) e a pose de lançamento ao chegar ao prato. Sem modelo em `public/3d/personagens/index.json`, ou sem WebGL, cada tela usa a arte 2D de antes.
 
-**Próximos passos do piloto:** lançador nas duas mãos, dobras na roupa, física no rabo de cavalo; depois os outros 9 personagens no mesmo JSON. Para animações de captura de movimento, o MPFB também tem o esqueleto `mixamo` e há a extensão *Moveset Free* (55 animações para esqueletos humanoides).
+**Próximos passos do piloto:** bey, retrato e falas do Ravi para ele entrar no elenco, movimento do cabelo e puxão do cordão; depois, outros personagens originais no mesmo JSON. Para animações de captura de movimento, o MPFB também tem o esqueleto `mixamo` e há a extensão *Moveset Free* (55 animações para esqueletos humanoides).
 
 ### Otimizar para o jogo: `npm run art:3d`
 
@@ -145,7 +158,7 @@ npm run art:3d
 O script (`scripts/otimizar-3d.js`, com glTF Transform e meshoptimizer, D-058) grava `public/3d/<categoria>/<slug>.glb`:
 
 1. remove dados repetidos e o que não é usado, e junta vértices iguais;
-2. simplifica a malha **só** se passar de 15 mil triângulos (mira um pouco abaixo, porque o simplificador para perto do alvo);
+2. simplifica a malha **só** se passar de 24 mil triângulos (mira um pouco abaixo, porque o simplificador para perto do alvo);
 3. reduz as texturas a no máximo 1024 px e converte para WebP;
 4. comprime a geometria com meshopt (`EXT_meshopt_compression`).
 

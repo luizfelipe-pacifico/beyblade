@@ -70,7 +70,7 @@ Uma partida **com cara de produto final**, de ponta a ponta, com 2 personagens.
 
 Tudo que o MVP terá, mesmo sem polimento.
 
-- 🔄 Personagens 3D gerados no Blender (MPFB), na seleção e na entrada na arena (D-059): Tyson pronto como piloto; faltam os outros 9 e o acabamento do rosto
+- 🔄 Personagens 3D originais gerados no Blender (D-064): Ravi Torrente modelado, com prévia em `/design-system/personagens-3d`; faltam bey, retrato, falas e card para entrar no elenco
 - ✅ Os 10 personagens com suas beys, com a aparência do G-Revolution: retratos do PS1 e da Beyblade Wiki (D-005, D-040, D-046)
 - ✅ Especiais por bey (fera bit com animação, Engine Gear, crítico, escudo com vida) (D-036, D-041, D-042)
 - ✅ Modos: **1 vs 1 local**, **1 vs CPU**, **Arcade** (7 lutas até o Brooklyn, com continues), **Treino**

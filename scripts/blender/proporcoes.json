@@ -1,0 +1,27 @@
+{
+  "fontes": {
+    "medidas": "NIST AnthroKids (1977), meninos de 13,5 a 14,5 anos, médias em cm: https://math.nist.gov/~SRessler/anthrokids/",
+    "indice_cefalico": "largura / comprimento do crânio x 100: https://en.wikipedia.org/wiki/Cephalic_index",
+    "indice_facial": "altura / largura do rosto x 100, Martin e Saller (1957), em Jeremic et al. (2013): https://scidar.kg.ac.rs/bitstream/123456789/12544/4/0354-46641303163J.pdf",
+    "gonio": "largura da mandibula / largura do rosto em homens adultos (97,1 / 139,1 mm): https://codex.drband.com/anatomy/"
+  },
+  "cm": {
+    "estatura": 163.5, "altura_cabeca": 20.8, "altura_rosto_inferior": 11.0,
+    "largura_cranio": 14.9, "comprimento_cranio": 19.3, "largura_rosto": 12.9, "largura_testa": 9.6,
+    "orelha_a_nuca": 9.1, "orelha_ao_nariz": 10.1, "comprimento_nariz": 4.8, "largura_boca": 4.3,
+    "largura_pescoco": 9.6, "altura_furcula": 130.9,
+    "biacromial": 34.9, "largura_ombros": 39.1, "largura_peito": 24.9, "largura_cintura": 25.4, "largura_quadril": 29.5,
+    "comprimento_mao": 17.8, "comprimento_pe": 25.4, "largura_pe": 9.9
+  },
+  "indice_cefalico": {
+    "dolicocefalo": { "faixa": [70.0, 74.9], "valor": 72.5 },
+    "mesocefalo": { "faixa": [75.0, 79.9], "valor": 77.2 },
+    "braquicefalo": { "faixa": [80.0, 84.9], "valor": 82.5 }
+  },
+  "indice_facial": {
+    "euriprosopo": { "faixa": [79.0, 83.9], "valor": 81.5 },
+    "mesoprosopo": { "faixa": [84.0, 87.9], "valor": 85.3 },
+    "leptoprosopo": { "faixa": [88.0, 92.9], "valor": 90.5 }
+  },
+  "gonio": 0.7
+}

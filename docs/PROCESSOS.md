@@ -25,9 +25,11 @@ Detalhes em [`ART.md`](ART.md#personagens-3d-d-057).
 2. **Dados:** entrada em `scripts/blender/personagens-3d.json` (corpo, crânio, estilo, cores).
 3. **Peças próprias:** cabelo e acessórios que dão a silhueta. O lançador é o padrão, só com cores próprias (D-061).
 4. **Gerar:** `npm run art:personagens3d -- <slug>`.
-5. **Comparar com a ficha** (D-060): frente, lado, 3/4 e rosto, em tamanho grande. Listar o que destoa, dar nota de 0 a 10, corrigir e repetir até passar de 8. A nota que vale é a do usuário.
-6. **No jogo:** seleção, pose de lançamento e entrada na arena.
-7. **Card:** esteira abaixo.
+5. **Validar no localhost, no Chrome do usuário pela extensão**, em `/design-system/personagens-3d`, a cada rodada: ele acompanha e dá instruções no meio do processo.
+   Comparar com a ficha (D-060): frente, lado, 3/4 e rosto, em tamanho grande. Listar o que destoa, dar nota de 0 a 10, corrigir e repetir até passar de 8. A nota que vale é a do usuário.
+6. **Animação e luz:** passar pela lista de [`ANIMACAO.md`](ANIMACAO.md) (D-063).
+7. **No jogo:** seleção, pose de lançamento e entrada na arena.
+8. **Card:** esteira abaixo.
 
 ## Card do personagem (3:4)
 
@@ -54,4 +56,5 @@ Estado: definido pelo usuário e ainda não executado. Ajustar na primeira vez.
 - Conferir a origem e os direitos antes de modelar: o piloto anterior foi refeito várias vezes sobre um personagem que não era nosso.
 - Medir a proporção antes de esculpir: cabeça, pescoço e ombros saem de medidas reais, não de tentativa.
 - Ver em tamanho grande e na mesma pose: a miniatura esconde defeito.
+- Julgar pelo render do jogo: a prévia do Blender é mais escura e sem o traço.
 - Gerador com teste antes do lote: um personagem aprovado vem antes dos outros.

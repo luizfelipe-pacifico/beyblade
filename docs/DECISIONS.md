@@ -15,6 +15,27 @@ Formato:
 
 ---
 
+## D-064: personagens 3D originais, com crânio em proporção real; piloto Ravi Torrente
+
+- Data: 2026-12-25
+- Status: Aceita
+- Contexto: o piloto 3D copiava um personagem de terceiros (D-059). O usuário pediu crânio com proporção documentada, pescoço, mais detalhe, mechas e textura, e aprovou trocar o piloto por um personagem original.
+- Decisão:
+  - os personagens 3D são **originais**; o piloto é o **Ravi Torrente** (ficha em [`PERSONAGENS.md`](PERSONAGENS.md)), e o modelo anterior saiu do jogo;
+  - o crânio sai de `scripts/blender/proporcoes.json`: médias do NIST (1977) para meninos de 13,5 a 14,5 anos, índice cefálico e índice facial de Martin e Saller. Cada personagem escolhe um tipo; o anime só encurta o rosto (`rosto`) e aumenta a cabeça (`cabecas`);
+  - texturas próprias, pintadas por código no gerador;
+  - o orçamento sobe de 15 para **24 mil triângulos** por personagem, por causa das mechas;
+  - a aparência é validada no Chrome do usuário, em `/design-system/personagens-3d`, a cada rodada.
+- Consequências: substitui o piloto da D-059. O Ravi ainda não está no elenco jogável: faltam bey, retrato e falas próprios. Até lá a seleção usa os retratos 2D. O desempenho com 24 mil triângulos ainda não foi medido em GPU integrada.
+
+## D-063: animação e luz seguem os 12 princípios e a luz de três pontos
+
+- Data: 2026-12-25
+- Status: Aceita
+- Contexto: o usuário pediu para pesquisar o manual de animação feito dentro da Disney e aplicar sempre as regras de movimento, luz e sombra.
+- Decisão: [`ANIMACAO.md`](ANIMACAO.md) é a referência. Movimento segue os 12 princípios de Frank Thomas e Ollie Johnston; luz segue os três pontos (principal, preenchimento e recorte), porque os princípios não trazem regra técnica de luz.
+- Consequências: toda animação ou cena 3D passa pela lista de conferência antes de ser dada como pronta. Os valores de luz ficam em `LUZ` (`src/content/personagens-3d.js`), com teste.
+
 ## D-062: documentação sempre atual e processos mapeados em esteiras
 
 - Data: 2026-12-25

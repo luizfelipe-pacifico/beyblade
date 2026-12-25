@@ -11,6 +11,20 @@ export function faixaVisivel({ fov, olhar, distancia } = ENQUADRAMENTO) {
   return { base: olhar - meia, topo: olhar + meia };
 }
 
+// Luz de três pontos (docs/ANIMACAO.md): principal de lado e acima da câmera, em graus; o
+// preenchimento é a luz ambiente, até metade da principal. As duas somam π: na luz, a cor sai
+// igual à do modelo, sem estourar. O recorte é o filete na cor do jogador.
+export const LUZ = { lado: -38, altura: 38, preenchimento: 0.48 };
+export function luzes({ lado, altura, preenchimento } = LUZ) {
+  const [a, e] = [lado, altura].map((g) => g * (Math.PI / 180));
+  const principal = Math.PI / (1 + preenchimento);
+  return {
+    principal,
+    preenchimento: Math.PI - principal,
+    posicao: [Math.sin(a) * Math.cos(e) * 4, Math.sin(e) * 4, Math.cos(a) * Math.cos(e) * 4],
+  };
+}
+
 // Animações gravadas pelo script do Blender, todas em laço menos a comemoração.
 // "pronto" é a pose de lançamento do anime (pernas abertas, lançador apontado no peito):
 // a posição final de cada tela, como os bladers ficam antes do "3, 2, 1, Let it rip!".

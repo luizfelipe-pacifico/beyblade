@@ -564,3 +564,14 @@ Outras:
 - **cavac.at** e espelhos parecidos da "List of Beyblade characters": cópias automáticas da Wikipédia.
 - **Pixiv 百科事典**: bloqueou o acesso automático (403); não foi lido.
 - Blogs de download de jogos e sites de letras de música que apareceram na busca.
+
+## Personagens originais
+
+### Ravi Torrente (piloto 3D, D-064)
+
+- **Quem é:** 14 anos, 1,60 m, velocista da escola. Pensa rápido, fala pouco e sorri de lado antes de lançar.
+- **Silhueta:** cabelo cobre jogado para a esquerda, com o lado direito raspado e dois riscos; gola alta torta.
+- **Roupa:** corta-vento verde-petróleo com faixa creme na diagonal, uma manga curta e outra longa; munhequeira laranja; bermuda grafite sobre legging com listra; tênis de corrida.
+- **Rosto:** olhos verdes, sardas, sorriso torto.
+- **Crânio:** mesocéfalo, mesoprosopo.
+- **Falta definir:** bey, fera, golpe e falas.

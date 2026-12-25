@@ -8,7 +8,7 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { CLIPES, ENQUADRAMENTO } from '../content/personagens-3d.js';
+import { CLIPES, ENQUADRAMENTO, luzes } from '../content/personagens-3d.js';
 
 const CONTORNO = '#0d1226'; // mesmo traço da arte 2D (ART.md)
 const ESPESSURA = 0.006; // metros, empurrando a casca do contorno pela normal
@@ -68,10 +68,10 @@ export class Personagem3D {
     this.scene = new Scene();
     this.camera = new PerspectiveCamera(ENQUADRAMENTO.fov, 1, 0.1, 20);
     this.camera.position.set(0, ENQUADRAMENTO.olhar, ENQUADRAMENTO.distancia);
-    // Ambiente + sol = π: na luz, a cor sai igual à do modelo, sem estourar.
-    this.scene.add(new AmbientLight('#e6ebff', 1.35));
-    const sol = new DirectionalLight('#ffffff', Math.PI - 1.35);
-    sol.position.set(-1.6, 2.4, 3.2); // de cima à esquerda, como a arte 2D
+    const luzCena = luzes(); // de cima à esquerda, como a arte 2D (docs/ANIMACAO.md)
+    this.scene.add(new AmbientLight('#e6ebff', luzCena.preenchimento));
+    const sol = new DirectionalLight('#ffffff', luzCena.principal);
+    sol.position.set(...luzCena.posicao);
     this.scene.add(sol);
     this.luz = new Color(luz);
     this.gradiente = faixas();
@@ -90,7 +90,7 @@ export class Personagem3D {
     modelo.traverse((o) => {
       if (!o.isMesh) return;
       const antigos = Array.isArray(o.material) ? o.material : [o.material];
-      const toon = antigos.map((m) => new MeshToonMaterial({ color: m.color, gradientMap: this.gradiente }));
+      const toon = antigos.map((m) => new MeshToonMaterial({ color: m.color, map: m.map, gradientMap: this.gradiente }));
       o.material = Array.isArray(o.material) ? toon : toon[0];
       o.frustumCulled = false;
       cascas.push(o);

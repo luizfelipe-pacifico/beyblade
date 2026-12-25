@@ -61,7 +61,7 @@ Seleção de personagens combina retrato e vetor da bey, com atributos de refer�
 
 Texto normal ≥4,5:1; texto grande ≥3:1. Foco amarelo visível, alvos de toque ≥44px, imagens com dimensões e descrição. Cores não são a única forma de indicar estado. Os tokens do jogo e da landing têm testes de sincronização, fontes e contraste.
 
-A galeria do jogo está em `app/design-system/page.js`; seus componentes vivem em `src/components/game/` e `src/components/ui/`. A landing é um app estático independente em `site/`; seu build não depende de Docker, Prisma ou do banco.
+A prévia ao vivo dos personagens 3D está em `/design-system/personagens-3d`. A galeria do jogo está em `app/design-system/page.js`; seus componentes vivem em `src/components/game/` e `src/components/ui/`. A landing é um app estático independente em `site/`; seu build não depende de Docker, Prisma ou do banco.
 
 As regras deste documento seguem os tokens implementados. O brief histórico em `.impeccable/` contém uma paleta de exploração anterior e não é fonte de valores para produção.
 

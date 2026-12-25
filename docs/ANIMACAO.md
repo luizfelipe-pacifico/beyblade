@@ -1,0 +1,62 @@
+# Animação e luz: regras para tudo que se mexe em 3D
+
+Regra do projeto (D-063): toda animação e toda cena 3D passa pelas listas abaixo antes de ser dada como pronta.
+
+## De onde vêm
+
+- **Os 12 princípios da animação** são de **Frank Thomas e Ollie Johnston**, animadores da Disney, no livro *The Illusion of Life: Disney Animation* (1981). Resumem o que o estúdio desenvolveu desde os anos 1930 ([Wikipedia](https://en.wikipedia.org/wiki/Twelve_basic_principles_of_animation)).
+- **John Lasseter** levou os princípios para o 3D no artigo *Principles of Traditional Animation Applied to 3D Computer Animation* (SIGGRAPH, 1987). O resumo da [SIGGRAPH](https://education.siggraph.org/static/HyperGraph/animation/character_animation/principles/prin_trad_anim.htm) lista 11: falta o desenho sólido.
+- **Luz não é um dos 12 princípios.** Ela entra na encenação, como forma de guiar o olhar. As posições e intensidades vêm da [iluminação de três pontos](https://en.wikipedia.org/wiki/Three-point_lighting).
+- Não lidos: o livro, o artigo original de Lasseter e o capítulo *Storytelling Through Lighting*, de Sharon Calahan (Pixar, [SIGGRAPH 96](https://history.siggraph.org/wp-content/uploads/2021/08/1996-30-Contents-Pixel-Cinematography-A-Lighting-Approach-for-Computer-Graphics.pdf)), cujo PDF público só traz a abertura do curso.
+
+A coluna "No jogo" é a nossa aplicação, não regra das fontes.
+
+## Os 12 princípios
+
+| Princípio | O que pede | No jogo |
+| --- | --- | --- |
+| Comprimir e esticar | Dá peso e flexão, sempre com o mesmo volume | Rosto e bey no impacto; nunca no esqueleto inteiro, que descola da colisão |
+| Antecipação | Preparar antes de agir, para o olho acompanhar | Recuar o braço antes de erguer ou puxar o cordão |
+| Encenação | Uma ideia por vez, legível até em silhueta | Lançador fora do contorno do corpo |
+| Direto ou pose a pose | Definir as poses principais e cuidar dos intervalos | Poses no script; conferir também os quadros do meio |
+| Continuidade e sobreposição | As partes não param juntas: o quadril puxa, a ponta atrasa | Tronco, depois cabeça, depois antebraço, com 2 a 5 quadros de atraso |
+| Aceleração e desaceleração | Mais quadros perto dos extremos | Curva suave; linear só para giro de bey |
+| Arcos | Membros giram pela junta e desenham curvas | Girar ossos, não arrastar a mão em linha reta |
+| Ação secundária | Reforça a principal sem disputar atenção | Cabelo, gola e rosto |
+| Tempo | O número de quadros dá peso e intenção | Leve é rápido, pesado demora a arrancar e a parar |
+| Exagero | Passar do real sem perder o equilíbrio | Passar da pose e assentar |
+| Desenho sólido | Volume e peso, sem lados espelhados | Nunca as duas metades do corpo iguais |
+| Apelo | Figura clara e com carisma | Silhueta própria por personagem |
+
+**Parado não é congelado:** toda pose mantida respira ou desloca o peso.
+
+## Luz e sombra
+
+1. **Principal (key):** de 30° a 45° para o lado e de 30° a 45° acima da câmera. É a mais forte e define o desenho da sombra.
+2. **Preenchimento (fill):** do lado oposto, mais suave, até metade da principal. Forte demais, achata; ausente, só em cena dramática.
+3. **Recorte (rim):** por trás, separa o personagem do fundo sem clarear a frente. No jogo, é o filete na cor do jogador.
+4. **Olhar:** o maior contraste fica onde está a ação, normalmente rosto e lançador.
+5. **Coerência:** uma luz principal só. Brilho dos olhos, sombra e arte 2D apontam para o mesmo lado (de cima, à esquerda).
+6. **Traço anime:** sombra em 2 tons, com divisa limpa. Mancha solta é defeito de normal da malha, não de luz.
+
+Os valores ficam em `LUZ`, em `src/content/personagens-3d.js`, e o teste confere os itens 1 e 2.
+
+## Lista de conferência
+
+- [ ] Dá para entender a pose só pela silhueta?
+- [ ] O movimento grande tem antecipação, passagem do ponto e acomodação?
+- [ ] Alguma parte chega atrasada, ou tudo para junto?
+- [ ] A pose mantida continua viva?
+- [ ] Os dois lados do corpo estão diferentes?
+- [ ] O pé não escorrega e a mão faz arco?
+- [ ] A luz principal está na faixa e o rosto se destaca do fundo?
+- [ ] Com movimento reduzido ligado, a pose ainda funciona?
+
+## O que já foi aplicado
+
+- `parado`: cabeça e antebraços atrasados em relação ao tronco e peso num lado só.
+- `andando`: antebraço e cabeça atrasados em relação ao tronco.
+- `comemorando`: recuo antes de erguer o punho, passagem do ponto e acomodação.
+- Luz principal a 38° de lado e 38° de altura, com preenchimento abaixo da metade.
+
+Falta: movimento próprio do cabelo e da gola, expressão do rosto e o puxão do cordão.

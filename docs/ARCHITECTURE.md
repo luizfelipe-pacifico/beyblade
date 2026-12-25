@@ -138,7 +138,7 @@ Meta: **60 FPS estáveis em 1080p numa GPU integrada** (ex.: Intel UHD / Iris Xe
 | **Interpolação** em vez de mais ticks | Movimento suave sem custo de física |
 | `powerSaveBlocker` durante a partida | Evita a tela apagar ou a CPU reduzir o clock no meio da luta |
 
-Medir antes de otimizar: painel Performance do DevTools e contador de FPS/tempo de frame em modo debug. O render 3D (D-006) vai reavaliar isso (WebGL/WebGPU). Ele usará o **Three.js** (D-058), também como renderer imperativo que só lê o estado, com personagens em `.glb` otimizados por `npm run art:3d` (limite de 15 mil triângulos e texturas de 1024 px por personagem, [`ART.md`](ART.md#personagens-3d-d-057)).
+Medir antes de otimizar: painel Performance do DevTools e contador de FPS/tempo de frame em modo debug. O render 3D (D-006) vai reavaliar isso (WebGL/WebGPU). Ele usará o **Three.js** (D-058), também como renderer imperativo que só lê o estado, com personagens em `.glb` otimizados por `npm run art:3d` (limite de 24 mil triângulos e texturas de 1024 px por personagem, [`ART.md`](ART.md#personagens-3d-d-057)).
 
 ## 9. Persistência
 
