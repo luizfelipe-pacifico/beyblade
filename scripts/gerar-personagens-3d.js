@@ -54,6 +54,12 @@ if (!blender) {
   process.exit(1);
 }
 
+// Na prova, a mesma ficha dá sempre o mesmo modelo: com vários núcleos o tecido simulado variava (um só leva o dobro
+// do tempo, por isso é só nela), e com endereços de memória
+// sorteados mudava a ordem dos conjuntos de vértices. Cada rodada da prova falhava num teste diferente.
+const semSorteio = process.platform === 'linux' && spawnSync('setarch', ['-R', 'true'], { stdio: 'ignore' }).status === 0;
+const [comando, ...antes] = semSorteio ? ['setarch', '-R', blender] : [blender];
+
 async function gerar(slug, etapa = rascunho ? 'rascunho' : soCorpo ? 'corpo' : null) {
   const { arquivo } = fonteDe(slug);
   const pasta = etapa ? 'corpos' : fonteDe(slug).pasta;
@@ -62,7 +68,7 @@ async function gerar(slug, etapa = rascunho ? 'rascunho' : soCorpo ? 'corpo' : n
   console.log(`${slug}: gerando no Blender...`);
   const linhas = [];
   const status = await new Promise((fim) => {
-    const p = spawn(blender, ['-b', '--python', join(raiz, 'scripts', 'blender', 'personagem.py'), '--', '--slug', slug, '--saida', saida, '--config', arquivo, ...(etapa ? ['--etapa', etapa] : [])]);
+    const p = spawn(comando, [...antes, '-b', ...(prova ? ['-t', '1'] : []), '--python-use-system-env', '--python', join(raiz, 'scripts', 'blender', 'personagem.py'), '--', '--slug', slug, '--saida', saida, '--config', arquivo, ...(etapa ? ['--etapa', etapa] : [])], { env: { ...process.env, PYTHONHASHSEED: '0' } });
     let texto = '';
     for (const s of [p.stdout, p.stderr]) s.setEncoding('utf8').on('data', (t) => { texto += t; });
     p.on('close', (codigo) => { linhas.push(...texto.split('\n')); fim(codigo); });

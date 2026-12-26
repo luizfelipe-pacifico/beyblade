@@ -267,6 +267,9 @@
         "jaqueta": 0.55,
         "calca": 0.45
       }
+    },
+    "rosto": {
+      "sobrancelha": false
     }
   },
   "prova-base": {

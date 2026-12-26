@@ -52,6 +52,7 @@ Quem confere é `scripts/lib/ficha-3d.js`. "Piloto" é o valor de `base-3d.json`
 | `cranio.boca_sobe` | Sobe a boca, e o nariz junto (0,16 no Tyson): rosto curto deixava a boca colada no queixo |
 | `rosto.boca` | Largura da boca (1 = padrão, 1,2 a 1,3 no anime); ossos e abertura acompanham |
 | `rosto.sobrancelha_compr`, `sobrancelha_largura` | Comprimento e grossura; no anime é maior (1,15 e 1,4) e colada no olho (`sobrancelha` perto de -0,12) |
+| `rosto.sobrancelha: false` | Sem sobrancelha (Robert); os ossos dela ficam. Largura quase zero não serve: sobra um traço |
 | `rosto.iris_fina` | Abaixo de 1, íris alta e estreita do anime (0,8) |
 | `roupa.folga.caixa` | Jaqueta quadrada, afastada do corpo (0,14); a manga acompanha |
 | `cabelo.achata` | Espessura das mechas: 0,62 é o padrão, 0,42 deixa a ponta chata e afiada |

@@ -113,7 +113,8 @@ export function medirRosto(partes) {
   const risco = vs(de('pele_sombra')).filter((v) => Math.abs(v.x) < rosto * 0.09 && v.y < olhos && v.y > boca + (olhos - boca) * 0.1);
   if (!risco.length) throw new Error('modelo sem o traço do nariz');
   const nariz = extremos(risco, 'y').reduce((a, b) => a + b) / 2;
-  const sobrancelha = extremos(vs(de('raspado')).filter((v) => v.osso.startsWith('face_sobrancelha')), 'y').reduce((a, b) => a + b) / 2;
+  const riscos = vs(de('raspado')).filter((v) => v.osso.startsWith('face_sobrancelha')); // empty: `rosto.sobrancelha: false`
+  const sobrancelha = extremos(riscos, 'y').reduce((a, b) => a + b) / 2;
   const [dentro, fora] = extremos(vs(de('contorno', 'palpebra', 'olho')).filter((v) => v.x > 0 && Math.abs(v.y - olhos) < (fim - meio) * 0.75), 'x');
   const canto = extremos(labios, 'x');
   const face = pecaDoQueixo(de('pele'));
@@ -122,7 +123,7 @@ export function medirRosto(partes) {
     linha_dos_olhos: (topo - olhos) / (topo - queixo),
     nariz: (olhos - nariz) / desce,
     boca: (olhos - boca) / desce,
-    tercos: (sobrancelha - nariz) / (nariz - queixo),
+    ...(riscos.length && { tercos: (sobrancelha - nariz) / (nariz - queixo) }),
     altura: desce / rosto,
     olho: (fora - dentro) / rosto,
     entre_olhos: (2 * dentro) / (fora - dentro),
@@ -195,7 +196,7 @@ const vsDe = (partes, material) => partes.filter((p) => p.material === material)
 
 /** Against the drawing of the character when it was measured, against the canon otherwise. */
 export function compararRosto(medidas, referencia = {}, regua = MEDIDAS) {
-  return Object.entries(regua).map(([chave, { nome, canone, folga }]) => {
+  return Object.entries(regua).filter(([chave]) => chave in medidas).map(([chave, { nome, canone, folga }]) => {
     const alvo = referencia[chave] ?? canone;
     const difere = medidas[chave] - alvo;
     // The canon is the average person: the anime draws bigger eyes on purpose, so it only informs.

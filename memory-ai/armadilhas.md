@@ -42,3 +42,6 @@
 - **Cabelo preso com a nuca picotada:** `cabelo.nuca: true` põe 24 escamas de cabelo solto. Com rabo, use `nuca: false` e umas 8 mechas largas (1,1 a 1,5) que convergem no laço (Lee).
 - **`cabelo.rabo.mechas` é `[x, y, z, largura]`:** a largura é a quarta casa; mexer na segunda só afasta o rabo das costas.
 - **Risco do nariz na cor `boca`:** a régua o conta como lábio e para com "modelo sem o traço do nariz". Use `contorno` nos riscos de `rosto.marcas`.
+- **Massas atravessadas atrás da cabeça:** seções de `topete` cruzando a nuca se cortam em emenda reta. Para costas espetadas, use três fileiras de mechas largas (1,3 a 2) em `cabelo.mechas`, com raízes em 160, 140 e 120 graus (Daichi).
+- **Amplie a arte 4 vezes antes de pedir nota:** franja, reflexo, cicatriz e cor do Daichi estavam errados e nenhuma nota disse como. A cor se lê no pixel da arte; o Gemini erra o hexadecimal.
+- **Prova que falha num teste diferente a cada rodada:** o Blender com vários núcleos e endereços sorteados não repete o modelo. A prova roda com um núcleo e sem sorteio; se falhar, é defeito de verdade.

@@ -1804,6 +1804,8 @@ def acessorios(corpo, rig, cfg, mats, prop):
         for v in corpo.data.vertices:
             r = Vector((v.co.x, v.co.y - pescoco.y, 0))
             k = soltos.suave((v.co.z - pescoco.z + 0.05) / 0.06)
+            if r.length > 1e-6:  # only the throat: at the sides it left a flap between the neck and the shoulder
+                k *= soltos.suave((-r.y / r.length - 0.55) / 0.3)
             if not k or not 1e-6 < r.length < 1.6 * w_ or r.y > 0.35 * r.length:
                 continue
             r_ = r.length * (1 - k) + min(r.length, 0.34 * w_) * k
@@ -1943,7 +1945,7 @@ def acessorios(corpo, rig, cfg, mats, prop):
 
     # Face drawn on the surface (units: skull half width, from the eye line).
     exp = cfg.get('rosto', {})
-    sob_dentro, sob_fora = exp.get('sobrancelha', (0.0, 0.0))  # raises the inner and the outer end
+    sob_dentro, sob_fora = exp.get('sobrancelha') or (0.0, 0.0)  # raises the inner and the outer end
     grossa, alto_olho = exp.get('sobrancelha_largura', 1.0), exp.get('olho', 1.0)
     ir = exp.get('iris', 1.0)
     inclina_ = exp.get('inclina', 0.0)  # slant of the eyes: the outer corner higher than the inner one
@@ -1989,6 +1991,8 @@ def acessorios(corpo, rig, cfg, mats, prop):
         por(f'dobra_olho{s}', rosto.traco(dobra, (0.01, 0.03, 0.01), 1), 'pele_sombra')
         baixo = [(s * (ex + dx * lg), dz * k) for dx, dz in ((-0.08, -0.25), (0.03, -0.265), (0.14, -0.21))]
         por(f'cilio_baixo{s}', rosto.traco(baixo, (0.01, 0.028, 0.01), 7), 'contorno')
+        if exp.get('sobrancelha') is False:  # none in the drawing (Robert); its bones stay, for the head is measured by them
+            continue
         # Straight brows, one a little higher: a confident look.
         alto = 0.03 if s > 0 else 0.0
         sobr = [(s * (ex + 0.02 + dx * 1.26 * exp.get('sobrancelha_compr', 1.0)), dz + alto + sobe_ - 0.2 * (1 - k)) for dx, dz, sobe_ in (((-0.31, 0.27, sob_dentro), (-0.1, 0.37, sob_dentro * 0.6), (0.14, 0.48, sob_fora * 0.6), (0.36, 0.6, sob_fora)) if exp.get('sobrancelha_reta') else ((-0.29, 0.27, sob_dentro), (-0.05, 0.39, sob_dentro * 0.5), (0.14, 0.45, sob_fora * 0.6), (0.31, 0.36, sob_fora)))]

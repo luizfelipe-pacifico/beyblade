@@ -80,3 +80,11 @@ test('the ruler sees a brow drawn over the lock that should cover it (D-122)', (
   assert.equal(sobrancelhaSobreCabelo([...cabeca(0.01, 0.005), solta]), 0);
   assert.equal(sobrancelhaSobreCabelo(cabeca(0.003, -0.01)), 0, 'the root inside the skull does not count');
 });
+
+test('a face drawn without a brow is measured without the thirds', () => {
+  // Regression: Robert has no brow in the anime; the ruler would show NaN.
+  const m = medirRosto(rosto(0.38).filter((p) => !p.tri[0].osso?.startsWith('face_sobrancelha')));
+  assert.equal('tercos' in m, false);
+  const linhas = compararRosto(m, { boca: 0.62 });
+  assert.ok(linhas.length > 5 && linhas.every((l) => Number.isFinite(l.valor)));
+});

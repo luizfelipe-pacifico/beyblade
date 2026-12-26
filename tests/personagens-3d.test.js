@@ -481,7 +481,8 @@ test('the face has planes: sunken eyes and cheeks, brow and cheekbones that stan
     const W = x / 0.51; // half the width of the face
     const frente = (mat, dy) => Math.max(...vertices(mat, 'head').filter((p) => p.z > 0 && Math.abs(p.x - x * 1.15) < 0.13 * W && Math.abs(p.y - y - dy * W) < 0.08 * W).map((p) => p.z));
     const [sobrancelha, maca, bochecha] = [frente('raspado', 0.42), frente('pele', -0.38), frente('pele', -0.82)];
-    assert.ok(sobrancelha - z > 0.28 * W, `${slug}: the eye is level with the brow`);
+    // The limit is of the drawn brow: a sheet with `sobrancelha: false` has none to measure.
+    if (Number.isFinite(sobrancelha)) assert.ok(sobrancelha - z > 0.28 * W, `${slug}: the eye is level with the brow`);
     assert.ok(maca - bochecha > 0.04 * W, `${slug}: flat cheek`);
   }
 });
@@ -1123,7 +1124,8 @@ test('a quilted jacket has its seams on the cloth, evenly apart', async () => {
 });
 
 test('an open jacket ends by the neck in one even line, not in torn scraps', async () => {
-  // Measured on the sides of the neck: further ahead the lapel and the collar have corners of their own.
+  // Measured on the sides of the neck: further ahead the lapel and the collar have corners of their own
+  // (the first one at 42 mm: with the limit right on it, the test failed by chance).
   // Regression: whole faces were taken out around the neck, and the edge they left showed as red scraps over the skin.
   for (const { slug, raiz, repouso } of await modelos()) {
     if (!slug.startsWith('prova-alta')) continue; // the dummy with `abertura`
@@ -1147,7 +1149,7 @@ test('an open jacket ends by the neck in one even line, not in torn scraps', asy
     let [total, tortos] = [0, 0];
     for (const [c, vs] of vizinhos) {
       const p = onde.get(c);
-      if (vs.length !== 2 || p[1] < pescoco.y - 0.03 || p[2] < pescoco.z || p[2] > pescoco.z + 0.042 || Math.hypot(p[0], p[2] - pescoco.z) > 0.125) continue;
+      if (vs.length !== 2 || p[1] < pescoco.y - 0.03 || p[2] < pescoco.z || p[2] > pescoco.z + 0.038 || Math.hypot(p[0], p[2] - pescoco.z) > 0.125) continue;
       const [a, b] = vs.map((v) => onde.get(v).map((x, k) => x - p[k]));
       total++;
       if ((a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (Math.hypot(...a) * Math.hypot(...b)) > -0.5) tortos++; // turns more than 60 degrees
@@ -1314,4 +1316,35 @@ test('the hair covers the brow, never the other way round (D-122)', async () => 
     const sobre = sobrancelhaSobreCabelo(partes);
     assert.ok(sobre < 0.03, `${nome}: ${(sobre * 100).toFixed(0)}% of the brow is drawn over the hair`);
   }
+});
+
+test('a sheet with `rosto.sobrancelha: false` draws no brow', async () => {
+  // Regression: Robert has none in the anime, and even at no width a thin line was left over the eye.
+  if (!process.env.MODELOS_3D) return;
+  for (const { nome, partes } of await corposDaProva()) {
+    const tem = partes.some(({ tri }) => tri.some((v) => v.osso.startsWith('face_sobrancelha')));
+    assert.equal(tem, !nome.includes('prova-alta'), nome);
+  }
+});
+
+test('only the front of the cut rim sinks into the throat: at the sides it left a flap by the neck', async () => {
+  if (!process.env.MODELOS_3D) return;
+  const { partes, juntas } = (await corposDaProva()).find(({ nome }) => nome.startsWith('prova-cabeca'));
+  const chave = (v) => [v.x, v.y, v.z].map((n) => Math.round(n * 1e5)).join();
+  const [arestas, pe] = [new Map(), juntas.neck_01];
+  for (const { tri } of partes.filter((p) => p.material === 'pele')) {
+    tri.forEach((a, i) => {
+      const k = [chave(a), chave(tri[(i + 1) % 3])].sort().join('|');
+      arestas.set(k, [...(arestas.get(k) ?? []), a]);
+    });
+  }
+  const raio = (v) => Math.hypot(v.x, v.z - pe.z);
+  const borda = [...arestas.values()].filter((l) => l.length === 1).map(([v]) => v).filter((v) => Math.abs(v.y - pe.y) < 0.05 && raio(v) < 0.12);
+  const medio = (de, ate) => { // 0 degrees is the front, 90 the side
+    const vs = borda.filter((v) => { const g = (Math.atan2(Math.abs(v.x), v.z - pe.z) * 180) / Math.PI; return g >= de && g < ate; });
+    assert.ok(vs.length > 4, 'rim of the trunk not found');
+    return vs.reduce((s, v) => s + raio(v), 0) / vs.length;
+  };
+  const parte = medio(50, 70) / medio(70, 110);
+  assert.ok(parte > 0.88, `at 60 degrees the rim has ${(parte * 100).toFixed(0)}% of the radius of the side`);
 });

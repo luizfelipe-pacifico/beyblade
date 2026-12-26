@@ -15,6 +15,18 @@ Formato:
 
 ---
 
+## D-123: de duas a três versões realistas fixas por personagem, salvas no projeto
+
+- Data: 2026-12-26
+- Status: Aceita (substitui a D-116)
+- Contexto: o usuário quer lapidar por imagens realistas feitas por fãs, ricas em detalhe, que mostram melhor o penteado do que o anime, e quer mandar ao Gemini **sempre a mesma**, para a resposta ser consistente. Cada rodada usava uma imagem diferente.
+- Decisão: cada personagem tem de duas a três versões realistas diferentes ("para mais perspectiva"), escolhidas uma vez e salvas em `temp/personagem-a-desenvolver-3D/referencias-realistas/` como `<slug>-1`, `-2` e `-3`, com autor e endereço em `FONTES.md`. O painel `<slug>.jpg` junta as versões lado a lado: é ele a referência final de toda rodada, com duas imagens do nosso modelo, e a pergunta pede os pontos de melhoria.
+- Consequências:
+  - vale o que as versões têm em comum; o que só uma tem é gosto do autor;
+  - forma das mechas, volume e detalhe vêm delas; roupa, peças e cores continuam as do G-Revolution, e a pergunta diz o que não copiar;
+  - a pasta fica fora do git: é obra de fã, só para estudo, nunca textura. Foto de cosplay não serve, porque é de pessoa real;
+  - sem realista na web, salva-se a melhor arte do anime e o `FONTES.md` diz isso.
+
 ## D-122: a cabeça é construída em camadas: pele, sobrancelha, cabelo
 
 - Data: 2026-12-26
@@ -75,7 +87,7 @@ Formato:
 ## D-116: a imagem de referência das análises passa a ser o 3D realista
 
 - Data: 2026-12-26
-- Status: Aceita (muda a D-110: o realista deixa de ser só a segunda etapa)
+- Status: Substituída pela D-123 (mudou a D-110: o realista deixa de ser só a segunda etapa)
 - Contexto: o usuário quer validar os erros com detalhes mais precisos e saber ajustar melhor.
 - Decisão: a partir de agora, a referência enviada ao Gemini é uma imagem 3D realista do personagem (modelo de fã, estátua ou figura), com duas do nosso modelo.
 - Consequências:

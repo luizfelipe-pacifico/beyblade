@@ -1,9 +1,10 @@
 {
   "ray-kon": { "nariz": 0.45, "boca": 0.62, "altura": 0.55, "olho": 0.32, "entre_olhos": 0.95, "largura_boca": 0.26, "maxilar": 0.75, "queixo": 0.5 },
   "daichi-sumeragi": { "nariz": 0.29, "boca": 0.56, "altura": 0.45, "olho": 0.35, "entre_olhos": 0.58, "largura_boca": 0.41, "maxilar": 0.85, "queixo": 0.54 },
-  "tala": { "nariz": 0.44, "boca": 0.66, "altura": 0.56, "olho": 0.31, "entre_olhos": 0.68, "largura_boca": 0.17, "maxilar": 0.67 },
+  "tala": { "nariz": 0.45, "boca": 0.67, "altura": 0.5, "olho": 0.31, "entre_olhos": 0.68, "largura_boca": 0.18, "maxilar": 0.64 },
   "kai-hiwatari": { "olho": 0.31, "entre_olhos": 1.02, "largura_boca": 0.16 },
   "max-tate": { "nariz": 0.34, "boca": 0.54, "altura": 0.58, "olho": 0.3, "entre_olhos": 1.02, "largura_boca": 0.31, "maxilar": 0.81, "queixo": 0.58 },
   "brooklyn-masefield": { "nariz": 0.42, "boca": 0.54, "altura": 0.7, "olho": 0.27, "entre_olhos": 1.1, "largura_boca": 0.28, "maxilar": 0.78, "queixo": 0.46 },
-  "robert-jurgen": { "nariz": 0.41, "boca": 0.56, "altura": 0.63, "olho": 0.3, "entre_olhos": 0.7, "largura_boca": 0.27, "maxilar": 0.77, "queixo": 0.55 }
+  "robert-jurgen": { "nariz": 0.41, "boca": 0.56, "altura": 0.63, "olho": 0.3, "entre_olhos": 0.7, "largura_boca": 0.27, "maxilar": 0.77, "queixo": 0.55 },
+  "bryan-kuznetsov": { "nariz": 0.34, "boca": 0.53, "altura": 0.67, "olho": 0.285, "entre_olhos": 1.05, "largura_boca": 0.27, "maxilar": 0.77, "queixo": 0.54 }
 }

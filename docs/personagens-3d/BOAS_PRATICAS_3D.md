@@ -39,7 +39,8 @@ O que muda de um para outro, nesta ordem:
 
 1. **Rosto:** meça um quadro de frente do anime, anote só o que se vê em `rosto-referencia.json` e rode `ajustar:rosto -- <slug> --gravar`. Quadro de DVD em 720x480 está esticado: divida a largura por 1,125.
 2. **Expressão:** `rosto.repouso: "serio"` para quem não sorri, como o Kai; sem isso, sorriso de lado.
-3. **Cabelo:** poucas mechas grandes. No Kai, no Max, no Ray (de 60 para 29) e no Brooklyn (de 74 para 51), trocar muitas pontas finas por poucas de largura 1,3 a 2 aproximou a silhueta do anime. Exceção: cabelo penteado para trás, como o do Robert, em que a mecha larga vira touca; ali use largura 0,34 e a raiz na linha do cabelo. A mecha entre os olhos termina em x perto de 0,2, para não cobrir um olho.
+3. **Cabelo:** poucas mechas grandes. No Kai, no Max, no Ray (de 60 para 29) e no Brooklyn (de 74 para 51), trocar muitas pontas finas por poucas de largura 1,3 a 2 aproximou a silhueta do anime. Exceção: cabelo penteado para trás, como o do Robert, em que a mecha larga vira touca; ali os lados usam largura 0,34, e o topete nasce na frente, colado na linha da testa, e puxa para trás (`cabelo.topete`).
+   **Forma da mecha, vista na referência realista (D-123):** folha, não cone: estreita na raiz, larga no meio, em curva e com a ponta virada. Todas saem do redemoinho no alto da cabeça. A mecha entre os olhos termina em x perto de 0,2, para não cobrir um olho.
 4. **Camadas (D-122):** pele, olho e marcas, sobrancelha, cabelo, acessório. Confira a linha de camadas do `medir:rosto`.
 
 ## O que pedir ao Gemini

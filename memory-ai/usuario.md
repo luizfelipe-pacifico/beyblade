@@ -26,6 +26,6 @@
 - Boca aberta com moderação, também no grito: no máximo 9 graus de mandíbula (D-113).
 - Mais detalhe, textura e precisão nas peças, perto do realista (D-114).
 - Corpo primeiro, sem roupa e de short branco, até a nota 8; depois a roupa, separada (D-115).
-- A referência das análises é o 3D realista do personagem (D-116).
+- A referência das análises é um painel com 2 a 3 versões realistas de fãs, fixo e salvo por personagem, sempre o mesmo em toda rodada (D-123).
 - Tudo o que ele pede vai para os documentos **e** para todos os terminais, sempre (D-120).
 - Corrige anatomia pelo nome do músculo e manda foto de referência; quer o defeito achado por nós antes dele, com medida.
