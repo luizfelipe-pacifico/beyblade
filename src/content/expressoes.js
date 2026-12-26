@@ -4,12 +4,12 @@
 export const EXPRESSOES = {
   neutro: { nome: 'Neutro', abre: 0, canto: [0.03, 0.02], torto: 0.06, sobrancelha: [0.04, -2], palpebra: 0.04 },
   determinado: { nome: 'Determinado', abre: 0, canto: [0.02, 0.01], torto: 0.06, sobrancelha: [-0.03, 7], palpebra: 0.12 },
-  esforco: { nome: 'Esforço', abre: 4, canto: [0.05, -0.03], sobrancelha: [-0.08, 13], palpebra: 0.22 },
+  esforco: { nome: 'Esforço', abre: 4, canto: [0.05, -0.03], sobrancelha: [-0.04, 10], palpebra: 0.22 },
   sorriso: { nome: 'Sorriso', abre: 5, canto: [0.06, 0.08], torto: 0.05, sobrancelha: [0.05, -3], palpebra: 0.1 },
   alegria: { nome: 'Alegria', abre: 7, canto: [0.07, 0.09], torto: 0.03, sobrancelha: [0.1, -4], palpebra: 0.18 },
   fala: { nome: 'Fala', abre: 5, canto: [0, 0.01], sobrancelha: [0.02, 0], palpebra: 0, fala: true },
-  grito: { nome: 'Grito', abre: 9, canto: [-0.02, -0.02], sobrancelha: [-0.07, 14], palpebra: 0.05 },
-  bravo: { nome: 'Bravo e cansado', abre: 5, canto: [0.05, -0.07], sobrancelha: [-0.09, 17], palpebra: 0.26, ofega: true },
+  grito: { nome: 'Grito', abre: 9, canto: [-0.02, -0.02], sobrancelha: [-0.03, 11], palpebra: 0.05 },
+  bravo: { nome: 'Bravo e cansado', abre: 5, canto: [0.05, -0.07], sobrancelha: [-0.03, 13], palpebra: 0.26, ofega: true },
 };
 
 const suave = (x) => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 - 2 * k); };

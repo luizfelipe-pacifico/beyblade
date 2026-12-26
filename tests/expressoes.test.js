@@ -46,3 +46,11 @@ test('the mouth never opens too wide, not even in a shout (D-113)', () => {
   }
   assert.ok(EXPRESSOES.grito.abre > EXPRESSOES.alegria.abre && EXPRESSOES.alegria.abre > EXPRESSOES.sorriso.abre, 'a shout still opens more than a laugh, and a laugh more than a smile');
 });
+
+test('an angry brow comes down close to the eye, not over the iris', () => {
+  // Regression: in the shout the inner end of the brow went down 0.13 of half a face and crossed the iris.
+  for (const [nome, { sobrancelha: [sobe, graus] }] of Object.entries(EXPRESSOES)) {
+    const desce = -sobe + 0.24 * Math.sin((Math.max(0, graus) * Math.PI) / 180); // the brow turns around its middle
+    assert.ok(desce <= 0.09, `${nome}: ${desce.toFixed(2)}`);
+  }
+});
