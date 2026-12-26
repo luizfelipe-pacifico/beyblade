@@ -1,2 +1,2 @@
-# Hooks são scripts shell: precisam de LF mesmo no Windows.
-.githooks/* text eol=lf
+# LF em todo texto, mesmo no Windows: com CRLF, os testes que leem arquivos do repositório falhavam só lá.
+* text=auto eol=lf

@@ -10,3 +10,10 @@ test('no file path comes from the pathname of a URL, which breaks on Windows', (
     }
   }
 });
+
+// Regressão: no Windows o git trocava LF por CRLF, e os testes que leem arquivos do repositório caíam só lá.
+test('text files leave git with LF on every system', () => {
+  const regras = readFileSync(new URL('../.gitattributes', import.meta.url), 'utf8');
+  assert.match(regras, /^\* text=auto eol=lf\r?$/m);
+  assert.ok(!readFileSync(new URL('../.gitignore', import.meta.url), 'utf8').includes('\r'));
+});

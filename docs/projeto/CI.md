@@ -8,7 +8,7 @@ Roda em todo push na `main`, em todo pull request e manualmente (*Run workflow*)
 
 | Job | O que faz | Por quê |
 | --- | --- | --- |
-| **Testes (ubuntu, windows)** | `npm ci`, `node scripts/sync-art.js` (gera `beys.generated.json` e a arte) e `npm test` | O hook `pre-push` (D-003) só protege quem tem o hook ativo; a CI vale para todo commit. Windows é a plataforma do `.exe` (D-004); Linux pega diferenças de caminho. Caminho de arquivo sai de `fileURLToPath`, nunca de `.pathname`, que quebra no Windows (`tests/caminhos.test.js`). |
+| **Testes (ubuntu, windows)** | `npm ci`, `node scripts/sync-art.js` (gera `beys.generated.json` e a arte) e `npm test` | O hook `pre-push` (D-003) só protege quem tem o hook ativo; a CI vale para todo commit. Windows é a plataforma do `.exe` (D-004); Linux pega diferenças de caminho. Caminho de arquivo sai de `fileURLToPath`, nunca de `.pathname`, que quebra no Windows (`tests/caminhos.test.js`). Todo texto sai do git com LF (`.gitattributes`): com CRLF, testes que leem arquivos do repositório caíam só no Windows. |
 | **Build do jogo** | `npx next build` depois dos testes | Garante que as telas compilam e que nenhuma importação quebrou o bundle (o teste unitário não pega isso). |
 | **Build da landing** | `npm ci` e `npm run build` em `site/` | A landing é publicada na Vercel (D-016); quebrar o build quebra o deploy. |
 | **Auditoria** | `npm audit --omit=dev --audit-level=high` no jogo e na landing | Avisa sobre vulnerabilidade alta em dependência de produção. Por enquanto é **informativo** (`continue-on-error`). |
