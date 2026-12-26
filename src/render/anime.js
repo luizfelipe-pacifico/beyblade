@@ -27,20 +27,26 @@ const BRILHO = { legging: [0.16, 0.93], tenis: [0.2, 0.95], sola: [0.3, 0.96], l
 // A franja projetava manchas soltas embaixo dos olhos: dentro da cabeça a pele não recebe sombra projetada.
 const SEM_SOMBRA = ShaderChunk.lights_fragment_begin.replace(/\? (getShadow\(.*\)) : 1\.0;/g, '? mix(1.0, $1, foraDaCabeca) : 1.0;');
 
+// Camiseta dentro da jaqueta aberta: a sombra do cabelo e cada onda do pano viravam manchas e listras. No anime ela é
+// chapada: não recebe sombra projetada e a normal se inclina para quem olha.
+const CHAPADO = new Set(['camiseta']);
+const SEM_PROJETADA = ShaderChunk.lights_fragment_begin.replace(/\? (getShadow\(.*\)) : 1\.0;/g, '? 1.0 : 1.0;');
+
 // `cabeca`: { value: Vector4 } com o centro da cabeça no espaço da câmera e o raio, o mesmo para todas as peças.
 export function anime(material, cabeca) {
   const cabelo = CABELO.has(material.name);
   const redondo = REDONDO[material.name] ?? 0;
+  const chapado = CHAPADO.has(material.name);
   const brilho = BRILHO[material.name];
   const antes = material.onBeforeCompile;
   const chave = material.customProgramCacheKey();
-  material.customProgramCacheKey = () => `anime-${cabelo}-${redondo}-${brilho}-${chave}`;
+  material.customProgramCacheKey = () => `anime-${chapado}-${cabelo}-${redondo}-${brilho}-${chave}`;
   material.onBeforeCompile = (shader, renderer) => {
     antes.call(material, shader, renderer);
     shader.uniforms.uCabeca = cabeca;
     shader.fragmentShader = shader.fragmentShader
       .replace('void main() {', 'uniform vec4 uCabeca;\nvoid main() {')
-      .replace('#include <lights_fragment_begin>', redondo && !cabelo ? SEM_SOMBRA : '#include <lights_fragment_begin>')
+      .replace('#include <lights_fragment_begin>', redondo && !cabelo ? SEM_SOMBRA : chapado ? SEM_PROJETADA : '#include <lights_fragment_begin>')
       // Longe da borda a trama vira cor chapada: o mapa é lido bem mais borrado.
       .replace('#include <map_fragment>', `#ifdef USE_MAP\ndiffuseColor *= texture2D(map, vMapUv, ${cabelo ? '5.0' : redondo ? '8.0' : '6.0'});\n#endif`)
       // A oclusão pintada nos vértices entra pela metade (menos ainda na pele): inteira, sujava os tons chapados.
@@ -49,6 +55,7 @@ export function anime(material, cabeca) {
 vec3 olhar = normalize(vViewPosition);
 float beira = 1.0 - clamp(dot(nonPerturbedNormal, olhar), 0.0, 1.0);
 normal = normalize(mix(nonPerturbedNormal, normal, mix(${cabelo ? '0.1, 0.3' : '0.0, 0.25'}, beira * beira)));
+${chapado ? 'normal = normalize(mix(normal, olhar, 0.55));' : ''}
 ${redondo ? `vec3 raioCabeca = -vViewPosition - uCabeca.xyz;
 float foraDaCabeca = smoothstep(uCabeca.w * 1.0, uCabeca.w * 1.35, length(raioCabeca));
 normal = normalize(mix(normal, normalize(raioCabeca), ${redondo.toFixed(2)} * (1.0 - foraDaCabeca)));` : ''}`)

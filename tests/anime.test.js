@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TONS, tomDaLuz } from '../src/render/anime.js';
+import { BoxGeometry, Mesh, MeshToonMaterial, ShaderLib } from 'three';
+import { anime, TONS, tomDaLuz } from '../src/render/anime.js';
 import { olhada, rostoEm } from '../src/content/expressoes.js';
+import { contorno } from '../src/render/personagem-3d.js';
 
 test('the anime shade has three flat tones with thin borders, not a gradient (D-101)', () => {
   const tons = Array.from({ length: 1001 }, (_, i) => tomDaLuz(i / 1000));
@@ -17,4 +19,28 @@ test('the resting face smiles to one side and the eyes glance now and then', () 
   const olhando = t.filter(Boolean).length / t.length;
   assert.ok(olhando > 0.05 && olhando < 0.25, `${olhando}`);
   assert.ok(Math.max(...t) > 0.9 && Math.min(...t) < -0.9, 'to both sides');
+});
+
+const compilar = (material, tipo) => {
+  const shader = { uniforms: {}, vertexShader: ShaderLib[tipo].vertexShader, fragmentShader: ShaderLib[tipo].fragmentShader };
+  material.onBeforeCompile(shader, null);
+  return shader;
+};
+
+test('the shirt inside an open jacket stays one flat color, without blots of shadow', () => {
+  const pano = (name) => compilar(anime(new MeshToonMaterial({ name }), { value: null }), 'toon').fragmentShader;
+  const luzes = (s) => s.slice(s.indexOf('void main() {'));
+  assert.ok(luzes(pano('jaqueta')).includes('#include <lights_fragment_begin>'), 'the jacket still takes the shadow');
+  const camiseta = luzes(pano('camiseta'));
+  assert.ok(!camiseta.includes('#include <lights_fragment_begin>') && !camiseta.includes('getShadow('), 'no projected shadow on the shirt');
+  assert.ok(camiseta.includes('mix(normal, olhar'), 'the waves of the cloth do not break the tone');
+  const chave = (name) => anime(new MeshToonMaterial({ name }), { value: null }).customProgramCacheKey();
+  assert.notEqual(chave('camiseta'), chave('jaqueta'), 'each one needs its own program');
+});
+
+test('a shallow fold of the cheek gets no ink line when the mouth opens', () => {
+  const casca = (name) => contorno(new Mesh(new BoxGeometry(), new MeshToonMaterial({ name })), { value: 0.001 }).material;
+  assert.ok(compilar(casca('pele'), 'basic').vertexShader.includes('atras.z'), 'the outline of the skin sits back in depth');
+  assert.ok(!compilar(casca('jaqueta'), 'basic').vertexShader.includes('atras.z'));
+  assert.notEqual(casca('pele').customProgramCacheKey(), casca('jaqueta').customProgramCacheKey());
 });

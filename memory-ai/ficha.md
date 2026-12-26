@@ -57,6 +57,9 @@ Quem confere é `scripts/lib/ficha-3d.js`. "Piloto" é o valor do Ravi, aprovado
 | `cranio.pescoco_fino` | Largura do pescoço acima dos ombros: 1 é o padrão, 0,76 no anime |
 | `rosto.dentes` | Quanto dos dentes aparece com a boca aberta (1 é tudo, 0,45 no Tyson); a língua ocupa o resto |
 | `traje.aplicacoes[].linha` | Cor do contorno desenhado em volta do bolso ou da aba |
+| `traje.mangas_de_cor`, `raglan` | Manga na cor `manga`, cortada na junta do ombro. `raglan` (0,062 m do centro) leva a manga até a gola, como no Max |
+| `traje.gola.ribana`, `v` | Gola de malha cortada no próprio pano: raio de dentro e de fora em metros ([0.095, 0.119]). `v` (0,085) faz o decote em V: duas retas até um bico no centro, com as costas redondas |
+| `traje.vivo_cor` | Cor do vivo entre a gola em pé e a jaqueta |
 | `traje.gomos` | Número de costuras horizontais da jaqueta acolchoada (4 no Tyson), no tronco e nas mangas |
 | `traje.calcado` | `tira` (tira larga no lugar do cadarço), `sapatilha` ou `bota`; sem isso, tênis de cadarço |
 | `traje.estojo: false` | Tira a bolsa do braço, que o anime não tem; os ossos dela ficam para os clipes |

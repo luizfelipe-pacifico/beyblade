@@ -3,7 +3,7 @@
 - Fala português, escreve rápido e com erros de digitação: leia a intenção. Responda em português, curto, dizendo o que mudou e o que falta.
 - **Acompanha ao vivo.** Quer ver cada rodada no Chrome dele, no localhost, e manda correções no meio do trabalho. Mensagem nova entra na tarefa atual, não substitui a anterior.
 - Manda **foto de referência** e descreve a forma em palavras. Traduza para medida, aplique e confira lado a lado.
-- A nota que vale é a dele, de 0 a 10; a meta é **9 ou mais** (D-066). Diga o que ainda destoa antes que ele precise achar. No elenco do anime a meta é 9 de fidelidade dada pelo ChatGPT (D-106) com a foto, anexando sempre uma referência e duas fotos do nosso modelo, um personagem de cada vez, do 1 ao 10; o Ravi não recebe mais trabalho (D-104).
+- A nota que vale é a dele, de 0 a 10; a meta é **9 ou mais** (D-066). Diga o que ainda destoa antes que ele precise achar. No elenco do anime a meta é 9 de fidelidade dada pelo ChatGPT (D-106; pelo Gemini quando o ChatGPT está no limite, D-108) com a foto, anexando sempre uma referência e duas fotos do nosso modelo, um personagem de cada vez, do 1 ao 10; o Ravi não recebe mais trabalho (D-104).
 - Quer pesquisa antes de criar: anatomia real, física real, vídeo real, várias fotos de vários ângulos.
 - Quer processo: cada criação vira esteira, para a próxima sair mais rápida com a mesma qualidade.
 - Documentação sempre atualizada no mesmo commit (D-062), e todo erro corrigido ganha teste.

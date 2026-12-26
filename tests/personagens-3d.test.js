@@ -724,7 +724,7 @@ test('the opening of the sneaker is filled up to the leg all around (D-081)', as
 test('the shirt falls straight: as wide at the waist as at the hem, which hugs the hips outside the shorts (D-073, D-081)', async () => {
   for (const { slug, onde, vertices } of await modelos()) {
     const pano = (material) => ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'thigh_l', 'thigh_r', ...Array.from({ length: 6 }, (_, i) => `pano_camisa_${i}`)].flatMap((o) => vertices(material, o, 0.3));
-    const camisa = [...pano('jaqueta'), ...pano('painel')];
+    const camisa = [...pano('jaqueta'), ...pano('painel'), ...pano('camiseta')]; // an open jacket goes around with the shirt inside it
     const barra = Math.min(...camisa.map((p) => p.y));
     const largura = (pontos, de, ate) => { const x = pontos.filter((p) => p.y > barra + de && p.y < barra + ate).map((p) => p.x); return Math.max(...x) - Math.min(...x); };
     const fundo = (pontos, de, ate) => { const z = pontos.filter((p) => p.y > barra + de && p.y < barra + ate).map((p) => p.z); return Math.max(...z) - Math.min(...z); };
@@ -735,7 +735,9 @@ test('the shirt falls straight: as wide at the waist as at the hem, which hugs t
     // Regression: the waist was 20.7 cm wide over a hem of 26.7 cm.
     const bainha = largura(camisa, 0, 0.04);
     // Cut from flat panels (D-094): the side goes in one line from the chest to the hem.
-    assert.ok(cintura > bainha * 0.95 && cintura < bainha * 1.15, `${slug}: waist ${cintura.toFixed(3)} m, hem ${bainha.toFixed(3)} m`);
+    // Open in front it is no longer a tube, and rests a little on the waist.
+    const aberta = slug.startsWith('prova-alta');
+    assert.ok(cintura > bainha * (aberta ? 0.82 : 0.95) && cintura < bainha * 1.15, `${slug}: waist ${cintura.toFixed(3)} m, hem ${bainha.toFixed(3)} m`);
     // A straight side (user's rule) may be as wide at the waist as at the chest, never wider.
     assert.ok(busto > cintura * 0.99 && busto < cintura * 1.4, `${slug}: chest ${busto.toFixed(3)} m, waist ${cintura.toFixed(3)} m`);
     // The hem reaches the hips and hugs them, without going into the shorts.
@@ -1097,5 +1099,77 @@ test('a quilted jacket has its seams on the cloth, evenly apart', async () => {
     const linhas = ['spine_01', 'spine_02', 'spine_03'].flatMap((o) => vertices('jaqueta_linha', o, 0.5)).map((p) => p.y).sort((x, y) => x - y);
     if (!slug.startsWith('prova-baixa')) continue; // the dummy with `gomos`
     assert.ok(linhas.length > 100 && linhas.at(-1) - linhas[0] > 0.15, `${slug}: no quilted seams on the trunk`);
+  }
+});
+
+test('an open jacket ends by the neck in one even line, not in torn scraps', async () => {
+  // Measured on the sides of the neck: further ahead the lapel and the collar have corners of their own.
+  // Regression: whole faces were taken out around the neck, and the edge they left showed as red scraps over the skin.
+  for (const { slug, raiz, repouso } of await modelos()) {
+    if (!slug.startsWith('prova-alta')) continue; // the dummy with `abertura`
+    const pescoco = repouso('neck_01');
+    const corpo = raiz.listNodes().find((n) => n.getSkin());
+    const [lados, onde] = [new Map(), new Map()];
+    for (const prim of corpo.getMesh().listPrimitives().filter((q) => q.getMaterial().getName() === 'jaqueta')) {
+      const [pos, ind] = [prim.getAttribute('POSITION'), prim.getIndices()];
+      const chave = (i) => { const p = pos.getElement(i, []); const c = p.map((x) => Math.round(x * 4000)).join(); onde.set(c, p); return c; };
+      for (let t = 0; t < ind.getCount(); t += 3) {
+        const v = [0, 1, 2].map((k) => chave(ind.getScalar(t + k)));
+        for (let k = 0; k < 3; k++) { const e = [v[k], v[(k + 1) % 3]].sort().join('|'); lados.set(e, (lados.get(e) ?? 0) + 1); }
+      }
+    }
+    const vizinhos = new Map();
+    for (const [e, n] of lados) if (n === 1) {
+      const [a, b] = e.split('|');
+      vizinhos.set(a, [...(vizinhos.get(a) ?? []), b]);
+      vizinhos.set(b, [...(vizinhos.get(b) ?? []), a]);
+    }
+    let [total, tortos] = [0, 0];
+    for (const [c, vs] of vizinhos) {
+      const p = onde.get(c);
+      if (vs.length !== 2 || p[1] < pescoco.y - 0.03 || p[2] < pescoco.z || p[2] > pescoco.z + 0.042 || Math.hypot(p[0], p[2] - pescoco.z) > 0.125) continue;
+      const [a, b] = vs.map((v) => onde.get(v).map((x, k) => x - p[k]));
+      total++;
+      if ((a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (Math.hypot(...a) * Math.hypot(...b)) > -0.5) tortos++; // turns more than 60 degrees
+    }
+    assert.ok(total > 10, `${slug}: edge of the jacket not found (${total})`);
+    assert.ok(tortos <= 1, `${slug}: ${tortos} of ${total} points of the edge are torn`);
+  }
+});
+
+test('the seam of the armhole is where the color of the sleeve begins (D-107)', async () => {
+  // Regression: the seam ran 3 cm inside the trunk, away from the change of color that shows the right place.
+  for (const { slug, raiz, repouso } of await modelos()) {
+    if (!slug.startsWith('prova-')) continue; // both have `mangas_de_cor`: one with the sleeve set in at the shoulder, the other raglan
+    const pontos = (material) => raiz.listNodes().find((n) => n.getSkin()).getMesh().listPrimitives().filter((q) => q.getMaterial().getName() === material)
+      .flatMap((q) => { const pos = q.getAttribute('POSITION'); return Array.from({ length: pos.getCount() }, (_, i) => pos.getElement(i, [])); });
+    const chave = (p) => p.map((x) => Math.round(x * 4000)).join();
+    const manga = new Set(pontos('manga').map(chave));
+    // Above the hollow of the armpit, where the seam is left open or it would stretch like a string.
+    const divisa = pontos('jaqueta').filter((p) => manga.has(chave(p)) && p[1] > repouso('upperarm_l').y - 0.05);
+    const linha = pontos('jaqueta_linha');
+    const longe = divisa.map((p) => Math.min(...linha.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2])))).sort((a, b) => a - b);
+    assert.ok(divisa.length > 40, `${slug}: no change of color at the sleeves`);
+    const quase = longe[Math.floor(longe.length * 0.9)];
+    assert.ok(quase < 0.006, `${slug}: the seam is ${(quase * 1000).toFixed(0)} mm away from the change of color`);
+  }
+});
+
+test('a V neck comes down in two straight lines to a point, and the back stays round', async () => {
+  // Regression: the collar of the anime shirt is a V, and it had come out as a round crew neck.
+  for (const { slug, raiz, repouso } of await modelos()) {
+    if (!slug.startsWith('prova-baixa')) continue; // the dummy with `gola.v`
+    const [px, , pz] = repouso('neck_01');
+    const gola = raiz.listNodes().find((n) => n.getSkin()).getMesh().listPrimitives().filter((q) => q.getMaterial().getName() === 'azul')
+      .flatMap((q) => { const pos = q.getAttribute('POSITION'); return Array.from({ length: pos.getCount() }, (_, i) => pos.getElement(i, [])); });
+    const frente = gola.filter((p) => p[2] > pz + 0.035);
+    const bico = Math.min(...frente.map((p) => p[1]));
+    assert.ok(Math.abs(frente.find((p) => p[1] === bico)[0] - px) < 0.004, `${slug}: the point is not in the middle`);
+    // Half width of the outer edge going up from the point: it doubles in a V, and in a round neck it opens at once.
+    const meia = (h) => Math.max(...frente.filter((p) => p[1] < bico + h).map((p) => Math.abs(p[0] - px)));
+    const abre = meia(0.02) / meia(0.045);
+    assert.ok(abre < 0.6, `${slug}: round neck (${abre.toFixed(2)})`);
+    const costas = Math.min(...gola.filter((p) => p[2] < pz - 0.035 && Math.abs(p[0] - px) < 0.06).map((p) => p[1]));
+    assert.ok(costas > bico + 0.01, `${slug}: the back is as low as the front`);
   }
 });

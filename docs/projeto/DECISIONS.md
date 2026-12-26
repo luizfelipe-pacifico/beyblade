@@ -15,6 +15,22 @@ Formato:
 
 ---
 
+## D-108: no limite do ChatGPT, a análise volta para o Gemini
+
+- Data: 2026-12-26
+- Status: Aceita (completa a D-106)
+- Contexto: a conta gratuita do ChatGPT limita os anexos por dia, e o elenco parava à espera.
+- Decisão: enquanto o ChatGPT estiver no limite, a análise e os ajustes seguem pelo Gemini, em todos os terminais. Quando o limite volta, o ChatGPT é de novo o avaliador.
+- Consequências: mesma pergunta, mesmas três imagens (uma arte, duas do nosso modelo), conversa nova e meta de 9 ou mais. Toda nota é anotada com o nome de quem avaliou, porque as duas escalas não se comparam.
+
+## D-107: a costura da cava fica na divisa da cor da manga
+
+- Data: 2026-12-26
+- Status: Aceita (muda o lugar da cava de D-096)
+- Contexto: o usuário mostrou, na camisa do Max, que a costura corria uns 3 cm para dentro do tronco; o lugar certo é onde a manga verde encontra o tronco amarelo.
+- Decisão: costura e troca de cor usam o mesmo plano, `plano_da_cava` em `figurino.py`, sobre a junta do ombro. Vale para todos os personagens, também nas camisas de uma cor só.
+- Consequências: a costura do ombro termina nessa linha; o teste mede a distância entre a costura e a divisa.
+
 ## D-106: a nota de fidelidade passa a ser do ChatGPT
 
 - Data: 2026-12-26

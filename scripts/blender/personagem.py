@@ -684,6 +684,8 @@ def vestir(corpo, rig, cfg, mats):
         figurino.abrir(bm, ordem, ctx, ctx['traje']['abertura'])
     if ctx['traje'].get('mangas_de_cor'):
         figurino.recolorir_mangas(bm, ordem, osso, ctx)
+    if ctx['traje']['gola'].get('ribana'):
+        figurino.gola_de_ribana(bm, ordem, ctx)
     for faixa_ in ctx['traje'].get('faixas_manga', ()):
         figurino.faixa_na_manga(bm, ordem, osso, ctx, faixa_)
     if ctx['traje'].get('vivo_barra'):
@@ -1139,7 +1141,7 @@ def emblema(qual):
 
 def costuras_do_molde(co, ctx):
     """The seams that join the panels of a top (D-096), as in the flat drawing of a T-shirt: over the shoulder from the
-    neck to its tip; the armhole, from that tip, curving in and down to the armpit; the side seam, from the armpit to
+    neck to its tip; the armhole, from that tip down to the armpit, right where the color of the sleeve begins (D-107); the side seam, from the armpit to
     the hem; and the one under the sleeve. All of them meet, and none goes on over the chest."""
     lin = lambda a, b, n: [a + (b - a) * i / (n - 1) for i in range(n)]
     acha = lambda pontos: [h for h in pontos if h[0] is not None]
@@ -1157,24 +1159,23 @@ def costuras_do_molde(co, ctx):
                 axila = z
                 break
         topo = a.z + 0.05
-        fora = lambda z: lateral - 0.002 + 0.016 * max(0.0, min(1.0, (z - axila) / (topo - axila))) ** 2.2
-        ponta = fora(topo) if ctx['manga'] > -0.85 else abs(a.x) - 0.006
+        centro, normal = figurino.plano_da_cava(ctx, l)
+        ponta = abs(centro.x) + 0.02 if ctx['manga'] > -0.85 else abs(a.x) - 0.006
+        no_tronco = lambda h: ctx['manga'] <= -0.85 or (h[0] - centro).dot(normal) < 0.001
         # Shoulder seam, on the ridge: it ends at the armhole.
-        pts = [h for h in acha(co.de_cima(x * s, a.y + 0.004, a.z + 0.16) for x in lin(0.052, ponta, 24)) if h[1].z > 0.2]
-        co.traco(f'costura_ombro_{l}', pts, linha, 'jaqueta_linha', False)
+        pts = [h for h in acha(co.de_cima(x * s, a.y + 0.004, a.z + 0.16) for x in lin(0.052, ponta, 30)) if h[1].z > 0.2 and no_tronco(h)]
+        if not ctx['traje'].get('raglan'):  # there the sleeve takes the shoulder
+            co.traco(f'costura_ombro_{l}', pts, linha, 'jaqueta_linha', False)
         # Side seam, from the hem to the armpit.
         co.traco(f'lateral_{l}', [co.de_dentro(Vector((0, a.y, z)), lado, 0.4) for z in lin(hem_ + 0.005, axila - 0.004, 40)], linha, 'jaqueta_linha', False)
         if ctx['manga'] <= -0.85:  # sleeveless: the armhole is an edge, with its own trim
             continue
         pts = []
-        for q in lin(math.radians(-165), math.radians(165), 90):
-            x, h = lateral, None
-            for _ in range(4):  # how far out it is depends on the height where it lands
-                h = co.de_dentro(Vector((s * x, a.y, a.z - 0.01)), Vector((0, -math.sin(q), math.cos(q))))
-                if h[0] is None:
-                    break
-                x = fora(h[0].z)
-            if h[0] is not None and h[0].z > axila:
+        sobe = Vector((0, 1, 0)).cross(normal) * -s
+        longe = 0.2 if ctx['traje'].get('raglan') else 0.16
+        for q in lin(math.radians(-175), math.radians(175), 90):  # every ray in the plane of the cut
+            h = co.de_dentro(centro, Vector((0, -math.sin(q), 0)) + sobe * math.cos(q), longe)
+            if h[0] is not None and h[0].z > axila - 0.01 and not figurino.na_ribana(ctx, h[0]):
                 pts.append(h)
         co.traco(f'cava_{l}', pts, linha, 'jaqueta_linha', False)
         # Under the sleeve, from the armpit to the cuff.
@@ -1657,6 +1658,12 @@ def tenis(corpo, rig, por, bico='sola', calcado=None):
     bm.free()
 
 
+def recortar(bm, vale, campo):
+    """Takes out of the faces in `vale` what lies where `campo` is negative, cutting the faces along the line."""
+    figurino.riscar(bm, vale, campo)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if vale(f) and campo(f.calc_center_median()) < 0], context='FACES')
+
+
 def tirar_cabeca(corpo, gola):
     """Removes the realistic head and the neck above the T-shirt."""
     dom = osso_dominante(corpo)
@@ -1684,12 +1691,13 @@ def acessorios(corpo, rig, cfg, mats, prop):
         raio_ = altura / 3.3 * 1.02
         pano_ = {corpo.data.materials.find(n) for n in ('jaqueta', 'contorno')}
         abre_ = math.radians((cfg['traje'].get('gola') or {}).get('abre', 38))  # behind the standing collar more of it goes
-        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index in fica and (lambda m: m.y < pescoco.y and m.z > pescoco.z - 0.035 and math.hypot(m.x, m.y - pescoco.y) < raio_ * (1.0 if f.material_index not in pano_ or abs(math.atan2(m.x, pescoco.y - m.y)) < abre_ else 1.16))(f.calc_center_median())], context='FACES')
-        # Whole faces were taken out and left a torn edge: it is brought to one even circle.
-        for v in bm.verts:
-            r = Vector((v.co.x, v.co.y - pescoco.y, 0))
-            if v.is_boundary and r.y < 0 and all(f.material_index in pano_ for f in v.link_faces) and v.co.z > pescoco.z - 0.05 and 0.6 * raio_ < r.length < 1.35 * raio_:
-                v.co += r * (raio_ / r.length - 1)
+        # Cut along one even line: with whole faces taken out, the edge was torn and showed as scraps by the neck.
+        def dentro(co, da_jaqueta):
+            r, lado_ = math.hypot(co.x, co.y - pescoco.y), abs(math.atan2(co.x, pescoco.y - co.y))
+            raio = raio_ * (1 + 0.16 * soltos.suave((lado_ - abre_) / 0.2 + 0.5)) if da_jaqueta else raio_
+            return max(r - raio, pescoco.z - (0.02 if da_jaqueta else 0.035) - co.z, co.y - pescoco.y)
+        for jq in (True, False):
+            recortar(bm, lambda f: f.material_index in fica and (f.material_index in pano_) == jq, lambda co: dentro(co, jq))
         bm.to_mesh(corpo.data)
         bm.free()
     # The cut edge of the jacket goes inside the collar, or it shows as torn cloth around it.
@@ -1776,6 +1784,12 @@ def acessorios(corpo, rig, cfg, mats, prop):
         for i in range(32):
             bm.faces.new((a_[i], a_[(i + 1) % 32], b_[(i + 1) % 32], b_[i]))
     por('pescoco', bm, 'pele', {'neck_01': 0.7, 'head': 0.3})
+    # Its base stays with the trunk: turning with the head, it came out over the jacket in the launch.
+    grupo = {n: pecas[-1].vertex_groups.get(n) or pecas[-1].vertex_groups.new(name=n) for n in ('spine_03', 'neck_01', 'head')}
+    for v in pecas[-1].data.vertices:
+        tronco = 0.85 * (1 - soltos.suave((v.co.z - ini.z) / (fim.z - ini.z) / 0.4))
+        for n, k in (('spine_03', tronco), ('neck_01', 0.7 * (1 - tronco)), ('head', 0.3 * (1 - tronco))):
+            grupo[n].add([v.index], k, 'REPLACE')
     for lado in (-1, 1):
         # From the brow to the base of the nose, at the tragion (the origin of the skull).
         centro = c + Vector((lado * 1.07, 0.06, -0.12)) * W
@@ -2025,7 +2039,9 @@ def acessorios(corpo, rig, cfg, mats, prop):
         por(f'risco{i}', bm, 'pele')
     # Stand collar, higher on the left, zipped off center; cream inside. `gola.altura` below 0.5 is a crew neck.
     gola = cfg['traje']['gola']
-    if 'abre' in gola:
+    if gola.get('ribana'):
+        pass  # cut on the shirt itself
+    elif 'abre' in gola:
         figurino.gola_aberta(pescoco, W, (fim.y - ini.y) * W / (fim.z - ini.z), gola, por)
     else:
         n = 28
@@ -2063,7 +2079,7 @@ def acessorios(corpo, rig, cfg, mats, prop):
             for i in range(8):
                 bm.faces.new((x_[i], x_[(i + 1) % 8], y_[(i + 1) % 8], y_[i]))
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-        pecas.append(peca('vivo', bm, 'jaqueta', {'spine_03': 0.75, 'neck_01': 0.25}, mats))
+        pecas.append(peca('vivo', bm, cfg['traje'].get('vivo_cor', 'jaqueta'), {'spine_03': 0.75, 'neck_01': 0.25}, mats))
         # Zipper of the collar: teeth along the opening and a puller; cord ends under the hem.
         abre = math.radians(-27)
         for i in range(11 if gola.get('ziper') else 0):
@@ -2078,6 +2094,8 @@ def acessorios(corpo, rig, cfg, mats, prop):
     ctx = contexto_roupa(rig, cfg)
     costuras(co, ctx)
     figurino.vestir_por_cima(co, ctx, cfg['traje'], W)
+    if gola.get('ribana'):
+        figurino.costura_da_ribana(co, ctx, por, tubo)
     if cfg['traje'].get('abertura'):  # ribbed neck of the T-shirt
         ponto, normal = figurino.plano_decote(ctx, cfg['traje']['abertura'])
         larg = cfg['traje']['abertura']['topo'] - 0.003
@@ -2086,7 +2104,7 @@ def acessorios(corpo, rig, cfg, mats, prop):
             x = larg * (i / 7 - 1)
             zs = [co.reto(x, ponto.z + 0.05 - 0.003 * j) for j in range(50)]
             h = min((h for h in zs if h[0] is not None), key=lambda h: abs((h[0] - ponto).dot(normal)))
-            aro.append(h[0] + h[1] * 0.001)
+            aro.append(h[0] + h[1] * 0.003)
         for _ in range(3):
             aro = aro[:1] + [(p + 2 * q_ + r) / 4 for p, q_, r in zip(aro, aro[1:], aro[2:])] + aro[-1:]
         por('gola_camiseta', tubo(aro, 0.0048, 8, 0.8), 'camiseta', {'spine_03': 1.0})

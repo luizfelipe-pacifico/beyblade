@@ -34,7 +34,7 @@ Limites das articulações em [`ANATOMIA.md`](../docs/personagens-3d/ANATOMIA.md
 - Peitoral masculino sob camiseta é **uma placa larga e plana**, de logo abaixo da clavícula até 10 cm do ombro, e dali o pano desce reto. Um único ponto alto, em qualquer altura, vira peito de mulher no 3/4. Sem sulco no meio.
 - A lateral da camisa é uma linha só, da axila à barra, fechando uns 4%.
 - Manga curta é um tubo de largura única; seguir o braço a estrangula acima da barra.
-- Costuras (D-096): ombro, cava, lateral e manga se encontram na axila; nenhuma passa sobre o peito.
+- Costuras (D-096): ombro, cava, lateral e manga se encontram na axila; nenhuma passa sobre o peito. A cava fica exatamente na divisa da cor da manga, sobre a junta do ombro (`plano_da_cava`, D-107): o usuário já corrigiu isso duas vezes.
 - Cortes de cor (faixa, barra) **depois** do caimento; antes, saem em zigue-zague.
 
 ## Tênis

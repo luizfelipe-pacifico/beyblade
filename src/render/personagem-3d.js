@@ -19,6 +19,7 @@ import { CLIPES, ENQUADRAMENTO, ENQUADRAMENTOS, luzes } from '../content/persona
 
 const ESPESSURA = { px: 1.7, max: 0.0045 }; // traço de anime (D-101): em pontos da tela, igual de perto e de longe
 const FILETE = { px: 3, max: 0.008 }; // luz do jogador em volta do traço
+const RECUO_PELE = 0.008; // m
 const SOMBRA = 2048; // lado do mapa de sombra: ~1 mm por ponto no corpo todo
 const DPR_MAX = 1.5; // GPU integrada (ARCHITECTURE §8)
 
@@ -52,11 +53,12 @@ function sombraDeContato() {
 // Casca do contorno (inverted hull): mesma malha e esqueleto, só as faces de trás, inflada.
 // Com `fundo`, a casca vai para trás de tudo e só aparece em volta da silhueta: é o filete na cor
 // do jogador, que separa o traço escuro do fundo escuro sem riscar o desenho por dentro.
-function contorno(mesh, ponto, { cor = null, espessura = ESPESSURA, fundo = false } = {}) {
+export function contorno(mesh, ponto, { cor = null, espessura = ESPESSURA, fundo = false } = {}) {
   // Sem cor pedida, a borda é a própria peça escurecida: preto só onde a peça já é escura.
   const mat = new MeshBasicMaterial({ color: cor ?? mesh.material.color.clone().multiplyScalar(0.16), map: cor ? null : mesh.material.map, side: BackSide });
   // Sem chave própria, o three reusa o programa entre as duas cascas (o texto da função é igual).
-  mat.customProgramCacheKey = () => `contorno-${espessura.px}-${fundo}`;
+  const recuo = !fundo && mesh.material.name === 'pele';
+  mat.customProgramCacheKey = () => `contorno-${espessura.px}-${fundo}-${recuo}`;
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uPonto = ponto;
     // Depois do esqueleto: antes dele, a normal já girada era girada de novo e a borda sumia nos braços.
@@ -65,6 +67,11 @@ function contorno(mesh, ponto, { cor = null, espessura = ESPESSURA, fundo = fals
       `#include <skinning_vertex>
 transformed += normalize(objectNormal) * min(${espessura.max.toFixed(4)}, ${espessura.px.toFixed(1)} * uPonto * -(modelViewMatrix * vec4(transformed, 1.0)).z);`,
     );
+    // Dobra rasa do rosto (bochecha com a boca aberta) não ganha traço: a casca da pele recua na profundidade
+    // e só aparece onde há um vão de verdade atrás, como do queixo para o pescoço.
+    if (recuo) shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+vec4 atras = projectionMatrix * vec4(mvPosition.xy, mvPosition.z - ${RECUO_PELE.toFixed(4)}, 1.0);
+gl_Position.z = atras.z / atras.w * gl_Position.w;`);
     if (fundo) shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\ngl_Position.z = gl_Position.w * 0.9999;');
   };
   const casca = mesh.isSkinnedMesh ? new SkinnedMesh(mesh.geometry, mat) : mesh.clone();

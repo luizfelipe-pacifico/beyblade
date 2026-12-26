@@ -122,6 +122,21 @@ def cava(ctx, lado, sai):
     return a + Vector((LADO[lado] * sai, 0, 0))
 
 
+AXILA = -0.075  # height of the armpit from the joint of the shoulder
+
+
+def plano_da_cava(ctx, lado):
+    """Where the sleeve is sewn to the trunk (point, normal to the sleeve): the change of color and the drawn seam are
+    the same line, over the joint of the shoulder. The user marked it on the shirt of Max (D-107)."""
+    raglan = ctx['traje'].get('raglan')
+    if raglan:  # the sleeve goes up to the collar: from the armpit to the side of the neck
+        a, s = ctx['osso'](f'upperarm_{lado}')[0], LADO[lado]
+        baixo, alto = Vector((a.x - s * 0.004, a.y, a.z + AXILA)), Vector((s * raglan, a.y, ctx['gola']))
+        d = alto - baixo
+        return baixo + d * 0.45, Vector((s * d.z, 0, -s * d.x)).normalized()
+    return cava(ctx, lado, 0.004), Vector((LADO[lado], 0, 0.12)).normalized()
+
+
 def no_ombro(ctx, lado, co):
     """Where an armhole may cut: the arm and the corner of the shoulder, not the side of the chest."""
     a, _ = ctx['osso'](f'upperarm_{lado}')
@@ -178,13 +193,98 @@ def recolorir_mangas(bm, ordem, osso, ctx):
     for l in 'lr':
         a, b = ctx['osso'](f'upperarm_{l}')
         braco = (f'upperarm_{l}', f'lowerarm_{l}')
-        eixo = Vector((LADO[l], 0, 0.12)).normalized()
-        ombro = cava(ctx, l, 0.004)
-        perto = lambda f, l=l: f.material_index in (ix('jaqueta'), ix('painel')) and (no_ombro(ctx, l, f.calc_center_median()) or all((osso(v) or '') in braco for v in f.verts))
+        ombro, eixo = plano_da_cava(ctx, l)
+        do_braco = lambda f: any((osso(v) or '') in braco for v in f.verts) and f.calc_center_median().x * LADO[l] > abs(a.x) + 0.004
+        if ctx['traje'].get('raglan'):  # below the armpit only the arm itself: a wide trunk took the color down its side
+            onde = lambda f: (lambda m: m.x * LADO[l] > 0 and m.z > a.z + AXILA)(f.calc_center_median()) or do_braco(f)
+        else:
+            onde = lambda f: no_ombro(ctx, l, f.calc_center_median()) or all((osso(v) or '') in braco for v in f.verts)
+        perto = lambda f: f.material_index in (ix('jaqueta'), ix('painel')) and onde(f)
         cortar(bm, perto, ombro, eixo)
         for f in bm.faces:
-            if perto(f) and (f.calc_center_median() - ombro).dot(eixo) > 0:
+            if perto(f) and (f.calc_center_median() - ombro).dot(eixo) > 0 or ctx['traje'].get('raglan') and perto(f) and f.calc_center_median().z < a.z + AXILA:
                 f.material_index = ix('manga')
+
+
+def riscar(bm, vale, campo):
+    """Cuts the faces in `vale` along the line where `campo` is zero."""
+    novos = []
+    for e in list({e for f in bm.faces if vale(f) for e in f.edges}):
+        a, b = e.verts
+        ca, cb = campo(a.co), campo(b.co)
+        if (ca < 0) == (cb < 0) or min(abs(ca), abs(cb)) < 1e-5:
+            continue
+        x0, x1, p, q = 0.0, 1.0, a.co.copy(), b.co.copy()
+        for _ in range(14):
+            m = (x0 + x1) / 2
+            x0, x1 = (m, x1) if (campo(p.lerp(q, m)) < 0) == (ca < 0) else (x0, m)
+        novos.append(bmesh.utils.edge_split(e, a, (x0 + x1) / 2)[1])
+    if novos:
+        bmesh.ops.connect_verts(bm, verts=novos)
+
+
+def _ribana(ctx):
+    """Knitted collar cut on the shirt (`gola.ribana`: inner and outer radius in meters): both edges are where a ball
+    around the base of the neck meets the cloth."""
+    return ctx['osso']('neck_01')[0] + Vector((0, 0.012, 0.03)), ctx['traje']['gola']['ribana']
+
+
+def campo_da_ribana(ctx, co, raio):
+    """Negative inside the edge of that radius. With `gola.v` (how deep the point goes, in meters) the front is a V, as
+    in the pattern of a shirt: two straight lines from the sides of the neck to a mitered point; the back stays round."""
+    c, raios = _ribana(ctx)
+    d, v = co - c, ctx['traje']['gola'].get('v')
+    bola = d.length - raio
+    if not v:
+        return bola
+    bico = abs(d.x) + max(0.0, -d.z) * raios[0] / v - raio
+    return bola + (bico - bola) * suave(-d.y / 0.03)
+
+
+def na_ribana(ctx, p):
+    if not ctx['traje']['gola'].get('ribana'):
+        return False
+    return campo_da_ribana(ctx, p, _ribana(ctx)[1][1]) < 0
+
+
+def gola_de_ribana(bm, ordem, ctx):
+    ix = ordem.index
+    c, (dentro, fora) = _ribana(ctx)
+    pano = lambda f: f.material_index in (ix('jaqueta'), ix('painel'), ix('manga'), ix('contorno')) and (f.calc_center_median() - c).length < fora + 0.08
+    if ctx['traje']['gola'].get('v'):  # a line down the middle, so that the point of the V is a real corner
+        riscar(bm, lambda f: pano(f) and f.calc_center_median().y < c.y, lambda co: co.x)
+    for raio in (fora, dentro):
+        riscar(bm, pano, lambda co: campo_da_ribana(ctx, co, raio))
+    for f in bm.faces:
+        if pano(f):
+            m = f.calc_center_median()
+            if campo_da_ribana(ctx, m, fora) < 0:
+                f.material_index = ix(ctx['traje'].get('gola_cor', 'manga')) if campo_da_ribana(ctx, m, dentro) > 0 else ix('pele')
+
+
+def costura_da_ribana(co, ctx, por, tubo):
+    """The rolled inner edge of the collar and the seam that joins it to the shirt."""
+    c, raios = _ribana(ctx)
+    mats = co.corpo.data.materials
+    pano = {mats.find(n) for n in ('jaqueta', 'painel', 'manga', ctx['traje'].get('gola_cor', 'manga'))}
+    n, aneis = 60, []
+    for raio in raios:
+        anel = []
+        for i in range(n):
+            g, melhor = 2 * math.pi * i / n, None
+            for j in range(120):  # from straight down, deep in the trunk, to up beside the neck
+                k = 0.15 + 2.0 * j / 119
+                h = co.de_dentro(c, Vector((math.sin(g) * math.sin(k), -math.cos(g) * math.sin(k), -math.cos(k))), 0.4)
+                if h[0] is not None and co.corpo.data.polygons[h[2]].material_index in pano and (melhor is None or abs(campo_da_ribana(ctx, h[0], raio)) < abs(campo_da_ribana(ctx, melhor[0], raio))):
+                    melhor = h
+            if melhor:
+                anel.append(melhor)
+        m = len(anel)
+        for _ in range(4):
+            anel = [h if i == 0 and ctx['traje']['gola'].get('v') else ((anel[i - 1][0] + 2 * h[0] + anel[(i + 1) % m][0]) / 4, *h[1:]) for i, h in enumerate(anel)]
+        aneis.append(anel + anel[:1])
+    co.traco('ribana_costura', aneis[1], 0.0026, 'jaqueta_linha', False)
+    por('ribana_borda', tubo([h[0] + h[1] * 0.0015 for h in aneis[0]], 0.0055, 8, 0.8), ctx['traje'].get('gola_cor', 'manga'), {'spine_03': 0.85, 'neck_01': 0.15})
 
 
 def faixa_na_manga(bm, ordem, osso, ctx, faixa):
