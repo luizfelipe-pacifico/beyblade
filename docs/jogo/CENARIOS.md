@@ -296,7 +296,7 @@ Locais confirmados nas fontes que podem virar cenário depois:
 
 ## Arenas em 3D (D-127, D-129)
 
-`npm run art:arenas3d [-- <arena>]` modela com `gerar.py` e grava `public/3d/arenas/<arena>.glb`; o `.blend` fica em `assets/3d/arenas/<arena>/` (fora do git). Prévia: `/design-system/arenas-3d`, com `?arena=<arena>&vista=<vista>` (nomes em `src/content/arenas-3d.js`).
+`npm run art:arenas3d [-- <arena>]` modela com `gerar.py` e grava `public/3d/arenas/<arena>.glb`; o `.blend` fica em `assets/3d/arenas/<arena>/` (fora do git). Prévia: `/design-system/arenas-3d`, com `?arena=<arena>&vista=<vista>&placar=1-0` (nomes em `src/content/arenas-3d.js`).
 
 | Parte | O que é | Medida |
 | --- | --- | --- |
@@ -314,6 +314,8 @@ A tigela é a mesma em todos os cenários (`base.py`, com as medidas de `prototi
 **Para um cenário novo:** esboce em [`ESBOCOS_CENARIOS_3D.md`](ESBOCOS_CENARIOS_3D.md) a partir dos prints, escreva a função em `cenarios.py`, acrescente nome e luz em `ARENAS_3D` e gere. Depois olhe na prévia as vistas "Cenário" e "Lado da câmera", porque o lugar precisa fechar nos dois sentidos.
 
 **Lugar dos bladers:** `c.bladers()` põe `entrada_1`, `blader_1`, `entrada_2` e `blader_2` no modelo (e `caminho_N_i`, se houver degraus). O gerador para com erro se faltar chão ou houver algo no meio do caminho.
+
+**Placar (D-132):** `c.placar(centro, largura, moldura)` põe no modelo a peça `placar`, sempre 2,2 vezes mais larga que alta. O jogo desenha nela (`src/render/placar-3d.js`) com `arena.placar({ bladers, wins })`; ao fim da rodada basta `{ wins }`. Nada pode ficar entre ele e a vista "Cenário".
 
 **O nome do material diz como o jogo o desenha:** `ceu` (sem luz nem sombra), `tela` (aceso), `recorte` (fundo vazado: plateia e alambrado).
 

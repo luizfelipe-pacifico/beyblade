@@ -169,6 +169,8 @@ def piscina_publica(c):
     base.montar(c.raiz, dict(linhas=c.mat('est_linha', '#0f6b2c', rug=.5), piso='boia_piso', parede='boia_escura', borda='boia', saidas='boia_escura', base='boia_escura'), z=z)
     for zz, r in ((z + .05, 1.06), (z + .17, 1.05)):
         c.girado('boia', [(r + .11 * math.cos(t), zz + .085 * math.sin(t)) for t in np.linspace(0, -math.tau, 11)], n=60)
+    c.mat('placar_pe', '#2f6fb0', rug=.6)
+    c.placar((0, 12.45, 3.5), 5.2, 'placar_pe')
     c.bladers()
 
 
@@ -244,6 +246,8 @@ def parque_lago_cachoeira(c):
     caixote(c, 'madeira', -.42, 0, 0, (.8, 1.2, .3), 4)
     caixote(c, 'madeira', .42, .02, 0, (.8, 1.1, .3), -3)
     estadio_cinza(c, .3)
+    c.mat('placar_pe', '#4a5a66', rug=.6)
+    c.placar((-3.4, 3.1, 1.95), 2.5, 'placar_pe', pes=chao(-3.4, 3.1) - .05)
     c.bladers(entrada=6.5)
 
 
@@ -251,6 +255,7 @@ def terraco_blade_sharks(c):
     c.cupula(K.ceu('#0f4fae', '#2f86d6', '#a9d6f2', '#f4fbff', '#9fc4e8', cobre=.47, silhuetas=[('#6f93b5', 4, 1.3), ('#5d8a72', 2.2, 1.1)], predios=(['#9fb2c4', '#b9c6d2', '#8ea3b8', '#c9ccd0'], 6), seed=7))
     c.mat('laje', img=K.juntas(K.pintado('#a9b8c6', '#bccad6', '#d3dde4', seed=1), 2, 2, '#7f909f', .007, .8), metros=4)
     c.mat('degrau', img=K.pintado('#6f86a6', '#8399b6', '#97abc4', seed=2, n=256), metros=2)
+    c.mat('costela', '#25407e', rug=.6)  # the render gives no shadow to this name
     c.mat('mureta', img=K.pintado('#8d9aa6', '#a3b0ba', '#b4c0c8', seed=3, n=256), metros=2)
     c.mat('salmao', img=K.pintado('#c98f6c', '#dba583', '#e9ba98', seed=4), metros=3)
     c.mat('laje_casa', '#6d6a78')
@@ -339,6 +344,8 @@ def terraco_blade_sharks(c):
     caixote(c, 'madeira', -.42, 0, 0, (.8, 1.2, .3), 4)
     caixote(c, 'madeira', .42, .02, 0, (.8, 1.1, .3), -3)
     estadio_cinza(c, .3)
+    c.mat('placar_pe', '#2c7a5c', rug=.6)
+    c.placar((1.2, 6.05, 2.35), 3.2, 'placar_pe')
     c.bladers(entrada=6.8)
 
 
@@ -433,6 +440,8 @@ def bb_shop(c):
             q = math.radians(a)
             c.faces('est_rosa', [(r * math.cos(q), r * math.sin(q), h) for r, h in ((.846, topo + .05), (.842, topo + .19), (.9, topo + .19), (.93, topo + .1), (.93, topo + .02))], [(0, 1, 2, 3, 4)])
     c.girado('est_cinza', [(.95, z + .01), (1.12, .1), (1.14, 0)], n=48, lados=12)
+    c.mat('placar_pe', '#5c6b74', rug=.6)
+    c.placar((1.85, 5.08, 2.62), 2.6, 'placar_pe')
     c.bladers(entrada=6.2)
 
 
@@ -546,6 +555,10 @@ def becos_hong_kong(c):
     for s in (-1, 1):
         h = z + BEIRA - .05
         c.tubo('ferro_claro', [(s * (.99 + .16 * math.sin(t)), -.2 * math.cos(t), h + .05 * math.sin(t)) for t in np.linspace(0, math.pi, 9)], .024, 8)
+    c.mat('placar_pe', '#8a3a24', rug=.6)
+    c.placar((1, 2.62, 3.35), 2.3, 'placar_pe')
+    for x in (.2, 1.8):
+        c.bloco('metal', x - .03, x + .03, 2.66, 3.1, 3.3, 3.36)
     c.bladers(entrada=7)
 
 
@@ -578,15 +591,14 @@ def torres_da_china(c):
     c.mat('telha', img=K.ondulado('#2f7a78', '#1c4f54', 14, 2, 256), metros=1)
     c.mat('vermelho', '#a8342c')
     c.mat('ouro', '#d9a83e', rug=.4, metal=.3)
-    c.mat('tela', '#3a62c8', brilho=1)
     fora, alto = ginasio(c, 'piso', 'parede', 'degrau', gente, 9.4, 9, 'teto')
     for k in range(8):
         for t in np.linspace(.1, .92, 9):
             a = k * math.tau / 8 + .39
             r = fora * (1 - t)
             c.rocha('estrela', (r * math.cos(a), r * math.sin(a), alto + 3 + 3.3 * math.sin(t * math.pi / 2)), (.1, .1, .1), 1, 1, 0)
-    c.bloco('ouro', -2.8, 2.8, fora - 1.3, fora - 1.1, alto + .1, alto + 3.1)
-    c.bloco('tela', -2.6, 2.6, fora - 1.32, fora - 1.3, alto + .3, alto + 2.9)
+    c.bloco('ouro', -5.4, .2, fora - 1.3, fora - 1.1, alto + .7, alto + 3.5)
+    c.placar((-2.6, fora - 1.3, alto + 2.1), 5.3)
     # Octagonal stage with steps at the entrance of each blader.
     P, h = 4.4, .45
     c.girado('palco_lado', [(P, h), (P + .05, h - .06), (P + .05, 0)], n=48, lados=8)
@@ -704,6 +716,8 @@ def lago_baikal(c):
         s = g.uniform(.16, .3)
         c.caixa('gelo_bloco', (1.16 * math.cos(t), 1.16 * math.sin(t), .1), (s, s, s * 1.1), g.uniform(0, 90), g.uniform(-25, 25), .03)
     c.girado('neve', [(1.0, .22), (1.12, .13), (1.26, 0)], n=40)
+    c.mat('placar_pe', '#2f4a3a', rug=.6)
+    c.placar((-3, 4.4, 2), 2.8, 'placar_pe', pes=0)
     c.bladers(entrada=7)
 
 
@@ -716,7 +730,6 @@ def prato_de_gelo_final(c):
     c.mat('teto', img=K.pintado('#0a1218', '#111d25', seed=3, n=256), metros=5, dupla=False)
     c.mat('luz', '#eaf6ff', brilho=6)
     c.mat('moldura', '#2f7a78', rug=.5)
-    c.mat('tela', '#2b62c0', brilho=1.1)
     c.mat('palco', img=K.juntas(K.pintado('#e2cf90', '#eeddA4', '#f6eabc', seed=4), 2, 2, '#c0a865', .005, .7), metros=4, rug=.4)
     c.mat('palco_lado', '#9c8448')
     c.mat('octogono', img=K.pintado('#1c6ea8', '#2783bf', '#3093cf', seed=5, n=256), metros=4, rug=.35)
@@ -731,10 +744,10 @@ def prato_de_gelo_final(c):
         for t in np.linspace(.1, .8, 8):
             r = fora * (1 - t) * .97
             c.rocha('luz', (r * math.cos(a), r * math.sin(a), alto + 2.9 + 3.3 * math.sin(t * math.pi / 2)), (.11, .11, .11), 1, 1, 0)
-    c.bloco('moldura', -3.6, 3.6, fora - 1.5, fora - 1.2, alto - .5, alto + 3)
-    c.bloco('tela', -3.2, 3.2, fora - 1.53, fora - 1.5, alto - .2, alto + 2.7)
+    c.bloco('moldura', -6.4, .8, fora - 1.5, fora - 1.2, alto - .5, alto + 3)
+    c.placar((-2.8, fora - 1.5, alto + 1.25), 6.6)
     for x in (-3, -1, 1, 3):
-        c.caixa('luz', (x, fora - 2, alto + 3.2), (1, .2, .3))
+        c.caixa('luz', (x - 2.8, fora - 2, alto + 3.2), (1, .2, .3))
     P, h = 4.6, .5
     c.girado('palco_lado', [(P, h), (P + .05, h - .08), (P + .05, 0)], n=48, lados=8)
     c.girado('palco', [(.001, h), (P, h)], n=48, lados=8)
@@ -858,6 +871,8 @@ def praia_de_treino(c):
         t = math.radians(45 * i + 22.5)
         c.caixa('est_verde', (1.06 * math.cos(t), 1.06 * math.sin(t), z + .12), (.16, .42, .3), 45 * i + 22.5, chanfro=.03)
     c.girado('est_escuro', [(1.0, z + .02), (1.08, z), (1.1, -.05)], n=48, lados=8)
+    c.mat('placar_pe', '#8a6236', rug=.6)
+    c.placar((-3.4, 4.2, 1.95), 2.6, 'placar_pe', pes=chao(-3.4, 4.2) - .05)
     c.bladers(entrada=7)
 
 
@@ -872,7 +887,6 @@ def estadio_bega(c):
     c.mat('luz', '#fffbe0', brilho=4)
     c.mat('lilas', img=K.pintado('#a9a2d2', '#bcb6e0', seed=4, n=256), metros=3)
     c.mat('escuro', '#23263a')
-    c.mat('tela', '#2f6cd0', brilho=1.1)
     c.mat('palco', img=K.pintado('#e6dfa2', '#f0eab4', '#f7f3cb', seed=5), metros=4, rug=.35)
     c.mat('palco_lado', img=K.juntas(K.pintado('#7a9c90', '#8badA0', seed=6, n=256), 2, 1, '#5f8074', .01, .7), metros=2)
     c.mat('escada', '#b8c4c8')
@@ -892,7 +906,7 @@ def estadio_bega(c):
     c.bloco('lilas', -1.6, 1.6, y0 + 1.2, y0 + 3, 4.3, 7)
     c.bloco('escuro', -1.1, 1.1, y0 + 1.15, y0 + 1.2, 4.6, 6.5)
     c.bloco('costela', -3.5, 3.5, y0 + 1, y0 + 1.5, 7, 10.6)
-    c.bloco('tela', -3.2, 3.2, y0 + .96, y0 + 1, 7.3, 10.3)
+    c.placar((0, y0 + 1, 8.8), 6.4)
     # Square stage with stairs at both sides.
     P, h = 3.6, .6
     c.bloco('palco_lado', -P, P, -P, P, 0, h - .03)
@@ -916,3 +930,97 @@ def estadio_bega(c):
     for zz in (t0 + .02, (t0 + t1) / 2, t1):
         c.girado('grade', [(.96 + .018 * math.cos(t), zz + .018 * math.sin(t)) for t in np.linspace(0, -math.tau, 7)], n=60)
     c.bladers(pontos=[(6.8, 0), (pe, 0), (P, h), (1.6, h)])
+
+
+def arena_champions(c):
+    """World Championship final of V-Force: red metal dish on a green stage, with a platform and a walkway for each blader."""
+    camisas = ['#b8483f', '#3f6fb8', '#c9a83f', '#4f9060', '#c4703a', '#c8ccd8', '#6f5aa0', '#3f8fa0']
+    gente = [c.mat(f'recorte_gente{i}', img=K.plateia(camisas, i + 31)) for i in range(4)]
+    c.mat('piso', img=K.pintado('#7fb6dc', '#93c6e8', '#a9d5f0', seed=1, n=256), metros=9, rug=.3)
+    c.mat('degrau', '#1f4796')
+    c.mat('parede', img=K.pintado('#101a38', '#16234a', seed=2, n=256), metros=5, dupla=False)
+    c.mat('teto', img=K.pintado('#080d1e', '#0d1530', seed=3, n=256), metros=5, dupla=False)
+    c.mat('pilar', '#25407e', rug=.6)
+    c.mat('costela', '#25407e', rug=.6)  # the render gives no shadow to this name
+    c.mat('mureta', img=K.pintado('#8a8cc8', '#9c9ed6', seed=4, n=256), metros=4, rug=.5)
+    c.mat('mureta_topo', '#c6c8ee', rug=.5)
+    c.mat('moldura', '#d4dcf0', rug=.4)
+    c.mat('luz', '#f4fbff', brilho=5)
+    c.mat('palco', img=K.pintado('#6fae34', '#7dbd3f', '#8fcb52', seed=5), metros=6, rug=.45)
+    c.mat('palco_beira', '#c4ec92', rug=.5)
+    c.mat('palco_lado', img=K.juntas(K.pintado('#1b3a72', '#234887', seed=6, n=256), 2, 1, '#10244a', .01, .8), metros=2)
+    # Skylight and slanted light panels: white fading into blue.
+    t = np.linspace(0, 1, 128)[:, None, None]
+    c.mat('tela_claraboia', img=np.broadcast_to(K.rgb('#2f7fd8') * (1 - t) + K.rgb('#f2fbff') * t, (128, 32, 3)).copy(), brilho=1)
+    c.mat('tela_painel', img=np.broadcast_to(K.rgb('#c4ecc0') * (1 - t) + K.rgb('#a8d8ff') * t, (128, 32, 3)).copy(), brilho=1)
+
+    R0 = 11.5
+    fora, alto = ginasio(c, 'piso', 'parede', 'degrau', gente, R0, 9, 'teto', lados=8, z0=1.6)
+    c.girado('mureta', [(R0 - .9, 0), (R0 - .9, 1.45)], n=48, lados=8)
+    c.girado('mureta_topo', [(R0 - .98, 1.4), (R0 - .98, 1.62), (R0 + .1, 1.62)], n=48, lados=8)
+    for k in range(24):
+        a = (k + .5) * math.tau / 24
+        d = (fora - .25) / math.cos((a + math.pi / 8) % (math.pi / 4) - math.pi / 8)
+        c.caixa('pilar', (d * math.cos(a), d * math.sin(a), alto + 1.5), (.5, .7, 3.6), math.degrees(a))
+        if k % 2:
+            c.cilindro('luz', ((d - .3) * math.cos(a), (d - .3) * math.sin(a), alto + 2.9), ((d - .45) * math.cos(a), (d - .45) * math.sin(a), alto + 2.8), .2, n=12)
+    for k in range(8):  # panels over the aisles
+        a = math.radians(2.5 + 45 * k)
+        if abs(math.sin(a) - 1) < .1:
+            continue
+        s = 1 / math.cos((a + math.pi / 8) % (math.pi / 4) - math.pi / 8)
+        lado, frente = K.Vector((-math.sin(a), math.cos(a), 0)) * .5, K.Vector((math.cos(a), math.sin(a), 0))
+        b, t1 = frente * ((R0 + 3.4) * s) + K.Vector((0, 0, 1.6 + 4 * .42 + .9)), frente * ((R0 + 6.9) * s) + K.Vector((0, 0, 1.6 + 8 * .42 + 1.1))
+        c.chapa('tela_painel', [b + lado, b - lado, t1 - lado, t1 + lado])
+    for r0, z0, r1, z1 in ((6.6, 6.0, 3, 6.3),):
+        for i in range(8):
+            a0, a1 = math.radians(45 * i - 22.5), math.radians(45 * i + 22.5)
+            c.chapa('tela_claraboia', [(r * math.cos(a), r * math.sin(a), alto + z) for r, a, z in ((r0, a0, z0), (r0, a1, z0), (r1, a1, z1), (r1, a0, z1))])
+            c.tubo('costela', [(r0 * math.cos(a0), r0 * math.sin(a0), alto + z0 - .05), (r1 * math.cos(a0), r1 * math.sin(a0), alto + z1 - .05)], .07, 5)
+        for f in (0, .33, .66, 1):
+            r, z = r0 + (r1 - r0) * f, z0 + (z1 - z0) * f - .05
+            c.tubo('costela', [(r * math.cos(math.radians(45 * i - 22.5)), r * math.sin(math.radians(45 * i - 22.5)), alto + z) for i in range(9)], .05, 5)
+    c.girado('luz', [(3, alto + 6.28), (.01, alto + 6.28)], n=48, lados=8)
+
+    # The big screen of the anime, which leans over the crowd, is the scoreboard.
+    c.placar((0, 14.3, 7.6), 9, 'moldura', tomba=8)
+    for x in (-2.6, 2.6):
+        c.bloco('pilar', x - .2, x + .2, 15, 15.4, 1.6, 6)
+
+    # Stage: the square, a platform for each blader and the walkway between them.
+    PX, PY, h, A, B = 3.4, 2.8, .5, 7, 8.7
+    c.bloco('palco_lado', -PX, PX, -PY, PY, 0, h - .03)
+    c.bloco('palco_beira', -PX - .05, PX + .05, -PY - .05, PY + .05, h - .03, h)
+    c.bloco('palco', -PX + .14, PX - .14, -PY + .14, PY - .14, h, h + .004)
+    for s in (-1, 1):
+        a, b = sorted((s * PX, s * A))
+        c.bloco('palco_lado', a, b, -.6, .6, 0, h)
+        a, b = sorted((s * A, s * B))
+        c.bloco('palco_lado', a, b, -.95, .95, 0, h - .03)
+        c.bloco('palco_beira', a - .04, b + .04, -.99, .99, h - .03, h)
+        c.bloco('palco', a + .1, b - .1, -.85, .85, h, h + .004)
+    pe = c.escada('palco_lado', B, h, 4, .8, .28)
+    c.bloco('moldura', -1.9, 1.9, 7.4, 8, .74, .8)  # table of the judges
+    c.bloco('palco_lado', -1.8, 1.8, 7.45, 7.5, 0, .74)
+    for x in (-1.35, -.45, .45, 1.35):
+        c.bloco('degrau', x - .22, x + .22, 8.2, 8.6, .4, .46)
+        c.bloco('degrau', x - .22, x + .22, 8.56, 8.62, .46, 1)
+
+    # The dish: polished red metal, with the light opening in fans from the centre.
+    n = 1024
+    y, x = np.mgrid[0:n, 0:n] / n * 2 - 1
+    a, r = np.arctan2(y, x), np.hypot(x, y)
+    leque = sum(f * np.exp(-((np.angle(np.exp(1j * (a - math.radians(g)))) / math.radians(w)) ** 2)) for g, w, f in ((128, 26, 1), (38, 17, .55), (-62, 30, .62), (-160, 16, .34)))
+    leque = leque * (.55 + .45 * K.suave(r, 0, .75)) * (.93 + .07 * np.sin(r * 190 + 3 * np.sin(r * 31)))
+    c.mat('est_piso', img=K.paleta(np.clip(leque, 0, 1), ['#6d0d12', '#a81a16', '#cf3a1a', '#ee7a2c', '#ffc468'], 0), rug=.28, metal=.15)
+    c.mat('est_vermelho', '#a3241a', rug=.35, metal=.2)
+    c.mat('est_ouro', '#eda03a', rug=.3, metal=.3)
+    c.mat('est_escuro', '#4a1010', rug=.6)
+    c.mat('est_corpo', '#b8481f', rug=.45, metal=.15)
+    z = h + .06
+    base.montar(c.raiz, dict(linhas=c.mat('est_linha', '#ffe6a8', rug=.5), piso='est_piso', parede='est_vermelho', borda='est_ouro', saidas='est_escuro'), casco=None, z=z)
+    c.girado('est_corpo', [(1.0, z + BEIRA - .012), (1.05, z + BEIRA - .03), (1.09, h)], n=72)
+    for i in range(18):
+        a = i / 18 * math.tau
+        c.caixa('est_escuro', (1.072 * math.cos(a), 1.072 * math.sin(a), h + .13), (.035, .022, .25), math.degrees(a))
+    c.bladers(pontos=[(10.4, 0), (pe, 0), (B, h), (1.6, h)])

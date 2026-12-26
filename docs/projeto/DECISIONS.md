@@ -15,6 +15,17 @@ Formato:
 
 ---
 
+## D-132: Arena Champions e placar em todas as arenas 3D
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário; continua a D-129)
+- Contexto: o usuário pediu o cenário do maior torneio, "aquele que a arena é vermelha", com o nome Arena Champions, e um placar nas arenas com os dois bladers da batalha e os pontos deles.
+- Decisão:
+  - `arena-champions` é a final do Mundial do V-Force (ep. 49 a 51): prato vermelho metálico, palco verde e, de cada lado, a plataforma e a passarela por onde o blader chega;
+  - toda arena 3D tem um placar no ambiente: o telão, onde o anime tem um, ou um painel no estilo do lugar;
+  - o placar mostra nome, retrato e rodadas vencidas de cada um, o P1 à esquerda, com os mesmos dados da partida (`state.wins`, melhor de 3).
+- Consequências: o placar funciona na prévia e fica pronto para a batalha, que ainda usa a arena 2D. A Arena Champions só existe em 3D: para entrar no sorteio do jogo falta a regra e o cenário 2D.
+
 ## D-131: a folha corrigida das nove cabeças é o mínimo do elenco; cabelo liso e olho sem sombra
 
 - Data: 2026-12-26

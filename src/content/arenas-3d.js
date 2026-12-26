@@ -1,5 +1,5 @@
-// 3D arenas: the grey base (D-127) and the ten scenarios of the anime around it (D-129; docs/jogo/ESBOCOS_CENARIOS_3D.md).
-// The slugs of the scenarios are the ones of src/content/cenarios.js.
+// 3D arenas: the grey base (D-127) and the scenarios of the anime around it (D-129; docs/jogo/ESBOCOS_CENARIOS_3D.md).
+// The slugs of the scenarios are the ones of src/content/cenarios.js; arena-champions exists only in 3D for now (D-132).
 //
 // luz: `sol` position, colour and strength; `ambiente` sky and ground colours and strength; `reflexo` of the room;
 //      `nevoa` colour and start/end in meters; `fundo` colour behind everything; `neve` falling flakes.
@@ -16,7 +16,8 @@ export const ARENAS_3D = {
   'lago-baikal': { nome: 'Lago Baikal congelado', luz: { ...DIA, sol: [-8, 8, 4], cor: '#f2f7ff', forca: 1.9, ambiente: ['#cfe4fa', '#9fc0d6', 1.05], nevoa: ['#cfe4f2', 26, 85] } },
   'prato-de-gelo-final': { nome: 'Prato de gelo da final', atras: { de: [3.6, 2, -1.9], para: [-0.8, 0.9, 0.9], fov: 62 }, luz: { sol: [7, 8, 3], cor: '#dcebff', forca: 2.8, ambiente: ['#a9c6ea', '#2c4a58', 0.8], reflexo: 0.25, nevoa: null, fundo: '#070d14', neve: true } },
   'praia-de-treino': { nome: 'Praia de treino', luz: { ...DIA, forca: 2.3, ambiente: ['#c4e2ff', '#c49a68', 1] } },
-  'estadio-bega': { nome: 'Estádio da BEGA', luz: { sol: [-7, 8, -3], cor: '#fffdf2', forca: 2.5, ambiente: ['#eceaff', '#a3b3ae', 0.75], reflexo: 0.35, nevoa: null, fundo: '#2b3336' } },
+  'estadio-bega': { nome: 'Estádio da BEGA', lugar: { de: [-2.6, 1.9, 7.4], para: [0.1, 2.3, -0.6], fov: 62 }, luz: { sol: [-7, 8, -3], cor: '#fffdf2', forca: 2.5, ambiente: ['#eceaff', '#a3b3ae', 0.75], reflexo: 0.35, nevoa: null, fundo: '#2b3336' } },
+  'arena-champions': { nome: 'Arena Champions', lugar: { de: [-2.6, 2.2, 7.4], para: [0.1, 2.1, -0.6], fov: 60 }, atras: { de: [3.6, 2, -2.2], para: [-0.8, 0.9, 0.9], fov: 62 }, luz: { sol: [-6, 9, 4], cor: '#f4faff', forca: 2.7, ambiente: ['#b4cef4', '#4a6a58', 0.8], reflexo: 0.4, nevoa: null, fundo: '#070b18' } },
 };
 export const LUZ_BASE = { sol: [-1.6, 2.2, 1.1], cor: '#ffffff', forca: 2.2, ambiente: ['#ffffff', '#77797d', 0.5], reflexo: 0.45, nevoa: null, fundo: null };
 

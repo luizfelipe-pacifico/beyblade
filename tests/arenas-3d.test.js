@@ -39,7 +39,7 @@ for (const slug of Object.keys(ARENAS_3D)) {
     const nomes = doc.getRoot().listNodes().filter((n) => n.getMesh()).map((n) => n.getName());
     const esperadas = PARTES.filter((p) => aberta || p !== 'saidas');
     // The rest is the place around: one mesh for each material.
-    assert.deepEqual(nomes.filter((n) => !n.startsWith('amb_') && n !== 'base').sort(), esperadas.filter((p) => p !== 'base').sort());
+    assert.deepEqual(nomes.filter((n) => !n.startsWith('amb_') && !['base', 'placar'].includes(n)).sort(), esperadas.filter((p) => p !== 'base').sort());
     assert.equal(nomes.some((n) => n.startsWith('amb_')), slug !== 'prototipo');
     assert.ok(contarTriangulos(doc) <= ORCAMENTOS.arenas.triangulos);
   });
@@ -85,10 +85,22 @@ for (const slug of Object.keys(ARENAS_3D)) {
     }
     assert.ok(giro.size >= 22, `only ${giro.size} of 24 directions have something to see`);
   });
+
+  test(`${slug}: has a scoreboard above the ground, facing the camera and with room for the drawing (D-132)`, () => {
+    assert.ok(no('placar'), 'placar is missing');
+    const [p] = no('placar').getMesh().listPrimitives();
+    assert.ok(p.getAttribute('TEXCOORD_0'), 'without UV the drawing does not show');
+    const cantos = pontos('placar').map(([x, y, z]) => [x, y + altura, z]);
+    const lado = (i) => Math.max(...cantos.map((c) => c[i])) - Math.min(...cantos.map((c) => c[i]));
+    assert.ok(Math.abs(lado(0) / Math.hypot(lado(1), lado(2)) - 2.2) < 0.02);
+    assert.ok(lado(0) >= 2.2 && Math.min(...cantos.map((c) => c[1])) > 0.8);
+    assert.ok(p.getAttribute('NORMAL').getElement(0, [])[2] > 0.9, 'faces the camera of the battle');
+  });
 }
 
-test('the ten scenarios are places the game already has', () => {
-  const lugares = Object.keys(ARENAS_3D).filter((s) => s !== 'prototipo');
+// arena-champions exists only in 3D for now (D-132).
+test('the scenarios are places the game already has', () => {
+  const lugares = Object.keys(ARENAS_3D).filter((s) => !['prototipo', 'arena-champions'].includes(s));
   assert.equal(lugares.length, 10);
   for (const s of lugares) assert.ok((Array.isArray(CENARIOS) ? CENARIOS.map((c) => c.slug ?? c.id) : Object.keys(CENARIOS)).includes(s), s);
 });

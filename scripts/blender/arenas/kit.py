@@ -417,6 +417,35 @@ class Cena:
                 self.bloco(mat, min(a, b), max(a, b), -larg, larg, 0, h * (n - i) / (n + 1))
         return x + passo * (n + .5)
 
+    def placar(self, centro, larg, moldura=None, pes=None, tomba=0):
+        """The scoreboard (D-132): its own object, facing the camera, always 2.2 wide to 1 high; the game draws names and points on it.
+        `moldura`: material of the frame. `pes`: height of the ground, for the one that stands on legs. `tomba`: leans over, in degrees."""
+        alt = larg / 2.2
+        if 'tela_placar' not in bpy.data.materials:
+            y = np.arange(64)[:, None, None]
+            self.mat('tela_placar', img=np.broadcast_to(np.where(y % 8 < 2, .75, 1) * rgb('#161d38'), (64, 128, 3)).copy(), brilho=1)
+        m = Matrix.Translation(centro) @ Matrix.Rotation(math.radians(tomba), 4, 'X')
+        me = bpy.data.meshes.new('placar')
+        me.from_pydata([m @ Vector((x * larg / 2, -.03, z * alt / 2)) for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1))], [], [(0, 1, 2, 3)])
+        uv = me.uv_layers.new(name='UVMap')
+        for l, q in zip(uv.data, ((0, 0), (1, 0), (1, 1), (0, 1))):
+            l.uv = q
+        me.materials.append(bpy.data.materials['tela_placar'])
+        o = bpy.data.objects.new('placar', me)
+        o.parent = self.raiz
+        bpy.context.collection.objects.link(o)
+        if moldura:
+            b = larg * .035
+            t = bmesh.new()
+            bmesh.ops.create_cube(t, size=1)
+            bmesh.ops.scale(t, vec=(larg + 2 * b, .08, alt + 2 * b), verts=t.verts)
+            self.juntar(moldura, t, m @ Matrix.Translation((0, .02, 0)))
+        if pes is not None:
+            for s in (-1, 1):
+                x, y, z = centro[0] + s * larg * .4, centro[1] + .06, centro[2] - alt / 2
+                self.cilindro(moldura, (x, y, pes), (x, y, z + .1), .035, n=8)
+                self.bloco(moldura, x - .05, x + .05, y - .35, y + .35, pes, pes + .05)
+
     # ---------- bladers ----------
     def bladers(self, entrada=6, x=1.6, piso=0, pontos=None):
         """Marks of each blader and the way in, from outside to the stadium. `pontos`: [(distance, height)] if the floor is not flat."""
