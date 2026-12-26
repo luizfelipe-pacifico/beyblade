@@ -47,7 +47,7 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - `npm run art:beys3d [-- <slug>]`: gera as beys reais em 3D, peça por peça (`scripts/blender/beys/`, D-088); prévia em `/design-system/beys-3d`
 - `npm run beys:fila [-- pegar <sessão> | terminar <slug>]`: fila das beys 3D para várias sessões em paralelo (D-093)
 - `npm run art:feras3d [-- <fera>]`: gera as feras bit em 3D, realistas (`scripts/blender/feras/`, D-095, D-099); prévia em `/design-system/feras-3d`
-- `npm run art:arenas3d [-- <arena>]`: gera as arenas em 3D a partir da base cinza (`scripts/blender/arenas/`, D-127); prévia em `/design-system/arenas-3d`
+- `npm run art:arenas3d [-- <arena>]`: gera a base cinza e os dez cenários do anime em 3D (`scripts/blender/arenas/`, D-127, D-129); prévia em `/design-system/arenas-3d`
 - `npm run art:feras-bit [-- <chip>]`: melhora a arte original dos bit chips, só no PC do usuário (D-092)
 - `npm run art:3d`: otimiza os `.glb` de `assets/3d/` (Blender/MPFB) para `public/3d/`, dentro do orçamento de GPU integrada (D-057, D-058; `docs/arte/ART.md`)
 - `npm run equipe`: mostra as sessões do Claude ativas nesta pasta, o pedido e os arquivos de cada uma (D-090)
@@ -141,6 +141,7 @@ Atualize no mesmo commit da mudança (e crie novos arquivos quando surgir um ass
 - `docs/jogo/LAUNCH.md`: lançamento no ritmo estilo Beyblade Burst app (mira, 10 batidas, energia, Lançamento Perfeito), pesquisa e contrato com o sim
 - `docs/jogo/BEY_BEHAVIOR.md`: comportamento na arena por tipo (ataque, equilíbrio, defesa, resistência) e aparência da arena estilo Burst
 - `docs/jogo/CENARIOS.md`: lugares clássicos do anime (episódio, visual, regra) e os que já viraram estádio no jogo
+- `docs/jogo/ESBOCOS_CENARIOS_3D.md`: esboço de cada cenário 3D, com o que aparece no anime (episódio e minuto) e o que é adaptação nossa
 - `docs/jogo/PLAYTEST.md`: como testar jogando (playtest automático e na tela), princípios de física e o que já foi achado
 - `docs/jogo/IA.md`: como a CPU raciocina, níveis, CPU × CPU por comando e pontos de melhoria
 - `docs/jogo/PERSONAGENS.md`: personalidade (G-Revolution), bordões e golpes com fonte (EN, JP, PT-BR) e sugestões de falas e de perfil de CPU para os 10 personagens do elenco

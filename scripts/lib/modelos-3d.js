@@ -11,8 +11,9 @@ export const ORCAMENTO_3D = { triangulos: 95000, textura: 1024 };
 const DE_PERTO = { triangulos: 75000, textura: 2048 };
 // Bit beasts (D-095): realistic skin in 4096; one on screen at a time.
 const FERA = { triangulos: 170000, textura: 4096 };
-// Arenas (D-127): on screen with two beys and their effects.
-const ARENA = { triangulos: 60000, textura: 2048 };
+// Arenas with the whole scenario around (D-127, D-129): on screen with two characters and two beys.
+// `marcas`: the empty nodes stay, because they say where each blader enters and stands.
+const ARENA = { triangulos: 130000, textura: 2048, marcas: true };
 export const ORCAMENTOS = { arenas: ARENA, beys: DE_PERTO, feras: FERA, 'feras-local': FERA };
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -89,7 +90,7 @@ export async function otimizarDocumento(doc, { sharp, orcamento = ORCAMENTO_3D }
   await MeshoptSimplifier.ready;
   const antes = contarTriangulos(doc);
   const ratio = razaoSimplificacao(antes, orcamento.triangulos);
-  const passos = [dedup(), prune(), weld()];
+  const passos = [dedup(), prune({ keepLeaves: !!orcamento.marcas }), weld()];
   // Only over budget: simplifying a model that fits would cost detail for nothing.
   if (ratio < 1) passos.push(simplify({ simplifier: MeshoptSimplifier, ratio, error: 0.01 }));
   if (sharp) {

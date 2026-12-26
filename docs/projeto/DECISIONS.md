@@ -34,6 +34,19 @@ Formato:
   - com várias sessões em paralelo, continua a D-093: a sessão que coordena faz os commits.
 - Consequências: regras e lista das que faltam em [`BEYS_3D.md`](../personagens-3d/BEYS_3D.md). Pendente: a sessão que recebeu o pedido não fez as 17, porque a IA não quis copiar o design de terceiros; propôs beys originais ou levar as 28 prontas para a batalha. O usuário ainda não escolheu.
 
+## D-129: cenários em 3D fiéis ao anime, fechados em volta e com o lugar de cada blader
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário; continua a D-127)
+- Contexto: o usuário pediu o ambiente em volta da arena, a partir de prints do anime, sem etapa de aprovação: os prints dizem se está certo. Vendo a primeira versão, gostou das torres da China, porque a arquibancada fecha o lugar, e disse que os outros "está na cara que está incompleto".
+- Decisão:
+  - cada cenário é esboçado a partir dos prints e só depois gerado, com o estádio no estilo do episódio e o lugar em volta;
+  - o lugar fecha em todas as direções: para onde a câmera virar, há algo para ver;
+  - todas as arenas têm a cruz e os dois círculos no piso, em cor que se destaca, para o jogador saber onde é o meio;
+  - há dois lugares principais, um para cada blader, frente a frente, com o caminho livre desde a entrada (`entrada_N`, `blader_N`): por ele os personagens vão andar até o estádio;
+  - a prévia troca de cenário e tem câmera livre com mouse, touchpad e teclado.
+- Consequências: esboços em [`ESBOCOS_CENARIOS_3D.md`](../jogo/ESBOCOS_CENARIOS_3D.md) e como gerar em [`CENARIOS.md`](../jogo/CENARIOS.md). Os prints ficam fora do projeto. Falta animar a caminhada e usar as arenas na batalha.
+
 ## D-128: a roupa fica sobre o corpo e nunca o deforma; olhos na distância do Tyson
 
 - Data: 2026-12-26

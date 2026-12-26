@@ -294,9 +294,9 @@ Locais confirmados nas fontes que podem virar cenário depois:
 - G-Rev ep. 23: prato de neve com totens (Kai vence Ray)
 - G-Rev ep. 34: bosque das colinas Baihuzu (Mystel)
 
-## Arena base em 3D (D-127)
+## Arenas em 3D (D-127, D-129)
 
-`npm run art:arenas3d [-- <arena>]` lê `scripts/blender/arenas/<arena>.json`, modela com `gerar.py` e grava `public/3d/arenas/<arena>.glb`; o `.blend` fica em `assets/3d/arenas/<arena>/` (fora do git). Prévia: `/design-system/arenas-3d`, com `?vista=geral|cima|batalha|corte`.
+`npm run art:arenas3d [-- <arena>]` modela com `gerar.py` e grava `public/3d/arenas/<arena>.glb`; o `.blend` fica em `assets/3d/arenas/<arena>/` (fora do git). Prévia: `/design-system/arenas-3d`, com `?arena=<arena>&vista=<vista>` (nomes em `src/content/arenas-3d.js`).
 
 | Parte | O que é | Medida |
 | --- | --- | --- |
@@ -307,4 +307,19 @@ Locais confirmados nas fontes que podem virar cenário depois:
 | `saidas` | três calhas, nos ângulos de `POCKETS` | 60 mm abaixo da beira do piso (escolha nossa) |
 | `borda`, `base` | aba e corpo do estádio | raio de 1010 mm |
 
-Para um cenário novo, depois de a base ser aprovada: copie `prototipo.json` com o nome do cenário, mude `cores`, acrescente a arena em `ARENAS_3D` (`src/content/arenas-3d.js`) e gere. O teste `tests/arenas-3d.test.js` confere partes, curva do piso e saídas de cada arena da lista.
+A tigela é a mesma em todos os cenários (`base.py`, com as medidas de `prototipo.json`); mudam materiais, corpo e parede. A BB Shop e a BEGA, que não têm ring out, usam a parede fechada.
+
+**Peças do código** (`scripts/blender/arenas/`): `base.py` faz a tigela, `kit.py` tem as texturas pintadas e as peças prontas (rocha, árvore, arquibancada, céu), e `cenarios.py` tem uma função por lugar.
+
+**Para um cenário novo:** esboce em [`ESBOCOS_CENARIOS_3D.md`](ESBOCOS_CENARIOS_3D.md) a partir dos prints, escreva a função em `cenarios.py`, acrescente nome e luz em `ARENAS_3D` e gere. Depois olhe na prévia as vistas "Cenário" e "Lado da câmera", porque o lugar precisa fechar nos dois sentidos.
+
+**Lugar dos bladers:** `c.bladers()` põe `entrada_1`, `blader_1`, `entrada_2` e `blader_2` no modelo (e `caminho_N_i`, se houver degraus). O gerador para com erro se faltar chão ou houver algo no meio do caminho.
+
+**O nome do material diz como o jogo o desenha:** `ceu` (sem luz nem sombra), `tela` (aceso), `recorte` (fundo vazado: plateia e alambrado).
+
+**Prévia:** arrastar gira; botão direito, ou Shift e arrastar, move; roda, dois dedos ou pinça aproximam; WASD ou setas andam. Os bladers aparecem só no PC do usuário (D-085).
+
+Erros já corrigidos, com teste ou conferência no gerador:
+
+- a otimização apagava os nós vazios, e com eles o lugar dos bladers (`marcas` no orçamento de `modelos-3d.js`);
+- piso com as faces para baixo recebe a sombra em listras; `girado` lê o perfil do meio para fora e de cima para baixo.
