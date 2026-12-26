@@ -145,8 +145,9 @@ Há arte para os 39 chips, das 45 beys. As fontes são as fotos da Beyblade Wiki
 - **Linha HMS** (`hms.py`): chip, discos Circle e Running Core são comuns às seis beys; só o anel é próprio. A escala sai da espessura do Circle Wide (5,1 mm na [HMS Database](https://sites.google.com/view/hmsdb/weight-disks/common-weight-disks)), que dá 38 mm ao disco. Sem base: o disco não toca nada embaixo.
 - **Dragoon MS**: anel em um quarto repetido quatro vezes, plástico sobre moldura de zinco com quatro alavancas.
 - **Dragoon MS Ultimate Version**: o plástico da Dragoon MS sobre outra moldura de zinco; `fazer_anel` da MS recebe a moldura como parâmetro.
-- **Faltam 11 das 45 jogáveis** (2026-12-26), em `npm run beys:fila`:
+- **Dranzer MS**: meio anel repetido uma vez, com os pontos em coordenadas da foto e o `centro` na ficha; `fazer_cubo` serve aos anéis de cubo de zinco.
+- **Faltam 10 das 45 jogáveis** (2026-12-26), em `npm run beys:fila`:
   - Tyson: Dragoon Grip Attacker e Master Dragoon;
-  - Kai: Dranzer MS; Ray: Driger MS; Max: Draciel Metal Ball Defenser e MS;
+  - Ray: Driger MS; Max: Draciel Metal Ball Defenser e MS;
   - Daichi: Gaia Dragoon e Gaia Dragoon MS; Tala: Wolborg 2; Bryan: Falborg; Lee: Galeon;
 - **Na batalha:** nenhuma ainda. Os modelos só aparecem nas prévias do design system.
