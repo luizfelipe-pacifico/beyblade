@@ -59,7 +59,7 @@ export function createCpu({ slot, nivel = 3, seed = 1 }) {
     const ele = state.beys[1 - slot];
     const t = state.tick * DT;
 
-    // Lançamento (D-135): marca o ângulo do tipo e confirma depois de um instante, como quem pensa.
+    // Lançamento (D-135, D-138): marca o ângulo do tipo e confirma depois de um instante, como quem pensa.
     if (state.phase === 'launch') {
       if (state.countdown !== null || state.launch[slot].pronto) return frame();
       const move = { x: cpuLaunchTilt(eu.tipo) ? 1 : -1, y: 0 };
@@ -109,6 +109,12 @@ export function createCpu({ slot, nivel = 3, seed = 1 }) {
         decidir(t, 'esquivar', 'resistência foge do contato');
         plano = [frame({ dodge: true }, norm(-dy, dx)), frame()];
         return plano.shift();
+      } else if (eu.tipo === 'attack' && eu.embalo.valor < 1 && (intencao === 'embalar' ? rnd() < 0.97 : rnd() < 0.35 * n.ousadia)) {
+        // Voltas para acumular velocidade (D-138); com o embalo cheio, mergulha.
+        decidir(t, 'embalar', 'correr em volta para ganhar velocidade');
+      } else if (eu.embalo.valor >= 1 && ele.state === 'active') {
+        if (intencao !== 'mergulhar') soltarNoEstalo = rnd() < n.precisao;
+        decidir(t, 'mergulhar', 'embalo cheio: atacar antes que as voltas joguem para fora');
       } else if (eu.dashCd <= 0 && (eu.tipo === 'attack' || eu.tipo === 'balance' || rnd() < 0.3 * n.ousadia) && dist < ALCANCE.investida && ele.state === 'active') {
         // Investida: carrega; solta no estalo se a precisão do nível deixar, e de preferência para fora.
         soltarNoEstalo = rnd() < n.precisao && paraFora > 0.2;
@@ -135,7 +141,7 @@ export function createCpu({ slot, nivel = 3, seed = 1 }) {
       // Sem mirar o crítico, solta antes de encher (como quem não espera o estalo); mirando, no estalo.
       const solta = soltarNoEstalo ? cheia && eu.perfectWindow > 0 && eu.perfectWindow < 0.06 : eu.attackCharge >= cargaSemEstalo;
       // Desiste se o oponente foi para longe antes de a carga encher.
-      if (!cheia && dist > ALCANCE.desiste) {
+      if (!cheia && dist > ALCANCE.desiste && eu.embalo.valor < 0.9) {
         decidir(t, 'orbitar', 'oponente fugiu antes da carga');
         return frame();
       }
@@ -149,6 +155,28 @@ export function createCpu({ slot, nivel = 3, seed = 1 }) {
       // Enquanto carrega, se posiciona por dentro do oponente (para o empurrão sair para fora).
       const atras = norm(eu.x - ele.x * 0.6, eu.y - ele.y * 0.6);
       return frame({ attack: true }, { x: -atras.x * 0.4, y: -atras.y * 0.4 });
+    }
+    // Errou o mergulho e sobe reto para a borda: puxa de volta, senão sai pela parede.
+    const raio = Math.hypot(eu.x, eu.y) || 1;
+    const subindo = (eu.x * eu.vx + eu.y * eu.vy) / raio;
+    if ((intencao === 'mergulhar' || intencao === 'embalar') && raio > 0.35 * R && subindo > 0.55 * PHYSICS.maxSpeed && (dx * eu.x + dy * eu.y) / raio < 0.2 * R) {
+      return frame({ attack: eu.attackCharge > 0 && eu.attackCharge < 1 }, norm(-eu.x, -eu.y));
+    }
+    if (intencao === 'mergulhar') {
+      // Desce com tudo no oponente, mirando onde ele vai estar; solta a carga já perto dele.
+      const adiante = Math.min(0.35, dist / (Math.hypot(eu.vx, eu.vy) || 1));
+      const a = Math.atan2(dy + ele.vy * adiante, dx + ele.vx * adiante) + (rnd() - 0.5) * n.mira;
+      const m = { x: Math.cos(a), y: Math.sin(a) };
+      if (eu.embalo.valor < 1) decidir(t, 'orbitar', 'embalo gasto na pancada');
+      const solta = eu.attackCharge >= 1 && dist < ALCANCE.ameaca && (!soltarNoEstalo || eu.perfectWindow > 0);
+      return frame({ attack: eu.dashCd <= 0 && !solta }, m);
+    }
+    if (intencao === 'embalar') {
+      const r = Math.hypot(eu.x, eu.y) || 1;
+      const v = Math.hypot(eu.vx, eu.vy) || 1;
+      const sentido = Math.sign(eu.x * eu.vy - eu.y * eu.vx) || eu.dir;
+      const radial = r < 0.55 * R ? 0.4 : r > 0.75 * R ? -0.6 : 0;
+      return frame({ attack: eu.embalo.valor > 0.6 && eu.dashCd <= 0 }, { x: (-eu.y / r) * sentido * 0.7 + (eu.x / r) * radial + (eu.vx / v) * 0.1, y: (eu.x / r) * sentido * 0.7 + (eu.y / r) * radial + (eu.vy / v) * 0.1 });
     }
     if (intencao === 'rondar') {
       // Ataque: sobe a rampa e corre em volta, perto da borda, longe dos bolsos.

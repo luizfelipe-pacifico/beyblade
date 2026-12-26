@@ -55,6 +55,7 @@ function hudSnapshot(state) {
       engineGear: b.engineGear,
       egUsed: b.egUsed,
       egCd: b.egCd,
+      embalo: b.embalo.valor,
       fera: b.effects.find((e) => e.fx === 'fera')?.t ?? 0,
       feraTotal: FERA.seconds,
       superUsado: b.superUsed,
@@ -149,11 +150,14 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     }
     // O vídeo do especial para a luta: `cena` guarda quem golpeia até ele acabar.
     let cena = null;
+    let passoAntes = 0;
     const jaViu = new Set();
+    const avisado = [false, false]; // "Embalo cheio!" aparece uma vez por embalo
     encerrarRef.current = () => {
       if (!cena) return;
       const { slot, nome } = cena;
       cena = null;
+      input.soltarAntes();
       setEspecial(null);
       clearTimeout(anuncioTimer);
       setAnuncio({ golpe: nome, slot, id: performance.now() });
@@ -199,6 +203,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           feraTimers.forEach(clearTimeout);
           setFeraFase([null, null]);
           renderer.iniciarRodada?.();
+          avisado.fill(false);
           renderer.placar?.({ wins: state.wins });
           // 1 a 1 no placar: entra a versão mais tensa do tema de batalha.
           tocarMusica(state.wins[0] === 1 && state.wins[1] === 1 ? 'decisiva' : 'batalha');
@@ -257,6 +262,12 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           mostrar('Engine Gear!', `${personagens[e.slot].bey} recupera giro`, 1100);
           break;
         case 'hit': {
+          e.embalo.forEach((v, i) => {
+            if (v < 0.6) return;
+            avisado[i] = false;
+            renderer.pancadaComEmbalo?.(e.x, e.y, i, Math.min(1, v));
+            input.rumble(1 - i, 1, 1, 320);
+          });
           const forca = Math.min(1, e.impact / PHYSICS.maxImpact);
           renderer.spawnSparks(e.x, e.y, e.nx, e.ny, e.impact);
           state.beys.forEach((b, i) => { if (b.guard) renderer.bateuNoEscudo?.(i, i ? -e.nx : e.nx, i ? -e.ny : e.ny); });
@@ -280,6 +291,12 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           faseDa(e.slot, 'sai');
           feraTimers[e.slot] = setTimeout(() => faseDa(e.slot, 'ativa'), FERA_SAI_MS);
           mostrar(`${FERAS_3D[personagens[e.slot].feraSlug]?.nome ?? 'Fera bit'}!`, `Tudo ${Math.round((FERA.boost - 1) * 100)}% mais forte por ${e.segundos} s. De novo para o ataque especial`, 1600);
+          break;
+        case 'embalo':
+          if (e.valor >= 1 && !avisado[e.slot] && !(e.slot === 1 && p2Maquina)) {
+            avisado[e.slot] = true;
+            mostrar('Embalo cheio!', e.traco === 'volta' ? 'Mergulhe no oponente antes de sair pela borda' : 'A próxima pancada bate mais forte', 1300);
+          }
           break;
         case 'special':
           cena = { slot: e.slot, nome: nomeDoGolpe(e.nome), desde: performance.now() };
@@ -341,7 +358,8 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       const dtReal = Math.min(MAX_FRAME, (now - last) / 1000);
       last = now;
       // Input lido uma vez por frame; as bordas (pressed) valem só no primeiro tick do frame.
-      const frames = input.poll();
+      const noMenu = pausaRef.current;
+      const frames = noMenu ? input.pollMenu() : input.poll();
       const any = (acao) => frames.some((f) => f.pressed[acao]);
 
       if (cena) {
@@ -355,7 +373,14 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           else if (any('back')) router.push('/personagens');
         }
       } else if (pausaRef.current) {
-        if (any('pause') || any('confirm')) definirPausa(false);
+        // O menu da pausa anda pelo controle e pelo teclado: a direção troca o botão em foco e ✕ aperta esse botão.
+        const passo = frames.map((f) => (Math.hypot(f.move.x, f.move.y) < 0.6 ? 0 : (Math.abs(f.move.x) > Math.abs(f.move.y) ? f.move.x : f.move.y) > 0 ? 1 : -1)).find(Boolean) ?? 0;
+        const botoes = [...document.querySelectorAll('#pausa button')];
+        const foco = Math.max(0, botoes.indexOf(document.activeElement));
+        if (passo && passo !== passoAntes) botoes[(foco + passo + botoes.length) % botoes.length]?.focus();
+        passoAntes = passo;
+        if (any('pause')) definirPausa(false);
+        else if (any('confirm')) botoes[foco]?.click();
         else if (treino && any('jump')) setPartida((n) => n + 1);
         else if (any('back')) sair();
       } else if (any('pause')) {
@@ -371,7 +396,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           // As bordas (pressed) do controle valem só no primeiro tick do frame; a CPU pensa a cada tick e
           // as bordas dela são sempre dela (tirá-las perdia o aperto do lançamento da CPU).
           const olhando = state.phase === 'battle' ? (renderer.cam?.azimute ?? 0) : 0;
-          const humanos = frames.map((f) => ({ ...f, move: comandoNaArena(f.move, olhando), pressed: primeiro ? f.pressed : {} }));
+          const humanos = noMenu ? [NEUTRAL_INPUT, NEUTRAL_INPUT] : frames.map((f) => ({ ...f, move: comandoNaArena(f.move, olhando), pressed: primeiro ? f.pressed : {} }));
           const comandos = p2Maquina ? [humanos[0], cpuP2 ? cpuP2.pensar(state) : NEUTRAL_INPUT] : humanos;
           stepMatch(state, comandos);
           primeiro = false;
@@ -400,6 +425,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     // Janela sem foco pausa a partida (ARCHITECTURE.md §3).
     const onBlur = () => ['launch', 'battle', 'finishing'].includes(state.phase) && definirPausa(true);
     window.addEventListener('blur', onBlur);
+    window.addEventListener('gamepaddisconnected', onBlur); // o controle caiu: ninguém perde a rodada por isso
     setFim(null);
     setSalvo(null);
     setPausado(false);
@@ -417,6 +443,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       clearTimeout(anuncioTimer);
       ro.disconnect();
       window.removeEventListener('blur', onBlur);
+      window.removeEventListener('gamepaddisconnected', onBlur);
       input.dispose();
       sons.stopAll();
     };
@@ -482,7 +509,14 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
 
 function Pausa({ onContinuar, onReiniciar, onSair, sairRotulo, aparelhos, onAparelho }) {
   return (
-    <div className="absolute inset-0 z-10 grid place-items-center bg-tinta/85" role="dialog" aria-modal="true" aria-labelledby="pausa-titulo">
+    <div
+      id="pausa"
+      className="absolute inset-0 z-10 grid place-items-center bg-tinta/85"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pausa-titulo"
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') e.preventDefault(); }} // o laço do jogo já aperta o botão em foco
+    >
       <div className="grid max-h-[94dvh] gap-6 overflow-y-auto bg-tinta-2 p-10">
         <h2 id="pausa-titulo" className="cartela text-5xl uppercase">
           Pausa
@@ -502,7 +536,7 @@ function Pausa({ onContinuar, onReiniciar, onSair, sairRotulo, aparelhos, onApar
         </div>
         <div className="grid gap-3">
           {aparelhos.map((a, i) => (
-            <button key={i} type="button" onClick={() => onAparelho(i)} className="flex items-center gap-3 bg-tinta-3 px-4 py-3 text-left">
+            <button key={i} type="button" onClick={() => onAparelho(i)} className="flex items-center gap-3 bg-tinta-3 px-4 py-3 text-left focus:outline focus:outline-4 focus:outline-chamada">
               <span className={cn('px-2 py-0.5 text-base font-extrabold text-tinta', i === 0 ? 'bg-p1' : 'bg-p2')}>P{i + 1}</span>
               <span className="grid"><b className="text-lg">Joga com: {APARELHOS[a].nome}</b><span className="text-sm text-texto-2">{APARELHOS[a].dica}</span></span>
             </button>
@@ -510,6 +544,9 @@ function Pausa({ onContinuar, onReiniciar, onSair, sairRotulo, aparelhos, onApar
         </div>
         <Comandos />
         <div className="flex flex-wrap gap-x-6 gap-y-2">
+          <ControlHint pad="cross" tecla="F / K">
+            Escolher
+          </ControlHint>
           <ControlHint pad="options" tecla="Esc / P">
             Continuar
           </ControlHint>

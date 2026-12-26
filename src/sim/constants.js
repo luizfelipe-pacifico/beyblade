@@ -115,6 +115,34 @@ export const FERA = {
   boost: 1.25,
 };
 
+// Ataque especial (D-137): além do golpe do tipo, a bey fica mais rápida e mais forte enquanto a aura durar.
+export const ESPECIAL = {
+  seconds: 4,
+  speed: 1.35,
+  damage: 1.3,
+};
+
+// Embalo do traçado (D-138, embalo.js). Raios em parte da arena (0 no centro, 1 na parede).
+export const EMBALO = {
+  porTracado: 1 / 3, // três voltas ou três pétalas enchem
+  semComando: 1 / 3, // até onde sobe sem o jogador guiar
+  maximo: 2, // acima de 1 é excesso: não bate mais forte e joga para fora
+  centrifuga: 0.9, // aceleração para fora com excesso cheio, em v²/r
+  mergulho: 2.5, // com embalo cheio e o direcional para o fundo, quanto a mais a bey vira
+  escapa: 0.6, // parte da velocidade em volta que, com excesso cheio, vira saída ao passar por um bolso da parede
+  velMin: 250, // mm/s: parada no fundo não conta
+  raioMin: 0.4,
+  faixa: 0.2, // quanto o raio pode variar na mesma volta
+  petalaFora: 0.42,
+  petalaMeio: 0.2,
+  petalaTempo: 2.6, // s entre duas passadas pelo meio
+  espera: 2.6, // s sem completar um traçado até começar a perder
+  perde: 0.5, // por segundo
+  velocidade: 0.35, // a mais no teto, cheio
+  empurra: 0.5, // da tração da ponta, para a frente
+  dano: 0.6, // a mais na pancada, cheio
+};
+
 // Golpe crítico (D-040): só sai com a investida perfeita. Soltar ✕ dentro de perfectWindow depois de a
 // carga encher (o "estalo" do brilho) arma o golpe por hitWindow; ele só vale se o choque for de frente
 // (direção da investida a no máximo ~12° da linha entre os centros). Aí o tipo do alvo quase não
@@ -151,6 +179,10 @@ export const ENGINE_GEAR = {
   recoverAttack: 0.6,
   cooldown: 30,
   decayAfter: 1.3,
+  // A mola fica presa na própria ponta (D-138): ao destravar, a bey dispara e corre muito até a corda acabar.
+  seconds: 4,
+  arranque: 0.55, // do teto do tipo, na hora
+  motor: 1.6, // empurrão e aderência a mais da ponta, com a mola cheia
 };
 
 // Inclinação do eixo (D-053). A bey gira quase em pé; a inclinação é a soma da rampa (o piso inclinado
@@ -166,16 +198,15 @@ export const TILT = {
   loseGrip: 0.6,
 };
 
-// Lançamento inclinado (D-080, docs/jogo/LAUNCH.md). Reto, a bey cai chapada na rampa e gira pela parte de
-// fora: é o comportamento de base. Inclinado, entra no ângulo da rampa e desce para o centro: estável e
-// econômica, mas quem vive do ataque bate mais fraco, até o efeito acabar.
+// Lançamento inclinado (D-138, docs/jogo/LAUNCH.md): o Impetuoso do anime. A bey mergulha pelo centro e faz pétalas de
+// flor, até o efeito acabar ou uma pancada forte tirá-la do traçado.
 export const BANK = {
-  fall: 0.75, // quanto a ponta deixa de empurrar a bey pela rampa (0–1)
-  speed: 0.45, // velocidade de entrada a menos
+  speed: 1.25, // velocidade de entrada
+  curva: 1.15, // rad/s que o giroscópio desvia a trajetória: o ângulo entre as pétalas
+  empurra: 0.9, // da tração da ponta, para a frente, até `corre`
+  corre: 1.0, // do teto do tipo
   halfLife: 7, // segundos até o efeito cair pela metade
-  save: 0.35, // desgaste de giro a menos
-  soft: 0.8, // golpe mais fraco, por unidade do atributo de ataque (0–1) acima de `softFrom`
-  softFrom: 0.55,
+  hit: 0.35, // o que sobra dele depois de uma pancada forte
 };
 
 // Golpe pelas costas tira mais giro; de frente tira menos e o dano se divide entre os dois (D-053).

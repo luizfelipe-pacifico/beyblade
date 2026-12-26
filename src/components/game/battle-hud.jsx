@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { feraArte, retrato } from '@/content/roster';
+import { cardBlader, cardFera, feraArte, retrato } from '@/content/roster';
+import { acenderFogo } from '@/render/fogo';
 import { nomeDoGolpe, ROTEIRO, videoDaFera } from '@/content/especiais';
 import { ROUND_SECONDS, ROUNDS_TO_WIN } from '@/sim/constants';
 import { ControlHint } from './pad-glyph';
@@ -33,15 +34,22 @@ function Jogador({ i, p, b }) {
   const giro = b?.spin ?? 1;
   return (
     <div className="hud-jogador" data-p={i + 1}>
-      <span className="hud-retrato"><img src={retrato(p.slug)} alt="" /></span>
+      <span className="hud-retrato"><Imagem src={cardBlader(p.slug)} reserva={retrato(p.slug)} /></span>
       <div className="hud-dados">
         <p className="hud-nome"><b>{p.nome}</b><span>{p.bey}</span></p>
         <Barra nome="Giro" valor={giro} tipo={giro < 0.3 ? 'perigo' : 'giro'} />
         <Barra nome={b?.escudoQuebrado ? 'Defesa quebrada, recarregando' : 'Defesa'} valor={b?.escudo ?? 1} tipo={b?.escudoQuebrado ? 'quebrada' : 'defesa'} />
+        <Barra nome={(b?.embalo ?? 0) > 1 ? 'Embalo passou do ponto: mergulhe' : 'Embalo'} valor={b?.embalo ?? 0} tipo={(b?.embalo ?? 0) > 1 ? 'excesso' : 'embalo'} />
         {b?.engineGear ? <p className="hud-extra tabular-nums">Engine Gear {b.egCd > 0 ? `em ${Math.ceil(b.egCd)} s` : 'pronto'}</p> : null}
       </div>
     </div>
   );
+}
+
+// O mesmo card da seleção e a foto da fera 3D (D-137). Existem só no PC do usuário: sem eles, vale a arte do projeto.
+function Imagem({ src, reserva }) {
+  const [falhou, setFalhou] = useState(false);
+  return <img key={src} src={falhou ? reserva : src} alt="" data-card={!falhou} onError={() => setFalhou(true)} />;
 }
 
 function Barra({ nome, valor, tipo }) {
@@ -61,7 +69,11 @@ function Fera({ i, p, b, humano, aparelho }) {
   const texto = fora ? (b.superUsado ? 'Fera em campo' : nomeDoGolpe(p.especial)) : pronto ? 'Fera bit pronta' : 'Fera bit';
   return (
     <div className="hud-fera" data-p={i + 1} data-pronto={pronto} data-fora={fora}>
-      <span className="hud-anel" style={{ '--v': v }}>{p.feraSlug ? <img src={feraArte(p.feraSlug, 'emblema')} alt="" /> : null}</span>
+      <span className="hud-anel" style={{ '--v': v }}>
+        {fora ? <Chamas /> : null}
+        {p.feraSlug ? <Imagem src={cardFera(p.feraSlug)} reserva={feraArte(p.feraSlug, 'emblema')} /> : null}
+        {fora ? <span className="hud-ponteiro" /> : null}
+      </span>
       <span className="hud-fera-texto">
         <b>{texto}</b>
         {humano && pronto ? <ControlHint pad={null} tecla={aparelho === 'controle' ? 'L1 + R1' : i ? 'I + O' : 'R + T'} /> : null}
@@ -70,9 +82,16 @@ function Fera({ i, p, b, humano, aparelho }) {
   );
 }
 
+// Com a fera em campo, o círculo pega fogo e o ponteiro dá uma volta só: quando chega ao topo, ela volta para o bit.
+function Chamas() {
+  const tela = useRef(null);
+  useEffect(() => acenderFogo(tela.current), []);
+  return <canvas ref={tela} className="hud-chamas" width="220" height="260" aria-hidden="true" />;
+}
+
 const OPCOES = [
-  { nome: 'Reto', dica: 'Cai chapada e corre pela parte de fora', giro: 0 },
-  { nome: 'Inclinado', dica: 'Desce para o centro, estável e econômica', giro: 18 },
+  { nome: 'Reto', dica: 'Relâmpago: corre em círculos por fora', giro: 0 },
+  { nome: 'Inclinado', dica: 'Impetuoso: mergulha pelo centro, em pétalas', giro: 18 },
 ];
 
 // Antes da contagem só há uma escolha: o ângulo. A força é sempre a máxima.
@@ -135,6 +154,22 @@ export function VideoEspecial({ fera, curto, parado, volume = 0.9, onFim }) {
     const t = setTimeout(() => fim.current(), 1300);
     return () => clearTimeout(t);
   }, [semVideo]);
+  // O navegador só deixa tocar com som depois de um clique ou tecla de verdade; botão de controle não conta. Nesse caso
+  // o vídeo passa mudo: antes ele ficava parado no primeiro quadro. Se ainda assim não andar, entra a arte.
+  useEffect(() => {
+    const v = video.current;
+    if (semVideo || !v) return undefined;
+    v.volume = volume;
+    v.play().catch(() => { v.muted = true; return v.play(); }).catch(() => {});
+    let antes = -1;
+    let paradas = 0;
+    const vigia = setInterval(() => {
+      paradas = v.currentTime === antes ? paradas + 1 : 0;
+      antes = v.currentTime;
+      if (paradas >= 5 && !v.ended) setSemVideo(true);
+    }, 500);
+    return () => clearInterval(vigia);
+  }, [semVideo, volume]);
   return (
     <div className="especial-video" role="img" aria-label="Ataque especial">
       {semVideo ? (
@@ -143,9 +178,8 @@ export function VideoEspecial({ fera, curto, parado, volume = 0.9, onFim }) {
         <video
           ref={video}
           src={videoDaFera(fera)}
-          autoPlay
           playsInline
-          onLoadedMetadata={(e) => { e.currentTarget.volume = volume; if (curto) e.currentTarget.currentTime = ROTEIRO.folego; }}
+          onLoadedMetadata={(e) => { if (curto) e.currentTarget.currentTime = ROTEIRO.folego; }}
           onEnded={() => fim.current()}
           onError={() => setSemVideo(true)}
         />

@@ -80,7 +80,17 @@ A simulação continua em milímetros e a 60 Hz. O render só lê: x da simulaç
 - Quando os quadros ficam lentos, a cena perde resolução (até 0,75), não quadros.
 - Medido na GPU integrada, com o Blender de outras sessões ocupando a máquina: 34 quadros por segundo na luta e de 22 a 34 com a fera em campo. **Falta medir com a máquina livre.**
 
+## Especial, holograma e painel (D-137)
+
+- **Holograma:** `Aura.feixe` (`batalha-efeitos.js`) é um cone de luz do bit chip aos ombros da fera; ela ganhou linhas e faixas que sobem (`fera-viva.js`).
+- **Aura do especial:** efeito `furia` da simulação: duas cascas de chama na cor da fera, brasas e ondas no piso. A fera cresce 55% e a câmera se afasta para caber (`meiaFera`).
+- **Engine Gear:** `prepararLuz` guarda a cor de cada peça e a acende enquanto dura o efeito `engine`.
+- **Círculo da fera:** foto em `public/cards/feras/`, fogo em partículas num canvas (`src/render/fogo.js`) e ponteiro que segue o tempo restante, parando junto com a luta.
+- **Embalo:** barra no painel, rastro quente e `pancadaComEmbalo`.
+
 ## O que deu errado e não deve voltar
+
+- **Vídeo do especial parado na imagem:** o Chrome recusa som antes de um clique ou tecla de verdade, e botão de controle não conta. `VideoEspecial` chama `play()`, tenta de novo mudo e só mostra a arte se o vídeo não andar. No Electron o som é liberado (`autoplayPolicy`).
 
 - **Efeito somado à luz some em piso claro:** no BEGA, o anel e o rastro viravam branco puro. Os efeitos usam cor normal com transparência.
 - **Câmera fora do prato:** a mureta cobria a bey do jogador.

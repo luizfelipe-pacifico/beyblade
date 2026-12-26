@@ -11,9 +11,10 @@ A cada "olhada" (o tempo de reação do nível) a CPU avalia a situação e esco
 3. **Defender** (○) contra uma investida carregada chegando, se o escudo aguenta; abaixa antes de quebrar (escudo abaixo de 35%).
 4. **Esquivar** (R1) se a investida chega e o escudo está quebrado ou fraco; a resistência também esquiva para fugir do contato.
 5. **Carregar e investir** (✕) com o oponente perto: no nível alto, mira o crítico (espera o alvo ficar entre ela e a borda e solta no estalo); sem mirar, solta antes de encher.
-6. **Mover:** a ataque ronda perto da borda, longe dos bolsos ("sobe na rampa e mergulha", como no app da Burst); defesa, resistência e equilíbrio voltam para o fundo da tigela.
+6. **Embalar e mergulhar** (só a de ataque começa; qualquer uma mergulha com o embalo cheio, D-138): corre em volta juntando velocidade e, com 100%, desce no oponente mirando onde ele vai estar. Se erra e sobe para a borda, puxa de volta.
+7. **Mover:** a ataque ronda perto da borda, longe dos bolsos ("sobe na rampa e mergulha", como no app da Burst); defesa, resistência e equilíbrio voltam para o fundo da tigela.
 
-No lançamento, escolhe o ângulo pelo tipo: defesa e resistência inclinam, ataque e equilíbrio lançam reto (`cpuLaunchTilt`, D-135). A força é a mesma para todos.
+No lançamento, escolhe o ângulo pelo tipo: todos lançam reto, menos o equilíbrio, que mergulha (`cpuLaunchTilt`, D-138). A força é a mesma para todos.
 
 Os alcances são frações da arena (`ALCANCE`), então a CPU enxerga igual em qualquer tamanho.
 

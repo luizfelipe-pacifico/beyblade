@@ -8,7 +8,7 @@ export const CAMERA = {
   semGirar: 0.16, // m: com as beys mais perto que isso, a câmera não troca de lado
   folga: 0.74, // parte da tela, do centro para o lado, que as beys podem ocupar
   frente: 0.34, // m entre a lente e a bey mais próxima
-  fera: 0.62, // m: com uma fera em campo, a câmera não chega mais perto que isso
+  fera: 1, // m: com uma fera em campo, a câmera não chega mais perto que isso (vezes o tamanho dela)
   suave: 7, // por segundo
   abre: 9, // por segundo, quando uma bey está saindo do quadro
 };
@@ -25,7 +25,7 @@ export function criarCamera({ perseguir = false } = {}) {
 export const frenteDe = (azimute) => ({ x: Math.sin(azimute), z: -Math.cos(azimute) });
 
 // p1 e p2: { x, z }. `perto` (0 a 1) aproxima no golpe forte. `ja` corta para o lugar, sem suavizar.
-export function moverCamera(c, p1, p2, dt, { perto = 0, aspecto = 16 / 9, fera = false, ja = false } = {}) {
+export function moverCamera(c, p1, p2, dt, { perto = 0, aspecto = 16 / 9, fera = 0, ja = false } = {}) {
   const m = c.perseguir ? CAMERA.perseguir : CAMERA.dividida;
   const [dx, dz] = [p2.x - p1.x, p2.z - p1.z];
   const sep = Math.hypot(dx, dz);
@@ -43,7 +43,7 @@ export function moverCamera(c, p1, p2, dt, { perto = 0, aspecto = 16 / 9, fera =
   const largura = Math.tan((CAMERA.fov * RAD) / 2) * aspecto * CAMERA.folga;
   const plano = Math.cos(c.altura * RAD); // inclinada, a câmera está mais perto no plano
   let d = m.perto * (1 - 0.3 * perto);
-  if (fera) d = Math.max(d, CAMERA.fera);
+  if (fera) d = Math.max(d, CAMERA.fera * fera);
   for (const p of [p1, p2]) {
     const [x, z] = [p.x - c.x, p.z - c.z];
     const fundo = x * olha.x + z * olha.z;

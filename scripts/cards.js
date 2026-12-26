@@ -7,6 +7,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { roster } from '../src/content/roster.js';
 import { CENARIOS } from '../src/content/cenarios.js';
+import { FERAS_3D } from '../src/content/feras-3d.js';
 
 const raiz = path.join(import.meta.dirname, '..');
 // Beys que têm modelo 3D (npm run art:beys3d).
@@ -26,6 +27,7 @@ const TIPOS = {
   bladers: { slugs: roster.map((c) => c.slug), proporcao: 3 / 4 },
   arenas: { slugs: CENARIOS.map((c) => c.slug), proporcao: 4 / 3 },
   beys: { slugs: beys3d(), proporcao: 1 },
+  feras: { slugs: Object.keys(FERAS_3D), proporcao: 1 }, // rosto da fera 3D, para o painel da batalha (D-137)
 };
 
 rmSync(path.join(raiz, 'public', 'cards'), { recursive: true, force: true });

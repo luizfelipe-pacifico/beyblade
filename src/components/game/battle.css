@@ -144,6 +144,8 @@
   background: var(--tinta-2);
   clip-path: inherit;
 }
+/* O card é de corpo quase inteiro: no painel, fecha no rosto. */
+.hud-retrato img[data-card='true'] { width: 6.1rem; height: 6.8rem; object-position: 45% 6%; transform: scale(1.55); transform-origin: 45% 14%; clip-path: none; }
 .hud-dados { flex: 1; display: grid; gap: 0.35rem; min-width: 0; }
 .hud-jogador[data-p='1'] .hud-dados { margin-left: -0.9rem; }
 .hud-jogador[data-p='2'] .hud-dados { margin-right: -0.9rem; }
@@ -167,6 +169,10 @@
 .hud-barra i { display: block; height: 100%; background: linear-gradient(#fff8 0 30%, transparent 45%), var(--cor); transform-origin: 0 50%; transition: transform 120ms linear; }
 .hud-jogador[data-p='2'] .hud-barra i { transform-origin: 100% 50%; }
 .hud-barra[data-tipo='defesa'] i { background-color: var(--verde); }
+.hud-barra[data-tipo='embalo'] i { background-color: #ffb52e; }
+.hud-barra[data-tipo='excesso'] { animation: hud-perigo 0.35s steps(2) infinite; }
+.hud-barra[data-tipo='excesso'] i { background-color: var(--destructive); }
+.hud-barra[data-tipo='embalo'], .hud-barra[data-tipo='excesso'] { height: 0.5rem !important; width: 62% !important; }
 .hud-barra[data-tipo='quebrada'] i { background-color: var(--texto-3); }
 .hud-barra[data-tipo='perigo'] { animation: hud-perigo 0.5s steps(2) infinite; }
 @keyframes hud-perigo { 50% { border-color: var(--destructive); } }
@@ -196,9 +202,15 @@
   background: radial-gradient(closest-side, rgb(8 12 30 / 0.92) 78%, transparent 80%), conic-gradient(var(--cor) calc(var(--v) * 360deg), rgb(8 12 30 / 0.7) 0);
 }
 .hud-anel img { width: 4.2rem; height: 4.2rem; opacity: 0.55; }
+.hud-anel img[data-card='true'] { width: 5rem; height: 5rem; object-fit: cover; border-radius: 50%; background: radial-gradient(#33406e, #0b1026); opacity: 0.8; }
 .hud-fera[data-pronto='true'] .hud-anel { --cor: var(--chamada); animation: hud-pronto 0.7s ease-in-out infinite alternate; }
 .hud-fera[data-pronto='true'] img, .hud-fera[data-fora='true'] img { opacity: 1; }
 @keyframes hud-pronto { to { transform: scale(1.08); } }
+.hud-anel { position: relative; isolation: isolate; }
+.hud-fera[data-fora='true'] .hud-anel { animation: none; background: radial-gradient(closest-side, rgb(8 12 30 / 0.92) 78%, transparent 80%), conic-gradient(rgb(8 12 30 / 0.85) calc((1 - var(--v)) * 360deg), #ffb52e 0); }
+.hud-ponteiro { position: absolute; inset: 0; transform: rotate(calc((1 - var(--v)) * 360deg)); }
+.hud-ponteiro::before { content: ''; position: absolute; left: 50%; top: -0.3rem; width: 0.3rem; height: 1.3rem; margin-left: -0.15rem; background: #fff; border-radius: 0.15rem; box-shadow: 0 0 0.5rem #fff, 0 0 0.9rem #ff7a00; }
+.hud-chamas { position: absolute; left: 50%; bottom: -1.5rem; z-index: -1; width: 11rem; height: 13rem; margin-left: -5.5rem; pointer-events: none; }
 .hud-fera-texto { display: grid; gap: 0.3rem; font-size: 1.1rem; }
 .hud-fera[data-p='2'] .hud-fera-texto { justify-items: end; }
 

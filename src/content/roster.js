@@ -25,5 +25,7 @@ export const cardBlader = (slug) => `/cards/bladers/${slug}.webp`;
 export const cardArena = (slug) => `/cards/arenas/${slug}.webp`;
 // Foto 1:1 da bey 3D, para o carrossel.
 export const cardBey = (slug) => `/cards/beys/${slug}.webp`;
+// Rosto 1:1 da fera bit 3D, para o painel da batalha.
+export const cardFera = (slug) => `/cards/feras/${slug}.webp`;
 export const feraArte = (slug, pose = 'idle') => `/art/feras/${slug}/${pose}.svg`;
 export const beySprite = (beySlug) => `/art/beys/${beySlug}.svg`;

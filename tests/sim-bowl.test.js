@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createMatch, stepMatch, NEUTRAL_INPUT } from '../src/sim/match.js';
-import { ARENA_RADIUS as R, BOWL, DT, GRAVITY, PHYSICS, POCKETS, TYPES, bowlHeight } from '../src/sim/constants.js';
+import { ARENA_RADIUS as R, BOWL, DT, GRAVITY, PHYSICS, POCKETS, TYPES, bowlHeight, EMBALO } from '../src/sim/constants.js';
 
 // Física da tigela e comportamento por ponta (docs/jogo/BEY_BEHAVIOR.md).
 const ticks = (s) => Math.round(s / DT);
@@ -109,7 +109,8 @@ test('defense (ball tip) circles close to the center without sitting on it', () 
 
 test('balance (semi-flat) orbits the middle of the bowl', () => {
   const r = radii(bey({ ponta: 'semi-flat' }));
-  assert.ok(r.median > 0.4 && r.median < 0.7, `mediana ${r.median.toFixed(2)}`);
+  // Sem comando ela ainda ganha um terço do embalo (D-138) e abre um pouco o círculo.
+  assert.ok(r.median > 0.4, `mediana ${r.median.toFixed(2)}`);
 });
 
 test('attack (flat) runs a wide orbit along the rim, like the Burst app', () => {
@@ -144,7 +145,7 @@ test('each type has its own top speed: attack > balance > defense > stamina, non
     assert.ok(mesma[i] < mesma[i - 1], `mesma ponta: ${fmt(mesma)}`);
     assert.ok(real[i] < real[i - 1], `ponta própria: ${fmt(real)}`);
   }
-  tipos.forEach(([tipo], i) => assert.ok(mesma[i] <= PHYSICS.maxSpeed * TYPES[tipo].cap * 1.01, `${tipo} passou do teto`));
+  tipos.forEach(([tipo], i) => assert.ok(mesma[i] <= PHYSICS.maxSpeed * TYPES[tipo].cap * 1.01 * (1 + EMBALO.velocidade * EMBALO.semComando), `${tipo} passou do teto`));
 });
 
 test('a hit above the cap decays fast but is not clipped at once', () => {

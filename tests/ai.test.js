@@ -31,11 +31,14 @@ test('the same seed gives the same CPU inputs (deterministic, own random)', () =
 test('the CPU picks the launch angle of its type and is ready without waiting for the time limit (D-135)', () => {
   const { eventos } = cpuXcpu({ ticks: 60 * 4 });
   const prontas = eventos.filter((e) => e.type === 'launchReady');
-  assert.deepEqual(prontas.map((e) => [e.slot, e.tilt]), [[0, 0], [1, 1]]);
+  assert.deepEqual(prontas.map((e) => [e.slot, e.tilt]), [[0, 0], [1, 0]]);
 });
 
 test('the CPU attacks, defends and uses the bit-beast and the Engine Gear during a match', () => {
-  const { eventos, cpus } = cpuXcpu({ ticks: 60 * 260 });
+  // Duas partidas: numa só, um ring out cedo pode acabar com ela antes de a barra da fera encher.
+  const jogos = [3, 4].map((seed) => cpuXcpu({ seed, ticks: 60 * 260 }));
+  const eventos = jogos.flatMap((j) => j.eventos);
+  const cpus = jogos.flatMap((j) => j.cpus);
   const tem = (tipo, slot) => eventos.some((e) => e.type === tipo && (slot === undefined || e.slot === slot));
   assert.ok(tem('attack'), 'ninguém investiu');
   assert.ok(tem('fera'), 'ninguém soltou a fera');

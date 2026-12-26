@@ -28,7 +28,19 @@ Fontes: [Beyblade Wiki: Type](https://beyblade.fandom.com/wiki/Type), [Beyblade 
 
 O triângulo **não é regra rígida**: peças, lançamento e habilidade mudam o resultado ([Wikipedia](https://en.wikipedia.org/wiki/Beyblade)). Exceções conhecidas: resistência de formato circular e centro de gravidade baixo aguenta ataque; upper attack derruba quase qualquer tipo que consiga "pegar por baixo".
 
-O **ângulo do lançamento** também muda o comportamento (D-080): reto, a bey gira por fora; inclinado, desce a rampa e vai para o centro. Regras e números em [`LAUNCH.md`](LAUNCH.md#reto-ou-inclinado-d-080).
+O **ângulo do lançamento** também muda o comportamento (D-138): reto, a bey corre em círculos por fora; inclinado, mergulha pelo centro em pétalas. Ver [`LAUNCH.md`](LAUNCH.md#reto-ou-inclinado-d-138).
+
+### Embalo: o traçado repetido (D-138)
+
+- **O que conta:** uma volta inteira no mesmo sentido e na mesma faixa (raio acima de 40% da arena), ou uma pétala: subir acima de 42% e cruzar o meio, até 2,6 s depois da anterior. Cada uma vale um terço. Parar de repetir por 2,6 s começa a perder.
+- **O que dá:** até 35% a mais de velocidade a cada 100% e até 60% a mais de dano. A pancada gasta tudo.
+- **O risco:** só as voltas passam de 100%. O excesso soma aceleração para fora (parte de v²/r) e, num bolso, parte da velocidade em volta vira saída. Correndo sem parar, a de ataque sai em cerca de 12 s e a de equilíbrio em 15 s; a de defesa, em 25 s, ainda está na arena, colada na borda.
+- **O mergulho:** com o direcional para o meio, a bey vira até 3,5 vezes mais e a centrífuga não age. Sem isso, a 3 m/s o comando não tirava ninguém do círculo.
+- Na tela: barra laranja "Embalo", que pisca em vermelho no excesso; rastro mais quente; onda branca na pancada.
+
+### Engine Gear (D-053, D-138)
+
+No brinquedo, uma mola fica presa na própria ponta e uma embreagem a solta logo no lançamento, quando o giro enfraquece ou ao levar uma pancada, conforme a base ([Aniwota Wiki](https://w.atwiki.jp/aniwotawiki/pages/14036.html)). O efeito é um pico curto de velocidade ([Driger G](https://beyblade.fandom.com/wiki/Driger_G)). No jogo: arranque de 55% do teto do tipo e ponta até 2,6 vezes mais forte, caindo em 4 s. As fontes não descrevem a cena do anime; o brilho na cor da bey é pedido do usuário.
 
 ### Sentido de rotação
 

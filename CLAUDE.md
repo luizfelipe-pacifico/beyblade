@@ -44,6 +44,8 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - `npm run selo [-- <slug> <corpo|rosto|roupa|tudo>]`: selos de pronto dos personagens 3D; só o usuário dá ou tira, e a parte com selo não muda (D-124)
 - `npm run art:fotos -- <pasta> <slug>=<rosto|cabeca|corpo|tronco|roupa|quadril|geral>`: fotografa os modelos sem abrir o Chrome, com o jogo no ar; `ETAPA=corpo` fotografa a prévia (D-128)
 - `npm run art:cards`: cards da seleção em WebP sem perdas; as fotos de partida saem de `art:cards:fotos` (bladers), `art:cards:arenas` e `art:cards:beys` (D-133, esteira em `docs/projeto/PROCESSOS.md`)
+- `npm run art:cards:feras [-- <fera>]`: foto de perto da fera 3D para o círculo do painel da batalha (D-137); depois, `art:cards`
+- `npm run testar:controles`: aperta todos os comandos na batalha, com o jogo no ar; para acompanhar, `/design-system/testar-controles` (`docs/tecnico/CONTROLLERS.md`)
 - `npm run art:prova`: gera três bonecos de corpos diferentes (e quatro corpos sem roupa, D-119) e roda neles os testes do modelo; rode sempre que mexer em `scripts/blender/` (o CI não confere modelo, D-109)
 - `npm run art:beys3d [-- <slug>]`: gera as beys reais em 3D, peça por peça (`scripts/blender/beys/`, D-088); prévia em `/design-system/beys-3d`
 - `npm run beys:fila [-- pegar <sessão> | terminar <slug>]`: fila das beys 3D para várias sessões em paralelo (D-093)
@@ -141,7 +143,7 @@ Atualize no mesmo commit da mudança (e crie novos arquivos quando surgir um ass
 - `docs/jogo/BEYBLADES.md`: catálogo, peças, lançadores e cálculo dos atributos
 - `docs/jogo/GAME_FLOW.md`: telas da partida (personagem, bey, P2/CPU, arena, entrada, lançamento, batalha) e controles da batalha
 - `docs/jogo/BATALHA_3D.md`: a batalha em 3D, do lançamento ao fim da rodada (fluxo, câmera, efeitos, fera em espírito, vídeos do especial, reservas)
-- `docs/jogo/LAUNCH.md`: lançamento automático, reto ou inclinado (D-135), e contrato com o sim
+- `docs/jogo/LAUNCH.md`: lançamento automático, reto (Relâmpago) ou inclinado (Impetuoso) (D-135, D-138), e contrato com o sim
 - `docs/jogo/BEY_BEHAVIOR.md`: comportamento na arena por tipo (ataque, equilíbrio, defesa, resistência) e aparência da arena estilo Burst
 - `docs/jogo/CENARIOS.md`: lugares clássicos do anime (episódio, visual, regra) e os que já viraram estádio no jogo
 - `docs/jogo/ESBOCOS_CENARIOS_3D.md`: esboço de cada cenário 3D, com o que aparece no anime (episódio e minuto) e o que é adaptação nossa

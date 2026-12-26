@@ -56,6 +56,6 @@ test('in training the dummy never holds the launch', () => {
   assert.equal(launchView(s).etapa, 'contagem');
 });
 
-test('the cpu launches attack level and tilts the ones that live in the centre (D-080)', () => {
-  assert.deepEqual(['attack', 'balance', 'defense', 'stamina'].map(cpuLaunchTilt), [0, 0, 1, 1]);
+test('the cpu launches level to run in circles and only the balance type dives (D-138)', () => {
+  assert.deepEqual(['attack', 'balance', 'defense', 'stamina'].map(cpuLaunchTilt), [0, 1, 0, 0]);
 });

@@ -23,6 +23,32 @@ Formato:
 - Decisão: Kai, Ray, Max, Daichi, Lee, Tala, Bryan, Brooklyn e Robert recebem também os selos de rosto e de roupa. O Daichi fica com a regata azul.
 - Consequências: `npm run art:personagens3d` não refaz nenhum dos dez. Para mudar um, o usuário precisa tirar o selo da parte. O casaco do Lee ainda amassa quando ele ajoelha; foi aceito assim.
 
+## D-138: o traçado repetido acelera a bey, e cada lançamento abre um traçado
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário; substitui a regra do inclinado da D-080)
+- Contexto: o usuário quer que seguir o mesmo traçado, em círculos ou em pétalas passando pelo meio, dê velocidade e uma pancada mais forte; que círculos demais joguem a bey para fora, pela força centrífuga; e que os lançamentos se movam como o Relâmpago e o Impetuoso do Valt na primeira temporada de Beyblade Burst.
+- Decisão:
+  - **embalo** (`src/sim/embalo.js`): cada volta ou pétala enche um terço. Mais embalo, mais velocidade, e o círculo abre. A pancada seguinte bate até 60% mais forte e gasta tudo;
+  - **excesso:** só as voltas passam de 100%. Daí em diante a pancada não cresce, a centrífuga empurra para a borda e os bolsos deixam sair. Apontar para o meio mergulha e escapa disso;
+  - sem o jogador guiar, o embalo para em um terço;
+  - **Reto = Relâmpago:** círculos por fora. **Inclinado = Impetuoso:** mergulha pelo centro e faz pétalas;
+  - o **Engine Gear** ganha o arranque da mola: a bey dispara na hora e corre mais por 4 s. O giro devolvido e a recarga da D-053 não mudam.
+- Consequências: o inclinado deixou de poupar giro e de bater mais fraco. Referências, física e números em [`LAUNCH.md`](../jogo/LAUNCH.md) e [`BEY_BEHAVIOR.md`](../jogo/BEY_BEHAVIOR.md); testes em `tests/embalo.test.js`.
+
+## D-137: especial com aura e fera maior, holograma, brilho do Engine Gear e painel com a arte 3D
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário; completa a D-136)
+- Decisão:
+  - retrato de quem luta = o **card da seleção**, fechado no rosto; círculo da fera = **foto de perto da fera 3D**, não mais o desenho chapado;
+  - com a fera em campo, o círculo dela **pega fogo** e um **ponteiro dá uma volta só**: quando chega ao topo, ela vai embora;
+  - uma **luz sai do bit chip até a fera**, que passa a parecer um holograma;
+  - no ataque especial a bey solta uma **aura grande e agressiva** por 4 s, fica 35% mais rápida e 30% mais forte (`ESPECIAL`), e a fera cresce 55%;
+  - no Engine Gear cada peça da bey **brilha na própria cor**;
+  - o vídeo da fera sempre passa: se o navegador recusar o som, passa mudo.
+- Consequências: os cards e as fotos ficam só no PC do usuário; sem eles o painel usa a arte do projeto. Fera nova: `npm run art:cards:feras -- <fera> && npm run art:cards`.
+
 ## D-136: a fera bit sai em espírito e o ataque especial tem vídeo próprio, um por fera
 
 - Data: 2026-12-26

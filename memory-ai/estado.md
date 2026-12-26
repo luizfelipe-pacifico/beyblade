@@ -6,7 +6,7 @@ Atualizado em 2026-12-26. Reescreva a cada tarefa; o histórico fica no git.
 
 - **Gerador por dados** (D-084), prova em dois corpos, folhas de conferência, lançador e bey em superfície dura (D-083).
 
-- **Batalha em 3D** (D-135, D-136, `docs/jogo/BATALHA_3D.md`): câmera, efeitos, fera em espírito, 11 vídeos, lançamento automático e escolha do aparelho. Falta: dois DualShock 4 de verdade, medir sem o Blender rodando, CPU de ataque que nunca vence a defesa.
+- **Batalha em 3D** (D-135 a D-138, `docs/jogo/BATALHA_3D.md`): câmera, efeitos, fera em holograma, 11 vídeos, aura do especial, embalo por traçado, lançamento automático e escolha do aparelho. Falta: dois DualShock 4 de verdade, medir sem o Blender rodando. Comandos: `/design-system/testar-controles`.
 
 ## Em andamento
 

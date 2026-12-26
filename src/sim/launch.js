@@ -35,5 +35,6 @@ export function stepChoice(l, input) {
   return events;
 }
 
-// Ângulo que a CPU escolhe pelo tipo: ataque e equilíbrio correm por fora, quem vive do centro inclina.
-export const cpuLaunchTilt = (tipo) => (tipo === 'defense' || tipo === 'stamina' ? 1 : 0);
+// Ângulo que a CPU escolhe pelo tipo: a de ataque abre em círculos para acumular embalo; a de equilíbrio mergulha
+// (D-138). Defesa e resistência saem retas, porque a ponta delas já as leva para o fundo.
+export const cpuLaunchTilt = (tipo) => (tipo === 'balance' ? 1 : 0);

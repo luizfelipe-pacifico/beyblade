@@ -73,7 +73,7 @@ Vale para o elenco do G-Revolution (D-100). O login é do usuário; a sessão us
 
 Começa só com o modelo 3D aprovado, ou quando o usuário pedir (D-133). Com o jogo no ar:
 
-1. **Foto:** `npm run art:cards:fotos [-- <slug>]` (pose de lançamento, cabelo e mãos inteiros), `npm run art:cards:arenas [-- <arena>]` (cenário sem beys nem bladers) ou `npm run art:cards:beys [-- <slug>]`. A bey não passa pelo Gemini: vá direto ao passo 5.
+1. **Foto:** `npm run art:cards:fotos [-- <slug>]` (pose de lançamento, cabelo e mãos inteiros), `npm run art:cards:arenas [-- <arena>]` (cenário sem beys nem bladers) ou `npm run art:cards:beys [-- <slug>]`. A bey não passa pelo Gemini: vá direto ao passo 5. O rosto da fera para o painel da batalha também não: `npm run art:cards:feras [-- <fera>]` (D-137).
 2. **Gemini:** abrir `gemini.google.com` no Chrome do usuário, com a conta dele já aberta (o login é com ele), e anexar a foto já em 3:4.
 3. **Pedido:** redesenhar em ilustração de anime com acabamento de arte de jogo (traço limpo, sombra em 2 ou 3 tons, luz de recorte), mantendo rosto, cabelo, roupa, cores, pose, enquadramento e cor de fundo; sem texto, logotipo, moldura nem outros personagens. Na arena: fundo de anime pintado, mesma câmera e mesmos elementos, **sem o placar**, com uma frase dizendo que lugar é. Os seguintes vão na **mesma conversa** ("faça o mesmo com este outro"), para o conjunto ter um traço só; em conversa nova, anexe um card pronto como referência de estilo.
 4. **Conferir:** mesma identidade da foto, mãos corretas, sem texto, proporção 3:4. Se mudou o personagem, pedir de novo.

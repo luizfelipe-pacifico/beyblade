@@ -48,8 +48,8 @@ class Aura {
       s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec2 p;\nvoid main() {\np=position.xy;');
       s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec2 p;\nvoid main() {').replace('#include <opaque_fragment>', 'diffuseColor.a=.62*smoothstep(1.,.25,length(p));\n#include <opaque_fragment>');
     };
-    this.u = { t: { value: 0 }, cor: { value: this.cor }, fera: { value: new Color(corFera) }, carga: { value: 0 }, giro: { value: 1 }, sentido: { value: 1 }, solta: { value: 0 } };
-    this.disco = deitado(new ShaderMaterial({ ...COR, uniforms: this.u, vertexShader: PLANO, fragmentShader: `uniform float t,carga,giro,sentido,solta;uniform vec3 cor,fera;varying vec2 p;${RUIDO}
+    this.u = { t: { value: 0 }, cor: { value: this.cor }, fera: { value: new Color(corFera) }, carga: { value: 0 }, giro: { value: 1 }, sentido: { value: 1 }, solta: { value: 0 }, brilho: { value: 0 }, corBey: { value: new Color(cor) } };
+    this.disco = deitado(new ShaderMaterial({ ...COR, uniforms: this.u, vertexShader: PLANO, fragmentShader: `uniform float t,carga,giro,sentido,solta,brilho;uniform vec3 cor,fera,corBey;varying vec2 p;${RUIDO}
       vec4 junta(vec4 b,vec4 f){f.a=clamp(f.a,0.,1.);b.a=clamp(b.a,0.,1.);float a=f.a+b.a*(1.-f.a);return vec4((f.rgb*f.a+b.rgb*b.a*(1.-f.a))/max(a,1e-4),a);}
       void main(){float r=length(p)*4.,a=atan(p.y,p.x);if(r>4.)discard;
         // Ring of the player, so nobody loses their bey.
@@ -61,6 +61,8 @@ class Aura {
         float raio=vn(a*11.+floor(t*24.)*3.7)*smoothstep(3.9,1.,r);
         c=junta(c,vec4(mix(vec3(1.,.36,.05),vec3(1.,.95,.72),smoothstep(2.1,1.,r)),(smoothstep(.45,.8,raio)+smoothstep(2.6,.9,r)*.9)*carga));
         c=junta(c,vec4(mix(fera*.8,vec3(1.),smoothstep(2.,.9,r)*.6),(smoothstep(3.7,.8,r)*.5+smoothstep(.5,.8,vn(a*7.-t*3.)*smoothstep(3.9,1.2,r))*.8)*solta));
+        // Engine Gear: the bey lights up the floor around it with its own colour.
+        c=junta(c,vec4(mix(corBey,vec3(1.),smoothstep(1.7,.9,r)*.6),(smoothstep(3.6,.8,r)*.75+smoothstep(.12,.0,abs(r-1.2-2.4*fract(t*1.8)))*.6*(1.-fract(t*1.8)))*brilho));
         gl_FragColor=vec4(c.rgb,min(c.a,1.));${COR_FINAL}` }));
     this.disco.renderOrder = 3;
     // The defense: a green sphere of hexagons (D-136).
@@ -91,9 +93,39 @@ class Aura {
       void main(){float e=abs(w.y);float espinho=.25+.75*vn(w.x*40.-t*30.);float o=smoothstep(espinho,espinho*.25,e)*(1.-w.x)*(1.-w.x)*forca;
         vec3 c=mix(mix(cor,vec3(1.,.62,.12),quente),vec3(1.),smoothstep(.3,.05,e)*(1.-w.x)*.9);gl_FragColor=vec4(c,min(1.,o*1.5));${COR_FINAL}` }));
     this.rastro.frustumCulled = false;
+    // The rage of the special attack (D-137): two shells of flame, in the colour of the beast, much larger than the bey.
+    this.uf = { t: this.u.t, fera: this.u.fera, furia: { value: 0 } };
+    this.chamas = new Group();
+    for (const [raio, alto, fase] of [[1, 1, 0], [0.62, 1.45, 5.3]]) {
+      const m = new Mesh(new CylinderGeometry(1.25, 0.72, 1, 40, 12, true).translate(0, 0.5, 0), new ShaderMaterial({ ...COR, side: DoubleSide, uniforms: { ...this.uf, fase: { value: fase } },
+        vertexShader: 'uniform float t,furia,fase;varying vec2 w;void main(){w=uv;vec3 q=position;float a=uv.x*6.2832;q.xz*=1.+.16*uv.y*sin(a*5.+t*13.+fase);gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);}',
+        fragmentShader: `uniform float t,furia,fase;uniform vec3 fera;varying vec2 w;
+          float h2(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5);}
+          float n2(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);float px=14.;return mix(mix(h2(vec2(mod(i.x,px),i.y)),h2(vec2(mod(i.x+1.,px),i.y)),f.x),mix(h2(vec2(mod(i.x,px),i.y+1.)),h2(vec2(mod(i.x+1.,px),i.y+1.)),f.x),f.y);}
+          void main(){float n=n2(vec2(w.x*14.,w.y*2.4-t*5.5+fase))*.65+n2(vec2(w.x*14.+3.,w.y*6.-t*10.))*.35;
+            float ponta=n+.62-w.y*1.25;float o=smoothstep(.42,.62,ponta)*smoothstep(0.,.06,w.y);
+            float miolo=smoothstep(.72,1.02,ponta);
+            vec3 c=mix(fera*.85,vec3(1.),miolo*.8);c=mix(fera*.45,c,smoothstep(.42,.66,ponta));
+            gl_FragColor=vec4(c,o*furia*(.68+.32*miolo));${COR_FINAL}` }));
+      m.scale.set(raio, alto, raio);
+      m.frustumCulled = false;
+      m.renderOrder = 8;
+      this.chamas.add(m);
+    }
+    this.chamas.visible = false;
+    // The light that leaves the bit chip and draws the beast over the bey, like the projector of a hologram.
+    this.feixe = new Mesh(new CylinderGeometry(1, 0.1, 1, 40, 1, true).translate(0, 0.5, 0), new ShaderMaterial({ ...COR, side: DoubleSide, uniforms: { t: this.u.t, fera: this.u.fera, abre: { value: 0 } },
+      vertexShader: 'varying vec2 w;varying vec3 nv,vv;void main(){w=uv;vec4 m=modelViewMatrix*vec4(position,1.);nv=normalize(normalMatrix*normal);vv=normalize(-m.xyz);gl_Position=projectionMatrix*m;}',
+      fragmentShader: `uniform float t,abre;uniform vec3 fera;varying vec2 w;varying vec3 nv,vv;${RUIDO}
+        void main(){float beira=pow(1.-abs(dot(nv,vv)),1.5);float raios=smoothstep(.35,.9,vn(w.x*26.+t*1.5))*.5+smoothstep(.45,.95,vn(w.x*61.-t*2.3))*.35;
+          float sobe=smoothstep(.8,1.,fract(w.y*5.-t*1.7))*.25;float o=(.34+.6*raios+.3*beira+sobe)*pow(1.-w.y,.9)*step(w.y,abre);
+          gl_FragColor=vec4(mix(fera,vec3(1.),pow(1.-w.y,4.)*.85),min(.92,(o+pow(1.-w.y,9.)*.6)*min(1.,abre*3.)));${COR_FINAL}` }));
+    this.feixe.frustumCulled = false;
+    this.feixe.renderOrder = 7;
+    this.feixe.visible = false;
     this.rastro.renderOrder = 2;
     this.grupo.add(this.sombra, this.disco);
-    cena.add(this.grupo, this.escudo, this.rastro);
+    cena.add(this.grupo, this.escudo, this.rastro, this.chamas, this.feixe);
     this.limpa = true;
   }
 
@@ -105,7 +137,14 @@ class Aura {
     this.grupo.position.copy(pos).addScaledVector(normal, 0.0016);
     this.grupo.quaternion.setFromUnitVectors(CIMA, normal);
     this.sombra.scale.setScalar(d.r * (1.5 + d.altura * 5));
-    this.disco.scale.setScalar(d.r * 4);
+    this.disco.scale.setScalar(d.r * (4 + 3 * this.uf.furia.value));
+    u.brilho.value = d.brilho;
+    this.uf.furia.value += (d.furia - this.uf.furia.value) * (1 - Math.exp(-(d.furia ? 10 : 3) * dt));
+    const furia = this.uf.furia.value;
+    this.chamas.visible = d.visivel && furia > 0.02;
+    this.chamas.position.copy(pos).addScaledVector(normal, 0.001);
+    this.chamas.quaternion.copy(this.grupo.quaternion);
+    this.chamas.scale.set(d.r * 3.6 * (0.6 + 0.4 * furia), 0.26 * (0.3 + 0.7 * furia), d.r * 3.6 * (0.6 + 0.4 * furia));
     const k = 1 - Math.exp(-14 * dt);
     u.carga.value += (d.carga - u.carga.value) * k;
     u.giro.value = d.spin;
@@ -221,14 +260,34 @@ export class EfeitosDaBatalha {
     }
   }
 
+  // Embers of the rage: they go up around the bey.
+  brasas(pos, r, cor, n) {
+    for (const f of this.faiscas) {
+      if (f.vida > 0) continue;
+      if (n-- <= 0) break;
+      const a = Math.random() * Math.PI * 2;
+      f.p.set(pos.x + Math.cos(a) * r * 2, pos.y + 0.004, pos.z + Math.sin(a) * r * 2);
+      f.v.set(Math.cos(a) * 0.12, 0.7 + Math.random() * 0.7, Math.sin(a) * 0.12);
+      f.vida = f.dura = 0.25 + Math.random() * 0.35;
+      f.cor = cor;
+    }
+  }
+
   impacto(pos, forca, cor = '#ffb45a') {
     const i = this.impactos.reduce((a, b) => (b.vida < a.vida ? b : a));
     i.vida = i.dura = 0.16 + 0.16 * forca;
     i.tam = 0.05 + 0.17 * forca;
+    i.semEstrela = false;
     i.s.position.copy(pos);
     i.s.material.rotation = Math.random() * 6;
     i.anel.position.set(pos.x, this.chao(pos.x, pos.z) + 0.004, pos.z);
     i.anel.material.uniforms.cor.value.set(cor);
+  }
+
+  // Ring that runs on the floor, without the star.
+  onda(pos, cor) {
+    this.impacto(pos, 1, cor);
+    Object.assign(this.impactos.find((i) => i.vida === i.dura && i.s.position.equals(pos)), { semEstrela: true });
   }
 
   quebrar(pos, r) {
@@ -294,6 +353,7 @@ export class EfeitosDaBatalha {
       i.s.visible = i.anel.visible = i.vida > 0;
       if (!i.vida) continue;
       const k = 1 - i.vida / i.dura;
+      i.s.visible = !i.semEstrela;
       i.s.scale.setScalar(i.tam * (0.45 + 0.75 * Math.sqrt(k)));
       i.s.material.opacity = 1 - k ** 3;
       i.anel.scale.setScalar(i.tam * (0.5 + 1.9 * k));

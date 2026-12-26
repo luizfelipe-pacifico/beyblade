@@ -36,6 +36,7 @@
     "art:cards": "node scripts/cards.js",
     "art:cards:arenas": "electron scripts/fotos-card-arena.cjs",
     "art:cards:beys": "electron scripts/fotos-card-bey.cjs",
+    "art:cards:feras": "electron scripts/fotos-card-fera.cjs",
     "art:cards:fotos": "electron scripts/fotos-card.cjs",
     "art:prova": "node scripts/gerar-personagens-3d.js --prova",
     "art:beys3d": "node scripts/gerar-beys-3d.js",
@@ -44,6 +45,7 @@
     "art:feras3d": "node scripts/gerar-feras-3d.js",
     "art:feras-bit": "node scripts/melhorar-feras-bit.js",
     "beys:fila": "node scripts/fila-beys.js",
+    "testar:controles": "electron scripts/testar-controles.cjs",
     "playtest": "node scripts/playtest.js",
     "cpu:duelo": "node scripts/cpu-duelo.js"
   },

@@ -5,21 +5,26 @@ Antes da batalha, cada jogador escolhe só o ângulo do lançador: **Reto ou Inc
 ## Como funciona
 
 1. O painel mostra as duas opções. **← ou ↑** marca Reto, **→ ou ↓** marca Inclinado, **✕** confirma e **○** desfaz.
-2. Quem não confirma em 10 s vai com o que está marcado. Contra a CPU, ela escolhe pelo tipo: defesa e resistência inclinam, ataque e equilíbrio lançam reto (`cpuLaunchTilt`).
+2. Quem não confirma em 10 s vai com o que está marcado. Contra a CPU, ela escolhe pelo tipo (`cpuLaunchTilt`).
 3. Com os dois prontos, a contagem dura 3 s, sem apertar nada.
-4. As beys entram com giro 1 e a mesma velocidade. O sorteio com semente só varia um pouco a direção, para as órbitas não ficarem espelhadas.
+4. As beys entram com giro 1 e a mesma força. O sorteio com semente só varia um pouco a direção, para as órbitas não ficarem espelhadas.
 
-## Reto ou inclinado (D-080)
+## Reto ou inclinado (D-138)
 
-| | Reto (paralelo ao chão) | Inclinado (bico para baixo, 18°) |
+| | Reto: Lançamento Relâmpago | Inclinado: Lançamento Impetuoso |
 | --- | --- | --- |
-| Como cai | chapada na rampa | no ângulo da rampa |
-| Para onde vai | gira pela parte de fora | desce para o centro |
-| Bom para | ataque: mais rápido e golpe cheio | defesa: gasta menos giro e segura o centro |
+| Como entra | de lado, chapada | de frente para o centro, 25% mais rápida |
+| Traçado | círculos que abrem para a borda | pétalas de flor, sempre passando pelo meio |
+| Bom para | juntar embalo e mergulhar | atacar cedo quem fica no centro |
 
-- Números em `BANK` (`src/sim/constants.js`): inclinado, a ponta empurra 75% menos pela rampa, a entrada é 45% mais lenta, o giro gasta 35% menos e o golpe perde força conforme o ataque da bey. O efeito cai pela metade a cada 7 s. O reto é a física de base.
-- No 3D, o blader usa o clipe `lancar` ou `lancar_inclinado`.
-- É regra do jogo, pedida pelo usuário, e não a física dos brinquedos: guias de lançamento descrevem o reto como o mais estável e o inclinado como o mais agressivo ([Beyblade Art Shop](https://beybladeartshop.com/blogs/articles/launch-techniques-beyblade-battles)).
+**Referência:** Beyblade Burst, primeira temporada, vista no [Pluto TV](https://pluto.tv/br/shows/beyblade-burst-br/season/1/) em 2026-12-26. Os quadros não ficam no repositório.
+
+- **Impetuoso** (Rush Launch), ep. 3, de 11:15 a 12:10: a Valtryek muito deitada, com rastro de luz, corta a arena em arcos longos que passam pelo centro, onde a outra está. A Beyblade Wiki descreve como subir e descer a rampa para bombardear o centro ([Valt Aoi](https://beyblade.fandom.com/wiki/Valt_Aoi)).
+- **Relâmpago** (Flash Launch), ep. 7: lançador paralelo ao chão e espiral rápida para fora, tirando o oponente com vários golpes (mesma fonte).
+
+**A física das pétalas:** numa tigela, quem passa pelo centro vai e volta em linha reta, como um pêndulo. Uma força lateral constante, de giroscópio, desvia cada passada um pouco para o mesmo lado, como no pêndulo de Foucault, e a bey volta sempre ao meio. Não há trilho: choque, parede e comando mudam o traçado. Números em `BANK`; o efeito cai pela metade a cada 7 s e a 35% depois de uma pancada. A ponta fina (resistência) faz pétalas curtas.
+
+A CPU lança reto, menos a de equilíbrio (`cpuLaunchTilt`). No 3D, o blader usa o clipe `lancar` ou `lancar_inclinado`.
 
 ## Contrato com a simulação
 

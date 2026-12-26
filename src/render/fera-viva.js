@@ -40,8 +40,12 @@ const VISTO = `float beira=pow(1.-abs(dot(normal,normalize(vViewPosition))),1.8)
   outgoingLight=mix(outgoingLight,outgoingLight*.55+aura*(.22+1.6*beira),espirito);
   #include <opaque_fragment>
   if(espirito>.5){
-    float onda=.5+.5*sin(vAltura*34.-t*7.);
-    gl_FragColor.a=(.50+.42*beira+.08*onda)*visivel;
+    // A hologram: thin lines that climb, a brighter band now and then, and a light that is never quite still.
+    float linhas=smoothstep(.25,.75,.5+.5*sin(vAltura*230.-t*16.));
+    float faixa=smoothstep(.10,.0,abs(fract(vAltura*.8-t*.45)-.5));
+    float treme=.93+.07*step(.12,fract(sin(floor(t*22.))*43758.5));
+    gl_FragColor.a=(.40+.40*beira+.20*linhas+.22*faixa)*visivel*treme;
+    gl_FragColor.rgb+=aura*(.10*linhas+.35*faixa);
     float corte=vAltura*1.05+.05*sin(vAltura*60.+t*9.);
     if(corte>nasce) discard;
     gl_FragColor.rgb+=aura*smoothstep(.10,.0,nasce-corte)*2.*step(nasce,1.04);
