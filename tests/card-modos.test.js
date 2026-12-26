@@ -14,3 +14,11 @@ test('the width of the blader card does not reach the cards of the modes and the
     for (const [tag] of ler(f).matchAll(/<(button|li)\b[^]*?sel-card/g)) assert.doesNotMatch(tag.slice(tag.lastIndexOf('<')), /role="option"/, f);
   }
 });
+
+// Regressão: a escada do Arcade ficou com os retratos antigos quando a seleção ganhou os cards (D-133).
+test('the arcade ladder shows the blader cards and keeps the portrait as a fallback', () => {
+  const tela = ler('arcade-screen.jsx');
+  assert.match(tela, /useCards\(\)/);
+  assert.equal(tela.match(/src=\{cardBlader\(/g).length, 2);
+  assert.equal(tela.match(/src=\{retrato\(/g).length, 2);
+});

@@ -111,6 +111,20 @@
     font-size: 1.35rem;
   }
 }
+/* Escada do Arcade: o rosto do card, em faixa. */
+.arc-rosto {
+  display: block;
+  flex: none;
+  width: 5.5rem;
+  height: 3rem;
+  overflow: hidden;
+}
+.arc-rosto img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  max-width: none;
+  transform: translateY(-20%);
+}
 .sel-card-espera {
   mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%);
 }

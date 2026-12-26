@@ -42,7 +42,7 @@ Início → **Jogar** → `/modos` (`mode-select.jsx`) → `/personagens?modo=ve
 | **Treino** (`treino`) | Igual ao 1 vs CPU | `…&cpu=2&modo=treino`: sem relógio, P2 parado, Options com Reiniciar/Sair |
 | **Arcade** (`arcade`) | O P1 escolhe só o próprio personagem e bey | Escada em `/arcade` (`arcade-screen.jsx`) |
 
-**Arcade** (`src/game/arcade.js`, com testes): 7 lutas contra a CPU com oponentes sorteados e o **Brooklyn (Zeus) como chefe final**; nível da CPU de 1 a 5 subindo com a etapa; 3 continues que repetem a luta perdida; fim de jogo e "Campeão!". A escada fica na `sessionStorage` (`arcade-storage.js`). Cada luta vai para `/batalha?…&cpu=2&modo=arcade&etapa=<n>&cpuNivel=<1..5>&arena=aleatoria`, e a batalha devolve `/arcade?etapa=<n>&resultado=vitoria|derrota` (o resultado é aplicado uma vez só, mesmo recarregando).
+**Arcade** (`src/game/arcade.js`, com testes): 7 lutas contra a CPU com oponentes sorteados e o **Brooklyn (Zeus) como chefe final**; nível da CPU de 1 a 5 subindo com a etapa; 3 continues que repetem a luta perdida; fim de jogo e "Campeão!". A escada mostra o card 3:4 do jogador e o rosto dos desafiantes recortado do card (D-133; sem os cards, os retratos) e fica na `sessionStorage` (`arcade-storage.js`). Cada luta vai para `/batalha?…&cpu=2&modo=arcade&etapa=<n>&cpuNivel=<1..5>&arena=aleatoria`, e a batalha devolve `/arcade?etapa=<n>&resultado=vitoria|derrota` (o resultado é aplicado uma vez só, mesmo recarregando).
 
 ### Retorno de interface (game feel)
 

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { cn } from 'cn';
-import { roster, retrato } from '@/content/roster';
+import { roster, retrato, cardBlader } from '@/content/roster';
 import generated from '@/content/beys.generated.json';
 import { CENARIOS } from '@/content/cenarios';
 import { beysByCharacter } from '@/game/bey-options';
@@ -13,7 +13,7 @@ import { useSelectInput } from '@/hooks/use-select-input';
 import { uiSounds } from '@/audio/ui-sounds';
 import { ControlHint } from './pad-glyph';
 import { WalkIn } from './walk-in';
-import { useRomData } from './character-select';
+import { useCards, useRomData } from './character-select';
 import './select.css';
 
 const personagem = (slug) => roster.find((c) => c.slug === slug);
@@ -43,6 +43,7 @@ export function ArcadeScreen({ etapa, resultado }) {
   const [entrando, setEntrando] = useState(false);
   const [arena, setArena] = useState(null);
   const romData = useRomData();
+  const cards = useCards();
 
   useEffect(() => {
     let l = loadLadder();
@@ -100,10 +101,15 @@ export function ArcadeScreen({ etapa, resultado }) {
   }
 
   const jogador = personagem(ladder.player);
+  const temCard = (slug) => cards?.bladers?.includes(slug);
   return (
     <section aria-label="Arcade" className="sel-palco relative grid h-dvh grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-8 overflow-hidden px-[var(--gutter)] py-8">
-      <div className="relative grid content-end">
-        <img src={retrato(jogador.slug)} alt={jogador.nome} className="sel-figura max-h-[70vh] w-auto" style={{ '--luz': 'var(--p1)' }} />
+      <div className="relative grid content-center justify-items-center gap-3">
+        {temCard(jogador.slug) ? (
+          <img src={cardBlader(jogador.slug)} alt={jogador.nome} className="aspect-[3/4] max-h-[66vh] min-h-0 max-w-full border-4 border-p1 object-cover" />
+        ) : (
+          <img src={retrato(jogador.slug)} alt={jogador.nome} className="sel-figura max-h-[66vh] w-auto" style={{ '--luz': 'var(--p1)' }} />
+        )}
         <p className="cartela text-5xl uppercase">{jogador.nome}</p>
         <p className="text-base font-semibold text-texto-2">Continues: {ladder.continues}</p>
       </div>
@@ -118,7 +124,13 @@ export function ArcadeScreen({ etapa, resultado }) {
             const c = personagem(o.character);
             return (
               <li key={o.character} className={cn('sel-card flex items-center gap-4 px-3 py-2', atual && 'sel-cursor outline outline-4 outline-chamada text-chamada', vencido && 'opacity-40')}>
-                <img src={retrato(c.slug)} alt="" className="h-12 w-12 rounded-full object-cover object-top" />
+                {temCard(c.slug) ? (
+                  <span className="arc-rosto">
+                    <img src={cardBlader(c.slug)} alt="" />
+                  </span>
+                ) : (
+                  <img src={retrato(c.slug)} alt="" className="h-12 w-12 rounded-full object-cover object-top" />
+                )}
                 <span className="cartela flex-1 text-2xl uppercase text-papel">{c.nome}</span>
                 <span className="text-sm font-extrabold text-texto-2">{i === ladder.opponents.length - 1 ? 'Chefe' : `Luta ${i + 1}`}</span>
                 {vencido ? <span className="text-sm font-extrabold text-chamada">Vencido</span> : null}
