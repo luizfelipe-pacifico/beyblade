@@ -73,6 +73,7 @@ Uma partida **com cara de produto final**, de ponta a ponta, com 2 personagens.
 Tudo que o MVP terá, mesmo sem polimento.
 
 - ✅ Batalha em 3D no estilo do app Burst, com controle da bey, lançamento automático reto ou inclinado e escolha de teclado ou DualShock 4 (D-135); fera em espírito e 11 vídeos de ataque especial (D-136); aura, holograma e painel com a arte 3D (D-137); embalo e lançamentos Relâmpago e Impetuoso (D-138); rodada mais longa, economia de giro e planos de cinema (D-140); upper e smash pelo anel de cada bey (D-141). Falta testar com dois DualShock 4 e medir com a máquina livre ([`BATALHA_3D.md`](../jogo/BATALHA_3D.md))
+- ✅ Luta por leitura e adaptação, com fôlego, golpe manjado e guarda aberta; rodadas três vezes mais longas; câmera e animação por jogada (D-142). Falta a prova com duas pessoas
 - ✅ Beys reais em 3D, peça por peça (D-088): as 45 jogáveis têm modelo; as 17 últimas esperam a nota do usuário (D-093, D-130); as prontas já lutam em 3D (D-135); prévia, dois acabamentos e efeitos de giro; arte original dos chips só no PC do usuário (D-092)
 - 🔄 Feras bit em 3D (D-095, D-099): as 11 fiéis ao anime e realistas (pelo, escama, pena e metal), só no PC do usuário; já entram na batalha (D-136); falta o ajuste fino das faces (D-102)
 - 🔄 Arenas em 3D (D-126, D-127, D-129, D-132, D-134): base cinza, os dez cenários do anime e a Arena Champions prontos, com o lugar de cada blader, placar, prévia de câmera livre e a entrada dos bladers andando até o estádio, já na partida; falta a batalha acontecer na arena 3D

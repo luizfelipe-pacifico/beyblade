@@ -161,7 +161,7 @@ function encostadas(segura) {
 
 test('just touching takes spin, pushes the beys apart and throws sparks', () => {
   const r = encostadas(false);
-  assert.ok(r.perdaD > 0.005, `a defesa perdeu só ${r.perdaD.toFixed(4)} de giro`);
+  assert.ok(r.perdaD > 0.0015, `a defesa perdeu só ${r.perdaD.toFixed(4)} de giro`);
   assert.ok(r.dist > 0, 'as beys não se afastaram');
   assert.ok(r.eventos.some((e) => e.type === 'contato'), 'sem faísca no raspão');
 });

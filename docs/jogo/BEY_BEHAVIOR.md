@@ -46,7 +46,9 @@ O **ângulo do lançamento** também muda o comportamento (D-138): reto, a bey c
 - **Pontas:** o anel gira, então a força depende de a ponta pegar em cheio (`PONTAS`). Ponta grossa e reta também devolve recuo a quem bate, conforme `recoil` da peça ([Knight Dranzer](http://beywiki.com/index.php?title=Knight_Dranzer)).
 - Contra a CPU, um golpe em cheio (com aviso na tela) sai de 2 a 4 vezes por minuto.
 
-### Economia de giro (D-140)
+### Economia de giro (D-140, D-142)
+
+Desde a D-142 o giro cai pouco sozinho e em choque comum: quem decide é a punição de quem errou a leitura ([`ESTRATEGIA.md`](ESTRATEGIA.md)). A proporção entre parada e correndo continua a de baixo.
 
 O que mais tira giro de um pião é o atrito da ponta, e o ar em menor parte ([física dos piões](https://scovieprecisionturning.com/the-basic-physics-of-spinning-tops/)). Que correr gasta mais do que rodar parada é inferência nossa, não medida em bey. No jogo, parada no centro gasta metade do normal; na velocidade máxima, 1,4 vez.
 

@@ -55,18 +55,30 @@ A simulação continua em milímetros e a 60 Hz. O render só lê: x da simulaç
 - Ela **nunca sai do prato** (0,84 m do centro). Fora dele, a mureta e a grade tapam a bey do jogador.
 - Com as beys coladas ela não troca de lado, senão a imagem gira a cada choque.
 
-### Planos de cinema (D-140)
+### Planos de cinema (D-140, D-142)
 
-Planos curtos por cima da câmera do jogo, em `tomar()` e `dirigir()` de `src/render/batalha-3d.js`. O comando continua seguindo a câmera do jogo, então ninguém perde a direção.
+Planos curtos por cima da câmera do jogo: `src/game/planos.js` diz qual entra e onde a lente fica; `tomar()` e `dirigir()` de `src/render/batalha-3d.js` filmam. O mais pesado interrompe o mais leve e há uma folga entre eles (3,2 s nos fortes, 7 s nos leves). Com dois jogadores, só os fortes entram. O comando continua seguindo a câmera do jogo, então ninguém perde a direção.
 
 | Quando | O que a câmera faz |
 | --- | --- |
 | Let it rip | sai rente ao chão, ao lado da bey, e sobe em 1,1 s |
 | Fera sai | olha de baixo para cima e recua, 1,5 s |
 | Crítico, ou pancada com o embalo cheio | segue quem levou o golpe, inclinada, com câmera lenta |
+| Aparo | de lado e rente ao chão, com o encontro das duas |
+| Esquiva | acompanha quem passou no vazio, em câmera lenta |
+| Pisão | desce do alto junto com a pancada |
+| Punição | persegue a vítima arremessada, inclinada; o blader comemora |
+| Interrupção | corte curto, 0,55 s |
+| Choque das duas investidas | roda em volta das duas |
+| Último minuto | grua do alto até as beys |
+| Giro abaixo de 12% | chega cada vez mais perto da que bambeia, uma vez por rodada |
 | Pancada forte | a luta congela por 60 a 90 ms |
 | Correndo | desce até 6° na investida e se inclina na curva (contra a CPU) |
-| Fim da rodada | gira em volta da vencedora, que fica abaixo da faixa do resultado |
+| Fim da rodada | 1,2 s na queda ou na saída de quem perdeu; depois gira em volta da vencedora, que fica abaixo da faixa do resultado |
+
+A lente também responde ao que o jogador faz (`humorDaLente`): carregar aproxima e desce, a guarda fecha, o embalo abre, o pulo sobe e a guarda aberta treme. O corpo da bey acompanha: recua e treme na carga, inclina na esquiva e na investida, mergulha no pisão e cambaleia com anéis amarelos quando está aberta. "Movimento reduzido" desliga tudo; em Configurações, a câmera de cinema e o tremor desligam separados.
+
+O aviso da jogada fica embaixo do relógio: no meio da tela ele cobria justamente a pancada. A faixa do resultado espera 1 s, para a queda aparecer.
 
 As referências são o trauma ao quadrado e a pausa de 60 a 120 ms ([Godot Camera2D](https://uhiyama-lab.com/en/notes/godot/camera2d-techniques/), [screen shake e hit stop](https://dev.to/saltmire/godot-4-screen-shake-and-hit-stop-in-one-script-11eh)) e o [Finish Zoom](https://www.ssbwiki.com/Finish_Zoom) do Smash.
 

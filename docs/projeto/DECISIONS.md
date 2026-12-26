@@ -15,6 +15,18 @@ Formato:
 
 ---
 
+## D-142: vence quem lê o outro e se adapta, em rodadas três vezes mais longas
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário; muda a duração e a economia de giro da D-140)
+- Contexto: o usuário pediu pesquisa de física e de imersão, batalha três vezes mais demorada, câmera e animação próprias de cada ação, e vitória por estratégia e adaptação, não por atacar, defender ou girar mais, nem pela bey mais forte.
+- Decisão:
+  - cada jogada vence umas e perde para outras; quem erra a leitura fica com a **guarda aberta**, e a punição decide a rodada;
+  - **fôlego** limita as ações e **golpe repetido** perde força; no último minuto tudo pesa mais;
+  - relógio de 300 s por rodada; atributos pesam menos;
+  - cada jogada tem o seu **plano de câmera**, pausa, vibração e aviso fora do meio da tela; a lente e o corpo da bey reagem ao que se faz.
+- Consequências: `src/sim/estrategia.js`, `src/game/planos.js`, `src/content/leituras.js`, CPU que lê hábitos e `npm run estrategia`. Regras, números e fontes em `docs/jogo/ESTRATEGIA.md`; câmera em `docs/jogo/BATALHA_3D.md`.
+
 ## D-141: upper joga para cima, smash joga contra o piso, conforme o anel de cada bey
 
 - Data: 2026-12-26

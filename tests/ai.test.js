@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createMatch, stepMatch, NEUTRAL_INPUT } from '../src/sim/match.js';
 import { createCpu } from '../src/sim/ai.js';
+import { ESTRATEGIA } from '../src/sim/constants.js';
 
 // IA da CPU (D-051).
 const attrs = { ataque: 7, defesa: 6, stamina: 6, velocidade: 6, peso: 6, equilibrio: 6, resistencia_knockout: 6 };
@@ -55,7 +56,7 @@ test('a harder CPU releases at the full-charge flash more often than an easy one
     let total = 0;
     for (const seed of [1, 2, 3, 4]) {
       const { eventos } = cpuXcpu({ seed, niveis: [nivel, nivel], ticks: 60 * 150 });
-      for (const e of eventos) if (e.type === 'attack') {
+      for (const e of eventos) if (e.type === 'attack' && e.charge >= ESTRATEGIA.cargaCheia) { // a rápida nunca chega ao estalo (D-142)
         total++;
         if (e.perfeita) p++;
       }

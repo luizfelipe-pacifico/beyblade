@@ -22,6 +22,7 @@ Para IA em sessão nova: comece por [`memory-ai/`](../memory-ai/README.md).
 - [`CENARIOS.md`](jogo/CENARIOS.md): lugares clássicos do anime (episódio, visual, regra) e os que já viraram estádio no jogo
 - [`ESBOCOS_CENARIOS_3D.md`](jogo/ESBOCOS_CENARIOS_3D.md): esboço de cada cenário 3D, com o que aparece no anime e o que é adaptação nossa
 - [`PLAYTEST.md`](jogo/PLAYTEST.md): como testar jogando (playtest automático e na tela), princípios de física e o que já foi achado
+- [`ESTRATEGIA.md`](jogo/ESTRATEGIA.md): o que cada jogada vence, fôlego, golpe manjado, medições e a pesquisa de física e imersão
 - [`IA.md`](jogo/IA.md): como a CPU raciocina, níveis, CPU × CPU por comando e pontos de melhoria
 - [`PERSONAGENS.md`](jogo/PERSONAGENS.md): personalidade (G-Revolution), bordões e golpes com fonte (EN, JP, PT-BR) e sugestões de falas e de perfil de CPU para os 10 personagens do elenco
 

@@ -2,22 +2,32 @@
 // como um jogador com controle. Tem o próprio sorteio com semente (não mexe no da partida).
 // Raciocínio: a cada "olhada" (o tempo de reação do nível) avalia a situação e escolhe uma intenção;
 // entre olhadas, segue o plano. Cada decisão fica em `log` com o motivo, para o relatório CPU × CPU.
-import { ARENA_RADIUS, DT, FERA, PHYSICS, POCKETS } from './constants.js';
+import { ARENA_RADIUS, DT, ESTRATEGIA, FERA, PHYSICS, POCKETS } from './constants.js';
+import { frescor } from './estrategia.js';
+import { golpesDe, impedimento } from './golpes.js';
 import { cpuLaunchTilt } from './launch.js';
 
 const R = ARENA_RADIUS;
 // Alcances em fração da arena, para a CPU enxergar igual em qualquer tamanho (D-135).
-const ALCANCE = { esquiva: 0.27 * R, fera: 0.49 * R, ameaca: 0.58 * R, investida: 0.73 * R, desiste: 0.93 * R };
+const ALCANCE = { esquiva: 0.27 * R, fera: 0.49 * R, ameaca: 0.58 * R, investida: 0.73 * R, desiste: 0.93 * R, pune: 0.95 * R, pisa: 0.5 * R };
+// Quando cada forma de golpe vale a pena.
+const perto = (d) => ({ dist }) => dist < d * R;
+const SERVE = {
+  investida: perto(0.8), garras: perto(0.45), mergulho: perto(0.6), tornado: perto(0.4), projetil: perto(0.8), aura: perto(0.5),
+  onda: perto(0.35), campo: perto(0.45), muralha: ({ ameaca, dist }) => ameaca || dist < 0.25 * R, centro: ({ eu }) => Math.hypot(eu.x, eu.y) < 0.4 * R,
+  respiro: ({ eu, dist }) => eu.spin < 0.6 && dist > 0.45 * R,
+};
 const CPU_ESCOLHE = 50; // ticks até a CPU confirmar o ângulo
 
 // Nível 1 (fácil) a 5 (difícil). reacao: segundos entre olhadas; precisao: chance de soltar ✕ no estalo
-// (e não depois); mira: erro do direcional em radianos; ousadia: vontade de arriscar investidas.
+// (e não depois); mira: erro do direcional em radianos; ousadia: vontade de arriscar investidas; leitura: chance de
+// perceber o que o outro faz e responder com o que vence aquilo (D-142).
 export const NIVEIS = {
-  1: { reacao: 0.45, precisao: 0.15, mira: 0.6, ousadia: 0.35, defesa: 0.3 },
-  2: { reacao: 0.35, precisao: 0.3, mira: 0.45, ousadia: 0.5, defesa: 0.45 },
-  3: { reacao: 0.25, precisao: 0.5, mira: 0.3, ousadia: 0.6, defesa: 0.6 },
-  4: { reacao: 0.18, precisao: 0.7, mira: 0.18, ousadia: 0.7, defesa: 0.75 },
-  5: { reacao: 0.12, precisao: 0.88, mira: 0.08, ousadia: 0.8, defesa: 0.9 },
+  1: { reacao: 0.45, precisao: 0.15, mira: 0.6, ousadia: 0.35, defesa: 0.3, leitura: 0.08 },
+  2: { reacao: 0.35, precisao: 0.3, mira: 0.45, ousadia: 0.5, defesa: 0.45, leitura: 0.22 },
+  3: { reacao: 0.25, precisao: 0.5, mira: 0.3, ousadia: 0.6, defesa: 0.6, leitura: 0.42 },
+  4: { reacao: 0.18, precisao: 0.7, mira: 0.18, ousadia: 0.7, defesa: 0.75, leitura: 0.62 },
+  5: { reacao: 0.12, precisao: 0.88, mira: 0.08, ousadia: 0.8, defesa: 0.9, leitura: 0.82 },
 };
 
 function sorteio(seed) {
@@ -38,9 +48,10 @@ const norm = (x, y) => {
   return { x: x / m, y: y / m };
 };
 
-export function createCpu({ slot, nivel = 3, seed = 1 }) {
+// ajuste: troca números do nível, para os testes e o `npm run estrategia` (ex.: { leitura: 0 } joga sem se adaptar).
+export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
   const nivelNum = Math.min(5, Math.max(1, Math.round(nivel)));
-  const n = NIVEIS[nivelNum];
+  const n = { ...NIVEIS[nivelNum], ...ajuste };
   const rnd = sorteio(seed * 7919 + slot);
   const log = [];
   let proximaOlhada = 0;
@@ -49,11 +60,30 @@ export function createCpu({ slot, nivel = 3, seed = 1 }) {
   let soltarNoEstalo = false;
   let cargaSemEstalo = 0.8;
 
+  // O que o outro costuma fazer; o hábito antigo pesa menos (meia-vida de ~20 s).
+  const habito = { rapida: 0, cheia: 0, guarda: 0, esquiva: 0, pisao: 0 };
+  let boteVisto = null;
+  let resposta = null; // { tipo, quando } para a investida que está vindo
+  let respirando = false;
+  let embalaAte = -9;
+  function observar(state, ele) {
+    for (const k of Object.keys(habito)) habito[k] *= 0.9994;
+    for (const e of state.events) {
+      if (e.slot !== ele.slot) continue;
+      if (e.type === 'attack') habito[e.charge >= ESTRATEGIA.cargaCheia ? 'cheia' : 'rapida']++;
+      else if (e.type === 'dodge') habito.esquiva++;
+      else if (e.type === 'jump' && e.pisao) habito.pisao++;
+    }
+    if (ele.guard) habito.guarda += DT;
+  }
+  const costuma = (k) => habito[k] / (1 + habito.rapida + habito.cheia + habito.guarda + habito.esquiva + habito.pisao);
+
   const decidir = (t, nova, motivo) => {
     if (nova !== intencao) log.push({ t: Math.round(t * 100) / 100, intencao: nova, motivo });
     intencao = nova;
   };
 
+  let jaSoltou = false; // a fera desta rodada já saiu: a barra que voltar vai para as técnicas
   function pensar(state) {
     const eu = state.beys[slot];
     const ele = state.beys[1 - slot];
@@ -67,6 +97,10 @@ export function createCpu({ slot, nivel = 3, seed = 1 }) {
     }
     if (state.phase !== 'battle' || eu.state !== 'active') return frame();
 
+    observar(state, ele);
+    if (state.phaseTicks < 2) jaSoltou = false;
+    if (eu.effects.some((e) => e.fx === 'fera')) jaSoltou = true;
+
     // Plano em andamento (apertos de mais de um tick: combos, toque de pulo e esquiva).
     if (plano.length) return plano.shift();
 
@@ -78,8 +112,85 @@ export function createCpu({ slot, nivel = 3, seed = 1 }) {
     const rAlvo = Math.hypot(ele.x, ele.y) || 1;
     const paraFora = (dx * ele.x + dy * ele.y) / ((dist || 1) * rAlvo);
 
+    const ate = norm(dx, dy);
+    const investida = (ticksDeCarga) => {
+      plano = [...Array.from({ length: ticksDeCarga }, () => frame({ attack: true })), frame()];
+      return plano.shift();
+    };
+
+    // Uma investida no ar: decide uma vez como responder e espera a hora certa.
+    if (ele.bote && ele.bote !== boteVisto) {
+      boteVisto = ele.bote;
+      resposta = null;
+      const { tipo } = ele.bote;
+      if (rnd() < n.defesa * (0.35 + 0.65 * n.leitura) && !eu.cansada && eu.exposta <= 0) {
+        // Contra o pisão, só a esquiva; contra a rápida, só o aparo; contra a cheia, o que estiver menos manjado.
+        const aparo = tipo === 'pisao' || eu.shieldBroken ? 0 : frescor(eu, 'aparo') * (eu.tipo === 'defense' ? 1.2 : 1);
+        const esquiva = tipo === 'rapida' ? 0 : frescor(eu, 'esquiva') * (0.7 + 0.6 * rnd());
+        const erro = (rnd() - 0.5) * 0.5 * (1 - n.leitura);
+        if (aparo || esquiva) resposta = aparo >= esquiva ? { tipo: 'aparar', quando: 0.12 + erro } : { tipo: 'esquivar', quando: 0.14 + erro };
+      }
+    }
+    if (!ele.bote) resposta = null;
+    if (resposta) {
+      const chegando = -((ele.vx - eu.vx) * ate.x + (ele.vy - eu.vy) * ate.y);
+      const falta = ele.bote.tipo === 'pisao' ? ele.air : chegando > 100 ? Math.max(0, dist - eu.r - ele.r) / chegando : 9;
+      if (falta > resposta.quando) return frame();
+      const { tipo } = resposta;
+      resposta = null;
+      if (tipo === 'aparar') {
+        decidir(t, 'aparar', 'investida chegando: guarda na hora do choque');
+        plano = [...Array.from({ length: 16 }, () => frame({ defend: true })), frame()];
+      } else if (eu.dodgeCd <= 0) {
+        decidir(t, 'esquivar', 'deixar a investida passar no vazio');
+        plano = [frame({ dodge: true }, norm(-dy, dx)), frame()];
+      }
+      if (plano.length) return plano.shift();
+    }
+
     if (t >= proximaOlhada) {
       proximaOlhada = t + n.reacao * (0.7 + 0.6 * rnd());
+
+      // O outro se abriu: punir com a rápida, a única que chega a tempo.
+      if (ele.exposta > 0.2 && ele.state === 'active' && dist < ALCANCE.pune && eu.dashCd <= 0 && eu.folego > ESTRATEGIA.custo.rapida && rnd() < 0.4 + 0.6 * n.leitura) {
+        decidir(t, 'punir', `oponente exposto por ${ele.exposta.toFixed(1)} s`);
+        return investida(4);
+      }
+      // Golpe por comando (D-143), com a barra que sobra depois da fera (ou no aperto): o que serve para esta distância.
+      if (!respirando && eu.exposta <= 0 && ele.state === 'active' && (jaSoltou || eu.spin < 0.3) && rnd() < 0.35 * n.leitura) {
+        const i = golpesDe(state, eu).findIndex((g) => g.papel !== 'principal' && impedimento(eu, g) === null && SERVE[g.forma]?.({ dist, eu, ameaca }));
+        if (i >= 0) {
+          decidir(t, 'golpe', `${golpesDe(state, eu)[i].nome}: ${Math.round(dist)} mm do oponente`);
+          return { ...frame({}, ate), golpe: i };
+        }
+      }
+      // Fôlego no fim: atacar cansado só abre a própria guarda.
+      if (eu.folego < 0.22) respirando = true;
+      else if (eu.folego > 0.55) respirando = false;
+      // Ler o que o outro está fazendo agora e o que ele costuma fazer.
+      if (!respirando && eu.exposta <= 0 && ele.state === 'active' && rnd() < n.leitura) {
+        if (ele.guard && dist < ALCANCE.pisa && eu.jumpCd <= 0) {
+          decidir(t, 'pisar', 'oponente de guarda: cair em cima');
+          plano = [frame({ jump: true }, ate), frame({}, ate)];
+          return plano.shift();
+        }
+        if (ele.attackCharge > ESTRATEGIA.interrompe && dist < ALCANCE.investida && eu.dashCd <= 0) {
+          decidir(t, 'interromper', 'oponente carregando: rápida antes de ele soltar');
+          return investida(4);
+        }
+        if (dist < ALCANCE.pisa && eu.jumpCd <= 0 && costuma('guarda') > 0.3 && rnd() < 0.3 * frescor(eu, 'pisao')) {
+          decidir(t, 'pisar', 'oponente vive de guarda');
+          plano = [frame({ jump: true }, ate), frame({}, ate)];
+          return plano.shift();
+        }
+        // Quem esquiva, apara ou interrompe muito sofre com a rápida; e ela também serve quando a cheia está manjada.
+        const cheia = frescor(eu, 'cheia') * (1 - costuma('esquiva') - 0.5 * costuma('rapida'));
+        const rapida = 0.75 * frescor(eu, 'rapida');
+        if (rapida > cheia && eu.attackCharge < 0.2 && dist < ALCANCE.investida && eu.dashCd <= 0 && rnd() < 0.35 * n.ousadia) {
+          decidir(t, 'beliscar', 'cheia manjada ou fácil de ler: rápida');
+          return investida(6);
+        }
+      }
 
       // Fera bit: barra cheia, no melhor momento do tipo; com ela fora, o ataque especial na primeira chance.
       const fera = eu.effects.find((e) => e.fx === 'fera');
@@ -105,11 +216,15 @@ export function createCpu({ slot, nivel = 3, seed = 1 }) {
         decidir(t, 'esquivar', 'investida chegando e escudo quebrado');
         plano = [frame({ dodge: true }, norm(-dy, dx)), frame()];
         return plano.shift();
-      } else if (eu.tipo === 'stamina' && dist < ALCANCE.esquiva && eu.dodgeCd <= 0 && rnd() < 0.5 * n.defesa) {
+      } else if (respirando) {
+        decidir(t, 'respirar', `fôlego em ${Math.round(eu.folego * 100)}%`);
+      } else if (eu.tipo === 'stamina' && dist < ALCANCE.esquiva && eu.dodgeCd <= 0 && ele.dashCd <= 0 && rnd() < 0.12 * n.defesa) {
         decidir(t, 'esquivar', 'resistência foge do contato');
         plano = [frame({ dodge: true }, norm(-dy, dx)), frame()];
         return plano.shift();
-      } else if (eu.tipo === 'attack' && eu.embalo.valor < 1 && (intencao === 'embalar' ? rnd() < 0.97 : rnd() < 0.35 * n.ousadia)) {
+      } else if (eu.tipo === 'attack' && eu.embalo.valor < 1 && (intencao === 'embalar' ? t < embalaAte : t > embalaAte + 5 && rnd() < 0.35 * n.ousadia)) {
+        // No máximo 5 s seguidos: correr em volta o tempo todo entrega a luta (D-142).
+        if (intencao !== 'embalar') embalaAte = t + 5;
         // Voltas para acumular velocidade (D-138); com o embalo cheio, mergulha.
         decidir(t, 'embalar', 'correr em volta para ganhar velocidade');
       } else if (eu.embalo.valor >= 1 && ele.state === 'active') {
@@ -117,8 +232,11 @@ export function createCpu({ slot, nivel = 3, seed = 1 }) {
         decidir(t, 'mergulhar', 'embalo cheio: atacar antes que as voltas joguem para fora');
       } else if (eu.dashCd <= 0 && (eu.tipo === 'attack' || eu.tipo === 'balance' || rnd() < 0.3 * n.ousadia) && dist < ALCANCE.investida && ele.state === 'active') {
         // Investida: carrega; solta no estalo se a precisão do nível deixar, e de preferência para fora.
-        soltarNoEstalo = rnd() < n.precisao && paraFora > 0.2;
-        cargaSemEstalo = 0.55 + 0.4 * rnd();
+        // Sorteia uma vez por carga: sorteando a cada olhada, quem olha mais (nível alto) desistia mais do estalo.
+        if (intencao !== 'carregar') {
+          soltarNoEstalo = rnd() < n.precisao && paraFora > (frescor(eu, 'cheia') > 0.7 ? -0.3 : 0.5); // manjada, a carga inteira só entrega o golpe
+          cargaSemEstalo = 0.55 + 0.4 * rnd();
+        }
         decidir(t, 'carregar', soltarNoEstalo ? 'oponente perto e entre mim e a borda: mirar o crítico' : 'oponente perto: investida');
       } else if (intencao === 'defender' && !ameaca) {
         decidir(t, 'orbitar', 'ameaça passou');
@@ -178,6 +296,7 @@ export function createCpu({ slot, nivel = 3, seed = 1 }) {
       const radial = r < 0.55 * R ? 0.4 : r > 0.75 * R ? -0.6 : 0;
       return frame({ attack: eu.embalo.valor > 0.6 && eu.dashCd <= 0 }, { x: (-eu.y / r) * sentido * 0.7 + (eu.x / r) * radial + (eu.vx / v) * 0.1, y: (eu.x / r) * sentido * 0.7 + (eu.y / r) * radial + (eu.vy / v) * 0.1 });
     }
+    if (intencao === 'respirar' && dist < ALCANCE.esquiva) return frame({}, { x: -ate.x * 0.7, y: -ate.y * 0.7 });
     if (intencao === 'rondar') {
       // Ataque: sobe a rampa e corre em volta, perto da borda, longe dos bolsos.
       const r = Math.hypot(eu.x, eu.y) || 1;

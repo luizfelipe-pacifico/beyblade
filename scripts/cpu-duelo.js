@@ -47,12 +47,13 @@ for (let i = 0; i < N; i++) {
   const s = createMatch({ beys: [beys[op.p1], beys[op.p2]], seed, regras });
   const cpus = [0, 1].map((slot) => createCpu({ slot, nivel: niveis[slot], seed: seed + slot }));
   let t0 = 0;
-  while (s.phase !== 'matchOver' && s.tick < 60 * 600) {
+  while (s.phase !== 'matchOver' && s.tick < 60 * 1800) {
     const comandos = cpus.map((c) => c.pensar(s));
     stepMatch(s, comandos);
     if (s.phase === 'battle') for (const c of cpus) contar(total.intencoes[c.slot], c.intencao, DT);
     for (const e of s.events) {
-      if (e.slot !== undefined && ['critical', 'special', 'engineGear', 'shieldBreak', 'attack', 'dodge', 'jump'].includes(e.type)) {
+      if (e.slot !== undefined && ['critical', 'special', 'engineGear', 'shieldBreak', 'attack', 'dodge', 'jump', 'punicao', 'errou', 'cansou', 'manjado', 'leitura'].includes(e.type)) {
+        if (e.type === 'leitura') contar(total.eventos[e.slot], `leu:${e.tipo}`);
         contar(total.eventos[e.slot], e.type);
         if (e.type === 'attack' && e.perfeita) contar(total.eventos[e.slot], 'investidaPerfeita');
       }
@@ -89,6 +90,7 @@ for (const k of [0, 1]) {
     .join(', ');
   console.log(`\nCPU ${k + 1}: ${fatias}`);
   console.log(`  investidas ${ev.attack ?? 0} (perfeitas ${ev.investidaPerfeita ?? 0}), críticos ${ev.critical ?? 0}, fera ${ev.special ?? 0}, engine gear ${ev.engineGear ?? 0}, esquivas ${ev.dodge ?? 0}, escudo quebrado ${ev.shieldBreak ?? 0}; giro no fim da rodada ${Math.round(media(total.giroNoFim[k]) * 100)}%`);
+  console.log(`  estratégia: ${['leu:aparo', 'leu:esquiva', 'leu:pisao', 'leu:interrupcao', 'punicao', 'errou', 'cansou', 'manjado'].map((k) => `${k.replace('leu:', '')} ${ev[k] ?? 0}`).join(', ')}`);
   // Pontos de melhoria: comportamentos que um jogador bom não teria.
   if (!ev.special) melhorias.push(`CPU ${k + 1} nunca soltou a fera bit.`);
   if ((ev.attack ?? 0) > 0 && (ev.investidaPerfeita ?? 0) / ev.attack < 0.05 && niveis[k] >= 4) melhorias.push(`CPU ${k + 1} (nível ${niveis[k]}) quase nunca solta no estalo.`);

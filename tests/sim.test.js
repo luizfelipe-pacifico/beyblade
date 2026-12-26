@@ -123,7 +123,7 @@ test('L1 + R1 held together fire the bit-beast only with a full meter', () => {
   stepMatch(s, [NEUTRAL_INPUT, NEUTRAL_INPUT]);
   stepMatch(s, [hold({ jump: true, dodge: true }), NEUTRAL_INPUT]);
   assert.ok(s.events.some((e) => e.type === 'special' && e.slot === 0));
-  assert.ok(a.spin > 0.6, 'recupera giro');
+  assert.ok(a.spin > 0.47, 'recupera giro (pouco: com muita cura a resistência vencia toda rodada longa)');
 });
 
 test('tapping L1 jumps and an airborne bey passes over the other', () => {
@@ -201,7 +201,7 @@ test('an idle match between different beys still finishes', () => {
   const forte = { ataque: 9, defesa: 4.4, stamina: 6.8, velocidade: 5.5, peso: 7.9, equilibrio: 6.5, resistencia_knockout: 6.7 };
   const defensiva = { ataque: 4.3, defesa: 9.3, stamina: 9, velocidade: 3.7, peso: 8.4, equilibrio: 6.4, resistencia_knockout: 6.7 };
   const s = createMatch({ beys: [bey({ tipo: 'attack', rotacao: 'esquerda', atributos: forte }), bey({ tipo: 'defense', atributos: defensiva })], seed: 3 });
-  while (s.phase !== 'matchOver' && s.tick < ticks(60 * 10)) stepMatch(s);
+  while (s.phase !== 'matchOver' && s.tick < ticks(60 * 20)) stepMatch(s);
   assert.equal(s.phase, 'matchOver');
 });
 

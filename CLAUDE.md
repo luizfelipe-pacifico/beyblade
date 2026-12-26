@@ -34,6 +34,7 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - `npm run dev`: servidor que reinicia só quando `server.js`, `src/db.js` ou `src/validate.js` mudam (o resto do app já tem recarga do Next; vigiar tudo entrava em laço com o `.next/`)
 - `npm start`: servidor normal
 - `npm run playtest`: joga partidas automáticas e confere física e equilíbrio (`docs/jogo/PLAYTEST.md`); rode depois de mexer em física ou regras
+- `npm run estrategia [-- <partidas>]`: prova que a adaptação vence (quem lê o outro × quem só repete, bey fraca × forte, tipos com jogadores iguais); rode depois de mexer em regra ou número de combate (`docs/jogo/ESTRATEGIA.md`, D-142)
 - `npm run cpu:duelo -- --p1 <bey> --p2 <bey> --n1 <1-5> --n2 <1-5> [--log]`: duas CPUs batalham sem tela, com relatório do comportamento (`docs/jogo/IA.md`)
 - `npm run art:personagens3d [-- <slug>]`: gera os personagens 3D no Blender + MPFB (`scripts/blender/`) e otimiza; precisa do Blender (`$BLENDER`, `PATH` ou `~/Tools/blender-*`) (D-059)
 - `npm run art:personagens3d -- <slug> --corpo`: só o corpo, o rosto e o cabelo, de short branco, para validar antes da roupa (D-115); `corpo.py`
@@ -143,6 +144,7 @@ Atualize no mesmo commit da mudança (e crie novos arquivos quando surgir um ass
 - `docs/jogo/BEYBLADES.md`: catálogo, peças, lançadores e cálculo dos atributos
 - `docs/jogo/GAME_FLOW.md`: telas da partida (personagem, bey, P2/CPU, arena, entrada, lançamento, batalha) e controles da batalha
 - `docs/jogo/BATALHA_3D.md`: a batalha em 3D, do lançamento ao fim da rodada (fluxo, câmera, efeitos, fera em espírito, vídeos do especial, reservas)
+- `docs/jogo/ESTRATEGIA.md`: o que cada jogada vence, fôlego, golpe manjado, medições e a pesquisa de física e imersão (D-142)
 - `docs/jogo/LAUNCH.md`: lançamento automático, reto (Relâmpago) ou inclinado (Impetuoso) (D-135, D-138), e contrato com o sim
 - `docs/jogo/BEY_BEHAVIOR.md`: comportamento na arena por tipo (ataque, equilíbrio, defesa, resistência) e aparência da arena estilo Burst
 - `docs/jogo/CENARIOS.md`: lugares clássicos do anime (episódio, visual, regra) e os que já viraram estádio no jogo

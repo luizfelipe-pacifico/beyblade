@@ -3,6 +3,7 @@
 // Comandos do jogo de GBA (D-024): ✕ ataca e ○ defende (segurar carrega), L1 pula, R1 esquiva,
 // L1+R1 soltam a fera bit e ✕+○ ativam o Engine Gear. O lançamento é automático (D-135, src/sim/launch.js).
 import { nextRandom } from './rng.js';
+import { modoTecnica, passoDosGolpes, usarGolpe, verAcertos } from './golpes.js';
 import { LAUNCH, createLaunch, stepChoice } from './launch.js';
 import {
   ARENA_RADIUS,
@@ -26,6 +27,7 @@ import {
   CRITICAL,
   EMBALO,
   ENGINE_GEAR,
+  ESTRATEGIA,
   ESPECIAL,
   PONTAS,
   GOLPE,
@@ -38,6 +40,7 @@ import {
   SUBSTEPS,
 } from './constants.js';
 import { danoDoEmbalo, embaloNovo, excesso, gastarEmbalo, seguirTracado, velocidadeDoEmbalo } from './embalo.js';
+import { armarInvestida, armarPisao, erguerGuarda, estrategiaNova, gastarFolego, naReta, passarEstrategia, resolverChoque, resolverPisao } from './estrategia.js';
 
 export const NEUTRAL_INPUT = Object.freeze({ move: Object.freeze({ x: 0, y: 0 }), held: Object.freeze({}), pressed: Object.freeze({}) });
 
@@ -84,6 +87,7 @@ function makeBey(def, slot) {
     special: 0,
     superUsed: false,
     embalo: embaloNovo(), // voltas e pétalas (D-138)
+    ...estrategiaNova(), // fôlego, abertura e golpes já vistos (D-142)
     attackCharge: 0,
     // Janela da investida perfeita depois do estalo e golpe crítico armado (D-040).
     perfectWindow: 0,
@@ -118,7 +122,7 @@ export function createMatch({ beys, seed = 1, treino = false, regras = {} }) {
     rng: seed >>> 0,
     treino,
     regras: { ...REGRAS, ...regras },
-    defs: beys.map((b) => ({ slug: b.slug, nome: b.nome, especial: b.especial ?? 'Especial' })),
+    defs: beys.map((b) => ({ id: b.id, slug: b.slug, nome: b.nome, especial: b.especial ?? 'Especial' })),
     source: beys,
     round: 1,
     wins: [0, 0],
@@ -162,6 +166,7 @@ export function launchView(state) {
 
 // Avança um tick (1/60 s). Os eventos ficam em state.events só até o próximo tick.
 export function stepMatch(state, inputs = [NEUTRAL_INPUT, NEUTRAL_INPUT]) {
+  verAcertos(state);
   state.events = [];
   state.tick++;
   state.phaseTicks++;
@@ -171,8 +176,10 @@ export function stepMatch(state, inputs = [NEUTRAL_INPUT, NEUTRAL_INPUT]) {
       break;
     case 'battle':
       handleCommands(state, inputs);
+      passoDosGolpes(state);
+      passarEstrategia(state);
       simulate(state, inputs, true);
-      if (state.treino) state.beys[1].spin = Math.max(state.beys[1].spin, 1);
+      if (state.treino) treinar(state);
       else if (state.phase === 'battle' && state.phaseTicks >= ticksOf(ROUND_SECONDS)) decide(state);
       break;
     case 'finishing':
@@ -195,6 +202,12 @@ export function stepMatch(state, inputs = [NEUTRAL_INPUT, NEUTRAL_INPUT]) {
       break;
   }
   return state;
+}
+
+// Treino: o boneco não perde giro e a barra do jogador volta depressa, para repetir os golpes à vontade.
+function treinar(state) {
+  state.beys[1].spin = Math.max(state.beys[1].spin, 1);
+  if (!state.beys[0].golpe) state.beys[0].special = Math.min(1, state.beys[0].special + 0.5 * DT);
 }
 
 function stepLaunch(state, inputs) {
@@ -244,7 +257,7 @@ function handleCommands(state, inputs) {
   for (const b of state.beys) {
     if (b.state !== 'active') continue;
     const inp = inputs[b.slot] ?? NEUTRAL_INPUT;
-    const h = inp.held;
+    const h = modoTecnica(state, b, inp, other(state, b)); // L2 segurado: os botões encerram a sequência de um golpe (D-143)
     const prev = b.btn;
 
     // L1 + R1 juntos: com a barra cheia, a fera bit sai; de novo, com ela fora, é o ataque especial (D-136).
@@ -254,9 +267,9 @@ function handleCommands(state, inputs) {
       prev.comboLR = true;
       if (!feraAtiva(b)) {
         if (b.special >= 1) summonFera(state, b);
-      } else if (!b.superUsed) activateSpecial(state, b);
+      } else if (!b.superUsed) usarGolpe(state, b, other(state, b), 0);
     }
-    if (prev.jump && !h.jump && !prev.comboLR) jump(state, b);
+    if (prev.jump && !h.jump && !prev.comboLR) jump(state, b, inp.move);
     if (prev.dodge && !h.dodge && !prev.comboLR) dodge(state, b, inp.move);
     if (!h.jump && !h.dodge) prev.comboLR = false;
 
@@ -283,7 +296,8 @@ function handleCommands(state, inputs) {
     // ○: segurar defende; quanto mais tempo, mais firme.
     // Escudo quebrado não levanta até recarregar um pouco; parado, recarrega devagar.
     if (b.shieldBroken && b.shield >= SHIELD.minToRaise) b.shieldBroken = false;
-    b.guard = Boolean(h.defend && !ad && !b.shieldBroken);
+    b.guard = Boolean(h.defend && !ad && !b.shieldBroken && b.exposta <= 0);
+    erguerGuarda(b);
     b.guardCharge = b.guard ? Math.min(1, b.guardCharge + DT) : 0;
     if (!b.guard) b.shield = Math.min(1, b.shield + SHIELD.regen * DT);
 
@@ -322,7 +336,8 @@ function attack(state, b, move) {
   b.perfectWindow = 0;
   if (b.dashCd > 0) return;
   if (perfeita) b.critReady = CRITICAL.hitWindow;
-  const power = P.dashSpeed * (0.8 + 0.4 * b.atk) * (0.7 + 0.8 * charge);
+  const forca = armarInvestida(state, b, charge);
+  const power = P.dashSpeed * (0.8 + 0.4 * b.atk) * (0.7 + 0.8 * charge) * (0.7 + 0.3 * forca);
   const d = aimAt(state, b, move, power);
   // A investida troca a direção em vez de somar: somada à velocidade de órbita, ela errava o alvo.
   const keep = Math.max(0, b.vx * d.x + b.vy * d.y);
@@ -330,14 +345,15 @@ function attack(state, b, move) {
   b.vy = d.y * (power + 0.5 * keep);
   b.spin = Math.max(0, b.spin - P.dashSpinCost * (1 + charge));
   b.dashCd = P.dashCooldown;
-  state.events.push({ type: 'attack', slot: b.slot, charge, perfeita });
+  state.events.push({ type: 'attack', slot: b.slot, charge, perfeita, forca });
 }
 
-function jump(state, b) {
+function jump(state, b, move) {
   if (noAr(b) || b.jumpCd > 0) return;
   b.air = P.jumpTime;
   b.jumpCd = P.jumpCooldown;
-  state.events.push({ type: 'jump', slot: b.slot });
+  const pisao = armarPisao(state, b, move);
+  state.events.push({ type: 'jump', slot: b.slot, pisao });
 }
 
 function dodge(state, b, move) {
@@ -350,10 +366,12 @@ function dodge(state, b, move) {
   dy /= m;
   // De lado em relação ao adversário; o direcional escolhe o lado (sem direcional, para a esquerda).
   const side = move.x * -dy + move.y * dx < 0 ? -1 : 1;
-  b.vx += -dy * side * P.dodgeSpeed;
-  b.vy += dx * side * P.dodgeSpeed;
+  const inteira = gastarFolego(state, b, ESTRATEGIA.custo.esquiva);
+  const v = P.dodgeSpeed * (inteira ? 1 : ESTRATEGIA.fraca);
+  b.vx += -dy * side * v;
+  b.vy += dx * side * v;
   b.dodgeCd = P.dodgeCooldown;
-  b.invuln = P.dodgeInvuln;
+  if (inteira) b.invuln = P.dodgeInvuln;
   state.events.push({ type: 'dodge', slot: b.slot });
 }
 
@@ -375,18 +393,21 @@ function pisar(state, b) {
   const dx = o.x - b.x;
   const dy = o.y - b.y;
   const dist = Math.hypot(dx, dy);
-  if (dist >= (b.r + o.r) * 1.05) return;
+  if (dist >= (b.r + o.r) * (b.bote?.tipo === 'pisao' ? 1.7 : 1.05)) return;
+  const guardava = o.guard;
+  const { forca, extra } = resolverPisao(state, b, o);
+  if (!forca) return;
   const nx = dist > 1e-6 ? dx / dist : 1;
   const ny = dist > 1e-6 ? dy / dist : 0;
   const share = b.mass * b.kind.mass / (b.mass * b.kind.mass + o.mass * o.kind.mass);
-  const empurrao = STOMP.push * 2 * share * (0.5 + 0.5 * Math.max(0, b.spin));
+  const empurrao = STOMP.push * 2 * share * (0.5 + 0.5 * Math.max(0, b.spin)) * (0.6 + 0.4 * forca);
   o.vx += nx * empurrao;
   o.vy += ny * empurrao;
   b.vx -= nx * empurrao * 0.3;
   b.vy -= ny * empurrao * 0.3;
   inclinar(o, nx, ny, TILT.stomp * 2 * share);
-  if (o.guard) baterNoEscudo(state, o, P.strongImpact, false);
-  else o.spin -= STOMP.damage * 2 * share;
+  if (guardava) quebrarEscudo(state, o);
+  else o.spin -= STOMP.damage * 2 * share * forca + extra;
   state.events.push({ type: 'stomp', slot: b.slot, x: o.x, y: o.y, nx, ny });
 }
 
@@ -414,29 +435,6 @@ function summonFera(state, b) {
   b.superUsed = false;
   b.effects.push({ t: FERA.seconds, fx: 'fera', mass: k, dmgOut: k, dmgIn: 1 / k, knockIn: 1 / k, speed: k, sta: FERA.stamina, giro: FERA.giro });
   state.events.push({ type: 'fera', slot: b.slot, segundos: FERA.seconds });
-}
-
-// Ataque especial, uma vez por fera invocada: o golpe próprio do tipo. A tela mostra o vídeo da fera antes.
-function activateSpecial(state, b) {
-  const opp = other(state, b);
-  b.superUsed = true;
-  b.effects.push({ t: ESPECIAL.seconds, fx: 'furia', speed: ESPECIAL.speed, dmgOut: ESPECIAL.damage });
-  if (b.tipo === 'attack') {
-    const dx = opp.x - b.x;
-    const dy = opp.y - b.y;
-    const m = Math.hypot(dx, dy) || 1;
-    b.vx = (dx / m) * P.specialRush;
-    b.vy = (dy / m) * P.specialRush;
-    b.effects.push({ t: 1.2, dmgOut: 1.8, knockOut: 1.5, fx: 'especial' });
-  } else if (b.tipo === 'defense') {
-    b.effects.push({ t: 3, mass: 4, dmgIn: 0.4, knockIn: 0.3, fx: 'especial' });
-  } else if (b.tipo === 'stamina') {
-    b.spin = Math.min(1, b.spin + 0.25);
-    b.effects.push({ t: 2, dmgIn: 0.8, fx: 'especial' });
-  } else {
-    b.effects.push({ t: 3, dmgOut: 1.4, dmgIn: 0.7, steal: 0.4, fx: 'especial' });
-  }
-  state.events.push({ type: 'special', slot: b.slot, nome: state.defs[b.slot].especial, tipo: b.tipo });
 }
 
 function mods(b) {
@@ -775,10 +773,11 @@ function collide(state, a, b, finishes) {
   a.vx += ny * ladoA;
   a.vy -= nx * ladoA;
 
+  // Os atributos pesam pouco: bey forte ajuda, mas não decide (D-142).
   const base = impact * P.hitDamage + P.contactDamage * sr;
   const sameMul = same ? 1 : 0.85;
-  let dmgA = (base * (0.6 + 0.8 * b.atk)) / (0.6 + 0.8 * a.def) * mb_.dmgOut * ma_.dmgIn * sameMul;
-  let dmgB = (base * (0.6 + 0.8 * a.atk)) / (0.6 + 0.8 * b.def) * ma_.dmgOut * mb_.dmgIn * sameMul;
+  let dmgA = (base * (0.8 + 0.4 * b.atk)) / (0.8 + 0.4 * a.def) * mb_.dmgOut * ma_.dmgIn * sameMul;
+  let dmgB = (base * (0.8 + 0.4 * a.atk)) / (0.8 + 0.4 * b.def) * ma_.dmgOut * mb_.dmgIn * sameMul;
   // Força do golpe (D-053): a parte da massa de quem bate e o giro dele (a velocidade já está no impacto).
   // O peso do giro é moderado: maior, ele virava bola de neve (quem perde giro primeiro bate cada vez
   // mais fraco e perde sempre), como o playtest mostrou.
@@ -794,6 +793,10 @@ function collide(state, a, b, finishes) {
     dmgA += (media - dmgA) * k;
     dmgB += (media - dmgB) * k;
   }
+  const [golpeA, golpeB] = [resolverChoque(state, a, b, impact), resolverChoque(state, b, a, impact)];
+  dmgB *= golpeA.dano * golpeB.volta;
+  dmgA *= golpeB.dano * golpeA.volta;
+  if (naReta(state)) { dmgA *= ESTRATEGIA.danoReta; dmgB *= ESTRATEGIA.danoReta; }
   if (critB) dmgA *= CRITICAL.damage;
   if (critA) dmgB *= CRITICAL.damage;
   // Contato limpo no crítico: quem acertou sente menos o choque.
@@ -804,11 +807,13 @@ function collide(state, a, b, finishes) {
     dmgA *= jogar(state, b, a, pB, forca, -nx, -ny);
   }
   // O escudo absorve o choque e perde vida pela força dele (crítico tira em dobro).
-  if (a.guard) baterNoEscudo(state, a, impact, critB);
-  if (b.guard) baterNoEscudo(state, b, impact, critA);
+  if (a.guard && !golpeB.aparou) baterNoEscudo(state, a, impact, critB);
+  if (b.guard && !golpeA.aparou) baterNoEscudo(state, b, impact, critA);
   for (const [quem, crit] of [[a, critA], [b, critB]]) {
     if (crit) state.events.push({ type: 'critical', slot: quem.slot, impact, x: a.x + nx * a.r, y: a.y + ny * a.r });
   }
+  dmgA += golpeB.extra * (critB ? CRITICAL.damage : 1);
+  dmgB += golpeA.extra * (critA ? CRITICAL.damage : 1);
   if (a.state === 'active') a.spin -= dmgA;
   if (b.state === 'active') b.spin -= dmgB;
   if (ma_.steal && a.state === 'active') a.spin = Math.min(1, a.spin + dmgB * ma_.steal);
@@ -857,9 +862,7 @@ function raspar(state, a, b, nx, ny, ma, mb, tot, ma_, mb_) {
   }
 }
 
-function gastarEscudo(state, b, quanto) {
-  b.shield -= quanto;
-  if (b.shield > 0) return;
+function quebrarEscudo(state, b) {
   b.shield = 0;
   b.shieldBroken = true;
   b.guard = false;
@@ -867,15 +870,17 @@ function gastarEscudo(state, b, quanto) {
   state.events.push({ type: 'shieldBreak', slot: b.slot, x: b.x, y: b.y });
 }
 
+function gastarEscudo(state, b, quanto) {
+  b.shield -= quanto;
+  if (b.shield > 0) return;
+  quebrarEscudo(state, b);
+}
+
 function baterNoEscudo(state, b, impact, critico) {
   // Até perHit por pancada (duas fortes quebram); qualquer toque gasta um pouco (D-048).
   b.shield -= SHIELD.perHit * Math.max(0.06, Math.min(1, impact / P.strongImpact)) * (critico ? 2 : 1);
   if (b.shield > 0) return;
-  b.shield = 0;
-  b.shieldBroken = true;
-  b.guard = false;
-  b.guardCharge = 0;
-  state.events.push({ type: 'shieldBreak', slot: b.slot, x: b.x, y: b.y });
+  quebrarEscudo(state, b);
 }
 
 function angleDiff(a, b) {

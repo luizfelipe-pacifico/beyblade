@@ -6,6 +6,7 @@ Como a CPU joga (D-051). Código em `src/sim/ai.js`, puro e determinístico: lê
 
 A cada "olhada" (o tempo de reação do nível) a CPU avalia a situação e escolhe uma **intenção**; entre olhadas, segue o plano. Apertos de mais de um tick (L1 + R1 da fera, ✕ + ○ do Engine Gear, toque de pulo e esquiva) viram um plano de alguns ticks. Ordem de prioridade:
 
+0. **Ler o oponente (D-142):** com uma investida no ar, decide uma vez entre aparar e esquivar e espera a hora; guarda aberta, pune; guarda alta, pisa; carregando, interrompe com a rápida; golpe próprio manjado, troca. Conta o que o outro costuma fazer. Sem fôlego, respira. O valor `leitura` do nível diz com que frequência percebe. A barra que volta depois da fera vai para os golpes por comando (D-143).
 1. **Fera bit**, com a barra cheia e no momento do tipo: ataque com o oponente perto; resistência com o giro baixo; defesa sob ameaça ou com giro baixo. Com ela em campo, o **ataque especial** na primeira boa chance, ou antes de ela ir embora (D-136).
 2. **Engine Gear**, uma vez por rodada: com o giro abaixo de 60% ou para fechar contra um oponente fraco.
 3. **Defender** (○) contra uma investida carregada chegando, se o escudo aguenta; abaixa antes de quebrar (escudo abaixo de 35%).
@@ -49,9 +50,11 @@ A batalha usa o nível de `cpuNivel` (padrão 3). No treino o P2 é um boneco pa
 | Wolborg 4 × Draciel G | 8 × 2 | 62,7 s |
 | Dranzer G × Dragoon G | 9 × 1 | 40,7 s |
 
+## Medições com a estratégia (D-142)
+
+Estão em [`ESTRATEGIA.md`](ESTRATEGIA.md) (`npm run estrategia`); as tabelas acima são de antes dela.
+
 ## Pontos de melhoria conhecidos
 
-- **A CPU de ataque nunca vence a defesa no nível 3** (0 × 20 antes e depois da D-135, então não veio da arena nova). O jogador roteirizado preciso vence 80%: o problema é a escolha do momento, não a física.
-- A ataque nível 5 vencia 20% da defesa na arena antiga; dá para ela escolher melhor o momento (esperar o alvo subir a rampa antes de investir).
-- A CPU não usa o pulo para escapar nem para cair em cima do oponente.
+- Quase não usa o pisão contra outra CPU: a guarda dela dura pouco.
 - O equilíbrio usa a mesma estratégia da defesa; poderia alternar ronda e centro conforme o oponente.

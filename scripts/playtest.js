@@ -59,7 +59,7 @@ function partida({ p1, p2, j1, j2, seed, regras, defasado = 1 }) {
   let t0 = 0;
   let ciclo = 0;
   let criticos = 0;
-  while (s.phase !== 'matchOver' && s.tick < 60 * 600) {
+  while (s.phase !== 'matchOver' && s.tick < 60 * 1800) {
     let comandos = [NEUTRAL_INPUT, NEUTRAL_INPUT];
     if (s.phase === 'launch') {
       const pronto = input({ pressed: { attack: true } });
@@ -114,11 +114,11 @@ const porCenario = CENARIOS.map((c) =>
 // Expectativas de jogo e de física. Faixas largas: o objetivo é achar o que fugiu muito do esperado.
 const taxa = (r) => r.vitorias[0] / N;
 espera('ataque precisa jogar muito bem para vencer a defesa', taxa(atkDefAfobado) <= 0.15, `afobado vence ${(taxa(atkDefAfobado) * 100).toFixed(0)}%`);
-espera('ataque bem jogado consegue vencer a defesa', taxa(atkDefPreciso) >= 0.25 && taxa(atkDefPreciso) <= 0.8, `preciso vence ${(taxa(atkDefPreciso) * 100).toFixed(0)}%`);
+espera('repetir o mesmo golpe, mesmo no estalo, não garante a vitória (D-142)', taxa(atkDefPreciso) <= 0.8, `preciso vence ${(taxa(atkDefPreciso) * 100).toFixed(0)}%`);
 espera('parada, a defesa dura mais que a ataque', taxa(atkDefParado) <= 0.1, `ataque parada vence ${(taxa(atkDefParado) * 100).toFixed(0)}%`);
 espera('espelho fica perto de 50%', Math.abs(taxa(espelho) - 0.5) <= 0.3, `P1 vence ${(taxa(espelho) * 100).toFixed(0)}%`);
-espera('rodada com investidas dura 12–45 s', atkDefAfobado.media >= 12 && atkDefAfobado.media <= 45, `${atkDefAfobado.media.toFixed(1)} s`);
-espera('rodada sem investidas dura 35 s ou mais', atkDefParado.media >= 35, `${atkDefParado.media.toFixed(1)} s`);
+espera('rodada com investidas dura 100–260 s', atkDefAfobado.media >= 100 && atkDefAfobado.media <= 260, `${atkDefAfobado.media.toFixed(1)} s`);
+espera('rodada sem investidas dura 200 s ou mais', atkDefParado.media >= 200, `${atkDefParado.media.toFixed(1)} s`);
 for (const r of [atkDefPreciso, atkDefAfobado, atkDefParado, espelho, ...porCenario]) {
   for (const [k, ex] of Object.entries(r.falhas)) espera(`invariante física: ${k}`, false, `ex.: ${ex[0]}`);
 }

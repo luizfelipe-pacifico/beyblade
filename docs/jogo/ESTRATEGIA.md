@@ -1,0 +1,57 @@
+# Estratégia: vencer lendo o outro (D-142)
+
+A luta dura cerca de três vezes o que durava e não se vence só atacando, só defendendo, só girando ou com a bey mais forte. Vence quem **percebe o que o outro faz e muda de jogada**. O código está em `src/sim/estrategia.js`; os números, em `ESTRATEGIA` (`src/sim/constants.js`).
+
+## O que cada jogada vence
+
+| Você faz | Vence | Perde para |
+| --- | --- | --- |
+| **Investida rápida** (toque em ataque) | quem está carregando (interrompe) e quem esquiva | aparo |
+| **Investida carregada** (segurar) | quem não responde; tira mais giro | aparo, esquiva e interrupção |
+| **Aparo** (levantar a guarda na hora do choque) | as duas investidas | pisão |
+| **Esquiva** (no momento em que passa) | a carregada e o pisão | a rápida, que não abre a guarda se errar |
+| **Pisão** (pular em cima) | a guarda | esquiva; errar abre a sua guarda |
+
+Quem perde a leitura fica **com a guarda aberta** (anéis amarelos, a bey cambaleia) por 0,8 a 1,7 s. Acertar uma investida nela é a **punição**: tira 5,8% do giro, umas sete vezes o que tira um acerto comum. É ela que decide a rodada.
+
+## O que obriga a mudar no meio da luta
+
+- **Fôlego** (barra creme): cada ação gasta de 16% a 30% e ele volta aos poucos, mais depressa devagar no centro; a de ataque também respira correndo em volta. Sem fôlego, o golpe sai com 55% da força e a guarda não apara.
+- **Golpe manjado:** o jogo guarda as 5 últimas ações por 14 s. Cada repetição tira 16% da força (11% na de equilíbrio), até o mínimo de 40%.
+- **Garra:** quem está bem atrás no giro respira 25% mais.
+- **Último minuto:** pancadas 1,5 vez mais fortes e fôlego mais rápido.
+- **Tipos:** a de defesa apara com mais folga, se recompõe antes e bate mais forte no contragolpe; a de ataque pune um pouco mais. Os atributos pesam menos do que antes, para a bey fraca bem jogada vencer.
+
+## Medições: `npm run estrategia` (2026-12-26, 16 partidas por confronto)
+
+| Pergunta | Resultado |
+| --- | --- |
+| Quem se adapta (Dranzer F), contra quem só gira, só ataca, só carrega ou só defende, com três beys | 190 vitórias em 192 |
+| Bey fraca bem jogada (5) × forte mal jogada (1) | 11 × 5, 12 × 4, 15 × 1, 11 × 5 |
+| Mesma bey, só um lê o outro | 14 × 2, 16 × 0, 14 × 2, 13 × 3 |
+| Tipos diferentes, jogadores iguais | do 7 × 9 ao 4 × 12: nenhum tipo decide sozinho |
+| Duração entre jogadores iguais | 162 a 234 s por rodada (antes, 62 a 78 s) |
+
+São CPUs jogando: falta a prova com duas pessoas.
+
+## Física de beyblade: o que a pesquisa diz e o que virou jogo
+
+- **Precessão:** a velocidade do balanço é ω_p = mgr/(Iω): com menos giro, a bey balança mais depressa ([Precession](https://en.wikipedia.org/wiki/Precession)). O pião passa por três fases: se firma, "dorme" e desaba com o balanço crescendo ([Spinning top](https://en.wikipedia.org/wiki/Spinning_top)). No jogo: a bey firme quase não perde giro sozinha (0,09% por segundo) e, abaixo de 12%, a câmera vai até ela.
+- **Perda de energia:** num disco rolando, a potência perdida cresce com o quadrado da velocidade ([McDonald e McDonald](https://arxiv.org/pdf/physics/0008227)). Por isso pancada, e não tempo parado, é o que derruba o giro.
+- **Giro oposto:** o contato tende a igualar as velocidades; quem tem menos rouba giro. A fonte ([DataBeys](https://sites.google.com/view/databeys/spin-steal-meta-and-how-to-compete-in-it)) foi vista só em trecho de busca.
+
+## Imersão: o que a pesquisa diz e o que virou jogo
+
+- **O que mais pesa no impacto é a pausa no choque, o som coerente e o controle de câmera**; faltar um estraga a sensação. Tremor com direção vale mais que o aleatório, golpe leve e pesado precisam de respostas distintas e excesso piora ([Lin et al., 2022](https://arxiv.org/pdf/2208.06155)). Daí um plano, uma pausa e uma vibração por jogada, e uma folga entre planos.
+- **Yomi:** pedra, papel e tesoura só fica interessante com ganhos desiguais, que dão motivo para adivinhar ([Sirlin](https://www.sirlin.net/articles/designing-yomi)). Daí a tabela acima.
+- **Repetir enfraquece:** a fila dos últimos golpes do Smash ([Stale moves](https://www.ssbwiki.com/Stale_Moves)). Daí o golpe manjado.
+- **Zoom e câmera lenta só em golpes escolhidos** ([Special Zoom](https://www.ssbwiki.com/Special_Zoom), [Finish Zoom](https://www.ssbwiki.com/Finish_Zoom), [Hitlag](https://www.ssbwiki.com/Hitlag)).
+- **Imersão sensorial, de desafio e imaginativa** ([Ermi e Mäyrä](https://dl.digra.org/index.php/dl/article/view/119), lido só o resumo) e "juice" que dá corpo, amplia ou apoia ([Pichlmair e Johansen](https://arxiv.org/abs/2011.09201), lido só o resumo).
+
+## Armadilhas da calibração
+
+- Quem atacava se machucava tanto quanto o alvo: ficar parado vencia. O acerto limpo devolve só 35%.
+- O giro passivo decidia a rodada; hoje rodar à toa quase não gasta.
+- Com jogadores iguais, a Draciel G perdia de 24 × 0 para a Dranzer G: a lenta erra mais e ficava aberta o dobro. `firmeza` e `contragolpe` corrigem, com teste.
+- A CPU sorteava a espera do estalo a cada olhada, então a mais rápida desistia mais dele. Sorteia uma vez por carga.
+- Mudou `ESTRATEGIA`, `PHYSICS` ou `GOLPES`? Rode `npm run estrategia` e `npm run playtest`.

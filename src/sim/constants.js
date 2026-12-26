@@ -13,7 +13,7 @@ const S = ARENA_RADIUS / 200;
 export const POCKETS = [Math.PI / 2, (7 * Math.PI) / 6, (11 * Math.PI) / 6];
 export const POCKET_HALF_WIDTH = 0.26;
 
-export const ROUND_SECONDS = 90;
+export const ROUND_SECONDS = 300; // três vezes a da D-140, a pedido do usuário (D-142)
 export const FINISH_SECONDS = 1.4;
 export const ROUND_OVER_SECONDS = 1.8;
 export const ROUNDS_TO_WIN = 2;
@@ -32,7 +32,7 @@ export const PHYSICS = {
   repel: 120 * S,
   dashSpeed: 360 * S,
   dashCooldown: 0.8,
-  dashSpinCost: 0.01,
+  dashSpinCost: 0.002, // o custo de verdade é o fôlego (D-142)
   jumpTime: 0.45,
   jumpCooldown: 0.9,
   dodgeSpeed: 380 * S,
@@ -40,25 +40,25 @@ export const PHYSICS = {
   dodgeInvuln: 0.25,
   wallRestitution: 0.6,
   // Saída da arena escalada junto com o ritmo (D-041): mesma proporção do teto de velocidade.
-  pocketOutSpeed: 430 * S,
-  rimOutSpeed: 580 * S,
-  hitDamage: 0.000065 / S, // menor desde a D-140: a batalha dura mais
+  pocketOutSpeed: 470 * S,
+  rimOutSpeed: 635 * S,
+  hitDamage: 0.0000056 / S, // o choque comum só desgasta; quem decide é a punição (D-142)
   // Atrito de contato entre as beys (por choque, além da força do impacto).
-  contactDamage: 0.0002,
+  contactDamage: 0.00005,
   // Raspão (D-048): encostar sem bater também tira giro, empurra pelo giro e solta faísca.
   rubDamage: 0.012,
   rubPush: 0.35,
   rubSparkCooldown: 0.08,
-  wallDamage: 0.00005 / S,
+  wallDamage: 0.000017 / S,
   equalization: 0.05,
   // Giro é a barra de vida (D-053): girar à toa gasta bem pouco; o que mais gasta são os choques.
-  spinDecay: 0.006,
+  spinDecay: 0.0009, // rodar à toa quase não gasta: quem gira mais não vence por isso (D-142)
   // Rodar parada no fundo gasta menos do que correr (D-140): a ponta que corre desliza e a bey ainda empurra o ar.
   gastoParada: 0.5, // do gasto normal
   gastoCorrendo: 0.9, // a mais, na velocidade máxima
-  guardDrain: 0.01,
-  specialPassive: 0.03,
-  specialPerImpact: 0.00012 / S, // a fera sai cerca de uma vez por rodada: cada especial tem um vídeo (D-136)
+  guardDrain: 0.003,
+  specialPassive: 0.005,
+  specialPerImpact: 0.00003 / S, // a fera sai uma ou duas vezes por rodada: cada especial tem um vídeo (D-136)
   launchSpeed: 320 * S, // a força máxima do lançamento, igual para todos (D-135)
   launchDrift: 40 * S,
   specialRush: 900 * S,
@@ -146,6 +146,7 @@ export const ESPECIAL = {
   seconds: 4,
   speed: 1.35,
   damage: 1.3,
+  giro: 0.1, // o que a de resistência recupera na hora
 };
 
 // Embalo do traçado (D-138, embalo.js). Raios em parte da arena (0 no centro, 1 na parede).
@@ -201,9 +202,9 @@ export const SHIELD = {
 // Engine Gear (D-053): devolve giro (mais na ataque), recarrega devagar e, depois de usado, a bey
 // passa a gastar giro um pouco mais rápido até o fim da rodada.
 export const ENGINE_GEAR = {
-  recover: 0.5,
-  recoverAttack: 0.65,
-  cooldown: 30,
+  recover: 0.25,
+  recoverAttack: 0.32,
+  cooldown: 110, // até duas vezes na rodada longa (D-142)
   decayAfter: 1.15,
   // A mola fica presa na própria ponta (D-138): ao destravar, a bey dispara e corre muito até a corda acabar.
   seconds: 4,
@@ -220,7 +221,7 @@ export const TILT = {
   perHit: 0.18,
   stomp: 0.5,
   max: 0.7,
-  scrape: 0.06,
+  scrape: 0.02,
   loseGrip: 0.6,
 };
 
@@ -243,10 +244,48 @@ export const HIT_ANGLE = {
   share: 0.5,
 };
 
+// Estratégia (D-142, estrategia.js, docs/jogo/ESTRATEGIA.md). Tempos em segundos; fôlego e giro de 0 a 1.
+export const ESTRATEGIA = {
+  firmeza: { defense: 0.75 }, // a pesada se recompõe antes de abrir a guarda por muito tempo
+  contragolpe: { defense: 1.18, attack: 1.1 }, // e, quando acerta a leitura, a massa dela pesa: poucas chances, cada uma vale mais
+  custo: { rapida: 0.16, cheia: 0.3, pulo: 0.18, esquiva: 0.16 },
+  respira: 0.09, // fôlego por segundo
+  respiraMeio: 1.4, // devagar no fundo da tigela
+  respiraEmbalo: 1.4, // a de ataque respira correndo em volta
+  respiraCarregando: 0.45,
+  respiraReta: 1.3,
+  garraDe: 0.2, // diferença de giro para quem está atrás respirar mais
+  garra: 1.25,
+  descansada: 0.35,
+  fraca: 0.55, // força da ação feita sem fôlego
+  cargaCheia: 0.45, // da carga em diante, a investida é "cheia"
+  interrompe: 0.25,
+  boteDura: 0.9,
+  aparo: 0.2,
+  aparoDefesa: 0.27,
+  aparoDescanso: 0.45, // guarda abaixada antes de poder aparar de novo: bater em ○ sem parar não apara
+  raspao: 0.26, // da arena
+  pisaoAlcance: 0.6,
+  abre: { aparo: 1.7, esquiva: 1.6, pisao: 1.7, interrupcao: 1.4, errou: 0.8 },
+  punicao: 0.058, // giro que a pancada na abertura tira, além do choque
+  acertoLimpo: 0.0085, // investida que o outro nem tentou responder
+  voltaLimpo: 0.35, // o que quem bateu perde nela
+  premioFolego: 0.2,
+  premioFera: 0.035,
+  fila: 5,
+  memoria: 14,
+  manjado: 0.16, // por repetição na fila
+  manjadoEquilibrio: 0.11, // a de equilíbrio é mais difícil de ler
+  manjadoMinimo: 0.4,
+  avisaManjado: 0.7,
+  reta: 60, // último minuto: mais fôlego e pancada mais forte
+  danoReta: 1.5,
+};
+
 // Pisão: cair do pulo em cima da outra empurra para longe e a desequilibra (D-053).
 export const STOMP = {
   push: 420 * S,
-  damage: 0.06,
+  damage: 0.022,
 };
 
 export const MOTION = {

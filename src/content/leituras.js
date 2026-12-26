@@ -1,0 +1,23 @@
+// O que a tela diz quando alguém lê o outro (D-142): o nome da jogada e, para quem joga, o que fazer agora.
+export const LEITURAS = {
+  aparo: { titulo: 'Aparou!', dica: 'Oponente aberto: ataque agora' },
+  esquiva: { titulo: 'No vazio!', dica: 'Oponente aberto: ataque agora' },
+  pisao: { titulo: 'Quebrou a guarda!', dica: 'Oponente aberto: ataque agora' },
+  interrupcao: { titulo: 'Interrompeu!', dica: 'A rápida chegou antes da carga' },
+};
+const ACOES = { rapida: 'A investida rápida', cheia: 'A investida carregada', pisao: 'O pulo', aparo: 'A guarda', esquiva: 'A esquiva' };
+
+// { titulo, sub, ms } ou null. humano(slot): quem joga é gente, então a dica fala com ele.
+export function avisoDaEstrategia(e, { nomes, humano, sozinho }) {
+  if (e.type === 'leitura') {
+    const l = LEITURAS[e.tipo];
+    return { titulo: l.titulo, sub: !sozinho ? nomes[e.slot] : humano(e.slot) ? l.dica : 'Você está aberto: esquive', ms: 900 };
+  }
+  if (e.type === 'punicao') return { titulo: 'Em cheio!', sub: nomes[e.slot], ms: 800 };
+  if (e.type === 'disputa') return { titulo: 'Choque!', sub: null, ms: 600 };
+  if (e.type === 'retaFinal') return { titulo: 'Último minuto!', sub: 'Pancadas mais fortes e fôlego mais rápido', ms: 1500 };
+  if (!('slot' in e) || !humano(e.slot)) return null;
+  if (e.type === 'cansou') return { titulo: 'Sem fôlego!', sub: 'Recue para o meio e respire', ms: 1100 };
+  if (e.type === 'manjado') return { titulo: 'Manjado!', sub: `${ACOES[e.acao] ?? 'O golpe'} perdeu força: mude de jogada`, ms: 1100 };
+  return null;
+}

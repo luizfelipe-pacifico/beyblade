@@ -22,7 +22,7 @@ Antes de mexer em qualquer número, pergunte como um pião de verdade se comport
 
 - **Jogadores:** `nada` (só lança), `afobado` (investe a cada 1,5 s sem esperar a carga) e `preciso` (solta ✕ no estalo da carga cheia e só com o alvo perto: o melhor que dá para jogar, quadro a quadro).
 - **Invariantes físicas, a cada tick:** número inválido (NaN), bey ativa fora da arena, giro fora de 0–1, velocidade acima de 2,5× o teto (choque e especial passam do teto por um instante; mais que isso é absurdo) e beys atravessadas (sobreposição acima de 15% do raio).
-- **Expectativas de jogo:** a ataque afobada quase nunca vence a defesa (≤ 15%); a ataque precisa consegue (25–80%); parada, a defesa dura mais; o espelho fica perto de 50%; rodada com investidas entre 12 e 45 s; sem investidas, 35 s ou mais.
+- **Expectativas de jogo:** a ataque afobada quase nunca vence a defesa (≤ 15%); repetir o golpe perfeito não garante a vitória (≤ 80%, D-142); parada, a defesa dura mais; o espelho fica perto de 50%; rodada com investidas entre 100 e 260 s; sem investidas, 200 s ou mais. Se a estratégia vence, quem mede é `npm run estrategia` ([`ESTRATEGIA.md`](ESTRATEGIA.md)).
 - **Cenários:** o mesmo confronto em cada cenário do anime (`src/content/cenarios.js`).
 
 Para testar valores sem editar o código: `TUNE='{"CRITICAL":{"damage":7}}' npm run playtest` (vale para qualquer tabela de `src/sim/constants.js`; o `cpu:duelo` aceita o mesmo). Uso: `npm run playtest` (20 partidas por confronto) ou `node scripts/playtest.js 40` para mais precisão. Sai com código 1 se algo ficar fora do esperado. As faixas são largas de propósito: o objetivo é achar o que fugiu muito.
@@ -44,6 +44,8 @@ Para o que só se vê jogando (animação, HUD, som, sensação), a batalha roda
 
 | Data | Achado | Causa | Correção e teste |
 | --- | --- | --- | --- |
+| 2026-12-26 | Com jogadores iguais, a Draciel G perdia de 24 × 0 para a Dranzer G | A lenta erra mais e ficava aberta o dobro do tempo | `firmeza` e `contragolpe` (D-142); `tests/estrategia.test.js` |
+| 2026-12-26 | Ficar só girando vencia quem atacava | Quem batia perdia tanto giro quanto o alvo | `acertoLimpo` e `voltaLimpo` (D-142); `tests/estrategia.test.js` |
 | 2026-12-26 | O lançamento inclinado batia na parede a cada pétala | A bey entrava com mais energia do que a altura da borda | Energia limitada à de 86% do raio (D-140); `tests/embalo.test.js` |
 | 2026-12-26 | Upper quase nunca levantava | Só valia com a ponta exatamente na direção do choque | `PONTAS.piso`: toda batida pega um pouco da ponta (D-141); `tests/embalo.test.js` |
 | 2026-12-26 | Pontas mais fortes encurtaram a rodada para ~30 s em alguns duelos | Sair da arena ficou fácil demais | Saída mais difícil e `PONTAS.forca` menor: 50 a 75 s entre CPUs |
