@@ -92,4 +92,5 @@ Há arte para os 39 chips, das 45 beys. As fontes são as fotos da Beyblade Wiki
 - **Draciel F**: aprovada contra as treze vistas. O fundo do anel e as duas esferas da base seguem a edição Crystal, transparente; falta a mola de arame do motor.
 - **Draciel S**: aprovada contra as treze vistas; a edição dourada, do mesmo molde, serviu para as alturas. Reusa peças da Draciel F.
 - **Dragoon F**: aprovada contra as quinze vistas. O interior da base e o fundo do anel seguem a edição Neo Crystal, transparente; o anel sai alinhado, embora no brinquedo gire com folga.
+- **Dragoon S**: aprovada contra as doze vistas, com as edições azul e preta do mesmo molde. Disco e Spin Gear são os da Dragoon F; o adesivo da base diz mesmo "DRGOON".
 - As outras: `npm run beys:fila`.
