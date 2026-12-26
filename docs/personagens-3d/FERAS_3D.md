@@ -56,6 +56,18 @@ O gerador e a prévia preferem a fiel; `--publica` gera a outra. Faça cópia de
 - Faixas pretas: relevo mais alto que a folga do assado (`cage_extrusion`).
 - Pontos pretos no meio das garras: o contorno precisa ficar atrás na profundidade.
 
+## Pendente: ajuste fino das faces (D-102)
+
+O usuário achou que as faces ainda não estão muito reais. Mexer só nelas, uma fera por vez, na vista Rosto da prévia. O usuário não apontou os pontos; esta lista é da IA, para começar:
+
+- **Olhos:** pálpebra e canto do olho, em vez de um globo encaixado na pele; brilho e profundidade da íris.
+- **Boca:** gengiva, lábio e céu da boca com mais forma; a língua parece uma peça solta e os dentes saem direto da pele.
+- **Focinho e bico:** narinas, sulco do nariz e a junção do bico com a cara nas aves.
+- **Ossos da cara:** maçã, sobrancelha e maxilar marcados; hoje a cabeça é lisa e arredondada, principalmente em Galeon, Driger e Draciel.
+- **Bigodes:** pontas que dobram em gancho.
+
+Onde mexer: `Cabeca` e `aguia` em `scripts/blender/feras/bichos.py`, `Fios.olho` em `escultura.py`, e a cabeça de cada `local/<fera>.py`.
+
 ## Estado
 
 | Fera | Situação |

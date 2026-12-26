@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-102: as faces das feras bit ficam para um ajuste fino depois
+
+- Data: 2026-12-26
+- Status: Aceita (pendência da D-099)
+- Contexto: o usuário viu as feras realistas e disse que as faces ainda não estão muito reais, mas que "são ajustes finos, então não precisa fazer agora".
+- Decisão: as 11 feras ficam como estão; depois, ajustar **só as faces**, sem refazer corpo, asas, pelo nem texturas. Lista de partida em `docs/personagens-3d/FERAS_3D.md`.
+
 ## D-099: feras bit realistas, com pelo, escama e pena de verdade
 
 - Data: 2026-12-25
