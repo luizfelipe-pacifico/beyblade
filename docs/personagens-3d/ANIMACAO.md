@@ -51,6 +51,7 @@ Os valores ficam em `LUZ`, em `src/content/personagens-3d.js`, e o teste confere
 - [ ] Toda articulação está no limite do corpo ([`ANATOMIA.md`](ANATOMIA.md))?
 - [ ] O pé não escorrega e a mão faz arco?
 - [ ] Mão que segura algo está fechada em volta dele, com o polegar por cima, e o pulso na linha da força (D-069)?
+- [ ] No grito e na alegria, a boca abre pouco, sem tomar o rosto (D-113)?
 - [ ] A luz principal está na faixa e o rosto se destaca do fundo?
 - [ ] Com movimento reduzido ligado, a pose ainda funciona?
 
@@ -86,7 +87,7 @@ Os efeitos são função do tempo desde a saída da bey: o mesmo quadro sempre m
 
 ## Rosto, partes soltas e derrota (D-089)
 
-- **Expressões:** a tabela está em `src/content/expressoes.js`; `src/render/expressao.js` move os ossos `face_*` por cima do clipe. Clipe novo precisa de `expressao` em `CLIPES`.
+- **Expressões:** a tabela está em `src/content/expressoes.js`; `src/render/expressao.js` move os ossos `face_*` por cima do clipe. Clipe novo precisa de `expressao` em `CLIPES`. A mandíbula abre no máximo 9 graus, no grito (D-113).
 - **Partes soltas:** cabelo, rabo, trança, cachecol e abas da jaqueta aberta têm ossos `solto_*` com mola em `src/render/balanco.js`, uma linha de números por tipo. A camisa fechada segue animada no Blender (`pano.py`). O vento vem de `setExtras({ vento })`. Pano leve (cachecol) sobe com o vento e tremula, com a onda da raiz para a ponta e cada ponta no próprio tempo; trança pesa e pendula; cada tufo de cabelo tem a própria fase.
 - **Surrado:** `src/render/surrado.js` pinta poeira e rasgos em qualquer roupa, sem textura nova.
 - **Armadilha:** o exportador de glTF lê as propriedades do osso de pose. Gravadas no osso do esqueleto, elas somem e toda expressão sai igual.

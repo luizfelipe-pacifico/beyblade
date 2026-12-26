@@ -1,15 +1,15 @@
 // Expressões do rosto dos personagens 3D: números puros, sem three. Quem move os ossos é src/render/expressao.js.
-// `abre`: graus da mandíbula. `canto`: [para fora, para cima] e `sobrancelha`: [sobe, graus; positivo é de bravo],
+// `abre`: graus da mandíbula, no máximo 9 (D-113). `canto`: [para fora, para cima] e `sobrancelha`: [sobe, graus; positivo é de bravo],
 // em meias larguras do rosto. `torto`: o canto esquerdo sobe isso a mais (sorriso de lado). `palpebra`: 0 aberta, 1 fechada. `fala`: a boca abre e fecha como quem conversa.
 export const EXPRESSOES = {
   neutro: { nome: 'Neutro', abre: 0, canto: [0.03, 0.02], torto: 0.06, sobrancelha: [0.04, -2], palpebra: 0.04 },
   determinado: { nome: 'Determinado', abre: 0, canto: [0.02, 0.01], torto: 0.06, sobrancelha: [-0.03, 7], palpebra: 0.12 },
-  esforco: { nome: 'Esforço', abre: 5, canto: [0.05, -0.03], sobrancelha: [-0.08, 13], palpebra: 0.22 },
-  sorriso: { nome: 'Sorriso', abre: 8, canto: [0.06, 0.08], torto: 0.05, sobrancelha: [0.05, -3], palpebra: 0.1 },
-  alegria: { nome: 'Alegria', abre: 11, canto: [0.07, 0.09], torto: 0.03, sobrancelha: [0.1, -4], palpebra: 0.18 },
-  fala: { nome: 'Fala', abre: 7, canto: [0, 0.01], sobrancelha: [0.02, 0], palpebra: 0, fala: true },
-  grito: { nome: 'Grito', abre: 15, canto: [-0.02, -0.02], sobrancelha: [-0.07, 14], palpebra: 0.05 },
-  bravo: { nome: 'Bravo e cansado', abre: 6, canto: [0.05, -0.07], sobrancelha: [-0.09, 17], palpebra: 0.26, ofega: true },
+  esforco: { nome: 'Esforço', abre: 4, canto: [0.05, -0.03], sobrancelha: [-0.08, 13], palpebra: 0.22 },
+  sorriso: { nome: 'Sorriso', abre: 5, canto: [0.06, 0.08], torto: 0.05, sobrancelha: [0.05, -3], palpebra: 0.1 },
+  alegria: { nome: 'Alegria', abre: 7, canto: [0.07, 0.09], torto: 0.03, sobrancelha: [0.1, -4], palpebra: 0.18 },
+  fala: { nome: 'Fala', abre: 5, canto: [0, 0.01], sobrancelha: [0.02, 0], palpebra: 0, fala: true },
+  grito: { nome: 'Grito', abre: 9, canto: [-0.02, -0.02], sobrancelha: [-0.07, 14], palpebra: 0.05 },
+  bravo: { nome: 'Bravo e cansado', abre: 5, canto: [0.05, -0.07], sobrancelha: [-0.09, 17], palpebra: 0.26, ofega: true },
 };
 
 const suave = (x) => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 - 2 * k); };

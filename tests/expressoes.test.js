@@ -37,3 +37,12 @@ test('a still face does not depend on the time (photos and reduced motion)', () 
 test('an unknown expression falls back to neutral', () => {
   for (const nome of ['nenhuma', undefined, null]) assert.deepEqual(rostoEm(nome, 1), rostoEm('neutro', 1));
 });
+
+test('the mouth never opens too wide, not even in a shout (D-113)', () => {
+  // Regression: the shout opened the jaw 15 degrees, the laugh 11 and the talk up to 12, and the mouth took half the face.
+  for (const nome of Object.keys(EXPRESSOES)) {
+    const abre = [0, ...dezSegundos].map((t, i) => rostoEm(nome, t, i === 0)[0]);
+    assert.ok(Math.max(...abre) <= 9, `${nome}: ${Math.max(...abre).toFixed(1)} graus`);
+  }
+  assert.ok(EXPRESSOES.grito.abre > EXPRESSOES.alegria.abre && EXPRESSOES.alegria.abre > EXPRESSOES.sorriso.abre, 'a shout still opens more than a laugh, and a laugh more than a smile');
+});
