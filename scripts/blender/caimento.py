@@ -288,12 +288,14 @@ def corte(faces, osso, ctx, fim):
         a, h = lugar(v.co)
         i, j, x, y = int(a) % A, int(h), a - int(a), h - int(h)
         alvo = (r[j][i] * (1 - x) + r[j][(i + 1) % A] * x) * (1 - y) + (r[j + 1][i] * (1 - x) + r[j + 1][(i + 1) % A] * x) * y
+        # A few millimeters in at the sides of the waist, as the side seam is cut.
+        alvo -= 0.007 * abs(v.co.x) / max(1e-5, math.hypot(v.co.x, v.co.y - cy)) * math.exp(-(((v.co.z - fim) / (topo - fim) - 0.36) / 0.2) ** 2)
         d = Vector((v.co.x, v.co.y - cy, 0))
         # Fades out at the collar bones and next to the armhole, where the sleeve is sewn.
         k = suave((topo - v.co.z) / 0.06) * (1 - suave((abs(v.co.x) - ombro.x * 0.72) / (ombro.x * 0.25)) * suave((v.co.z - ombro.z + 0.14) / 0.05))
         k *= suave((v.co.z - fim) / 0.012 + 0.5)
         if d.length > 1e-5:
-            d *= 1 + (max(alvo, d.length * 0.985) / d.length - 1) * k
+            d *= 1 + (max(alvo, d.length * 0.975) / d.length - 1) * k
             v.co.x, v.co.y = d.x, cy + d.y
 
 

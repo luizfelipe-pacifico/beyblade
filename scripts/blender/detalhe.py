@@ -156,7 +156,7 @@ def esculpir_corpo(bm, osso, ctx):
             m.y -= 0.0165 * k * p['peito'] * alto * (1 - entre(x, 0.62, 1.02)) * (0.72 + 0.28 * entre(x, 0.05, 0.3)) * frente
             # The pectoral is a fan: born on the collarbone and along the sternum, it narrows toward the arm and goes
             # under the deltoid. One even plate that thins out at the shoulder, not a ball on each side.
-            borda = -0.105 + 0.06 * min(1.2, x) ** 2.2  # lower edge, rising to the armpit
+            borda = base_do_peito(abs(v.co.x) / k) + 0.005
             placa = entre(h, borda - 0.008, borda + 0.022) * (1 - entre(h, -0.03, 0.02))
             m.y -= 0.0055 * k * p['peito'] * placa * entre(x, 0.02, 0.14) * (1 - 0.6 * entre(x, 0.7, 1.05)) * frente
             # Shoulder with a top: the deltoid starts level on the end of the collarbone (acromion).
@@ -192,6 +192,34 @@ def esculpir_corpo(bm, osso, ctx):
     bm.normal_update()
 
 
+def base_do_peito(x):
+    """Lower edge of the pectoral, in meters from the shoulder joint: almost level, it only turns up at the very
+    side of the trunk, on the way to the armpit. Rising early, it drew two balls in the middle of the chest."""
+    return -0.112 + 0.05 * min(1.3, x / 0.135) ** 4
+
+
+def sombra_do_pano(ctx):
+    """How the body shapes the shade of a shirt (0 to 1): wide and soft, never a line. Under the chest from the
+    middle to the side of the trunk, down the middle, and on the sides of the waist, where the cloth turns away."""
+    g = lambda v, meio, s: math.exp(-((v - meio) / s) ** 2)
+    entre = lambda v, a, b: (lambda k: k * k * (3 - 2 * k))(max(0.0, min(1.0, (v - a) / (b - a))))
+    ombro, cy = ctx['osso']('upperarm_l')[0], ctx['osso']('spine_03')[0].y
+    k = ombro.z / 1.215
+
+    def sombra(p):
+        x, h = abs(p.x) / k, (p.z - ombro.z) / k
+        if x > 0.17 or not -0.36 < h < 0.05:
+            return 0.0
+        lado = 0.5 * entre(x, 0.085, 0.15) * g(h, -0.22, 0.085)
+        if p.y > cy + 0.02:  # back: the hollow of the spine
+            return min(1.0, lado + 0.4 * g(x, 0, 0.03) * g(h, -0.17, 0.1))
+        d = h - base_do_peito(x)
+        peito = 0.75 * g(d, -0.012, 0.045 if d < -0.012 else 0.016) * (1 - 0.35 * g(x, 0, 0.02)) * (1 - entre(x, 0.14, 0.17))
+        meio = 0.38 * g(x, 0, 0.016) * entre(h, -0.13, -0.08) * (1 - entre(h, -0.045, 0.0)) + 0.2 * g(x, 0, 0.022) * g(h, -0.2, 0.06)
+        return min(1.0, peito + meio + lado)
+    return sombra
+
+
 def sombra_dos_musculos(ctx):
     """How dark a point of the torso or the arms is (0 to 1) because of the muscles: the light of the
     game is soft, and shape alone did not read. Lines where one muscle meets another, soft at the edges."""
@@ -205,8 +233,8 @@ def sombra_dos_musculos(ctx):
         x, h = abs(p.x) / k, (p.z - ombro.z) / k
         if p.y > cy + 0.02:  # back: the furrow of the spine and the edge of the shoulder blades
             return 0.4 * g(x, 0, 0.012) * entre(h, -0.24, -0.14) * (1 - entre(h, -0.02, 0.03)) + 0.35 * g(h, -0.085 - 0.5 * (x - 0.06), 0.014) * g(x, 0.07, 0.035)
-        peito = -0.112 + 0.055 * (x / 0.1) ** 2.4  # lower edge, rising to the armpit
-        s = 0.95 * g(h, peito - 0.006, 0.011 if h < peito else 0.007) * entre(x, 0.006, 0.03) * (1 - entre(x, 0.105, 0.13))
+        peito = base_do_peito(x)
+        s = 0.95 * g(h, peito - 0.006, 0.011 if h < peito else 0.007) * entre(x, 0.006, 0.03) * (1 - entre(x, 0.125, 0.15))
         s += 0.3 * g(h, peito + 0.012, 0.02) * g(x, 0.055, 0.045)
         s += 0.75 * g(x, 0, 0.0075) * entre(h, -0.125, -0.09) * (1 - entre(h, -0.02, 0.015))  # between the two halves
         s += 0.6 * g(h, 0.0 + 0.14 * x, 0.0085) * entre(x, 0.015, 0.035) * (1 - entre(x, 0.1, 0.13))  # under the collarbone
@@ -462,7 +490,7 @@ def pintar_vertices(corpo, rosto, raio=0.11, raios=40, ctx=None):
             soma_v[b] += vale[a]
         vale = [v / conta[i] for i, v in enumerate(soma_v)]
     pano = ('jaqueta', 'painel', 'calca', 'legging', 'tenis', 'camiseta', 'manga')
-    musculo = sombra_dos_musculos(ctx)
+    musculo, no_pano = sombra_dos_musculos(ctx), sombra_do_pano(ctx)
     forca = ctx['porte']['definicao']
     camada = me.color_attributes.new('Cor', 'FLOAT_COLOR', 'POINT')
     for i, co in enumerate(vs):
@@ -493,7 +521,7 @@ def pintar_vertices(corpo, rosto, raio=0.11, raios=40, ctx=None):
                 f = min(1.0, forca * musculo(co))
                 cor = Vector((cor.x * (1 - 0.34 * f), cor.y * (1 - 0.46 * f), cor.z * (1 - 0.5 * f)))
         elif mat[i] in ('jaqueta', 'painel', 'camiseta', 'manga'):  # the chest shows through the shirt, softly
-            cor *= 1 - 0.1 * ctx['porte']['justa'] * min(1.0, forca * musculo(co))
+            cor *= 1 - 0.3 * ctx['porte']['justa'] * min(1.0, forca * no_pano(co))
         elif mat[i] in ('cabelo', 'cabelo_tras'):
             cor *= 0.62 + 0.38 * min(1.0, fio.get(i, 1) / 0.45)
         camada.data[i].color = (*[max(0.0, min(1.0, x)) for x in cor], 1.0)

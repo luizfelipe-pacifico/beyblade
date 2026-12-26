@@ -26,6 +26,7 @@ Formato:
   - peitoral em leque, do esterno e da clavícula até o braço, por baixo do deltoide; ombro com topo;
   - `cranio.bochecha` (0 magra, 1 cheia) é separada do maxilar;
   - faixa de cor é cortada depois do caimento.
+  - a sombra do pano é larga e difusa: base do peito quase reta até a lateral do tronco, linha do meio e cintura poucos milímetros para dentro (`sombra_do_pano`).
 - Consequências: vale para todos os personagens originais, pelo gerador. Substitui a barra justa no quadril da D-081.
 
 ## D-091: elenco original no lugar das recriações em 3D
@@ -74,7 +75,8 @@ Formato:
 - Decisão:
   - uma fila (`npm run beys:fila`) entrega uma bey por sessão; o gerador usa uma trava e roda um Blender por vez;
   - cada sessão mexe só nos arquivos da sua bey; uma sessão coordena, confere contra as fotos e faz os commits;
-  - cada sessão abre no modo de permissão padrão do usuário, que aprova o que ela pedir.
+  - a sessão que coordena abre, acompanha e cobra as outras; o usuário não opera os terminais. O Codex roda por ela em segundo plano (`codex exec`, preso à pasta do projeto), e as sessões do Claude no modo de permissão padrão;
+  - fidelidade: primeiro o brinquedo real, depois o anime; só o detalhe que não aparece em nenhum dos dois é completado, pelo mais provável, e anotado na ficha. Vale para as que só existem no anime (Falborg 2, Galeon 2 EG): todas as beys entram.
 - Consequências: o que é comum fica em `comum.py` e cada bey tem ficha, geometria e adesivos próprios. Regras em [`BEYS_3D.md`](../personagens-3d/BEYS_3D.md).
 
 ## D-092: arte original da fera bit nos chips, só no PC do usuário
