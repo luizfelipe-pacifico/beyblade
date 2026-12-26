@@ -37,6 +37,7 @@ export const ACABAMENTOS_BEY = {
       plastico_cinza: { color: '#9aa0a8', metalness: 0.4, roughness: 0.3, envMapIntensity: 1.3 },
       plastico_roxo: { color: '#8b288f', metalness: 0.37, roughness: 0.28, envMapIntensity: 1.4 },
       plastico_preto: { color: '#24233f', metalness: 0.35, roughness: 0.3, envMapIntensity: 1.4 },
+      plastico_verde: { color: '#1f8f35', metalness: 0.4, roughness: 0.27, envMapIntensity: 1.4 },
       plastico_verde_agua: { color: '#17807e', metalness: 0.42, roughness: 0.26, envMapIntensity: 1.4 },
       plastico_verde_claro: { color: '#239c80', metalness: 0.35, roughness: 0.28, envMapIntensity: 1.3 },
       plastico_verde_escuro: { color: '#1c6a4c', metalness: 0.4, roughness: 0.28, envMapIntensity: 1.3 },

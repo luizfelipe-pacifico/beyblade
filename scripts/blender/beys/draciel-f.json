@@ -1,0 +1,121 @@
+{
+ "slug": "draciel-f",
+ "nome": "Draciel F (Draciel Fortress)",
+ "sistema": "spin-gear",
+ "obs": "Draciel F da Takara (A-35), sistema Spin Gear. Contornos medidos em mm sobre as fotos do brinquedo verde (anel, base por baixo e por dentro, Spin Gear, lado) e conferidos na edição Crystal (mesmo molde). Anel: cada bico e cada placa desenhado em pé (y para fora) e repetido quatro vezes. Escala: chip de 8,3 mm de raio no anel; disco de 38 mm (octógono) no resto. Alturas em mm a partir da ponta, da foto de lado. Eixo x = braços do chip = travas da base; esferas soltas no eixo y.",
+ "completado": "Fundo do anel: só há foto da edição Crystal, transparente; os bolsos sob os bicos e as placas seguem o contorno que ela mostra, com fundura estimada. Os adesivos amarelos dos bicos faltam em parte das fotos: seguem a foto oficial e a do anel. As duas esferas da base são de aço, como na caixa e na edição Crystal (na foto da base uma foi trocada por uma amarela de plástico). O disco segue a espessura da foto (3,5 mm). Encaixe entre as metades do Spin Gear simplificado, sem a mola de arame da janela do colar. A letra R do tambor quase não se lê na foto: forma e posição estimadas. Chip, marca da tartaruga e letras: desenho do projeto na pose e nas cores do brinquedo.",
+ "cores": {
+  "corpo": ["plastico_verde","#0f8448",0.28,0.0],
+  "disco": ["zamac","#a3a7a6"]
+ },
+ "anel": {
+  "z": 20.4,
+  "z_barra": 28.0,
+  "raio_vao": 11.7,
+  "assento": 9.0,
+  "calco": 43.5,
+  "barra": [12.7,14.75,21.5],
+  "pino_redondo": [10.6,37.5],
+  "trava": [9.85,28.5],
+  "bico": [[1.35,23.1],[1.95,22.45],[2.6,22.1],[2.75,21.4],[2.45,21.0],[2.4,20.2],[2.7,19.85],[3.75,19.65],[4.2,18.5],[4.65,17.3],[4.45,16.75],[5.3,16.6],[5.75,16.0],[6.05,15.55]],
+  "placa": [[0.95,21.6],[1.0,22.1],[2.05,22.1],[2.15,21.6],[3.05,21.55],[3.6,21.1],[4.15,19.0],[4.75,16.85],[5.35,16.35],[5.8,15.9],[6.1,15.45]],
+  "bico_alto": {
+   "dorso": [[1.2,22.8],[1.45,21.5],[1.75,19.6]],
+   "fundo_y": [15.35,17.75,19.7],
+   "costela": [[2.1,14.8],[3.45,14.8],[1.3,20.15],[0.75,20.25],[0.3,19.9]],
+   "faceta": [[3.3,15.2],[4.5,15.6],[4.3,17.0],[2.3,20.0],[1.2,20.1]],
+   "adesivo": [[3.2,16.0],[3.95,16.15],[4.1,17.05],[2.2,19.75],[1.55,19.75]],
+   "flanco": [[4.3,16.8],[4.6,17.3],[4.15,18.5],[3.7,19.6],[2.4,19.8]],
+   "moldura": [[3.3,12.75],[3.85,12.75],[5.55,14.55],[5.6,15.0],[4.75,15.2],[3.2,14.1]],
+   "moldura_fora": [[5.5,14.5],[5.75,15.0],[5.7,15.95],[5.25,16.5],[4.5,16.65],[4.7,15.0]],
+   "travessa": [[3.6,12.85],[3.65,13.9],[3.2,14.75]]
+  },
+  "placa_alta": {
+   "queda": 0.31,
+   "fora": [[2.95,21.45],[3.5,21.0],[4.65,16.9],[5.25,16.2],[5.3,13.9],[4.6,12.9]],
+   "aro": [[2.75,20.9],[3.05,20.7],[4.15,16.75],[4.6,16.0],[4.5,13.6],[4.2,13.1]],
+   "adesivo": [[2.2,20.1],[3.25,16.6],[3.2,16.2],[2.8,14.85]],
+   "travessa": [[4.35,12.3],[5.1,13.5],[4.7,14.1],[3.3,14.2]],
+   "pino": [1.0,2.1,20.5,22.35]
+  },
+  "bolso_bico": [[3.0,13.5],[3.5,15.0],[3.3,16.8],[1.9,19.3]],
+  "bolso_placa": [[2.85,14.75],[3.3,16.2],[3.3,16.7],[2.25,20.2]]
+ },
+ "chip": {
+  "z": [23.1,27.2],
+  "raio": 8.3,
+  "raio_adesivo": 7.5,
+  "meia_largura": 4.15,
+  "raio_braco": 13.0,
+  "z_braco": 26.4,
+  "giro_arte": 0
+ },
+ "disco": {
+  "z": [16.9,20.4],
+  "giro": 90,
+  "raio": 19.0,
+  "rebaixo": 16.6,
+  "furos": [5.35,11.5,1.38,2.0],
+  "meio_vao": [[13.3,0],[13.15,2.2],[12.75,4.2],[12.0,6.3],[10.9,8.2],[9.7,9.6],[9.1,10.05],[8.3,10.1],[7.5,9.9],[5.75,7.6],[5.35,7.6],[3.8,8.6],[1.95,9.3],[1.9,11.0],[1.7,11.9],[1.0,12.6],[0,12.8],[-1.0,12.6],[-1.7,11.9],[-1.9,11.0],[-1.95,9.3],[-3.8,8.6],[-5.35,7.6],[-5.75,7.6],[-7.5,9.9],[-8.3,10.1],[-9.1,10.05],[-9.7,9.6],[-10.9,8.2],[-12.0,6.3],[-12.75,4.2],[-13.15,2.2]]
+ },
+ "nucleo": {
+  "z": [12.75,19.85,22.05],
+  "raio_tambor": 9.2,
+  "raio_tampa": 8.95,
+  "adesivo": 8.7,
+  "tubo": [3.95,0.75],
+  "bola": [2.75,2.45],
+  "z_colar": 7.3,
+  "colar": [5.8,5.05],
+  "chapas": [0.9,2.5,10.1,4.5],
+  "asa": [12.0,1.25]
+ },
+ "base": {
+  "z": [3.3,16.85],
+  "z_aba": 12.7,
+  "z_piso": 12.7,
+  "z_bolso": 8.7,
+  "z_tubo": 7.9,
+  "queda": 0.2,
+  "furo_centro": 7.5,
+  "fora": [[17.9,3.6],[17.6,4.0],[17.6,6.1],[17.25,7.0],[16.95,8.2],[16.05,9.55],[16.35,10.3],[15.95,11.2],[14.9,12.3],[13.0,12.15],[12.1,13.25],[12.45,14.0],[11.75,15.5],[10.9,16.3],[8.95,16.05],[7.7,17.0],[7.2,17.45],[3.9,17.5],[3.9,15.6]],
+  "oitavado": [[14.9,0.5],[14.9,6.8],[6.6,15.0],[0.5,15.0]],
+  "facetas": [
+   [[17.45,4.0],[17.45,6.0],[13.0,5.1],[12.0,4.0]],
+   [[17.4,6.2],[16.95,7.85],[13.0,6.5],[13.0,5.3]],
+   [[16.8,8.0],[7.8,16.6],[6.4,13.1],[5.2,9.5],[7.0,5.5],[12.9,6.7]],
+   [[7.6,16.8],[7.1,17.3],[5.3,13.0],[6.2,13.0]],
+   [[6.95,17.35],[4.3,17.35],[4.3,12.5],[5.1,13.0]]
+  ],
+  "bolso_fora": [19.2,3.85],
+  "bolso": [18.1,2.75],
+  "lingua": [2.1,0.95,15.6,5.9,7.7],
+  "bola": [13.7,2.5],
+  "tubo": [8.9,8.9,4.0,4.6,2.55],
+  "botoes": [7.45,4.8,6.6],
+  "domo_fora": [[4.1,3.3],[4.95,3.3],[5.1,3.5],[5.15,4.3],[6.3,4.5],[6.45,4.65],[6.5,5.6],[8.6,6.0],[8.8,6.2],[8.95,7.9],[9.7,8.2],[9.9,8.4],[10.3,12.4]],
+  "domo_dentro": [[8.0,12.4],[7.9,9.2],[6.0,8.2],[5.6,7.0],[4.1,6.8]],
+  "botao": [3.4,[15.8,12.0],[16.5,11.5],[17.6,11.6],[18.5,13.0],[18.5,15.4],[17.8,16.4],[17.3,16.4],[17.3,13.6],[15.8,12.9]]
+ },
+ "medidas": {
+  "anel": [46.3,7.55],
+  "disco": [38.0,3.5],
+  "base": [39.2,13.55],
+  "total": 28.0
+ },
+ "vistas": {
+  "anel-topo": [["anel","chip"],79,-90,1,68.8,24],
+  "montada-topo": [["anel","chip","disco","nucleo","base"],76,180,-6,72,21],
+  "montada-lado": [["anel","chip","disco","nucleo","base"],-1,-15,-30,51.4,16.5],
+  "oficial-3q": [["anel","chip","disco","nucleo","base"],64,-55,-44,66,19],
+  "disco-topo": [["disco"],73,-90,90,50.5,18.5],
+  "base-3q": [["base"],14,97,0,42,8.5],
+  "base-dentro": [["base"],72,-90,-3,54,12],
+  "motor-3q": [["nucleo"],-62,-50,220,32,15],
+  "motor-lado": [["nucleo"],-12,-70,180,29,8.5],
+  "montada-fundo": [["base","nucleo"],-78,-30,-30,55.8,10],
+  "cristal-anel-fundo": [["anel","chip"],-89,-90,0,61,22],
+  "cristal-montada-fundo": [["anel","chip","disco","nucleo","base"],-89,0,0,62,10],
+  "cristal-lado": [["anel","chip","disco","nucleo","base"],4,132,-34,71.5,11.8]
+ }
+}
