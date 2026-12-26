@@ -773,6 +773,32 @@ const PINTORES = {
     }
   },
 
+  // Arena Champions (V-Force, ep. 49 a 51): palco verde de borda clara, passarela de cada lado, piso azul e plateia.
+  champions(g, { w, h, R, s, r }) {
+    g.fillStyle = '#8fc4ec';
+    g.fillRect(-w / 2, -h / 2, w, h);
+    const [px, py] = [R + 170 * s, R + 70 * s];
+    for (const lado of [-1, 1]) retangulo(g, lado < 0 ? -w / 2 : px, -46 * s, w / 2 - px, 92 * s, '#1f4fa3', '#143468');
+    retangulo(g, -px - 14 * s, -py - 14 * s, 2 * px + 28 * s, 2 * py + 28 * s, '#c9ee9a', '#1a3f86');
+    retangulo(g, -px, -py, 2 * px, 2 * py, '#7dbd3f');
+    // Mureta lilás e arquibancada azul em cima e embaixo.
+    for (const lado of [-1, 1]) {
+      const borda = lado * (py + 60 * s);
+      const fim = lado * (h / 2 + 10 * s);
+      g.fillStyle = '#173f8c';
+      g.fillRect(-w / 2, Math.min(borda, fim), w, Math.abs(fim - borda));
+      g.fillStyle = '#a79bd8';
+      g.fillRect(-w / 2, borda - (lado < 0 ? 16 * s : 0), w, 16 * s);
+      const vao = Math.abs(fim - borda) - 26 * s;
+      for (let k = 0; vao > 0 && k < 420; k++) {
+        g.fillStyle = ['#e0483c', '#f2c230', '#39a59b', '#f4f4f4', '#6b4fb3', '#e08a2e'][k % 6];
+        g.beginPath();
+        g.arc((r() - 0.5) * w, borda + lado * (26 * s + r() * vao), 5 * s, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+  },
+
   estadio(g, { w, h }) {
     const grad = g.createRadialGradient(0, 0, 0, 0, 0, Math.max(w, h) / 1.4);
     grad.addColorStop(0, '#1a2346');

@@ -94,6 +94,14 @@ export const CENARIOS = [
     regra: 'Grades: sem ring out, só vence por giro.',
     tema: { cenario: 'bega', paredeAlta: true, grade: true, tigela: ['#c9b8ff', '#6a4fd1', '#2a1a6e'] },
   },
+  {
+    slug: 'arena-champions',
+    nome: 'Arena Champions',
+    origem: 'V-Force, ep. 49 a 51 (final do Mundial)',
+    regras: {},
+    regra: 'Final do Mundial: sem vantagem para ninguém.',
+    tema: { cenario: 'champions', tigela: ['#ff8a5c', '#d7261e', '#7c0f12'] },
+  },
 ];
 
 const PADRAO = { atrito: 1, ringOut: true, saida: 1, vento: null, giro: 1 };

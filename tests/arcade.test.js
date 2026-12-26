@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ARCADE_FIGHTS, BOSS, CONTINUES, advance, cpuLevel, createLadder, currentFight, spendContinue } from '../src/game/arcade.js';
+import { CENARIOS } from '../src/content/cenarios.js';
+import { ARCADE_FIGHTS, BOSS, CONTINUES, FINAL, advance, arenaDaLuta, cpuLevel, createLadder, currentFight, spendContinue } from '../src/game/arcade.js';
 
 const characters = ['tyson-granger', 'kai-hiwatari', 'ray-kon', 'max-tate', 'daichi-sumeragi', 'tala', 'bryan-kuznetsov', BOSS, 'lee', 'robert-jurgen'];
 const ladderFor = (player) => createLadder({ player, characters, rng: () => 0.42 });
@@ -47,4 +48,12 @@ test('a loss asks for a continue that repeats the same fight, and runs out', () 
   }
   l = advance(l, 'derrota');
   assert.equal(l.status, 'gameover');
+});
+
+test('the last fight of the Arcade is in the champions arena, and only the last one (D-134)', () => {
+  const lugares = CENARIOS.map((c) => c.slug);
+  assert.ok(lugares.includes(FINAL));
+  const luta = (stage, r) => arenaDaLuta({ stage, opponents: Array(7).fill({}) }, lugares, () => r);
+  assert.equal(luta(6, 0), FINAL);
+  for (let stage = 0; stage < 6; stage++) for (const r of [0, 0.5, 0.999]) assert.ok(luta(stage, r) !== FINAL && lugares.includes(luta(stage, r)));
 });

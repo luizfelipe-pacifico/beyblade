@@ -37,6 +37,14 @@ export function createLadder({ player, characters, rng = Math.random, fights = A
   };
 }
 
+// Where each fight happens: a draw among the places of the anime, and the last one in the final of the World Championship (D-134).
+export const FINAL = 'arena-champions';
+export function arenaDaLuta(ladder, lugares, random = Math.random) {
+  if (ladder.stage >= ladder.opponents.length - 1) return FINAL;
+  const outros = lugares.filter((s) => s !== FINAL);
+  return outros[Math.floor(random() * outros.length)];
+}
+
 export const currentFight = (ladder) => ladder.opponents[ladder.stage] ?? null;
 
 // Resultado da luta atual. Vitória sobe um degrau; derrota pede continue (ou acaba sem continues).

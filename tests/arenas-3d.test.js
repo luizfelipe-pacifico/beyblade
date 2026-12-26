@@ -98,9 +98,8 @@ for (const slug of Object.keys(ARENAS_3D)) {
   });
 }
 
-// arena-champions exists only in 3D for now (D-132).
 test('the scenarios are places the game already has', () => {
-  const lugares = Object.keys(ARENAS_3D).filter((s) => !['prototipo', 'arena-champions'].includes(s));
-  assert.equal(lugares.length, 10);
+  const lugares = Object.keys(ARENAS_3D).filter((s) => s !== 'prototipo');
+  assert.equal(lugares.length, 11);
   for (const s of lugares) assert.ok((Array.isArray(CENARIOS) ? CENARIOS.map((c) => c.slug ?? c.id) : Object.keys(CENARIOS)).includes(s), s);
 });

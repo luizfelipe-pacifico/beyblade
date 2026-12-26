@@ -5,8 +5,9 @@ import { useRouter } from 'next/navigation';
 import { cn } from 'cn';
 import { roster, retrato } from '@/content/roster';
 import generated from '@/content/beys.generated.json';
+import { CENARIOS } from '@/content/cenarios';
 import { beysByCharacter } from '@/game/bey-options';
-import { advance, currentFight, spendContinue } from '@/game/arcade';
+import { advance, arenaDaLuta, currentFight, spendContinue } from '@/game/arcade';
 import { clearLadder, loadLadder, saveLadder } from '@/game/arcade-storage';
 import { useSelectInput } from '@/hooks/use-select-input';
 import { uiSounds } from '@/audio/ui-sounds';
@@ -18,14 +19,14 @@ import './select.css';
 const personagem = (slug) => roster.find((c) => c.slug === slug);
 
 // Link da luta do Arcade (contrato da batalha): CPU no P2, arena sorteada, etapa e nível para a IA.
-export function arcadeBattleQuery(ladder, beysOf) {
+export function arcadeBattleQuery(ladder, beysOf, arena = 'aleatoria') {
   const fight = currentFight(ladder);
   return new URLSearchParams({
     p1: ladder.player,
     b1: ladder.playerBey ?? beysOf[ladder.player]?.[0],
     p2: fight.character,
     b2: beysOf[fight.character]?.[0],
-    arena: 'aleatoria',
+    arena,
     cpu: '2',
     modo: 'arcade',
     etapa: String(ladder.stage),
@@ -40,6 +41,7 @@ export function ArcadeScreen({ etapa, resultado }) {
   const beysOf = useMemo(() => beysByCharacter(generated, roster), []);
   const [ladder, setLadder] = useState(null);
   const [entrando, setEntrando] = useState(false);
+  const [arena, setArena] = useState(null);
   const romData = useRomData();
 
   useEffect(() => {
@@ -68,6 +70,7 @@ export function ArcadeScreen({ etapa, resultado }) {
       if (jogador !== 0 || !ladder || entrando) return;
       if (ladder.status === 'playing' && acao === 'confirm') {
         uiSounds.vs();
+        setArena(arenaDaLuta(ladder, CENARIOS.map((c) => c.slug)));
         setEntrando(true);
       } else if (ladder.status === 'continue' && acao === 'confirm') {
         uiSounds.confirm();
@@ -88,12 +91,12 @@ export function ArcadeScreen({ etapa, resultado }) {
   );
   useSelectInput(agir, !entrando);
 
-  const lutar = useCallback(() => router.push(`/batalha?${arcadeBattleQuery(ladder, beysOf)}`), [ladder, beysOf, router]);
+  const lutar = useCallback(() => router.push(`/batalha?${arcadeBattleQuery(ladder, beysOf, arena)}`), [ladder, beysOf, arena, router]);
 
   if (!ladder) return <section className="sel-palco h-dvh" aria-busy="true" />;
   const fight = currentFight(ladder);
   if (entrando && fight) {
-    return <WalkIn personagens={[personagem(ladder.player), personagem(fight.character)]} romData={romData} arena={null} onDone={lutar} />;
+    return <WalkIn personagens={[personagem(ladder.player), personagem(fight.character)]} romData={romData} arena={arena} onDone={lutar} />;
   }
 
   const jogador = personagem(ladder.player);

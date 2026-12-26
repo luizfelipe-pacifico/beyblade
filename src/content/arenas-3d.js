@@ -1,5 +1,5 @@
 // 3D arenas: the grey base (D-127) and the scenarios of the anime around it (D-129; docs/jogo/ESBOCOS_CENARIOS_3D.md).
-// The slugs of the scenarios are the ones of src/content/cenarios.js; arena-champions exists only in 3D for now (D-132).
+// The slugs of the scenarios are the ones of src/content/cenarios.js.
 //
 // luz: `sol` position, colour and strength; `ambiente` sky and ground colours and strength; `reflexo` of the room;
 //      `nevoa` colour and start/end in meters; `fundo` colour behind everything; `neve` falling flakes.
@@ -19,6 +19,8 @@ export const ARENAS_3D = {
   'estadio-bega': { nome: 'Estádio da BEGA', lugar: { de: [-2.6, 1.9, 7.4], para: [0.1, 2.3, -0.6], fov: 62 }, luz: { sol: [-7, 8, -3], cor: '#fffdf2', forca: 2.5, ambiente: ['#eceaff', '#a3b3ae', 0.75], reflexo: 0.35, nevoa: null, fundo: '#2b3336' } },
   'arena-champions': { nome: 'Arena Champions', lugar: { de: [-2.6, 2.2, 7.4], para: [0.1, 2.1, -0.6], fov: 60 }, atras: { de: [3.6, 2, -2.2], para: [-0.8, 0.9, 0.9], fov: 62 }, luz: { sol: [-6, 9, 4], cor: '#f4faff', forca: 2.7, ambiente: ['#b4cef4', '#4a6a58', 0.8], reflexo: 0.4, nevoa: null, fundo: '#070b18' } },
 };
+// The place of a match (slug of src/content/cenarios.js) has a 3D scenario?
+export const cenario3d = (slug) => typeof slug === 'string' && slug !== 'prototipo' && Object.hasOwn(ARENAS_3D, slug);
 export const LUZ_BASE = { sol: [-1.6, 2.2, 1.1], cor: '#ffffff', forca: 2.2, ambiente: ['#ffffff', '#77797d', 0.5], reflexo: 0.45, nevoa: null, fundo: null };
 
 // Shape in meters, the same as scripts/blender/arenas/prototipo.json (checked by the test).
