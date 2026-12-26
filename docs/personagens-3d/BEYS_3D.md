@@ -91,4 +91,5 @@ Há arte para os 39 chips, das 45 beys. As fontes são as fotos da Beyblade Wiki
 - **Black Dranzer**: aprovada contra as doze vistas. Tem as peças da Dranzer F em outras cores: cor e adesivos do anel vêm da foto dela; formas e adesivos da base, das fotos da Dranzer F.
 - **Draciel F**: aprovada contra as treze vistas. O fundo do anel e as duas esferas da base seguem a edição Crystal, transparente; falta a mola de arame do motor.
 - **Draciel S**: aprovada contra as treze vistas; a edição dourada, do mesmo molde, serviu para as alturas. Reusa peças da Draciel F.
+- **Dragoon F**: aprovada contra as quinze vistas. O interior da base e o fundo do anel seguem a edição Neo Crystal, transparente; o anel sai alinhado, embora no brinquedo gire com folga.
 - As outras: `npm run beys:fila`.

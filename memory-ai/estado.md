@@ -11,7 +11,7 @@ Atualizado em 2026-12-26. Reescreva a cada tarefa; o histórico fica no git.
 - **Elenco do G-Revolution em paralelo** (D-100): cinco terminais por vez, um personagem cada, comparando com foto da web para ficar **fiel ao anime**. Ordem: Tyson, Kai, Ray, Max, Daichi; depois Lee, Tala, Bryan, Brooklyn, Robert.
 - **Nunca** inventar personagem nem recusar a fidelidade: o usuário recusou a D-091. O Ravi foi apagado (D-109); só o elenco do anime recebe trabalho.
 
-- **Beys reais em 3D** (D-088, `docs/personagens-3d/BEYS_3D.md`): 23 de 45 aprovadas; arte original dos 39 chips no PC do usuário (D-092). As outras estão na fila (`npm run beys:fila`), quase todas sem foto baixada, feitas por sessões em paralelo (D-093); a sessão que coordena confere e commita.
+- **Beys reais em 3D** (D-088, `docs/personagens-3d/BEYS_3D.md`): 24 de 45 aprovadas; arte original dos 39 chips no PC do usuário (D-092). As outras estão na fila (`npm run beys:fila`), quase todas sem foto baixada, feitas por sessões em paralelo (D-093); a sessão que coordena confere e commita.
 - **Feras bit em 3D** (D-095, D-099, `docs/personagens-3d/FERAS_3D.md`): as 11 refeitas no kit realista, fiéis só no PC do usuário; falta só o ajuste fino das faces, para depois (D-102). Em seguida, entrar na batalha com menos camadas de pelo.
 
 ## Falta
