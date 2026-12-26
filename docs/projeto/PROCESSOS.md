@@ -26,23 +26,25 @@ O passo a passo, com comando e critério de cada etapa, está em [`memory-ai/est
 3. **Gerar:** `npm run art:personagens3d -- <slug>`.
 4. **Conferir no Chrome do usuário**, nas folhas de `/design-system/personagens-3d?slug=<slug>&folha=corpo`, dar nota por item, corrigir e repetir até 9 (D-060, D-066). A nota que vale é a do usuário.
 5. **Animação e luz:** lista de [`ANIMACAO.md`](../personagens-3d/ANIMACAO.md).
-6. **Revisão pelo Gemini (D-098):** o ciclo da seção "Revisão pelo Gemini", abaixo.
+6. **Revisão pelo ChatGPT (D-098, D-106):** o ciclo da seção "Revisão pelo ChatGPT", abaixo.
 7. **Testar:** `npm test`. Mexeu no gerador, também `npm run art:prova`.
 8. **No jogo** e, com o modelo aprovado, o card abaixo.
 
-## Revisão pelo Gemini
+## Revisão pelo ChatGPT
 
-Só personagem original (D-098). O login é do usuário; a sessão usa a aba do Chrome dele.
+Vale para o elenco do G-Revolution e para o piloto (D-100). O login é do usuário; a sessão usa a aba do Chrome dele.
 
+0. **Referência primeiro (D-100).** Buscar na web fotos do personagem no Beyblade G-Revolution (corpo inteiro, rosto, costas) e guardar fora do repositório. Toda pergunta leva a foto e o nosso modelo e pede **o que difere da foto**, nunca "o que melhorar", com uma nota de semelhança de 0 a 10. Repetir em conversa nova até a nota 9 (D-104). Anexar **uma** arte de referência e as fotos do nosso modelo, conferindo as miniaturas antes de enviar.
 1. **Pronto aos olhos da sessão.** Só mandar quando os testes passam e a sessão, olhando, não acha mais defeito.
 2. **Capturar** em `/design-system/personagens-3d?slug=<slug>&folha=roupa`, com o menu escondido: uma folha de corpo inteiro (frente, 3/4, lado, costas) e uma de perto da parte em dúvida, sempre com a 3/4.
 3. **Perguntar** de corpo e de roupa. Descrever o defeito suspeito, pedir a causa na forma, a forma certa e a correção em porcentagem. Só pedir "aprovado ou não" deixa passar erro.
-4. **Medir** o defeito no `.glb` antes de mexer. Se a medida não confirma o que o Gemini disse, vale a medida; se contraria a referência do usuário, vale a referência.
+4. **Medir** o defeito no `.glb` antes de mexer. Se a medida não confirma o que o ChatGPT disse, vale a medida; se contraria a referência do usuário, vale a referência.
 5. **Teste que falha**, correção no gerador, teste que passa.
 6. **Olhar no Chrome** de todos os lados e em movimento, e voltar ao passo 2 até não sobrar defeito.
 7. **Anotar** em `memory-ai/` a regra que serve para os próximos personagens.
+8. **Nota geral (D-101):** sem defeito à vista, abrir uma conversa **nova**, mandar as folhas de corpo e de rosto com as poses e pedir os 10 pontos de melhoria e a nota de 0 a 10. Aplicar os pontos, gerar e repetir em outra conversa, com a mesma pergunta e sem citar a nota anterior, até a nota 9 de fidelidade (D-104).
 
-**Em paralelo:** um personagem por sessão, cada uma com sua ficha e sua conversa no Gemini. Quem mexe em `scripts/blender/*.py` avisa as outras e roda `npm run art:prova`. Enquanto o Blender gera (uns 4 min), adiantar documento, teste ou a próxima pergunta.
+**Em paralelo:** um personagem por sessão, cada uma com sua ficha e sua conversa no ChatGPT. Quem mexe em `scripts/blender/*.py` avisa as outras e roda `npm run art:prova`. O comando de gerar entra sozinho numa fila entre os terminais (D-100). Enquanto espera, adiantar documento, teste ou a próxima pergunta.
 
 ## Card do personagem (3:4)
 

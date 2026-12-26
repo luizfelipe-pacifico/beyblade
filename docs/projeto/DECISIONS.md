@@ -15,12 +15,75 @@ Formato:
 
 ---
 
+## D-106: a nota de fidelidade passa a ser do ChatGPT
+
+- Data: 2026-12-26
+- Status: Aceita (troca o avaliador de D-098, D-101, D-103 e D-104; o card 3:4 continua no Gemini)
+- Contexto: o usuário pediu para usar o ChatGPT no lugar do Gemini na análise, em todos os terminais, e atenção ao que é anexado: uma das análises foi enviada com duas artes da internet e nenhuma foto do modelo.
+- Decisão: a análise e a nota de cada personagem são do ChatGPT, em conversa temporária nova a cada rodada, com a mesma pergunta. Pronto continua sendo 9 ou mais.
+- Consequências:
+  - toda análise leva exatamente três imagens: **uma** arte do personagem e **duas** do nosso modelo (corpo e rosto), conferidas nas miniaturas antes de enviar;
+  - notas dadas pelo Gemini não contam para o 9 e não se comparam com as novas;
+  - a conta gratuita do ChatGPT limita os anexos por dia. No limite, o envio parece dar certo, mas a miniatura não aparece: sem as três miniaturas, a nota não vale;
+  - guia, fichas e esteira atualizados.
+
+## D-105: até três vagas de Blender entre os terminais
+
+- Data: 2026-12-26
+- Status: Aceita
+- Contexto: o usuário pediu mais filas no Blender para render mais; cada geração usa de 1 a 2 GB.
+- Decisão: `scripts/lib/vez.js` abre até três vagas, por ordem de chegada. A segunda e a terceira só abrem com pelo menos 2 GB livres e 25 s depois da última.
+- Consequências: cada geração otimiza só o próprio personagem; regra travada em `tests/vez.test.js`.
+
+## D-104: personagem pronto só com nota 9 de fidelidade, um de cada vez
+
+- Data: 2026-12-26
+- Status: Aceita (muda a nota de D-101 e D-103, que era acima de 8)
+- Contexto: o usuário quer o elenco mais perto do anime e pediu para terminar um personagem antes de começar o outro.
+- Decisão: um personagem do elenco só está pronto com nota **9 ou mais** de fidelidade na aparência, dada pelo Gemini com a foto do G-Revolution anexada. A ordem é a do elenco: Tyson, Kai, Ray, Max e assim por diante. O Ravi, boneco de teste, não recebe mais trabalho.
+- Consequências:
+  - `elenco.mjs`, o guia e as fichas de `temp/` usam o 9;
+  - a fila do Blender é por ordem de chegada e abre um Blender só com pouca memória livre (`scripts/lib/vez.js`).
+
+## D-103: um terminal por personagem do elenco, com o guia em `temp/`
+
+- Data: 2026-12-26
+- Status: Aceita
+- Contexto: o usuário vai abrir os terminais e dizer só o número do personagem; cada um segue sozinho.
+- Decisão: `temp/personagem-a-desenvolver-3D/` tem o guia (`LEIA-ME.md`), um arquivo por personagem (1 a 10) e `elenco.mjs`, que grava a ficha com trava e guarda as notas. Um personagem só é "pronto" com nota acima de 8 do Gemini, dada com a foto de referência anexada.
+- Consequências: `/temp` fica fora do git, como as fichas e os modelos do elenco (D-085).
+- Correção do usuário no mesmo dia: terminal que não quiser fazer um personagem diz isso em uma linha e para. Nunca oferece personagem original no lugar nem pede exceção à D-100.
+
 ## D-102: as faces das feras bit ficam para um ajuste fino depois
 
 - Data: 2026-12-26
 - Status: Aceita (pendência da D-099)
 - Contexto: o usuário viu as feras realistas e disse que as faces ainda não estão muito reais, mas que "são ajustes finos, então não precisa fazer agora".
 - Decisão: as 11 feras ficam como estão; depois, ajustar **só as faces**, sem refazer corpo, asas, pelo nem texturas. Lista de partida em `docs/personagens-3d/FERAS_3D.md`.
+
+## D-101: o Gemini manda na lapidação, até a nota passar de 8, e o personagem 3D volta ao sombreado de anime
+
+- Data: 2026-12-26
+- Status: Aceita
+- Contexto: em conversa nova, o Gemini deu 5,2 de 10 ao Ravi e pediu primeiro sombra em 2 ou 3 tons com contorno, rosto mais jovem e pose com mais vida. O usuário decidiu: "faça sempre o que o gemini pedir. depois de regerar, nova chat e pergunte novamente" e "até a nota ser maior que 8".
+- Decisão:
+  - todo ponto do Gemini é aplicado; depois de gerar, abre-se **outra conversa** e repete-se **a mesma pergunta**, sem contar a nota anterior nem o que mudou, para a nota não ser induzida; para quando ela passa de 8;
+  - pele, cabelo e pano usam três tons com borda firme, traço de 1,7 ponto de tela na cor escurecida da peça, faixa de brilho no cabelo e luz de recorte (`src/render/anime.js`); lançador, bey e metal continuam com material físico;
+  - rosto com maxilar e maçãs mais leves, sorriso de lado em repouso e olhadas rápidas; comemoração com o quadril caído e um braço mais alto; lançamento com o tronco mais à frente; linhas de tensão na camisa.
+- Consequências: substitui a D-070 no material e no contorno (a sombra projetada continua). As regras de forma da D-097 e da D-098 continuam valendo: as dobras novas só entram, sem alargar a lateral.
+
+## D-100: os terminais lapidam o elenco do G-Revolution; o Ravi é só modelo de teste
+
+- Data: 2026-12-26
+- Status: Aceita; recusa a D-091 e tira o limite "só originais" da D-098
+- Contexto: a IA abriu cinco terminais para personagens inventados por ela. O usuário corrigiu: os terminais são para melhorar Tyson, Kai e os demais, o Ravi serviu só para achar pontos de ajuste e não entra no jogo, e o jogo é de Beyblade G-Revolution.
+- Decisão:
+  - o elenco 3D é o do G-Revolution, para uso pessoal, com ficha e modelos fora do git (D-085);
+  - o ciclo do Gemini vale para o elenco e compara com o visual do personagem no G-Revolution; nenhuma imagem de terceiros vira textura ou entra no repositório;
+  - **fidelidade, não melhoria genérica (pedido do usuário, para não esquecer em hipótese nenhuma):** cada terminal busca na web fotos do personagem no G-Revolution, põe a foto ao lado do nosso modelo e lista o que difere: rosto, cabelo, corpo, roupa, cores. A pergunta ao Gemini leva a foto e o modelo e pede as diferenças e a nota de semelhança, até passar de 8. As fotos ficam fora do repositório;
+  - um terminal por personagem, cinco por vez; **uma geração por vez** entre todos (`scripts/lib/vez.js`): o PC já ficou sem memória com vários Blenders juntos;
+  - cada sessão mexe só na ficha do seu personagem; o gerador, a prova, os docs e os commits ficam com a sessão que coordena;
+  - os cinco personagens inventados saíram do projeto. O Ravi continua como piloto dos testes do gerador, fora do elenco jogável.
 
 ## D-099: feras bit realistas, com pelo, escama e pena de verdade
 
@@ -36,7 +99,7 @@ Formato:
 ## D-098: revisão de defeitos pelo Gemini é etapa padrão
 
 - Data: 2026-12-25
-- Status: Aceita para personagens originais
+- Status: Aceita; o limite aos originais caiu com a D-100
 - Contexto: o usuário pediu para documentar como padrão o ciclo de mandar o modelo ao Gemini, receber os defeitos e corrigir, com frentes em paralelo para poupar tempo. Pediu também que o Gemini pesquisasse o personagem do anime na web e criticasse o que não está fiel.
 - Decisão:
   - todo personagem original passa pelo ciclo de `docs/projeto/PROCESSOS.md`, seção "Revisão pelo Gemini";
@@ -96,7 +159,7 @@ Formato:
 ## D-091: elenco original no lugar das recriações em 3D
 
 - Data: 2026-12-25
-- Status: Proposta (substitui a D-085 se o usuário aceitar)
+- Status: Recusada pelo usuário (D-100); vale a D-085
 - Contexto: aproximar os modelos dos personagens do anime é recriar personagem protegido, mesmo só no PC.
 - Decisão: a IA não refina nem gera mais esses modelos. O elenco 3D passa a ser original, com nome, forma e cores próprios, feito pela mesma esteira a partir do Ravi. Os modelos locais que já existem ficam onde estão, fora do git.
 - Consequências: pedidos de estilo (rosto fino, franja, olho amendoado, roupa solta) valem para os originais.

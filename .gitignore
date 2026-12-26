@@ -45,3 +45,6 @@ __pycache__/
 /scripts/blender/feras/local
 /public/3d/feras-local
 /assets/3d/feras*/
+
+# Instruções e estado dos terminais do elenco 3D: só no PC do usuário (D-103)
+/temp

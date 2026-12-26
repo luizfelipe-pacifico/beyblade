@@ -70,7 +70,7 @@ Como o script monta o personagem:
 
 **No jogo** (`src/render/personagem-3d.js`): material físico com rugosidade por peça (D-070), textura, normal e cor de vértice, sombra projetada, borda fina na cor escurecida da peça por casca invertida, luz de cima à esquerda e um filete na cor do jogador em volta da silhueta (segunda casca, atrás de tudo). Seleção: corpo inteiro, menor quando o carrossel das beys aparece em cima; parado escolhendo, pose de lançamento ao travar. Entrada na arena: de lado, com o passo preso à distância andada (`faseDaCaminhada`) e a pose de lançamento ao chegar ao prato. Sem modelo em `public/3d/personagens/index.json`, ou sem WebGL, cada tela usa a arte 2D de antes.
 
-**Próximos passos do piloto:** bey, retrato e falas do Ravi para ele entrar no elenco, movimento do cabelo e medição na GPU integrada; depois, outros personagens originais no mesmo JSON. Para animações de captura de movimento, o MPFB também tem o esqueleto `mixamo` e há a extensão *Moveset Free* (55 animações para esqueletos humanoides).
+**Próximos passos:** deixar os dez do elenco do G-Revolution fiéis ao anime (D-100). O Ravi é só o boneco de teste do gerador: não entra no jogo, e nenhum outro personagem original é criado. Para animações de captura de movimento, o MPFB também tem o esqueleto `mixamo` e há a extensão *Moveset Free* (55 animações para esqueletos humanoides).
 
 ## Otimizar para o jogo: `npm run art:3d`
 

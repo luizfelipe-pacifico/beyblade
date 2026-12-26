@@ -9,8 +9,9 @@ Atualizado em 2026-12-25. Reescreva a cada tarefa; o histórico fica no git.
 
 ## Em andamento
 
+- **Elenco do G-Revolution em paralelo** (D-100): cinco terminais por vez, um personagem cada, comparando com foto da web para ficar **fiel ao anime**. Ordem: Tyson, Kai, Ray, Max, Daichi; depois Lee, Tala, Bryan, Brooklyn, Robert.
 - **Ravi**: ciclo de revisão pelo Gemini (D-098): aprovado em tudo, menos 3 a 5% de folga na barra, que ficou de fora porque o usuário quer a lateral justa. Falta a nota do usuário. Peito em placa, lateral reta, manga em tubo e costuras do molde (D-096, D-097) já no gerador.
-- **Elenco original** (D-091, proposta): esperando o usuário aceitar. Não refinar nem gerar os personagens do anime.
+- **Nunca** inventar personagem nem recusar a fidelidade: o usuário recusou a D-091. O Ravi é só piloto do gerador e não entra no jogo.
 
 - **Beys reais em 3D** (D-088, `docs/personagens-3d/BEYS_3D.md`): 17 de 45 aprovadas; arte original dos 39 chips no PC do usuário (D-092). As outras estão na fila (`npm run beys:fila`), quase todas sem foto baixada, feitas por sessões em paralelo (D-093); a sessão que coordena confere e commita.
 - **Feras bit em 3D** (D-095, D-099, `docs/personagens-3d/FERAS_3D.md`): as 11 refeitas no kit realista, fiéis só no PC do usuário; falta só o ajuste fino das faces, para depois (D-102). Em seguida, entrar na batalha com menos camadas de pelo.
@@ -25,3 +26,6 @@ Atualizado em 2026-12-25. Reescreva a cada tarefa; o histórico fica no git.
 - Barra da camisa ainda amassa um pouco sobre a coxa levantada no lançamento.
 - Skill para outros projetos, quando a esteira estiver provada com mais personagens (D-086).
 - Pergunta sem resposta: dar volume ao olho, mantendo o tamanho de anime? Recomendação: sim.
+
+- **Avaliador do elenco: ChatGPT (D-106)**, no lugar do Gemini. Tyson em andamento: melhor nota válida 7,4; o modelo atual (cabeça maior, tufo mais lateral, gola alta, manga curta de forro branco) ainda está sem nota, porque a conta chegou ao limite de anexos em 2026-12-26. As notas do Gemini (até 6,8) não contam.
+- **Prova do gerador** (`npm run art:prova`): o boneco `prova-baixa` leva as opções novas (`gomos`, `punho_vira`, `dentes`, `boca`). Costura que passa da manga para o tronco estica como fio com o braço no alto: use `pedacos_`.

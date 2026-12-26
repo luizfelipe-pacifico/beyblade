@@ -56,9 +56,10 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - `docker-compose.yml`: PostgreSQL; `.env` (fora do git) com credenciais e `DATABASE_URL`
 - `src/validate.js`: validação de tudo que chega pela API (`parse*` retorna `{ value }` ou `{ error }`)
 - `app/(jogo)/`: telas do jogo com as abas Início, Personagens e Batalha; `app/design-system/`: galeria do design system
-- `electron/main.js`: janela do Electron (segurança em `docs/tecnico/SECURITY.md`); `scripts/dev-all.js`: o `dev:all`
+- `electron/main.js`: janela do Electron (segurança em `docs/tecnico/SECURITY.md`); `scripts/dev-all.js`: o `dev:all`; `scripts/lib/vez.js`: fila do Blender, uma geração por vez
+- `temp/` (fora do git): guia, fichas e placar de quem desenvolve cada personagem do elenco (D-103)
 - `scripts/blender/`: geração dos personagens 3D (Python do Blender), com figurino em `figurino.py` (D-087), rosto em `expressao.py`, partes soltas em `soltos.py` e clipes extras em `poses.py` (D-089), e `personagens-3d.json`, `proporcoes.json` (crânio e corpo, com fontes), com o lançador padrão em `lancador.py` (D-061), as camadas de detalhe em `detalhe.py` (D-067) o caimento da roupa em `caimento.py` (D-073) e o balanço dela em `pano.py` (D-080), penteados em `cabelos.py` (D-084), e lançador e bey em superfície dura com `mecanica.py` e `bey.py` (D-083); `public/3d/` com os `.glb` otimizados (versionados)
-- `src/sim/` (simulação, sem DOM), `src/input/` (controle e teclado → `InputFrame`), `src/render/` (canvas, personagem 3D e `efeito-lancamento.js`), `src/components/game/` (telas e HUD)
+- `src/sim/` (simulação, sem DOM), `src/input/` (controle e teclado → `InputFrame`), `src/render/` (canvas, personagem 3D, sombreado de anime em `anime.js` (D-101), bey escondida até o lançamento em `bey-guardada.js` e `efeito-lancamento.js`), `src/components/game/` (telas e HUD)
 - `public/art/`, `public/audio/` e `src/content/beys.generated.json`: gerados por `scripts/sync-art.js` (fora do git)
 - `tests/`: testes (`*.test.js`), incluindo os de regressão
 - `.githooks/pre-push`: roda `npm test` antes de todo push (ativado por `core.hooksPath`)
@@ -114,7 +115,7 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 
 - Animação ou cena 3D nova ou alterada? Passe pela lista de conferência de `docs/personagens-3d/ANIMACAO.md` (D-063).
 - **Mudou a aparência de algo? Valide sempre no localhost pelo Chrome do usuário (extensão)**: ele acompanha e dá instruções no processo. Personagens 3D: `http://localhost:5000/design-system/personagens-3d`.
-- Personagem 3D mudou? Compare com a ficha dele (personagens são originais, D-064), liste os principais pontos que destoam e corrija antes de concluir (D-060; passo a passo em `docs/arte/ART.md`).
+- Personagem 3D mudou? Compare com a foto do personagem no Beyblade G-Revolution (fidelidade ao anime, D-100; nunca invente personagem), liste os principais pontos que destoam e corrija antes de concluir (D-060; passo a passo em `docs/arte/ART.md`).
 
 ## Documentação
 

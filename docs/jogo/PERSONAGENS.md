@@ -567,6 +567,8 @@ Outras:
 
 ## Personagens originais
 
+> **Fora do jogo (D-100).** O elenco é o do Beyblade G-Revolution e está fechado. O que está abaixo é só o boneco de teste do gerador: não crie outros.
+
 ### Ravi Torrente (piloto 3D, D-064)
 
 - **Quem é:** 14 anos, 1,60 m, velocista da escola. Pensa rápido, fala pouco e sorri de lado antes de lançar.

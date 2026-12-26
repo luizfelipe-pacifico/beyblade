@@ -74,7 +74,7 @@ Tudo que o MVP terá, mesmo sem polimento.
 - 🔄 Feras bit em 3D (D-095, D-099): as 11 fiéis ao anime e realistas (pelo, escama, pena e metal), só no PC do usuário; faltam o ajuste fino das faces (D-102) e a entrada na batalha
 - ✅ Esteira dos personagens 3D: ficha em dados, prova em dois corpos, folhas de conferência, lançador e bey em superfície dura (D-083, D-084) e memória da IA em `memory-ai/` (D-086)
 - ✅ Expressões do rosto, cabelo e pano com mola e vento, pose de mostrar a bey e derrota surrada (D-089)
-- 📋 Elenco 3D original pela esteira (D-091, proposta)
+- 📋 Elenco 3D do G-Revolution fiel ao anime, um terminal por personagem (D-100; modelos só no PC do usuário)
 - 🔄 Personagens 3D originais gerados no Blender (D-064): Ravi Torrente modelado, com prévia em `/design-system/personagens-3d`, estojo da bey no braço e puxada do ripcord (D-080) com os punhos fechados (D-069), luz e sombra reais (D-070), roupa com caimento por simulação (D-073) e lançamento com o joelho no chão, efeitos e roupa que balança (D-080, D-082), em corpo inteiro (D-074), costuras do molde e proporção revisada com o Gemini (D-096 a D-098), lançador reto segurado com a palma para baixo (D-076) e tênis casual (D-077); faltam bey, retrato, falas e card para entrar no elenco
 - ✅ Os 10 personagens com suas beys, com a aparência do G-Revolution: retratos do PS1 e da Beyblade Wiki (D-005, D-040, D-046)
 - ✅ Especiais por bey (fera bit com animação, Engine Gear, crítico, escudo com vida) (D-036, D-041, D-042)
