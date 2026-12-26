@@ -897,7 +897,10 @@ function wall(state, b, finishes) {
   const vOut = b.vx * nx + b.vy * ny;
   if (vOut > 0) {
     const ang = Math.atan2(b.y, b.x);
-    const { ringOut, saida } = state.regras;
+    const { ringOut } = state.regras;
+    // Primeiro se cansa, depois se joga para fora (D-142): firme, a bey não sai com um empurrão; fraca, sai mais fácil.
+    const preso = (de, ate) => Math.max(0, Math.min(1, (b.spin - de) / (ate - de)));
+    const saida = state.regras.saida * (1 + P.firmeNoPrato * preso(0.6, 0.85) - P.fracaNoPrato * (1 - preso(0.2, 0.5)));
     // Num bolso não há parede que segure a força centrífuga: quem passou do ponto nas voltas sai por ali.
     const solta = Math.abs(b.vy * nx - b.vx * ny) * EMBALO.escapa * excesso(b) * (1 - b.mergulho);
     // Parede alta (sem ring out): bolso e borda viram parede.

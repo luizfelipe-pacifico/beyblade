@@ -19,6 +19,7 @@ Quem perde a leitura fica **com a guarda aberta** (anéis amarelos, a bey cambal
 - **Fôlego** (barra creme): cada ação gasta de 16% a 30% e ele volta aos poucos, mais depressa devagar no centro; a de ataque também respira correndo em volta. Sem fôlego, o golpe sai com 55% da força e a guarda não apara.
 - **Golpe manjado:** o jogo guarda as 5 últimas ações por 14 s. Cada repetição tira 16% da força (11% na de equilíbrio), até o mínimo de 40%.
 - **Garra:** quem está bem atrás no giro respira 25% mais.
+- **Firmeza no prato:** com o giro acima de 85%, sair da arena pede 40% mais velocidade; abaixo de 50%, cada vez menos. Primeiro se cansa a bey, depois se joga para fora.
 - **Último minuto:** pancadas 1,5 vez mais fortes e fôlego mais rápido.
 - **Tipos:** a de defesa apara com mais folga, se recompõe antes e bate mais forte no contragolpe; a de ataque pune um pouco mais. Os atributos pesam menos do que antes, para a bey fraca bem jogada vencer.
 
@@ -26,11 +27,11 @@ Quem perde a leitura fica **com a guarda aberta** (anéis amarelos, a bey cambal
 
 | Pergunta | Resultado |
 | --- | --- |
-| Quem se adapta (Dranzer F), contra quem só gira, só ataca, só carrega ou só defende, com três beys | 190 vitórias em 192 |
-| Bey fraca bem jogada (5) × forte mal jogada (1) | 11 × 5, 12 × 4, 15 × 1, 11 × 5 |
-| Mesma bey, só um lê o outro | 14 × 2, 16 × 0, 14 × 2, 13 × 3 |
-| Tipos diferentes, jogadores iguais | do 7 × 9 ao 4 × 12: nenhum tipo decide sozinho |
-| Duração entre jogadores iguais | 162 a 234 s por rodada (antes, 62 a 78 s) |
+| Quem se adapta (Dranzer F), contra quem só gira, só ataca, só carrega ou só defende, com três beys | 192 vitórias em 192 |
+| Bey fraca bem jogada (5) × forte mal jogada (1) | 11 × 5, 10 × 6, 16 × 0, 9 × 7 |
+| Mesma bey, só um lê o outro | 14 × 2, 16 × 0, 16 × 0, 15 × 1 |
+| Tipos diferentes, jogadores iguais | entre 9 × 7 e 5 × 11: nenhum tipo decide sozinho |
+| Duração entre jogadores iguais | 185 a 228 s por rodada (antes, 62 a 78 s) |
 
 São CPUs jogando: falta a prova com duas pessoas.
 
@@ -53,5 +54,6 @@ São CPUs jogando: falta a prova com duas pessoas.
 - Quem atacava se machucava tanto quanto o alvo: ficar parado vencia. O acerto limpo devolve só 35%.
 - O giro passivo decidia a rodada; hoje rodar à toa quase não gasta.
 - Com jogadores iguais, a Draciel G perdia de 24 × 0 para a Dranzer G: a lenta erra mais e ficava aberta o dobro. `firmeza` e `contragolpe` corrigem, com teste.
+- Uma bey de giro cheio saía pelo bolso com um empurrão e a rodada acabava em 3 s. A firmeza no prato corrige, com teste.
 - A CPU sorteava a espera do estalo a cada olhada, então a mais rápida desistia mais dele. Sorteia uma vez por carga.
 - Mudou `ESTRATEGIA`, `PHYSICS` ou `GOLPES`? Rode `npm run estrategia` e `npm run playtest`.

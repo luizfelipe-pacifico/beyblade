@@ -42,6 +42,8 @@ export const PHYSICS = {
   // Saída da arena escalada junto com o ritmo (D-041): mesma proporção do teto de velocidade.
   pocketOutSpeed: 470 * S,
   rimOutSpeed: 635 * S,
+  firmeNoPrato: 0.4, // com o giro acima de 85%, sair do prato pede mais velocidade
+  fracaNoPrato: 0.45, // e, abaixo de 50%, cada vez menos
   hitDamage: 0.0000056 / S, // o choque comum só desgasta; quem decide é a punição (D-142)
   // Atrito de contato entre as beys (por choque, além da força do impacto).
   contactDamage: 0.00005,

@@ -78,7 +78,7 @@ test('a fast bey leaving through a pocket loses by ring out', () => {
   const s = toBattle(createMatch({ beys: [bey(), bey()] }));
   const p = s.beys[1];
   // Bolso em 90° (para baixo na tela), saindo acima do limiar de saída.
-  Object.assign(p, { x: 0, y: ARENA_RADIUS - p.r - 1, vx: 0, vy: PHYSICS.pocketOutSpeed * 1.2 });
+  Object.assign(p, { x: 0, y: ARENA_RADIUS - p.r - 1, vx: 0, vy: PHYSICS.pocketOutSpeed * 1.2, spin: 0.5 });
   stepMatch(s);
   assert.equal(p.state, 'out');
   assert.deepEqual(s.pending, { winner: 1, finish: 'ringout' });
@@ -316,7 +316,9 @@ test('launched level the bey circles outside (Flash); tilted it dives through th
       const [reto, inclinado] = [medir(0), medir(1)];
       // A ponta fina quase não anda: mesmo reta, a de resistência desce logo.
       if (tipo !== 'stamina') assert.ok(reto.menor > 0.3, `${tipo}: level launch cut through the middle (${reto.menor.toFixed(2)})`);
-      assert.ok(inclinado.passadas >= 3, `${tipo} seed ${seed}: only ${inclinado.passadas} petals`);
+      // Pétalas são da ponta larga; fina e bola fazem banking e ficam no meio (D-145).
+      if (tipo === 'attack' || tipo === 'balance') assert.ok(inclinado.passadas >= 3, `${tipo} seed ${seed}: only ${inclinado.passadas} petals`);
+      else assert.ok(inclinado.menor < 0.25, `${tipo} seed ${seed}: tilted stayed at ${inclinado.menor.toFixed(2)}`);
     }
   }
 });

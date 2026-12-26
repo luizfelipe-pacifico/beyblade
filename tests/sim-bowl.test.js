@@ -165,7 +165,7 @@ test('a strong hit still knocks a capped bey out through a pocket', () => {
   while (s.phase === 'launch') stepMatch(s);
   const a = POCKETS[0];
   const [atk, def] = s.beys;
-  Object.assign(def, { x: Math.cos(a) * 0.7 * R, y: Math.sin(a) * 0.7 * R, vx: 0, vy: 0 });
+  Object.assign(def, { x: Math.cos(a) * 0.7 * R, y: Math.sin(a) * 0.7 * R, vx: 0, vy: 0, spin: 0.35 }); // já cansada (D-142)
   const v = 2.5 * PHYSICS.maxSpeed;
   Object.assign(atk, { x: Math.cos(a) * 0.45 * R, y: Math.sin(a) * 0.45 * R, vx: Math.cos(a) * v, vy: Math.sin(a) * v });
   for (let t = 0; t < ticks(1.5) && def.state === 'active'; t++) stepMatch(s);

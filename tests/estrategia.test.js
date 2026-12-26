@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { confronto } from '../scripts/estrategia.js';
-import { DT, ESTRATEGIA as E, PHYSICS, ROUND_SECONDS } from '../src/sim/constants.js';
+import { ARENA_RADIUS, DT, ESTRATEGIA as E, PHYSICS, ROUND_SECONDS } from '../src/sim/constants.js';
 import { frescor, registrarAcao } from '../src/sim/estrategia.js';
 import { createMatch, NEUTRAL_INPUT, stepMatch } from '../src/sim/match.js';
 
@@ -114,6 +114,20 @@ test('a round between equal players lasts about three times what it did (62 to 7
   const media = r.reduce((x, y) => x + y, 0) / r.length;
   assert.ok(media > 170 && media < ROUND_SECONDS, `${r.map((x) => x.toFixed(0))} s`);
   assert.ok(PHYSICS.spinDecay * ROUND_SECONDS < 0.3, 'rodar à toa voltou a decidir a rodada');
+});
+
+// Regressão: uma bey de giro cheio saía pelo bolso com um empurrão e a rodada acabava em 3 s.
+test('a fresh bey holds in the dish where a tired one is thrown out', () => {
+  const sai = (spin) => {
+    const s = createMatch({ beys: [bey(), bey({ tipo: 'defense' })], seed: 3 });
+    s.launch.forEach((l) => { l.pronto = true; });
+    while (s.phase === 'launch') stepMatch(s);
+    Object.assign(s.beys[1], { x: 0, y: ARENA_RADIUS - s.beys[1].r - 1, vx: 0, vy: PHYSICS.pocketOutSpeed * 1.15, spin });
+    stepMatch(s);
+    return s.beys[1].state;
+  };
+  assert.equal(sai(0.95), 'active');
+  assert.equal(sai(0.4), 'out');
 });
 
 test('between equal players no bey decides alone: the defense lost 24 to 0 to a balance one', () => {
