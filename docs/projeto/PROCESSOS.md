@@ -26,8 +26,23 @@ O passo a passo, com comando e critério de cada etapa, está em [`memory-ai/est
 3. **Gerar:** `npm run art:personagens3d -- <slug>`.
 4. **Conferir no Chrome do usuário**, nas folhas de `/design-system/personagens-3d?slug=<slug>&folha=corpo`, dar nota por item, corrigir e repetir até 9 (D-060, D-066). A nota que vale é a do usuário.
 5. **Animação e luz:** lista de [`ANIMACAO.md`](../personagens-3d/ANIMACAO.md).
-6. **Testar:** `npm test`. Mexeu no gerador, também `npm run art:prova`.
-7. **No jogo** e, com o modelo aprovado, o card abaixo.
+6. **Revisão pelo Gemini (D-098):** o ciclo da seção "Revisão pelo Gemini", abaixo.
+7. **Testar:** `npm test`. Mexeu no gerador, também `npm run art:prova`.
+8. **No jogo** e, com o modelo aprovado, o card abaixo.
+
+## Revisão pelo Gemini
+
+Só personagem original (D-098). O login é do usuário; a sessão usa a aba do Chrome dele.
+
+1. **Pronto aos olhos da sessão.** Só mandar quando os testes passam e a sessão, olhando, não acha mais defeito.
+2. **Capturar** em `/design-system/personagens-3d?slug=<slug>&folha=roupa`, com o menu escondido: uma folha de corpo inteiro (frente, 3/4, lado, costas) e uma de perto da parte em dúvida, sempre com a 3/4.
+3. **Perguntar** de corpo e de roupa. Descrever o defeito suspeito, pedir a causa na forma, a forma certa e a correção em porcentagem. Só pedir "aprovado ou não" deixa passar erro.
+4. **Medir** o defeito no `.glb` antes de mexer. Se a medida não confirma o que o Gemini disse, vale a medida; se contraria a referência do usuário, vale a referência.
+5. **Teste que falha**, correção no gerador, teste que passa.
+6. **Olhar no Chrome** de todos os lados e em movimento, e voltar ao passo 2 até não sobrar defeito.
+7. **Anotar** em `memory-ai/` a regra que serve para os próximos personagens.
+
+**Em paralelo:** um personagem por sessão, cada uma com sua ficha e sua conversa no Gemini. Quem mexe em `scripts/blender/*.py` avisa as outras e roda `npm run art:prova`. Enquanto o Blender gera (uns 4 min), adiantar documento, teste ou a próxima pergunta.
 
 ## Card do personagem (3:4)
 
@@ -50,6 +65,9 @@ Estado: definido pelo usuário e ainda não executado. Ajustar na primeira vez.
 1. Mudar em `src/sim/`. 2. `npm run playtest` ([`PLAYTEST.md`](../jogo/PLAYTEST.md)) e, se for CPU, `npm run cpu:duelo` ([`IA.md`](../jogo/IA.md)). 3. Travar o resultado medido em teste. 4. Jogar na tela.
 
 ## Aprendizados
+
+- Medir antes de opinar: largura do braço, do cotovelo e do pulso saem da referência em razão, e viram teste. O olho deixou passar um pulso mais largo que o antebraço.
+- Roupa se confere de quatro lados: o peito baixo só aparecia de lado, e as costas em barril só por trás.
 
 - Conferir a origem e os direitos antes de modelar: o piloto anterior foi refeito várias vezes sobre um personagem que não era nosso.
 - Medir a proporção antes de esculpir: cabeça, pescoço e ombros saem de medidas reais, não de tentativa.

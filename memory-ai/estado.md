@@ -9,6 +9,7 @@ Atualizado em 2026-12-25. Reescreva a cada tarefa; o histórico fica no git.
 
 ## Em andamento
 
+- **Ravi**: ciclo de revisão pelo Gemini (D-098): aprovado em tudo, menos 3 a 5% de folga na barra, que ficou de fora porque o usuário quer a lateral justa. Falta a nota do usuário. Peito em placa, lateral reta, manga em tubo e costuras do molde (D-096, D-097) já no gerador.
 - **Elenco original** (D-091, proposta): esperando o usuário aceitar. Não refinar nem gerar os personagens do anime.
 
 - **Beys reais em 3D** (D-088, `docs/personagens-3d/BEYS_3D.md`): Dragoon G pronta para nota; arte original dos 39 chips no PC do usuário (D-092). Dranzer G também. As outras estão na fila (`npm run beys:fila`), feitas por várias sessões em paralelo (D-093); a sessão que coordena confere e commita.
@@ -19,7 +20,6 @@ Atualizado em 2026-12-25. Reescreva a cada tarefa; o histórico fica no git.
 - Card 3:4 pelo Gemini (o login é do usuário), depois do modelo aprovado.
 - Ravi: bey, fera, golpe, falas e retrato para entrar no elenco.
 - Medir na GPU integrada, no Electron e com o DualShock 4.
-- `npm run art:prova`: 45 de 46; no boneco baixo a barra da camisa entra 2 mm no short (varia entre gerações).
 - Cachecol, trança e jaqueta aberta: molas testadas só com números; nenhum original usa ainda para ver na tela.
 - Barra da camisa ainda amassa um pouco sobre a coxa levantada no lançamento.
 - Skill para outros projetos, quando a esteira estiver provada com mais personagens (D-086).

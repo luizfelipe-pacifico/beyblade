@@ -13,6 +13,8 @@ FPS = 30
 CAMISA, PERNA = 6, 4  # bones around each hem
 ALTURA = {'camisa': 0.17, 'perna': 0.13}  # how far up from the hem the cloth still swings, in meters
 RITMO, FREIO = 2 * math.pi * 2.1, 0.26  # spring: swings per second (as an angle) and damping
+# Each cloth in its own way: knitted cloth is light, swings slower and longer; twill is heavy, short and quick.
+JEITO = {'camisa': {'ritmo': 0.86, 'freio': 0.8, 'inercia': 1.15}, 'perna': {'ritmo': 1.25, 'freio': 1.5, 'inercia': 0.7}}
 INERCIA = 0.75  # how much of the push of the body the cloth feels
 FORA, DENTRO, LADO = 0.05, 0.0006, 0.03  # how far the hem goes: away from the body, into it and along it
 VENTO = {'lancar': (11, 15), 'lancar_inclinado': (11, 15)}  # frames in which the launch blows on the clothes
@@ -187,6 +189,8 @@ def balancar(rig, acoes, lacos):
         laco = acao.name in lacos
         maior = 0.0
         for nome in _pontos:
+            jeito = JEITO['camisa' if nome.startswith('pano_camisa') else 'perna']
+            ritmo, freio, inercia = RITMO * jeito['ritmo'], FREIO * jeito['freio'], INERCIA * jeito['inercia']
             alvo = [q[nome][0] for q in quadros]
             n = len(alvo)
             pega = (lambda i: alvo[i % (n - 1)]) if laco else (lambda i: alvo[max(0, min(n - 1, i))])
@@ -200,7 +204,7 @@ def balancar(rig, acoes, lacos):
                 a, b = VENTO.get(acao.name, (1, 0))
                 ar = SOPRO if a <= q <= b else Vector()
                 for _ in range(sub):
-                    v += (ar - empurra * INERCIA - d * RITMO ** 2 - v * 2 * FREIO * RITMO) * dt
+                    v += (ar - empurra * inercia - d * ritmo ** 2 - v * 2 * freio * ritmo) * dt
                     d += v * dt
             if laco:
                 saida[n - 1] = saida[0]

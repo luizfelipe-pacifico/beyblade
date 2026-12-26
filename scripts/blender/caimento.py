@@ -11,7 +11,7 @@ from mathutils.kdtree import KDTree
 QUADROS = 70
 MALHA = 0.012
 FORRO = 0.009
-FOLGA_BARRA = 0.006  # the hem of the shirt, away from the shorts
+FOLGA_BARRA = 0.011  # the hem of the shirt, away from the shorts
 RAIO = 0.013  # reach of each point of the pattern on the garment
 # Knitted shirt: soft, bends in small folds. Twill shorts: heavier and stiffer, few and wide folds.
 TECIDOS = {
@@ -275,10 +275,14 @@ def corte(faces, osso, ctx, fim):
                     t = n0 / (n0 - n1)
                     melhor = max(melhor, (x0 + (x1 - x0) * t) * c + (y0 + (y1 - y0) * t) * s_)
             r[j][i] = melhor
+    # Straight from the top of the chest to the hem, all around. The fullest point is high, just below the shoulders:
+    # following the widest cloth, the front came out over the liver and the back was a barrel.
+    altura = lambda z: max(0, min(Z - 1, round((z - fim) / (topo - fim) * (Z - 1))))
+    peito, alto = altura(ctx['osso']('upperarm_l')[0].z - 0.115), altura(ctx['osso']('upperarm_l')[0].z - 0.055)
     for i in range(A):
-        col = [r[j][i] for j in range(Z)]
+        cheio, barra = max(r[j][i] for j in range(peito, alto + 1)), r[0][i]
         for j in range(Z):
-            r[j][i] = max([col[j]] + [col[a] + (col[b] - col[a]) * (j - a) / (b - a) for a in range(j) for b in range(j + 1, Z)])
+            r[j][i] = barra + (cheio - barra) * j / alto if j <= alto else min(r[j][i], cheio)
     for _ in range(3):
         r = [[(r[j][i - 1] + 2 * r[j][i] + r[j][(i + 1) % A]) / 4 for i in range(A)] for j in range(Z)]
         r = [[(r[max(0, j - 1)][i] + 2 * r[j][i] + r[min(Z - 1, j + 1)][i]) / 4 for i in range(A)] for j in range(Z)]
@@ -288,15 +292,207 @@ def corte(faces, osso, ctx, fim):
         a, h = lugar(v.co)
         i, j, x, y = int(a) % A, int(h), a - int(a), h - int(h)
         alvo = (r[j][i] * (1 - x) + r[j][(i + 1) % A] * x) * (1 - y) + (r[j + 1][i] * (1 - x) + r[j + 1][(i + 1) % A] * x) * y
-        # A few millimeters in at the sides of the waist, as the side seam is cut.
-        alvo -= 0.007 * abs(v.co.x) / max(1e-5, math.hypot(v.co.x, v.co.y - cy)) * math.exp(-(((v.co.z - fim) / (topo - fim) - 0.36) / 0.2) ** 2)
         d = Vector((v.co.x, v.co.y - cy, 0))
         # Fades out at the collar bones and next to the armhole, where the sleeve is sewn.
         k = suave((topo - v.co.z) / 0.06) * (1 - suave((abs(v.co.x) - ombro.x * 0.72) / (ombro.x * 0.25)) * suave((v.co.z - ombro.z + 0.14) / 0.05))
         k *= suave((v.co.z - fim) / 0.012 + 0.5)
         if d.length > 1e-5:
-            d *= 1 + (max(alvo, d.length * 0.975) / d.length - 1) * k
+            d *= 1 + (max(alvo, d.length * 0.8) / d.length - 1) * k
             v.co.x, v.co.y = d.x, cy + d.y
+
+
+def lateral_reta(faces, calca, osso, ctx, fim):
+    """The side seam is one line from the armpit to the hem, closing a little. Left to the body, the side came out
+    under the armpit, went in at the waist and only then fell straight. It hangs close to the hips: with the ease of
+    the front and the back also at the sides, the trunk jutted out past the arms."""
+    ombro = ctx['osso']('upperarm_l')[0]
+    k = ombro.z / 1.215
+    axila = ombro.z - 0.082 * k
+    vs = [v for v in dict.fromkeys(v for f in faces for v in f.verts) if (osso(v) or '').startswith(('spine_', 'pelvis', 'thigh_', 'clavicle_')) and v.co.z < axila + 0.05 * k]
+    Z = 24
+    andar = lambda z: max(0.0, min(Z - 1.001, (z - fim) / (axila + 0.05 * k - fim) * (Z - 1)))
+    largo = [0.0] * Z
+    for v in vs:
+        j = round(andar(v.co.z))
+        largo[j] = max(largo[j], abs(v.co.x))
+    for j in range(Z):
+        largo[j] = largo[j] or largo[j - 1]
+    quadril = max((abs(v.co.x) for f in calca for v in f.verts if fim - 0.02 < v.co.z < fim + 0.012), default=0)
+    barra = max(largo[1:4])
+    if quadril:
+        # The shorts held the shirt out: they go in together, less and less down to the thigh.
+        barra = min(barra, max(0.75 * ombro.x, 0.9 * quadril + 0.007 * k))
+        aperta = min(1.0, (barra - 0.007 * k) / quadril)
+        for v in dict.fromkeys(v for f in calca for v in f.verts):
+            h = max(0.0, min(1.0, (v.co.z - fim + 0.15 * k) / (0.15 * k)))
+            v.co.x *= 1 - (1 - aperta) * h * h * (3 - 2 * h)
+            if v.co.z > fim - 0.004:  # out of sight, under the shirt: away from it
+                v.co -= v.normal * 0.0035 * min(1.0, (v.co.z - fim + 0.004) / 0.012)
+    for v in vs:
+        h = andar(v.co.z)
+        j, r = int(h), h - int(h)
+        w = largo[j] * (1 - r) + largo[j + 1] * r
+        alvo = barra * (1 + 0.06 * min(1.0, (v.co.z - fim) / (axila - fim)))
+        f = max(0.0, min(1.0, (abs(v.co.x) / w - 0.35) / 0.5))
+        f = f * f * (3 - 2 * f) * max(0.0, min(1.0, (axila + 0.045 * k - v.co.z) / (0.045 * k)))
+        v.co.x *= 1 + (alvo / w - 1) * f
+
+
+def peito_em_placa(faces, osso, ctx, fim):
+    """The chest of a boy under a shirt is one wide plate hung from the collarbones: it comes forward right below
+    them, goes down level to the lower edge of the pectoral and from there the cloth falls straight to the hem. With
+    a single fullest point it read as a breast, wherever the point was."""
+    ombro = ctx['osso']('upperarm_l')[0]
+    k = ombro.z / 1.215
+    vs = [v for v in dict.fromkeys(v for f in faces for v in f.verts) if v.normal.y < -0.05 and abs(v.co.x) < ombro.x * 1.02 and v.co.z < ombro.z + 0.06 * k and (osso(v) or '').startswith(('spine_', 'clavicle_', 'pelvis', 'thigh_'))]
+    B = 14
+    coluna = lambda v: min(B - 1.001, abs(v.co.x) / (ombro.x * 1.02) * (B - 1))
+
+    def frente(z):
+        """How far forward the cloth is at that height, across the chest."""
+        m = [[] for _ in range(B)]
+        for v in vs:
+            if abs(v.co.z - z) < 0.012:
+                m[round(coluna(v))].append(v.co.y)
+        m = [min(x) if x else None for x in m]
+        cheios = [i for i in range(B) if m[i] is not None]
+        if not cheios:
+            return None
+        m = [m[i] if m[i] is not None else m[min(cheios, key=lambda q: abs(q - i))] for i in range(B)]
+        for _ in range(2):
+            m = [(m[max(0, i - 1)] + 2 * m[i] + m[min(B - 1, i + 1)]) / 4 for i in range(B)]
+        return m
+    cima, cheio, barra = frente(ombro.z + 0.045 * k), frente(ombro.z - 0.07 * k), frente(fim + 0.03)
+    if not (cima and cheio and barra):
+        return
+    # Boxy seen from above: the front of the rib cage is level almost to the armpit.
+    largura = lambda i: 1 - 0.5 * (1 - max(0.0, min(1.0, (i / (B - 1) - 0.72) / 0.2)))
+    placa = [cheio[0] + 0.004 * k + (cheio[i] - cheio[0]) * largura(i) for i in range(B)]
+    marcos = [(ombro.z + 0.045 * k, cima), (ombro.z + 0.005 * k, [y + 0.002 * k for y in placa]), (ombro.z - 0.03 * k, placa),
+              (ombro.z - 0.1 * k, placa), (ombro.z - 0.15 * k, [y + (b - y) * 0.42 for y, b in zip(placa, barra)]), (fim + 0.03, barra)]
+
+    def alvo(z, i):
+        soma = 0
+        for d in (-0.018, -0.009, 0, 0.009, 0.018):  # rounded between one stretch and the next
+            q = max(marcos[-1][0], min(marcos[0][0], z + d * k))
+            for (za, a), (zb, b) in zip(marcos, marcos[1:]):
+                if q >= zb:
+                    t = (q - zb) / (za - zb)
+                    soma += b[i] + (a[i] - b[i]) * t
+                    break
+        return soma / 5
+    for v in vs:
+        x = coluna(v)
+        i, r = int(x), x - int(x)
+        y = alvo(v.co.z, i) * (1 - r) + alvo(v.co.z, i + 1) * r
+        lado = max(0.0, min(1.0, (1 - abs(v.co.x) / (ombro.x * 1.02)) / 0.2))
+        alto = max(0.0, min(1.0, (ombro.z + 0.045 * k - v.co.z) / (0.02 * k))) * max(0.0, min(1.0, (v.co.z - fim - 0.015) / 0.03))
+        v.co.y += (y - v.co.y) * lado * lado * (3 - 2 * lado) * alto * min(1.0, -v.normal.y / 0.45)
+
+
+def cava_lisa(bm, faces, osso, ctx, corpo):
+    """Evens the cloth along the armhole, where the trunk and the sleeve were shaped apart: a crumple there takes the
+    shade of the bake and shows as a stain. Then nothing stays closer to the skin than the cloth is thick."""
+    ombro = ctx['osso']('upperarm_l')[0]
+    k = ombro.z / 1.215
+    pele = BVHTree.FromPolygons(*corpo)
+    todos = list(dict.fromkeys(v for f in faces for v in f.verts))
+    perto = [v for v in todos if not v.is_boundary and 0.55 < abs(v.co.x) / ombro.x < 1.12 and -0.085 * k < v.co.z - ombro.z < 0.04 * k]
+    for _ in range(6):
+        bmesh.ops.smooth_vert(bm, verts=perto, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    for v in perto:
+        q, normal, _, _ = pele.find_nearest(v.co)
+        if q is not None:
+            falta = 0.005 - (v.co - q).dot(normal)
+            if 0 < falta < 0.02:
+                v.co += normal * falta
+
+
+def manga_reta(faces, osso, ctx, corpo, manga):
+    """A short sleeve is a straight tube sewn to the armhole: it leaves the tip of the shoulder and falls in a line
+    to its hem. Grown out of the arm it swelled over the deltoid like a balloon."""
+    pele = BVHTree.FromPolygons(*corpo)
+    A, T = 24, 16
+    for lado in 'lr':
+        (a, b), (c, d) = ctx['osso'](f'upperarm_{lado}'), ctx['osso'](f'lowerarm_{lado}')
+        eixo, comp = (b - a).normalized(), (b - a).length
+        fim, ini = 1 + manga * (d - c).length / comp, 0.12
+        u = eixo.orthogonal().normalized()
+        w = eixo.cross(u)
+        vs, ponta = [], []
+        for v in dict.fromkeys(v for f in faces for v in f.verts if osso(v) == f'upperarm_{lado}'):
+            r = v.co - a
+            t = r.dot(eixo) / comp
+            r -= eixo * r.dot(eixo)
+            if t > ini and r.length > 1e-4:
+                vs.append((v, t, r))
+            elif t > -0.12 and r.length > 1e-4 and r.x * (1 if lado == 'l' else -1) > 0.3 * r.length:
+                ponta.append((v, r))
+        lugar = lambda t, r: (math.atan2(r.dot(w), r.dot(u)) / (2 * math.pi) % 1.0 * A, max(0.0, min(T - 1.001, (t - ini) / (fim - ini) * (T - 1))))
+        grade = [[[] for _ in range(A)] for _ in range(T)]
+        for _, t, r in vs:
+            x, y = lugar(t, r)
+            grade[round(y)][round(x) % A].append(r.length)
+
+        def anel(js):
+            """Mean radius around the arm at some heights, closed over the gaps and evened."""
+            m = [[x for j in js for x in grade[j][i]] for i in range(A)]
+            m = [sum(x) / len(x) if x else None for x in m]
+            cheios = [i for i in range(A) if m[i]]
+            if not cheios:
+                return None
+            m = [m[i] or m[min(cheios, key=lambda q: min((q - i) % A, (i - q) % A))] for i in range(A)]
+            for _ in range(3):
+                m = [(m[i - 1] + 2 * m[i] + m[(i + 1) % A]) / 4 for i in range(A)]
+            return m
+        cima = anel(range(0, 3))
+        if not cima:
+            continue
+        # One width from the shoulder to the hem: the widest the arm gets inside of it, plus the ease. Following the
+        # arm, the sleeve went in right above the hem, as if tied.
+        def braco(i):
+            r = u * math.cos(2 * math.pi * i / A) + w * math.sin(2 * math.pi * i / A)
+            bate = [pele.ray_cast(a + eixo * (comp * (0.36 + (fim - 0.36) * n / 6)), r, 0.075) for n in range(7)]
+            return max((h[3] for h in bate if h[0] is not None), default=0.045)
+        tubo = [braco(i) for i in range(A)]
+        meio = sorted(tubo)[A // 2]
+        tubo = [min(x, meio * 1.15) + 0.013 for x in tubo]  # toward the chest the ray leaves through the trunk
+        for _ in range(3):
+            tubo = [(tubo[i - 1] + 2 * tubo[i] + tubo[(i + 1) % A]) / 4 for i in range(A)]
+        for v, r in ponta:  # wider than the sleeve, the shoulder left a dent where the two met
+            x, _ = lugar(ini, r)
+            i, k = int(x) % A, x - int(x)
+            cabe = (tubo[i] * (1 - k) + tubo[(i + 1) % A] * k) * 1.1
+            if r.length > cabe:
+                v.co += r.normalized() * (cabe - r.length)
+        for v, t, r in vs:
+            x, y = lugar(t, r)
+            i, k = int(x) % A, x - int(x)
+            y /= T - 1
+            no = lambda m: m[i] * (1 - k) + m[(i + 1) % A] * k
+            q = max(0.0, min(1.0, y / 0.5))
+            q = q * q * (3 - 2 * q)
+            alvo = min(no(cima), no(tubo) * 1.03) * (1 - q) + no(tubo) * q
+            p = a + eixo * (t * comp) + r.normalized() * alvo
+            q, normal, _, _ = pele.find_nearest(p)
+            falta = 0.005 - (p - q).dot(normal)
+            if falta > 0:
+                alvo += falta
+            forca = min(1.0, (t - ini) / 0.08)
+            v.co += r.normalized() * (alvo - r.length) * (forca if alvo > r.length else 1.0)
+
+
+def ombro_macio(bm, faces, ctx):
+    """The cap of the sleeve goes over the shoulder in one curve: evened where the trunk and the sleeve were shaped
+    apart, or a corner is left on the seam."""
+    k = ctx['osso']('upperarm_l')[0].z / 1.215
+    for lado in 'lr':
+        a, b = ctx['osso'](f'upperarm_{lado}')
+        s = 1 if lado == 'l' else -1
+        for raio, vezes in ((0.095, 6), (0.075, 8)):
+            perto = [v for v in dict.fromkeys(v for f in faces for v in f.verts) if (v.co - a).length < raio * k and (v.co.x - a.x) * s > -0.045 * k and v.co.z > a.z - 0.05 * k]
+            for _ in range(vezes):
+                bmesh.ops.smooth_vert(bm, verts=perto, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
 
 
 def vestir_com_fisica(bm, corpo, regiao, ctx, osso):
@@ -332,8 +528,22 @@ def vestir_com_fisica(bm, corpo, regiao, ctx, osso):
     _justar_barra(camisa, [pele, por_baixo], fim, ctx['barra_jaqueta'] + 0.06)
     if not ctx['traje'].get('abertura'):  # an open jacket hangs from the shoulders only
         corte(camisa, osso, ctx, fim)
+        for f in camisa:
+            f.normal_update()
+        bm.normal_update()
+        # The simulation leaves a crumple where the cloth rested on the waistband.
+        baixo = [v for v in dict.fromkeys(v for f in camisa for v in f.verts) if not v.is_boundary and fim + 0.014 < v.co.z < fim + 0.1]
+        for _ in range(8):
+            bmesh.ops.smooth_vert(bm, verts=baixo, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+        lateral_reta(camisa, pecas(bm, regiao, {'calca'}), osso, ctx, fim)
+        peito_em_placa(camisa, osso, ctx, fim)
+    if -0.85 < ctx['manga'] < 0:
+        manga_reta(camisa, osso, ctx, corpo, ctx['manga'])
+        ombro_macio(bm, camisa, ctx)
+    if not ctx['traje'].get('abertura'):
+        cava_lisa(bm, camisa, osso, ctx, corpo)
     # The shorts never show above the hem: what stays under the shirt only costs triangles.
-    bmesh.ops.delete(bm, geom=[f for f in pecas(bm, regiao, {'calca'}) if min(v.co.z for v in f.verts) > max(fim, ctx['barra_jaqueta'] - 0.09) + 0.03], context='FACES')
+    bmesh.ops.delete(bm, geom=[f for f in pecas(bm, regiao, {'calca'}) if min(v.co.z for v in f.verts) > max(fim, ctx['barra_jaqueta'] - 0.09) + 0.02], context='FACES')
     for o in (pele, por_baixo, forro):
         bpy.data.objects.remove(o)
     bpy.context.scene.frame_set(0)

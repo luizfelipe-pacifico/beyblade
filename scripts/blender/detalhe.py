@@ -160,7 +160,7 @@ def esculpir_corpo(bm, osso, ctx):
             placa = entre(h, borda - 0.008, borda + 0.022) * (1 - entre(h, -0.03, 0.02))
             m.y -= 0.0055 * k * p['peito'] * placa * entre(x, 0.02, 0.14) * (1 - 0.6 * entre(x, 0.7, 1.05)) * frente
             # Shoulder with a top: the deltoid starts level on the end of the collarbone (acromion).
-            m.z += 0.02 * k * p['braco'] * g(x, 1.08, 0.24) * g(h, 0.03, 0.055) * entre(v.normal.z, 0.05, 0.6)
+            m.z += 0.012 * k * p['braco'] * g(x, 1.08, 0.24) * g(h, 0.03, 0.055) * entre(v.normal.z, 0.05, 0.6)
         if b.startswith('upperarm_'):
             a, eixo, comp, fr, la = quadros[b]
             r = v.co - a
@@ -171,9 +171,9 @@ def esculpir_corpo(bm, osso, ctx):
                 # The upper arm is the thickest part of the arm: a round deltoid that ends in a point halfway down,
                 # the biceps in front, fullest just past the middle, and the triceps behind, longer and higher.
                 f_, l_ = d.dot(fr), d.dot(la)
-                m += d * 0.0135 * k * p['braco'] * g(t, 0.2, 0.2) * max(0.0, l_ + 0.4 * abs(f_))
-                m += d * 0.031 * k * p['braco'] * g(t, 0.62, 0.17) * max(0.0, f_) ** 0.7
-                m += d * 0.03 * k * p['braco'] * g(t, 0.56, 0.2) * max(0.0, -f_ + 0.25 * l_) ** 0.7
+                m += d * 0.005 * k * p['braco'] * g(t, 0.2, 0.2) * max(0.0, l_ + 0.4 * abs(f_))
+                m += d * 0.0112 * k * p['braco'] * g(t, 0.62, 0.17) * max(0.0, f_) ** 0.7
+                m += d * 0.0094 * k * p['braco'] * g(t, 0.56, 0.2) * max(0.0, -f_ + 0.25 * l_) ** 0.7
                 m -= d * 0.0045 * k * p['braco'] * g(t, 0.41, 0.055) * max(0.0, l_ + 0.3 * f_)  # where the deltoid ends, over the biceps
         elif b.startswith(('lowerarm_', 'hand_')):
             a, eixo, comp, fr, la = quadros['lowerarm_' + b[-1]]
@@ -184,7 +184,7 @@ def esculpir_corpo(bm, osso, ctx):
                 # Radius and ulna: wider from side to side (along the palm) than thick.
                 palma = ctx['palma'](b[-1])
                 lado = abs(r.normalized().dot(palma))
-                m += r * p['pulso'] * (g(t, 0.98, 0.24) if t < 0.98 else g(t, 0.98, 0.13)) * (0.2 + 0.26 * lado)
+                m += r * p['pulso'] * (g(t, 0.98, 0.24) if t < 0.98 else g(t, 0.98, 0.13)) * (0.16 + 0.05 * lado)
         if m.length > 1e-6:
             mover[v] = m
     for v, m in mover.items():
@@ -195,7 +195,7 @@ def esculpir_corpo(bm, osso, ctx):
 def base_do_peito(x):
     """Lower edge of the pectoral, in meters from the shoulder joint: almost level, it only turns up at the very
     side of the trunk, on the way to the armpit. Rising early, it drew two balls in the middle of the chest."""
-    return -0.112 + 0.05 * min(1.3, x / 0.135) ** 4
+    return -0.094 + 0.042 * min(1.3, x / 0.135) ** 4
 
 
 def sombra_do_pano(ctx):
@@ -214,8 +214,8 @@ def sombra_do_pano(ctx):
         if p.y > cy + 0.02:  # back: the hollow of the spine
             return min(1.0, lado + 0.4 * g(x, 0, 0.03) * g(h, -0.17, 0.1))
         d = h - base_do_peito(x)
-        peito = 0.75 * g(d, -0.012, 0.045 if d < -0.012 else 0.016) * (1 - 0.35 * g(x, 0, 0.02)) * (1 - entre(x, 0.14, 0.17))
-        meio = 0.38 * g(x, 0, 0.016) * entre(h, -0.13, -0.08) * (1 - entre(h, -0.045, 0.0)) + 0.2 * g(x, 0, 0.022) * g(h, -0.2, 0.06)
+        peito = 0.4 * g(d, -0.012, 0.06 if d < -0.012 else 0.03) * (1 - 0.35 * g(x, 0, 0.02)) * (1 - entre(x, 0.14, 0.17))
+        meio = 0.12 * g(x, 0, 0.022) * g(h, -0.2, 0.06)  # no line between the pectorals: under a shirt it read as a cleavage
         return min(1.0, peito + meio + lado)
     return sombra
 
@@ -266,6 +266,10 @@ def sombra_dos_musculos(ctx):
     return sombra
 
 
+# The elbow is bone and tendon, almost as wide as the forearm: narrow, the arm read as two balloons tied together.
+COTOVELO = 0.3
+
+
 def musculos(bm, osso, regiao, ctx):
     """The body is not a set of tubes: every limb swells where the muscle is and narrows at the
     joint and the tendon. The forearm is widest just below the elbow, thicker than the elbow and the
@@ -291,14 +295,16 @@ def musculos(bm, osso, regiao, ctx):
         d = r.normalized()
         f, o = d.dot(fr), d.dot(la)  # front and outer
         if b.startswith('lowerarm_'):
-            k = (0.12 + 0.44 * g(t, 0.28, 0.2) * (0.8 + 0.2 * abs(f))  # flexors and extensors
-                 + 0.16 * g(t, 0.2, 0.16) * lado(0.7 * f + 0.7 * o)  # brachioradialis, on the thumb side
+            nasce = max(0.0, min(1.0, t / 0.16))  # both sides of the elbow start from the same swell
+            k = (nasce * nasce * (3 - 2 * nasce) * (0.12 + (0.28 * g(t, 0.28, 0.22) + 0.42 * g(t, 0.6, 0.2)) * (0.8 + 0.2 * abs(f))  # flexors and extensors
+                 + 0.16 * g(t, 0.2, 0.16) * lado(0.7 * f + 0.7 * o))  # brachioradialis, on the thumb side
+                 + COTOVELO * g(t, 0.0, 0.17)
                  - 0.12 * g(t, 1.0, 0.16))  # tendons; the bone of the wrist is in esculpir_corpo
         elif b.startswith('upperarm_'):
-            k = 0.17 * g(t, 0.26, 0.17) * lado(o) + 0.13 * g(t, 0.62, 0.17) * lado(f) + 0.12 * g(t, 0.5, 0.2) * lado(-f) - 0.07 * g(t, 0.42, 0.07) * lado(o)
+            k = 0.17 * g(t, 0.26, 0.17) * lado(o) + 0.07 * g(t, 0.62, 0.17) * lado(f) + 0.06 * g(t, 0.5, 0.2) * lado(-f) - 0.07 * g(t, 0.42, 0.07) * lado(o) + COTOVELO * g(t, 1.0, 0.17)
         else:
             s = t * comp if b.startswith('calf_') else (t - 1) * comp  # meters below the knee
-            k = (0.33 * g(s, 0.108, 0.07) * lado(-f) + 0.17 * g(s, 0.115, 0.065) * lado(-o) + 0.14 * g(s, 0.09, 0.062) * lado(o)  # calf: lower inside
+            k = (0.16 * g(s, 0.112, 0.09) * lado(-f) + 0.145 * g(s, 0.115, 0.07) * lado(-o) + 0.12 * g(s, 0.09, 0.062) * lado(o)  # calf: lower inside
                  - 0.1 * g(s, 0.27, 0.07) * (0.4 + 0.6 * lado(-f))  # down to the tendon
                  + 0.15 * g(s, -0.005, 0.026) * lado(f) - 0.09 * g(s, 0.0, 0.03) * abs(o) - 0.1 * g(s, 0.005, 0.03) * lado(-f)  # knee cap, its sides and the hollow behind
                  + 0.07 * g(s, 0.05, 0.016) * lado(f)  # where the tendon of the knee cap ends
@@ -313,6 +319,19 @@ def musculos(bm, osso, regiao, ctx):
         mover[v] = d * (r.length * k)
     for v, m in mover.items():
         v.co += m
+    # The fold of the elbow: each half was pushed out along its own bone, and a ledge showed where they met.
+    for l in 'lr':
+        meio = ctx['osso'](f'lowerarm_{l}')[0]
+        perto = [v for v in mover if (v.co - meio).length < 0.07 * ctx['osso']('upperarm_l')[0].z / 1.215 and v.link_faces and all(regiao(f) == 'pele' for f in v.link_faces)]
+        if perto:
+            antes = sum(((v.co - meio).length for v in perto)) / len(perto)
+            for _ in range(5):
+                bmesh.ops.smooth_vert(bm, verts=perto, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+            depois = sum(((v.co - meio).length for v in perto)) / len(perto)
+            for v in perto:  # smoothing shrinks it: the volume comes back, fading out at the edge
+                d = v.co - meio
+                v.co = meio + d * (1 + (antes / depois * 1.29 - 1) * max(0.0, 1 - (d.length / 0.07) ** 4))
+            print(f'COTOVELO {l}: {len(perto)} pontos, {antes * 1000:.1f} para {sum(((v.co - meio).length for v in perto)) / len(perto) * 1000:.1f} mm')
     # Torso, under a loose shirt: broad chest without a groove, collarbones, and a back in a V.
     alto, baixo_ = ctx['osso']('neck_01')[0].z, ctx['barra_jaqueta']
     cy = ctx['osso']('spine_02')[0].y
@@ -327,7 +346,7 @@ def musculos(bm, osso, regiao, ctx):
         # Back: round at the top, a little in at the lower back; the furrow of the spine is a hint,
         # because the cloth goes from one shoulder blade to the other.
         y += (0.007 * g(z, 0.74, 0.14) * g(x, 0.065, 0.05) - 0.006 * g(z, 0.36, 0.13) * g(x, 0, 0.1) - 0.0015 * g(z, 0.45, 0.2) * g(x, 0, 0.018)) * tras
-        mover[v] = Vector((v.co.x * 0.13 * g(z, 0.64, 0.14) * min(1.0, abs(v.normal.x) + 0.5 * tras), y, 0))  # the lats, under the arm: a V
+        mover[v] = Vector((v.co.x * 0.03 * g(z, 0.8, 0.1) * min(1.0, abs(v.normal.x) + 0.5 * tras), y, 0))  # the lats, under the arm: a V
     for v, m in mover.items():
         v.co += m
     bm.normal_update()
@@ -378,7 +397,7 @@ def dobras(bm, osso, regiao, ctx, ao_longo, corpo_nu):
             raio = math.hypot(dx, dz)
             leque = math.exp(-((raio - 0.07) / 0.07) ** 2) * crista(math.atan2(dz, dx + 0.02) * 5.5 + r * 2)
             queda = entre(quadril - co.z, 0.03, quadril - bermuda) * crista(math.atan2(co.y, co.x - lado * 0.1) * 3 + r * 2.5)
-            h = 0.017 * leque * falha + 0.014 * queda * entre(co.z, bermuda + 0.004, bermuda + 0.03)
+            h = 0.009 * leque * falha + 0.007 * queda * entre(co.z, bermuda + 0.004, bermuda + 0.03)
             if bermuda < ctx['joelho']:  # long trousers crease behind the knee and pile up over the shoe
                 t = ao_longo(ctx, 'calf_' + ('l' if co.x > 0 else 'r'), co)
                 h *= 0.8
@@ -497,6 +516,10 @@ def pintar_vertices(corpo, rosto, raio=0.11, raios=40, ctx=None):
         k = soma[i] / conta[i] if mat[i] not in sem else 1.0
         if mat[i] in pano:
             k = max(0.0, min(1.0, k * 0.96 - (1.4 if mat[i] == 'painel' else 2.6) * vale[i]))
+            # Measured with the arms down, the armpit is black; with the arms up it was a stain on the shirt.
+            om = ctx['osso']('upperarm_l')[0]
+            axila = math.exp(-(((abs(co.x) - om.x) / 0.05) ** 2 + ((co.z - om.z + 0.075) / 0.07) ** 2))
+            k = max(k, 0.82 * axila)
         if mat[i] in ('pele', 'pele_sombra'):
             escuro = Vector((0.52, 0.25, 0.2))
         elif mat[i] == 'painel':

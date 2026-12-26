@@ -9,9 +9,9 @@ Quem confere é `scripts/lib/ficha-3d.js`. "Piloto" é o valor do Ravi, aprovado
 | `altura` | 1,60 | Altura em metros, sem o cabelo |
 | `corpo` | `age` 0,24, `muscle` 0,1, `weight` 0,22 | Macros do MPFB. `muscle` acima de 0,2 deixa forte demais; `proportions` 1,0 é o ideal atlético, não usar |
 | `estilo.perna` | 1,13 | Comprimento da perna; perna longa é o que dá cara de anime |
-| `estilo.ombro`, `tronco_largura`, `tronco_fundo` | 0,84, 0,80, 0,88 | Tronco estreito. O usuário já recusou tronco largo |
-| `estilo.braco_espessura`, `perna_espessura` | 0,80, 0,98 | Grossura dos membros |
-| `estilo.mao`, `dedo`, `pe` | 1,12, 1,22, 1,10 | Mãos e pés um pouco maiores, como no desenho |
+| `estilo.ombro`, `tronco_largura`, `tronco_fundo` | 1,20, 0,82, 0,76 | Ombro fora do tronco, tronco estreito e raso. O usuário já recusou tronco largo |
+| `estilo.braco_espessura`, `perna_espessura` | 0,80, 1,08 | Grossura dos membros |
+| `estilo.mao`, `dedo`, `pe` | 1,05, 1,22, 1,10 | Mãos e pés um pouco maiores, como no desenho |
 | `estilo.postura` | graus por osso | Endireita a coluna: orelha, ombro, quadril e tornozelo no mesmo prumo |
 
 ## Crânio
@@ -35,7 +35,7 @@ Quem confere é `scripts/lib/ficha-3d.js`. "Piloto" é o valor do Ravi, aprovado
 | `cabelo.estilo` | `varrido` (para um lado), `espetado` (pontas em volta), `caido` (liso). `lado` -1 espelha; `comprimento` alonga |
 | `cabelo.lado_raspado`, `riscos` | Lateral raspada e linhas |
 | `cabelo.mechas` | Mechas avulsas: `[x da raiz, ângulo, x, frente, cima, largura]`, em meia largura do rosto a partir da orelha |
-| `traje.manga`, `bermuda` | Onde a manga acaba no antebraço (0 a 1) e quanto da coxa fica descoberto |
+| `traje.manga`, `bermuda` | Onde a manga acaba no antebraço (0 a 1; negativo acaba acima do cotovelo, -0,42 no meio do bíceps) e quanto da coxa fica descoberto |
 | `traje.gola` | `altura` 1 é gola alta, 0,45 é gola redonda; `ziper` |
 | `traje.munhequeira`, `faixa_peito`, `emblema`, `divisas`, `listra_*` | Peças ligadas ou desligadas. Emblema: `'ondas'` ou traços próprios |
 | `bey` | `laminas` (2 a 5) e `lamina`, o contorno de uma lâmina: `[fração da volta, fração do raio]` |

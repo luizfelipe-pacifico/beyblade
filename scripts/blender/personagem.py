@@ -365,7 +365,7 @@ def regiao(osso, co, ctx, base_pe):
 
 
 # How far each piece of clothing sits above the skin, in meters (loose clothes, as in the anime).
-VOLUME = {'pele': 0.0, 'luva': 0.0018, 'legging': 0.003, 'faixa': 0.007, 'calca': 0.013, 'tenis': 0.02, 'sola': 0.022, 'jaqueta': 0.018}
+VOLUME = {'pele': 0.0, 'luva': 0.0018, 'legging': 0.003, 'faixa': 0.004, 'calca': 0.013, 'tenis': 0.02, 'sola': 0.022, 'jaqueta': 0.018}
 
 
 def volume(reg, co, ctx):
@@ -514,10 +514,10 @@ def painel(bm, ordem, ctx):
     """Diagonal band of the windbreaker, from the right hip to the left shoulder, with drawn
     edges. Cut on the final shape: cutting before draping leaves a zigzag."""
     jaqueta = ordem.index('jaqueta')
-    barra, largura, lado = ctx['barra_jaqueta'], 0.075, 0.118
-    n = Vector((-0.92, 0, 0.39)).normalized()
+    barra, largura, lado = ctx['barra_jaqueta'], 0.075, 0.135
+    n = Vector((-1, 0, 0.3)).normalized()  # it ends inside the shoulder seam: cut by the armhole, its edge broke in the middle of the chest
     cy = ctx['osso']('spine_03')[0].y
-    ponto = Vector((-0.033, 0, barra - 0.03))
+    ponto = Vector((-0.022, 0, barra - 0.03))
     dentro = lambda f: f.material_index == jaqueta and -0.2 < f.calc_center_median().x < lado + 0.03
     planos = [(ponto + n * k, n) for k in (-LINHA, 0, largura, largura + LINHA)]
     planos.append((Vector((lado - LINHA, 0, 0)), Vector((1, 0, 0))))
@@ -796,15 +796,15 @@ class Cranio:
         # depth of the widest point. The jaw corner is at 0.62, at the height of the mouth.
         # The corner stays wide (masseter): seen from the front the jaw is square, not a funnel.
         self.t_larg = [(0, 1.02), (0.2, 1.0), (0.4, 0.97), (0.56 + a, g * 1.12), (0.67 + a, g * 1.02), (0.76 + a, g * 0.86), (0.86 + a * 0.6, (g + k) / 2 * 0.98), (0.93, k * 1.36), (0.97, k * 0.88), (1, k * 0.2)]
-        self.t_frente = [(0, f * 0.96), (0.35, f * 0.965), (0.6, f * 0.965), (0.8, f * 0.94), (0.92, f * 0.915), (0.97, f * 0.87), (1, f * 0.79)]
+        self.t_frente = [(0, f * 0.96), (0.35, f * 0.965), (0.6, f * 0.966), (0.7, f * 0.95), (0.8, f * 0.9), (0.92, f * 0.862), (0.97, f * 0.815), (1, f * 0.735)]  # the lower third goes back: level with the brow, the jaw looked pushed out
         # The sides of the face go down almost straight to the corner of the jaw (gonion), at the
         # height of the mouth and about 90% as wide as the face: it is the jaw, not the cheek, that
         # makes the corner seen from the front. `macio` rounds every turn, as flesh does over the bone.
         # The back is fullest above the ear, turns in below it and the skull is over at the earlobe,
         # higher than the jaw: going straight down to the jaw line, the head was a box. It starts
         # from the same depth where the vault ends (`anel`), or a ring shows around the head.
-        self.t_tras = [(0, t * self.OCCIPITAL), (0.05, t * 0.903), (0.1, t * 0.874), (0.2, t * 0.8), (0.3, t * 0.71), (0.39, t * 0.35), (0.45, 0.06), (0.56, 0.0), (0.68, -0.06), (0.76, -0.16), (0.82, f * 0.29), (0.89, f * 0.47), (0.95, f * 0.61), (1, f * 0.74)]
-        self.t_meio = [(0, 0.0), (0.4, f * 0.05), (0.6, f * 0.1), (0.75, f * 0.19), (0.86, f * 0.46), (1, f * 0.79)]
+        self.t_tras = [(0, t * self.OCCIPITAL), (0.05, t * 0.903), (0.1, t * 0.874), (0.2, t * 0.8), (0.3, t * 0.71), (0.39, t * 0.35), (0.45, 0.06), (0.56, 0.0), (0.68, -0.06), (0.76, -0.16), (0.82, f * 0.29), (0.89, f * 0.47), (0.95, f * 0.57), (1, f * 0.685)]
+        self.t_meio = [(0, 0.0), (0.4, f * 0.05), (0.6, f * 0.1), (0.75, f * 0.19), (0.86, f * 0.44), (1, f * 0.735)]
 
     def anel(self, t):
         """Half width, front, back, widest depth and height of the section at t (-1 top, 0 eyes, 1 chin)."""
@@ -1017,6 +1017,14 @@ class Costura:
         r = Vector((math.sin(math.radians(graus)), -math.cos(math.radians(graus)), 0))
         return self.bvh.ray_cast(eixo + r * 0.17, -r)
 
+    def de_cima(self, x, y, z):
+        """Point of the clothes seen from above: the top of the shoulders."""
+        return self.bvh.ray_cast(Vector((x, y, z)), Vector((0, 0, -1)))
+
+    def de_dentro(self, p, direcao, ate=0.13):
+        """First cloth met going out of the body. From the outside the chest hides the armpit."""
+        return self.bvh.ray_cast(p, direcao, ate)
+
     def pesponto(self, nome, acertos, mat):
         """Topstitching: thread in dashes."""
         self.traco(nome, acertos, 0.0024, mat, False, True)
@@ -1108,10 +1116,59 @@ def emblema(qual):
     return [([tuple(p) for p in q['pontos']], q.get('largura', 0.005), q.get('cor', 'painel')) for q in qual or ()]
 
 
+def costuras_do_molde(co, ctx):
+    """The seams that join the panels of a top (D-096), as in the flat drawing of a T-shirt: over the shoulder from the
+    neck to its tip; the armhole, from that tip, curving in and down to the armpit; the side seam, from the armpit to
+    the hem; and the one under the sleeve. All of them meet, and none goes on over the chest."""
+    lin = lambda a, b, n: [a + (b - a) * i / (n - 1) for i in range(n)]
+    acha = lambda pontos: [h for h in pontos if h[0] is not None]
+    hem_, linha = ctx['barra_jaqueta'], 0.0028
+    for s, l in ((1, 'l'), (-1, 'r')):
+        a, b = ctx['osso'](f'upperarm_{l}')
+        lado = Vector((s, 0, 0))
+        lados = [abs(h[0].x) for h in (co.ao_redor(hem_ + z, s * 90) for z in (0.12, 0.15, 0.18)) if h[0] is not None]
+        lateral = min(sorted(lados)[len(lados) // 2] if lados else abs(a.x), abs(a.x) + 0.004)
+        # Armpit: going up the side, the first height where the cloth goes on into the sleeve.
+        axila = a.z - 0.09
+        for z in lin(a.z - 0.17, a.z - 0.04, 40):
+            h = co.de_dentro(Vector((0, a.y, z)), lado, 0.4)
+            if h[0] is not None and abs(h[0].x) > lateral + 0.025:
+                axila = z
+                break
+        topo = a.z + 0.05
+        fora = lambda z: lateral - 0.002 + 0.016 * max(0.0, min(1.0, (z - axila) / (topo - axila))) ** 2.2
+        ponta = fora(topo) if ctx['manga'] > -0.85 else abs(a.x) - 0.006
+        # Shoulder seam, on the ridge: it ends at the armhole.
+        pts = [h for h in acha(co.de_cima(x * s, a.y + 0.004, a.z + 0.16) for x in lin(0.052, ponta, 24)) if h[1].z > 0.2]
+        co.traco(f'costura_ombro_{l}', pts, linha, 'jaqueta_linha', False)
+        # Side seam, from the hem to the armpit.
+        co.traco(f'lateral_{l}', [co.de_dentro(Vector((0, a.y, z)), lado, 0.4) for z in lin(hem_ + 0.005, axila - 0.004, 40)], linha, 'jaqueta_linha', False)
+        if ctx['manga'] <= -0.85:  # sleeveless: the armhole is an edge, with its own trim
+            continue
+        pts = []
+        for q in lin(math.radians(-165), math.radians(165), 90):
+            x, h = lateral, None
+            for _ in range(4):  # how far out it is depends on the height where it lands
+                h = co.de_dentro(Vector((s * x, a.y, a.z - 0.01)), Vector((0, -math.sin(q), math.cos(q))))
+                if h[0] is None:
+                    break
+                x = fora(h[0].z)
+            if h[0] is not None and h[0].z > axila:
+                pts.append(h)
+        co.traco(f'cava_{l}', pts, linha, 'jaqueta_linha', False)
+        # Under the sleeve, from the armpit to the cuff.
+        dentro = -co.radial(f'upperarm_{l}', 90)
+        fim = 0.92 if ctx['manga'] > 0 else max(0.4, 1 + ctx['manga'] * 0.9)
+        co.traco(f'costura_manga_{l}', [h for h in acha(co.de_dentro(a + (b - a) * t, dentro, 0.07) for t in lin(0.4, fim, 16)) if h[1].dot(dentro) > 0.5 and abs(h[0].x) > abs(a.x) * 0.92], 0.0024, 'jaqueta_linha', False)
+
+
 def costuras(co, ctx):
     """The drawn detail of the outfit."""
     lin = lambda a, b, n: [a + (b - a) * i / (n - 1) for i in range(n)]
     hem = ctx['barra_jaqueta']
+    costuras_do_molde(co, ctx)
+    # Seat of the shorts: the seam that joins the two halves behind.
+    co.traco('gancho', [h for h in (co.reto(0.0, z, 1) for z in lin(hem - ctx['queda'] - 0.012, hem - ctx['queda'] - 0.07, 10)) if h[0] is not None], 0.0024, 'calca_linha', False)
     for s, l in ((1, 'l'), (-1, 'r')):
         # Shorts: side stripe between two seams, pocket and cuff.
         if ctx['traje'].get('listra_bermuda'):
@@ -1127,18 +1184,13 @@ def costuras(co, ctx):
         # Leggings: a stripe down the side and the seams of the knee panel.
         if ctx['traje'].get('listra_legging'):
             co.traco(f'listra_{l}', [co.no_osso(f'calf_{l}', t, 95 - 15 * t) for t in lin(0.0, 0.9, 26)], 0.011, 'faixa', False)
-        # Windbreaker: side seam and front pocket with its zipper.
-        co.traco(f'lateral_{l}', [co.ao_redor(z, s * 90) for z in lin(hem + 0.005, hem + 0.2, 20)], 0.003, 'jaqueta_linha', False)
-        co.pesponto(f'lateral_ponto_{l}', [co.ao_redor(z, s * 97) for z in lin(hem + 0.005, hem + 0.2, 56)], 'jaqueta_ponto')
     # Hem of the windbreaker, and the fly of the shorts.
     co.pesponto('barra_ponto', [co.ao_redor(hem - ctx['queda'] + 0.018, g) for g in lin(0, 360, 150)], 'jaqueta_ponto')
     co.pesponto('braguilha', [co.reto(0.016 - 0.012 * max(0, t - 0.6) / 0.4, hem - ctx['queda'] - 0.012 - 0.05 * t) for t in lin(0, 1, 22)], 'calca_ponto')
     # Own emblem on the chest.
     for i, (pontos, larg, mat) in enumerate(emblema(ctx['traje'].get('emblema'))):
-        co.traco(f'emblema{i}', [co.reto(-0.057 + 0.034 * x, hem + 0.251 + 0.034 * z) for x, z in pontos], larg, mat)
-    # Back: a yoke and a reflective chevron.
-    co.traco('pala', [co.reto(x, hem + 0.3 - 0.8 * x * x, 1) for x in lin(-0.08, 0.08, 18)], 0.0035, 'jaqueta_linha', False)
-    co.pesponto('pala_ponto', [co.reto(x, hem + 0.293 - 0.8 * x * x, 1) for x in lin(-0.08, 0.08, 60)], 'jaqueta_ponto')
+        co.traco(f'emblema{i}', [co.reto(-0.064 + 0.034 * x, hem + 0.251 + 0.034 * z) for x, z in pontos], larg, mat)
+    # Back: a reflective chevron. The yoke was dropped: its two ends stuck out of the back as thorns.
     for i in range(2 if ctx['traje'].get('divisas') else 0):
         co.traco(f'divisa{i}', [co.reto(x, hem + 0.15 + 0.045 * i - 0.55 * abs(x), 1) for x in lin(-0.06, 0.06, 11)], 0.016, 'painel', False)
 
@@ -1178,8 +1230,12 @@ def punhos(corpo, rig, por, manga, mat='jaqueta'):
             return r
         bm = bmesh.new()
         aneis = []
-        for t, sobra in ((-0.19, -0.003), (-0.165, 0.004), (-0.13, 0.008), (-0.09, 0.009), (-0.045, 0.0065), (-0.005, 0.0095), (0.03, 0.0085), (0.042, 0.005), (0.03, -0.002)):
-            aneis.append([bm.verts.new(meio + d * (fim + t) + v * (r + sobra)) for v, r in zip(raio_dir, contorno(fim + t))])
+        perfil = ((-0.19, -0.003), (-0.165, 0.004), (-0.13, 0.008), (-0.09, 0.009), (-0.045, 0.0065), (-0.005, 0.0095), (0.03, 0.0085), (0.042, 0.005), (0.03, -0.002))
+        if manga < 0:  # a short sleeve ends in a flat stitched hem, hanging straight
+            perfil = ((-0.115, -0.002), (-0.108, 0.0014), (-0.05, 0.0015), (0.0, 0.0015), (0.03, 0.0015), (0.036, 0.0), (0.03, -0.004), (-0.03, -0.006))
+        reto = contorno(fim - 0.06) if manga < 0 else None
+        for t, sobra in perfil:
+            aneis.append([bm.verts.new(meio + d * (fim + t) + v * (r + sobra)) for v, r in zip(raio_dir, reto or contorno(fim + t))])
         for x, y in zip(aneis, aneis[1:]):
             for i in range(N):
                 bm.faces.new((x[i], x[(i + 1) % N], y[(i + 1) % N], y[i]))
@@ -1919,7 +1975,7 @@ def acessorios(corpo, rig, cfg, mats, prop):
             if i == 8:
                 por('puxador', esfera(1.0, p + Vector((0, -0.006, -0.011)), (0.0045, 0.003, 0.012), seg=8, aneis=6), 'faixa', {'spine_03': 0.75, 'neck_01': 0.25})
     co = Costura(corpo, rig, lambda nome, bm, mat: (pecas.append(peca(nome, bm, mat, {}, mats)) or pecas[-1]))
-    estojo(rig, co, por, cfg['traje'].get('emblema_estojo', cfg['traje'].get('emblema')))
+    estojo(rig, co, por, cfg['traje'].get('emblema_estojo', cfg['traje'].get('emblema')), cfg['traje']['manga'])
     ctx = contexto_roupa(rig, cfg)
     costuras(co, ctx)
     figurino.vestir_por_cima(co, ctx, cfg['traje'], W)
@@ -2037,8 +2093,10 @@ ESTOJO = {'osso': f'upperarm_{LANCA}', 't': 0.52, 'graus': 42, 'escala': 0.72}  
 _estojo = {}
 
 
-def estojo(rig, co, por, simbolo):
+def estojo(rig, co, por, simbolo, manga):
     """Small pouch strapped to the arm where the bey travels (D-066). The lid has its own bone."""
+    if -0.85 < manga < 0:  # on the sleeve, clear of its hem
+        ESTOJO['t'] = 0.33
     b = rig.data.bones[ESTOJO['osso']]
     achou = co.no_osso(ESTOJO['osso'], ESTOJO['t'], ESTOJO['graus'])
     centro = b.head_local + (b.tail_local - b.head_local) * ESTOJO['t']
@@ -2071,7 +2129,7 @@ def estojo(rig, co, por, simbolo):
         bmesh.ops.transform(bm, matrix=m, verts=bm.verts)
         por(nome, bm, mat, ossos)
     for i, (dt, larg, mat) in enumerate(((0, 0.026, 'estojo'), (0.066, 0.003, 'faixa'), (-0.066, 0.003, 'faixa'))):
-        co.traco(f'estojo_cinta{i}', [co.no_osso(ESTOJO['osso'], ESTOJO['t'] + dt, g, 0.062) for g in range(0, 361, 15)], larg, mat, False)
+        co.traco(f'estojo_cinta{i}', [co.no_osso(ESTOJO['osso'], ESTOJO['t'] + dt, g, 0.07) for g in range(0, 361, 15)], larg, mat, False)
 
 
 def ossos_da_bey(rig, base):
@@ -2779,8 +2837,8 @@ def puxada(rig, nova, sufixo, incl, c):
             'head': [((1, 0, 0), -9 + 2 * tarde), ((0, 0, 1), -6 + 7 * f)],  # the eyes follow the bey
         }
         bracos = juntar(
-            braco(rig, 'r', ombro + Vector((-0.035, -0.235, -0.215 - 0.014 * tarde)) * porte, giro_da_mao(rig, 'r', Vector((0.2, -1, 0.25)), Vector((1, 0.1, 0.1)))),
-            braco(rig, 'l', ombro_l + Vector((0.03, -0.235, -0.075 + 0.05 * tarde)) * porte, giro_da_mao(rig, 'l', Vector((-0.3, -0.5, 0.85)), Vector((-0.75, 0.6, 0.1)))),
+            braco(rig, 'r', ombro + Vector((-0.035, -0.235, -0.165 - 0.014 * tarde)) * porte, giro_da_mao(rig, 'r', Vector((0.2, -1, 0.25)), Vector((1, 0.1, 0.1)))),
+            braco(rig, 'l', ombro_l + Vector((0.0, -0.26, -0.075 + 0.05 * tarde)) * porte, giro_da_mao(rig, 'l', Vector((-0.3, -0.5, 0.85)), Vector((-0.75, 0.6, 0.1)))),
             fechar_maos(rig, {'l': FECHADO, 'r': FECHADO}))
         return lugar, dorso, bracos
 

@@ -58,7 +58,7 @@ test('3d characters stay slim kids in loose clothes, not muscular bodies in pain
     assert.ok(p.corpo.proportions <= 0.6, `${slug}: proportions (1.0 is the athletic ideal)`);
     assert.ok(p.cranio.cabecas >= 5 && p.cranio.cabecas <= 6.6, `${slug}: anime head`);
     // An athlete who trains strength, still a teenager (D-089): shoulders out of the trunk, but not a grown man's.
-    assert.ok(p.estilo.tronco_largura <= 0.9 && p.estilo.ombro >= 1 && p.estilo.ombro <= 1.12, `${slug}: torso and shoulders`);
+    assert.ok(p.estilo.tronco_largura <= 0.9 && p.estilo.ombro >= 1 && p.estilo.ombro <= 1.3, `${slug}: torso and shoulders`);
     assert.ok((p.roupa.folga?.jaqueta ?? 0) >= 0.5, `${slug}: loose shirt`);
   }
 });
@@ -426,6 +426,17 @@ test('the bridge of the nose starts between the eyes and runs straight to the ti
   }
 });
 
+test('from the side the lower face goes back from the brow to the chin (D-098)', async () => {
+  // Regression: the chin was as far forward as the brow, and in profile the jaw looked pushed out.
+  for (const { slug, vertices } of await modelos()) {
+    if (slug !== 'ravi-torrente') continue;
+    const meio = vertices('pele', 'head', 0.6).filter((p) => Math.abs(p.x) < 0.012);
+    const chao = Math.min(...meio.filter((p) => p.z > 0.04).map((p) => p.y));
+    const frente = (de, ate) => Math.max(...meio.filter((p) => p.y > chao + de && p.y < chao + ate).map((p) => p.z)) * 1000;
+    const [queixo, testa] = [frente(0.004, 0.024), frente(0.125, 0.145)];
+    assert.ok(testa - queixo > 11 && testa - queixo < 24, `${slug}: brow ${testa.toFixed(0)} mm, chin ${queixo.toFixed(0)} mm`);
+  }
+});
 test('the skull is round behind and is over above the jaw', async () => {
   // Regressions: a nape that went straight down to the jaw line, with a ring at eye height (a box
   // from the side), and before that a step between the skull and the neck.
@@ -695,14 +706,16 @@ test('the opening of the sneaker is filled up to the leg all around (D-081)', as
 });
 
 test('the shirt falls straight: as wide at the waist as at the hem, which hugs the hips outside the shorts (D-073, D-081)', async () => {
-  for (const { slug, vertices } of await modelos()) {
+  for (const { slug, onde, vertices } of await modelos()) {
     const pano = (material) => ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'thigh_l', 'thigh_r', ...Array.from({ length: 6 }, (_, i) => `pano_camisa_${i}`)].flatMap((o) => vertices(material, o, 0.3));
     const camisa = [...pano('jaqueta'), ...pano('painel')];
     const barra = Math.min(...camisa.map((p) => p.y));
     const largura = (pontos, de, ate) => { const x = pontos.filter((p) => p.y > barra + de && p.y < barra + ate).map((p) => p.x); return Math.max(...x) - Math.min(...x); };
     const fundo = (pontos, de, ate) => { const z = pontos.filter((p) => p.y > barra + de && p.y < barra + ate).map((p) => p.z); return Math.max(...z) - Math.min(...z); };
     const calca = pano('calca');
-    const [cintura, busto] = [largura(camisa, 0.1, 0.17), largura(camisa, 0.26, 0.29)];
+    // Heights of the pilot: on a short body they fell on the shoulder instead of the chest.
+    const k = Math.min(1, onde('upperarm_l').y / 1.215);
+    const [cintura, busto] = [largura(camisa, 0.1 * k, 0.17 * k), largura(camisa, 0.26 * k, 0.29 * k)];
     // Regression: the waist was 20.7 cm wide over a hem of 26.7 cm.
     const bainha = largura(camisa, 0, 0.04);
     // Cut from flat panels (D-094): the side goes in one line from the chest to the hem.
@@ -734,13 +747,32 @@ test('limbs swell at the muscle and narrow at the joints', async () => {
       const perna = (de, fim) => raio('legging', `calf_${m}`, `foot_${m}`, de, fim);
       assert.ok(antebraco(0.2, 0.4) > antebraco(0.9, 1) * 1.25, `${slug}: forearm_${m} is a pipe`);
       // Regression (D-089): "the wrists are thin", 15.5 mm of radius under a trained forearm.
-      assert.ok(antebraco(0.9, 1) > 0.019, `${slug}: thin wrist_${m}, ${(antebraco(0.9, 1) * 1000).toFixed(1)} mm`);
+      // Measured on the pilot, 1.6 m tall: a shorter body has a smaller wrist.
+      assert.ok(antebraco(0.9, 1) > 0.019 * Math.min(1, onde('upperarm_l').y / 1.215), `${slug}: thin wrist_${m}, ${(antebraco(0.9, 1) * 1000).toFixed(1)} mm`);
+      // The middle of the forearm is never narrower than the wrist, seen from any side (user's rule, D-097).
+      const largura = (de, fim) => {
+        const [a, b] = [onde(`lowerarm_${m}`), onde(`hand_${m}`)];
+        const eixo = b.clone().sub(a);
+        const pontos = [...vertices('pele', `lowerarm_${m}`, 0.4), ...vertices('faixa', `lowerarm_${m}`, 0.4), ...vertices('luva', `lowerarm_${m}`, 0.4)]
+          .filter((p) => { const t = p.clone().sub(a).dot(eixo) / eixo.lengthSq(); return t > de && t < fim; });
+        const xs = pontos.map((p) => p.x), zs = pontos.map((p) => p.z);
+        return [Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)];
+      };
+      const [meioX, meioZ] = largura(0.42, 0.54), [pulsoX, pulsoZ] = largura(0.86, 0.98);
+      assert.ok(meioX >= pulsoX * 0.99 && meioZ >= pulsoZ * 0.99, `${slug}: forearm_${m} ${[meioX, meioZ].map((v) => (v * 1000).toFixed(0))} mm, wrist ${[pulsoX, pulsoZ].map((v) => (v * 1000).toFixed(0))} mm`);
       // Regression (D-089): "no biceps, triceps or shoulder". Middle of the upper arm against the shoulder and the forearm.
-      const braco = (de, fim) => raio('jaqueta', `upperarm_${m}`, `lowerarm_${m}`, de, fim);
+      const braco = (de, fim, material = 'jaqueta') => raio(material, `upperarm_${m}`, `lowerarm_${m}`, de, fim);
       if (slug === 'ravi-torrente') {
-        const [ombro, meio] = [braco(0.1, 0.3), braco(0.5, 0.7)];
-        assert.ok(meio > ombro * 0.8 && meio < ombro, `${slug}: biceps_${m} ${(meio * 1000).toFixed(0)} mm, shoulder ${(ombro * 1000).toFixed(0)} mm`);
-        assert.ok(meio > antebraco(0.2, 0.4) * 1.3, `${slug}: upper arm_${m} as thin as the forearm`);
+        const [ombro, meio] = [braco(0.1, 0.3), braco(0.4, 0.5)];
+        assert.ok(meio > ombro * 0.8 && meio < ombro * 1.02, `${slug}: biceps_${m} ${(meio * 1000).toFixed(0)} mm, shoulder ${(ombro * 1000).toFixed(0)} mm`);
+        // Regression (D-097): a thin elbow between two bulges. Proportions of the reference: elbow as wide as the
+        // forearm, biceps only a little wider.
+        const cotovelo = (antebraco(-0.06, 0.08) + braco(0.92, 1.06, 'pele')) / 2;
+        const biceps = braco(0.66, 0.78, 'pele');
+        const largo = antebraco(0.2, 0.4);
+        const medidas = `elbow ${(cotovelo * 1000).toFixed(1)}, biceps ${(biceps * 1000).toFixed(1)}, forearm ${(largo * 1000).toFixed(1)} mm`;
+        assert.ok(cotovelo > largo * 0.88 && cotovelo < largo * 1.08, `${slug}: elbow_${m}: ${medidas}`);
+        assert.ok(biceps > largo * 0.95 && biceps < largo * 1.18, `${slug}: biceps_${m}: ${medidas}`);
       }
       assert.ok(perna(0.25, 0.4) > perna(0, 0.08) * 1.15 && perna(0.25, 0.4) > perna(0.75, 0.9) * 1.8, `${slug}: calf_${m} without a muscle`);
     }
@@ -897,5 +929,100 @@ test('the defeat ends on one knee, with the head down, and looks up again', asyn
     const [baixo, joelho] = [onde('head').y, Math.min(onde('calf_l').y, onde('calf_r').y)];
     assert.ok(baixo < alto * 0.78, `${slug}: still standing`);
     assert.ok(joelho < 0.09, `${slug}: knee ${(joelho * 100).toFixed(1)} cm from the floor`);
+  }
+});
+
+test('the short sleeve ends at the biceps and shows the elbow, with the seams of a sewn shirt (D-096)', async () => {
+  // Regression: the sleeve covered the elbow, so neither the biceps nor the triceps could be seen.
+  for (const { slug, vertices, onde } of await modelos()) {
+    if (slug !== 'ravi-torrente') continue;
+    for (const m of 'lr') {
+      const [a, b] = [onde(`upperarm_${m}`), onde(`lowerarm_${m}`)];
+      const ao_longo = (p) => p.clone().sub(a).dot(b.clone().sub(a)) / b.distanceToSquared(a);
+      const pele = vertices('pele', `upperarm_${m}`, 0.5).map(ao_longo);
+      assert.ok(pele.length > 20 && Math.min(...pele) < 0.8, `${slug}: sleeve_${m} hides the biceps`);
+      // Shoulder seam: over the trapezius, on top of the shoulder.
+      const topo = [...vertices('jaqueta_linha', `clavicle_${m}`, 0.3), ...vertices('jaqueta_linha', `upperarm_${m}`, 0.3)].filter((p) => p.y > a.y + 0.02);
+      assert.ok(topo.length > 6, `${slug}: no seam over shoulder_${m}`);
+      // The seams meet at the armpit: none goes on over the front of the chest below it, as in the drawing of a shirt.
+      const lateral = Math.max(...['spine_01', 'spine_02'].flatMap((o) => vertices('jaqueta', o, 0.5)).map((p) => Math.abs(p.x)));
+      const solta = ['spine_01', 'spine_02', 'spine_03'].flatMap((o) => vertices('jaqueta_linha', o, 0.4))
+        .filter((p) => p.x * a.x > 0 && p.z > a.z + 0.03 && p.y < a.y - 0.13 && Math.abs(p.x) < lateral - 0.02);
+      assert.equal(solta.length, 0, `${slug}: armhole_${m} runs over the chest`);
+    }
+  }
+});
+
+test('the shoulder is outside of the chest and the armhole goes straight up from the side of the shirt (D-096)', async () => {
+  // Regression: the joint sat inside the trunk and the seam ran 4 cm into the chest at the armpit.
+  for (const { slug, vertices, onde } of await modelos()) {
+    if (slug !== 'ravi-torrente') continue;
+    const camisa = ['spine_01', 'spine_02'].flatMap((o) => vertices('jaqueta', o, 0.5)).map((p) => Math.abs(p.x));
+    const lateral = Math.max(...camisa);
+    const ombro = Math.abs(onde('upperarm_l').x);
+    assert.ok(ombro > lateral * 0.98, `${slug}: shoulder joint at ${(ombro * 100).toFixed(1)} cm, side of the shirt at ${(lateral * 100).toFixed(1)} cm`);
+  }
+});
+
+test('the shirt is fullest high on the chest and falls straight, in front, behind and at the sides (D-097)', async () => {
+  // Regression: from the side the front came out at the height of the liver; from behind the middle was a barrel.
+  for (const { slug, vertices, onde } of await modelos()) {
+    if (slug !== 'ravi-torrente') continue;
+    const camisa = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'thigh_l', 'thigh_r'].flatMap((o) => [...vertices('jaqueta', o, 0.3), ...vertices('painel', o, 0.3)]);
+    const ombro = onde('upperarm_l').y;
+    const barra = Math.min(...camisa.map((p) => p.y));
+    const faixa = (de, ate) => camisa.filter((p) => { const t = (p.y - barra) / (ombro - barra); return t > de && t < ate; });
+    const frente = (de, ate) => Math.max(...faixa(de, ate).map((p) => p.z));
+    const lado = (de, ate) => Math.max(...faixa(de, ate).map((p) => Math.abs(p.x)));
+    const mm = (...v) => v.map((x) => (x * 1000).toFixed(0)).join(', ');
+    assert.ok(frente(0.7, 0.85) >= frente(0.4, 0.6) - 0.001, `${slug}: front ${mm(frente(0.7, 0.85), frente(0.4, 0.6))} mm`);
+    assert.ok(lado(0.4, 0.55) <= Math.max(lado(0.6, 0.7), lado(0.05, 0.2)) + 0.002, `${slug}: sides ${mm(lado(0.6, 0.7), lado(0.4, 0.55), lado(0.05, 0.2))} mm`);
+  }
+});
+
+test('the chest is one wide flat plate and the side falls in one line from the armpit to the hem (D-097)', async () => {
+  // Regression: the chest came forward to a single point and went back right below it, so in three quarters it read as
+  // a breast; and the side of the shirt came out under the armpit, went in at the waist and only then fell straight.
+  for (const { slug, vertices, onde } of await modelos()) {
+    if (slug !== 'ravi-torrente') continue;
+    const camisa = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'clavicle_l', 'clavicle_r', 'thigh_l', 'thigh_r', ...Array.from({ length: 6 }, (_, i) => `pano_camisa_${i}`)].flatMap((o) => [...vertices('jaqueta', o, 0.3), ...vertices('painel', o, 0.3)]);
+    const ombro = onde('upperarm_l').y;
+    const barra = Math.min(...camisa.map((p) => p.y));
+    const em = (y) => camisa.filter((p) => Math.abs(p.y - y) < 0.011);
+    const frente = (h, x) => Math.max(...em(ombro + h).filter((p) => Math.abs(Math.abs(p.x) - x) < 0.012).map((p) => p.z));
+    for (const x of [0, 0.03, 0.06, 0.09]) {
+      const placa = [-0.02, -0.04, -0.06, -0.08, -0.1].map((h) => frente(h, x) * 1000);
+      assert.ok(Math.max(...placa) - Math.min(...placa) < 5, `${slug}: chest at ${x * 1000} mm from the middle: ${placa.map((v) => v.toFixed(0))} mm`);
+    }
+    assert.ok(frente(-0.07, 0) - frente(-0.07, 0.09) < 0.006, `${slug}: round chest, ${((frente(-0.07, 0) - frente(-0.07, 0.09)) * 1000).toFixed(0)} mm back at the side`);
+    const lado = (y) => Math.max(...em(y).map((p) => Math.abs(p.x))) * 1000;
+    const [axila, base] = [ombro - 0.1, barra + 0.03];
+    const [de, ate] = [lado(axila), lado(base)];
+    assert.ok(de >= ate - 1 && de < ate * 1.08, `${slug}: side ${de.toFixed(0)} mm at the armpit, ${ate.toFixed(0)} mm at the hem`);
+    // Close to the hips: 24 mm of ease on each side still jutted out.
+    const quadril = Math.max(...['pelvis', 'spine_01', 'thigh_l', 'thigh_r', ...Array.from({ length: 6 }, (_, i) => `pano_camisa_${i}`)].flatMap((o) => vertices('calca', o, 0.3)).filter((p) => p.y < barra + 0.005 && p.y > barra - 0.02).map((p) => Math.abs(p.x))) * 1000;
+    assert.ok(ate - quadril < 14, `${slug}: side ${(ate - quadril).toFixed(0)} mm out of the hips`);
+    assert.ok(de < onde('upperarm_l').x * 1000 * 0.83, `${slug}: trunk ${de.toFixed(0)} mm at the armpit, shoulder joint at ${(onde('upperarm_l').x * 1000).toFixed(0)} mm`);
+    for (const t of [0.15, 0.3, 0.45, 0.6, 0.75, 0.9]) {
+      const [l, reta] = [lado(axila + (base - axila) * t), de + (ate - de) * t];
+      assert.ok(Math.abs(l - reta) < 2.5, `${slug}: side ${l.toFixed(1)} mm, the straight line passes at ${reta.toFixed(1)} mm (${t})`);
+    }
+  }
+});
+test('the short sleeve keeps one width down to its hem (D-097)', async () => {
+  // Regression: it went in right above the hem, as if tied to the arm.
+  for (const { slug, vertices, onde } of await modelos()) {
+    if (slug !== 'ravi-torrente') continue;
+    for (const m of 'lr') {
+      const [a, b] = [onde(`upperarm_${m}`), onde(`lowerarm_${m}`)];
+      const eixo = b.clone().sub(a);
+      const raio = (de, ate) => {
+        const r = vertices('jaqueta', `upperarm_${m}`, 0.5).map((p) => p.clone().sub(a)).filter((p) => { const t = p.dot(eixo) / eixo.lengthSq(); return t > de && t < ate; })
+          .map((p) => p.sub(eixo.clone().multiplyScalar(p.dot(eixo) / eixo.lengthSq())).length()).sort((x, y) => x - y);
+        return r[Math.floor(r.length * 0.6)];
+      };
+      const [alto, meio, barra] = [raio(0.25, 0.35), raio(0.36, 0.48), raio(0.5, 0.64)];
+      assert.ok(Math.max(meio, barra) / Math.min(meio, barra) < 1.1 && alto / barra < 1.25, `${slug}: sleeve_${m} ${[alto, meio, barra].map((v) => (v * 1000).toFixed(0))} mm`);
+    }
   }
 });

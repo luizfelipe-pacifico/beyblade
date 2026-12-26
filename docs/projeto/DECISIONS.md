@@ -15,6 +15,40 @@ Formato:
 
 ---
 
+## D-098: revisão de defeitos pelo Gemini é etapa padrão
+
+- Data: 2026-12-25
+- Status: Aceita para personagens originais
+- Contexto: o usuário pediu para documentar como padrão o ciclo de mandar o modelo ao Gemini, receber os defeitos e corrigir, com frentes em paralelo para poupar tempo. Pediu também que o Gemini pesquisasse o personagem do anime na web e criticasse o que não está fiel.
+- Decisão:
+  - todo personagem original passa pelo ciclo de `docs/projeto/PROCESSOS.md`, seção "Revisão pelo Gemini";
+  - o defeito que o usuário aponta vale mais que uma aprovação do Gemini: ele aprovou um peitoral errado e só viu o erro com a vista 3/4 de perto e a pergunta certa;
+  - **personagem original é comparado com a ficha dele.** A busca do personagem do anime na web, para aumentar a fidelidade, não é feita: os dez seguem fora deste trabalho (D-091, ainda sem aceite do usuário);
+  - em paralelo vão personagens diferentes, um por sessão. O gerador (`scripts/blender/*.py`) tem um dono por vez, porque muda todos.
+
+## D-097: proporção medida contra a referência e revisão pelo Gemini
+
+- Data: 2026-12-25
+- Status: Aceita
+- Contexto: o usuário apontou braço com bíceps saltado e cotovelo fino, volume do peito na altura do fígado, costas em barril e manga estrangulada. Pediu que o Gemini revisasse as vistas do personagem.
+- Decisão (vale para todo personagem original, no gerador):
+  - braço quase uniforme: cotovelo de 0,88 a 1,08 do antebraço e bíceps de 0,95 a 1,18;
+  - o meio do antebraço **nunca** é mais estreito que o pulso, visto de frente ou de lado;
+  - o ponto mais saliente do peito fica no alto, logo abaixo do ombro, e dali a camisa desce reta até a barra;
+  - o peito é uma placa larga e plana até 10 cm abaixo do ombro, sem ponto único nem sulco no meio (lia como peito feminino no 3/4);
+  - a lateral é uma linha só da axila à barra, perto do quadril, com o tronco a no máximo 83% da largura das juntas dos ombros;
+  - de perfil, o queixo fica 11 a 24 mm atrás da testa;
+  - costas retas, sem alargar no meio;
+  - manga curta com uma largura só, do ombro à barra.
+- Revisão: quando a sessão achar que está pronto, manda ao Gemini frente, três quartos, lado e costas de corpo inteiro, perguntando de corpo **e** de roupa. Só personagem original, sem o menu da página na captura. Se o Gemini contrariar a referência do usuário, vale a medida da referência.
+
+## D-096: costuras do molde na roupa
+
+- Data: 2026-12-25
+- Status: Aceita
+- Contexto: as costuras não batiam com as de uma camisa real; a cava corria por cima do peito.
+- Decisão: quatro costuras que se encontram, como no desenho plano de uma camiseta: ombro (do pescoço à ponta), cava (da ponta, curvando para dentro, até a axila), lateral (da axila à barra) e a de baixo da manga. Código em `costuras_do_molde`. O ombro fica fora do tronco, na linha da lateral da camisa.
+
 ## D-095: feras bit em 3D, fiéis ao anime no PC do usuário
 
 - Data: 2026-12-25

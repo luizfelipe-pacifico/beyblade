@@ -13,7 +13,7 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 // Faixas em que o gerador foi conferido. Fora delas, primeiro ajuste o gerador e a prova.
 const FAIXAS = {
   altura: [1.4, 1.8], 'corpo.muscle': [0, 0.2], 'corpo.proportions': [0, 0.6], 'cranio.cabecas': [5, 6.6],
-  'estilo.tronco_largura': [0.6, 0.95], 'estilo.ombro': [0.7, 1.2], 'roupa.folga.jaqueta': [0.5, 1],
+  'estilo.tronco_largura': [0.6, 0.95], 'estilo.ombro': [0.7, 1.35], 'roupa.folga.jaqueta': [0.5, 1],
   'traje.manga': [-1.2, 0.95], 'traje.bermuda': [-0.95, 0.5], 'traje.gola.altura': [0.2, 1.3], 'bey.laminas': [2, 5],
 };
 const pegar = (obj, caminho) => caminho.split('.').reduce((o, k) => o?.[k], obj);
