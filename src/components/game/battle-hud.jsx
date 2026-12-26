@@ -64,7 +64,7 @@ function Jogador({ i, p, b }) {
     <div className="hud-jogador" data-p={i + 1} data-exposta={b?.exposta || undefined}>
       <span className="hud-retrato"><Imagem src={cardBlader(p.slug)} reserva={retrato(p.slug)} /></span>
       <div className="hud-dados">
-        <p className="hud-nome"><b>{p.nome}</b><span>{p.bey}</span></p>
+        <p className="hud-nome"><b>{p.nome}</b><span>{p.bey}</span><em className="hud-giro tabular-nums" aria-hidden="true"><small>Giro</small>{Math.round(Math.max(0, Math.min(1, giro)) * 9999)}</em></p>
         <Barra nome="Giro" valor={giro} tipo={giro < 0.3 ? 'perigo' : 'giro'} />
         <Barra nome={b?.escudoQuebrado ? 'Defesa quebrada, recarregando' : 'Defesa'} valor={b?.escudo ?? 1} tipo={b?.escudoQuebrado ? 'quebrada' : 'defesa'} />
         <Barra nome={b?.cansada ? 'Sem fôlego: recue e respire' : 'Fôlego'} valor={b?.folego ?? 1} tipo={b?.cansada ? 'cansada' : 'folego'} />
@@ -240,9 +240,10 @@ export function AvisoDaJogada({ titulo, sub, tom }) {
   );
 }
 
-export function FaixaDaRodada({ titulo, sub, tom }) {
+export function FaixaDaRodada({ titulo, sub, tom, vencedor }) {
   return (
     <div className="faixa" data-tom={tom} role="status">
+      {vencedor ? <span className="faixa-rosto"><Imagem src={cardBlader(vencedor.slug)} reserva={retrato(vencedor.slug)} /></span> : null}
       <p className="cartela uppercase">{titulo}</p>
       {sub ? <p className="faixa-sub">{sub}</p> : null}
     </div>

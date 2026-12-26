@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { cn } from 'cn';
 import { useSelectInput } from '@/hooks/use-select-input';
 import { uiSounds } from '@/audio/ui-sounds';
+import { Locutor } from './locutor';
 import './menu.css';
 
 // Lista vertical de menu (D-144), igual em todas as telas: ↑ ↓ andam e dão a volta, ✕ escolhe, ○ volta, ← → mudam o
@@ -41,7 +42,7 @@ export function MenuLista({ itens, rotulo, ativo = true, inicial = 0, onVoltar, 
               onMouseEnter={() => setCursor(k)}
               onClick={() => escolher(item)}
             >
-              <span>{item.rotulo}</span>
+              <span className="menu-rotulo"><i className="menu-chip" aria-hidden="true" />{item.rotulo}</span>
               {item.valor === undefined ? null : (
                 <span className="menu-valor">
                   {item.nivel === undefined ? null : <span className="menu-nivel" aria-hidden="true">{Array.from({ length: 10 }, (_, n) => <i key={n} data-cheio={n < item.nivel} />)}</span>}
@@ -52,7 +53,7 @@ export function MenuLista({ itens, rotulo, ativo = true, inicial = 0, onVoltar, 
           </li>
         ))}
       </ul>
-      <p className="menu-dica" aria-live="polite">{itens[i]?.dica ?? ''}</p>
+      <Locutor>{itens[i]?.dica ?? ''}</Locutor>
     </div>
   );
 }

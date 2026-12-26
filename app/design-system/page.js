@@ -2,6 +2,10 @@ import { Button } from '@/components/ui/button';
 import { Kbd } from '@/components/ui/kbd';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { FeraField } from '@/components/game/fera-field';
+import { Contagem } from '@/components/game/contagem';
+import { FaixaTitulo } from '@/components/game/faixa-titulo';
+import { Locutor } from '@/components/game/locutor';
+import { TrianguloTipos } from '@/components/game/triangulo-tipos';
 import { TitleCard, VsBadge } from '@/components/game/title-card';
 import { ControlHint, PadGlyph } from '@/components/game/pad-glyph';
 import { RoundRow } from '@/components/game/round-row';
@@ -37,7 +41,7 @@ const NEUTROS = [
 
 const ESCALA = [
   ['Cartela XL', 'Dela Gothic One 400 · 56–96px', 'Nome do personagem na seleção e no resultado', 'cartela text-[clamp(3.5rem,8vw,6rem)] uppercase', 'Tyson'],
-  ['Cartela L', 'Dela Gothic One 400 · 40–64px', 'Anúncios de finalização, título de tela', 'cartela text-[clamp(2.5rem,5vw,4rem)] uppercase', 'Let it rip!'],
+  ['Cartela L', 'Dela Gothic One 400 · 40–64px', 'Anúncios de finalização, título de tela', 'cartela text-[clamp(2.5rem,5vw,4rem)] uppercase', 'Go Shoot!'],
   ['Título', 'Barlow 800 · 40px', 'Título de seção em telas de menu', 'text-[2.5rem] font-extrabold leading-tight', 'Escolha sua beyblade'],
   ['Corpo grande', 'Barlow 600 · 20px', 'Texto sobre campo de fera (conta como texto grande)', 'text-xl font-semibold', 'Dragoon G, ataque, giro à esquerda'],
   ['Corpo', 'Barlow 400 · 18px', 'Textos de menu, configurações, ajuda', 'text-lg', 'Aperte qualquer botão no controle para entrar.'],
@@ -57,7 +61,7 @@ const FREQUENCIA = [
   ['Trocar de personagem', 'Algumas vezes por partida', 'Varredura de 260 ms no campo'],
   ['Confirmar (botão X)', 'Algumas vezes por tela', 'Encolhe 0,97 em 120 ms'],
   ['Finalização (XTREME, BURST)', 'Uma vez por rodada', 'Faixa entra por varredura e fica 2 s'],
-  ['Contagem 3, 2, 1, Let it rip!', 'Uma vez por rodada', 'Cartela troca em corte seco a cada segundo'],
+  ['Contagem 3, 2, 1, Go Shoot!', 'Uma vez por rodada', 'Olhos dos dois em faixas; o número bate no círculo e elas saem no Go Shoot'],
 ];
 
 const RODADAS = [
@@ -218,7 +222,7 @@ export default function DesignSystemPage() {
             intro="Duas famílias, cada uma com um trabalho. Dela Gothic One é a cartela de título da abertura, só para nomes, VS e anúncios. Barlow faz todo o resto, com números tabulares em placar, tempo e porcentagem."
           >
             <div className="grid items-end gap-10 md:grid-cols-[1.4fr_1fr]">
-              <p className="cartela text-[clamp(4rem,10vw,6rem)] uppercase">Let it rip!</p>
+              <p className="cartela text-[clamp(4rem,10vw,6rem)] uppercase">Go Shoot!</p>
               <p className="text-lg">
                 Barlow lê bem a 18px no sofá, a dois metros da TV, e tem cara de transmissão esportiva. Números como{' '}
                 <span className="font-extrabold tabular-nums">12.450 RPM</span> e{' '}
@@ -310,6 +314,17 @@ export default function DesignSystemPage() {
                   <TitleCard nome="Ray" sub="Driger G · equilíbrio" />
                 </FeraField>
                 <AnnouncementDemo />
+              </div>
+            </Sub>
+
+            <Sub titulo="Moldura dos jogos de Bakuten">
+              <div className="grid items-center gap-8 lg:grid-cols-2">
+                <FaixaTitulo as="h4">Oficina</FaixaTitulo>
+                <Locutor>Na caixa do locutor fica a dica do item em foco.</Locutor>
+                <TrianguloTipos atributos={{ ataque: 9, defesa: 4, stamina: 6 }} cor="var(--p1)" />
+                <div className="relative h-96 overflow-hidden bg-tinta-2">
+                  <Contagem n={3} personagens={[{ slug: 'tyson-granger' }, { slug: 'kai-hiwatari' }]} />
+                </div>
               </div>
             </Sub>
 

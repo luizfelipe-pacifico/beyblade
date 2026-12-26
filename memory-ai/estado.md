@@ -9,6 +9,7 @@ Atualizado em 2026-12-26. Reescreva a cada tarefa; o histórico fica no git.
 - **Física das aulas** (D-145, `docs/jogo/ESCOLA_DE_BLADERS.md`): aplicada em `src/sim/match.js`. Falta: regras 5, 7, 10 a 13 e 15, e perguntar sobre o lançamento fraco (14).
 - **Golpes por comando e menus** (D-143, D-144, `docs/jogo/GOLPES.md`, `GAME_FLOW.md`): L2 segurado + analógico direito, combos, lista de golpes, título, menu principal, pausa e configurações. Falta: DualShock 4 de verdade
 - **Batalha em 3D** (D-135 a D-141, `docs/jogo/BATALHA_3D.md`): câmera, efeitos, fera em holograma, 11 vídeos, aura do especial, embalo por traçado, upper e smash pelo anel, planos de câmera, lançamento automático e escolha do aparelho. Falta: dois DualShock 4 de verdade, medir sem o Blender rodando. Comandos: `/design-system/testar-controles`.
+- **Telas no padrão dos jogos de Bakuten** (D-146, `docs/referencias/JOGOS_BAKUTEN.md`): moldura dos menus, contagem com olhos, ficha e painel. Conferido em 1298 × 883; a seleção também em 1280 × 720. Falta: a nota do usuário
 - **Estratégia** (D-142, `docs/jogo/ESTRATEGIA.md`): leituras, fôlego, golpe manjado, planos de câmera por jogada (`src/game/planos.js`) e `npm run estrategia`. Mexeu em número de combate: rode a prova. Falta: duas pessoas jogando
 
 ## Em andamento

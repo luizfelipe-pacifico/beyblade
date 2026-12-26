@@ -5,6 +5,7 @@ import { cn } from 'cn';
 import { desenharEstadio } from '@/render/estadio-preview';
 import { cenario } from '@/content/cenarios';
 import { cardArena } from '@/content/roster';
+import { FaixaTitulo } from './faixa-titulo';
 import { RANDOM_STAGE, STAGE_COLS } from '@/game/select-state';
 
 // "Foto do lugar" (D-050): o estádio de verdade, chão do cenário e prato, com o mesmo desenho da batalha,
@@ -44,7 +45,7 @@ export function StageSelect({ stages, cursor, cards, onPick }) {
   const info = atual === RANDOM_STAGE ? null : cenario(atual);
   return (
     <div className="grid justify-items-center gap-4">
-      <h1 className="cartela text-center text-3xl uppercase">Escolha a arena</h1>
+      <FaixaTitulo as="h1" sobre="Estádio" className="titulo-centro">Escolha a arena</FaixaTitulo>
       <figure className="sel-lugar relative overflow-hidden" aria-live="polite">
         <Paisagem key={atual} slug={atual} cards={cards} className="sel-lugar-arte" />
         <figcaption className="sel-lugar-legenda absolute inset-x-0 bottom-0 px-5 pb-3 pt-12">

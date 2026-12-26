@@ -132,7 +132,7 @@ export async function rodar(w, tipo, avisar) {
 
   const jogadores = com.map((c, i) => c && { q: `P${i + 1}`, i, ap: aparelho(c) }).filter(Boolean);
   for (const j of jogadores) await escolher(j.q, j.i, j.ap);
-  await passo('3, 2, 1, Let it rip corre sozinho, no giro máximo', async () => { for (let k = 0; k < 80 && s().phase !== 'battle'; k++) await espera(100); return s().phase === 'battle' && s().beys.every((b) => b.spin > 0.9); });
+  await passo('3, 2, 1, Go Shoot corre sozinho, no giro máximo', async () => { for (let k = 0; k < 80 && s().phase !== 'battle'; k++) await espera(100); return s().phase === 'battle' && s().beys.every((b) => b.spin > 0.9); });
   for (const j of jogadores) await lutar(j.q, j.i, j.ap);
   if (quantos) await passo('tirar o controle no meio da luta pausa', async () => { zerar(); pads.length = 0; w.dispatchEvent(new w.Event('gamepaddisconnected')); await espera(250); return parada(); });
 }

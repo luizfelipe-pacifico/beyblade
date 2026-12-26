@@ -1,0 +1,57 @@
+/* Moldura das telas (D-146): o que os jogos de Bakuten repetem, com desenho nosso. */
+/* Cabeçalho das telas: placa branca e letreiro (D-146). */
+.titulo-faixa { display: grid; justify-items: start; min-width: 0; }
+.titulo-sobre { padding: 0.15rem 1.6rem 0.2rem 0.9rem; font-size: 1rem; font-weight: 800; color: var(--papel); background: var(--tinta-3); clip-path: polygon(0 0, calc(100% - 0.9rem) 0, 100% 100%, 0 100%); }
+.titulo-placa { padding: 0.55rem 3rem 0.7rem 0.9rem; font-size: clamp(1.9rem, 3.4vw, 2.9rem); color: var(--tinta); background: var(--papel); clip-path: polygon(0 0, 100% 0, calc(100% - 1.8rem) 100%, 0 100%); }
+.titulo-letreiro { width: 100%; overflow: hidden; margin-top: 0.3rem; font-size: 0.75rem; font-weight: 800; line-height: 1.3; white-space: nowrap; color: var(--texto-3); }
+.titulo-letreiro span { display: inline-block; animation: letreiro 40s linear infinite; }
+@keyframes letreiro { to { transform: translateX(-50%); } }
+.titulo-centro { justify-self: center; justify-items: center; width: min(34rem, 100%); }
+.titulo-centro .titulo-sobre { clip-path: polygon(0.9rem 0, calc(100% - 0.9rem) 0, 100% 100%, 0 100%); padding-inline: 1.8rem; }
+.titulo-centro .titulo-placa { font-size: clamp(1.4rem, 2.3vw, 2rem); padding-inline: 2.6rem; clip-path: polygon(1.4rem 0, 100% 0, calc(100% - 1.4rem) 100%, 0 100%); }
+
+/* Anel do torneio, atrás das telas. */
+.emblema { position: absolute; pointer-events: none; color: var(--papel); }
+.emblema g { transform-origin: 200px 200px; }
+.emblema-fora { animation: girar 60s linear infinite; }
+.emblema-dentro { animation: girar 24s linear infinite reverse; }
+.titulo-emblema { left: -14rem; top: 50%; width: 62rem; translate: 0 -50%; opacity: 0.17; z-index: -1; }
+.menu-emblema { right: -9rem; bottom: -9rem; width: 30rem; opacity: 0.09; z-index: 0; }
+.menu-fundo { position: absolute !important; inset: 0; overflow: hidden; pointer-events: none; z-index: 0 !important; }
+.menu-painel > * { position: relative; z-index: 1; }
+
+/* Caixa do locutor. */
+.locutor { display: grid; grid-template-columns: auto 1fr; align-items: center; min-height: 4.2rem; margin-top: 0.4rem; }
+.locutor-bola { z-index: 1; display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 50%; color: var(--tinta); background: var(--papel); box-shadow: inset 0 0 0 0.3rem var(--tinta-3), 0 0 0 0.2rem var(--papel); }
+.locutor-bola svg { width: 1.9rem; fill: currentColor; }
+.locutor > p { margin-left: -2rem; padding: 0.7rem 1.4rem 0.7rem 2.9rem; min-height: 3.4rem; display: grid; align-items: center; font-size: 1.1rem; font-weight: 700; background: var(--tinta-2); border-block: 3px solid var(--texto-3); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 1rem), calc(100% - 1rem) 100%, 0 100%); }
+@media (prefers-reduced-motion: reduce) { .titulo-letreiro span, .emblema g { animation: none !important; } }
+[data-qualidade='baixa'] :is(.titulo-letreiro span, .emblema g) { animation: none; }
+
+/* Triângulo de tipos da ficha. */
+.triangulo { flex: none; width: 5rem; }
+.tri-ataque circle { fill: var(--ataque); }
+.tri-defesa circle { fill: var(--defesa); }
+.tri-stamina circle { fill: var(--chamada); }
+
+/* Contagem com os olhos dos dois. */
+.contagem { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+.olhar { --larg: 46cqw; position: absolute; width: var(--larg); height: clamp(7rem, 20cqh, 12rem); padding: 0.4rem 0; background: linear-gradient(var(--cor), var(--papel)); }
+.olhar[data-p='1'] { --cor: var(--p1); --de: -100%; left: 0; top: 24%; clip-path: polygon(0 0, 100% 0, calc(100% - 7rem) 100%, 0 100%); }
+.olhar[data-p='2'] { --cor: var(--p2); --de: 100%; right: 0; bottom: 20%; clip-path: polygon(7rem 0, 100% 0, 100% 100%, 0 100%); }
+.olhar { animation: olhar-entra 0.28s var(--ease-out) both; }
+@keyframes olhar-entra { from { transform: translateX(var(--de)); } }
+.olhar-quadro { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--tinta-3); }
+/* No card todos olham para a esquerda: o P1 vai espelhado, para um encarar o outro. */
+.olhar[data-p='1'] .olhar-quadro { transform: scaleX(-1); }
+.olhar img { position: absolute; max-width: none; height: 100%; left: 50%; translate: -50% 0; }
+.olhar img[data-card='true'] { --w: 84cqw; width: var(--w); height: auto; translate: none; left: calc(50% - var(--x) * var(--w)); top: calc(50% - var(--y) * var(--w) * 4 / 3); }
+.contagem-n { position: absolute; left: 50%; top: 50%; translate: -50% -50%; animation: contagem-bate 0.3s var(--ease-out) both; }
+.contagem-n span { display: grid; place-items: center; width: 1.7em; height: 1.7em; padding-bottom: 0.08em; font-size: clamp(5rem, 11cqw, 8.5rem); color: var(--tinta); background: var(--chamada); border-radius: 50%; box-shadow: inset 0 0 0 0.07em var(--chamada), inset 0 0 0 0.13em var(--tinta), 0 0 0 0.07em var(--papel); }
+@keyframes contagem-bate { from { transform: scale(2.2); opacity: 0; } }
+.contagem[data-ja='true'] .olhar { animation: olhar-sai 0.22s ease-in both; }
+@keyframes olhar-sai { to { transform: translateX(var(--de)); } }
+/* Mais embaixo: no meio da tela as beys estão tocando o prato. */
+.contagem[data-ja='true'] .contagem-n { top: 74%; padding: 0.18em 0.5em 0.24em; font-size: clamp(3rem, 8cqw, 6.5rem); white-space: nowrap; color: var(--tinta); background: var(--chamada); clip-path: polygon(0.35em 0, 100% 0, calc(100% - 0.35em) 100%, 0 100%); }
+
+@media (prefers-reduced-motion: reduce) { .contagem * { animation-duration: 1ms !important; } }

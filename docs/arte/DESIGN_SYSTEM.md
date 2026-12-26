@@ -78,12 +78,21 @@ Direção "Abertura do Anime" ([D-022](../projeto/DECISIONS.md#d-022-direção-v
 | Barras do HUD | `gauge-bar.jsx` | 20 segmentos chapados; especial cheio vira amarelo e diz "Pronto" |
 | Fileira de rodadas | `round-row.jsx` | Uma linha que nunca quebra; rodada ganha na cor da fera de quem venceu |
 | Anúncio de finalização | `announcement.jsx` | Faixa amarela inclinada que entra por varredura (`role="status"`) |
+| Placa de título | `faixa-titulo.jsx` | Abre toda tela de menu: linha de contexto, nome em tinta sobre branco e letreiro correndo (só decora) |
+| Anel do torneio | `emblema.jsx` | Atrás das telas, até 17% de opacidade; nunca embaixo de texto pequeno sem chapa |
+| Locutor | `locutor.jsx` | Uma caixa por tela, com a dica do item em foco (`aria-live`) |
+| Contagem | `contagem.jsx` | Olhos do P1 em cima à esquerda, espelhado, e do P2 embaixo à direita; no "Go Shoot!" as faixas saem e o grito desce, para as beys ficarem à vista |
+| Triângulo de tipos | `triangulo-tipos.jsx` | A forma mostra para onde a bey puxa; as barras continuam ao lado, porque cor e forma não bastam |
 | Card do elenco | `character-select.jsx` | 3:4, moldura na cor do jogador e rótulo P1, P2 ou CPU; os dois no mesmo card dividem a moldura na diagonal; travado escurece e mantém o rótulo |
-| Placa do blader | `ficha-blader.jsx` | Nome, bey, tipo e quatro atributos em barras, com borda na cor do jogador |
+| Placa do blader | `ficha-blader.jsx` | Nome, bey, tipo, triângulo de tipos e quatro atributos em barras, com borda na cor do jogador |
 | Seleção versus | `versus-select.jsx` | Cada metade no campo da fera do jogador; navega por controle e teclado (`src/hooks/use-menu-nav.js`) |
+
+Os cinco do bloco da moldura vêm da pesquisa em [`JOGOS_BAKUTEN.md`](../referencias/JOGOS_BAKUTEN.md) (D-146) e usam `moldura.css`.
 
 Cuidados descobertos:
 
+- **Componente usado em mais de uma tela traz o próprio CSS:** a placa de título saiu sem estilo na seleção porque as regras estavam em `menu.css`.
+- **Texto do painel vai sobre chapa escura:** só com sombra, o nome branco sumia no piso claro.
 - **Hidratação com coordenadas calculadas:** servidor e navegador divergem na última casa de `Math.cos`/`Math.sin`, e o React acusa erro de hidratação. Arredonde coordenadas de SVG geradas em código (o anel de giro usa 3 casas).
 - **Texto sobre campo de fera:** os campos passam 3:1, não 4,5:1, com o texto da fera. Texto menor que 20px negrito não vai direto sobre o campo.
 - **Botão desabilitado** é neutro (`tinta-3` com `texto-3`), nunca o amarelo transparente.

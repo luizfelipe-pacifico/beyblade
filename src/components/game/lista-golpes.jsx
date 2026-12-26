@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { cn } from 'cn';
 import { combosDaBey, golpesDaBey } from '@/content/golpes';
 import { useSelectInput } from '@/hooks/use-select-input';
 import { uiSounds } from '@/audio/ui-sounds';
 import { Kbd } from '@/components/ui/kbd';
+import { Locutor } from './locutor';
 import { PadGlyph } from './pad-glyph';
 import './menu.css';
 
@@ -104,7 +104,7 @@ export function ListaGolpes({ personagens, teclado, inicial = 0, fixo, onFixar, 
           </div>
         ))}
       </div>
-      <p className={cn('menu-dica')} aria-live="polite">{atual.nota ?? ''}{atual.golpe && onFixar ? (fixo?.slot === j && fixo.nome === atual.nome ? '. Está fixado na luta: confirme para tirar' : '. Confirme para deixar o comando à vista na luta') : ''}</p>
+      <Locutor>{atual.nota ?? ''}{atual.golpe && onFixar ? (fixo?.slot === j && fixo.nome === atual.nome ? '. Está fixado na luta: confirme para tirar' : '. Confirme para deixar o comando à vista na luta') : ''}</Locutor>
     </div>
   );
 }

@@ -14,6 +14,8 @@ import { useSelectInput } from '@/hooks/use-select-input';
 import { selectFeedback } from '@/game/select-feedback';
 import { playVoice, uiSounds } from '@/audio/ui-sounds';
 import { BeyCarousel } from './bey-carousel';
+import { Emblema } from './emblema';
+import { FaixaTitulo } from './faixa-titulo';
 import { FichaBlader } from './ficha-blader';
 import { StageSelect } from './stage-select';
 import { WalkIn } from './walk-in';
@@ -98,6 +100,7 @@ export function CharacterSelect({ onBattle, onExit, mode = 'versus' }) {
 
   return (
     <section aria-label="Seleção de personagens" className="sel-palco relative grid h-dvh grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] overflow-hidden">
+      <Emblema className="sel-emblema" />
       <Lado jogador={0} s={s} cards={cards} romData={romData} ps1={ps1} flash={flash[0]} />
       <div className="relative z-10 grid content-center gap-5 px-4">
         {s.phase === 'stage' ? null : <Chamada s={s} />}
@@ -135,9 +138,9 @@ function Chamada({ s }) {
   const naGrade = s.slots.some((slot, i) => (i === 0 || s.p2 !== 'none') && slot.step === 'character');
   const titulo = naGrade ? (cpu ? 'Escolha o adversário' : 'Escolha seu blader') : cpu ? 'Escolha a bey dele' : 'Escolha sua bey';
   return (
-    <header className="text-center" aria-live="polite">
-      <h1 key={titulo} className="sel-pop cartela text-3xl uppercase">{titulo}</h1>
-    </header>
+    <div aria-live="polite">
+      <FaixaTitulo key={titulo} as="h1" sobre={naGrade ? 'Inscrição' : 'Oficina'} className="sel-pop titulo-centro">{titulo}</FaixaTitulo>
+    </div>
   );
 }
 

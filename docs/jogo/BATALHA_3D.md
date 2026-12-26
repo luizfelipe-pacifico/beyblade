@@ -61,7 +61,7 @@ Planos curtos por cima da câmera do jogo: `src/game/planos.js` diz qual entra e
 
 | Quando | O que a câmera faz |
 | --- | --- |
-| Let it rip | sai rente ao chão, ao lado da bey, e sobe em 1,1 s |
+| Go Shoot | sai rente ao chão, ao lado da bey, e sobe em 1,1 s |
 | Fera sai | olha de baixo para cima e recua, 1,5 s |
 | Crítico, ou pancada com o embalo cheio | segue quem levou o golpe, inclinada, com câmera lenta |
 | Aparo | de lado e rente ao chão, com o encontro das duas |

@@ -28,6 +28,7 @@ import { Button } from '@/components/ui/button';
 import { Announcement } from './announcement';
 import { FERAS_3D } from '@/content/feras-3d';
 import { FeraField } from './fera-field';
+import { Contagem } from './contagem';
 import { AvisoDaJogada, FaixaDaRodada, NomeDoGolpe, PainelDaBatalha, VideoEspecial } from './battle-hud';
 import { Pausa } from './pausa';
 import { RoundRow } from './round-row';
@@ -186,8 +187,8 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     for (const p of personagens) if (p.feraSlug) fetch(videoDaFera(p.feraSlug)).catch(() => {});
     let lentoAte = 0;
     let congelaAte = 0;
-    const ritmo = (now) => (now < congelaAte ? 0.04 : now < lentoAte ? SLOW_RATE : 1);
     let guardados = [null, null]; // apertos à espera do próximo tick da simulação
+    const ritmo = (now) => (now < congelaAte ? 0.04 : now < lentoAte ? SLOW_RATE : 1);
     const feraTimers = [0, 0];
     const input = new InputManager({ sozinho: p2Maquina });
     inputRef.current = input;
@@ -197,8 +198,8 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       ...Object.fromEntries(personagens.map((p, i) => [`especial${i}`, p.arteFera ? `/audio/feras/${p.arteFera}/ataque.wav` : BATALHA.choqueForte])),
       ...Object.fromEntries(personagens.map((p, i) => [`invocacao${i}`, p.arteFera ? `/audio/feras/${p.arteFera}/invocacao.wav` : BATALHA.lancamento])),
     });
-    tocarMusica('batalha');
     if (renderer) renderer.aoEstourar = () => sons.play('choqueLeve', 0.5); // a bey da fera passa do som (D-147)
+    tocarMusica('batalha');
     const inicio = performance.now();
     let prev = state.beys.map((b) => ({ x: b.x, y: b.y, angle: b.angle }));
     let acc = 0;
@@ -215,6 +216,11 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     const mostrar = (titulo, sub, ms = 1200) => {
       clearTimeout(anuncioTimer);
       setAnuncio({ titulo, sub, id: performance.now() });
+      anuncioTimer = setTimeout(() => setAnuncio(null), ms);
+    };
+    const contar = (contagem, ms) => {
+      clearTimeout(anuncioTimer);
+      setAnuncio({ contagem });
       anuncioTimer = setTimeout(() => setAnuncio(null), ms);
     };
     const vibrar = (forca, ms) => [0, 1].forEach((slot) => input.rumble(slot, forca, forca * 0.6, ms));
@@ -253,7 +259,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           break;
         case 'countdown':
           if (e.n === 3) sons.play('contagem', 0.8);
-          mostrar(String(e.n), null, 900);
+          contar(e.n, 1100); // passa de 1 s: as faixas dos olhos não saem entre os números
           break;
         case 'launchAngle':
           uiSounds.move();
@@ -269,7 +275,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           sons.play('lancamento');
           renderer.largar?.();
           vibrar(0.6, 250);
-          mostrar('Let it rip!', null, 900);
+          contar(0, 900);
           break;
         case 'chargeFull':
           renderer.flash(e.slot);
@@ -413,6 +419,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
               faixa: !e.winner ? 'Empate' : p2Maquina ? (e.winner === 1 ? 'Rodada vencida!' : 'Rodada perdida') : `${nome(e.winner)} vence!`,
               tom: !e.winner ? 'empate' : p2Maquina && e.winner === 2 ? 'perdeu' : 'venceu',
               sub: FINISHES[e.finish],
+              vencedor: e.winner ? personagens[e.winner - 1] : null,
               id: performance.now(),
             });
             anuncioTimer = setTimeout(() => setAnuncio(null), 2000);
@@ -484,6 +491,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           const comandos = p2Maquina ? [humanos[0], cpuP2 ? cpuP2.pensar(state) : NEUTRAL_INPUT] : humanos;
           stepMatch(state, comandos);
           primeiro = false;
+          guardados = guardados.map((g) => g && { ...g, tocados: {} });
           acc -= DT;
           for (const e of state.events) onEvent(e);
         }
@@ -491,7 +499,6 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       const parado = parar();
       renderer.draw({ beys: prev }, state, parado ? 1 : acc / DT, parado ? 0 : dtReal * ritmo(now), dtReal);
       // A camada da fera segue a bey: transform direto no elemento, sem passar pelo React.
-          guardados = guardados.map((g) => g && { ...g, tocados: {} });
       feraRefs.forEach((ref, i) => {
         const p = sem3d ? renderer.posicao(i) : null;
         if (ref.current && p) ref.current.style.transform = `translate(${p.x}px, ${p.y - p.r}px)`;
@@ -565,7 +572,8 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       {carregando ? null : <PainelDaBatalha personagens={personagens} hud={hud} modo={modo} etapa={etapa} aparelhos={aparelhos} sozinho={p2Maquina} fixo={fixo} combo={combo} />}
       <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center">
         {anuncio?.golpe ? <NomeDoGolpe key={anuncio.id} golpe={anuncio.golpe} slot={anuncio.slot} menor={anuncio.menor} de={personagens[anuncio.slot].bey} /> : null}
-        {anuncio?.faixa ? <FaixaDaRodada key={anuncio.id} titulo={anuncio.faixa} sub={anuncio.sub} tom={anuncio.tom} /> : null}
+        {anuncio?.faixa ? <FaixaDaRodada key={anuncio.id} titulo={anuncio.faixa} sub={anuncio.sub} tom={anuncio.tom} vencedor={anuncio.vencedor} /> : null}
+        {anuncio?.contagem === undefined ? null : <Contagem n={anuncio.contagem} personagens={personagens} />}
         {anuncio?.titulo ? <Announcement key={anuncio.id} titulo={anuncio.titulo} sub={anuncio.sub} /> : null}
       </div>
       {leitura ? <AvisoDaJogada key={leitura.id} titulo={leitura.titulo} sub={leitura.sub} tom={leitura.tom} /> : null}

@@ -73,6 +73,7 @@ export default function Entrada3D({ personagens, modelos, ps1, arena, onDone, on
       {corte > 0 ? (
         <>
           {personagens.map((p, i) => <Retrato key={i} p={p} i={i} corte={corte} ps1={ps1} />)}
+          <span className="vs-clarao bottom-[5%]" aria-hidden="true" />
           <p className="vs sel-vs pointer-events-none absolute bottom-[5%] left-1/2 z-20 -translate-x-1/2 text-[clamp(4rem,10vw,8rem)]" aria-label="contra">VS</p>
         </>
       ) : null}

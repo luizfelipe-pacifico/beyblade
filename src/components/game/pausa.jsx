@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Configuracoes } from './configuracoes';
+import { FaixaTitulo } from './faixa-titulo';
 import { ListaGolpes } from './lista-golpes';
 import { MenuLista } from './menu-lista';
 import { ControlHint } from './pad-glyph';
@@ -18,7 +19,7 @@ export function Pausa({ personagens, teclado, sairRotulo, fixo, onFixar, onConti
   return (
     <div id="pausa" className="absolute inset-0 z-20 bg-tinta/55" role="dialog" aria-modal="true" aria-labelledby="pausa-titulo">
       <div key={tela === 'golpes' ? 'largo' : 'lado'} className="menu-painel" data-largo={tela === 'golpes'}>
-        <h2 id="pausa-titulo" className="cartela text-5xl uppercase">{TITULOS[tela]}</h2>
+        <FaixaTitulo id="pausa-titulo" sobre="Tempo técnico">{TITULOS[tela]}</FaixaTitulo>
         {tela === 'menu' ? (
           <MenuLista
             key="menu"

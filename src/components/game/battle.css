@@ -266,3 +266,24 @@
 @media (prefers-reduced-motion: reduce) {
   .hud *, .especial-video, .especial-video > img, .golpe, .faixa { animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* Elementos dos jogos de Bakuten (D-146): giro em número, corte dos olhos na contagem e vencedor na oval. */
+/* Chapa escura atrás do nome: sobre piso claro o texto branco sumia. */
+.hud-dados > .hud-nome { justify-self: stretch; margin-inline: 0.2rem 0; padding: 0.1rem 1.6rem 0.2rem 1.1rem; background: rgb(8 12 30 / 0.82); clip-path: polygon(0 0, 100% 0, calc(100% - 0.8rem) 100%, 0 100%); text-shadow: none; }
+.hud-jogador[data-p='2'] .hud-dados > .hud-nome { padding: 0.1rem 1.1rem 0.2rem 1.6rem; clip-path: polygon(0 0, 100% 0, 100% 100%, 0.8rem 100%); }
+.hud-giro { margin-inline-start: auto; font-size: 1.35rem; font-weight: 800; font-style: italic; }
+.hud-giro small { margin-right: 0.35rem; font-size: 0.9rem; font-weight: 700; }
+.hud-jogador[data-p='2'] .hud-giro { margin-inline: 0 auto; }
+
+/* Vencedor na oval, com o rosto do lado, como o WIN do GameCube. */
+.faixa { position: relative; isolation: isolate; display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 1.5rem; }
+.faixa > .cartela:first-child, .faixa > .cartela:first-child + .faixa-sub { grid-column: 1 / -1; }
+.faixa::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: min(80rem, 95vw); height: 128%; translate: -50% -50%; rotate: -3deg; border-radius: 50%; background: rgb(var(--tom)); box-shadow: 0 0 0 0.5rem var(--tinta), 0 0 0 0.9rem var(--papel); }
+.faixa .cartela { font-size: clamp(2.4rem, 5.6vw, 5rem); text-shadow: 0 0.06em 0 var(--tinta), 0 0 0.35em rgb(4 6 18 / 0.6); }
+.faixa-rosto { grid-row: span 2; width: clamp(8rem, 13vw, 13rem); aspect-ratio: 0.92; overflow: hidden; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--papel); }
+.faixa-rosto img { width: 100%; height: 100%; object-fit: cover; object-position: 45% 10%; transform: scale(1.35); transform-origin: 45% 28%; }
+.faixa-rosto ~ .cartela { align-self: end; }
+.faixa-rosto ~ .faixa-sub { align-self: start; }
+.hud-extra { justify-self: start; padding-block: 0.05rem 0.15rem; background: rgb(8 12 30 / 0.82); text-shadow: none; }
+.hud-jogador[data-p='2'] .hud-extra { justify-self: end; }
+.hud-fera-texto b { padding: 0.1rem 0.8rem 0.2rem; background: rgb(8 12 30 / 0.82); }

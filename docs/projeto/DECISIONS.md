@@ -27,6 +27,18 @@ Formato:
   - a força a mais caiu de 35% para **25%** e o giro devolvido por segundo foi dividido por 5: com 40 s, os números antigos desequilibravam os tipos.
 - Consequências: `FERA` em `src/sim/constants.js`. A velocidade da fera não joga a própria bey para fora, e a batida na borda custa 30%. Medido em 40 partidas por par, entre 18 × 22 e 26 × 14.
 
+## D-146: as telas seguem o padrão dos jogos de Bakuten Shoot Beyblade
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário; soma-se à D-022, à D-133, à D-137 e à D-144, sem mudar paleta nem fontes)
+- Contexto: o usuário pediu para pesquisar outros jogos de Bakuten Shoot Beyblade, pegar os elementos padrão e aplicar no frontend, para ficar mais caracterizado.
+- Decisão:
+  - contagem com os **olhos dos dois em faixas** e o número no círculo; o grito passa a ser **"Go Shoot!"**, o do original japonês, no lugar de "Let it rip!";
+  - **anel do torneio**, **placa de título com letreiro** e **caixa do locutor** nos menus; bit chip que gira no item em foco;
+  - ficha com **triângulo de ataque, defesa e resistência**; painel com o **giro em número** e chapa escura atrás dos textos; vencedor da rodada numa **oval**, com o rosto;
+  - só o padrão é copiado: nenhum logotipo, imagem ou som desses jogos, e nenhum personagem inventado para o locutor.
+- Consequências: `moldura.css` e os componentes `contagem`, `emblema`, `faixa-titulo`, `locutor` e `triangulo-tipos`. Card de blader novo ou refeito: conferir `src/content/olhos.js`. Pesquisa e fontes em `docs/referencias/JOGOS_BAKUTEN.md`.
+
 ## D-145: a física segue as aulas da Escola de Bladers
 
 - Data: 2026-12-26

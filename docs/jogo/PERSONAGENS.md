@@ -23,7 +23,7 @@ Pesquisa feita em 2026-12-25. Fontes e o que foi descartado estão no fim.
 | Takara / original JP | "3, 2, 1, Go Shoot!" (ゴーシュート) | Wikipédia EN (*Beyblade*, citada pelo Weblio) |
 | Dublagem BR (série original) | Provavelmente "Let it rip!" em inglês, por vir da versão Nelvana (incerto) | Dublagem Wiki (dublagem base); em *Beyblade X* a dublagem BR mantém "Let it rip!" (JBox) |
 
-O jogo já usa "Let it rip!" na contagem (`battle-screen.jsx`) e tem as duas versões no `falas.json`.
+O jogo usa "Go Shoot!" na contagem (`contagem.jsx`, D-146) e tem as duas versões no `falas.json`.
 
 ### Invocação da fera bit
 

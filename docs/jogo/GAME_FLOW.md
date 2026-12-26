@@ -15,7 +15,7 @@ modo → personagem (P1, e P2 se entrar) → beyblade → [CPU: personagem → b
 | CPU | Se o P2 não entrou, o **P1 escolhe o personagem e a bey da CPU** logo depois dos seus. |
 | `stageSelect` | Escolha do estádio. A ROM tem **6 estádios** (chão + sombreado da tigela) **(ROM)**. |
 | `walkIn` | Os dois personagens **andam até a arena** usando os quadros de caminhada do jogo (29 quadros por personagem principal, com caminhada de lado, de frente e de costas e as poses de lançamento) **(ROM)**: entram de lado pelas laterais, freiam e param ao lado do prato, e os retratos cruzam a tela com o VS (D-052). |
-| `launch` | Cada jogador escolhe **Reto ou Inclinado** e confirma; o 3, 2, 1, Let it rip corre sozinho e todas as beys saem no giro máximo (D-135, [`LAUNCH.md`](LAUNCH.md)). |
+| `launch` | Cada jogador escolhe **Reto ou Inclinado** e confirma; o 3, 2, 1, Go Shoot corre sozinho e todas as beys saem no giro máximo (D-135, [`LAUNCH.md`](LAUNCH.md)). |
 | `battle` | Batalha em 3D, com o jogador no controle da bey, até um dos finais abaixo ([`BATALHA_3D.md`](BATALHA_3D.md)). |
 | `results` | Placar, revanche, voltar à seleção. |
 

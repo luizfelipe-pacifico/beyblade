@@ -81,6 +81,7 @@ function WalkIn2D({ personagens, romData, ps1, arena, onDone }) {
           {personagens.map((p, i) => (
             <Retrato key={i} p={p} i={i} corte={pose.corte} ps1={ps1} />
           ))}
+          <span className="vs-clarao top-[14%]" aria-hidden="true" />
           <p className="vs sel-vs pointer-events-none absolute left-1/2 top-[14%] z-20 -translate-x-1/2 text-[clamp(4rem,10vw,8rem)]" aria-label="contra">
             VS
           </p>

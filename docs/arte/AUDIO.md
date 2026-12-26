@@ -60,7 +60,7 @@ Envelopes são pontos `[tempo_s, valor]` interpolados linearmente, com tempo rel
 
 ## Sons de batalha (`pesquisa-bakuten/sons-batalha/`)
 
-`lancamento`, `giro` (loop), `choque-leve`, `choque-forte`, `ring-out`, `parada`, `contagem` (3-2-1-Let it rip!).
+`lancamento`, `giro` (loop), `choque-leve`, `choque-forte`, `ring-out`, `parada`, `contagem` (3-2-1-Go Shoot!).
 
 ## Músicas e vozes: de onde vêm
 

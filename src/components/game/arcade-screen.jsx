@@ -11,6 +11,8 @@ import { advance, arenaDaLuta, currentFight, spendContinue } from '@/game/arcade
 import { clearLadder, loadLadder, saveLadder } from '@/game/arcade-storage';
 import { useSelectInput } from '@/hooks/use-select-input';
 import { uiSounds } from '@/audio/ui-sounds';
+import { Emblema } from './emblema';
+import { FaixaTitulo } from './faixa-titulo';
 import { ControlHint } from './pad-glyph';
 import { WalkIn } from './walk-in';
 import { useCards, useRomData } from './character-select';
@@ -104,6 +106,7 @@ export function ArcadeScreen({ etapa, resultado }) {
   const temCard = (slug) => cards?.bladers?.includes(slug);
   return (
     <section aria-label="Arcade" className="sel-palco relative grid h-dvh grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-8 overflow-hidden px-[var(--gutter)] py-8">
+      <Emblema className="sel-emblema" />
       <div className="relative grid content-center justify-items-center gap-3">
         {temCard(jogador.slug) ? (
           <img src={cardBlader(jogador.slug)} alt={jogador.nome} className="aspect-[3/4] max-h-[66vh] min-h-0 max-w-full border-4 border-p1 object-cover" />
@@ -149,9 +152,7 @@ function Mensagem({ ladder, fight }) {
   if (ladder.status === 'gameover') return <h2 className="cartela text-6xl uppercase">Fim de jogo</h2>;
   if (ladder.status === 'continue') return <h2 className="cartela text-5xl uppercase">Continuar? <span className="text-chamada">({ladder.continues})</span></h2>;
   return (
-    <h2 className="cartela text-5xl uppercase">
-      Luta {ladder.stage + 1} de {ladder.opponents.length}: <span className="text-chamada">{personagem(fight.character).nome}</span>
-    </h2>
+    <FaixaTitulo sobre={`Torneio · luta ${ladder.stage + 1} de ${ladder.opponents.length}`}>{personagem(fight.character).nome}</FaixaTitulo>
   );
 }
 

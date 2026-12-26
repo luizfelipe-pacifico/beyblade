@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { feraArte } from '@/content/roster';
 import { uiSounds } from '@/audio/ui-sounds';
 import { Configuracoes } from './configuracoes';
+import { Emblema } from './emblema';
+import { FaixaTitulo } from './faixa-titulo';
 import { FeraField } from './fera-field';
 import { MenuLista } from './menu-lista';
 import { TitleCard } from './title-card';
@@ -25,11 +27,13 @@ export function StartScreen() {
   };
   return (
     <FeraField fera="dragoon" movendo className="varredura h-dvh">
+      <Emblema className="titulo-emblema" />
       <img src={feraArte('dragoon')} alt="" className="pointer-events-none absolute -right-16 bottom-0 h-[92%] max-h-[820px] w-auto" />
       {tela === 'titulo' ? <Titulo onAbrir={abrir} /> : <TitleCard nome="Beyblade Arena" size="md" as="h1" align="right" className="absolute right-8 top-6" />}
       {tela === 'titulo' ? null : (
         <div key={tela} className="menu-painel">
-          <h2 className="cartela text-5xl uppercase">{tela === 'menu' ? 'Menu' : 'Configurações'}</h2>
+          <span className="menu-fundo"><Emblema className="menu-emblema" /></span>
+          <FaixaTitulo>{tela === 'menu' ? 'Menu' : 'Configurações'}</FaixaTitulo>
           {tela === 'menu' ? <Menu inicial={onde} onAjustes={(i) => { setOnde(i); setTela('ajustes'); }} onVoltar={() => setTela('titulo')} /> : <Configuracoes onVoltar={() => setTela('menu')} />}
           <div className="flex flex-wrap gap-x-6 gap-y-2">
             <ControlHint pad="cross" tecla="F / Enter">Escolher</ControlHint>

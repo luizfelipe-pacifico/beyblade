@@ -1,6 +1,6 @@
 # Lançamento
 
-Antes da batalha, cada jogador escolhe só o ângulo do lançador: **Reto ou Inclinado**. O 3, 2, 1, Let it rip corre sozinho e **todas as beys saem no giro máximo** (D-135). Quem decide a rodada é a batalha, não o lançamento. O fluxo completo está em [`BATALHA_3D.md`](BATALHA_3D.md).
+Antes da batalha, cada jogador escolhe só o ângulo do lançador: **Reto ou Inclinado**. O 3, 2, 1, Go Shoot corre sozinho e **todas as beys saem no giro máximo** (D-135). Quem decide a rodada é a batalha, não o lançamento. O fluxo completo está em [`BATALHA_3D.md`](BATALHA_3D.md).
 
 ## Como funciona
 

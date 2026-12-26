@@ -168,5 +168,6 @@ Atualize no mesmo commit da mudança (e crie novos arquivos quando surgir um ass
 - `docs/personagens-3d/FERAS_3D.md`: feras bit em 3D, kit de escultura, esteira e estado de cada uma
 - `docs/personagens-3d/PERSONAGENS_3D.md`: Blender, gerador, orçamento e otimização dos personagens 3D
 - `docs/referencias/REVERSE_ENGINEERING.md`: ROM de GBA de referência, descobertas e extração de dados/assets
+- `docs/referencias/JOGOS_BAKUTEN.md`: elementos de tela que se repetem nos jogos de PS1, GameCube e GBA, com fontes, e onde cada um entrou (D-146)
 - `docs/referencias/PS1.md`: jogo de PS1 (Bey Battle Tournament 2) como segunda referência, extraído fora do repositório
 - `docs/referencias/NDS_METAL_FUSION.md`: jogo de DS (Beyblade: Metal Fusion) como referência de design de combate (controles, fluxo, vitória, medidores); extraído fora do repositório, sem usar beys/personagens
