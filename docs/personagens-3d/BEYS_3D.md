@@ -93,4 +93,5 @@ Há arte para os 39 chips, das 45 beys. As fontes são as fotos da Beyblade Wiki
 - **Draciel S**: aprovada contra as treze vistas; a edição dourada, do mesmo molde, serviu para as alturas. Reusa peças da Draciel F.
 - **Dragoon F**: aprovada contra as quinze vistas. O interior da base e o fundo do anel seguem a edição Neo Crystal, transparente; o anel sai alinhado, embora no brinquedo gire com folga.
 - **Dragoon S**: aprovada contra as doze vistas, com as edições azul e preta do mesmo molde. Disco e Spin Gear são os da Dragoon F; o adesivo da base diz mesmo "DRGOON".
+- **Dranzer F**: aprovada contra as doze vistas. Mesmo molde da Black Dranzer: as duas usam as peças de `black_dranzer.py`, com o motor remedido aqui (o da Black Dranzer saía espelhado).
 - As outras: `npm run beys:fila`.

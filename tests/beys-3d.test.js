@@ -109,6 +109,27 @@ test('gaia-dragoon-v: the four blades of the Sub-AR are whole and equal', async 
   assert.ok(diferentes / total < 0.04, `lâminas diferentes em ${diferentes} de ${total} pontos`);
 });
 
+// Bug: the engine of the Black Dranzer came out mirrored, with the round lugs on the wrong side.
+for (const slug of ['black-dranzer', 'dranzer-f']) {
+  test(`${slug}: the round lugs of the Spin Gear are on the side of the photo`, async () => {
+    const doc = await io.read(new URL(`public/3d/beys/${slug}.glb`, raiz).pathname);
+    const no = doc.getRoot().listNodes().find((n) => n.getName() === 'nucleo');
+    const m = no.getWorldMatrix();
+    const lados = [];
+    for (const p of no.getMesh().listPrimitives()) {
+      const pos = p.getAttribute('POSITION');
+      for (let i = 0; i < pos.getCount(); i++) {
+        const [a, b, c] = pos.getElement(i, []);
+        const x = (m[0] * a + m[4] * b + m[8] * c + m[12]) * 1000;
+        const z = (m[2] * a + m[6] * b + m[10] * c + m[14]) * 1000;
+        if (Math.abs(x) > 12.75) lados.push(x * z);
+      }
+    }
+    assert.ok(lados.length > 10);
+    assert.ok(lados.every((v) => v < 0), 'orelhas do outro lado');
+  });
+}
+
 test('finishes only recolour materials that exist in some model', () => {
   for (const m of Object.keys(ACABAMENTOS_BEY.anime.materiais)) assert.ok(materiais.has(m), m);
 });

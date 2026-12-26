@@ -101,28 +101,31 @@ def fazer_disco(F, M):
 
 def fazer_nucleo(F, M):
     n, mat, verm = F['nucleo'], M['corpo'], M['ponta']
-    (z0, z1, z2), rt, rs, (ax, ay) = n['z'], n['raio_tambor'], n['raio_tampa'], n['asa']
+    (z0, z1, z2), rt, rs, corte = n['z'], n['raio_tambor'], n['raio_tampa'], n['corte']
     p = Peca('nucleo')
     # Shell: two halves with the open slot of the changer between them, metal ring inside.
     p.torno([(8.0, z0 + 1.3), (rt, z0 + 1.3), (rt, z1 - 0.2), (rt - 0.2, z1), (8.0, z1)], mat, 96)
-    p.torno([(7.0, z0 + 1.6), (7.9, z0 + 1.6), (7.9, z0 + 3.8), (7.0, z0 + 3.8)], M['zamac'], 72)
+    p.torno([(7.0, z0 + 2.7), (7.9, z0 + 2.7), (7.9, z0 + 3.9), (7.0, z0 + 3.9)], M['zamac'], 72)
     p.torno([(0, z0 + 4.0), (8.1, z0 + 4.0), (8.1, z1 + 0.1), (0, z1 + 0.1)], mat, 72)
     p.torno([(0, z1), (rs, z1), (rs, z2 - 0.2), (rs - 0.2, z2), (0, z2)], mat, 96)
     p.adesivo(circulo(n['adesivo'], 96), z2 + 0.02, M['adesivo_nucleo'], uv_de(128, n['adesivo'] / 124))
+    a0 = math.degrees(math.asin(corte / rt))
     for s in (0, 180):
         rot = lambda q: girar(q, s)
-        a0 = math.degrees(math.asin(ay / rt))
-        meia = arco(rt - 0.05, 180 + a0, 360 - a0) + [(7.2, -ay), (-7.2, -ay)]
-        p.placa(rot(meia), z0, z0 + 1.5, mat, (), 0.25, 2)
-        p.placa(rot([(-11.8, -5.9), (-7.4, -5.9), (-7.4, -ay + 0.02), (-12.6, -ay + 0.02), (-12.6, -5.3)]), z0, z0 + 2.2, mat, (), 0.25, 2)
-        p.placa(rot([(9.0, -5.2), (11.2, -5.2), (11.2, -ay), (9.0, -ay)]), z0 + 0.4, z0 + 2.2, mat, (), 0.25, 2)
-        # Wing with the round end, one on each half.
-        p.placa(rot([(7.1, -3.2), (ax - 0.9, -3.2), (ax - 0.2, -2.7), (ax, -1.6), (ax - 0.2, -0.5), (ax - 0.9, -0.05), (7.1, -0.05)]), z0 - 1.0, z0 + 2.4, mat, (), 0.35, 2)
-        p.placa(rot([(7.1, 0.05), (10.6, 0.05), (10.6, 3.25), (7.1, 3.25)]), z0 + 0.1, z0 + 2.4, mat, (), 0.25, 2)
-        # Locks of the drum: two ramps and the pointed tooth.
-        p.placa(rot(arco(rt + 0.75, 212, 262) + arco(rt - 0.3, 264, 208)), z1 - 1.5, z1 - 0.1, mat, (), 0.3, 2)
-        p.placa(rot(arco(rt + 0.55, 272, 318) + arco(rt - 0.3, 322, 270)), z1 - 2.6, z1 - 1.2, mat, (), 0.3, 2)
-        p.placa([(rt - 0.5, z0 + 1.2), (rt + 0.4, z0 + 1.2), (rt + 1.0, z0 + 2.9), (rt - 0.5, z0 + 3.2)], -0.35, 0.35, mat, (), 0.12, 2, matriz=perfil(300 + s))
+        # Seen from below: long tongue on the left, on the right a shorter one under the raised round lug.
+        p.placa(rot(arco(rt - 0.05, a0, 180 - a0)), z0, z0 + 1.5, mat, (), 0.25, 2)
+        p.placa(rot(n['aba']), z0 + 0.02, z0 + 2.2, mat, (), 0.3, 2)
+        p.placa(rot(n['degrau']), z0 + 0.4, z0 + 2.2, mat, (), 0.2, 2)
+        p.placa(rot(n['aba_direita']), z0 + 0.2, z0 + 2.3, mat, (), 0.25, 2)
+        p.placa(rot(n['orelha']), z0 - 1.0, z0 + 2.4, mat, (), 0.35, 3)
+        # Drum: flat panel beside the middle edge, ramps of the lock (the left one climbs) and the pointed tooth.
+        p.placa(rot(arco(rt + 0.28, 99, 138) + arco(rt - 0.4, 139, 98)), z0 + 1.2, z1 - 0.7, mat, (), 0.2, 2)
+        p.placa(rot(arco(rt + 0.7, 50, 100) + arco(rt - 0.3, 102, 47)), z1 - 1.5, z1 - 0.1, mat, (), 0.3, 2)
+        o = p.placa(rot(arco(rt + 0.6, 122, 163) + arco(rt - 0.3, 166, 120)), z1 - 1.4, z1 - 0.3, mat, (), 0.25, 2)
+        for v in o.data.vertices:
+            a = (math.degrees(math.atan2(v.co.y, v.co.x)) - s) % 360
+            v.co.z -= max(0, a - 120) / 45 * 2.6
+        p.placa([(rt - 0.5, z0 + 1.0), (rt + 0.3, z0 + 1.0), (rt + 0.8, z0 + 2.7), (rt - 0.5, z0 + 3.4)], -0.4, 0.4, mat, (), 0.12, 2, matriz=perfil(42 + s))
     # Changer: flange and two ridged posts around the wheel with the three tips.
     rf, zr, (rb, ra), (pl, p0, p1) = n['flange'], n['roda'], n['braco'], n['poste']
     p.torno([(0, z0 - 1.0), (rf - 0.25, z0 - 1.0), (rf, z0 - 0.75), (rf, z0 - 0.1), (rf - 0.2, z0 + 0.1), (0, z0 + 0.1)], verm, 72)

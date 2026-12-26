@@ -66,7 +66,7 @@ export function Visualizador() {
         <Abas3D ativa="beys-3d" />
         <h1 className="cartela text-2xl uppercase">Beys 3D</h1>
         <Grupo titulo="Bey">
-          {slugs.map((s) => <Opcao key={s} ativa={s === slug} onClick={() => { setSlug(s); mudar({ modo: 'montada' }); }}>{BEYS[s]?.nome ?? s}</Opcao>)}
+          {slugs.map((s) => <Opcao key={s} ativa={s === slug} onClick={() => { setSlug(s); mudar({ modo: 'montada' }); }}>{(BEYS[s]?.nome ?? s).replace(' - emprestada', '')}</Opcao>)}
           {erro ? <p role="alert" className="text-sm text-texto-2">{erro}</p> : null}
         </Grupo>
         <Grupo titulo="Conjunto">
