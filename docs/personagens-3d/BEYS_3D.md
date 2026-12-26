@@ -25,6 +25,26 @@ Na página da bey na Beyblade Wiki, com o JavaScript da extensão: pedir a lista
 
 Nomes: `anel-topo`, `anel-fundo`, `base-fundo`, `base-3q`, `base-dentro`, `disco-topo`, `motor-3q`, `montada-topo`, `montada-lado`, `montada-fundo-3q`. O lado a lado casa a foto com o render de mesmo nome.
 
+### Peças prontas para reaproveitar (D-121)
+
+Muitas beys saíram do mesmo molde. Antes de modelar uma peça, veja se ela já existe aqui, aprovada: importe a função e copie as medidas dela na ficha.
+
+| Peça | Onde está |
+| --- | --- |
+| Chip, disco e motor G (Engine Gear) comuns | `comum.py` |
+| Motor Right EG | `driger_g.py` |
+| Discos Eight Balance, Eight Heavy, Eight Wide | `draciel_f.py`, `black_dranzer.py`, `dragoon_f.py` |
+| Discos Ten Wide e Ten Balance | `dragoon_v.py`; `comum.py` com a ficha da `driger-v2` |
+| Spin Gear direito com esfera de metal | `draciel_f.py` |
+| Spin Gear direito com trocador de três pontas | `black_dranzer.py` |
+| Spin Gear esquerdo, com etiqueta | `dragoon_f.py` |
+| Neo Spin Gear direito com ímã / com peso de metal (MW) | `driger_v.py` / `dranzer_v2.py` |
+| Neo Spin Gear esquerdo | `dragoon_v.py`, `dragoon_v2.py` |
+| Anel e chip do Howling Leo | `galeon_2_eg.py` |
+| Ferramentas: cortar bolsos, crescer e recuar contorno, sentido horário | `cortar`, `crescer` em `dragoon_v.py`; `recuar`, `recortar` em `dragoon_f.py`; `horario` em `draciel_f.py` |
+
+Bey irmã, só com outras cores: `PECAS` importado da outra, como em `dranzer_f.py`. Erro achado em uma peça se corrige no arquivo de origem, e todas as beys que a usam são geradas de novo.
+
 ### O que já deu errado
 
 - Duas chapas no mesmo plano viram mancha preta na oclusão: separe por 0,05 mm.
@@ -33,6 +53,9 @@ Nomes: `anel-topo`, `anel-fundo`, `base-fundo`, `base-3q`, `base-dentro`, `disco
 - Peça de lado inclinado: `matriz=eixos(...)` ou `matriz=perfil(...)` em `pecas.py`, em vez de degraus.
 - Cor da ficha da pesquisa pode estar errada (a base da Dranzer G dizia vermelho): vale a foto.
 - Plástico cromado: em `cores`, `["plastico_prata", "#cor", 0.12, 1.0]` (rugosidade e metal); sem os dois últimos é plástico comum.
+- Peça vista por baixo se espelha fácil: confira o lado das abas contra a foto (o motor da Black Dranzer saiu trocado).
+- Várias lâminas iguais em um contorno só perdem faces: uma chapa por lâmina, sobre a faixa.
+- Letra em arco: `raio` é a base da letra; some a altura antes de pôr outra palavra por fora.
 - Material novo `plastico_<cor>` precisa da cor de anime em `ACABAMENTOS_BEY` (`src/content/beys-3d.js`); o teste cobra.
 
 ## Várias sessões em paralelo (D-093)
