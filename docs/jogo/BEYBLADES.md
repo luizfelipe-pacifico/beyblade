@@ -66,7 +66,7 @@ Os SVGs `topo`, `lateral`, `montada`, `explodida` e `pecas/*.svg` são **gerados
 
 | Categoria | Campos |
 |---|---|
-| `attack-ring`, `support-part` | `contatos` (n), `tipo_contato` (`smash` \| `upper` \| `slope` \| `defesa` \| `spike` \| `survival`), `recoil` (0–1), `raio_contato_mm`, `sentido_otimo` (`direita` \| `esquerda` \| `ambos`) |
+| `attack-ring`, `support-part` | `contatos` (n), `tipo_contato` (`smash` \| `upper` \| `slope` \| `defesa` \| `spike` \| `survival`), `recoil` (0–1), `raio_contato_mm`, `sentido_otimo` (`direita` \| `esquerda` \| `ambos`), `rampa` (0–1, opcional: quanto o anel levanta a outra, quando o tipo não diz; D-141) |
 | `weight-disk` | `distribuicao` (`centro` \| `equilibrado` \| `periferia`), `magnetico` (bool) |
 | `spin-gear` | `rotacao` (`direita` \| `esquerda` \| `dupla`), `gimmick` (`nenhum` \| `metal-weight` \| `magnecore` \| `engine-gear` \| `bearing` \| `free-shaft` \| `running-core`), `ativacao` (`{ "modo": "nenhum" \| "clutch" \| "instantaneo" \| "turbo" \| "manual", "obs": "" }`) |
 | `blade-base` | `tipo_ponta` (`sharp` \| `semi-flat` \| `flat` \| `grip` \| `ball` \| `metal-ball` \| `metal-flat` \| `metal-semi-flat` \| `metal-sharp` \| `bearing`), `raio_ponta_mm`, `atrito` (0–1), `padrao_movimento` (`centro` \| `flower` \| `orbita` \| `agressivo` \| `erratico`), `gimmick`, `modos` (lista `{ nome, tipo_ponta, atrito, gatilho }` para bases com troca/clutch) |

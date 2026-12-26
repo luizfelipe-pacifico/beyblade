@@ -48,6 +48,17 @@ if (existsSync(vetores)) {
 
 // Bey de cada personagem do elenco: sprite de topo (gerado pelo build-research, em mm) e os dados
 // que a batalha usa. O JSON é gerado e fica fora do git; a fonte é o dados.json da pesquisa.
+// Formato do anel de ataque para a física (D-141): quantas pontas, quanto recuo e para onde a pancada joga a outra,
+// de 1 (rampa: levanta, upper) a -1 (ponta reta: prensa contra o chão, smash). A peça pode dizer a `rampa` dela.
+const VERTICAL = { upper: 1, slope: 0.5, smash: -1, spike: -1 };
+function anelDe(pecas) {
+  // Na Zeus, o Holy Despell é só o suporte: quem toca a outra bey é o Screw Zeus, por fora.
+  const ref = [pecas?.['attack-ring'] ?? pecas?.attack_ring ?? []].flat().find((r) => !r.endsWith('/holy-despell'));
+  const arquivo = ref && path.join(source, 'pecas', ref, 'dados.json');
+  if (!arquivo || !existsSync(arquivo)) return null;
+  const f = JSON.parse(readFileSync(arquivo, 'utf8')).fisica;
+  return { pontas: f.contatos, recuo: f.recoil, vertical: f.rampa ?? VERTICAL[f.tipo_contato] ?? 0 };
+}
 const beys = {};
 // Ordem no anime: segue a cadeia antecessora → sucessora da pesquisa; o que sobra vai no fim, por nome.
 function cronologia(fichas) {
@@ -87,6 +98,7 @@ for (const p of roster) {
       rotacao: d.rotacao,
       ponta: d.calculo?.ponta ?? null,
       atributos: d.atributos,
+      anel: anelDe(d.pecas),
       medidas: { diametro_mm: d.medidas?.diametro_mm, peso_g: d.medidas?.peso_g },
       especial: typeof especial === 'string' ? especial : especial?.nome ?? 'Especial',
       // ✕+○ (Engine Gear, D-024) só existe nas beys do sistema Engine Gear.

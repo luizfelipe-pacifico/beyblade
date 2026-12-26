@@ -36,6 +36,7 @@
   "fisica": {
     "contatos": 3,
     "tipo_contato": "smash",
+    "rampa": 1,
     "recoil": 0.25,
     "sentido_otimo": "direita",
     "raio_contato_mm": 22.5

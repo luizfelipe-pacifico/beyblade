@@ -27,6 +27,8 @@ import {
   EMBALO,
   ENGINE_GEAR,
   ESPECIAL,
+  PONTAS,
+  GOLPE,
   FERA,
   HIT_ANGLE,
   STOMP,
@@ -42,6 +44,9 @@ export const NEUTRAL_INPUT = Object.freeze({ move: Object.freeze({ x: 0, y: 0 })
 const ticksOf = (seconds) => Math.round(seconds / DT);
 // Atributos do catálogo vão de 1 a 10 (BEYBLADES.md); a física usa 0 a 1.
 const unit = (v) => Math.min(1, Math.max(0, ((v ?? 5.5) - 1) / 9));
+
+// No pulo ou levantada por um upper: a ponta não toca o piso.
+const noAr = (b) => b.air > 0 || b.alto > 0;
 
 function makeBey(def, slot) {
   const a = def.atributos ?? {};
@@ -66,6 +71,7 @@ function makeBey(def, slot) {
     vel: unit(a.velocidade),
     bal: unit(a.equilibrio),
     rko: unit(a.resistencia_knockout),
+    anel: def.anel ?? { pontas: PONTAS.quantas, recuo: 0.5, vertical: 0 },
     engineGear: Boolean(def.engineGear),
     egUsed: false,
     egCd: 0,
@@ -89,6 +95,8 @@ function makeBey(def, slot) {
     jumpCd: 0,
     dodgeCd: 0,
     air: 0,
+    alto: 0, // altura (mm) e velocidade para cima de quem levou um upper (D-141)
+    vz: 0,
     invuln: 0,
     guard: false,
     // Botões do tick anterior: soltar ✕ investe, tocar L1/R1 pula/esquiva, a não ser que tenham
@@ -213,7 +221,7 @@ function launchBeys(state) {
     const lado = slot === 0 ? -1 : 1; // -1: a bey começa à esquerda
     if (tilt) {
       const aim = (nextRandom(state) - 0.5) * 0.25;
-      const speed = P.launchSpeed * BANK.speed;
+      const speed = Math.min(P.maxSpeed * b.kind.cap, Math.sqrt(2 * GRAVITY * (bowlHeight(BANK.sobe * ARENA_RADIUS) - bowlHeight(Math.hypot(b.x, b.y)))));
       b.vx = -lado * Math.cos(aim) * speed;
       b.vy = Math.sin(aim) * speed;
     } else {
@@ -326,7 +334,7 @@ function attack(state, b, move) {
 }
 
 function jump(state, b) {
-  if (b.air > 0 || b.jumpCd > 0) return;
+  if (noAr(b) || b.jumpCd > 0) return;
   b.air = P.jumpTime;
   b.jumpCd = P.jumpCooldown;
   state.events.push({ type: 'jump', slot: b.slot });
@@ -363,7 +371,7 @@ function inclinar(b, nx, ny, quanto) {
 // Caiu do pulo em cima da outra: o peso de quem cai empurra a de baixo para longe e a desequilibra.
 function pisar(state, b) {
   const o = other(state, b);
-  if (o.state !== 'active' || o.air > 0) return;
+  if (o.state !== 'active' || noAr(o)) return;
   const dx = o.x - b.x;
   const dy = o.y - b.y;
   const dist = Math.hypot(dx, dy);
@@ -404,7 +412,7 @@ function summonFera(state, b) {
   const k = FERA.boost;
   b.special = 0;
   b.superUsed = false;
-  b.effects.push({ t: FERA.seconds, fx: 'fera', mass: k, dmgOut: k, dmgIn: 1 / k, knockIn: 1 / k, speed: k, sta: k });
+  b.effects.push({ t: FERA.seconds, fx: 'fera', mass: k, dmgOut: k, dmgIn: 1 / k, knockIn: 1 / k, speed: k, sta: FERA.stamina, giro: FERA.giro });
   state.events.push({ type: 'fera', slot: b.slot, segundos: FERA.seconds });
 }
 
@@ -511,7 +519,7 @@ function moveBey(state, b, h, inp) {
     const desvio = Math.hypot(b.tx, b.ty);
     // Desequilibrada, a ponta perde tração (raspa a borda no chão).
     const tracao = tip.mu * GRAVITY * state.regras.atrito * (1 - TILT.loseGrip * Math.min(1, desvio / TILT.max));
-    const lado = Math.min(tracao, tip.drive * spin * tilt * GRAVITY * (b.air > 0 ? 0 : 1));
+    const lado = Math.min(tracao, tip.drive * spin * tilt * GRAVITY * (noAr(b) ? 0 : 1));
     // A ponta inclinada rola de lado em relação à inclinação, no sentido do giro: sem desvio é a órbita
     // de sempre; com desvio, a bey sai para onde foi empurrada.
     const px = lm > 1e-6 ? lx / lm : -uy;
@@ -519,38 +527,40 @@ function moveBey(state, b, h, inp) {
     ax += -py * lado * b.dir;
     ay += px * lado * b.dir;
     // A borda da ponta, girando no chão, empurra a bey para frente (também limitada pela tração).
-    if (speed0 > 1 && b.air <= 0) {
+    if (speed0 > 1 && !noAr(b)) {
       const frente = Math.min(tracao, tip.fwd * spin * GRAVITY + EMBALO.empurra * tracao * Math.min(1, b.embalo.valor));
       ax += (b.vx / speed0) * frente;
       ay += (b.vy / speed0) * frente;
     }
     // Lançamento Impetuoso (D-138): inclinada, a bey corre reto para o fundo e o giroscópio desvia a trajetória aos
     // poucos, sempre para o mesmo lado. Quem parte do centro assim volta sempre a ele: é o traçado de pétalas.
-    if (b.bank > 0.05 && b.air <= 0 && speed0 > 1) {
+    if (b.bank > 0.05 && !noAr(b) && speed0 > 1) {
       const desvia = b.dir * BANK.curva * Math.min(1, b.bank * 1.6) * h;
       const [cos, sin] = [Math.cos(desvia), Math.sin(desvia)];
       [b.vx, b.vy] = [b.vx * cos - b.vy * sin, b.vx * sin + b.vy * cos];
-      const falta = 1 - (speed0 ** 2 / 2 + GRAVITY * bowlHeight(r)) / ((P.maxSpeed * b.kind.cap * BANK.corre) ** 2 / 2);
-      const f = GRAVITY * BANK.empurra * 0.2 * b.bank * spin * Math.max(0, Math.min(1, falta * 4));
+      // Energia para subir só até o limite: abaixo dela a ponta empurra, acima dela a bey se segura.
+      const limite = Math.min(GRAVITY * bowlHeight(BANK.sobe * ARENA_RADIUS), (P.maxSpeed * b.kind.cap * BANK.corre) ** 2 / 2);
+      const falta = 1 - (speed0 ** 2 / 2 + GRAVITY * bowlHeight(r)) / limite;
+      const f = falta > 0 ? GRAVITY * BANK.empurra * 0.2 * b.bank * spin * Math.min(1, falta * 4) : -GRAVITY * BANK.segura * Math.min(1, -falta * 4) * Math.min(1, b.bank * 2);
       ax += (b.vx / speed0) * f;
       ay += (b.vy / speed0) * f;
     }
     // Excesso de voltas: a força centrífuga vence a aderência e abre o círculo até a borda.
     const passou = excesso(b) * (1 - b.mergulho);
-    if (passou > 0 && r > 1 && b.air <= 0) {
+    if (passou > 0 && r > 1 && !noAr(b)) {
       const vt = (b.vy * b.x - b.vx * b.y) / r;
       ax += ux * EMBALO.centrifuga * passou * (vt * vt / r);
       ay += uy * EMBALO.centrifuga * passou * (vt * vt / r);
     }
     // Vento do cenário (terraço): empurra quem está no chão, como uma força própria (tem teto).
     const vento = state.regras.vento;
-    if (vento && b.air <= 0) {
+    if (vento && !noAr(b)) {
       ax += vento.x;
       ay += vento.y;
     }
     // 4) Jogador guia a bey: uma parte empurra (com teto na tração da ponta) e o resto curva a
     // trajetória para o lado do comando, sem ganhar velocidade: arco, não zigue-zague (D-032).
-    if (inp && b.air <= 0) {
+    if (inp && !noAr(b)) {
       const f = tracao * (0.6 + 0.6 * b.vel) * (0.4 + 0.6 * spin) * (b.guard ? 0.4 : 1) * m.speed;
       ax += inp.move.x * f * MOTION.steerPush;
       ay += inp.move.y * f * MOTION.steerPush;
@@ -572,7 +582,7 @@ function moveBey(state, b, h, inp) {
     b.vy = 0;
     return;
   }
-  if (speed0 > 1e-6 && b.air <= 0) {
+  if (speed0 > 1e-6 && !noAr(b)) {
     const freio = Math.min(slide, speed0 / h);
     ax -= (b.vx / speed0) * freio;
     ay -= (b.vy / speed0) * freio;
@@ -583,7 +593,7 @@ function moveBey(state, b, h, inp) {
   const antes = Math.hypot(b.vx, b.vy);
   b.vx += ax * h;
   b.vy += ay * h;
-  if (b.air <= 0) {
+  if (!noAr(b)) {
     const k = Math.exp(-BOWL.drag * h);
     b.vx *= k;
     b.vy *= k;
@@ -617,12 +627,24 @@ function moveBey(state, b, h, inp) {
     b.spin -= TILT.scrape * Math.hypot(b.tx, b.ty) * h;
     b.bank *= Math.exp((-Math.LN2 / BANK.halfLife) * h);
     b.egCd = Math.max(0, b.egCd - h);
-    b.spin -= ((P.spinDecay * (1.6 - b.sta) * desgaste * state.regras.giro) / m.sta + (b.guard ? P.guardDrain : 0)) * h;
+    const correndo = P.gastoParada + P.gastoCorrendo * Math.min(1.3, Math.hypot(b.vx, b.vy) / P.maxSpeed);
+    b.spin = Math.min(1, b.spin + b.effects.reduce((g, e) => g + (e.giro ?? 0), 0) * h);
+    b.spin -= ((P.spinDecay * correndo * (1.6 - b.sta) * desgaste * state.regras.giro) / m.sta + (b.guard ? P.guardDrain : 0)) * h;
     b.special = Math.min(1, b.special + P.specialPassive * h);
     b.dashCd = Math.max(0, b.dashCd - h);
     b.jumpCd = Math.max(0, b.jumpCd - h);
     b.dodgeCd = Math.max(0, b.dodgeCd - h);
     b.invuln = Math.max(0, b.invuln - h);
+    if (b.alto > 0 || b.vz > 0) {
+      b.vz -= GRAVITY * h;
+      b.alto += b.vz * h;
+      if (b.alto <= 0) {
+        b.alto = 0;
+        const queda = -b.vz;
+        b.vz = queda > GOLPE.subida * 0.4 ? queda * GOLPE.quica : 0;
+        state.events.push({ type: 'land', slot: b.slot, queda });
+      }
+    }
     if (b.air > 0) {
       b.air = Math.max(0, b.air - h);
       if (b.air === 0) {
@@ -641,9 +663,31 @@ function moveBey(state, b, h, inp) {
   b.angle += b.dir * (6 + 60 * spin) * h;
 }
 
+// De PONTAS.piso (entre duas pontas) a 1 (a ponta pegou em cheio), vezes o quanto o anel é agressivo.
+export function pontaEmCheio(b, direcao) {
+  const fase = Math.cos(b.anel.pontas * (direcao - b.angle));
+  return (PONTAS.piso + (1 - PONTAS.piso) * Math.max(0, fase) ** 2) * Math.max(0, b.spin) * b.atk;
+}
+
+// A pancada em cheio joga para cima (rampa) ou contra o piso (ponta reta), além de para trás.
+function jogar(state, quem, alvo, cheio, forca, ux, uy) {
+  const f = Math.min(1, cheio * Math.min(1, forca / 1.4)) * Math.abs(quem.anel.vertical);
+  if (f < GOLPE.minimo || alvo.state !== 'active') return 1;
+  const massa = Math.min(1.25, (quem.mass * quem.kind.mass) / (alvo.mass * alvo.kind.mass));
+  const segura = Math.min(1, mods(alvo).knockIn);
+  const sobe = quem.anel.vertical > 0;
+  // O lado que levou a pancada sobe com a rampa e desce com a ponta reta.
+  const lado = sobe ? 1 : -1;
+  inclinar(alvo, ux * lado, uy * lado, GOLPE.inclina * f * segura);
+  if (sobe) alvo.vz = Math.max(alvo.vz, GOLPE.subida * Math.sqrt(f * massa) * segura);
+  else alvo.spin -= GOLPE.prensa * f * segura;
+  state.events.push({ type: sobe ? 'upper' : 'smash', slot: quem.slot, alvo: alvo.slot, forca: f });
+  return 1 + ((sobe ? GOLPE.danoUpper : GOLPE.danoSmash) - 1) * f;
+}
+
 function collide(state, a, b, finishes) {
   // Uma bey no ar passa por cima da outra (é para isso que serve o pulo).
-  if (a.air > 0 || b.air > 0) return;
+  if (a.air > 0 || b.air > 0 || Math.abs(a.alto - b.alto) > 25) return;
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const dist = Math.hypot(dx, dy);
@@ -696,6 +740,10 @@ function collide(state, a, b, finishes) {
   // O recuo do giro cresce com a força do choque: toque leve afasta pouco, pancada afasta muito.
   const forca = Math.min(2.5, Math.max(0.3, impact / P.strongImpact));
   const repel = P.repel * sr * (same ? 1.3 : 0.8) * forca;
+  const rumo = Math.atan2(ny, nx);
+  const [pA, pB] = [pontaEmCheio(a, rumo), pontaEmCheio(b, rumo + Math.PI)];
+  const smashA = 1 + PONTAS.forca * (pB + 2 * a.anel.recuo * PONTAS.volta * pA); // o que A recebe
+  const smashB = 1 + PONTAS.forca * (pA + 2 * b.anel.recuo * PONTAS.volta * pB);
   // Recuo próprio pelo tipo (ataque se joga mais, defesa absorve), BEY_BEHAVIOR.md.
   // No crítico, o recuo do tipo e a defesa segurada do alvo quase não protegem.
   const recuo = (x, m, crit) => (crit ? Math.max(1, x.kind.recoil) * Math.max(0.8, m.knockIn) * CRITICAL.knock : x.kind.recoil * m.knockIn);
@@ -708,10 +756,10 @@ function collide(state, a, b, finishes) {
   // parte. Antes o crítico multiplicava tudo e jogava a defesa a ~3,5 m/s, mais rápido do que o ataque
   // chegou: energia do nada (achado do playtest, D-043).
   const giroMax = P.repel * sr * 1.3;
-  const tetoA = (j / ma) * (critB ? CRITICAL.pushShare : 1) + giroMax;
-  const tetoB = (j / mb) * (critA ? CRITICAL.pushShare : 1) + giroMax;
-  const pushA = Math.min(tetoA, (j / ma + repel * (mb / tot) * 2) * knockA);
-  const pushB = Math.min(tetoB, (j / mb + repel * (ma / tot) * 2) * knockB);
+  const tetoA = (j / ma) * (critB ? CRITICAL.pushShare : 1) + giroMax * smashA;
+  const tetoB = (j / mb) * (critA ? CRITICAL.pushShare : 1) + giroMax * smashB;
+  const pushA = Math.min(tetoA, (j / ma + repel * smashA * (mb / tot) * 2) * knockA);
+  const pushB = Math.min(tetoB, (j / mb + repel * smashB * (ma / tot) * 2) * knockB);
   // O choque inclina o eixo de quem foi empurrado, na direção do empurrão.
   inclinar(a, -nx, -ny, TILT.perHit * Math.min(1, pushA / P.maxSpeed));
   inclinar(b, nx, ny, TILT.perHit * Math.min(1, pushB / P.maxSpeed));
@@ -719,6 +767,13 @@ function collide(state, a, b, finishes) {
   a.vy -= ny * pushA;
   b.vx += nx * pushB;
   b.vy += ny * pushB;
+  // A ponta também arrasta de lado, no sentido em que gira.
+  const ladoB = PONTAS.lado * repel * (smashB - 1) * (ma / tot) * a.dir;
+  const ladoA = PONTAS.lado * repel * (smashA - 1) * (mb / tot) * b.dir;
+  b.vx -= ny * ladoB;
+  b.vy += nx * ladoB;
+  a.vx += ny * ladoA;
+  a.vy -= nx * ladoA;
 
   const base = impact * P.hitDamage + P.contactDamage * sr;
   const sameMul = same ? 1 : 0.85;
@@ -744,6 +799,10 @@ function collide(state, a, b, finishes) {
   // Contato limpo no crítico: quem acertou sente menos o choque.
   if (critA) dmgA *= CRITICAL.selfDamage;
   if (critB) dmgB *= CRITICAL.selfDamage;
+  if (impact > P.hitEventImpact) {
+    dmgB *= jogar(state, a, b, pA, forca, nx, ny);
+    dmgA *= jogar(state, b, a, pB, forca, -nx, -ny);
+  }
   // O escudo absorve o choque e perde vida pela força dele (crítico tira em dobro).
   if (a.guard) baterNoEscudo(state, a, impact, critB);
   if (b.guard) baterNoEscudo(state, b, impact, critA);
@@ -768,7 +827,7 @@ function collide(state, a, b, finishes) {
     // A pancada gasta o embalo das duas; quem vinha embalado aparece no evento.
     const embalo = [gastarEmbalo(a), gastarEmbalo(b)];
     for (const x of [a, b]) x.bank *= BANK.hit;
-    state.events.push({ type: 'hit', impact, x: a.x + nx * a.r, y: a.y + ny * a.r, nx, ny, empurrao: [pushA, pushB], embalo });
+    state.events.push({ type: 'hit', impact, x: a.x + nx * a.r, y: a.y + ny * a.r, nx, ny, empurrao: [pushA, pushB], embalo, ponta: Math.max(pA, pB) });
   } else if (impact <= P.hitEventImpact && state.rubCd <= 0) {
     // Toque leve: sem estrondo, mas solta faísca (D-048).
     state.rubCd = P.rubSparkCooldown;

@@ -28,7 +28,7 @@ Reto | Inclinado → 3, 2, 1, Let  →  mover, atacar, defender...      →  fai
 1. **Escolha (`launch`, `countdown` nulo):** cada jogador escolhe Reto ou Inclinado e confirma com ✕. Quem não confirma em 10 s vai com o que está marcado.
 2. **Contagem:** com os dois prontos, corre sozinha por 3 s. Os bladers puxam o ripcord e a bey sai do lançador. Todas entram com o **giro máximo** e a mesma força.
 3. **Batalha (`battle`):** é aqui que o jogador assume. Comandos em [`CONTROLLERS.md`](../tecnico/CONTROLLERS.md).
-4. **Fera bit:** com a barra cheia, L1 + R1 invoca. Ela aparece em espírito em cima da bey, olhando para o adversário, por 8 s, com tudo 25% mais forte.
+4. **Fera bit:** com a barra cheia, L1 + R1 invoca. Ela aparece em espírito em cima da bey, olhando para o adversário, por 8 s, com 35% mais força e velocidade, metade da perda de giro e um pouco de giro de volta (D-140).
 5. **Ataque especial:** com a fera fora, L1 + R1 de novo, uma vez por invocação. A simulação para, passa o vídeo, e na volta entram o nome do golpe do anime e o golpe.
 6. **Fim (`finishing`):** a fera volta para o bit chip, os bladers comemoram ou lamentam e a faixa diz o motivo.
 
@@ -54,6 +54,21 @@ A simulação continua em milímetros e a 60 Hz. O render só lê: x da simulaç
 - As duas beys ficam sempre no quadro: primeiro a câmera se afasta, depois a lente abre.
 - Ela **nunca sai do prato** (0,84 m do centro). Fora dele, a mureta e a grade tapam a bey do jogador.
 - Com as beys coladas ela não troca de lado, senão a imagem gira a cada choque.
+
+### Planos de cinema (D-140)
+
+Planos curtos por cima da câmera do jogo, em `tomar()` e `dirigir()` de `src/render/batalha-3d.js`. O comando continua seguindo a câmera do jogo, então ninguém perde a direção.
+
+| Quando | O que a câmera faz |
+| --- | --- |
+| Let it rip | sai rente ao chão, ao lado da bey, e sobe em 1,1 s |
+| Fera sai | olha de baixo para cima e recua, 1,5 s |
+| Crítico, ou pancada com o embalo cheio | segue quem levou o golpe, inclinada, com câmera lenta |
+| Pancada forte | a luta congela por 60 a 90 ms |
+| Correndo | desce até 6° na investida e se inclina na curva (contra a CPU) |
+| Fim da rodada | gira em volta da vencedora, que fica abaixo da faixa do resultado |
+
+As referências são o trauma ao quadrado e a pausa de 60 a 120 ms ([Godot Camera2D](https://uhiyama-lab.com/en/notes/godot/camera2d-techniques/), [screen shake e hit stop](https://dev.to/saltmire/godot-4-screen-shake-and-hit-stop-in-one-script-11eh)) e o [Finish Zoom](https://www.ssbwiki.com/Finish_Zoom) do Smash.
 
 ## Fera em espírito e vídeos
 
@@ -97,6 +112,8 @@ A simulação continua em milímetros e a 60 Hz. O render só lê: x da simulaç
 - **Distância da câmera sem contar a inclinação:** as beys saíam do quadro (`tests/camera-batalha.test.js`).
 - **Rastro em pedaços retos a 30 quadros por segundo:** a curva entre dois quadros agora é preenchida.
 - **Bey duplicada:** o clipe de lançamento traz a própria bey; ela some quando a de verdade cai.
+
+- Um plano com o alvo parado no ponto do choque perdia a bey arremessada: ele segue quem levou o golpe.
 
 ## Falta
 

@@ -13,7 +13,7 @@ Antes da batalha, cada jogador escolhe só o ângulo do lançador: **Reto ou Inc
 
 | | Reto: Lançamento Relâmpago | Inclinado: Lançamento Impetuoso |
 | --- | --- | --- |
-| Como entra | de lado, chapada | de frente para o centro, 25% mais rápida |
+| Como entra | de lado, chapada | de frente para o centro, com a velocidade exata para subir até 86% da arena (D-140) |
 | Traçado | círculos que abrem para a borda | pétalas de flor, sempre passando pelo meio |
 | Bom para | juntar embalo e mergulhar | atacar cedo quem fica no centro |
 
@@ -21,6 +21,8 @@ Antes da batalha, cada jogador escolhe só o ângulo do lançador: **Reto ou Inc
 
 - **Impetuoso** (Rush Launch), ep. 3, de 11:15 a 12:10: a Valtryek muito deitada, com rastro de luz, corta a arena em arcos longos que passam pelo centro, onde a outra está. A Beyblade Wiki descreve como subir e descer a rampa para bombardear o centro ([Valt Aoi](https://beyblade.fandom.com/wiki/Valt_Aoi)).
 - **Relâmpago** (Flash Launch), ep. 7: lançador paralelo ao chão e espiral rápida para fora, tirando o oponente com vários golpes (mesma fonte).
+
+**No limite, sem bater (D-140):** a energia da bey é medida a cada passo (velocidade mais altura na tigela). Abaixo da que leva a 86% do raio, a ponta empurra; acima, a bey se segura. Medido: ataque e equilíbrio chegam a 0,84, defesa a 0,71 e resistência a 0,53. Teste em `tests/embalo.test.js`.
 
 **A física das pétalas:** numa tigela, quem passa pelo centro vai e volta em linha reta, como um pêndulo. Uma força lateral constante, de giroscópio, desvia cada passada um pouco para o mesmo lado, como no pêndulo de Foucault, e a bey volta sempre ao meio. Não há trilho: choque, parede e comando mudam o traçado. Números em `BANK`; o efeito cai pela metade a cada 7 s e a 35% depois de uma pancada. A ponta fina (resistência) faz pétalas curtas.
 

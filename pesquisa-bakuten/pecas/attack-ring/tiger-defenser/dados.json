@@ -36,6 +36,7 @@
   "fisica": {
     "contatos": 4,
     "tipo_contato": "survival",
+    "rampa": 0.3,
     "recoil": 0.15,
     "sentido_otimo": "ambos",
     "raio_contato_mm": 19.8

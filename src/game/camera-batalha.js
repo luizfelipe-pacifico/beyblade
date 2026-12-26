@@ -10,6 +10,7 @@ export const CAMERA = {
   frente: 0.34, // m entre a lente e a bey mais próxima
   fera: 1, // m: com uma fera em campo, a câmera não chega mais perto que isso (vezes o tamanho dela)
   suave: 7, // por segundo
+  desce: 6, // graus a menos quando a bey dispara, para sentir a velocidade
   abre: 9, // por segundo, quando uma bey está saindo do quadro
 };
 
@@ -25,7 +26,7 @@ export function criarCamera({ perseguir = false } = {}) {
 export const frenteDe = (azimute) => ({ x: Math.sin(azimute), z: -Math.cos(azimute) });
 
 // p1 e p2: { x, z }. `perto` (0 a 1) aproxima no golpe forte. `ja` corta para o lugar, sem suavizar.
-export function moverCamera(c, p1, p2, dt, { perto = 0, aspecto = 16 / 9, fera = 0, ja = false } = {}) {
+export function moverCamera(c, p1, p2, dt, { perto = 0, aspecto = 16 / 9, fera = 0, ja = false, baixa = 0 } = {}) {
   const m = c.perseguir ? CAMERA.perseguir : CAMERA.dividida;
   const [dx, dz] = [p2.x - p1.x, p2.z - p1.z];
   const sep = Math.hypot(dx, dz);
@@ -51,7 +52,7 @@ export function moverCamera(c, p1, p2, dt, { perto = 0, aspecto = 16 / 9, fera =
   }
   d = Math.min(d, m.longe * Math.max(1, 1.6 / aspecto));
   c.d += (d - c.d) * (k === 1 ? 1 : 1 - Math.exp(-(d > c.d ? CAMERA.abre : CAMERA.suave * 0.5) * dt));
-  c.altura += (m.altura - c.altura) * k;
+  c.altura += (m.altura - CAMERA.desce * baixa - c.altura) * k;
   c.pronta = true;
   const [cos, sen] = [Math.cos(c.altura * RAD), Math.sin(c.altura * RAD)];
   return { de: { x: c.x - olha.x * cos * c.d, y: sen * c.d, z: c.z - olha.z * cos * c.d }, para: { x: c.x, z: c.z } };

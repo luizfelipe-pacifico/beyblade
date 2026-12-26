@@ -15,6 +15,22 @@ Formato:
 
 ---
 
+## D-141: upper joga para cima, smash joga contra o piso, conforme o anel de cada bey
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: as beys de plástico têm pontas evidentes e uma pancada empurra bastante a outra. O usuário pediu a lógica do upper (rampa, como na Driger) e do smash.
+- Decisão: o choque depende do anel de ataque da ficha de cada bey. Rampa: para trás e **para cima**. Ponta reta: para trás e **para baixo**. Anel redondo só empurra. O empurrão varia com a ponta que pega em cheio.
+- Consequências: `scripts/sync-art.js` leva `anel` (pontas, recuo, vertical) para o jogo; `PONTAS` e `GOLPE` em `src/sim/constants.js`; a Triple Tiger (Driger G) e a Tiger Defenser (Driger S) ganharam `rampa` na ficha da peça. Fontes e números em `docs/jogo/BEY_BEHAVIOR.md`.
+
+## D-140: batalha mais longa, giro que se poupa no centro e câmera de cinema
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário; ajusta D-053, D-036 e D-138)
+- Contexto: o lançamento inclinado batia na parede, a batalha acabava cedo e a câmera era parada demais.
+- Decisão: as pétalas vão até 86% da arena e voltam, sem tocar a parede; a rodada tem 90 s e a pancada tira 35% menos giro; ficar no centro gasta metade e correr gasta mais; a fera dá 35% de força e velocidade, corta a perda de giro pela metade e devolve um pouco; o Engine Gear devolve 50% (65% na de ataque). A câmera ganha planos curtos na largada, na fera, na pancada decisiva e na vitória.
+- Consequências: sair da arena exige uma pancada mais forte (`pocketOutSpeed`, `rimOutSpeed`). Com movimento reduzido, os planos, a pausa do golpe e a câmera lenta não acontecem.
+
 ## D-139: os dez personagens 3D do elenco estão prontos
 
 - Data: 2026-12-26

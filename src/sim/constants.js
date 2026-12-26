@@ -13,7 +13,7 @@ const S = ARENA_RADIUS / 200;
 export const POCKETS = [Math.PI / 2, (7 * Math.PI) / 6, (11 * Math.PI) / 6];
 export const POCKET_HALF_WIDTH = 0.26;
 
-export const ROUND_SECONDS = 60;
+export const ROUND_SECONDS = 90;
 export const FINISH_SECONDS = 1.4;
 export const ROUND_OVER_SECONDS = 1.8;
 export const ROUNDS_TO_WIN = 2;
@@ -40,9 +40,9 @@ export const PHYSICS = {
   dodgeInvuln: 0.25,
   wallRestitution: 0.6,
   // Saída da arena escalada junto com o ritmo (D-041): mesma proporção do teto de velocidade.
-  pocketOutSpeed: 350 * S,
-  rimOutSpeed: 500 * S,
-  hitDamage: 0.0001 / S,
+  pocketOutSpeed: 430 * S,
+  rimOutSpeed: 580 * S,
+  hitDamage: 0.000065 / S, // menor desde a D-140: a batalha dura mais
   // Atrito de contato entre as beys (por choque, além da força do impacto).
   contactDamage: 0.0002,
   // Raspão (D-048): encostar sem bater também tira giro, empurra pelo giro e solta faísca.
@@ -53,6 +53,9 @@ export const PHYSICS = {
   equalization: 0.05,
   // Giro é a barra de vida (D-053): girar à toa gasta bem pouco; o que mais gasta são os choques.
   spinDecay: 0.006,
+  // Rodar parada no fundo gasta menos do que correr (D-140): a ponta que corre desliza e a bey ainda empurra o ar.
+  gastoParada: 0.5, // do gasto normal
+  gastoCorrendo: 0.9, // a mais, na velocidade máxima
   guardDrain: 0.01,
   specialPassive: 0.03,
   specialPerImpact: 0.00012 / S, // a fera sai cerca de uma vez por rodada: cada especial tem um vídeo (D-136)
@@ -96,8 +99,29 @@ export const TIPS = {
   grip: { drive: 0.45, fwd: 0.21, mu: 0.8, slide: 0.12 },
 };
 
+// Pontas do anel de ataque (D-140), como nas beys de plástico: girando, ou uma ponta pega em cheio e joga a outra
+// longe, ou os anéis raspam entre duas pontas. Quanto mais ataque, mais salientes; anel redondo empurra pouco.
+export const PONTAS = {
+  quantas: 3, // sem anel no catálogo
+  piso: 0.3, // o anel gira rápido: mesmo entre duas pontas, alguma parte dela pega
+  forca: 1.9, // empurrão do giro a mais, com a ponta em cheio e ataque máximo
+  volta: 0.35, // parte que volta em quem bateu
+  lado: 0.3, // parte do empurrão que sai de lado, no sentido do giro
+};
+
 // O que a ponta não explica (massa efetiva, recuo próprio e "life after death" na equalização de giro)
 // e o teto da velocidade própria (fração de PHYSICS.maxSpeed, D-032): ataque mais rápida, resistência mais lenta.
+// Para onde a pancada joga (D-141). Upper: a rampa entra por baixo e levanta, e no ar não há tração nem comando.
+// Smash: a ponta reta bate de cima, prensa a outra contra o piso e a desequilibra.
+export const GOLPE = {
+  minimo: 0.12, // abaixo disso foi só um raspão
+  subida: 1500, // mm/s para cima, com a pancada em cheio (~0,3 s no ar)
+  inclina: 0.5, // radianos
+  danoUpper: 0.85, // a rampa empurra mais do que machuca
+  danoSmash: 1.4,
+  prensa: 0.03, // giro que a borda perde raspando no piso
+  quica: 0.3, // parte da queda que volta, na primeira vez
+};
 export const TYPES = {
   attack: { mass: 0.9, recoil: 1.4, lad: 0.7, cap: 1 },
   balance: { mass: 1, recoil: 1, lad: 1, cap: 0.8 },
@@ -112,7 +136,9 @@ export const TYPES = {
 // enquanto ela está fora, L1 + R1 não invoca de novo.
 export const FERA = {
   seconds: 8,
-  boost: 1.25,
+  boost: 1.35,
+  stamina: 2, // o giro gasta a metade
+  giro: 0.012, // e ainda volta um pouco por segundo (D-140)
 };
 
 // Ataque especial (D-137): além do golpe do tipo, a bey fica mais rápida e mais forte enquanto a aura durar.
@@ -175,10 +201,10 @@ export const SHIELD = {
 // Engine Gear (D-053): devolve giro (mais na ataque), recarrega devagar e, depois de usado, a bey
 // passa a gastar giro um pouco mais rápido até o fim da rodada.
 export const ENGINE_GEAR = {
-  recover: 0.4,
-  recoverAttack: 0.6,
+  recover: 0.5,
+  recoverAttack: 0.65,
   cooldown: 30,
-  decayAfter: 1.3,
+  decayAfter: 1.15,
   // A mola fica presa na própria ponta (D-138): ao destravar, a bey dispara e corre muito até a corda acabar.
   seconds: 4,
   arranque: 0.55, // do teto do tipo, na hora
@@ -201,10 +227,11 @@ export const TILT = {
 // Lançamento inclinado (D-138, docs/jogo/LAUNCH.md): o Impetuoso do anime. A bey mergulha pelo centro e faz pétalas de
 // flor, até o efeito acabar ou uma pancada forte tirá-la do traçado.
 export const BANK = {
-  speed: 1.25, // velocidade de entrada
+  sobe: 0.86, // até que parte da arena as pétalas chegam: o limite, sem bater na parede (D-140)
   curva: 1.15, // rad/s que o giroscópio desvia a trajetória: o ângulo entre as pétalas
   empurra: 0.9, // da tração da ponta, para a frente, até `corre`
   corre: 1.0, // do teto do tipo
+  segura: 0.8, // freio, em frações de g, para quem passaria do limite
   halfLife: 7, // segundos até o efeito cair pela metade
   hit: 0.35, // o que sobra dele depois de uma pancada forte
 };

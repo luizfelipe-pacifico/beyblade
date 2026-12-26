@@ -44,6 +44,9 @@ Para o que só se vê jogando (animação, HUD, som, sensação), a batalha roda
 
 | Data | Achado | Causa | Correção e teste |
 | --- | --- | --- | --- |
+| 2026-12-26 | O lançamento inclinado batia na parede a cada pétala | A bey entrava com mais energia do que a altura da borda | Energia limitada à de 86% do raio (D-140); `tests/embalo.test.js` |
+| 2026-12-26 | Upper quase nunca levantava | Só valia com a ponta exatamente na direção do choque | `PONTAS.piso`: toda batida pega um pouco da ponta (D-141); `tests/embalo.test.js` |
+| 2026-12-26 | Pontas mais fortes encurtaram a rodada para ~30 s em alguns duelos | Sair da arena ficou fácil demais | Saída mais difícil e `PONTAS.forca` menor: 50 a 75 s entre CPUs |
 | 2026-12-26 | Todas as beys subiam para a parede | Pontas calibradas para a tigela antiga, mais funda na borda | `TIPS` refeitas para a arena de 850 mm (D-135); `tests/sim-bowl.test.js` |
 | 2026-12-26 | Fera saindo várias vezes por rodada, com um vídeo em cada | A barra enchia rápido demais por choque | `specialPerImpact` menor: cerca de uma por rodada (D-136) |
 | 2026-10-25 | Ataque com 0% contra a defesa | Sem forma de o ataque vencer a massa e o pouco recuo da defesa | Golpe crítico difícil (D-041); `tests/critico.test.js` |

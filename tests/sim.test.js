@@ -186,6 +186,8 @@ test('two beys stopping in the same substep are split by who stopped first', () 
   const s = toBattle(createMatch({ beys: [bey(), bey({ rotacao: 'esquerda' })] }));
   s.beys[0].spin = 0.000001;
   s.beys[1].spin = 0.000002;
+  // Paradas: o gasto depende da velocidade (D-140) e aqui só importa quem tinha menos giro.
+  for (const b of s.beys) Object.assign(b, { vx: 0, vy: 0, x: b.slot ? 20 : -20, y: b.slot ? 60 : -60 });
   let finish = null;
   for (let t = 0; t < 5 && !finish; t++) {
     stepMatch(s);

@@ -38,7 +38,19 @@ O **ângulo do lançamento** também muda o comportamento (D-138): reto, a bey c
 - **O mergulho:** com o direcional para o meio, a bey vira até 3,5 vezes mais e a centrífuga não age. Sem isso, a 3 m/s o comando não tirava ninguém do círculo.
 - Na tela: barra laranja "Embalo", que pisca em vermelho no excesso; rastro mais quente; onda branca na pancada.
 
-### Engine Gear (D-053, D-138)
+### Upper e smash (D-141)
+
+- **Upper:** a rampa do anel entra por baixo e levanta a outra ([Beywiki](http://wiki.worldbeyblade.org/index.php?title=Upper_Attack)). No jogo ela voa para trás e para cima, até ~0,3 s sem tração nem comando, e o lado atingido sobe.
+- **Smash:** a ponta bate na horizontal e joga longe ([Smash Attack](https://beyblade.fandom.com/wiki/Smash_Attack)); com a face inclinada para baixo, empurra a outra de cima para baixo ([exemplo da Burst](https://detail.chiebukuro.yahoo.co.jp/qa/question_detail/q10180218560)). No jogo ela vai para trás, o lado atingido desce, a borda raspa e perde mais giro.
+- **Quem é quem:** vem do anel na ficha. Upper: Driger V2, Driger G, Driger MS, Master Dragoon, Dranzer V, V2, GT e MS, Zeus. Upper fraco: Driger S, Driger V, Dranzer G. Smash: Dragoon, Wolborg, Gaia Dragoon e outras. Só empurram: a maioria das Draciel, Galeon e Gaia Dragoon MS.
+- **Pontas:** o anel gira, então a força depende de a ponta pegar em cheio (`PONTAS`). Ponta grossa e reta também devolve recuo a quem bate, conforme `recoil` da peça ([Knight Dranzer](http://beywiki.com/index.php?title=Knight_Dranzer)).
+- Contra a CPU, um golpe em cheio (com aviso na tela) sai de 2 a 4 vezes por minuto.
+
+### Economia de giro (D-140)
+
+O que mais tira giro de um pião é o atrito da ponta, e o ar em menor parte ([física dos piões](https://scovieprecisionturning.com/the-basic-physics-of-spinning-tops/)). Que correr gasta mais do que rodar parada é inferência nossa, não medida em bey. No jogo, parada no centro gasta metade do normal; na velocidade máxima, 1,4 vez.
+
+### Engine Gear (D-053, D-138, D-140: devolve 50%, ou 65% na de ataque)
 
 No brinquedo, uma mola fica presa na própria ponta e uma embreagem a solta logo no lançamento, quando o giro enfraquece ou ao levar uma pancada, conforme a base ([Aniwota Wiki](https://w.atwiki.jp/aniwotawiki/pages/14036.html)). O efeito é um pico curto de velocidade ([Driger G](https://beyblade.fandom.com/wiki/Driger_G)). No jogo: arranque de 55% do teto do tipo e ponta até 2,6 vezes mais forte, caindo em 4 s. As fontes não descrevem a cena do anime; o brilho na cor da bey é pedido do usuário.
 
@@ -71,7 +83,7 @@ As vantagens saem da física (massa, tração, recuo, perda de giro, rotação),
 - **Recuo do atacante** × **1,3** em mesma rotação e × **0,7** em oposta; contra alvo de massa maior, o recuo cresce na proporção das massas.
 - **Equalização de giro** só em rotação oposta: a cada contato, transfere `(giroA − giroB) × 0,05` da mais rápida para a mais lenta, multiplicado pelo *life after death* de quem recebe (resistência ×1,3, defesa ×1,0, ataque ×0,7).
 - **Perda de giro pelo peso:** `spinDecay × (0,85 + 0,05 × peso)` (peso 1–10), o que faz a defesa perder para a resistência na Parada.
-- **Upper attack:** golpe de anel do tipo upper levanta o alvo (perde tração por ~0,3 s e fica mais fácil de jogar para fora); contra Circle Survivor (Wolborg 4) o efeito é anulado.
+- **Upper attack (feito, D-141):** golpe de anel do tipo upper levanta o alvo; proposta em aberto: contra Circle Survivor (Wolborg 4) o efeito é anulado.
 - **Gyro EG** (Thunder Pegasus na ROM): imune à equalização.
 - **Alvo de balanceamento** (matriz do M4, simulações sem input com giro inicial igual): ataque vence resistência em ~65–75%, resistência vence defesa em ~65–75%, defesa vence ataque em ~65–75%, equilíbrio entre 45% e 55% contra todos.
 

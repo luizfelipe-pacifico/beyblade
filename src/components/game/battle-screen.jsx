@@ -168,6 +168,8 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     // Deixa os dois vídeos prontos antes de precisar deles.
     for (const p of personagens) if (p.feraSlug) fetch(videoDaFera(p.feraSlug)).catch(() => {});
     let lentoAte = 0;
+    let congelaAte = 0;
+    const ritmo = (now) => (now < congelaAte ? 0.04 : now < lentoAte ? SLOW_RATE : 1);
     const feraTimers = [0, 0];
     const input = new InputManager({ sozinho: p2Maquina });
     inputRef.current = input;
@@ -249,6 +251,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           renderer.flash(e.slot);
           sons.play('choqueForte', 1);
           vibrar(1, 320);
+          renderer.tomar?.('choque', { slot: 1 - e.slot, x: e.x, y: e.y, dura: 0.85 });
           if (!reduzMovimento) lentoAte = performance.now() + 450;
           mostrar('Crítico!', `${personagens[e.slot].nome} acertou em cheio`, 1200);
           break;
@@ -266,15 +269,29 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
             if (v < 0.6) return;
             avisado[i] = false;
             renderer.pancadaComEmbalo?.(e.x, e.y, i, Math.min(1, v));
+            if (v >= 1 && e.impact > PHYSICS.strongImpact && !reduzMovimento) {
+              lentoAte = performance.now() + 380;
+              renderer.tomar?.('choque', { slot: 1 - i, x: e.x, y: e.y, dura: 0.75 });
+            }
             input.rumble(1 - i, 1, 1, 320);
           });
           const forca = Math.min(1, e.impact / PHYSICS.maxImpact);
+          // Pancada forte congela a luta por um instante: o golpe pesa mais.
+          if (forca > 0.55 && !reduzMovimento) congelaAte = performance.now() + 40 + 50 * forca;
           renderer.spawnSparks(e.x, e.y, e.nx, e.ny, e.impact);
           state.beys.forEach((b, i) => { if (b.guard) renderer.bateuNoEscudo?.(i, i ? -e.nx : e.nx, i ? -e.ny : e.ny); });
           sons.play(e.impact > PHYSICS.strongImpact ? 'choqueForte' : 'choqueLeve', 0.4 + 0.6 * forca);
           vibrar(forca, 60 + 120 * forca);
           break;
         }
+        case 'upper':
+        case 'smash':
+          renderer.golpe?.(e.type, e.alvo, e.forca);
+          if (e.forca > 0.45) {
+            mostrar(e.type === 'upper' ? 'Upper!' : 'Smash!', null, 700);
+            input.rumble(e.alvo, 0.9, 0.6, 200);
+          }
+          break;
         case 'contato':
           // Raspão: faísca pequena, sem som nem vibração (aconteceria várias vezes por segundo).
           renderer.spawnSparks(e.x, e.y, e.nx, e.ny, 120 + 260 * e.forca);
@@ -286,11 +303,12 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           sons.play(`invocacao${e.slot}`);
           input.rumble(e.slot, 0.8, 0.8, 300);
           renderer.invocar(e.slot);
+          renderer.tomar?.('fera', { slot: e.slot, dura: 1.5 });
           if (!reduzMovimento) lentoAte = performance.now() + SLOW_MS;
           clearTimeout(feraTimers[e.slot]);
           faseDa(e.slot, 'sai');
           feraTimers[e.slot] = setTimeout(() => faseDa(e.slot, 'ativa'), FERA_SAI_MS);
-          mostrar(`${FERAS_3D[personagens[e.slot].feraSlug]?.nome ?? 'Fera bit'}!`, `Tudo ${Math.round((FERA.boost - 1) * 100)}% mais forte por ${e.segundos} s. De novo para o ataque especial`, 1600);
+          mostrar(`${FERAS_3D[personagens[e.slot].feraSlug]?.nome ?? 'Fera bit'}!`, `${Math.round((FERA.boost - 1) * 100)}% mais força e velocidade, e recupera giro, por ${e.segundos} s. De novo para o especial`, 1600);
           break;
         case 'embalo':
           if (e.valor >= 1 && !avisado[e.slot] && !(e.slot === 1 && p2Maquina)) {
@@ -389,7 +407,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
 
       const parar = () => pausaRef.current || cena !== null || !pronto;
       if (!parar()) {
-        acc += now < lentoAte ? dtReal * SLOW_RATE : dtReal;
+        acc += dtReal * ritmo(now);
         let primeiro = true;
         while (acc >= DT && !cena) {
           prev = state.beys.map((b) => ({ x: b.x, y: b.y, angle: b.angle }));
@@ -405,7 +423,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         }
       }
       const parado = parar();
-      renderer.draw({ beys: prev }, state, parado ? 1 : acc / DT, parado ? 0 : now < lentoAte ? dtReal * SLOW_RATE : dtReal);
+      renderer.draw({ beys: prev }, state, parado ? 1 : acc / DT, parado ? 0 : dtReal * ritmo(now), dtReal);
       // A camada da fera segue a bey: transform direto no elemento, sem passar pelo React.
       feraRefs.forEach((ref, i) => {
         const p = sem3d ? renderer.posicao(i) : null;
