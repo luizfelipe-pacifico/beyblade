@@ -6,6 +6,7 @@ Atualizado em 2026-12-26. Reescreva a cada tarefa; o histórico fica no git.
 
 - **Gerador por dados** (D-084), prova em dois corpos, folhas de conferência, lançador e bey em superfície dura (D-083).
 
+- **Física das aulas** (D-145, `docs/jogo/ESCOLA_DE_BLADERS.md`): aplicada em `src/sim/match.js`. Falta: regras 5, 7, 10 a 13 e 15, e perguntar sobre o lançamento fraco (14).
 - **Golpes por comando e menus** (D-143, D-144, `docs/jogo/GOLPES.md`, `GAME_FLOW.md`): L2 segurado + analógico direito, combos, lista de golpes, título, menu principal, pausa e configurações. Falta: DualShock 4 de verdade
 - **Batalha em 3D** (D-135 a D-141, `docs/jogo/BATALHA_3D.md`): câmera, efeitos, fera em holograma, 11 vídeos, aura do especial, embalo por traçado, upper e smash pelo anel, planos de câmera, lançamento automático e escolha do aparelho. Falta: dois DualShock 4 de verdade, medir sem o Blender rodando. Comandos: `/design-system/testar-controles`.
 - **Estratégia** (D-142, `docs/jogo/ESTRATEGIA.md`): leituras, fôlego, golpe manjado, planos de câmera por jogada (`src/game/planos.js`) e `npm run estrategia`. Mexeu em número de combate: rode a prova. Falta: duas pessoas jogando

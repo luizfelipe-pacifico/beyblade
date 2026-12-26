@@ -229,13 +229,31 @@ export const TILT = {
 
 // Lançamento inclinado (D-138, docs/jogo/LAUNCH.md): o Impetuoso do anime. A bey mergulha pelo centro e faz pétalas de
 // flor, até o efeito acabar ou uma pancada forte tirá-la do traçado.
+// O que as aulas da Escola de Bladers mostram (D-145, docs/jogo/ESCOLA_DE_BLADERS.md).
+export const ESCOLA = {
+  // Giro oposto encostado: engrenagens. Parte da diferença que passa por segundo e o teto por rodada.
+  iguala: 0.3,
+  igualaTeto: 0.15,
+  igualaPerto: 1.12, // da soma dos raios: conta enquanto estão coladas, não só no instante do toque
+  engata: { ate: 2, vel: 260, puxa: 1600 }, // da soma dos raios, mm/s entre as duas, mm/s²
+  gruda: 0.25, // do empurrão normal, no raspão de giros opostos perto do centro
+  grudaRaio: 0.45,
+  cansada: { fwd: 0.35, drive: 0.7 }, // sem fôlego, o círculo fecha e ela cai para o meio
+  bola: 0.2, // aderência a mais da ponta bola na rampa, cheia em bolaLonge (da arena)
+  bolaLonge: 0.6,
+  metal: { mu: 0.85, slide: 0.85 }, // agarra menos e escorrega mais do que o plástico (ponta larga)
+};
+
 export const BANK = {
+  entra: 0.86, // a velocidade da largada: a que sobe até aqui do outro lado
   sobe: 0.86, // até que parte da arena as pétalas chegam: o limite, sem bater na parede (D-140)
   curva: 1.15, // rad/s que o giroscópio desvia a trajetória: o ângulo entre as pétalas
   empurra: 0.9, // da tração da ponta, para a frente, até `corre`
   corre: 1.0, // do teto do tipo
   segura: 0.8, // freio, em frações de g, para quem passaria do limite
   halfLife: 7, // segundos até o efeito cair pela metade
+  // Ponta fina ou bola inclinada não abre pétalas: vai e volta pela rampa e chega antes ao centro (banking, D-145).
+  centro: { entra: 0.66, sobe: 0.66, halfLife: 1.5 },
   hit: 0.35, // o que sobra dele depois de uma pancada forte
 };
 

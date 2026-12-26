@@ -122,7 +122,7 @@ Nada disso é fixo: lançamento, sentido do giro e posição viram o confronto. 
 - As esferas também aparecem em um [guia escrito](https://toyshnip.com/blogs/blogs/best-beyblade-in-beyblade-burst-app): elas enchem os medidores de habilidade e de fera.
 - **Não achamos** fonte sobre o efeito de giro direito × esquerdo nem sobre bônus numérico entre tipos **dentro do app**. Também não dá para afirmar, por estes vídeos, que cada tipo tem um caminho próprio lá: um deles é guiado pelo jogador.
 
-## O que o nosso jogo faz hoje [J]
+## O que o nosso jogo fazia antes da D-145 [J]
 
 | Teste sem comando | Resultado |
 | --- | --- |
@@ -139,15 +139,15 @@ Da mais importante para a menos. Os valores são **ponto de partida nosso**, par
 
 | # | Regra | Como modelar em `src/sim` | Valor sugerido | Já existe? |
 | --- | --- | --- | --- | --- |
-| 1 | Giro oposto **iguala** o giro também no contato leve | `raspar()` e choque fraco em `match.js`: com `dir` diferente, passar giro da mais rápida para a mais lenta por tempo de contato, sem passar do ponto de igualdade; quem recebe usa `lad` | 30% da diferença por segundo encostadas; teto de 0,15 de giro por rodada | Parcial: o código existe, o efeito medido é zero |
-| 2 | Toda Dragoon de giro esquerdo gira à esquerda; bey de giro duplo escolhe | `makeBey` só aceita o texto exato `esquerda`. Dragoon MS e V2 High Power Custom têm texto com observação e **giram à direita**. As "ambas" (Dranzer, Driger, Draciel e Gaia Dragoon MS) também ficam sempre à direita | texto que começa com `esquerda` → −1; "ambas" → escolha no lançamento | Parcial (erro) |
-| 3 | Opostas **grudam**; iguais batem e se afastam | reduzir o `repel` de `raspar()` em giro oposto quando as duas estão perto do centro | ×0,8 → ×0,2 no raspão; manter ×1,3 no mesmo giro | Parcial |
-| 4 | Defesa e resistência inclinadas fazem **banking**: zigue-zague curto e centro rápido | `BANK` por ponta: fina e bola com `sobe` e `halfLife` menores; pétalas só para plana, semiplana e borracha | `sobe` 0,35 e `halfLife` 1,5 s; meta: raio médio inclinado menor que o reto | Não: hoje abre |
+| 1 | Giro oposto **iguala** o giro também no contato leve | `raspar()` e choque fraco em `match.js`: com `dir` diferente, passar giro da mais rápida para a mais lenta por tempo de contato, sem passar do ponto de igualdade; quem recebe usa `lad` | 30% da diferença por segundo encostadas; teto de 0,15 de giro por rodada | **Sim** (D-145): `igualarGiro`, de 0,60 para 0,30 em 3 s coladas |
+| 2 | Toda Dragoon de giro esquerdo gira à esquerda; bey de giro duplo escolhe | `makeBey` só aceita o texto exato `esquerda`. Dragoon MS e V2 High Power Custom têm texto com observação e **giram à direita**. As "ambas" (Dranzer, Driger, Draciel e Gaia Dragoon MS) também ficam sempre à direita | texto que começa com `esquerda` → −1; "ambas" → escolha no lançamento | **Sim** (D-145) para o giro esquerdo; falta a escolha das "ambas" |
+| 3 | Opostas **grudam**; iguais batem e se afastam | reduzir o `repel` de `raspar()` em giro oposto quando as duas estão perto do centro | ×0,8 → ×0,2 no raspão; manter ×1,3 no mesmo giro | **Sim** (D-145): `gruda` e `engata`; quem investe ou foge arranca fácil |
+| 4 | Defesa e resistência inclinadas fazem **banking**: zigue-zague curto e centro rápido | `BANK` por ponta: fina e bola com `sobe` e `halfLife` menores; pétalas só para plana, semiplana e borracha | `sobe` 0,35 e `halfLife` 1,5 s; meta: raio médio inclinado menor que o reto | **Sim** (D-145), com `sobe` 0,66: com 0,35 o freio segurava a bey na rampa e ela rastejava |
 | 5 | **Sobrevida**: ao zerar o giro, a bey tomba e ainda roda; a última a parar vence | estado `tombando` antes de `stopped`; giro oposto decide pela sobrevida, mesmo giro pela estabilidade (`bal`) | 0,4 a 1,2 s = 0,8 × `lad` × forma do anel (redondo 1,2; pontas 0,7) | Parcial: `lad` só age na troca de giro |
-| 6 | A de ataque cansada **fecha o círculo** e cai para o meio | ligar `tip.fwd` ao fôlego (D-142): sem fôlego, menos empurrão. O traçado mostra quem está cansado | `fwd` ×0,6 quando `cansada`; meta: descer de 0,9 para 0,5 do raio em 3 a 5 s | Não |
+| 6 | A de ataque cansada **fecha o círculo** e cai para o meio | ligar `tip.fwd` ao fôlego (D-142): sem fôlego, menos empurrão. O traçado mostra quem está cansado | `fwd` ×0,6 quando `cansada`; meta: descer de 0,9 para 0,5 do raio em 3 a 5 s | **Sim** (D-145), com `fwd` ×0,35 e tração ×0,7 |
 | 7 | Defesa inclinada **desvia** o golpe por cima, mas abre um lado | com `bank` > 0,2 na defesa: menos empurrão e menos upper pelo lado baixo, mais pelo lado alto | ×0,8 e ×0,5 no lado baixo; ×1,25 no alto | Não |
-| 8 | A bola **agarra mais longe do centro** e contra-ataca | `mu` da `bola` cresce com a inclinação da rampa | 0,15 no fundo → 0,30 a 60% do raio | Não |
-| 9 | O **material** da ponta conta | `tipClass` junta `metal-flat` com `flat`: multiplicar `mu` e `slide`, e o empurrão recebido | metal: `mu` ×0,75, `slide` ×0,8, empurrão ×1,1; borracha: empurrão ×0,9 | Parcial: borracha sim, metal não |
+| 8 | A bola **agarra mais longe do centro** e contra-ataca | `mu` da `bola` cresce com a inclinação da rampa | 0,15 no fundo → 0,30 a 60% do raio | **Sim** (D-145), só +20% e só com o jogador guiando: com o dobro, a defesa vencia o ataque por 13 × 3 |
+| 9 | O **material** da ponta conta | `tipClass` junta `metal-flat` com `flat`: multiplicar `mu` e `slide`, e o empurrão recebido | metal: `mu` ×0,75, `slide` ×0,8, empurrão ×1,1; borracha: empurrão ×0,9 | **Sim** (D-145) nas pontas largas: `mu` e `slide` ×0,85. O empurrão ficou de fora |
 | 10 | A CPU escolhe o ângulo **contra a rival** | `cpuLaunchTilt(eu, rival)`: ataque inclinado contra quem fica parada; reto contra quem aguenta; defesa e resistência em banking | níveis 1 e 2 pelo próprio tipo; 3 a 5 pela rival | Parcial: só pelo próprio tipo |
 | 11 | A CPU trata o giro oposto de outro jeito | em `ai.js`: com menos giro e giro oposto, encostar; com mais giro, evitar o raspão e bater forte | vale a partir de 0,1 de diferença | Não |
 | 12 | Disco: peso na borda dura mais; no centro, firma o eixo | usar a inércia do catálogo também em `TILT.recover` e na perda de giro | ±15% | Parcial: já entra na stamina |
@@ -157,7 +157,7 @@ Da mais importante para a menos. Os valores são **ponto de partida nosso**, par
 
 Já estão no jogo e os vídeos confirmam: ponta manda no movimento, gravidade para o centro, embalo pela borda, flor no lançamento inclinado de ataque, recuo maior no mesmo giro, smash que prensa, bolsos onde o ataque se joga sozinho e centro que poupa giro.
 
-**Testes de regressão sugeridos:** giro oposto encostado reduz a diferença e nunca inverte quem está na frente; mesmo giro não troca nada; defesa e resistência inclinadas ficam, em média, mais perto do centro do que retas; Dragoon MS gira à esquerda.
+**Testes de regressão** (`tests/escola-de-bladers.test.js`): giro oposto encostado reduz a diferença e nunca inverte quem está na frente; mesmo giro não troca nada; defesa e resistência inclinadas chegam ao centro antes das retas; Dragoon MS gira à esquerda.
 
 ## O que não serve
 

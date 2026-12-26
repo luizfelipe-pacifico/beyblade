@@ -28,10 +28,10 @@ Quem perde a leitura fica **com a guarda aberta** (anéis amarelos, a bey cambal
 | Pergunta | Resultado |
 | --- | --- |
 | Quem se adapta (Dranzer F), contra quem só gira, só ataca, só carrega ou só defende, com três beys | 192 vitórias em 192 |
-| Bey fraca bem jogada (5) × forte mal jogada (1) | 11 × 5, 10 × 6, 16 × 0, 9 × 7 |
-| Mesma bey, só um lê o outro | 14 × 2, 16 × 0, 16 × 0, 15 × 1 |
-| Tipos diferentes, jogadores iguais | entre 9 × 7 e 5 × 11: nenhum tipo decide sozinho |
-| Duração entre jogadores iguais | 185 a 228 s por rodada (antes, 62 a 78 s) |
+| Bey fraca bem jogada (5) × forte mal jogada (1) | 9 × 7, 8 × 8, 16 × 0, 14 × 2. O Galeon × Zeus é meio a meio (50 × 50 em 100 partidas, com ou sem a D-145) |
+| Mesma bey, só um lê o outro | 12 × 4, 15 × 1, 16 × 0, 15 × 1 |
+| Tipos diferentes, jogadores iguais | entre 10 × 6 e 6 × 10: nenhum tipo decide sozinho |
+| Duração entre jogadores iguais | 191 a 238 s por rodada (antes, 62 a 78 s) |
 
 São CPUs jogando: falta a prova com duas pessoas.
 

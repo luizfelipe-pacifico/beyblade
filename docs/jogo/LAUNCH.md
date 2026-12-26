@@ -26,6 +26,8 @@ Antes da batalha, cada jogador escolhe só o ângulo do lançador: **Reto ou Inc
 
 **A física das pétalas:** numa tigela, quem passa pelo centro vai e volta em linha reta, como um pêndulo. Uma força lateral constante, de giroscópio, desvia cada passada um pouco para o mesmo lado, como no pêndulo de Foucault, e a bey volta sempre ao meio. Não há trilho: choque, parede e comando mudam o traçado. Números em `BANK`; o efeito cai pela metade a cada 7 s e a 35% depois de uma pancada. A ponta fina (resistência) faz pétalas curtas.
 
+As pétalas são da ponta larga (plana, semiplana e borracha). Com ponta fina ou bola, o inclinado é o *banking* das aulas: corta o centro em menos de 1 s, vai e volta e fica embaixo (D-145).
+
 A CPU lança reto, menos a de equilíbrio (`cpuLaunchTilt`). No 3D, o blader usa o clipe `lancar` ou `lancar_inclinado`.
 
 ## Contrato com a simulação

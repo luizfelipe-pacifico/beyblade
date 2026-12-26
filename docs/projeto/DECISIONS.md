@@ -15,6 +15,18 @@ Formato:
 
 ---
 
+## D-145: a física segue as aulas da Escola de Bladers
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário; ajusta a D-138, em que toda bey inclinada abria pétalas)
+- Contexto: o usuário pediu para extrair o conhecimento das aulas e deixar a física mais real, com o que muda entre tipos, pontas e giro direito ou esquerdo.
+- Decisão:
+  - giros opostos colados **engrenam e igualam o giro** (até 0,15 por rodada, sem inverter quem está na frente); giros iguais se empurram;
+  - lançamento inclinado: **pétalas** só com ponta larga; **ponta fina e bola** cortam o meio logo e ficam embaixo (*banking*);
+  - a bey **sem fôlego fecha o círculo** e cai para o meio; a bola agarra mais na rampa; o metal agarra menos que o plástico;
+  - toda Dragoon de giro esquerdo gira à esquerda.
+- Consequências: números em `ESCOLA` e `BANK.centro` (`src/sim/constants.js`), testes em `tests/escola-de-bladers.test.js`. Nenhum vídeo dá números: os valores são nossos, calibrados com `npm run estrategia`. O lançamento fraco, que as aulas também ensinam, contraria a D-135 e espera a resposta do usuário.
+
 ## D-144: menus no padrão dos jogos, com configurações
 
 - Data: 2026-12-26

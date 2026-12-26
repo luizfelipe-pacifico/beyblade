@@ -8,6 +8,7 @@ import { LAUNCH, createLaunch, stepChoice } from './launch.js';
 import {
   ARENA_RADIUS,
   BANK,
+  ESCOLA,
   BOWL,
   DT,
   GRAVITY,
@@ -62,10 +63,13 @@ function makeBey(def, slot) {
     angle: 0,
     r: (def.medidas?.diametro_mm ?? 46) / 2,
     mass: def.medidas?.peso_g ?? 38,
-    dir: def.rotacao === 'esquerda' ? -1 : 1,
+    // A ficha pode trazer uma observação depois do sentido: vale a primeira palavra.
+    dir: /^esquerda/.test(def.rotacao ?? '') ? -1 : 1,
     tipo: def.tipo ?? 'balance',
     // Comportamento na arena: a ponta manda (docs/jogo/BEY_BEHAVIOR.md); o tipo cobre massa e recuo.
-    tip: def.tip ?? TIPS[tipClass(def.ponta, def.tipo)],
+    tip: def.tip ?? pontaDe(def),
+    ponta: tipClass(def.ponta, def.tipo),
+    igualou: 0,
     kind: TYPES[def.tipo] ?? TYPES.balance,
     peso: unit(a.peso),
     atk: unit(a.ataque),
@@ -234,7 +238,7 @@ function launchBeys(state) {
     const lado = slot === 0 ? -1 : 1; // -1: a bey começa à esquerda
     if (tilt) {
       const aim = (nextRandom(state) - 0.5) * 0.25;
-      const speed = Math.min(P.maxSpeed * b.kind.cap, Math.sqrt(2 * GRAVITY * (bowlHeight(BANK.sobe * ARENA_RADIUS) - bowlHeight(Math.hypot(b.x, b.y)))));
+      const speed = Math.min(P.maxSpeed * b.kind.cap, Math.sqrt(2 * GRAVITY * Math.max(0, bowlHeight(banca(b).entra * ARENA_RADIUS) - bowlHeight(Math.hypot(b.x, b.y)))));
       b.vx = -lado * Math.cos(aim) * speed;
       b.vy = Math.sin(aim) * speed;
     } else {
@@ -466,6 +470,7 @@ function simulate(state, inputs, control) {
     for (const b of state.beys) moveBey(state, b, h, control ? inputs[b.slot] ?? NEUTRAL_INPUT : null);
     const [a, b] = state.beys;
     if (isOnStage(a) && isOnStage(b)) collide(state, a, b, finishes);
+    igualarGiro(state, h);
     for (const bey of state.beys) wall(state, bey, finishes);
     for (const bey of state.beys) {
       if (bey.state === 'active' && bey.spin <= 0) {
@@ -505,7 +510,10 @@ function moveBey(state, b, h, inp) {
   if (b.state === 'active') {
     // A corda da mola vai acabando: mais forte no começo.
     const mola = 1 + ENGINE_GEAR.motor * ((b.effects.find((e) => e.fx === 'engine')?.t ?? 0) / ENGINE_GEAR.seconds);
-    const tip = { ...b.tip, drive: b.tip.drive * mola, fwd: b.tip.fwd * mola, mu: b.tip.mu * Math.sqrt(mola) };
+    const cansa = b.cansada ? ESCOLA.cansada : { fwd: 1, drive: 1 };
+    // Inclinada na rampa, a bola encosta uma parte maior da esfera: guiada pelo jogador, pega velocidade e contra-ataca.
+    const agarra = b.ponta === 'bola' ? 1 + ESCOLA.bola * Math.min(1, r / (ESCOLA.bolaLonge * ARENA_RADIUS)) : 1;
+    const tip = { ...b.tip, drive: b.tip.drive * mola * cansa.drive, fwd: b.tip.fwd * mola * cansa.fwd, mu: b.tip.mu * Math.sqrt(mola) };
     // 2) Ponta: inclinada na rampa, empurra a bey de lado no sentido da rotação. Giro baixo inclina mais.
     const wobble = spin < BOWL.wobbleSpin ? ((BOWL.wobbleSpin - spin) / BOWL.wobbleSpin) * BOWL.wobbleTilt : 0;
     // Inclinação total: a da rampa (para fora) mais o desvio próprio da bey (D-053).
@@ -537,7 +545,7 @@ function moveBey(state, b, h, inp) {
       const [cos, sin] = [Math.cos(desvia), Math.sin(desvia)];
       [b.vx, b.vy] = [b.vx * cos - b.vy * sin, b.vx * sin + b.vy * cos];
       // Energia para subir só até o limite: abaixo dela a ponta empurra, acima dela a bey se segura.
-      const limite = Math.min(GRAVITY * bowlHeight(BANK.sobe * ARENA_RADIUS), (P.maxSpeed * b.kind.cap * BANK.corre) ** 2 / 2);
+      const limite = Math.min(GRAVITY * bowlHeight(banca(b).sobe * ARENA_RADIUS), (P.maxSpeed * b.kind.cap * BANK.corre) ** 2 / 2);
       const falta = 1 - (speed0 ** 2 / 2 + GRAVITY * bowlHeight(r)) / limite;
       const f = falta > 0 ? GRAVITY * BANK.empurra * 0.2 * b.bank * spin * Math.min(1, falta * 4) : -GRAVITY * BANK.segura * Math.min(1, -falta * 4) * Math.min(1, b.bank * 2);
       ax += (b.vx / speed0) * f;
@@ -559,7 +567,7 @@ function moveBey(state, b, h, inp) {
     // 4) Jogador guia a bey: uma parte empurra (com teto na tração da ponta) e o resto curva a
     // trajetória para o lado do comando, sem ganhar velocidade: arco, não zigue-zague (D-032).
     if (inp && !noAr(b)) {
-      const f = tracao * (0.6 + 0.6 * b.vel) * (0.4 + 0.6 * spin) * (b.guard ? 0.4 : 1) * m.speed;
+      const f = tracao * agarra * (0.6 + 0.6 * b.vel) * (0.4 + 0.6 * spin) * (b.guard ? 0.4 : 1) * m.speed;
       ax += inp.move.x * f * MOTION.steerPush;
       ay += inp.move.y * f * MOTION.steerPush;
       const forca = Math.min(1, Math.hypot(inp.move.x, inp.move.y));
@@ -623,7 +631,7 @@ function moveBey(state, b, h, inp) {
     b.ty *= endireita;
     // Inclinada, a borda raspa o chão e gasta giro.
     b.spin -= TILT.scrape * Math.hypot(b.tx, b.ty) * h;
-    b.bank *= Math.exp((-Math.LN2 / BANK.halfLife) * h);
+    b.bank *= Math.exp((-Math.LN2 / banca(b).halfLife) * h);
     b.egCd = Math.max(0, b.egCd - h);
     const correndo = P.gastoParada + P.gastoCorrendo * Math.min(1.3, Math.hypot(b.vx, b.vy) / P.maxSpeed);
     b.spin = Math.min(1, b.spin + b.effects.reduce((g, e) => g + (e.giro ?? 0), 0) * h);
@@ -840,12 +848,46 @@ function collide(state, a, b, finishes) {
   }
 }
 
+const pontaDe = (def) => {
+  const t = TIPS[tipClass(def.ponta, def.tipo)];
+  return /metal.*flat/.test(def.ponta ?? '') ? { ...t, mu: t.mu * ESCOLA.metal.mu, slide: t.slide * ESCOLA.metal.slide } : t;
+};
+// Até onde a bey inclinada sobe: pétalas para ponta larga, banking para fina e bola.
+const banca = (b) => (b.ponta === 'sharp' || b.ponta === 'bola' ? BANK.centro : BANK);
+
+// Giro oposto colado: a mais rápida passa giro para a mais lenta até igualar, e nunca passa do ponto (D-145).
+function igualarGiro(state, h) {
+  const [a, b] = state.beys;
+  if (a.dir === b.dir || a.state !== 'active' || b.state !== 'active' || noAr(a) || noAr(b)) return;
+  const [dx, dy] = [b.x - a.x, b.y - a.y];
+  const d = Math.hypot(dx, dy) || 1;
+  const perto = d / (a.r + b.r);
+  // Devagar e no fundo, as duas engatam e rodam lado a lado; quem investe ou foge arranca fácil.
+  if (perto < ESCOLA.engata.ate && Math.hypot(b.vx - a.vx, b.vy - a.vy) < ESCOLA.engata.vel && Math.hypot(a.x + b.x, a.y + b.y) / 2 < ESCOLA.grudaRaio * ARENA_RADIUS) {
+    const f = ESCOLA.engata.puxa * h / 2;
+    a.vx += (dx / d) * f;
+    a.vy += (dy / d) * f;
+    b.vx -= (dx / d) * f;
+    b.vy -= (dy / d) * f;
+  }
+  if (perto > ESCOLA.igualaPerto) return;
+  const [forte, fraca] = a.spin > b.spin ? [a, b] : [b, a];
+  const dif = forte.spin - fraca.spin;
+  const passa = Math.min((dif / 2) * ESCOLA.iguala * h, ESCOLA.igualaTeto - fraca.igualou);
+  if (passa <= 0) return;
+  fraca.igualou += passa;
+  forte.spin -= passa;
+  fraca.spin += passa * fraca.kind.lad;
+}
+
 function raspar(state, a, b, nx, ny, ma, mb, tot, ma_, mb_) {
   const h = DT / SUBSTEPS;
   const sr = (Math.max(0, a.spin) + Math.max(0, b.spin)) / 2;
   const same = a.dir === b.dir;
   // Empurrão do giro, dividido pela massa como no choque (a mais leve se afasta mais).
-  const push = P.repel * sr * (same ? 1.3 : 0.8) * P.rubPush;
+  // Giros opostos engrenam e rodam coladas no fundo; iguais se jogam para longe.
+  const noFundo = Math.hypot(a.x + b.x, a.y + b.y) / 2 < ESCOLA.grudaRaio * ARENA_RADIUS;
+  const push = P.repel * sr * (same ? 1.3 : noFundo ? 0.8 * ESCOLA.gruda : 0.8) * P.rubPush;
   a.vx -= nx * push * (mb / tot);
   a.vy -= ny * push * (mb / tot);
   b.vx += nx * push * (ma / tot);

@@ -28,7 +28,16 @@ Fontes: [Beyblade Wiki: Type](https://beyblade.fandom.com/wiki/Type), [Beyblade 
 
 O triângulo **não é regra rígida**: peças, lançamento e habilidade mudam o resultado ([Wikipedia](https://en.wikipedia.org/wiki/Beyblade)). Exceções conhecidas: resistência de formato circular e centro de gravidade baixo aguenta ataque; upper attack derruba quase qualquer tipo que consiga "pegar por baixo".
 
-O **ângulo do lançamento** também muda o comportamento (D-138): reto, a bey corre em círculos por fora; inclinado, mergulha pelo centro em pétalas. Ver [`LAUNCH.md`](LAUNCH.md#reto-ou-inclinado-d-138).
+O **ângulo do lançamento** também muda o comportamento (D-138): reto, a bey corre em círculos por fora; inclinado, mergulha pelo centro em pétalas (ponta larga) ou corta o meio e fica embaixo (ponta fina e bola, D-145). Ver [`LAUNCH.md`](LAUNCH.md#reto-ou-inclinado-d-138).
+
+### O que veio da Escola de Bladers (D-145)
+
+- **Giro oposto** (uma à esquerda, outra à direita): coladas e devagar no fundo, engrenam, rodam lado a lado e a mais rápida passa giro para a mais lenta, até 0,15 por rodada. Quem está atrás quer encostar; quem está na frente quer bater e sair.
+- **Mesmo giro:** o contato empurra uma para longe da outra e nada é trocado.
+- **Sem fôlego,** o círculo fecha e a bey cai para o meio: o traçado mostra quem está cansado.
+- **Ponta bola** guiada na rampa agarra mais e contra-ataca. **Ponta larga de metal** agarra menos do que a de plástico.
+
+Fontes e números em [`ESCOLA_DE_BLADERS.md`](ESCOLA_DE_BLADERS.md); os valores ficam em `ESCOLA` (`src/sim/constants.js`).
 
 ### Embalo: o traçado repetido (D-138)
 
