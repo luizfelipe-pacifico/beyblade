@@ -1,0 +1,96 @@
+{
+ "slug": "falborg-2",
+ "nome": "Falborg 2",
+ "obs": "Exclusiva do anime: não houve brinquedo. O anel foi traçado no quadro do episódio 35 (montada-3q) depois de desfazer a perspectiva pela elipse do bit chip: as quatro lâminas são iguais a cada quarto de volta, então guarda-se um quarto, em volta do centro dos parafusos. O quadro do mangá (montada-topo) confirma o miolo: braços do chip, pontes, janelas em meia-lua e quatro parafusos. mm_px vem do adesivo do chip, igual ao da geração (7,2 mm de raio). O perfil da base, a altura do disco e a ponta vêm da vista lateral do anime (montada-lado) e dos quadros de baixo. Alturas em mm a partir da ponta.",
+ "completado": "Não aparece em nenhum quadro: desenho do disco (Ten Balance, o da Dranzer G; no anime é só um aro cinza de 40 mm, a mesma medida), Engine Gear por dentro (o da Dranzer G, encurtado para a altura do anime), interior da base (piso, trilhos e batentes da Final Clutch Base), travas do segundo degrau (as da mesma base, baixas) e fundo do anel (cavidades sob as lâminas e as garras, como nos anéis de ABS da geração). A base não leva adesivo: no anime o fundo é liso.",
+ "cores": {
+  "corpo": ["plastico_verde_agua","#1c8084"],
+  "motor": ["plastico_verde_claro","#239782"],
+  "garra": ["plastico_vermelho","#981c33"],
+  "branco": ["plastico_branco","#d6d8d8"]
+ },
+ "anel": {
+  "centro": [82.8,717],
+  "mm_px": 0.0334,
+  "eixo": 45,
+  "z": [20.3,21.5,22.6,24.6],
+  "z_miolo": 23.7,
+  "z_ponte": 25.4,
+  "z_garra": [20.7,24.9],
+  "lamina": [[70,95],[110,75],[200,73],[310,100],[420,150],[510,205],[588,256],[478,482],[440,455],[482,350],[492,300],[468,240],[415,205],[300,155],[200,138],[150,148]],
+  "piso": [[70,95],[110,75],[200,73],[310,100],[420,150],[510,205],[588,256],[640,312],[688,381],[722,469],[724,555],[698,618],[650,624],[650,674],[607,704],[606,760],[590,834]],
+  "garra": [[600,268],[643,310],[693,379],[727,469],[729,555],[704,622],[600,548],[622,482],[562,372]],
+  "garra_oca": [[605,300],[640,335],[680,395],[708,470],[708,545],[695,585],[625,535],[645,480],[598,385]],
+  "folga": 0.7,
+  "ribs": [16,20,24,28,32,36],
+  "adesivos": {
+   "vermelho": [[160,151],[205,147],[300,163],[411,213],[458,247],[481,302],[471,350],[434,447],[395,425],[408,325],[385,264],[345,232],[275,200],[205,194]],
+   "amarelo": [[205,199],[275,205],[343,237],[380,268],[382,298],[404,326],[398,360],[391,420],[340,400],[318,352],[318,315],[288,290],[250,262]],
+   "branco": [[548,384],[522,428],[570,518],[598,470]],
+   "lanca": [[500,452],[456,540],[602,664],[634,662],[638,634],[600,582],[568,524],[518,436]]
+  },
+  "miolo": [[17.45,-46],[17.45,-40],[16.3,-37],[15.6,-33],[14.6,-25],[14.6,25],[15.6,33],[16.3,37],[17.45,40]],
+  "miolo_janela": [[17.45,44],[17.45,50],[16.2,53],[14.7,59],[14.2,66],[13.8,72],[13.8,108],[14.2,114],[14.7,121],[16.2,127],[17.45,130]],
+  "parafuso": [14.9,2.05],
+  "rebite": [11.6,41,0.42],
+  "janela": [10.9,12.5,42],
+  "assento": 8.95,
+  "canal": 4.35,
+  "ponte": [[14.7,-5.4],[14.7,5.4],[13.5,9.2],[12.6,11.2],[11.1,9.9],[11.5,8.2],[12.3,4.6],[12.3,-4.6],[11.5,-8.2],[11.1,-9.9],[12.6,-11.2],[13.5,-9.2]]
+ },
+ "chip": {
+  "z": [22.0,26.2],
+  "raio": 8.75,
+  "raio_adesivo": 7.2,
+  "eixo": 45,
+  "giro_arte": -45,
+  "meia_largura": 4.05,
+  "braco": 12.15
+ },
+ "disco": {
+  "centro": [700.5,402],
+  "mm_px": 0.0732, "recuo": 0.15,
+  "raio_rebaixo": 228,
+  "z": [16.5,20.1],
+  "giro": -87,
+  "meio_contorno": [[672,143],[683,131],[692,128],[703,131],[718,143],[852,181],[878,208],[952,317],[957,484],[867,613]],
+  "meio_vao": [[719,243],[723,262],[730,277],[795,301],[817,274],[834,264],[853,283],[883,339],[893,372],[895,410],[883,468],[866,508],[835,546],[820,537],[799,512],[784,505],[733,528],[730,556],[727,568],[707,578]],
+  "meio_pinos": [[624,246,31,18],[769,244,32,18]]
+ },
+ "base": {
+  "giro": -112,
+  "blocos": 16,
+  "meio_bloco": 8.8,
+  "raio_bloco": 20.2,
+  "travas": [30,120,210,300],
+  "molas": [30,210],
+  "perfil": [[5.85,4.45],[6.85,4.45],[7.05,4.65],[7.05,4.95],[12.6,5.05],[13.15,5.4],[14.0,7.5],[14.35,7.8],[16.1,7.85],[16.5,8.2],[16.5,8.75],[18.0,8.95],[18.45,9.35],[18.45,10.9],[19.1,11.15],[19.45,11.8],[19.45,16.1],[19.15,16.4],[18.3,16.4],[18.1,16.1],[18.0,12.3],[17.2,11.3],[17.0,10.2],[13.0,9.6],[12.2,6.6],[5.85,6.3]]
+ },
+ "motor": {
+  "giro": -82,
+  "ponta": [[0,0],[0.9,0.06],[1.6,0.35],[2.0,0.85],[2.1,1.6],[2.55,1.75],[2.8,2.05],[2.8,5.2],[0,5.2]],
+  "z_colar": [5.0,9.7],
+  "z_pescoco": [9.6,11.4], "raio_pescoco": 6.3,
+  "z_tambor": [11.3,19.6],
+  "z_tampa": [19.6,21.4],
+  "raio_colar": 5.6,
+  "raio_tambor": 9.1,
+  "raio_tampa": 9.0,
+  "raio_garra": 10.6,
+  "asa": 13.1
+ },
+ "medidas": { "anel": [46.6,5.1], "disco": [40.1,3.6], "base": [40.4,11.9], "total": 26.2 },
+ "vistas": {
+  "anel-topo": [["anel","chip"],89.9,-90,-45,66,25],
+  "anel-fundo": [["anel","chip"],-60,-90,0,60,22],
+  "disco-topo": [["disco"],89.9,-90,0,70,20],
+  "base-3q": [["base"],-42,-70,180,60,11],
+  "motor-3q": [["motor"],-30,10,180,56,9],
+  "montada-topo": [["anel","chip","disco","motor","base"],89.9,-90,-84,41.8,25],
+  "montada-3q": [["anel","chip","disco","motor","base"],28.2,-78.5,-56.5,61.5,16.1],
+  "montada-lado": [["anel","chip","disco","motor","base"],-5.4,-78,0,57.8,10.7],
+  "montada-fundo-3q": [["anel","chip","disco","motor","base"],-50,-78,-23,65,17],
+  "girando-3q": [["anel","chip","disco","motor","base"],22,-60,-18,60,11.7],
+  "girando-fundo": [["anel","chip","disco","motor","base"],-62,-60,-15,80,16]
+ }
+}
