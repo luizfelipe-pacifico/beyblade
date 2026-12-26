@@ -25,15 +25,15 @@ export function gravarAparelhos(escolha, guarda = globalThis.localStorage) {
 export const proximoAparelho = (atual) => { const l = Object.keys(APARELHOS); return l[(l.indexOf(valido(atual)) + 1) % l.length]; };
 
 // Que porta de controle fica com cada jogador (null = nenhuma). Porta 1 = P1 e porta 2 = P2; se um joga no
-// teclado, o outro fica com o primeiro controle ligado, em qualquer porta.
+// teclado, o outro continua com o seu ou, sem ele, fica com o primeiro controle ligado.
 export function distribuirControles(escolha, ligados) {
   const [a, b] = escolha.map(valido);
   const primeiro = ligados.findIndex(Boolean);
   const livre = primeiro < 0 ? null : primeiro;
   const da = (porta) => (ligados[porta] ? porta : null);
   if (a === 'teclado' && b === 'teclado') return [null, null];
-  if (a === 'teclado') return [null, livre];
-  if (b === 'teclado') return [livre, null];
+  if (a === 'teclado') return [null, da(1) ?? livre];
+  if (b === 'teclado') return [da(0) ?? livre, null];
   return [da(0), da(1)];
 }
 

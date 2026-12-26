@@ -1,7 +1,7 @@
 'use client';
 
-import { distribuirControles, lerAparelhos, usaTeclado } from './devices';
-import { DEFAULT_DEADZONE, KEYBOARD, makeFrame, readKeys, readPad } from './frame';
+import { distribuirControles, lerAparelhos, usaTeclado } from './devices.js';
+import { ACTIONS, DEFAULT_DEADZONE, KEYBOARD, makeFrame, readKeys, readPad } from './frame.js';
 
 const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space']);
 const isTyping = (el) => el instanceof HTMLElement && Boolean(el.closest('input, textarea, select, [contenteditable="true"]'));
@@ -16,33 +16,58 @@ export class InputManager {
     this.aparelhos = lerAparelhos();
     this.portas = [null, null];
     this.keys = new Set();
+    this.tocadas = new Set(); // apertadas desde a última leitura: um toque mais curto que um quadro também vale
     this.prev = [{}, {}];
     this.devices = ['teclado', 'teclado'];
     this.onKeyDown = (e) => {
       if (isTyping(e.target)) return;
       if (SCROLL_KEYS.has(e.code)) e.preventDefault();
       this.keys.add(e.code);
+      if (!e.repeat) this.tocadas.add(e.code);
     };
     this.onKeyUp = (e) => this.keys.delete(e.code);
     // Tecla segura durante um Alt+Tab ficaria "apertada" para sempre.
-    this.onBlur = () => this.keys.clear();
+    this.onBlur = () => { this.keys.clear(); this.tocadas.clear(); };
     window.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('keyup', this.onKeyUp);
     window.addEventListener('blur', this.onBlur);
   }
 
+  // Depois da pausa ou do vídeo, o botão que os fechou só volta a valer quando for solto: senão ele vira um golpe.
+  soltarAntes() {
+    this.presas = [new Set(ACTIONS), new Set(ACTIONS)];
+  }
+
   poll() {
+    this.prevMenu = null;
     const pads = [...(navigator.getGamepads?.() ?? [])];
     this.portas = distribuirControles(this.aparelhos, pads.map(Boolean));
+    const teclasAgora = new Set([...this.keys, ...this.tocadas]);
+    this.tocadas.clear();
     return [0, 1].map((slot) => {
       const porta = this.portas[slot];
       const pad = porta === null ? null : readPad(pads[porta], this.deadzone);
       this.devices[slot] = pad ? 'controle' : 'teclado';
       const teclas = usaTeclado(this.aparelhos[slot], porta) ? KEYBOARD.filter((_, k) => k === slot || (this.sozinho && slot === 0)) : [];
-      const frame = makeFrame([pad, ...teclas.map((mapa) => readKeys(this.keys, mapa))], this.prev[slot]);
+      const frame = makeFrame([pad, ...teclas.map((mapa) => readKeys(teclasAgora, mapa))], this.prev[slot]);
+      for (const a of this.presas?.[slot] ?? []) {
+        if (frame.held[a]) frame.held[a] = frame.pressed[a] = false;
+        else this.presas[slot].delete(a);
+      }
       this.prev[slot] = frame.held;
       return frame;
     });
+  }
+
+  // Na pausa, qualquer controle ou teclado manda: quem acabou de trocar de aparelho não pode ficar sem saída.
+  pollMenu() {
+    const teclas = new Set([...this.keys, ...this.tocadas]);
+    this.tocadas.clear();
+    const pads = [...(navigator.getGamepads?.() ?? [])].map((p) => readPad(p, this.deadzone));
+    const frame = makeFrame([...pads, ...KEYBOARD.map((mapa) => readKeys(teclas, mapa))], this.prevMenu ?? this.prev.reduce((a, b) => Object.fromEntries(Object.keys({ ...a, ...b }).map((k) => [k, a[k] || b[k]]))));
+    this.prevMenu = frame.held;
+    this.soltarAntes();
+    return [frame];
   }
 
   rumble(slot, strong, weak = strong, duration = 120) {

@@ -55,7 +55,7 @@ Cada jogador escolhe em **Escolha o modo** ou na pausa. A escolha fica salva no 
 | Opção | O que vale |
 | --- | --- |
 | Automático (padrão) | Controle da porta do jogador, se houver, e também o teclado |
-| Teclado | Só o teclado; o controle ligado fica para o outro jogador, em qualquer porta |
+| Teclado | Só o teclado; o outro jogador continua com o controle da porta dele ou, sem ele, fica com o primeiro ligado |
 | DualShock 4 | Só o controle; sem controle ligado, o teclado continua valendo, para ninguém ficar preso |
 
 Contra a CPU, o P1 pode usar os dois lados do teclado: WASD com F/G/R/T ou setas com K/L/I/O.
@@ -102,6 +102,7 @@ Teclados comuns, principalmente de notebook, não registram certas combinações
 
 - **Deadzone:** analógicos do DualShock 4 raramente param exatamente em 0, ainda mais em controles usados. O valor é configurável por jogador (0 a 0,9).
 - **L2/R2 são analógicos:** use `buttons[6|7].value` com um limiar (ex.: `> 0.5`) em vez de só `pressed`, se precisar de sensibilidade.
+- **Pausa sem mouse:** qualquer controle ou teclado navega (↑ ↓ escolhem, ✕ aperta, Options continua), mesmo o de quem acabou de trocar de aparelho. Ao sair, um botão ainda apertado só volta a valer depois de solto.
 - **Vibração:** o DualShock 4 suporta `vibrationActuator` (`dual-rumble`) no Chrome/Edge; verifique antes de usar e respeite a opção `rumble`.
 - **Light bar e touchpad** não são acessíveis pela Gamepad API (exigiriam WebHID); fora do escopo por enquanto.
 - **Steam aberto** pode capturar o DualShock 4 (Steam Input) e alterar o que o navegador recebe; feche-o se o controle se comportar de forma estranha.
@@ -113,3 +114,7 @@ Teclados comuns, principalmente de notebook, não registram certas combinações
 1. Conecte os dois DualShock 4 e abra `http://localhost:5000`.
 2. Confirme em [gamepad-tester](https://hardwaretester.com/gamepad) ou no console (`navigator.getGamepads()`) que `mapping` é `'standard'`.
 3. Teste cada ação para os dois jogadores, desconecte/reconecte um controle no meio da partida e confira a pausa.
+
+## Teste automático dos comandos
+
+`http://localhost:5000/design-system/testar-controles` aperta cada comando na batalha de verdade, com legenda do que está fazendo: teclado, dois DualShock 4 simulados, misto e contra a CPU (`?tipo=teclado|dualshock|misto|cpu` começa sozinho). `npm run testar:controles` faz o mesmo sem abrir o navegador. Não cobre o aparelho físico: folga do analógico, vibração e Bluetooth.
