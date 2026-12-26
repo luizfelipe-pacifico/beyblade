@@ -1,0 +1,47 @@
+{
+ "slug": "dragoon-v2-high-power-custom",
+ "nome": "Dragoon V2 High Power Custom (RA-01, 27 MHz)",
+ "obs": "O brinquedo é a RC Beyblade da Takara. Anel e chip são os da Dragoon V2, confirmados nas fotos: vêm da ficha dragoon-v2.json, subidos por `sobe`. A base RC é uma unidade só, fechada por dois parafusos; aqui ela se separa em tampa prateada (disco), tampa do lançador (nucleo), casco com a borracha (base) e ponta. Medidas em px das fotos de anúncio (base-fundo, disco-topo, montada-lado), tiradas a uns 8 cm: a escala de cada plano desconta a distância. Escala geral pela ponta das garras do anel (46,4 mm) na vista lateral. Na base, x = eixo da emenda e das fendas, y = eixo dos dois vãos; os parafusos da tampa ficam em y e um canto do decágono em x, como nas fotos. Alturas em mm a partir da ponta.",
+ "completado": "Ponta amarela: é a cor da versão de 35 MHz fotografada, do anime e a que a wiki dá para a Takara; a unidade de 27 MHz fotografada tem ponta branca. O fundo das cavidades e o que está por dentro da tampa só aparece pelas janelas: profundidade estimada pela sombra. Textos miúdos em relevo da tampa simplificados.",
+ "cores": {"corpo":["dragoon_v2_branco","#e9e8ea",0.27,0.0],"garra":["plastico_azul","#1d49b8",0.25,0.0],"casco":["plastico_branco","#ebe9ea",0.27,0.0],"prata":["plastico_prata","#c4c6ce",0.34,0.5],"borracha":["borracha_cinza","#343e49",0.55,0.0],"ponta":["ponta_amarela","#fbe400",0.32,0.0]},
+ "sobe": 5.4,
+ "anel": {"raio_aro":15.9, "canaletas":[13.3,14.75,[[-15,61],[74,155]]]},
+ "chip": {"raio_fundo":7.45},
+ "disco": {
+  "raio": 22.4, "z": [19.35,22.35,22.8], "raio_topo": 19.6,
+  "janela": [9.25,11.8,45,135],
+  "adesivos": {"r":[15.0,17.7],"arcos":[[12,79],[101,168],[192,259],[281,348]]},
+  "letreiro": {"raio":16.4,"abertura":57,"altura":1.02},
+  "parafuso": [14.2,1.5], "bolinhas": [17.45,5.4],
+  "placa": [9.6,13.1,39]
+ },
+ "nucleo": {"z":[20,23.2,24.8], "colar":9.15, "aba":[9.7,45,96], "raio":[8.85,8.4], "adesivo":7.9},
+ "base": {
+  "borracha": [20.75,15.75,19.28],
+  "face": 8.3,
+  "casco": [[14.0,8.25],[14.22,8.0],[15.0,8.0],[15.45,8.25],[16.6,9.6],[17.6,11.2],[18.35,12.8],[18.7,13.9],[18.75,14.9],[14.0,14.9]],
+  "vao": 3.75, "emenda": 0.42,
+  "adesivo": {"r":[15.95,17.95],"arco":[7.5,71.5],"letreiro":{"raio":17.36,"abertura":55,"altura":0.7},"marca":[16.72,63.2,1.75]},
+  "azul": [[3.81,13.4],[3.81,11.0],[7.05,9.1],[5.3,6.05],[9.7,6.0],[11.9,4.0],[11.9,-4.0],[9.7,-6.0],[5.3,-6.05],[7.05,-9.1],[3.81,-11.0],[3.81,-13.4]],
+  "letreiro_azul": {"raio":13.05,"abertura":31,"altura":0.8},
+  "sela": [11.5,15.1,10.9], "malha": [15.1,19.2,14.2],
+  "bandeja": [12.1,6.2,2.2,10.8],
+  "bloco": [10.5,4.45,7.9], "fendas": [4.9,8.4,2.05,1.0], "rebites": [9.45,3.25],
+  "capsula": [5.1,8.8,7.0],
+  "vermelho": {"r":[5.35,7.45],"meia":3.9,"letreiro":{"raio":6.65,"abertura":57,"altura":0.72}},
+  "pescoco": [[2.36,4.6],[2.36,1.55],[2.52,1.36],[3.0,1.36],[3.2,1.6],[3.95,3.85],[4.45,4.05],[4.8,4.5],[4.9,5.1],[4.95,7.3],[3.5,7.3]]
+ },
+ "ponta": [[0,0],[0.95,0],[1.4,0.12],[1.72,0.45],[1.83,0.95],[1.8,1.6],[1.95,2.3],[2.3,2.55],[2.3,6.8],[0,6.8]],
+ "medidas": {"anel":[46.4,6.0],"disco":[44.8,3.6],"base":[41.5,17.9],"total":28.7},
+ "vistas": {
+  "anel-topo": [["anel","chip"],89.9,-90,0,62.4,20],
+  "anel-fundo": [["anel","chip"],-89.9,-90,0,63.2,20],
+  "disco-topo": [["disco","nucleo"],89.9,-90,-3,62.6,20],
+  "base-fundo": [["ponta","base"],-89.9,-90,0,56.5,10],
+  "base-miolo": [["ponta","base"],-89.9,-90,0,25.9,10],
+  "base-3q": [["ponta","base","disco"],-34,0,180,60,12.5],
+  "montada-3q": [["anel","chip","disco","nucleo","base","ponta"],66,-90,-1,62.4,23],
+  "montada-3q-27": [["anel","chip","disco","nucleo","base","ponta"],44,-143,28,72,16],
+  "montada-lado": [["anel","chip","disco","nucleo","base","ponta"],3,-79,0,55,13.4]
+ }
+}

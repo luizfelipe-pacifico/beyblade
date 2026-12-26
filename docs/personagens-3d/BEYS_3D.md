@@ -80,4 +80,9 @@ Há arte para os 39 chips, das 45 beys. As fontes são as fotos da Beyblade Wiki
 - **Draciel V**: aprovada contra as fotos de cada peça e montada.
 - **Draciel V2**: aprovada contra as treze vistas; o Fin Tector sai nas duas cores de adesivo das fotos.
 - **Dragoon V**: aprovada contra as dez vistas.
+- **Dragoon V2 High Power Custom** (versão de controle remoto): aprovada contra as dez vistas.
+- **Dragoon V2**: aprovada contra as quinze vistas, com o Magne Weight Disk nos dois polos.
+- **Dranzer V**: aprovada contra as treze vistas; a ponta sai com o lado plano para baixo, como na foto lateral.
+- **Dranzer V2**: aprovada contra as oito vistas, com o Cross Surviver.
+- **Driger V**: aprovada contra as oito vistas, na versão branca com os adesivos completos.
 - As outras: `npm run beys:fila`.
