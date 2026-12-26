@@ -21,14 +21,17 @@ function medir(no) {
   const { min, max } = getBounds(no);
   const m = no.getWorldMatrix();
   let maior = 0;
+  const pontos = []; // [radius, height] in mm
   for (const p of no.getMesh().listPrimitives()) {
     const pos = p.getAttribute('POSITION');
     for (let i = 0; i < pos.getCount(); i++) {
       const [x, y, z] = pos.getElement(i, []);
-      maior = Math.max(maior, Math.hypot(m[0] * x + m[4] * y + m[8] * z + m[12], m[2] * x + m[6] * y + m[10] * z + m[14]));
+      const raio = Math.hypot(m[0] * x + m[4] * y + m[8] * z + m[12], m[2] * x + m[6] * y + m[10] * z + m[14]);
+      maior = Math.max(maior, raio);
+      pontos.push([raio * 1000, (m[1] * x + m[5] * y + m[9] * z + m[13]) * 1000]);
     }
   }
-  return { diametro: maior * 2000, base: min[1] * 1000, topo: max[1] * 1000, altura: (max[1] - min[1]) * 1000 };
+  return { diametro: maior * 2000, base: min[1] * 1000, topo: max[1] * 1000, altura: (max[1] - min[1]) * 1000, pontos };
 }
 
 for (const ficha of fichas) {
@@ -47,8 +50,10 @@ for (const ficha of fichas) {
     assert.ok(Math.abs(Math.min(...todas.map((p) => p.base))) < 0.1, 'a ponta toca o chão');
     assert.ok(Math.abs(Math.max(...todas.map((p) => p.topo)) - total) < 0.3, `altura total de ${total} mm`);
     if (pecas.base) assert.ok(pecas.disco.base >= pecas.base.topo - 0.1 && pecas.disco.base - pecas.base.topo < 0.7, 'disco apoiado na base');
-    // The outer rims of some rings come down around the disk, never through it.
-    assert.ok(Math.abs(pecas.anel.base - pecas.disco.topo) < 1.2, 'anel apoiado no disco');
+    // The claws of some rings (Driger G) come down around the disk: only what is over it rests on it.
+    const sobre = pecas.anel.pontos.filter(([r]) => r < pecas.disco.diametro * 0.45).map(([, y]) => y);
+    const apoio = Math.min(...sobre) - pecas.disco.topo;
+    assert.ok(Math.abs(apoio) < 1.2, `anel apoiado no disco: ${apoio.toFixed(2)} mm`);
     assert.ok(contarTriangulos(doc) <= ORCAMENTOS.beys.triangulos);
     const nomes = doc.getRoot().listMaterials().map((m) => m.getName());
     assert.ok(nomes.includes('adesivo_chip'), 'o chip troca de arte pelo material adesivo_chip');

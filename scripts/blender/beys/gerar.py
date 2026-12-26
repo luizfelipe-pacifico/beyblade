@@ -23,7 +23,8 @@ bey = importlib.import_module(slug.replace('-', '_'))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
 grao, cor_zamac = fundicao(saida)
-M = {parte: material(nome, cor, 0.3) for parte, (nome, cor) in F['cores'].items()}
+# [material, colour] or, for chromed plastic, [material, colour, roughness, metalness].
+M = {parte: material(nome, cor, *(brilho or [0.3])) for parte, (nome, cor, *brilho) in F['cores'].items()}
 M['zamac'] = material('zamac', '#a3a7a6', 0.42, 1.0, cor_zamac, normal=grao)
 M['aco'] = material('ponta_metal', '#8f9594', 0.33, 1.0, normal=grao)
 for f in sorted(glob.glob(os.path.join(saida, 'adesivo-*.png'))):

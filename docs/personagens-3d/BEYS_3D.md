@@ -32,6 +32,7 @@ Nomes: `anel-topo`, `anel-fundo`, `base-fundo`, `base-3q`, `base-dentro`, `disco
 - Adesivo com contorno que sai da peça: recue 0,5 mm da borda.
 - Peça de lado inclinado: `matriz=eixos(...)` ou `matriz=perfil(...)` em `pecas.py`, em vez de degraus.
 - Cor da ficha da pesquisa pode estar errada (a base da Dranzer G dizia vermelho): vale a foto.
+- Plástico cromado: em `cores`, `["plastico_prata", "#cor", 0.12, 1.0]` (rugosidade e metal); sem os dois últimos é plástico comum.
 - Material novo `plastico_<cor>` precisa da cor de anime em `ACABAMENTOS_BEY` (`src/content/beys-3d.js`); o teste cobra.
 
 ## Várias sessões em paralelo (D-093)
@@ -48,6 +49,7 @@ Regras de cada sessão:
 - **Não mexa** em `comum.py`, `pecas.py`, `gerar.py`, testes e docs: peça à sessão que coordena. Precisa de outra forma de chip, disco ou motor? Escreva no seu `<slug_>.py`.
 - **Não faça commit nem push**: a sessão que coordena confere cada bey contra as fotos e commita.
 - O gerador roda um Blender por vez e espera a vez sozinho. Não abra outro servidor: a porta 5000 já está no ar.
+- **Fidelidade:** primeiro o brinquedo real, depois o anime; só o que não aparece em nenhum dos dois se completa, pelo mais provável (peça de bey da mesma geração), e fica anotado na ficha.
 - Nota do usuário esperada: 9 ou mais. Bey pela metade não é `terminar`.
 
 ## Arte original dos bit chips
@@ -68,4 +70,5 @@ Há arte para os 39 chips, das 45 beys. As fontes são as fotos da Beyblade Wiki
 
 - **Dragoon G**: pronta para a nota do usuário.
 - **Dranzer G**: pronta para a nota do usuário. Aproximações: o topo do motor e o miolo da base (peça desmontada) têm menos detalhe que o brinquedo, e os dentes da trava da base são mais rasos.
-- As outras 43: `npm run beys:fila`.
+- **Wolborg 4**: aprovada contra as dez vistas; anel cromado pela ficha.
+- As outras: `npm run beys:fila`.
