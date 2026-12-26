@@ -2,11 +2,12 @@
 // scripts/blender/arenas/cenarios.py, to assets/3d/arenas/ (with the .blend) and, optimized, public/3d/arenas/.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ARENAS_3D } from '../src/content/arenas-3d.js';
 import { candidatosBlender } from './lib/blender.js';
+import { esperarVez } from './lib/vez.js';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pasta = join(raiz, 'scripts', 'blender', 'arenas');
@@ -22,7 +23,9 @@ if (!blender) throw new Error('Blender não encontrado (docs/arte/ART.md)');
 for (const slug of arenas) {
   const saida = join(raiz, 'assets', '3d', 'arenas', slug);
   mkdirSync(saida, { recursive: true });
+  const soltarVaga = await esperarVez(join(tmpdir(), 'beyblade-blender.vez'), { avisar: () => console.log(`${slug}: esperando uma vaga do Blender...`) });
   const r = spawnSync(blender, ['-b', '--python-exit-code', '1', '--python', join(pasta, 'gerar.py'), '--', slug, saida], { encoding: 'utf8', maxBuffer: 1e8 });
+  soltarVaga();
   for (const l of `${r.stdout}\n${r.stderr}`.split('\n')) if (/^(PARTE|EXPORTADO)|Error|Traceback|File .*arenas/.test(l)) console.log(`  ${slug}: ${l}`);
   if (r.status !== 0) process.exit(1);
   const o = spawnSync(process.execPath, [join(raiz, 'scripts', 'otimizar-3d.js'), 'arenas', slug], { stdio: 'inherit' });

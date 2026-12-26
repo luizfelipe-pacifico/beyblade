@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { esperarVez, pegarVaga, primeiroDaFila, soltarVez, tentarVez, tirarSenha } from '../scripts/lib/vez.js';
@@ -57,4 +57,12 @@ test('the turn goes by order of arrival', async () => {
   await espera;
   assert.notEqual(tentarVez(arquivo, process.ppid), null);
   soltar();
+});
+
+test('every 3d generator waits for a Blender slot', () => {
+  // Regression: beys, arenas and feras skipped the queue and, next to a character, the machine ran out of memory.
+  const pasta = new URL('../scripts/', import.meta.url);
+  const geradores = readdirSync(pasta).filter((a) => /^gerar-.*3d\.js$/.test(a));
+  assert.ok(geradores.length >= 4);
+  for (const a of geradores) assert.match(readFileSync(new URL(a, pasta), 'utf8'), /await esperarVez\(/, a);
 });

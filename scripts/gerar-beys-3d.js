@@ -2,12 +2,13 @@
 // sheet, geometry in Blender (scripts/blender/beys/), optimized into public/3d/beys/.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 import { candidatosBlender } from './lib/blender.js';
 import { travar } from './lib/trava.js';
+import { esperarVez } from './lib/vez.js';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pasta = join(raiz, 'scripts', 'blender', 'beys');
@@ -34,7 +35,10 @@ for (const slug of fichas) {
   const fera = readFileSync(join(raiz, 'pesquisa-bakuten', 'feras-bit', bey.fera, 'idle.svg'), 'utf8');
   const adesivos = bey.adesivos(ficha, await sharp(Buffer.from(bey.ajuste(fera)), { density: 144 }).resize(900).png().toBuffer());
   for (const [nome, svg] of Object.entries(adesivos)) await sharp(Buffer.from(svg)).png().toFile(join(saida, `adesivo-${nome}.png`));
+  // Shares the memory slots with the characters: without it the machine ran out of memory (2026-12-26).
+  const soltarVaga = await esperarVez(join(tmpdir(), 'beyblade-blender.vez'), { avisar: () => console.log(`${slug}: esperando uma vaga do Blender...`) });
   const r = spawnSync(blender, ['-b', '--python-exit-code', '1', '--python', join(pasta, 'gerar.py'), '--', slug, saida, ...process.argv.slice(3)], { encoding: 'utf8', maxBuffer: 1e8 });
+  soltarVaga();
   for (const l of `${r.stdout}\n${r.stderr}`.split('\n')) if (/^(PECA|EXPORTADO|RENDER)|Error|Traceback|File .*beys/.test(l)) console.log(`  ${slug}: ${l}`);
   if (r.status !== 0) process.exit(1);
 }
