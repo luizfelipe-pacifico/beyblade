@@ -53,9 +53,12 @@
   }
 }
 
-/* Card do elenco (3:4): três linhas cabem na altura da janela, quatro cards na largura do centro. */
-.sel-card {
+/* Card do elenco (3:4): três linhas cabem na altura da janela, quatro cards na largura do centro.
+   Só nele: os modos e o Arcade usam o mesmo card com a largura da própria grade. */
+.sel-card[role='option'] {
   width: min(11.2vw, (100dvh - 17rem) / 4);
+}
+.sel-card {
   background: linear-gradient(160deg, #3a4470 0%, #161d38 45%, #0d1226 100%);
   box-shadow: 0 0 0 2px rgb(255 255 255 / 0.22), 0 6px 14px rgb(0 0 0 / 0.5);
   transition: transform var(--dur-ui) var(--ease-out), filter var(--dur-ui) var(--ease-out);
