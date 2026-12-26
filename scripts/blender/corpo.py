@@ -59,10 +59,10 @@ def vestir_short(bm, osso, ordem, ctx):
         f.material_index = calca
     for v in vs:
         abre = max(0.0, min(1.0, (ctx['quadril'] - v.co.z) / (ctx['quadril'] - barras[1])))
-        v.co += v.normal * (0.009 + 0.02 * abre)
-    # Plain cloth: it bridges what is under it.
+        v.co += v.normal * (0.013 + 0.02 * abre)
+    # Plain loose cloth: it bridges what is under it and never draws the body (D-115), also over a thick thigh.
     dentro = [v for v in vs if not v.is_boundary]
-    for _ in range(45):
+    for _ in range(140):
         bmesh.ops.smooth_vert(bm, verts=dentro, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     bm.normal_update()
     # The skin well inside the shorts is never seen: it goes, so it cannot come through.

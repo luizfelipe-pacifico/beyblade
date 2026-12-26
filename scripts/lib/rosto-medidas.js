@@ -70,10 +70,12 @@ export function medirRosto(partes) {
   const vs = (tris) => tris.flatMap((p) => p.tri);
   const pele = de('pele', 'pele_sombra');
   const iris = vs(de('olho'));
-  const labios = vs(de('boca'));
-  if (!iris.length || !labios.length) throw new Error('modelo sem olho ou boca separados');
+  if (!iris.length) throw new Error('modelo sem olho separado');
   const [meio, fim] = extremos(iris, 'y');
   const olhos = (meio + fim) / 2;
+  // A mark on the forehead may be drawn in the same color as the lips (the scar of Daichi).
+  const labios = vs(de('boca').filter((p) => p.tri.every((v) => v.y < olhos)));
+  if (!labios.length) throw new Error('modelo sem boca separada');
   const queixo = extremos(vs(pele), 'y')[0];
   const topo = extremos(vs(de('raspado', 'pele')), 'y')[1];
   const boca = extremos(labios, 'y').reduce((a, b) => a + b) / 2;

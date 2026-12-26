@@ -1,3 +1,5 @@
 {
-  "ray-kon": { "nariz": 0.45, "boca": 0.62, "altura": 0.55, "olho": 0.32, "entre_olhos": 0.95, "largura_boca": 0.26, "maxilar": 0.75, "queixo": 0.5 }
+  "ray-kon": { "nariz": 0.45, "boca": 0.62, "altura": 0.55, "olho": 0.32, "entre_olhos": 0.95, "largura_boca": 0.26, "maxilar": 0.75, "queixo": 0.5 },
+  "daichi-sumeragi": { "nariz": 0.29, "boca": 0.56, "altura": 0.45, "olho": 0.35, "entre_olhos": 0.58, "largura_boca": 0.41, "maxilar": 0.85, "queixo": 0.54 },
+  "tala": { "olho": 0.31, "entre_olhos": 0.68, "largura_boca": 0.17 }
 }

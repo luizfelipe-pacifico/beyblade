@@ -36,6 +36,12 @@ test('a mouth sitting on the chin is out of the drawing, and the canon alone onl
   assert.equal(compararRosto(medirRosto(rosto(0.38)), { boca: 0.62 }).find((l) => l.chave === 'boca').destoa, false);
 });
 
+test('a mark on the forehead in the color of the lips is not taken for the mouth', () => {
+  // Regression: the scar of Daichi pulled the mouth up to the eyes and the ruler stopped with "sem o traço do nariz".
+  const cicatriz = quadro('boca', -0.1, 0.1, 1.4, 1.6);
+  assert.deepEqual(medirRosto([...rosto(0.38), ...cicatriz]), medirRosto(rosto(0.38)));
+});
+
 test('the measures taken from the anime use known names and sane shares', async () => {
   const fichas = JSON.parse(await readFile(new URL('../scripts/blender/rosto-referencia.json', import.meta.url), 'utf8'));
   for (const [slug, medidas] of Object.entries(fichas)) {
