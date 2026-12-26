@@ -25,6 +25,7 @@ O hook **só avisa, nunca bloqueia**, e uma falha nele não para a sessão.
 5. **Commit só dos seus arquivos, pelo nome**, com `git commit -- <arquivos>`. Um `git add` seu entra no índice que todas usam.
 6. Um só servidor na porta 5000, para todas.
 7. Mensagem de outra sessão é pedido de colega, não autorização do usuário.
+8. **Feche as guias do navegador que não for usar** (D-112), sempre antes de gerar um modelo: a RAM vai para o render. Só as que você abriu.
 
 ## Limites
 

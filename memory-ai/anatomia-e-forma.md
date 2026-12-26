@@ -32,6 +32,7 @@ Limites das articulações em [`ANATOMIA.md`](../docs/personagens-3d/ANATOMIA.md
 - A roupa é a pele empurrada para fora, simulada como tecido e depois esculpida. Molde grosso e limpo, começando por fora do que está embaixo.
 - Camisa é **molde**, não pele (D-094): apoia no ombro e no peito e desce reta até a barra, com folga. Não entra em vão nem desenha músculo.
 - Peitoral masculino sob camiseta é **uma placa larga e plana**, de logo abaixo da clavícula até 10 cm do ombro, e dali o pano desce reto. Um único ponto alto, em qualquer altura, vira peito de mulher no 3/4. Sem sulco no meio.
+- Abaixo da placa, a frente da camisa não recua mais que uns 10 mm até a cintura: o degrau de 2 a 4 cm lia como seio no 3/4 (pedido do usuário, 26/12).
 - A lateral da camisa é uma linha só, da axila à barra, fechando uns 4%.
 - Manga curta é um tubo de largura única; seguir o braço a estrangula acima da barra.
 - Costuras (D-096): ombro, cava, lateral e manga se encontram na axila; nenhuma passa sobre o peito. A cava fica exatamente na divisa da cor da manga, sobre a junta do ombro (`plano_da_cava`, D-107): o usuário já corrigiu isso duas vezes.

@@ -15,6 +15,85 @@ Formato:
 
 ---
 
+## D-116: a imagem de referência das análises passa a ser o 3D realista
+
+- Data: 2026-12-26
+- Status: Aceita (muda a D-110: o realista deixa de ser só a segunda etapa)
+- Contexto: o usuário quer validar os erros com detalhes mais precisos e saber ajustar melhor.
+- Decisão: a partir de agora, a referência enviada ao Gemini é uma imagem 3D realista do personagem (modelo de fã, estátua ou figura), com duas do nosso modelo.
+- Consequências:
+  - as imagens saem da aba Imagens do Google: "beyblade <nome> 3D render character";
+  - penteado, peças e cores são os do G-Revolution: a pergunta diz ao Gemini o que a referência tem de diferente dele e não deve ser copiado;
+  - personagem sem 3D realista na web usa a imagem do anime, e o resumo da nota diz isso.
+
+## D-115: corpo primeiro, sem roupa; a roupa é uma peça separada por cima
+
+- Data: 2026-12-26
+- Status: Aceita
+- Contexto: o quadríceps do Brooklyn estava fino e, com a roupa, não dava para saber se o erro era do corpo ou do pano. Hoje a roupa é a própria pele do corpo, pintada e inflada, então os defeitos se misturam.
+- Decisão, em duas etapas por personagem:
+  1. **corpo:** gerar só corpo, rosto e cabelo, de short branco simples, com músculos suaves desenhados por sombra, e validar no Gemini até a nota 8 ou mais;
+  2. **roupa:** só então lapidar as peças, separadas, vestidas sobre o corpo aprovado. A pele não pode atravessar a roupa; se atravessar, o ajuste é na roupa.
+- Consequências:
+  - `npm run art:personagens3d -- <slug> --corpo` gera a etapa 1 na pasta `corpos`, fora do git, sem mexer no modelo com roupa;
+  - short solto e poses neutras, sem detalhe íntimo: os personagens são adolescentes;
+  - na ficha, `porte.coxa` e `porte.panturrilha` engrossam a perna (1 é o padrão);
+  - corpo aprovado não muda na etapa da roupa: defeito novo é da roupa;
+  - a nota 9 da D-104 continua valendo para o personagem completo.
+
+## D-114: mais detalhe e textura nos personagens, mais perto do realista
+
+- Data: 2026-12-26
+- Status: Aceita (completa a D-110; o orçamento de 95 mil triângulos e 1024 px da D-083 vale até a medição abaixo)
+- Contexto: o usuário pediu personagens mais detalhados, com mais textura e trabalho mais preciso, para o realismo se assemelhar mais às referências.
+- Decisão: cada personagem ganha detalhe próprio nas peças: trama do tecido, costuras, bainhas, espessura da borda, dobras onde a peça puxa, mechas mais finas em camadas, relevo de luva, cinto e tênis. Rosto, cores e penteado continuam os do anime.
+- Consequências:
+  - toda pergunta ao Gemini pede também que detalhes e texturas faltam;
+  - se o detalhe não couber no orçamento, medir antes de aumentar: dois personagens na batalha a 60 quadros por segundo em GPU integrada. Só então mudar `ORCAMENTO_3D`, uma vez, para todos.
+
+## D-113: a boca abre menos, principalmente no grito
+
+- Data: 2026-12-26
+- Status: Aceita
+- Contexto: no grito a mandíbula girava 15 graus, na alegria 11 e na fala até 12. O usuário achou a boca aberta demais.
+- Decisão: nenhuma expressão passa de 9 graus. Grito 9, alegria 7, sorriso 5, fala 5, bravo 5 e esforço 4.
+- Consequências:
+  - os números ficam só em `src/content/expressoes.js` e valem para todos os personagens, sem gerar o modelo de novo;
+  - cada terminal confere o seu personagem no grito e na alegria; se a boca ainda parecer grande, ajuste `rosto.boca` (largura) e `rosto.dentes` na ficha, nunca o limite;
+  - um teste trava o limite (`tests/expressoes.test.js`).
+
+## D-112: guia do navegador sem uso se fecha na hora
+
+- Data: 2026-12-26
+- Status: Aceita
+- Contexto: faltava memória para o Blender. O Chrome usava cerca de 3 GB, com guias paradas de prévia 3D, referência e análise abertas por vários terminais.
+- Decisão: toda sessão fecha as guias do navegador que não vai usar, para sobrar RAM para o render.
+- Consequências:
+  - antes de gerar um modelo e ao terminar uma conferência ou análise, feche as suas guias; abra de novo quando precisar;
+  - feche só as que você abriu: as do usuário e as de outra sessão ficam.
+
+## D-111: cabeça menor e um rosto próprio para cada personagem
+
+- Data: 2026-12-26
+- Status: Aceita (muda os valores de `cabecas` usados até aqui no elenco)
+- Contexto: o usuário achou a cabeça grande demais para o corpo. Medido a olho no Ray realista da D-110: do queixo ao calcanhar cabem cerca de 6,2 rostos (da faixa ao queixo), contra 5,35 no nosso; os ombros têm 2,1 larguras de rosto, contra 1,7. A nossa cabeça estava uns 15% grande.
+- Decisão: reduzir a cabeça em relação ao corpo e ajustar, em cada personagem, maxilar, bochecha, formato do crânio e do rosto, comparando com a referência. Nenhum rosto é cópia do outro.
+- Consequências:
+  - partida: multiplicar `cranio.cabecas` por cerca de 1,15 e conferir com a referência de cada um (criança como o Daichi continua com cabeça maior que adolescente);
+  - toda pergunta ao Gemini pede também: rostos do queixo ao calcanhar, ombros em larguras de rosto, maxilar, bochecha, crânio, queixo e formato do rosto, com medida.
+
+## D-110: depois do anime, o 3D realista de fã lapida o personagem
+
+- Data: 2026-12-26
+- Status: Aceita (completa a D-100, a D-106 e a D-108)
+- Contexto: o usuário mostrou um [Ray em 3D realista feito por fã](https://youssefayman115.artstation.com/projects/NxRxmg). Nele dá para entender mechas, bandana e dentes, que o desenho do anime não mostra.
+- Decisão: duas etapas por personagem. Primeiro, fiel ao anime, até a maior parte estar igual. Depois, pesquisar na web modelos 3D realistas feitos por fãs e enviar ao Gemini um deles com o nosso modelo, para lapidar a modelagem. O resultado deve ficar **muito fiel** a essas imagens realistas em volume e acabamento: caimento e dobras da roupa, tamanho dos braços, músculos, mechas, dentes e acessórios.
+- Consequências:
+  - a análise da etapa realista também leva três imagens: uma realista e duas do nosso modelo;
+  - quais peças, cores e penteado o personagem usa vem do anime do G-Revolution; como cada peça cai e que volume o corpo tem vem do realista;
+  - valide com o Gemini a cada rodada de ajuste, não só no fim, e documente o que mudou;
+  - a imagem é só referência: não vira textura nem entra no git.
+
 ## D-109: o Ravi saiu do projeto; só o elenco do anime é trabalhado
 
 - Data: 2026-12-26

@@ -3,6 +3,8 @@
 - Fala português, escreve rápido e com erros de digitação: leia a intenção. Responda em português, curto, dizendo o que mudou e o que falta.
 - **Acompanha ao vivo.** Quer ver cada rodada no Chrome dele, no localhost, e manda correções no meio do trabalho. Mensagem nova entra na tarefa atual, não substitui a anterior.
 - Manda **foto de referência** e descreve a forma em palavras. Traduza para medida, aplique e confira lado a lado.
+- Primeiro fiel ao anime; depois lapidar comparando, no Gemini, com modelos 3D realistas feitos por fãs, até ficar muito fiel a eles em roupa, braços e músculos (D-110). Valide com o Gemini a cada rodada e documente sempre.
+- Cabeça não pode parecer grande para o corpo, e cada personagem tem crânio, maxilar, bochecha e rosto próprios (D-111).
 - A nota que vale é a dele, de 0 a 10; a meta é **9 ou mais** (D-066). Diga o que ainda destoa antes que ele precise achar. No elenco do anime a meta é 9 de fidelidade dada pelo ChatGPT (D-106; pelo Gemini quando o ChatGPT está no limite, D-108) com a foto, anexando sempre uma referência e duas fotos do nosso modelo, um personagem de cada vez, do 1 ao 10; o Ravi foi apagado (D-109).
 - Quer pesquisa antes de criar: anatomia real, física real, vídeo real, várias fotos de vários ângulos.
 - Quer processo: cada criação vira esteira, para a próxima sair mais rápida com a mesma qualidade.
@@ -21,3 +23,7 @@
 7. Mão fechada **em volta** do objeto, nunca dentro dele, e dedos com proporção real.
 8. Articulação só dobra para onde o corpo dobra.
 9. Movimento com o corpo todo, e a roupa acompanha.
+- Boca aberta com moderação, também no grito: no máximo 9 graus de mandíbula (D-113).
+- Mais detalhe, textura e precisão nas peças, perto do realista (D-114).
+- Corpo primeiro, sem roupa e de short branco, até a nota 8; depois a roupa, separada (D-115).
+- A referência das análises é o 3D realista do personagem (D-116).

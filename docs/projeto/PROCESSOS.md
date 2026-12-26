@@ -34,6 +34,16 @@ O passo a passo, com comando e critério de cada etapa, está em [`memory-ai/est
 
 No limite de anexos do ChatGPT, siga este mesmo ciclo no Gemini e anote na nota quem avaliou (D-108).
 
+**Ordem de trabalho (D-115):** primeiro o corpo, o rosto e o cabelo, de short branco (`npm run art:personagens3d -- <slug> --corpo`), até a nota 8 no Gemini. Depois a roupa, separada, sobre o corpo aprovado. A pergunta da etapa do corpo cobre proporção, ombros, peito, abdome, braços, quadríceps, panturrilhas, mãos, pés, crânio, rosto e cabelo, e avisa que a falta de roupa é proposital.
+
+**Referência realista (D-110, D-116),** em toda análise, desde a primeira:
+
+1. Procure na aba Imagens do Google "beyblade <nome> 3D render character" (ArtStation, figuras, esculturas). A busca de texto não acha.
+2. Em conversa nova no Gemini, envie uma imagem realista e duas do nosso modelo (corpo e rosto).
+3. Pergunte o que falta para a modelagem ficar mais real: caimento e dobras da roupa, tamanho dos braços, músculos, mechas, dentes e acessórios. Pergunte sempre também a proporção da cabeça com o corpo (rostos do queixo ao calcanhar, ombros em larguras de rosto) e o formato do crânio, do rosto, do maxilar, da bochecha e do queixo (D-111). Pergunte também que detalhes e texturas faltam (D-114) e se a boca aberta está grande demais (D-113). Peça medidas.
+4. Ajuste para ficar muito fiel ao realista em volume e caimento, sem trocar peça, cor ou penteado do anime.
+5. Gere, confira no Chrome e envie de novo ao Gemini. Repita, anotando nota, avaliador e o que mudou.
+
 Vale para o elenco do G-Revolution (D-100). O login é do usuário; a sessão usa a aba do Chrome dele.
 
 0. **Referência primeiro (D-100).** Buscar na web fotos do personagem no Beyblade G-Revolution (corpo inteiro, rosto, costas) e guardar fora do repositório. Toda pergunta leva a foto e o nosso modelo e pede **o que difere da foto**, nunca "o que melhorar", com uma nota de semelhança de 0 a 10. Repetir em conversa nova até a nota 9 (D-104). Anexar **uma** arte de referência e as fotos do nosso modelo, conferindo as miniaturas antes de enviar.
