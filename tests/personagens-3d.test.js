@@ -1073,17 +1073,27 @@ test('a folded cuff goes around the arm without the skin coming through it', asy
 
 test('a quilted jacket has its seams on the cloth, evenly apart', async () => {
   // Regression: a seam went from the trunk to the sleeve, and stretched like a string with the arms up.
-  for (const { slug, raiz, vertices } of await modelos()) {
-    const corpo = raiz.listNodes().find((n) => n.getSkin());
-    const bracos = new Set(corpo.getSkin().listJoints().flatMap((j, i) => (/^(upper|lower)arm_/.test(j.getName()) ? [i] : [])));
-    for (const prim of corpo.getMesh().listPrimitives().filter((q) => q.getMaterial().getName() === 'jaqueta_linha')) {
-      const [jun, pes, ind] = [prim.getAttribute('JOINTS_0'), prim.getAttribute('WEIGHTS_0'), prim.getIndices()];
-      const braco = (i) => { const w = pes.getElement(i, []); return jun.getElement(i, []).reduce((t, j, k) => t + (bracos.has(j) ? w[k] : 0), 0); };
+  // Measured as it is seen, with the arms up: the seam of the armhole does cross from one to the other.
+  const { Matrix4, Vector3 } = await import('three');
+  for (const { slug, raiz, posar, no, vertices } of await modelos()) {
+    posar('festejando', 0);
+    const pele = raiz.listNodes().find((n) => n.getSkin()).getSkin();
+    const ossos = pele.listJoints().map((j, i) => new Matrix4().fromArray(no(j.getName()).getWorldMatrix())
+      .multiply(new Matrix4().fromArray(pele.getInverseBindMatrices().getElement(i, []))));
+    let fio = 0;
+    for (const prim of raiz.listNodes().find((n) => n.getSkin()).getMesh().listPrimitives().filter((q) => q.getMaterial().getName() === 'jaqueta_linha')) {
+      const [pos, jun, pes, ind] = [...['POSITION', 'JOINTS_0', 'WEIGHTS_0'].map((n) => prim.getAttribute(n)), prim.getIndices()];
+      const ponto = (i) => {
+        const [p, w] = [new Vector3(...pos.getElement(i, [])), pes.getElement(i, [])];
+        return jun.getElement(i, []).reduce((s, j, k) => s.addScaledVector(p.clone().applyMatrix4(ossos[j]), w[k]), new Vector3());
+      };
+      const repouso = (a, b) => new Vector3(...pos.getElement(a, [])).distanceTo(new Vector3(...pos.getElement(b, [])));
       for (let t = 0; t < ind.getCount(); t += 3) {
-        const v = [0, 1, 2].map((k) => braco(ind.getScalar(t + k)));
-        assert.ok(Math.max(...v) - Math.min(...v) < 0.6, `${slug}: a seam ties the sleeve to the trunk`);
+        const v = [0, 1, 2].map((k) => ind.getScalar(t + k));
+        for (let k = 0; k < 3; k++) fio = Math.max(fio, ponto(v[k]).distanceTo(ponto(v[(k + 1) % 3])) - repouso(v[k], v[(k + 1) % 3]));
       }
     }
+    assert.ok(fio < 0.06, `${slug}: a seam stretches ${(fio * 100).toFixed(1)} cm between the sleeve and the trunk`);
     const linhas = ['spine_01', 'spine_02', 'spine_03'].flatMap((o) => vertices('jaqueta_linha', o, 0.5)).map((p) => p.y).sort((x, y) => x - y);
     if (!slug.startsWith('prova-baixa')) continue; // the dummy with `gomos`
     assert.ok(linhas.length > 100 && linhas.at(-1) - linhas[0] > 0.15, `${slug}: no quilted seams on the trunk`);

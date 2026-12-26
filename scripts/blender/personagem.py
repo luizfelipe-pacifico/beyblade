@@ -1086,6 +1086,10 @@ class Costura:
         total = sum(w for _, w in perto)
         return [(k, w / total) for k, w in perto]
 
+    def no_braco(self, dono):
+        """How much of a point follows the arm, from 0 (trunk) to 1."""
+        return sum(g.weight * w for k, w in dono for g in self.corpo.data.vertices[k].groups if self.nomes[g.group].startswith(('upperarm_', 'lowerarm_')))
+
     def pesar(self, obj, donos):
         me = self.corpo.data
         for i, v in enumerate(donos):
@@ -1103,17 +1107,20 @@ class Costura:
         if len(acertos) < 2:
             return
         bm = bmesh.new()
-        me, pares, donos = self.corpo.data, [], []
+        pares, donos = [], []
         n = len(acertos)
         for i, (p, nor, idx, _) in enumerate(acertos):
             tang = (acertos[min(n - 1, i + 1)][0] - acertos[max(0, i - 1)][0]).normalized()
             lado = tang.cross(nor).normalized()
             larg = largura / 2 * (max(0.12, math.sin(math.pi * (i + 0.35) / (n - 0.3))) if afina else 1)
             pares.append([bm.verts.new(p + nor * 0.0026 + lado * k * larg) for k in (1, -1)])
-            v = min(me.polygons[idx].vertices, key=lambda j: (me.vertices[j].co - p).length)
-            donos += [v, v]
+            donos += [self.dono(idx, p)] * 2  # as the cloth under it: from one vertex alone, it stretched twice as much
+        braco = [self.no_braco(d) for d in donos[::2]]
         for i, ((a, b), (c, d)) in enumerate(zip(pares, pares[1:])):
             if tracejado and i % 2:
+                continue
+            # In the hollow of the armpit it jumps from the trunk to the sleeve: joined, it was a string with the arm up.
+            if abs(braco[i] - braco[i + 1]) > 0.4:
                 continue
             f = bm.faces.new((a, c, d, b))
             f.normal_update()
@@ -1209,17 +1216,14 @@ def costuras(co, ctx):
         return [h for i, h in ((i % len(volta), volta[i % len(volta)]) for i in range(corte, corte + len(volta))) if i not in vao]
     co.pesponto('barra_ponto', volta_(hem - ctx['queda'] + 0.018), 'jaqueta_ponto')
     # Quilted jacket: seams across the body and around the sleeves, evenly apart.
-    bracos_ = {g.index for g in co.corpo.vertex_groups if g.name.startswith(('upperarm_', 'lowerarm_'))}
-
-    def no_braco_(face):
-        vs = [co.corpo.data.vertices[j] for j in co.corpo.data.polygons[face].vertices]
-        return sum(sum(g.weight for g in v.groups if g.group in bracos_) for v in vs) / len(vs) > 0.4
+    def no_braco_(h):
+        return co.no_braco(co.dono(h[2], h[0])) > 0.5
 
     def pedacos_(acertos, serve):
         """A seam stays on its own part: from the sleeve to the trunk it stretched like a string with the arm up."""
         partes = [[]]
         for h in acertos:
-            if h[0] is None or not serve(h[2]):
+            if h[0] is None or not serve(h):
                 partes.append([])
             else:
                 partes[-1].append(h)
@@ -1228,7 +1232,7 @@ def costuras(co, ctx):
         k = (i + 1) / (ctx['traje']['gomos'] + 1)
         z0 = hem - ctx['queda'] + 0.018
         volta = volta_(z0 + (ctx['osso']('upperarm_l')[0].z - 0.05 - z0) * k)
-        for j, pedaco in enumerate(pedacos_(volta, lambda face: not no_braco_(face))):
+        for j, pedaco in enumerate(pedacos_(volta, lambda h: not no_braco_(h))):
             co.traco(f'gomo{i}_{j}', pedaco, 0.005, 'jaqueta_linha', False)
         for l in 'lr':
             anel_ = [co.no_osso(f'upperarm_{l}', 0.42 + 0.5 * k, g) for g in lin(0, 360, 60)]

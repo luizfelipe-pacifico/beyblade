@@ -28,4 +28,4 @@ Atualizado em 2026-12-25. Reescreva a cada tarefa; o histórico fica no git.
 - Pergunta sem resposta: dar volume ao olho, mantendo o tamanho de anime? Recomendação: sim.
 
 - **Avaliador do elenco: ChatGPT (D-106)**, no lugar do Gemini. Tyson em andamento: melhor nota válida 7,4; o modelo atual (cabeça maior, tufo mais lateral, gola alta, manga curta de forro branco) ainda está sem nota, porque a conta chegou ao limite de anexos em 2026-12-26. As notas do Gemini (até 6,8) não contam.
-- **Prova do gerador** (`npm run art:prova`): o boneco `prova-baixa` leva as opções novas (`gomos`, `punho_vira`, `dentes`, `boca`). Costura que passa da manga para o tronco estica como fio com o braço no alto: use `pedacos_`.
+- **Prova do gerador** (`npm run art:prova`): o boneco `prova-baixa` leva as opções novas (`gomos`, `punho_vira`, `dentes`, `boca`). Costura que passa da manga para o tronco estica como fio com o braço no alto: `traco` já a corta ali. A simulação de pano varia entre gerações: rode a prova umas três vezes antes de dizer que um teste de costura ou de pano passa.
