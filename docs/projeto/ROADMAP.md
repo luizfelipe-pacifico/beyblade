@@ -55,7 +55,7 @@ Responder: **é divertido?** Gráficos simples (círculos) e números de teste.
 Uma partida **com cara de produto final**, de ponta a ponta, com 2 personagens.
 
 - ✅ Seleção no estilo do Street Fighter 6, com cards 3:4 dos bladers e fotos 1:1 das beys 3D (D-133)
-- 🔄 Paisagens 4:3 das arenas na escolha de arena: 6 de 11 (D-133)
+- ✅ Paisagens 4:3 dos 11 cenários na escolha de arena (D-133); os 6 estádios da ROM seguem com o desenho do prato
 - ✅ Fluxo D-005: modo → seleção de personagem → seleção de bey → arena → entrada → lançamento → batalha → resultado
 - ✅ Tyson (Dragoon) e Kai (Dranzer) completos: dados e atributos das peças extraídos da ROM, retratos do PS1, sprites de caminhada do GBA (D-007, D-040)
 - ✅ Fase de lançamento no ritmo, estilo Beyblade Burst app: mira, 10 batidas, energia e Lançamento Perfeito (D-049, [`LAUNCH.md`](../jogo/LAUNCH.md)); ⬜ efeito do lançador e do ripcord de cada personagem (D-010)
