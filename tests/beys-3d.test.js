@@ -191,6 +191,8 @@ test('each bey takes its own chip art, and none when this PC does not have it (D
   const indice = chipsDasBeys(fichas, ['dragoon']);
   assert.deepEqual(indice, { 'dragoon-s': 'dragoon' });
   assert.equal(arteDoChip(indice, 'dragoon-s'), '/3d/chips/dragoon.webp');
+  const lobos = ['wolborg-2', 'wolborg-4'].map((id) => ({ id, pecas: { bit_chip: 'bit-chip/wolborg' } }));
+  assert.deepEqual(chipsDasBeys(lobos, ['wolborg', 'wolborg-2']), { 'wolborg-2': 'wolborg-2', 'wolborg-4': 'wolborg' });
   for (const [i, bey] of [[indice, 'dragoon-g'], [null, 'dragoon-s'], [indice, 'toString']]) assert.equal(arteDoChip(i, bey), null);
 });
 

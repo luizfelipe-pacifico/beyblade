@@ -7,7 +7,8 @@ export const RAIO_CHIP = 123 / 128;
 export function chipsDasBeys(fichas, prontos) {
   const tem = new Set(prontos);
   return Object.fromEntries(fichas
-    .map((f) => [f.id, f.pecas?.bit_chip?.split('/').pop()])
+    // Art named after the bey itself wins: Wolborg 2 has the same wolf of the Wolborg 4 with a purple rim.
+    .map((f) => [f.id, tem.has(f.id) ? f.id : f.pecas?.bit_chip?.split('/').pop()])
     .filter(([, chip]) => tem.has(chip))
     .sort(([a], [b]) => a.localeCompare(b)));
 }

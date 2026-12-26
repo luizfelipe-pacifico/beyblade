@@ -98,7 +98,7 @@ Regras de cada sessão:
 
 A arte real de cada chip só existe no PC do usuário (D-092). O `.glb` versionado leva um desenho nosso; se houver arte local, a prévia a põe por cima ao carregar (`trocarChip` em `src/render/bey-3d.js`).
 
-1. Recortar o adesivo num quadrado, com o círculo tocando as bordas e o nome embaixo: `assets-usuario/feras-bit/original/<chip>.png`. O nome é o do chip em `pesquisa-bakuten/pecas/bit-chip/`.
+1. Recortar o adesivo num quadrado, com o círculo tocando as bordas e o nome embaixo: `assets-usuario/feras-bit/original/<chip>.png`. O nome é o do chip em `pesquisa-bakuten/pecas/bit-chip/`; um arquivo com o slug da bey vale só para ela (a Wolborg 2 tem o lobo da Wolborg 4 com a borda roxa).
 2. `npm run art:feras-bit [-- <chip>]`: amplia 4× com o Real-ESRGAN (modelo de anime), recorta o círculo e grava `public/3d/chips/`, com o índice de qual bey usa qual chip. Sem o Real-ESRGAN, só amplia.
 
 Há arte para os 39 chips, das 45 beys. As fontes são as fotos da Beyblade Wiki. Pontos fracos, à espera de foto melhor:
