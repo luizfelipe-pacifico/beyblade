@@ -85,4 +85,5 @@ Há arte para os 39 chips, das 45 beys. As fontes são as fotos da Beyblade Wiki
 - **Dranzer V**: aprovada contra as treze vistas; a ponta sai com o lado plano para baixo, como na foto lateral.
 - **Dranzer V2**: aprovada contra as oito vistas, com o Cross Surviver.
 - **Driger V**: aprovada contra as oito vistas, na versão branca com os adesivos completos.
+- **Galeon 2**: aprovada contra as quinze vistas, com fotos do brinquedo e quadros do anime.
 - As outras: `npm run beys:fila`.
