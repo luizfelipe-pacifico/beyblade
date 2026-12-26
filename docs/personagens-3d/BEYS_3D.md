@@ -71,4 +71,6 @@ Há arte para os 39 chips, das 45 beys. As fontes são as fotos da Beyblade Wiki
 - **Dragoon G**: pronta para a nota do usuário.
 - **Dranzer G**: pronta para a nota do usuário. Aproximações: o topo do motor e o miolo da base (peça desmontada) têm menos detalhe que o brinquedo, e os dentes da trava da base são mais rasos.
 - **Wolborg 4**: aprovada contra as dez vistas; anel cromado pela ficha.
+- **Draciel G**: aprovada contra as sete vistas, depois de uma volta (contorno do anel, adesivos traçados da foto, cúpula da base).
+- **Driger G**: aprovada contra as nove vistas; as garras do anel passam do disco.
 - As outras: `npm run beys:fila`.
