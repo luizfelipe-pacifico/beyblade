@@ -130,6 +130,35 @@ for (const slug of ['black-dranzer', 'dranzer-f']) {
   });
 }
 
+// Bug: the R of the Draciel F Spin Gear was upside down (and less than half the size of the photo).
+for (const [slug, raio, altura] of [['draciel-f', 9.2, 16.25], ['driger-f', 9.2, 15.15]]) {
+  test(`${slug}: the R sunk in the Spin Gear stands up and is not mirrored`, async () => {
+    const doc = await io.read(new URL(`public/3d/beys/${slug}.glb`, raiz).pathname);
+    const no = doc.getRoot().listNodes().find((n) => n.getName() === 'nucleo');
+    const m = no.getWorldMatrix();
+    const pontos = [];
+    for (const p of no.getMesh().listPrimitives()) {
+      const pos = p.getAttribute('POSITION');
+      for (let i = 0; i < pos.getCount(); i++) {
+        const [a, b, c] = pos.getElement(i, []);
+        const [x, y, z] = [0, 1, 2].map((k) => (m[k] * a + m[4 + k] * b + m[8 + k] * c + m[12 + k]) * 1000);
+        // Blender 300 degrees is (0.5, 0.87) on the glTF floor; "lado" grows to the right of who looks at it.
+        const fora = x * 0.5 + z * 0.866;
+        const lado = x * 0.866 - z * 0.5;
+        if (fora > raio - 1 && fora < raio - 0.6 && Math.abs(lado) < 2.2 && Math.abs(y - altura) < 2.6) pontos.push([lado, y]);
+      }
+    }
+    assert.ok(pontos.length > 8, 'letra ausente');
+    const ys = pontos.map((q) => q[1]);
+    const faixa = (y) => pontos.filter((q) => Math.abs(q[1] - y) < 0.15).map((q) => q[0]);
+    const [pe, topo] = [faixa(Math.min(...ys)), faixa(Math.max(...ys))];
+    const vao = (q) => { const o = q.toSorted((a, b) => a - b); return Math.max(...o.slice(1).map((v, i) => v - o[i])); };
+    assert.ok(Math.abs(Math.min(...pe) - Math.min(...topo)) < 0.25, 'letra espelhada');
+    assert.ok(Math.max(...pe) > Math.max(...topo) + 0.4, 'letra de ponta-cabeça');
+    assert.ok(vao(pe) < Math.max(...topo) - Math.min(...topo));
+  });
+}
+
 test('finishes only recolour materials that exist in some model', () => {
   for (const m of Object.keys(ACABAMENTOS_BEY.anime.materiais)) assert.ok(materiais.has(m), m);
 });

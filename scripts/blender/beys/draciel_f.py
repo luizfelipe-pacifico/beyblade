@@ -191,7 +191,7 @@ def fazer_nucleo(F, M):
     for sx in (1, -1):
         for sy in (1, -1):
             p.placa(horario([(sy * y, sx * x) for x, y in q]), z0, z0 + 1.35, mat, (), 0.28, 2)
-    p.torno([(0, z0 + 0.5), (6.5, z0 + 0.5), (6.5, z0 + 1.4), (rt, z0 + 1.4), (rt, z1 - 0.2), (rt - 0.2, z1), (0, z1)], mat, 96)
+    tambor = p.torno([(0, z0 + 0.5), (6.5, z0 + 0.5), (6.5, z0 + 1.4), (rt, z0 + 1.4), (rt, z1 - 0.2), (rt - 0.2, z1), (0, z1)], mat, 96)
     p.torno([(0, z1), (rs, z1), (rs, z2 - 0.2), (rs - 0.2, z2), (0, z2)], mat, 96)
     p.adesivo(circulo(n['adesivo'], 96), z2 + 0.02, M['adesivo_nucleo'], uv_de(128, n['adesivo'] / 124))
     ax, ay = n['asa']
@@ -201,11 +201,14 @@ def fazer_nucleo(F, M):
         p.placa(rot([(8.2, 2.6), (9.9, 2.6), (9.9, 4.6), (8.2, 4.6)]), z0 + 1.2, z0 + 3.4, mat, (), 0.25, 2)
         # Ramps of the drum that hold the ring.
         p.placa(horario(rot(arco(rt + 0.75, 212, 262) + arco(rt - 0.3, 264, 208))), z1 - 1.5, z1 - 0.1, mat, (), 0.3, 2)
-        p.placa(horario(rot(arco(rt + 0.55, 272, 318) + arco(rt - 0.3, 322, 270))), z1 - 2.6, z1 - 1.2, mat, (), 0.3, 2)
-        # The R of right spin, molded on the drum.
-        m = eixos(300 + s, rt - 0.12, z0 + 3.1, 90)
-        letra = lambda q: horario([(-v, u) for u, v in q])
-        p.placa(letra([(-0.65, -0.9), (-0.3, -0.9), (-0.3, -0.15), (0, -0.15), (0.3, -0.9), (0.7, -0.9), (0.35, -0.1), (0.6, 0.1), (0.6, 0.7), (0.4, 0.9), (-0.65, 0.9)]), -0.2, 0.32, mat, [letra([(-0.3, 0.15), (0.25, 0.15), (0.25, 0.6), (-0.3, 0.6)])], 0.05, 1, matriz=m)
+        p.placa(horario(rot(arco(rt + 0.55, 272, 318) + arco(rt - 0.3, 322, 270))), z1 - 1.5, z1 - 0.1, mat, (), 0.3, 2)
+    # The R of right spin, sunk in the drum; it stands up when the tip points down.
+    letra = lambda q: horario([(v * 1.62, -u * 1.62) for u, v in q])
+    r_fora = letra([(-1.0, -1.25), (-0.4, -1.25), (-0.4, -0.25), (0.05, -0.25), (0.45, -1.25), (1.1, -1.25), (0.65, -0.05), (0.95, 0.3), (0.95, 0.9), (0.6, 1.2), (-1.0, 1.2)])
+    corte = Peca('corte')
+    for s in (0, 180):
+        corte.placa(r_fora, -0.7, 1.5, mat, [letra([(-0.4, 0.25), (0.35, 0.25), (0.35, 0.72), (-0.4, 0.72)])], 0.01, 1, matriz=eixos(300 + s, rt, z0 + 3.5, 90))
+    cortar(tambor, corte)
     return p.juntar()
 
 

@@ -35,6 +35,7 @@ Muitas beys saíram do mesmo molde. Antes de modelar uma peça, veja se ela já 
 | Motor Right EG | `driger_g.py` |
 | Discos Eight Balance, Eight Heavy, Eight Wide | `draciel_f.py`, `black_dranzer.py`, `dragoon_f.py` |
 | Discos Ten Wide e Ten Balance | `dragoon_v.py`; `comum.py` com a ficha da `driger-v2` |
+| Spin Gear direito e base Full Auto Clutch | `driger_f.py` |
 | Spin Gear direito de eixo livre | `dranzer_s.py` |
 | Spin Gear direito com esfera de metal | `draciel_f.py` |
 | Spin Gear direito com trocador de três pontas | `black_dranzer.py` |
@@ -62,6 +63,10 @@ Bey irmã, só com outras cores: `PECAS` importado da outra, como em `dranzer_f.
 - Ranhura sobre cone se faz em tiras; uma face só deixa vincos.
 - Foto inclinada se corrige pela simetria de meia volta, e o chip precisa terminar redondo; sem conferir isso, o contorno sai uns 3% torto.
 - As fotos "Dranzer S … e.jpg" da wiki são da versão Burst: não servem de referência.
+- Letra moldada (o "R" do Spin Gear) fica em pé com a ponta para **baixo**; em foto com a ponta para cima ela aparece virada (a da Draciel F saiu invertida e pequena).
+- As travas da base soltas saltam uns 2 mm para fora: meça pela foto da bey montada.
+- Foto lateral de perto engana na altura: desconte a perspectiva antes de medir.
+- Ao capturar foto pelo Chrome, tire o cursor de cima da peça.
 - Material novo `plastico_<cor>` precisa da cor de anime em `ACABAMENTOS_BEY` (`src/content/beys-3d.js`); o teste cobra.
 
 ## Várias sessões em paralelo (D-093)
@@ -124,4 +129,5 @@ Há arte para os 39 chips, das 45 beys. As fontes são as fotos da Beyblade Wiki
 - **Dragoon S**: aprovada contra as doze vistas, com as edições azul e preta do mesmo molde. Disco e Spin Gear são os da Dragoon F; o adesivo da base diz mesmo "DRGOON".
 - **Dranzer F**: aprovada contra as doze vistas. Mesmo molde da Black Dranzer: as duas usam as peças de `black_dranzer.py`, com o motor remedido aqui (o da Black Dranzer saía espelhado).
 - **Dranzer S**: aprovada contra as treze vistas. Disco da Draciel S; motor visto só em uma foto da edição transparente; vistas de lado e por baixo em 3/4 vêm da edição dourada, do mesmo molde.
+- **Driger F**: aprovada contra as catorze vistas. Disco da Draciel F; os pesos da embreagem estão na posição aberta e o fundo do anel é liso, porque só há uma foto dele. Dela saiu a correção do "R" do motor da Draciel F.
 - As outras: `npm run beys:fila`.
