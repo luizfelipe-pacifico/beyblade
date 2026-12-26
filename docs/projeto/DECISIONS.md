@@ -15,6 +15,14 @@ Formato:
 
 ---
 
+## D-139: os dez personagens 3D do elenco estão prontos
+
+- Data: 2026-12-26
+- Status: Aceita (o usuário olhou e disse "ficou bom. Marca tudo como pronto")
+- Contexto: só o Tyson tinha os três selos da D-124; os outros nove tinham o do corpo.
+- Decisão: Kai, Ray, Max, Daichi, Lee, Tala, Bryan, Brooklyn e Robert recebem também os selos de rosto e de roupa. O Daichi fica com a regata azul.
+- Consequências: `npm run art:personagens3d` não refaz nenhum dos dez. Para mudar um, o usuário precisa tirar o selo da parte. O casaco do Lee ainda amassa quando ele ajoelha; foi aceito assim.
+
 ## D-136: a fera bit sai em espírito e o ataque especial tem vídeo próprio, um por fera
 
 - Data: 2026-12-26
