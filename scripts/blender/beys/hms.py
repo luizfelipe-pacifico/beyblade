@@ -67,10 +67,10 @@ def fazer_nucleo(F, M):
     p.torno([tuple(q) for q in n['corpo']] + [(r - 0.35, z0), (r, z0 + 0.35), (r, z1 - 0.3), (r - 0.3, z1), (0, z1)], mat, 96)
     for g in QUARTOS:
         rot = lambda q: horario(girar(q, g))
-        w = n['meia_asa']
+        w, z = n['meia_asa'], z0 + n.get('sobe_asa', 0)
         # Tall rib and, under it, the wide lug that locks below the teeth of the disk.
-        p.placa(rot(paralelo(r - 0.8, ra - 0.25, w * 0.62)), z0 + 0.9, z1 - n['desce_asa'], mat, (), 0.25, 2)
-        p.placa(rot(paralelo(r - 0.8, ra, w)), z0 + 0.35, z0 + 1.9, mat, (), 0.3, 3)
+        p.placa(rot(paralelo(r - 0.8, ra - 0.25, w * 0.62)), z + 0.9, z1 - n['desce_asa'], mat, (), 0.25, 2)
+        p.placa(rot(paralelo(r - 0.8, ra, w)), z + 0.35, z + 1.9, mat, (), 0.3, 3)
         if g % 180 == 0:
             p.placa(rot(paralelo(r - 0.8, r + 0.75, w * 0.6)), z1 - 1.7, z1 - 0.15, mat, (), 0.25, 2)
     if 'adesivo_nucleo' in M:
