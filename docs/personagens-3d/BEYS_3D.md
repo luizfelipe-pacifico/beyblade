@@ -35,6 +35,7 @@ Muitas beys saíram do mesmo molde. Antes de modelar uma peça, veja se ela já 
 | Motor Right EG | `driger_g.py` |
 | Discos Eight Balance, Eight Heavy, Eight Wide | `draciel_f.py`, `black_dranzer.py`, `dragoon_f.py` |
 | Discos Ten Wide e Ten Balance | `dragoon_v.py`; `comum.py` com a ficha da `driger-v2` |
+| Spin Gear direito de eixo livre | `dranzer_s.py` |
 | Spin Gear direito com esfera de metal | `draciel_f.py` |
 | Spin Gear direito com trocador de três pontas | `black_dranzer.py` |
 | Spin Gear esquerdo, com etiqueta | `dragoon_f.py` |
@@ -56,6 +57,11 @@ Bey irmã, só com outras cores: `PECAS` importado da outra, como em `dranzer_f.
 - Peça vista por baixo se espelha fácil: confira o lado das abas contra a foto (o motor da Black Dranzer saiu trocado).
 - Várias lâminas iguais em um contorno só perdem faces: uma chapa por lâmina, sobre a faixa.
 - Letra em arco: `raio` é a base da letra; some a altura antes de pôr outra palavra por fora.
+- Chapa de contorno longo com furos pode fechar um vão e abrir outro (causa não achada): refaça as tampas com `tampar`, de `dranzer_s.py`.
+- Duas faces no mesmo plano saem pretas: recue uma delas 0,25 mm.
+- Ranhura sobre cone se faz em tiras; uma face só deixa vincos.
+- Foto inclinada se corrige pela simetria de meia volta, e o chip precisa terminar redondo; sem conferir isso, o contorno sai uns 3% torto.
+- As fotos "Dranzer S … e.jpg" da wiki são da versão Burst: não servem de referência.
 - Material novo `plastico_<cor>` precisa da cor de anime em `ACABAMENTOS_BEY` (`src/content/beys-3d.js`); o teste cobra.
 
 ## Várias sessões em paralelo (D-093)
@@ -117,4 +123,5 @@ Há arte para os 39 chips, das 45 beys. As fontes são as fotos da Beyblade Wiki
 - **Dragoon F**: aprovada contra as quinze vistas. O interior da base e o fundo do anel seguem a edição Neo Crystal, transparente; o anel sai alinhado, embora no brinquedo gire com folga.
 - **Dragoon S**: aprovada contra as doze vistas, com as edições azul e preta do mesmo molde. Disco e Spin Gear são os da Dragoon F; o adesivo da base diz mesmo "DRGOON".
 - **Dranzer F**: aprovada contra as doze vistas. Mesmo molde da Black Dranzer: as duas usam as peças de `black_dranzer.py`, com o motor remedido aqui (o da Black Dranzer saía espelhado).
+- **Dranzer S**: aprovada contra as treze vistas. Disco da Draciel S; motor visto só em uma foto da edição transparente; vistas de lado e por baixo em 3/4 vêm da edição dourada, do mesmo molde.
 - As outras: `npm run beys:fila`.
