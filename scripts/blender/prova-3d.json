@@ -240,7 +240,7 @@
     },
     "traje": {
       "manga": 0.2,
-      "bermuda": 0.35,
+      "bermuda": -0.86,
       "gola": {
         "altura": 0.38,
         "abre": 56,
@@ -265,7 +265,7 @@
     "roupa": {
       "folga": {
         "jaqueta": 0.55,
-        "calca": 0.2
+        "calca": 0.45
       }
     }
   },

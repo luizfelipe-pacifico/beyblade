@@ -20,8 +20,10 @@ FORA, DENTRO, LADO = 0.05, 0.0006, 0.03  # how far the hem goes: away from the b
 VENTO = {'lancar': (11, 15), 'lancar_inclinado': (11, 15)}  # frames in which the launch blows on the clothes
 SOPRO = Vector((0, 26, 9))  # back and up, m/s²
 SOBE = 0.08  # most the hem rides up
+CANELA = 0.1  # the same for the shin, with long trousers
 COXA = 0.105  # reach of the thigh with the shorts on, from its axis
 
+_pontos_fenda = []  # not empty: the coat has a vent at the front
 _pontos = {}  # bone → (rest place, outward, {bone: weight})
 
 
@@ -35,17 +37,21 @@ def _faixa(corpo, materiais, filtro):
 
 def preparar(corpo, rig):
     _pontos.clear()
+    _pontos_fenda[:] = [1] if corpo.get('fenda') else []
     me, o = corpo.data, rig.data.bones
     co = [v.co.copy() for v in me.vertices]
     nomes = {g.index: g.name for g in corpo.vertex_groups}
     pesos = lambda i: {nomes[g.group]: g.weight for g in me.vertices[i].groups if g.weight > 0.001}
     tronco = ('pelvis', 'spine_01', 'spine_02', 'spine_03', 'thigh_l', 'thigh_r')
     ossos, partes = [], []
+    # The hem of a long coat is wide: with 6 bones the cloth cut the corners between them and the legs came through.
+    fim = min(co[i].z for i in _faixa(corpo, ('jaqueta',), lambda q: abs(q.x) < 0.2)[1])
+    camisa = 12 if fim < o['thigh_l'].head_local.z - 0.2 else CAMISA
     # Long trousers swing from the shin, shorts from the thigh.
     curta = min(co[i].z for i in _faixa(corpo, ('calca',), lambda p: True)[1]) > o['calf_l'].head_local.z
     perna = 'thigh' if curta else 'calf'
     for nome, materiais, conta, pai, filtro in (
-        ('camisa', ('jaqueta', 'painel', 'camiseta'), CAMISA, 'pelvis', lambda p: True),
+        ('camisa', ('jaqueta', 'painel', 'camiseta', 'manga', 'azul', 'faixa'), camisa, 'pelvis', lambda p: True),
         ('perna_l', ('calca',), PERNA, f'{perna}_l', lambda p: p.x > 0.01),
         ('perna_r', ('calca',), PERNA, f'{perna}_r', lambda p: p.x < -0.01),
     ):
@@ -57,8 +63,13 @@ def preparar(corpo, rig):
         alto = ALTURA['camisa' if nome == 'camisa' else 'perna']
         orla = [i for i in ids if co[i].z < barra + 0.03]
         meio = sum((co[i] for i in orla), Vector()) / len(orla)
-        ang = lambda p: math.atan2(p.x - meio.x, -(p.y - meio.y)) % (2 * math.pi)
+        if conta > CAMISA:  # middle of the outline, not the mean: the points crowd at one side and pulled it there
+            larga = [i for i in ids if co[i].z < barra + 0.12]  # the lowest points alone may all be on one side
+            meio = Vector([(min(co[i][k] for i in larga) + max(co[i][k] for i in larga)) / 2 for k in range(3)])
         fatia = 2 * math.pi / conta
+        fenda = nome == 'camisa' and bool(corpo.get('fenda'))
+        # With a vent there is one bone at each side of it, instead of one in the middle that ties both.
+        ang = lambda p, meio=meio, vira=fatia / 2 if fenda else 0.0: (math.atan2(p.x - meio.x, -(p.y - meio.y)) - vira) % (2 * math.pi)
         for k in range(conta):
             perto = [i for i in orla if abs((ang(co[i]) - k * fatia + math.pi) % (2 * math.pi) - math.pi) < fatia / 2]
             if not perto:  # an uneven hem ends higher on this side: its own lowest points
@@ -113,6 +124,8 @@ def preparar(corpo, rig):
                     por_nome[b].remove([i])
             a = ang(p) / fatia
             k, r = int(a) % conta, a - int(a)
+            if nome == 'camisa' and corpo.get('fenda') and k == conta - 1:
+                r = 1.0 if p.x > 0 else 0.0
             grupos[f'pano_{nome}_{k}'].add([i], peso * (1 - r), 'REPLACE')
             grupos[f'pano_{nome}_{(k + 1) % conta}'].add([i], peso * r, 'REPLACE')
             mexidos += 1
@@ -132,6 +145,26 @@ def _limitar(d, fora):
         lado.z = macio(lado.z, 0.006)
     # Sliding along the body it also opens: the hips are wider right below the hem.
     return fora * (r + 0.4 * lado.length) + lado
+
+
+def _na_canela(rig, leva, p):
+    """Kneeling, the back of a long coat lies on the shin that goes back, instead of being cut by it."""
+    soma, cima = Vector(), Vector((0, 0, 1))
+    for l in 'lr':
+        b = rig.data.bones[f'calf_{l}']
+        m = leva[f'calf_{l}']
+        a, eixo = m @ b.head_local, (m.to_3x3() @ (b.tail_local - b.head_local)).normalized()
+        deitada = max(0.0, 1 - abs(cima.dot(eixo)) * 1.6)
+        r = p - a
+        t = r.dot(eixo)
+        if not deitada or t < -0.05 or t > b.length:
+            continue
+        r -= eixo * t
+        livre = CANELA ** 2 - r.x ** 2 - r.y ** 2 if abs(r.x) < CANELA else 0
+        falta = math.sqrt(livre) - r.z if livre > 0 else 0
+        if falta > 0:
+            soma = max(soma, cima * min(falta, 0.2) * deitada * min(1.0, (t + 0.05) / 0.05), key=lambda v: v.length)
+    return soma
 
 
 def _na_coxa(rig, leva, lugar, fora, p, n):
@@ -184,6 +217,8 @@ def balancar(rig, acoes, lacos):
                 n = n.normalized()
                 if nome.startswith('pano_camisa'):
                     p += _na_coxa(rig, leva, lugar, fora, p, n)
+                    if _pontos_fenda:
+                        p += _na_canela(rig, leva, p)
                 quadro[nome] = (p, n, leva[rig.data.bones[nome].parent.name])
             quadros.append(quadro)
         laco = acao.name in lacos

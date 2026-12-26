@@ -39,6 +39,8 @@ __pycache__/
 # Personagens 3D de terceiros, feitos só para o PC do usuário (D-085): nunca no git
 /scripts/blender/personagens-3d.local.json
 /public/3d/elenco
+# Etapa do corpo, sem roupa (D-115): só para validar
+/public/3d/corpos
 # Arte original dos bit chips, só no PC do usuário (D-092): nunca no git
 /public/3d/chips
 # Feras bit fiéis ao anime: só no PC do usuário (D-095)

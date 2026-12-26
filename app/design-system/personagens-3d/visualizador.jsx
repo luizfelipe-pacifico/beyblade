@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Personagem3D, useModelos3d } from '@/components/game/personagem-3d';
-import { CLIPES, ENQUADRAMENTOS, FOLHAS } from '@/content/personagens-3d';
+import { CLIPES, ENQUADRAMENTOS, FOLHAS, modelo3d } from '@/content/personagens-3d';
 import { EXPRESSOES } from '@/content/expressoes';
 import { Abas3D } from '../abas-3d';
 import { Folha } from './folha';
@@ -18,6 +18,7 @@ export function Visualizador() {
   const slugs = [...(modelos?.keys() ?? [])];
   const [escolhido, setEscolhido] = useState(null);
   const [folha, setFolha] = useState(null);
+  const [soCorpo, setSoCorpo] = useState(false);
   const [clipe, setClipe] = useState('parado');
   const [graus, setGraus] = useState(0);
   const [girando, setGirando] = useState(false);
@@ -28,10 +29,12 @@ export function Visualizador() {
   const slug = slugs.includes(escolhido) ? escolhido : slugs[0];
 
   // ?slug=…&folha=… abre direto na folha: é o endereço que a esteira usa (docs/projeto/PROCESSOS.md).
+  // &etapa=corpo mostra o modelo sem roupa (D-115).
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
     if (p.get('slug')) setEscolhido(p.get('slug'));
     if (Object.hasOwn(FOLHAS, p.get('folha') ?? '')) setFolha(p.get('folha'));
+    setSoCorpo(p.get('etapa') === 'corpo');
   }, []);
 
   useEffect(() => {
@@ -89,7 +92,7 @@ export function Visualizador() {
         </Grupo>
       </aside>
       <section className="relative overflow-hidden bg-[color-mix(in_oklch,var(--papel),var(--tinta)_32%)]">
-        {slug && folha ? <Folha key={`${slug}-${folha}`} url={modelos.get(slug)} slug={slug} nome={folha} /> : null}
+        {slug && folha ? <Folha key={`${slug}-${folha}-${soCorpo}`} url={soCorpo ? modelo3d(slug, 'corpos') : modelos.get(slug)} slug={slug} nome={folha} /> : null}
         {slug && !folha ? (
           <Personagem3D
             key={slug}

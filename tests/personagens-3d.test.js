@@ -1034,6 +1034,24 @@ test('the chest is one wide flat plate and the side falls in one line from the a
     }
   }
 });
+test('below the chest the front of the shirt falls without a step (D-097)', async () => {
+  // Regression: under the plate of the chest the cloth went back most of the way to the belly in 5 cm. That step read
+  // as a woman's breast at three quarters, on every character with a closed shirt.
+  for (const { slug, vertices, onde } of await modelos()) {
+    if (!['prova-base', 'prova-baixa'].includes(slug)) continue; // the other one wears an open jacket
+    const camisa = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'thigh_l', 'thigh_r', ...Array.from({ length: 6 }, (_, i) => `pano_camisa_${i}`)].flatMap((o) => [...vertices('jaqueta', o, 0.3), ...vertices('painel', o, 0.3)]);
+    const alto = onde('upperarm_l').y - 0.1;
+    const baixo = Math.min(...camisa.map((p) => p.y)) + 0.04;
+    for (const x of [0, 0.05, 0.09]) {
+      const frente = (y) => Math.max(...camisa.filter((p) => Math.abs(p.y - y) < 0.011 && Math.abs(Math.abs(p.x) - x) < 0.014).map((p) => p.z)) * 1000;
+      const queda = [];
+      for (let y = alto; y - 0.05 >= baixo; y -= 0.025) queda.push(frente(y) - frente(y - 0.05));
+      assert.ok(queda.length > 1, `${slug}: shirt too short to measure`);
+      assert.ok(Math.max(...queda.slice(0, 2)) < 3.5, `${slug}: at ${x * 1000} mm from the middle the front goes back ${queda.map((q) => q.toFixed(0)).join(', ')} mm every 5 cm`);
+    }
+  }
+});
+
 test('the short sleeve keeps one width down to its hem (D-097)', async () => {
   // Regression: it went in right above the hem, as if tied to the arm.
   for (const { slug, vertices, onde } of await modelos()) {

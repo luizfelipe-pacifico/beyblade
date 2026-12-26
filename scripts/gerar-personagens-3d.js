@@ -13,6 +13,8 @@ import { esperarVez } from './lib/vez.js';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const prova = process.argv.includes('--prova');
+// --corpo (D-115): só o corpo, o rosto e o cabelo, de short branco, na pasta `corpos` (fora do git).
+const soCorpo = process.argv.includes('--corpo');
 // personagens-3d.local.json (fora do git, D-085): personagens feitos só para este PC, na pasta `elenco`.
 const fontes = (prova ? [['prova-3d.json', 'personagens']] : [['personagens-3d.json', 'personagens'], ['personagens-3d.local.json', 'elenco']])
   .map(([nome, pasta]) => ({ arquivo: join(raiz, 'scripts', 'blender', nome), pasta }))
@@ -51,19 +53,20 @@ if (!blender) {
 }
 
 async function gerar(slug) {
-  const { arquivo, pasta } = fonteDe(slug);
+  const { arquivo } = fonteDe(slug);
+  const pasta = soCorpo ? 'corpos' : fonteDe(slug).pasta;
   const saida = join(origem, pasta, slug, `${slug}.glb`);
   const soltar = await esperarVez(join(tmpdir(), 'beyblade-blender.vez'), { avisar: () => console.log(`${slug}: esperando uma vaga do Blender...`) });
   console.log(`${slug}: gerando no Blender...`);
   const linhas = [];
   const status = await new Promise((fim) => {
-    const p = spawn(blender, ['-b', '--python', join(raiz, 'scripts', 'blender', 'personagem.py'), '--', '--slug', slug, '--saida', saida, '--config', arquivo]);
+    const p = spawn(blender, ['-b', '--python', join(raiz, 'scripts', 'blender', 'personagem.py'), '--', '--slug', slug, '--saida', saida, '--config', arquivo, ...(soCorpo ? ['--etapa', 'corpo'] : [])]);
     let texto = '';
     for (const s of [p.stdout, p.stderr]) s.setEncoding('utf8').on('data', (t) => { texto += t; });
     p.on('close', (codigo) => { linhas.push(...texto.split('\n')); fim(codigo); });
   });
   soltar();
-  for (const l of linhas) if (/^(TRIANGULOS|EXPORTADO)|Error|Traceback|File .*scripts.blender/.test(l)) console.log(`  ${slug}: ${l}`);
+  for (const l of linhas) if (/^(TRIANGULOS|EXPORTADO|JOELHO)|Error|Traceback|File .*scripts.blender/.test(l)) console.log(`  ${slug}: ${l}`);
   if (status !== 0 || !linhas.some((l) => l.startsWith('EXPORTADO'))) {
     console.error(`${slug}: falhou no Blender`);
     return false;

@@ -50,7 +50,8 @@ export function anime(material, cabeca) {
       // Longe da borda a trama vira cor chapada: o mapa é lido bem mais borrado.
       .replace('#include <map_fragment>', `#ifdef USE_MAP\ndiffuseColor *= texture2D(map, vMapUv, ${cabelo ? '5.0' : redondo ? '8.0' : '6.0'});\n#endif`)
       // A oclusão pintada nos vértices entra pela metade (menos ainda na pele): inteira, sujava os tons chapados.
-      .replace('#include <color_fragment>', `#ifdef USE_COLOR\ndiffuseColor.rgb *= mix(vec3(1.0), vColor.rgb, ${redondo && !cabelo ? '0.1' : '0.2'});\n#endif`)
+      // Fora da cabeça a pele mostra mais: é ali que ficam as sombras suaves dos músculos (D-115).
+      .replace('#include <color_fragment>', `#ifdef USE_COLOR\ndiffuseColor.rgb *= mix(vec3(1.0), vColor.rgb, ${redondo && !cabelo ? 'mix(0.1, 0.6, smoothstep(uCabeca.w, uCabeca.w * 1.35, length(vViewPosition + uCabeca.xyz)))' : '0.2'});\n#endif`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 vec3 olhar = normalize(vViewPosition);
 float beira = 1.0 - clamp(dot(nonPerturbedNormal, olhar), 0.0, 1.0);

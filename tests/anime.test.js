@@ -44,3 +44,11 @@ test('a shallow fold of the cheek gets no ink line when the mouth opens', () => 
   assert.ok(!compilar(casca('jaqueta'), 'basic').vertexShader.includes('atras.z'));
   assert.notEqual(casca('pele').customProgramCacheKey(), casca('jaqueta').customProgramCacheKey());
 });
+
+test('the soft shade of the muscles shows on the body and never on the face (D-115)', () => {
+  // Regression: skin took 10% of the painted shade everywhere, and the muscles of the bare body were invisible.
+  const pele = compilar(anime(new MeshToonMaterial({ name: 'pele' }), { value: null }), 'toon').fragmentShader;
+  const [, rosto, corpo] = pele.match(/vColor\.rgb, mix\(([\d.]+), ([\d.]+), smoothstep\(uCabeca/) ?? [];
+  assert.ok(Number(rosto) <= 0.1, `face ${rosto}`);
+  assert.ok(Number(corpo) >= 0.4, `body ${corpo}`);
+});

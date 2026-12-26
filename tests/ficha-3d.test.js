@@ -34,3 +34,9 @@ test('seven colors give the whole palette', () => {
   const p = paleta({ pele: '#d6a07c', cabelo: '#4a4e5c', olho: '#5a6b8a', principal: '#6b7280', clara: '#e5e7eb', calca: '#3a3d47', destaque: '#9aa3b2' });
   assert.deepEqual(CORES_DA_FICHA.filter((c) => !/^#[0-9a-f]{6}$/.test(p[c] ?? '')), []);
 });
+
+test('accepts the big-headed kid of the anime but not a smaller body', () => {
+  const erros = (cabecas) => checarFicha('teste', { cranio: { cabecas } }).filter((e) => e.startsWith('cranio.cabecas'));
+  assert.deepEqual(erros(3.8), []);
+  assert.deepEqual(erros(3.7), ['cranio.cabecas: 3.7 fora de 3.8 a 6.6']);
+});

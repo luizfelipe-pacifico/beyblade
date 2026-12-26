@@ -46,10 +46,10 @@ def pesos(rosto):
     return de
 
 
-def boca(rosto, por, pecas):
+def boca(rosto, por, pecas, canto=0.0):
     """The line of the mouth is a flat opening, closed at rest; teeth and tongue wait folded inside of it."""
     L = rosto.boca
-    linha = [(x * L, z + rosto.sobe) for x, z in ((-0.215, -0.932), (-0.07, -0.949), (0.09, -0.947), (0.222, -0.925))]
+    linha = [(x * L, z + rosto.sobe) for x, z in ((-0.215, -0.932 + canto), (-0.07, -0.949), (0.09, -0.947), (0.222, -0.925 + canto))]  # `canto`: corners up (+) or down (-)
 
     def meio(x):
         for (a, za), (b, zb) in zip(linha, linha[1:]):

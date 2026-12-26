@@ -93,10 +93,13 @@ TECIDO = {
 }
 
 
+DESGASTE = 1.0  # how much of the stains of wear is painted
+
+
 def cor_do_tecido(tipo, forca, base, luz=None, n=N):
     """sRGB image: the base color, darker in the grooves, with slow stains of wear."""
     h = altura(tipo, n)
-    f = 1 + (h - h.mean()) * forca + (0.04 if tipo == 'pele' else 0.16) * (_suave(n, 5, 20) - 0.5)
+    f = 1 + (h - h.mean()) * forca + (0.04 if tipo == 'pele' else 0.16 * DESGASTE) * (_suave(n, 5, 20) - 0.5)
     img = np.tile(np.array(base), (n, n, 1)) * f[..., None]
     if tipo == 'cabelo':
         # Lighter strands and a broken band of shine across the lock.
@@ -152,6 +155,8 @@ def esculpir_corpo(bm, osso, ctx):
         if b.startswith(('spine_', 'clavicle_', 'upperarm_', 'neck_01')):
             h, x = (v.co.z - ombro.z) / k, abs(v.co.x) / ombro.x
             frente = entre(-v.normal.y, 0.1, 0.6)
+            # The waist of a boy is a little narrower than his chest, not an hourglass (seen without clothes, D-115).
+            m.x += v.co.x * (0.12 + ctx['porte']['cintura'] - 1) * g(h, -0.235, 0.075) * (b.startswith('spine_'))
             alto = entre(h, -0.095, -0.012) * (1 - entre(h, 0.03, 0.075))
             m.y -= 0.0165 * k * p['peito'] * alto * (1 - entre(x, 0.62, 1.02)) * (0.72 + 0.28 * entre(x, 0.05, 0.3)) * frente
             # The pectoral is a fan: born on the collarbone and along the sternum, it narrows toward the arm and goes
@@ -310,6 +315,9 @@ def musculos(bm, osso, regiao, ctx):
                  + 0.07 * g(s, 0.05, 0.016) * lado(f)  # where the tendon of the knee cap ends
                  + 0.16 * g(s, -0.07, 0.035) * lado(0.8 * f - 0.6 * o) + 0.1 * g(s, -0.1, 0.05) * lado(0.6 * f + 0.8 * o)  # lower thigh
                  + 0.12 * g(s, -0.24, 0.1) * lado(f) + 0.1 * g(s, -0.2, 0.1) * lado(-f))
+            # Quadriceps: the whole front of the thigh, fullest above the middle; the sheet says how strong the legs are.
+            perna = ctx['porte']['coxa' if b.startswith('thigh_') else 'panturrilha'] - (0.86 if b.startswith('thigh_') else 0.95)
+            k += perna * ((g(t, 0.42, 0.3) * (0.7 + 0.5 * lado(f) + 0.25 * lado(o))) if b.startswith('thigh_') else g(s, 0.11, 0.09) * (0.5 + 0.6 * lado(-f)))
             if reg == 'calca':
                 k *= 0.6 if ctx['barra_bermuda'] > ctx['joelho'] else 0.12  # long trousers hang straight over the calf
         if b.startswith('lowerarm_') and reg == 'jaqueta':
@@ -371,7 +379,13 @@ def dobras(bm, osso, regiao, ctx, ao_longo, corpo_nu):
     bmesh.ops.smooth_vert(bm, verts=macios, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     bm.normal_update()
     musculos(bm, osso, regiao, ctx)
+    # The skirt of a long coat folded over itself in the simulation and showed as torn cloth: it keeps its bell.
+    saia = {v: v.co.copy() for f in bm.faces if regiao(f) in ('jaqueta', 'painel', 'contorno') for v in f.verts if v.co.z < ctx['barra_jaqueta'] and abs(v.co.x) < 0.27} if 'saia_recua' in ctx['traje'] else {}
     caimento.vestir_com_fisica(bm, corpo_nu, regiao, ctx, osso)
+    for v, co in saia.items():
+        if v.is_valid:
+            k = max(0.0, min(1.0, (ctx['barra_jaqueta'] - co.z) / 0.05))
+            v.co = v.co.lerp(co, k * k * (3 - 2 * k))
     crista = lambda x: (1 - abs(math.sin(x))) ** 1.6  # sharp crest, wide valley: how cloth folds
     entre = lambda v, a, b: max(0.0, min(1.0, (v - a) / (b - a)))
     barra, quadril = ctx['barra_jaqueta'], ctx['quadril']
@@ -515,6 +529,10 @@ def pintar_vertices(corpo, rosto, raio=0.11, raios=40, ctx=None):
         vale = [v / conta[i] for i, v in enumerate(soma_v)]
     pano = ('jaqueta', 'painel', 'calca', 'legging', 'tenis', 'camiseta', 'manga')
     musculo, no_pano = sombra_dos_musculos(ctx), sombra_do_pano(ctx)
+    if ctx.get('so_corpo'):
+        import corpo as corpo_
+        pernas, tronco_ = corpo_.sombra_das_pernas(ctx), musculo
+        musculo = lambda p: pernas(p) if p.z < ctx['quadril'] and abs(p.x) < 0.2 else tronco_(p)
     forca = ctx['porte']['definicao']
     camada = me.color_attributes.new('Cor', 'FLOAT_COLOR', 'POINT')
     for i, co in enumerate(vs):

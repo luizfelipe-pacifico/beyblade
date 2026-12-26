@@ -118,6 +118,9 @@ def _simular(nome, faces, preso, colisores, corte=None):
                 if ponto is not None and dist < 0.04 and (v.co - ponto).dot(normal) < 0.007:
                     v.co = v.co + normal * (0.007 - (v.co - ponto).dot(normal))
     vs, (pontos, tris, pinos) = _molde(faces, preso)
+    # Welding the pattern may leave a point in no triangle: nothing holds it, and it fell 3 m and failed the cloth.
+    usados = {i for t in tris for i in t}
+    pinos = [p if i in usados else 1.0 for i, p in enumerate(pinos)]
     ob = _objeto(nome, pontos, tris)
     grupo = ob.vertex_groups.new(name='preso')
     for i, p in enumerate(pinos):
@@ -338,6 +341,9 @@ def lateral_reta(faces, calca, osso, ctx, fim):
         v.co.x *= 1 + (alvo / w - 1) * f
 
 
+RECUO = 0.25  # share of the way back to the belly that the front of a shirt goes, from the chest to the hem
+
+
 def peito_em_placa(faces, osso, ctx, fim):
     """The chest of a boy under a shirt is one wide plate hung from the collarbones: it comes forward right below
     them, goes down level to the lower edge of the pectoral and from there the cloth falls straight to the hem. With
@@ -368,8 +374,12 @@ def peito_em_placa(faces, osso, ctx, fim):
     # Boxy seen from above: the front of the rib cage is level almost to the armpit.
     largura = lambda i: 1 - 0.5 * (1 - max(0.0, min(1.0, (i / (B - 1) - 0.72) / 0.2)))
     placa = [cheio[0] + 0.004 * k + (cheio[i] - cheio[0]) * largura(i) for i in range(B)]
+    # The cloth hangs from the plate almost plumb. Going back to the belly, it left the chest 2 to 4 cm ahead of the
+    # waist, and at three quarters that step read as a woman's breast on every character.
+    cos, barra = barra, [y + RECUO * (b - y) if b > y else b for y, b in zip(placa, barra)]
     marcos = [(ombro.z + 0.045 * k, cima), (ombro.z + 0.005 * k, [y + 0.002 * k for y in placa]), (ombro.z - 0.03 * k, placa),
-              (ombro.z - 0.1 * k, placa), (ombro.z - 0.15 * k, [y + (b - y) * 0.42 for y, b in zip(placa, barra)]), (fim + 0.03, barra)]
+              (ombro.z - 0.1 * k, placa), (ombro.z - 0.15 * k, [y + (b - y) * 0.2 for y, b in zip(placa, barra)]), (fim + 0.12 * k, barra),
+              (fim + 0.02, cos)]  # closes to the waistband little by little: in 3 cm it made a ledge over the belt
 
     def alvo(z, i):
         soma = 0
@@ -561,7 +571,7 @@ def vestir_com_fisica(bm, corpo, regiao, ctx, osso):
         for _ in range(8):
             bmesh.ops.smooth_vert(bm, verts=baixo, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
         lateral_reta(camisa, pecas(bm, regiao, {'calca'}), osso, ctx, fim)
-        peito_em_placa(camisa, osso, ctx, fim)
+    peito_em_placa(camisa, osso, ctx, fim)  # also before the opening of a jacket is cut: it swelled over the chest
     if -0.85 < ctx['manga'] < 0:
         manga_reta(camisa, osso, ctx, corpo, ctx['manga'])
         ombro_macio(bm, camisa, ctx)

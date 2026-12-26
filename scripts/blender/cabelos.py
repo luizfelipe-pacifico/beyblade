@@ -104,5 +104,5 @@ def mechas(cfg):
             g = 48 + 12 * i
             a = math.radians(g)
             yield f'curta{i}', -0.46 * s, g, Vector(((-0.86 - 0.05 * (i % 2)) * s, -math.cos(a) * 1.22 + 0.16, math.sin(a) * 1.08 + 0.02)), 0.3, 0.16
-    for i, (x, g, px, fr, up, larg) in enumerate(cfg.get('mechas', ())):
-        yield f'extra{i}', x, g, Vector((px, -fr, up)), larg, 0.45
+    for i, (x, g, px, fr, up, larg, *solta) in enumerate(cfg.get('mechas', ())):  # 7th: how far it swells before it bends
+        yield f'extra{i}', x, g, Vector((px, -fr, up)), larg, solta[0] if solta else 0.45
