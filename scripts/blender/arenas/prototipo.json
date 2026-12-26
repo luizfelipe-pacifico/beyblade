@@ -1,0 +1,9 @@
+{
+  "nome": "Protótipo",
+  "medidas_mm": {
+    "raio": 850, "profundidade": 178.5, "circulos": [225, 520], "linha": 9,
+    "parede": 60, "espessura": 40, "saida": 135, "fundo_saida": 60, "aba": 160
+  },
+  "saidas": { "angulos": [90, 210, 330], "meia_abertura_rad": 0.26 },
+  "cores": { "piso": "#8a8d91", "linhas": "#d5d7da", "parede": "#a9acb0", "borda": "#75787c", "saidas": "#4b4e52", "base": "#5d6064" }
+}

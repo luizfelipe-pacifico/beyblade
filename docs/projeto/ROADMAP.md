@@ -72,6 +72,7 @@ Tudo que o MVP terá, mesmo sem polimento.
 
 - 🔄 Beys reais em 3D, peça por peça (D-088): 28 de 45 aprovadas, as outras feitas em paralelo por várias sessões (D-093); prévia, dois acabamentos e efeitos de giro; arte original dos chips só no PC do usuário (D-092)
 - 🔄 Feras bit em 3D (D-095, D-099): as 11 fiéis ao anime e realistas (pelo, escama, pena e metal), só no PC do usuário; faltam o ajuste fino das faces (D-102) e a entrada na batalha
+- 🔄 Arenas em 3D (D-126, D-127): arena cinza padrão pronta para aprovação; faltam a aparência de cada cenário e a entrada na batalha
 - ✅ Esteira dos personagens 3D: ficha em dados, prova em dois corpos, folhas de conferência, lançador e bey em superfície dura (D-083, D-084) e memória da IA em `memory-ai/` (D-086)
 - ✅ Expressões do rosto, cabelo e pano com mola e vento, pose de mostrar a bey e derrota surrada (D-089)
 - ✅ Forma dos personagens 3D por medida: rascunho em 8 s, ajuste automático do rosto e régua do corpo (D-118); corpo padrão aprovado no Tyson (D-119)

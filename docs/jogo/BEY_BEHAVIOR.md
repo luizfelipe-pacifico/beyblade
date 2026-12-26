@@ -162,3 +162,18 @@ O usuário pediu a arena com a coloração da Beyblade Burst. O estádio da Burs
 - **Tornado ridge** como um anel claro (branco/ciano) perto da borda; linhas finas brancas radiais e um círculo central marcado, como no plástico do brinquedo.
 - **Parede** em azul mais escuro com borda clara; **bolsos de saída** em tom escuro, contrastando com a tigela.
 - Camada estática, desenhada uma vez em cache (ARCHITECTURE §8), sem `shadowBlur` por frame.
+
+## Medidas da arena do app Burst (D-126)
+
+Rascunho, ainda fora do jogo. Não há medida publicada. Estas saem de dois quadros (0:35 e 2:05) de um [vídeo do app](https://www.youtube.com/watch?v=DUrl7GeR37w): a câmera e a tigela foram ajustadas às linhas do piso, com erro médio de 1 pixel. Supõe que as duas linhas vermelhas são diâmetros perpendiculares.
+
+| Medida | Em beys | Com bey de 46 mm | Inclinação ali |
+| --- | --- | --- | --- |
+| Círculo interno (diâmetro) | 10 | 450 mm | 6° |
+| Círculo externo (diâmetro) | 23 | 1050 mm | 14° |
+| Pé da parede (diâmetro) | 37 (33 a 38, conforme a bey medida) | 1700 mm | 23° |
+| Profundidade | 3,9 | 180 mm | |
+
+- O perfil é uma parábola simples: profundidade de 0,21 do raio, sem borda mais íngreme. No código seria `depth: 0.21 * ARENA_RADIUS` e `rim: 0`; hoje é 0,2 com `rim: 2`, que dá 50° na borda.
+- A câmera fica baixa e segue a bey do jogador: a arena inteira quase nunca aparece na batalha.
+- Limite: uma arena só, de um vídeo só. A altura da parede e as saídas não foram medidas.

@@ -11,7 +11,9 @@ export const ORCAMENTO_3D = { triangulos: 95000, textura: 1024 };
 const DE_PERTO = { triangulos: 75000, textura: 2048 };
 // Bit beasts (D-095): realistic skin in 4096; one on screen at a time.
 const FERA = { triangulos: 170000, textura: 4096 };
-export const ORCAMENTOS = { beys: DE_PERTO, feras: FERA, 'feras-local': FERA };
+// Arenas (D-127): on screen with two beys and their effects.
+const ARENA = { triangulos: 60000, textura: 2048 };
+export const ORCAMENTOS = { arenas: ARENA, beys: DE_PERTO, feras: FERA, 'feras-local': FERA };
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const TRIANGLES = 4;

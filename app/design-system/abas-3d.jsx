@@ -1,8 +1,8 @@
 import Link from 'next/link';
 
-const ABAS = { 'personagens-3d': 'Personagens', 'beys-3d': 'Beys', 'feras-3d': 'Feras bit' };
+const ABAS = { 'personagens-3d': 'Personagens', 'beys-3d': 'Beys', 'feras-3d': 'Feras bit', 'arenas-3d': 'Arenas' };
 
-// As três prévias de modelos 3D, uma aba para cada.
+// As prévias de modelos 3D, uma aba para cada.
 export function Abas3D({ ativa }) {
   return (
     <nav aria-label="Modelos 3D" className="flex gap-1 border-b border-papel/15 text-sm font-semibold">

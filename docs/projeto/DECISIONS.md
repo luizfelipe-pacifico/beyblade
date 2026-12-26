@@ -15,6 +15,22 @@ Formato:
 
 ---
 
+## D-127: arena cinza padrão em 3D, base de todos os cenários
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: cada cenário vai ter a sua arena em 3D. O usuário quer primeiro uma só, toda cinza, para depois copiar e dar uma aparência a cada cenário.
+- Decisão: `prototipo`, modelado no Blender por script com as medidas da D-126 e as 3 saídas da simulação. Cada parte é um objeto com material próprio (piso, círculos, linhas, parede, saídas, borda, base). Nenhum cenário é feito antes de o usuário aprovar a base.
+- Consequências: `npm run art:arenas3d`, prévia em `/design-system/arenas-3d` e passo a passo em [`CENARIOS.md`](../jogo/CENARIOS.md#arena-base-em-3d-d-127). A batalha ainda usa a arena antiga.
+
+## D-126: arena com o tamanho e a inclinação do app Beyblade Burst
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário); medidas em rascunho, ainda não aplicadas no jogo
+- Contexto: o estilo de batalha vai ficar parecido com o do app. O usuário quer a arena do jogo, não a do brinquedo, que é muito menor que a do app e a dos animes.
+- Decisão: proporção entre arena e bey e ângulos medidos em vídeo do app: cerca de 37 beys de diâmetro, tigela parabólica, 23° na borda. Tabela em [`BEY_BEHAVIOR.md`](../jogo/BEY_BEHAVIOR.md#medidas-da-arena-do-app-burst-d-126).
+- Consequências: ao aplicar, substitui o raio de 450 mm e o perfil de borda íngreme da D-028; pede recalibrar velocidade, dano e saída (`npm run playtest`) e uma câmera que acompanhe as beys.
+
 ## D-123: de duas a três versões realistas fixas por personagem, salvas no projeto
 
 - Data: 2026-12-26

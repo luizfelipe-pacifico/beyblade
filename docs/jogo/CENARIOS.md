@@ -293,3 +293,18 @@ Locais confirmados nas fontes que podem virar cenário depois:
 - G-Rev ep. 9: Nova York, beco perto da Estátua da Liberdade
 - G-Rev ep. 23: prato de neve com totens (Kai vence Ray)
 - G-Rev ep. 34: bosque das colinas Baihuzu (Mystel)
+
+## Arena base em 3D (D-127)
+
+`npm run art:arenas3d [-- <arena>]` lê `scripts/blender/arenas/<arena>.json`, modela com `gerar.py` e grava `public/3d/arenas/<arena>.glb`; o `.blend` fica em `assets/3d/arenas/<arena>/` (fora do git). Prévia: `/design-system/arenas-3d`, com `?vista=geral|cima|batalha|corte`.
+
+| Parte | O que é | Medida |
+| --- | --- | --- |
+| `piso` | tigela parabólica | 1700 mm de diâmetro, 178,5 mm de fundo, 23° na borda (D-126) |
+| `circulo_1`, `circulo_2` | marcas do piso | raios de 225 e 520 mm |
+| `linha_1`, `linha_2` | cruz do piso | 9 mm de largura |
+| `parede` | três trechos | 60 mm de altura (estimativa: não foi medida no app) |
+| `saidas` | três calhas, nos ângulos de `POCKETS` | 60 mm abaixo da beira do piso (escolha nossa) |
+| `borda`, `base` | aba e corpo do estádio | raio de 1010 mm |
+
+Para um cenário novo, depois de a base ser aprovada: copie `prototipo.json` com o nome do cenário, mude `cores`, acrescente a arena em `ARENAS_3D` (`src/content/arenas-3d.js`) e gere. O teste `tests/arenas-3d.test.js` confere partes, curva do piso e saídas de cada arena da lista.
