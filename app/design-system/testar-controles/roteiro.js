@@ -1,11 +1,12 @@
 // Aperta cada comando dentro da batalha de verdade (a janela `w` de um iframe) e confere o efeito na partida.
 // Teclado: eventos de tecla. DualShock 4: dois controles simulados na Gamepad API. Não testa o aparelho físico
 // (folga do analógico, vibração, Bluetooth).
+import { golpesDaBey } from '@/content/golpes';
 import { KEYBOARD } from '@/input/frame';
 
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const DIR = { cima: ['up', 1, -1], baixo: ['down', 1, 1], esq: ['left', 0, -1], dir: ['right', 0, 1] };
-const ACAO = { x: ['attack', 0], o: ['defend', 1], l1: ['jump', 4], r1: ['dodge', 5], options: ['pause', 9] };
+const ACAO = { x: ['attack', 0], o: ['defend', 1], l1: ['jump', 4], r1: ['dodge', 5], l2: ['tecnica', 6], options: ['pause', 9] };
 const DUPLA = 'p1=tyson-granger&p2=kai-hiwatari&arena=arena-champions';
 
 export const TIPOS = {
@@ -28,8 +29,9 @@ export async function rodar(w, tipo, avisar) {
   const aparelho = (qual) => {
     const n = Number(qual.at(-1));
     if (qual.startsWith('pad')) {
-      return (bs, desce) => bs.forEach((b) => {
-        if (DIR[b]) pads[n].axes[DIR[b][1]] = desce ? DIR[b][2] : 0;
+      // direito: a direção vai no segundo analógico
+      return (bs, desce, direito) => bs.forEach((b) => {
+        if (DIR[b]) pads[n].axes[DIR[b][1] + (direito ? 2 : 0)] = desce ? DIR[b][2] : 0;
         else pads[n].buttons[ACAO[b][1]] = { pressed: desce, value: Number(desce) };
       });
     }
@@ -85,15 +87,43 @@ export async function rodar(w, tipo, avisar) {
     await passo(`${q}: L1 + R1 solta a fera em espírito`, async () => { zerar(); b().special = 1; await toque(ap, ['l1', 'r1']); const f = b().effects.some((e) => e.fx === 'fera'); await espera(1200); return f; });
     await passo(`${q}: L1 + R1 de novo passa o vídeo e a luta espera`, async () => { await toque(ap, ['l1', 'r1']); await espera(600); return video() && (await parada()); });
     await passo(`${q}: ✕ pula o vídeo e o golpe sai`, async () => { await toque(ap, ['x']); await espera(250); return !video() && !(await parada()); });
+    // Cada golpe da bey pelo comando: segura L2, faz as direções no analógico direito (ou nas teclas) e encerra (D-143).
+    const FIM = { attack: 'x', jump: 'l1', defend: 'o' };
+    for (const g of golpesDaBey(s().defs[i].id, b().tipo)) {
+      await passo(`${q}: L2 + ${g.seq.join(' ')} + ${FIM[g.botao]} solta ${g.nome}`, async () => {
+        zerar();
+        Object.assign(b(), { special: 1, folego: 1, cansada: false, exposta: 0, golpe: null });
+        if (g.papel === 'principal') b().effects.push({ t: 8, fx: 'fera' });
+        ap(['l2'], true);
+        await espera(120);
+        const folha = w.document.querySelectorAll('.folha-linha').length;
+        for (const d of g.seq) { ap([d], true, true); await espera(110); ap([d], false, true); await espera(60); }
+        ap([FIM[g.botao]], true);
+        await espera(120);
+        const passaVideo = video();
+        const saiu = b().golpe || passaVideo;
+        ap([FIM[g.botao]], false);
+        ap(['l2'], false);
+        await espera(500);
+        if (video()) await toque(ap, ['x']);
+        await espera(900);
+        return [Boolean(saiu) && folha > 0 && (g.papel === 'principal') === passaVideo, passaVideo ? 'com vídeo' : 'sem vídeo'];
+      });
+    }
     await passo(`${q}: Options pausa`, async () => { await toque(ap, ['options']); return parada(); });
-    await passo(`${q}: na pausa, ↓ e ✕ trocam o aparelho sem mouse`, async () => {
-      const texto = () => w.document.activeElement?.textContent ?? '';
-      for (let k = 0; k < 6 && !/Joga com/.test(texto()); k++) await toque(ap, ['baixo']);
-      const antes = texto();
+    const foco = () => w.document.activeElement?.textContent ?? '';
+    const ate = async (texto) => { for (let k = 0; k < 14 && !foco().includes(texto); k++) await toque(ap, ['baixo']); return foco().includes(texto); };
+    await passo(`${q}: a pausa começa em Continuar e abre a lista de golpes`, async () => { const c = foco().includes('Continuar'); await ate('Lista de golpes'); await toque(ap, ['x']); return [c && w.document.querySelectorAll('.golpes-linha').length > 8, foco().slice(0, 30)]; });
+    await passo(`${q}: ○ volta e as Configurações trocam o aparelho`, async () => {
+      await toque(ap, ['o']);
+      await ate('Configurações');
       await toque(ap, ['x']);
-      const depois = texto();
-      for (let k = 0; k < 2; k++) await toque(ap, ['x']); // volta para o que estava
-      return [antes !== depois && texto() === antes, `${antes.slice(0, 24)} → ${depois.slice(0, 24)}`];
+      await ate(`Jogador ${i + 1} joga com`);
+      const antes = foco();
+      await toque(ap, ['dir']);
+      const depois = foco();
+      await toque(ap, ['esq']);
+      return [antes !== depois && foco() === antes, `${antes.slice(18)} → ${depois.slice(18)}`];
     });
     await passo(`${q}: Options continua`, async () => { await toque(ap, ['options']); return !(await parada()); });
   }

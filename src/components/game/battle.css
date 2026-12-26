@@ -173,6 +173,20 @@
 .hud-barra[data-tipo='excesso'] { animation: hud-perigo 0.35s steps(2) infinite; }
 .hud-barra[data-tipo='excesso'] i { background-color: var(--destructive); }
 .hud-barra[data-tipo='embalo'], .hud-barra[data-tipo='excesso'] { height: 0.5rem !important; width: 62% !important; }
+.hud-barra[data-tipo='folego'] i { background-color: #fff3b0; }
+.hud-barra[data-tipo='cansada'] { animation: hud-perigo 0.4s steps(2) infinite; }
+.hud-barra[data-tipo='cansada'] i { background-color: var(--texto-3); }
+.hud-aviso { position: absolute; z-index: 10; top: 7.6rem; left: 50%; translate: -50% 0; display: grid; justify-items: center; padding: 0.3rem 1.4rem 0.4rem; color: #fff; background: rgb(8 12 30 / 0.82); border-bottom: 4px solid #ffd83a; pointer-events: none; text-align: center; animation: hud-aviso 0.16s ease-out; }
+.hud-aviso .cartela { font-size: 1.7rem; line-height: 1.1; color: #ffd83a; }
+.hud-aviso p + p { font-weight: 700; }
+.hud-aviso[data-tom='lembrete'] { border-color: #ff8a5c; }
+.hud-aviso[data-tom='lembrete'] .cartela { color: #ff8a5c; font-size: 1.3rem; }
+@keyframes hud-aviso { from { opacity: 0; scale: 1.35; } }
+@media (prefers-reduced-motion: reduce) { .hud-aviso { animation: none; } }
+/* Guarda aberta: o retrato avisa quem está para levar a pancada (D-142). */
+.hud-jogador[data-exposta] .hud-retrato { animation: hud-exposta 0.18s steps(2) infinite; }
+@keyframes hud-exposta { 50% { filter: brightness(1.7) saturate(1.6); transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) { .hud-jogador[data-exposta] .hud-retrato { animation: none; outline: 4px solid #ffd83a; } }
 .hud-barra[data-tipo='quebrada'] i { background-color: var(--texto-3); }
 .hud-barra[data-tipo='perigo'] { animation: hud-perigo 0.5s steps(2) infinite; }
 @keyframes hud-perigo { 50% { border-color: var(--destructive); } }

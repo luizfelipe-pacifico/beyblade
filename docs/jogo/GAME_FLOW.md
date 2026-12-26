@@ -31,18 +31,32 @@ modo → personagem (P1, e P2 se entrar) → beyblade → [CPU: personagem → b
 
 ### Modos de jogo (D-005)
 
-Abaixo dos modos, cada jogador escolhe com o que joga: automático, teclado ou DualShock 4 (D-135; também dá para trocar na pausa).
+Com o que cada um joga (automático, teclado ou DualShock 4, D-135) fica em Configurações, no menu principal e na pausa.
 
-Início → **Jogar** → `/modos` (`mode-select.jsx`) → `/personagens?modo=versus|cpu|arcade|treino`:
+Título → **menu principal** (`start-screen.jsx`, D-144) → `/personagens?modo=versus|cpu|arcade|treino`:
 
 | Modo | Seleção | Batalha |
 | --- | --- | --- |
 | **1 vs 1** (`versus`) | P2 entra com Options; sem ele, o P1 escolhe a CPU | `/batalha?p1&p2&b1&b2&arena[&cpu=2]` |
 | **1 vs CPU** (`cpu`) | P2 não entra; o P1 escolhe personagem e bey da CPU | `…&cpu=2` |
-| **Treino** (`treino`) | Igual ao 1 vs CPU | `…&cpu=2&modo=treino`: sem relógio, P2 parado, Options com Reiniciar/Sair |
+| **Treino** (`treino`) | Igual ao 1 vs CPU | `…&cpu=2&modo=treino`: sem relógio, P2 parado, barra da fera enchendo sozinha para repetir os golpes |
 | **Arcade** (`arcade`) | O P1 escolhe só o próprio personagem e bey | Escada em `/arcade` (`arcade-screen.jsx`) |
 
 **Arcade** (`src/game/arcade.js`, com testes): 7 lutas contra a CPU com oponentes sorteados e o **Brooklyn (Zeus) como chefe final**; nível da CPU de 1 a 5 subindo com a etapa; 3 continues que repetem a luta perdida; fim de jogo e "Campeão!". A escada mostra o card 3:4 do jogador e o rosto dos desafiantes recortado do card (D-133; sem os cards, os retratos) e fica na `sessionStorage` (`arcade-storage.js`). Cada luta vai para `/batalha?…&cpu=2&modo=arcade&etapa=<n>&cpuNivel=<1..5>&arena=aleatoria`, e a batalha devolve `/arcade?etapa=<n>&resultado=vitoria|derrota` (o resultado é aplicado uma vez só, mesmo recarregando).
+
+### Menus (D-144)
+
+Todas as listas são o mesmo componente, `menu-lista.jsx`: ↑ ↓ andam e dão a volta, ✕ escolhe, ○ volta um nível, ← → mudam o valor. O item em foco fica em amarelo cheio e a linha de baixo explica o que ele faz.
+
+| Tela | Itens, na ordem |
+| --- | --- |
+| Título | "Aperte qualquer botão" (tecla, clique ou controle); aparece uma vez por sessão |
+| Menu principal | 1 vs 1, 1 vs CPU, Arcade, Treino, Configurações e, no `.exe`, Sair do jogo |
+| Pausa (`pausa.jsx`) | Continuar, Lista de golpes, Configurações, Reiniciar a partida (não no Arcade), Trocar personagens (com confirmação) |
+| Lista de golpes (`lista-golpes.jsx`) | uma aba por bey (← →): golpes especiais, combos e comandos básicos; ✕ fixa o comando na luta |
+| Configurações (`configuracoes.jsx`) | Áudio: música, efeitos e vozes. Vídeo: câmera de cinema, tremor, vídeo do especial. Controles: aparelho de cada um, vibração. Jogo: comandos na tela, restaurar o padrão |
+
+O que a pesquisa mostrou e foi adotado: retomar é o primeiro item e já vem em foco; sair é o último e pede confirmação; o jogo continua à vista atrás do painel; poucos níveis; a mesma ordem em toda parte; ajuste vale sem reiniciar. Botão que já vinha apertado da tela anterior não vale na nova (`use-select-input.js`). Fontes: [Bugnet, menu de pausa](https://bugnet.io/blog/how-to-design-a-pause-menu-that-players-appreciate) e [Indie Klem, menus intuitivos](https://indieklem.substack.com/p/9-creating-an-intuitive-in-game-menu).
 
 ### Retorno de interface (game feel)
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { ajustes, aoMudarAjustes } from '@/game/ajustes';
 import { FAIXAS, proximaFaixa } from './playlist';
 
 // Música de fundo por contexto, em playlist (D-055): cada contexto tem várias faixas e, quando uma
@@ -7,7 +8,7 @@ import { FAIXAS, proximaFaixa } from './playlist';
 // public/audio/musica/ (fora do git, D-030); se um faltar, pula para a próxima ou fica em silêncio.
 // Um único <audio> por vez, com troca suave de volume entre as faixas.
 
-const VOLUME = 0.35;
+const volume = () => 0.35 * (ajustes().musica / 10);
 const FADE_MS = 600;
 
 let atual = null;
@@ -45,7 +46,7 @@ function tocarFaixa(contexto, inicio) {
   // Sem gesto do usuário o navegador pode recusar; no Electron o autoplay é liberado.
   audio.play().then(() => {
     falhas = 0;
-    fade(audio, 0, VOLUME, FADE_MS);
+    fade(audio, 0, volume(), FADE_MS);
   }).catch(() => {});
 }
 
@@ -60,6 +61,9 @@ export function tocarMusica(contexto) {
   falhas = 0;
   if (contexto) tocarFaixa(contexto, true);
 }
+
+// O volume muda na hora em que o jogador mexe nele.
+aoMudarAjustes(() => { if (atual) atual.volume = volume(); });
 
 export function pararMusica() {
   tocarMusica(null);

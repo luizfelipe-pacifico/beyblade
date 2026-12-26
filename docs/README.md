@@ -16,6 +16,8 @@ Para IA em sessão nova: comece por [`memory-ai/`](../memory-ai/README.md).
 
 - [`BEYBLADES.md`](jogo/BEYBLADES.md): catálogo, peças, lançadores e cálculo dos atributos
 - [`GAME_FLOW.md`](jogo/GAME_FLOW.md): telas da partida (personagem, bey, P2/CPU, arena, entrada, lançamento, batalha) e controles da batalha
+- [`GOLPES.md`](jogo/GOLPES.md): golpes especiais por comando, tabela de todas as beys e combos
+- [`ESCOLA_DE_BLADERS.md`](jogo/ESCOLA_DE_BLADERS.md): aulas da Escola de Bladers e padrões do app da Burst, e o que virou regra
 - [`BATALHA_3D.md`](jogo/BATALHA_3D.md): a batalha em 3D, do lançamento ao fim da rodada (fluxo, câmera, efeitos, fera em espírito e vídeos)
 - [`LAUNCH.md`](jogo/LAUNCH.md): lançamento automático, reto ou inclinado, e contrato com o sim
 - [`BEY_BEHAVIOR.md`](jogo/BEY_BEHAVIOR.md): comportamento na arena por tipo (ataque, equilíbrio, defesa, resistência) e aparência da arena estilo Burst

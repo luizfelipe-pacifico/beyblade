@@ -10,7 +10,7 @@ test('the width of the blader card does not reach the cards of the modes and the
   const regra = css.match(/^\.sel-card \{([^}]*)\}/m)[1];
   assert.doesNotMatch(regra, /(^|\s)width:/);
   assert.match(css, /\.sel-card\[role='option'\] \{\s*width:/);
-  for (const f of ['mode-select.jsx', 'arcade-screen.jsx']) {
+  for (const f of ['arcade-screen.jsx']) {
     for (const [tag] of ler(f).matchAll(/<(button|li)\b[^]*?sel-card/g)) assert.doesNotMatch(tag.slice(tag.lastIndexOf('<')), /role="option"/, f);
   }
 });

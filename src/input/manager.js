@@ -1,5 +1,6 @@
 'use client';
 
+import { ajustes } from '../game/ajustes.js';
 import { distribuirControles, lerAparelhos, usaTeclado } from './devices.js';
 import { ACTIONS, DEFAULT_DEADZONE, KEYBOARD, makeFrame, readKeys, readPad } from './frame.js';
 
@@ -71,6 +72,7 @@ export class InputManager {
   }
 
   rumble(slot, strong, weak = strong, duration = 120) {
+    if (!ajustes().vibracao) return;
     const pad = (navigator.getGamepads?.() ?? [])[this.portas[slot] ?? -1];
     pad?.vibrationActuator?.playEffect?.('dual-rumble', { duration, strongMagnitude: strong, weakMagnitude: weak }).catch(() => {});
   }

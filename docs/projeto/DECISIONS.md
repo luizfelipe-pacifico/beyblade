@@ -15,6 +15,25 @@ Formato:
 
 ---
 
+## D-144: menus no padrão dos jogos, com configurações
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário; substitui a tela `/modos` da D-044 e a escolha de aparelho em cards da D-135)
+- Contexto: o usuário pediu para pesquisar o padrão de pausa, tela inicial e configurações e adotar o mais usado, com mais cara de jogo.
+- Decisão:
+  - abertura → título com **"Aperte qualquer botão"** → **menu principal** em lista vertical, com os modos a um passo;
+  - pausa de lado, com a luta à vista: **Continuar** primeiro e em foco, Lista de golpes, Configurações, Reiniciar e **sair por último, com confirmação**;
+  - **Configurações** iguais no menu e na pausa, em Áudio, Vídeo, Controles e Jogo; valem na hora e ficam guardadas no computador.
+- Consequências: `/modos` só redireciona. Toda lista usa `menu-lista.jsx`; todo ajuste entra em `src/game/ajustes.js`. Regras e fontes em `docs/jogo/GAME_FLOW.md`.
+
+## D-143: golpes do anime por sequência de comandos, com um botão segurado
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: o usuário quer os ataques especiais do anime de cada bey, feitos por comando com sentido, como o hadouken; quem pula no anime tem o pulo no comando; um botão segurado ativa os controles especiais; o analógico esquerdo anda e o direito faz a técnica, como no FIFA.
+- Decisão: **L2 segurado** (Espaço ou J no teclado) abre o modo técnica; o **analógico direito** faz a sequência e R2/✕, L1 ou R1/○ encerram. Cada bey tem o golpe principal (com a fera em campo), às vezes um segundo, e a técnica do tipo. Acertar uma pancada abre a janela do **combo**. L1 + R1 segue valendo, mais fraco. A pausa tem a **lista de golpes**, como no Tekken.
+- Consequências: `src/content/golpes.js` (o que cada bey faz), `src/sim/comandos.js`, `src/sim/golpes.js` e `src/render/golpes-3d.js`. Tabela completa em `docs/jogo/GOLPES.md`. Bey nova no catálogo precisa entrar em `golpes.js`: há teste que cobra.
+
 ## D-142: vence quem lê o outro e se adapta, em rodadas três vezes mais longas
 
 - Data: 2026-12-26

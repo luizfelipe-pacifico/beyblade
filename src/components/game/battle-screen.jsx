@@ -13,19 +13,22 @@ import { DT, FERA, FINISHES, PHYSICS, ROUND_SECONDS, ROUNDS_TO_WIN } from '@/sim
 import { colors, feras } from '@/design/tokens';
 import './battle.css';
 import { InputManager } from '@/input/manager';
-import { APARELHOS, gravarAparelhos, lerAparelhos, proximoAparelho } from '@/input/devices';
 import { feraDaBey, nomeDoGolpe, videoDaFera } from '@/content/especiais';
+import { avisoDaEstrategia } from '@/content/leituras';
 import { comandoNaArena } from '@/game/camera-batalha';
 import { ArenaRenderer } from '@/render/arena-renderer';
 import { Batalha3D } from '@/render/batalha-3d';
 import { BATALHA, createSounds } from '@/audio/sounds';
 import { tocarMusica } from '@/audio/music';
+import { ajustes, aoMudarAjustes, efeitos } from '@/game/ajustes';
+import { golpesDe, impedimento } from '@/sim/golpes';
 import { vidroQuebrando } from '@/audio/sfx';
 import { Button } from '@/components/ui/button';
 import { Announcement } from './announcement';
 import { FERAS_3D } from '@/content/feras-3d';
 import { FeraField } from './fera-field';
-import { FaixaDaRodada, NomeDoGolpe, PainelDaBatalha, VideoEspecial } from './battle-hud';
+import { AvisoDaJogada, FaixaDaRodada, NomeDoGolpe, PainelDaBatalha, VideoEspecial } from './battle-hud';
+import { Pausa } from './pausa';
 import { RoundRow } from './round-row';
 import { TitleCard } from './title-card';
 import { ControlHint } from './pad-glyph';
@@ -61,6 +64,12 @@ function hudSnapshot(state) {
       superUsado: b.superUsed,
       escudo: b.shield,
       escudoQuebrado: b.shieldBroken,
+      folego: b.folego,
+      cansada: b.cansada,
+      exposta: b.exposta > 0,
+      tecnica: b.comando?.ativo ?? false,
+      fila: b.comando?.fila.map((x) => x.d) ?? [],
+      motivos: golpesDe(state, b).map((g) => impedimento(b, g)),
     })),
     lancamento: launchView(state),
     restante: state.phase === 'battle' ? Math.max(0, Math.ceil(ROUND_SECONDS - state.phaseTicks * DT)) : state.phase === 'launch' ? ROUND_SECONDS : null,
@@ -74,7 +83,7 @@ function comBey(personagem, beyId) {
   const def = escolhida ?? beys[personagem.beySlug];
   const beySlug = def.id ?? personagem.beySlug;
   const feraSlug = feraDaBey(beySlug);
-  return { ...personagem, beySlug, bey: def.nome, especial: def.especial, feraSlug, arteFera: feraSlug ?? personagem.arteFera, sprite: def.sprite ?? beySprite(personagem.beySlug) };
+  return { ...personagem, beySlug, bey: def.nome, tipo: def.tipo, especial: def.especial, feraSlug, arteFera: feraSlug ?? personagem.arteFera, sprite: def.sprite ?? beySprite(personagem.beySlug) };
 }
 
 // modo (D-035): versus | cpu | arcade | treino. Fora do versus o P2 é da máquina (a IA ainda não
@@ -101,6 +110,9 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
   const [sem3d, setSem3d] = useState(false);
   const [carregando, setCarregando] = useState(true);
   const [cenarioNome, setCenarioNome] = useState('');
+  const [combo, setCombo] = useState(null);
+  const [leitura, setLeitura] = useState(null); // aviso curto da jogada (D-142)
+  const [fixo, setFixo] = useState(null); // golpe deixado à vista pela lista de golpes
   const [especial, setEspecial] = useState(null); // vídeo do ataque especial na tela
   const encerrarRef = useRef(() => {});
   const [aparelhos, setAparelhos] = useState(['auto', 'auto']);
@@ -148,9 +160,15 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       renderer = new ArenaRenderer(canvasRef.current, personagens.map((p) => p.sprite), personagens.map(corDaFera), cen);
       setCarregando(false);
     }
+    // Configurações valem na hora, até no meio da pausa (D-144).
+    const aplicarAjustes = () => {
+      renderer.semTremor = !ajustes().tremor;
+      renderer.semTomadas = !ajustes().cinema;
+    };
+    aplicarAjustes();
+    const pararAjustes = aoMudarAjustes(aplicarAjustes);
     // O vídeo do especial para a luta: `cena` guarda quem golpeia até ele acabar.
     let cena = null;
-    let passoAntes = 0;
     const jaViu = new Set();
     const avisado = [false, false]; // "Embalo cheio!" aparece uma vez por embalo
     encerrarRef.current = () => {
@@ -189,6 +207,9 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     pausaRef.current = false;
     let fimEm = 0;
     let anuncioTimer = 0;
+    let comboTimer = 0;
+    let leituraTimer = 0;
+    let lembreteAte = 0;
 
     const mostrar = (titulo, sub, ms = 1200) => {
       clearTimeout(anuncioTimer);
@@ -199,6 +220,25 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
 
     function onEvent(e) {
       const nome = (w) => personagens[w - 1].nome;
+      // Leitura, punição, fôlego e golpe manjado (D-142): plano de câmera, ritmo e aviso.
+      const plano = renderer.evento?.(e, state);
+      if (plano && !reduzMovimento) {
+        lentoAte = Math.max(lentoAte, performance.now() + (plano.congela ?? 0) + (plano.lento ?? 0));
+        congelaAte = Math.max(congelaAte, performance.now() + (plano.congela ?? 0));
+      }
+      const aviso = avisoDaEstrategia(e, { nomes: personagens.map((p) => p.nome), humano: (i) => i === 0 || !p2Maquina, sozinho: p2Maquina });
+      // Fora do meio da tela, para não cobrir a jogada; os lembretes não se repetem a cada golpe.
+      const lembrete = e.type === 'manjado' || e.type === 'cansou';
+      if (aviso && !(lembrete && performance.now() < lembreteAte)) {
+        if (lembrete) lembreteAte = performance.now() + 12000;
+        clearTimeout(leituraTimer);
+        setLeitura({ ...aviso, tom: lembrete ? 'lembrete' : 'jogada', id: performance.now() });
+        leituraTimer = setTimeout(() => setLeitura(null), aviso.ms + (aviso.sub ? 700 : 0));
+      }
+      if (e.type === 'leitura' || e.type === 'punicao') {
+        sons.play(e.type === 'punicao' ? 'choqueForte' : 'choqueLeve', 1);
+        input.rumble(e.alvo, 1, 0.8, e.type === 'punicao' ? 320 : 160);
+      }
       switch (e.type) {
         case 'roundStart':
           // Rodada nova: as beys são recriadas sem a fera.
@@ -251,7 +291,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           renderer.flash(e.slot);
           sons.play('choqueForte', 1);
           vibrar(1, 320);
-          renderer.tomar?.('choque', { slot: 1 - e.slot, x: e.x, y: e.y, dura: 0.85 });
+          renderer.tomar?.('critico', { slot: e.slot, x: e.x, y: e.y });
           if (!reduzMovimento) lentoAte = performance.now() + 450;
           mostrar('Crítico!', `${personagens[e.slot].nome} acertou em cheio`, 1200);
           break;
@@ -271,13 +311,13 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
             renderer.pancadaComEmbalo?.(e.x, e.y, i, Math.min(1, v));
             if (v >= 1 && e.impact > PHYSICS.strongImpact && !reduzMovimento) {
               lentoAte = performance.now() + 380;
-              renderer.tomar?.('choque', { slot: 1 - i, x: e.x, y: e.y, dura: 0.75 });
+              renderer.tomar?.('embalo', { slot: i, x: e.x, y: e.y });
             }
             input.rumble(1 - i, 1, 1, 320);
           });
           const forca = Math.min(1, e.impact / PHYSICS.maxImpact);
           // Pancada forte congela a luta por um instante: o golpe pesa mais.
-          if (forca > 0.55 && !reduzMovimento) congelaAte = performance.now() + 40 + 50 * forca;
+          if (forca > 0.55 && !reduzMovimento) congelaAte = Math.max(congelaAte, performance.now() + 40 + 50 * forca);
           renderer.spawnSparks(e.x, e.y, e.nx, e.ny, e.impact);
           state.beys.forEach((b, i) => { if (b.guard) renderer.bateuNoEscudo?.(i, i ? -e.nx : e.nx, i ? -e.ny : e.ny); });
           sons.play(e.impact > PHYSICS.strongImpact ? 'choqueForte' : 'choqueLeve', 0.4 + 0.6 * forca);
@@ -303,7 +343,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           sons.play(`invocacao${e.slot}`);
           input.rumble(e.slot, 0.8, 0.8, 300);
           renderer.invocar(e.slot);
-          renderer.tomar?.('fera', { slot: e.slot, dura: 1.5 });
+          renderer.tomar?.('fera', { slot: e.slot });
           if (!reduzMovimento) lentoAte = performance.now() + SLOW_MS;
           clearTimeout(feraTimers[e.slot]);
           faseDa(e.slot, 'sai');
@@ -320,8 +360,36 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           cena = { slot: e.slot, nome: nomeDoGolpe(e.nome), desde: performance.now() };
           clearTimeout(anuncioTimer);
           setAnuncio(null);
-          setEspecial({ fera: personagens[e.slot].feraSlug, curto: jaViu.has(e.slot), parado: reduzMovimento, id: performance.now() });
+          if (ajustes().video === 'nunca') { encerrarRef.current(); break; }
+          setEspecial({ fera: personagens[e.slot].feraSlug, curto: ajustes().video === 'curto' && jaViu.has(e.slot), parado: reduzMovimento, id: performance.now() });
           jaViu.add(e.slot);
+          break;
+        case 'golpe': // segundo golpe ou técnica do tipo: sai na hora, sem vídeo (D-143)
+          clearTimeout(anuncioTimer);
+          setAnuncio({ golpe: e.nome, slot: e.slot, menor: true, id: performance.now() });
+          anuncioTimer = setTimeout(() => setAnuncio(null), 900);
+          sons.play('lancamento', 0.7);
+          input.rumble(e.slot, 0.6, 0.6, 180);
+          break;
+        case 'golpeNegado':
+        case 'golpeErrado':
+          if (e.slot === 1 && p2Maquina) break;
+          uiSounds.back();
+          break;
+        case 'golpePasso':
+          if (e.forma === 'garras') renderer.cortar?.(e.slot);
+          sons.play('choqueLeve', 0.35);
+          break;
+        case 'golpeAcerta':
+          renderer.spawnSparks(e.x, e.y, 1, 0, 500 + 900 * e.forca);
+          sons.play(e.forca > 0.6 ? 'choqueForte' : 'choqueLeve', 0.5 + 0.5 * e.forca);
+          input.rumble(e.alvo, 0.5 + 0.5 * e.forca, 0.6, 90 + 160 * e.forca);
+          if (e.forca > 0.9 && !reduzMovimento) congelaAte = performance.now() + 90;
+          break;
+        case 'combo':
+          clearTimeout(comboTimer);
+          setCombo({ slot: e.slot, n: e.n, id: performance.now() });
+          comboTimer = setTimeout(() => setCombo(null), 1300);
           break;
         case 'feraEnd':
           sons.play('contagem', 0.35);
@@ -337,13 +405,19 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           if (e.winner) input.rumble(e.winner === 1 ? 1 : 0, 1, 1, 450);
           renderer.acabou?.(e.winner);
           clearTimeout(anuncioTimer);
-          setAnuncio({
-            faixa: !e.winner ? 'Empate' : p2Maquina ? (e.winner === 1 ? 'Rodada vencida!' : 'Rodada perdida') : `${nome(e.winner)} vence!`,
-            tom: !e.winner ? 'empate' : p2Maquina && e.winner === 2 ? 'perdeu' : 'venceu',
-            sub: FINISHES[e.finish],
-            id: performance.now(),
-          });
-          anuncioTimer = setTimeout(() => setAnuncio(null), 2800);
+          clearTimeout(leituraTimer);
+          setLeitura(null);
+          setAnuncio(null);
+          // A faixa espera a queda: primeiro se vê a bey que perdeu parar ou voar para fora.
+          anuncioTimer = setTimeout(() => {
+            setAnuncio({
+              faixa: !e.winner ? 'Empate' : p2Maquina ? (e.winner === 1 ? 'Rodada vencida!' : 'Rodada perdida') : `${nome(e.winner)} vence!`,
+              tom: !e.winner ? 'empate' : p2Maquina && e.winner === 2 ? 'perdeu' : 'venceu',
+              sub: FINISHES[e.finish],
+              id: performance.now(),
+            });
+            anuncioTimer = setTimeout(() => setAnuncio(null), 2000);
+          }, reduzMovimento || sem3d ? 0 : 1000);
           break;
         case 'matchEnd':
           fimEm = performance.now();
@@ -391,16 +465,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           else if (any('back')) router.push('/personagens');
         }
       } else if (pausaRef.current) {
-        // O menu da pausa anda pelo controle e pelo teclado: a direção troca o botão em foco e ✕ aperta esse botão.
-        const passo = frames.map((f) => (Math.hypot(f.move.x, f.move.y) < 0.6 ? 0 : (Math.abs(f.move.x) > Math.abs(f.move.y) ? f.move.x : f.move.y) > 0 ? 1 : -1)).find(Boolean) ?? 0;
-        const botoes = [...document.querySelectorAll('#pausa button')];
-        const foco = Math.max(0, botoes.indexOf(document.activeElement));
-        if (passo && passo !== passoAntes) botoes[(foco + passo + botoes.length) % botoes.length]?.focus();
-        passoAntes = passo;
-        if (any('pause')) definirPausa(false);
-        else if (any('confirm')) botoes[foco]?.click();
-        else if (treino && any('jump')) setPartida((n) => n + 1);
-        else if (any('back')) sair();
+        // A pausa lê o controle e o teclado sozinha (pausa.jsx); aqui só se esvazia o que foi apertado nela.
       } else if (any('pause')) {
         definirPausa(true);
       }
@@ -430,7 +495,8 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         if (ref.current && p) ref.current.style.transform = `translate(${p.x}px, ${p.y - p.r}px)`;
       });
       hudTimer += dtReal;
-      if (hudTimer >= HUD_INTERVAL) {
+      // Com o modo técnica aberto o painel acompanha os dedos: a sequência acende na hora.
+      if (hudTimer >= (state.beys.some((b) => b.comando?.ativo) ? HUD_INTERVAL / 3 : HUD_INTERVAL)) {
         hudTimer = 0;
         // Fora da batalha o relógio fica onde a rodada parou.
         setHud((h) => { const n = hudSnapshot(state); return n.restante === null ? { ...n, restante: h?.restante ?? 0 } : n; });
@@ -459,6 +525,11 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       if (!sem3d) renderer.dispose();
       feraTimers.forEach(clearTimeout);
       clearTimeout(anuncioTimer);
+      clearTimeout(comboTimer);
+      setCombo(null);
+      clearTimeout(leituraTimer);
+      setLeitura(null);
+      pararAjustes();
       ro.disconnect();
       window.removeEventListener('blur', onBlur);
       window.removeEventListener('gamepaddisconnected', onBlur);
@@ -468,9 +539,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     // Uma partida nova a cada revanche ou troca de dupla.
   }, [partida, p1, p2, b1, b2, arena, cpu, modo, etapa, cpuNivel, sem3d]);
 
-  const trocarAparelho = (i) => {
-    const novo = aparelhos.map((v, k) => (k === i ? proximoAparelho(v) : v));
-    gravarAparelhos(novo);
+  const trocarAparelhos = (novo) => {
     setAparelhos(novo);
     if (inputRef.current) inputRef.current.aparelhos = novo;
   };
@@ -491,22 +560,26 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
             ) : null,
           )
         : null}
-      {carregando ? null : <PainelDaBatalha personagens={personagens} hud={hud} modo={modo} etapa={etapa} aparelhos={aparelhos} sozinho={p2Maquina} />}
+      {carregando ? null : <PainelDaBatalha personagens={personagens} hud={hud} modo={modo} etapa={etapa} aparelhos={aparelhos} sozinho={p2Maquina} fixo={fixo} combo={combo} />}
       <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center">
-        {anuncio?.golpe ? <NomeDoGolpe key={anuncio.id} golpe={anuncio.golpe} slot={anuncio.slot} de={personagens[anuncio.slot].bey} /> : null}
+        {anuncio?.golpe ? <NomeDoGolpe key={anuncio.id} golpe={anuncio.golpe} slot={anuncio.slot} menor={anuncio.menor} de={personagens[anuncio.slot].bey} /> : null}
         {anuncio?.faixa ? <FaixaDaRodada key={anuncio.id} titulo={anuncio.faixa} sub={anuncio.sub} tom={anuncio.tom} /> : null}
         {anuncio?.titulo ? <Announcement key={anuncio.id} titulo={anuncio.titulo} sub={anuncio.sub} /> : null}
       </div>
-      {especial ? <VideoEspecial key={especial.id} fera={especial.fera} curto={especial.curto} parado={especial.parado} onFim={() => encerrarRef.current()} /> : null}
+      {leitura ? <AvisoDaJogada key={leitura.id} titulo={leitura.titulo} sub={leitura.sub} tom={leitura.tom} /> : null}
+      {especial ? <VideoEspecial key={especial.id} fera={especial.fera} curto={especial.curto} parado={especial.parado} volume={0.9 * efeitos()} onFim={() => encerrarRef.current()} /> : null}
       <div>
         {pausado && !fim ? (
           <Pausa
             onContinuar={() => definirPausa(false)}
-            onReiniciar={treino ? () => setPartida((n) => n + 1) : null}
+            onReiniciar={arcade ? null : () => setPartida((n) => n + 1)}
             onSair={sair}
-            sairRotulo={arcade ? 'Voltar para o arcade' : 'Voltar para personagens'}
-            aparelhos={p2Maquina ? aparelhos.slice(0, 1) : aparelhos}
-            onAparelho={trocarAparelho}
+            sairRotulo={arcade ? 'Sair para o arcade' : 'Trocar personagens'}
+            personagens={personagens}
+            teclado={[0, 1].map((i) => inputRef.current?.devices[i] !== 'controle')}
+            fixo={fixo}
+            onFixar={setFixo}
+            onAparelhos={trocarAparelhos}
           />
         ) : null}
         {fim ? (
@@ -520,63 +593,6 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
             onTrocar={() => router.push('/personagens')}
           />
         ) : null}
-      </div>
-    </div>
-  );
-}
-
-function Pausa({ onContinuar, onReiniciar, onSair, sairRotulo, aparelhos, onAparelho }) {
-  return (
-    <div
-      id="pausa"
-      className="absolute inset-0 z-10 grid place-items-center bg-tinta/85"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="pausa-titulo"
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') e.preventDefault(); }} // o laço do jogo já aperta o botão em foco
-    >
-      <div className="grid max-h-[94dvh] gap-6 overflow-y-auto bg-tinta-2 p-10">
-        <h2 id="pausa-titulo" className="cartela text-5xl uppercase">
-          Pausa
-        </h2>
-        <div className="flex flex-wrap gap-4">
-          <Button size="lg" onClick={onContinuar} autoFocus>
-            Continuar
-          </Button>
-          {onReiniciar ? (
-            <Button size="lg" variant="secondary" onClick={onReiniciar}>
-              Reiniciar
-            </Button>
-          ) : null}
-          <Button size="lg" variant="secondary" onClick={onSair}>
-            {sairRotulo}
-          </Button>
-        </div>
-        <div className="grid gap-3">
-          {aparelhos.map((a, i) => (
-            <button key={i} type="button" onClick={() => onAparelho(i)} className="flex items-center gap-3 bg-tinta-3 px-4 py-3 text-left focus:outline focus:outline-4 focus:outline-chamada">
-              <span className={cn('px-2 py-0.5 text-base font-extrabold text-tinta', i === 0 ? 'bg-p1' : 'bg-p2')}>P{i + 1}</span>
-              <span className="grid"><b className="text-lg">Joga com: {APARELHOS[a].nome}</b><span className="text-sm text-texto-2">{APARELHOS[a].dica}</span></span>
-            </button>
-          ))}
-        </div>
-        <Comandos />
-        <div className="flex flex-wrap gap-x-6 gap-y-2">
-          <ControlHint pad="cross" tecla="F / K">
-            Escolher
-          </ControlHint>
-          <ControlHint pad="options" tecla="Esc / P">
-            Continuar
-          </ControlHint>
-          {onReiniciar ? (
-            <ControlHint pad="l1" tecla="R / I">
-              Reiniciar
-            </ControlHint>
-          ) : null}
-          <ControlHint pad="circle" tecla="G / L">
-            Sair
-          </ControlHint>
-        </div>
       </div>
     </div>
   );
@@ -623,20 +639,6 @@ function Resultado({ personagens, fim, salvo, arcade, onArcade, onRevanche, onTr
           {salvo ? <p className="text-sm text-texto-2">{salvo}</p> : null}
         </div>
       </FeraField>
-    </div>
-  );
-}
-
-// Todos os comandos da batalha (CONTROLLERS.md), na pausa: na luta ficam só os principais.
-function Comandos() {
-  return (
-    <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm">
-      <ControlHint pad="cross" tecla="F / K">Ataque, segure para carregar</ControlHint>
-      <ControlHint pad="circle" tecla="G / L">Defesa</ControlHint>
-      <ControlHint pad="l1" tecla="R / I">Pulo</ControlHint>
-      <ControlHint pad="r1" tecla="T / O">Esquiva</ControlHint>
-      <ControlHint tecla="R+T / I+O">Fera bit e, com ela fora, ataque especial (L1 + R1)</ControlHint>
-      <ControlHint tecla="F+G / K+L">Engine Gear (xis + bola)</ControlHint>
     </div>
   );
 }

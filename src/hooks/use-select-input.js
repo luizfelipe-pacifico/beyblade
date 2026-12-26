@@ -43,6 +43,7 @@ export function useSelectInput(onAction, ativo = true) {
     const teclas = mapaTeclado();
 
     const onKeyDown = (e) => {
+      if (e.code === 'Space') e.preventDefault(); // senão o navegador clica no botão em foco
       const alvo = teclas.get(e.code);
       if (!alvo) return;
       e.preventDefault();
@@ -52,9 +53,11 @@ export function useSelectInput(onAction, ativo = true) {
     };
     window.addEventListener('keydown', onKeyDown);
 
-    const ultima = [null, null];
+    const ultima = [0, 1].map((i) => { const p = readPad(navigator.getGamepads?.()[i], DEFAULT_DEADZONE); return p ? direcao(p.move) : null; });
     const segurando = [0, 0];
-    const antes = [{}, {}];
+    // Botão que já vinha apertado da tela anterior não vale nesta: sem isto, um ✕ atravessava duas telas.
+    const jaApertados = [0, 1].map((i) => readPad(navigator.getGamepads?.()[i], DEFAULT_DEADZONE));
+    const antes = jaApertados.map((p) => p?.held ?? {});
     let raf = 0;
     function tick() {
       const pads = navigator.getGamepads?.() ?? [];

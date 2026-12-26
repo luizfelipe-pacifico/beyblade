@@ -5,17 +5,22 @@ import { cardBlader, cardFera, feraArte, retrato } from '@/content/roster';
 import { acenderFogo } from '@/render/fogo';
 import { nomeDoGolpe, ROTEIRO, videoDaFera } from '@/content/especiais';
 import { ROUND_SECONDS, ROUNDS_TO_WIN } from '@/sim/constants';
+import { golpesDaBey } from '@/content/golpes';
+import { useAjustes } from '@/hooks/use-ajustes';
+import { passosFeitos } from '@/sim/comandos';
+import { Sequencia } from './lista-golpes';
 import { ControlHint } from './pad-glyph';
 
 // Painel da batalha no estilo do app Beyblade Burst (D-135): retratos nos cantos de cima com duas barras, relógio no
 // meio com as rodadas, e a fera bit nos cantos de baixo.
-export function PainelDaBatalha({ personagens, hud, modo, etapa, aparelhos, sozinho }) {
+export function PainelDaBatalha({ personagens, hud, modo, etapa, aparelhos, sozinho, fixo, combo }) {
+  const { dicas } = useAjustes();
   const lancando = hud?.lancamento;
   return (
     <div className="hud" aria-label="Painel da batalha">
       {personagens.map((p, i) => <Jogador key={i} i={i} p={p} b={hud?.beys[i]} />)}
       <div className="hud-relogio">
-        <span className="hud-tempo cartela tabular-nums" role="timer" aria-label="Tempo da rodada">{modo === 'treino' ? 'Livre' : (hud?.restante ?? ROUND_SECONDS)}</span>
+        <span className="hud-tempo cartela tabular-nums" data-livre={modo === 'treino'} data-longo={(hud?.restante ?? ROUND_SECONDS) > 99} role="timer" aria-label="Tempo da rodada">{modo === 'treino' ? 'Livre' : (hud?.restante ?? ROUND_SECONDS)}</span>
         {modo === 'treino' ? null : (
           <span className="hud-rodadas" role="img" aria-label={`Rodadas vencidas: ${hud?.wins[0] ?? 0} a ${hud?.wins[1] ?? 0}`}>
             {[0, 1].map((i) => <span key={i} className="flex gap-1.5">{Array.from({ length: ROUNDS_TO_WIN }, (_, k) => <i key={k} data-cheia={(hud?.wins[i] ?? 0) > (i ? k : ROUNDS_TO_WIN - 1 - k)} data-p={i + 1} />)}</span>)}
@@ -25,7 +30,30 @@ export function PainelDaBatalha({ personagens, hud, modo, etapa, aparelhos, sozi
       </div>
       {personagens.map((p, i) => <Fera key={i} i={i} p={p} b={hud?.beys[i]} humano={i === 0 || !sozinho} aparelho={aparelhos?.[i]} />)}
       {lancando?.etapa === 'escolha' ? <Escolha l={lancando} personagens={personagens} sozinho={sozinho} /> : null}
-      {hud?.phase === 'battle' ? <Comandos aparelho={sozinho ? aparelhos?.[0] : null} /> : null}
+      {hud?.phase === 'battle' ? personagens.map((p, i) => (i && sozinho ? null : <Folha key={i} i={i} p={p} b={hud.beys[i]} teclado={aparelhos?.[i] !== 'controle' && !comControle(i)} fixo={fixo?.slot === i ? fixo.nome : null} />)) : null}
+      {combo ? <p key={combo.id} className="combo" data-p={combo.slot + 1} role="status">{combo.n}<small>golpes no combo</small></p> : null}
+      {hud?.phase === 'battle' && dicas ? <Comandos aparelho={sozinho ? aparelhos?.[0] : null} sozinho={sozinho} /> : null}
+    </div>
+  );
+}
+
+const comControle = (i) => Boolean(globalThis.navigator?.getGamepads?.()[i]);
+const MOTIVOS = { fera: 'Chame a fera antes', usado: 'Já usado nesta fera', barra: 'Falta barra da fera', exposta: 'Sem guarda', ocupada: 'Em golpe' };
+
+// Com L2 segurado, os golpes da bey aparecem e a sequência acende conforme é feita (D-143). O golpe fixado na lista de
+// golpes fica à vista o tempo todo.
+function Folha({ i, p, b, teclado, fixo }) {
+  const golpes = golpesDaBey(p.beySlug, p.tipo);
+  const linhas = golpes.map((g, k) => ({ g, motivo: b.motivos?.[k] })).filter(({ g }) => b.tecnica || g.nome === fixo);
+  if (!linhas.length) return null;
+  return (
+    <div className="folha" data-p={i + 1}>
+      {linhas.map(({ g, motivo }) => (
+        <div key={g.nome} className="folha-linha" data-pode={!motivo} data-fixo={g.nome === fixo}>
+          <span>{g.nome}{motivo ? <small>{MOTIVOS[motivo]}</small> : null}</span>
+          <Sequencia golpe={g} jogador={i} teclado={teclado} feitos={b.tecnica ? passosFeitos(b.fila, g) : 0} semSegurar={b.tecnica} size={24} />
+        </div>
+      ))}
     </div>
   );
 }
@@ -33,12 +61,13 @@ export function PainelDaBatalha({ personagens, hud, modo, etapa, aparelhos, sozi
 function Jogador({ i, p, b }) {
   const giro = b?.spin ?? 1;
   return (
-    <div className="hud-jogador" data-p={i + 1}>
+    <div className="hud-jogador" data-p={i + 1} data-exposta={b?.exposta || undefined}>
       <span className="hud-retrato"><Imagem src={cardBlader(p.slug)} reserva={retrato(p.slug)} /></span>
       <div className="hud-dados">
         <p className="hud-nome"><b>{p.nome}</b><span>{p.bey}</span></p>
         <Barra nome="Giro" valor={giro} tipo={giro < 0.3 ? 'perigo' : 'giro'} />
         <Barra nome={b?.escudoQuebrado ? 'Defesa quebrada, recarregando' : 'Defesa'} valor={b?.escudo ?? 1} tipo={b?.escudoQuebrado ? 'quebrada' : 'defesa'} />
+        <Barra nome={b?.cansada ? 'Sem fôlego: recue e respire' : 'Fôlego'} valor={b?.folego ?? 1} tipo={b?.cansada ? 'cansada' : 'folego'} />
         <Barra nome={(b?.embalo ?? 0) > 1 ? 'Embalo passou do ponto: mergulhe' : 'Embalo'} valor={b?.embalo ?? 0} tipo={(b?.embalo ?? 0) > 1 ? 'excesso' : 'embalo'} />
         {b?.engineGear ? <p className="hud-extra tabular-nums">Engine Gear {b.egCd > 0 ? `em ${Math.ceil(b.egCd)} s` : 'pronto'}</p> : null}
       </div>
@@ -128,15 +157,18 @@ function Escolha({ l, personagens, sozinho }) {
   );
 }
 
-// Comandos sempre à vista (D-024), com as teclas ou os botões de quem está jogando.
-function Comandos({ aparelho }) {
-  const so = (pad, tecla) => (aparelho === 'controle' ? { pad } : aparelho === 'teclado' ? { tecla } : { pad, tecla });
+// Comandos sempre à vista (D-024). Sozinho, só os de quem está jogando; em dupla, as teclas dos dois.
+function Comandos({ aparelho, sozinho }) {
+  const pad = aparelho === 'controle' || comControle(0) || comControle(1);
+  const teclado = !sozinho || !pad || aparelho === 'teclado';
+  const so = (botao, tecla) => ({ pad: pad && aparelho !== 'teclado' ? botao : null, tecla: teclado ? (sozinho ? tecla.split(' / ')[0] : tecla) : null });
   return (
     <div className="hud-comandos">
       <ControlHint {...so('cross', 'F / K')}>Ataque</ControlHint>
       <ControlHint {...so('circle', 'G / L')}>Defesa</ControlHint>
       <ControlHint {...so('l1', 'R / I')}>Pulo</ControlHint>
       <ControlHint {...so('r1', 'T / O')}>Esquiva</ControlHint>
+      <ControlHint {...so('l2', 'Espaço / J')}>Segure: golpes</ControlHint>
       <ControlHint {...so('options', 'Esc / P')}>Pausa</ControlHint>
     </div>
   );
@@ -190,9 +222,9 @@ export function VideoEspecial({ fera, curto, parado, volume = 0.9, onFim }) {
 }
 
 // Nome do golpe do anime, na volta para a batalha.
-export function NomeDoGolpe({ golpe, de, slot }) {
+export function NomeDoGolpe({ golpe, de, slot, menor }) {
   return (
-    <div className="golpe" data-p={slot + 1} role="status">
+    <div className={menor ? 'golpe golpe-menor' : 'golpe'} data-p={slot + 1} role="status">
       <p className="golpe-de">{de}</p>
       <p className="cartela golpe-nome uppercase">{golpe}!</p>
     </div>
@@ -200,6 +232,16 @@ export function NomeDoGolpe({ golpe, de, slot }) {
 }
 
 // Faixa de luz do fim da rodada: azul para quem venceu, vermelha para quem perdeu.
+// Aviso da jogada (D-142): embaixo do relógio, porque a pancada acontece no meio da tela.
+export function AvisoDaJogada({ titulo, sub, tom }) {
+  return (
+    <div className="hud-aviso" data-tom={tom} role="status">
+      <p className="cartela uppercase">{titulo}</p>
+      {sub ? <p>{sub}</p> : null}
+    </div>
+  );
+}
+
 export function FaixaDaRodada({ titulo, sub, tom }) {
   return (
     <div className="faixa" data-tom={tom} role="status">

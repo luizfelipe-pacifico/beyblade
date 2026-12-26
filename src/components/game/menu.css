@@ -1,0 +1,79 @@
+/* Menus do jogo (D-144): lista vertical, item em foco em amarelo cheio, sempre no mesmo lugar. */
+.menu-lista { display: grid; gap: 0.35rem; }
+.menu-grupo { padding: 0.9rem 0 0.3rem; font-size: 1rem; font-weight: 800; color: var(--texto-2); }
+li:first-child > .menu-grupo { padding-top: 0; }
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  width: 100%;
+  min-height: 3.1rem;
+  padding: 0.45rem 1.2rem;
+  text-align: left;
+  font-size: 1.45rem;
+  font-weight: 800;
+  background: rgb(13 18 38 / 0.72);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.9rem) 100%, 0 100%);
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+.menu-item:focus { outline: none; }
+.menu-item[data-foco='true'] { background: var(--chamada); color: var(--tinta); transform: translateX(0.8rem); }
+.menu-item[data-perigo='true'][data-foco='true'] { background: var(--p1); }
+.menu-valor { display: flex; align-items: center; gap: 0.8rem; font-size: 1.15rem; padding-right: 0.8rem; }
+.menu-valor b { min-width: 2rem; text-align: right; }
+.menu-nivel { display: flex; gap: 0.2rem; }
+.menu-nivel i { width: 0.55rem; height: 1.2rem; background: currentColor; opacity: 0.25; }
+.menu-nivel i[data-cheio='true'] { opacity: 1; }
+.menu-dica { min-height: 3rem; font-size: 1.05rem; font-weight: 600; color: var(--texto-2); }
+
+.menu-painel { position: absolute; inset: 0 auto 0 0; width: min(40rem, 92vw); padding: 2.5rem 2.5rem 1.5rem; display: grid; grid-template: auto 1fr auto / minmax(0, 1fr); overflow-x: hidden; gap: 1.5rem; background: rgb(13 18 38 / 0.94); overflow-y: auto; animation: menu-entra 0.18s var(--ease-out) both; }
+/* O painel nunca rola de lado: a lista encolhe junto. */
+.menu-painel > * { min-width: 0; }
+.menu-painel[data-largo='true'] { width: min(76rem, 100vw); }
+@keyframes menu-entra { from { transform: translateX(-3rem); opacity: 0; } }
+
+/* Lista de golpes */
+.golpes { display: grid; gap: 0.35rem; align-content: start; }
+.golpes-linha { display: grid; grid-template-columns: minmax(12rem, 1fr) auto; align-items: center; gap: 1.5rem; width: 100%; padding: 0.45rem 1rem; text-align: left; background: var(--tinta-2); }
+.golpes-linha[data-foco='true'] { background: var(--tinta-3); box-shadow: inset 0.4rem 0 0 var(--chamada); }
+.golpes-linha:focus { outline: none; }
+.golpes-nome { display: grid; font-size: 1.2rem; font-weight: 800; }
+.golpes-nome small { font-size: 0.95rem; font-weight: 600; color: var(--texto-2); }
+.golpes-aba { padding: 0.4rem 1.1rem; font-size: 1.15rem; font-weight: 800; background: var(--tinta-2); color: var(--texto-2); }
+.golpes-aba[aria-selected='true'] { background: var(--papel); color: var(--tinta); }
+
+.sequencia { display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 0.3rem; font-weight: 800; }
+.sequencia > span { display: inline-flex; align-items: center; gap: 0.3rem; }
+.sequencia [data-feito='true'] { color: var(--chamada); transform: scale(1.18); }
+.sequencia .segura { font-size: 0.85rem; color: var(--texto-2); }
+
+/* Folha de golpes que abre na luta enquanto L2 está segurado */
+.folha { position: absolute; bottom: 10.5rem; display: grid; gap: 0.3rem; width: max-content; max-width: 46vw; }
+.folha[data-p='1'] { left: 1.25rem; }
+.folha[data-p='2'] { right: 1.25rem; }
+.folha-linha { display: flex; align-items: center; justify-content: space-between; gap: 1.4rem; padding: 0.35rem 0.9rem; font-size: 1.1rem; font-weight: 800; background: rgb(8 12 30 / 0.82); }
+.folha-linha small { display: block; font-size: 0.85rem; font-weight: 600; color: var(--texto-2); }
+.folha-linha[data-pode='false'] { color: var(--texto-3); }
+.folha-linha[data-fixo='true'] { box-shadow: inset 0.3rem 0 0 var(--chamada); }
+
+.combo { position: absolute; top: 11rem; font-size: 2.6rem; font-weight: 900; line-height: 1; animation: golpe-entra 0.2s var(--ease-out) both; }
+.combo[data-p='1'] { left: 2rem; }
+.combo[data-p='2'] { right: 2rem; }
+.combo small { display: block; font-size: 1.1rem; }
+
+.golpe-menor { width: auto; padding: 0.5rem 4rem 0.7rem; margin-top: -48vh; }
+.golpe-menor .golpe-nome { font-size: clamp(2rem, 4.5vw, 3.4rem); }
+.golpe-menor .golpe-de { font-size: 1.1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-painel, .combo { animation: none; }
+  .menu-item { transition: none; }
+}
+
+.titulo-pisca { width: fit-content; animation: titulo-pisca 1.4s steps(2, jump-none) infinite; }
+@keyframes titulo-pisca { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .titulo-pisca { animation: none; } }
+.hud-relogio .hud-tempo[data-livre='true'] { font-size: 1.5rem; }
+.hud-relogio .hud-tempo[data-longo='true'] { font-size: 2.1rem; }
+.sequencia [data-slot='kbd'] { background: var(--tinta); box-shadow: 0 0 0 1px var(--texto-3); color: var(--papel); }

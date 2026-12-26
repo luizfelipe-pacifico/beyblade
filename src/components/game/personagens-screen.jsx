@@ -26,6 +26,6 @@ export function PersonagensScreen({ modo }) {
     },
     [modo, router],
   );
-  const sair = useCallback(() => router.push('/modos'), [router]);
+  const sair = useCallback(() => router.push('/'), [router]);
   return <CharacterSelect key={modo} mode={modo} onBattle={pronto} onExit={sair} />;
 }

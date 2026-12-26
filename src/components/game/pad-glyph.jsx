@@ -9,6 +9,8 @@ const FACE = {
   square: { cor: '#ff9ad5', nome: 'botão quadrado' },
   triangle: { cor: '#5fe0b4', nome: 'botão triângulo' },
 };
+const SETA = { cima: 0, dir: 90, baixo: 180, esq: 270 };
+const NOME_DA_SETA = { cima: 'para cima', dir: 'para a direita', baixo: 'para baixo', esq: 'para a esquerda' };
 const PILL = { l1: 'L1', r1: 'R1', l2: 'L2', r2: 'R2', options: 'OPTIONS', share: 'SHARE' };
 
 export function PadGlyph({ name, size = 28, className }) {
@@ -23,6 +25,21 @@ export function PadGlyph({ name, size = 28, className }) {
           {name === 'square' && <rect x="10.5" y="10.5" width="11" height="11" />}
           {name === 'triangle' && <path d="M16 9.5 23 21.5H9Z" />}
         </g>
+      </svg>
+    );
+  }
+  if (SETA[name] !== undefined) {
+    return (
+      <svg viewBox="0 0 32 32" width={size} height={size} role="img" aria-label={`direção ${NOME_DA_SETA[name]}`} className={cn('shrink-0', className)}>
+        <path d="M16 4 27 16h-6.5v12h-9V16H5Z" fill="currentColor" transform={`rotate(${SETA[name]} 16 16)`} />
+      </svg>
+    );
+  }
+  if (name === 'volta') {
+    return (
+      <svg viewBox="0 0 32 32" width={size} height={size} role="img" aria-label="volta inteira" className={cn('shrink-0', className)}>
+        <path d="M26 12A11 11 0 1 0 27 18" fill="none" stroke="currentColor" strokeWidth="4" />
+        <path d="M29 4v11H18Z" fill="currentColor" />
       </svg>
     );
   }

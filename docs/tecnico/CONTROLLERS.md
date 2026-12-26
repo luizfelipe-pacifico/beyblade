@@ -40,17 +40,19 @@ Segue os comandos do jogo de GBA, confirmados nos textos de dica da ROM ([D-024]
 | `dodge` | R1 (toque) | R |
 | Fera bit e, com ela em campo, ataque especial (D-136) | L1 + R1 | L + R |
 | Engine Gear | ✕ + ○ segurados | A + B |
-| Combos depois de um "HIT!" | ↑↓✕ forte, ←→✕ médio, →←✕ fraco | ↑↓A, ←→A, →←A |
+| **Golpes especiais** (D-143) | **L2 segurado**, sequência no analógico direito (ou D-pad) e R2/✕, L1 ou R1/○ | ↑↓A, ←→A, →←A (combos) |
 | Lançamento (D-135) | ← ou ↑ Reto, → ou ↓ Inclinado, ✕ confirma, ○ desfaz | A |
 | `pause` / entrar como P2 | Options | Start |
 
 Fera bit, Engine Gear e combos são **combinações** de `attack`, `defend`, `jump`, `dodge` e direções, então não têm binding próprio: remapear os botões base remapeia as combinações. As ações aceitas nas configurações salvas (`src/validate.js`, `ACTIONS`) e as lidas pelo input (`src/input/frame.js`) já são estas.
 
+Com L2 segurado, ✕, ○, L1 e R1 só encerram sequências e o D-pad vira gesto; ao soltar L2, um botão ainda apertado só volta a valer depois de solto. Sequências, custos e a tabela por bey: [`GOLPES.md`](../jogo/GOLPES.md).
+
 Atualize esta tabela e registre em `DECISIONS.md` se o mapeamento padrão mudar.
 
 ## Escolher o aparelho (D-135)
 
-Cada jogador escolhe em **Escolha o modo** ou na pausa. A escolha fica salva no navegador (`src/input/devices.js`).
+Cada jogador escolhe em **Configurações**, no menu principal ou na pausa. A escolha fica salva no navegador (`src/input/devices.js`).
 
 | Opção | O que vale |
 | --- | --- |
@@ -77,6 +79,7 @@ Quem não tiver controle joga pelo teclado ([D-015](../projeto/DECISIONS.md#d-01
 | `dodge` (R1) | `T` | `O` |
 | Fera bit (L1 + R1) | `R` + `T` | `I` + `O` |
 | Engine Gear (✕ + ○) | `F` + `G` | `K` + `L` |
+| Golpes especiais (L2 segurado): as direções viram a sequência | `Espaço` | `J` |
 | `pause` (Options) | `Esc` | `P` |
 | Trocar aba (L1 / R1), fora da batalha | `Q` / `E` | — |
 
@@ -103,7 +106,7 @@ Teclados comuns, principalmente de notebook, não registram certas combinações
 - **Deadzone:** analógicos do DualShock 4 raramente param exatamente em 0, ainda mais em controles usados. O valor é configurável por jogador (0 a 0,9).
 - **L2/R2 são analógicos:** use `buttons[6|7].value` com um limiar (ex.: `> 0.5`) em vez de só `pressed`, se precisar de sensibilidade.
 - **Pausa sem mouse:** qualquer controle ou teclado navega (↑ ↓ escolhem, ✕ aperta, Options continua), mesmo o de quem acabou de trocar de aparelho. Ao sair, um botão ainda apertado só volta a valer depois de solto.
-- **Vibração:** o DualShock 4 suporta `vibrationActuator` (`dual-rumble`) no Chrome/Edge; verifique antes de usar e respeite a opção `rumble`.
+- **Vibração:** o DualShock 4 suporta `vibrationActuator` (`dual-rumble`) no Chrome/Edge; verifique antes de usar; Configurações → Vibração desliga.
 - **Light bar e touchpad** não são acessíveis pela Gamepad API (exigiriam WebHID); fora do escopo por enquanto.
 - **Steam aberto** pode capturar o DualShock 4 (Steam Input) e alterar o que o navegador recebe; feche-o se o controle se comportar de forma estranha.
 - **Ordem dos jogadores:** o `index` do gamepad depende da ordem de conexão. Identifique cada jogador pela configuração salva, e peça "pressione ✕ para entrar" se houver dúvida.

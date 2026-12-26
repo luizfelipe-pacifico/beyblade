@@ -48,7 +48,7 @@ export function ArcadeScreen({ etapa, resultado }) {
   useEffect(() => {
     let l = loadLadder();
     if (!l) {
-      router.replace('/modos');
+      router.replace('/');
       return;
     }
     // Aplica o resultado só uma vez (recarregar a página não conta a luta de novo).
@@ -81,11 +81,11 @@ export function ArcadeScreen({ etapa, resultado }) {
         atualizar({ ...ladder, status: 'gameover' });
       } else if ((ladder.status === 'gameover' || ladder.status === 'cleared') && acao === 'confirm') {
         clearLadder();
-        router.push(ladder.status === 'cleared' ? '/' : '/modos');
+        router.push('/');
       } else if (ladder.status === 'playing' && acao === 'back') {
         uiSounds.back();
         clearLadder();
-        router.push('/modos');
+        router.push('/');
       }
     },
     [ladder, entrando, atualizar, router],

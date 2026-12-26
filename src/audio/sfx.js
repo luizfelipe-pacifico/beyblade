@@ -1,5 +1,7 @@
 'use client';
 
+import { efeitos } from '@/game/ajustes';
+
 // Efeitos sintetizados na hora com Web Audio (som próprio, D-008), para o que não tem WAV.
 let ctx = null;
 
@@ -21,7 +23,7 @@ export function vidroQuebrando(volume = 0.6) {
   if (!c) return;
   const t0 = c.currentTime;
   const saida = c.createGain();
-  saida.gain.value = volume;
+  saida.gain.value = volume * efeitos();
   saida.connect(c.destination);
 
   const dur = 0.35;

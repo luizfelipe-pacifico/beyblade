@@ -1,5 +1,7 @@
 'use client';
 
+import { aoMudarAjustes, efeitos } from '@/game/ajustes';
+
 // Sons de interface sintetizados na hora com Web Audio (D-008: som próprio, sem arquivos).
 // Seguem o padrão dos menus de jogo de luta: tique curto ao mover, acorde subindo ao confirmar e descendo
 // ao voltar, impacto grave ao travar a escolha, fanfarra quando entra um desafiante, catraca no carrossel.
@@ -14,13 +16,15 @@ function audio() {
     if (!AC) return null;
     ctx = new AC();
     master = ctx.createGain();
-    master.gain.value = 0.35;
+    master.gain.value = 0.35 * efeitos();
     master.connect(ctx.destination);
   }
   // O navegador só libera o áudio depois de um gesto; o Electron libera de saída.
   if (ctx.state === 'suspended') ctx.resume().catch(() => {});
   return ctx;
 }
+
+aoMudarAjustes(() => { if (master) master.gain.value = 0.35 * efeitos(); });
 
 function tone(freq, { start = 0, dur = 0.08, type = 'square', gain = 0.3, to = null } = {}) {
   const c = audio();
@@ -98,6 +102,6 @@ export const uiSounds = {
 export function playVoice(url, volume = 0.9) {
   if (typeof window === 'undefined' || !url) return;
   const a = new Audio(url);
-  a.volume = volume;
+  a.volume = volume * efeitos();
   a.play().catch(() => {});
 }
