@@ -155,6 +155,6 @@ Há arte para os 39 chips, das 45 beys. As fontes são as fotos da Beyblade Wiki
 - **Gaia Dragoon**: meio anel repetido a 180 graus; as saias descem da crista com `casca` (`gaia_dragoon.py`), o Sub-AR é translúcido (`subanel.alfa`) e as quatro bolas de aço ficam dentro dos copos da base.
 - **Galeon**: meio anel repetido a 180 graus; o Sub-AR, solto no brinquedo, fica parado na posição da foto, em volta de uma gola do anel (`gola`) que desce até o disco.
 - **Wolborg 2**: um terço de anel repetido três vezes; é uma bey alta (27,7 mm), porque a Defense Grip Base 2 e o eixo de rolamento somam 18 mm.
-- **Falta 1 das 45 jogáveis** (2026-12-26), em `npm run beys:fila`:
-  - Bryan: Falborg;
-- **Na batalha:** as que têm `.glb` lutam em 3D (D-135, [`BATALHA_3D.md`](../jogo/BATALHA_3D.md)); as outras usam a arte 2D no lugar.
+- **Falborg**: nunca saiu como brinquedo; veio da arte da Takara, do jogo de GBA e do anime. As penas são uma chapa só, cortada em três anéis de alturas diferentes.
+- **As 45 jogáveis têm modelo 3D** (2026-12-26). As próximas entram pela mesma esteira.
+- **Na batalha:** as beys com `.glb` lutam em 3D sozinhas, pelo `public/3d/beys/index.json` (D-135, `docs/jogo/BATALHA_3D.md`).
