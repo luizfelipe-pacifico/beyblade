@@ -1,0 +1,95 @@
+# Batalha em 3D
+
+Como a batalha funciona, da escolha do lançamento ao fim da rodada (D-135, D-136). O estilo é o do app Beyblade Burst; a diferença é que aqui **o jogador controla o movimento da bey** durante a luta.
+
+## O que o app faz e o que aproveitamos
+
+Estudo de 2026-12-26, vendo quadro a quadro um [vídeo de batalhas do app](https://www.youtube.com/watch?v=DUrl7GeR37w) (as medidas da arena estão em [`BEY_BEHAVIOR.md`](BEY_BEHAVIOR.md#medidas-da-arena-do-app-burst-d-126)).
+
+| No app | No nosso jogo |
+| --- | --- |
+| Câmera baixa, atrás da bey do jogador, olhando para o adversário | Igual contra a CPU; com dois jogadores, uma câmera só, que não gira |
+| A arena inteira quase nunca aparece | Igual: a câmera enquadra as duas beys, não o prato |
+| Arena escura com linhas de neon | É o prato dos estádios sem cenário 3D; os outros usam o cenário do anime |
+| Rastro de luz, estrela no choque, faíscas | Iguais, nas cores do P1 e do P2; a investida deixa rastro de fogo |
+| Defesa: esfera verde | Igual; racha com o desgaste e estilhaça quando quebra |
+| Ataque do avatar com cena própria | Mini vídeo da fera bit, um por fera |
+| O jogador só toca nos golpes, na hora certa | **O jogador dirige a bey**, ataca, defende, pula e esquiva |
+
+## Fluxo
+
+```
+escolha            contagem          batalha                            fim da rodada
+Reto | Inclinado → 3, 2, 1, Let  →  mover, atacar, defender...      →  faixa com o motivo
+(cada um confirma)  it rip sozinha   L1+R1 cheia: fera em espírito      (parada, fora, decisão)
+                                     L1+R1 de novo: vídeo → golpe       → próxima rodada ou resultado
+```
+
+1. **Escolha (`launch`, `countdown` nulo):** cada jogador escolhe Reto ou Inclinado e confirma com ✕. Quem não confirma em 10 s vai com o que está marcado.
+2. **Contagem:** com os dois prontos, corre sozinha por 3 s. Os bladers puxam o ripcord e a bey sai do lançador. Todas entram com o **giro máximo** e a mesma força.
+3. **Batalha (`battle`):** é aqui que o jogador assume. Comandos em [`CONTROLLERS.md`](../tecnico/CONTROLLERS.md).
+4. **Fera bit:** com a barra cheia, L1 + R1 invoca. Ela aparece em espírito em cima da bey, olhando para o adversário, por 8 s, com tudo 25% mais forte.
+5. **Ataque especial:** com a fera fora, L1 + R1 de novo, uma vez por invocação. A simulação para, passa o vídeo, e na volta entram o nome do golpe do anime e o golpe.
+6. **Fim (`finishing`):** a fera volta para o bit chip, os bladers comemoram ou lamentam e a faixa diz o motivo.
+
+## Quem faz o quê
+
+| Arquivo | Papel |
+| --- | --- |
+| `src/sim/launch.js`, `src/sim/match.js` | Regras. Não sabem de câmera, vídeo nem 3D |
+| `src/game/camera-batalha.js` | Câmera, pura e testada: recebe a posição das beys, devolve onde filmar |
+| `src/render/batalha-3d.js` | A cena (`Batalha3D`, sobre a `Arena3D` das arenas): beys, bladers, espíritos |
+| `src/render/batalha-efeitos.js` | Rastro, anel, esfera verde, estrela, faíscas, onda e coluna de luz |
+| `src/render/fera-viva.js` | Faz a fera andar, respirar e rugir; é a mesma no vídeo e no espírito |
+| `src/content/especiais.js` | Fera de cada bey, nome do golpe, roteiro e cenário dos 11 vídeos |
+| `src/components/game/battle-screen.jsx`, `battle-hud.jsx` | Laço do jogo, painel, vídeo, faixas e pausa |
+| `src/input/devices.js` | Teclado, DualShock 4 ou automático |
+
+A simulação continua em milímetros e a 60 Hz. O render só lê: x da simulação é x do mundo, y da simulação é z.
+
+## Câmera
+
+- **Perseguição (contra a CPU):** atrás da bey do P1, a 19° de altura. "Para cima" no direcional é sempre para longe da câmera: `comandoNaArena` converte antes de a simulação receber.
+- **Compartilhada (dois jogadores):** não gira, para o comando dos dois valer igual; 33° de altura e beys 25% maiores na tela.
+- As duas beys ficam sempre no quadro: primeiro a câmera se afasta, depois a lente abre.
+- Ela **nunca sai do prato** (0,84 m do centro). Fora dele, a mureta e a grade tapam a bey do jogador.
+- Com as beys coladas ela não troca de lado, senão a imagem gira a cada choque.
+
+## Fera em espírito e vídeos
+
+- As feras não têm esqueleto. Andar, respirar e rugir são deformações no shader (`FeraViva`), com a altura do quadril e do focinho medidas no modelo.
+- **São 11 vídeos, um por fera, não por bey.** O nome do golpe muda conforme a bey e é escrito pelo jogo.
+- Roteiro de 6,7 s: o lugar (0 s), os passos (1,5 s), a fera chega (2,7 s), para (4,1 s), ruge (4,85 s) e o clarão devolve à luta (6,35 s).
+- O vídeo inteiro passa na primeira vez de cada jogador na partida; depois, só do rugido em diante. ✕ pula.
+- **Gravar:** `npm run art:videos-feras [-- <fera>]`, com o jogo no ar e o ffmpeg instalado. `QUADROS="0.5,3,5" PASTA=<pasta>` tira só fotos, para conferir antes. Prévia em `/design-system/feras-video`.
+- Os vídeos ficam em `public/video/especiais/`, **fora do git**, porque mostram as feras fiéis ao anime (D-095).
+
+## Quando falta alguma coisa
+
+| Falta | O que o jogo faz |
+| --- | --- |
+| WebGL, ou a cena falha ao abrir | Batalha no desenho 2D (`ArenaRenderer`), com as mesmas regras |
+| Cenário 3D (estádios do GBA) | Prato de neon |
+| Modelo do blader | Arena sem ele |
+| Modelo da bey ou da fera | A arte 2D do projeto no lugar |
+| Vídeo da fera | Cena curta com a arte da fera |
+
+## Desempenho
+
+- As sombras do lugar são desenhadas uma vez; as beys têm sombra de contato própria.
+- Quando os quadros ficam lentos, a cena perde resolução (até 0,75), não quadros.
+- Medido na GPU integrada, com o Blender de outras sessões ocupando a máquina: 34 quadros por segundo na luta e de 22 a 34 com a fera em campo. **Falta medir com a máquina livre.**
+
+## O que deu errado e não deve voltar
+
+- **Efeito somado à luz some em piso claro:** no BEGA, o anel e o rastro viravam branco puro. Os efeitos usam cor normal com transparência.
+- **Câmera fora do prato:** a mureta cobria a bey do jogador.
+- **Distância da câmera sem contar a inclinação:** as beys saíam do quadro (`tests/camera-batalha.test.js`).
+- **Rastro em pedaços retos a 30 quadros por segundo:** a curva entre dois quadros agora é preenchida.
+- **Bey duplicada:** o clipe de lançamento traz a própria bey; ela some quando a de verdade cai.
+
+## Falta
+
+- Jogar com dois DualShock 4 de verdade.
+- Medir com a máquina livre e no Electron.
+- A CPU de ataque ainda não vence a defesa ([`IA.md`](IA.md#pontos-de-melhoria-conhecidos)).

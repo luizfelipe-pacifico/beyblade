@@ -1,120 +1,61 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  LAUNCH,
-  beatTick,
-  beatWindow,
-  cpuLaunchPress,
-  cpuLaunchTilt,
-  createLaunch,
-  judge,
-  launchEndTick,
-  launchHud,
-  launchMisses,
-  launchSpin,
-  perfectLaunch,
-  stepLaunchSlot,
-} from '../src/sim/launch.js';
+import { LAUNCH, cpuLaunchTilt, createLaunch, stepChoice } from '../src/sim/launch.js';
+import { createMatch, launchView, stepMatch, NEUTRAL_INPUT } from '../src/sim/match.js';
 
-const NADA = { move: { x: 0, y: 0 }, pressed: {} };
-const APERTA = { move: { x: 0, y: 0 }, pressed: { attack: true } };
+const bey = (over = {}) => ({ slug: 't', nome: 'T', tipo: 'balance', rotacao: 'direita', atributos: {}, medidas: { diametro_mm: 46, peso_g: 38 }, ...over });
+const input = (over = {}) => ({ move: { x: 0, y: 0 }, held: {}, pressed: {}, ...over });
+const CONFIRMA = input({ pressed: { attack: true } });
 
-// Roda o lançamento inteiro apertando nos ticks de `apertos`.
-function rodar(apertos, input = () => NADA) {
+// Lançamento automático (D-135).
+test('the only choice is level or tilted; confirm locks it and circle reopens it', () => {
   const l = createLaunch();
-  const set = new Set(apertos);
-  for (let tick = 1; !l.done; tick++) stepLaunchSlot(l, tick, set.has(tick) ? APERTA : input(tick));
-  return l;
-}
-const batidas = (delta = 0) => Array.from({ length: LAUNCH.beats }, (_, n) => beatTick(n) + delta);
-
-test('the hit window narrows every beat and the rhythm speeds up', () => {
-  for (let n = 1; n < LAUNCH.beats; n++) {
-    assert.ok(beatWindow(n) < beatWindow(n - 1));
-    assert.ok(beatTick(n) - beatTick(n - 1) <= beatTick(Math.max(1, n - 1)) - beatTick(Math.max(0, n - 2)) || n === 1);
-  }
-  assert.equal(judge(0, 5), 'bom');
-  assert.equal(judge(9, 5), 'errou', 'o mesmo atraso que vale Bom no começo erra no fim');
-});
-
-test('ten exact presses fill the energy and give the perfect launch above max spin', () => {
-  const l = rodar(batidas());
-  assert.deepEqual(l.hits, Array(10).fill('perfeito'));
-  assert.equal(l.energy, 1);
-  assert.ok(perfectLaunch(l));
-  assert.equal(launchSpin(l), LAUNCH.perfectSpin);
-  assert.ok(launchSpin(l) > 1);
-});
-
-test('eight perfects are enough for the perfect launch, seven are not', () => {
-  const oito = batidas().map((t, n) => (n < 8 ? t : t + 200));
-  assert.ok(perfectLaunch(rodar(oito)));
-  const sete = batidas().map((t, n) => (n < 7 ? t : t + 200));
-  const l = rodar(sete);
-  assert.ok(!perfectLaunch(l));
-  assert.ok(launchSpin(l) <= 1);
-});
-
-test('not pressing at all launches with the minimum spin', () => {
-  const l = rodar([]);
-  assert.deepEqual(l.hits, Array(10).fill('errou'));
-  assert.equal(launchSpin(l), 0.55);
-  assert.equal(launchMisses(l), 10);
-});
-
-test('mashing the button counts as misses instead of helping', () => {
-  const tudo = [];
-  for (let t = LAUNCH.aimTicks + 1; t < launchEndTick(); t++) tudo.push(t);
-  const l = rodar(tudo);
-  assert.ok(l.hits.filter((h) => h === 'errou').length >= 8);
-  assert.ok(!perfectLaunch(l));
-});
-
-test('pressing during the countdown is a premature launch with no energy', () => {
-  const l = rodar([60]);
-  assert.equal(l.early, true);
-  assert.equal(l.done, true);
-  assert.equal(launchSpin(l), 0.55);
-});
-
-test('the stick moves the aim during the countdown and it is clamped', () => {
-  const l = rodar([], (tick) => ({ move: { x: tick < LAUNCH.aimTicks ? 1 : 0, y: 0 }, pressed: {} }));
-  assert.equal(l.aim, 1);
-});
-
-test('stick down tilts the launcher during the countdown, up levels it, and aiming does not tilt (D-080)', () => {
-  const mirar = (move, l = createLaunch()) => { for (let q = 1; q < LAUNCH.aimTicks; q++) stepLaunchSlot(l, q, { move, pressed: {} }); return l; };
-  assert.equal(createLaunch().tilt, 0);
-  const inclinado = mirar({ x: 0, y: 1 });
-  assert.equal(inclinado.tilt, 1);
-  assert.equal(launchHud(inclinado, 1).tilt, 1);
-  assert.equal(mirar({ x: 0, y: -1 }, inclinado).tilt, 0);
-  assert.equal(mirar({ x: 1, y: 0.5 }).tilt, 0);
-  // Locked with the first beat.
-  const l = mirar({ x: 0, y: 1 });
-  stepLaunchSlot(l, LAUNCH.aimTicks + 1, { move: { x: 0, y: -1 }, pressed: {} });
+  assert.equal(l.tilt, 0);
+  stepChoice(l, input({ move: { x: 1, y: 0 } }));
   assert.equal(l.tilt, 1);
+  stepChoice(l, input({ move: { x: -0.3, y: 0 } }));
+  assert.equal(l.tilt, 1, 'toque leve não troca');
+  stepChoice(l, input({ move: { x: 0, y: -1 } }));
+  assert.equal(l.tilt, 0, 'para cima também endireita');
+  stepChoice(l, CONFIRMA);
+  stepChoice(l, input({ move: { x: 1, y: 0 } }));
+  assert.deepEqual([l.pronto, l.tilt], [true, 0], 'confirmado, não troca mais');
+  stepChoice(l, input({ pressed: { defend: true } }));
+  assert.equal(l.pronto, false);
   assert.ok(LAUNCH.tiltDegrees >= 15 && LAUNCH.tiltDegrees <= 20);
 });
 
-test('the cpu launches attack level and tilts the ones that live in the centre (D-080)', () => {
-  assert.equal(cpuLaunchTilt('attack'), 0);
-  assert.ok(cpuLaunchTilt('defense') > cpuLaunchTilt('balance'));
+test('the 3, 2, 1 only starts when both are ready, runs alone and both leave with the maximum spin', () => {
+  const s = createMatch({ beys: [bey(), bey({ tipo: 'attack' })] });
+  for (let t = 0; t < 30; t++) stepMatch(s, [t === 0 ? CONFIRMA : NEUTRAL_INPUT, NEUTRAL_INPUT]);
+  assert.equal(launchView(s).etapa, 'escolha', 'começou sem o P2');
+  const vistos = [];
+  // Apertar tudo durante a contagem não muda nada: o jogador só controla a bey na batalha.
+  const martela = input({ move: { x: 1, y: 1 }, held: { attack: true }, pressed: { attack: true, defend: true } });
+  stepMatch(s, [NEUTRAL_INPUT, CONFIRMA]);
+  while (s.phase === 'launch') {
+    stepMatch(s, [martela, NEUTRAL_INPUT]);
+    for (const e of s.events) vistos.push(e.n ?? e.type);
+  }
+  assert.deepEqual(vistos, [3, 2, 1, 'go']);
+  assert.deepEqual(s.beys.map((b) => b.spin), [LAUNCH.spin, LAUNCH.spin]);
+  assert.equal(LAUNCH.spin, 1);
+  assert.equal(launchView(s), null);
 });
 
-test('the cpu is deterministic by seed and better at higher levels', () => {
-  const seeded = (seed) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const cpu = (nivel, seed) => {
-    const l = createLaunch();
-    const rand = seeded(seed);
-    for (let tick = 1; !l.done; tick++) stepLaunchSlot(l, tick, cpuLaunchPress(l, tick, nivel, rand) ? APERTA : NADA);
-    return l;
-  };
-  assert.deepEqual(cpu(3, 42).hits, cpu(3, 42).hits);
-  const media = (nivel) => {
-    let e = 0;
-    for (let s = 1; s <= 40; s++) e += cpu(nivel, s * 97).energy;
-    return e / 40;
-  };
-  assert.ok(media(5) > media(1) + 0.2, `nível 5 ${media(5)} × nível 1 ${media(1)}`);
+test('nobody confirms: the launch leaves alone after the time limit', () => {
+  const s = createMatch({ beys: [bey(), bey()] });
+  let t = 0;
+  while (s.phase === 'launch' && t < 5000) { stepMatch(s); t++; }
+  assert.ok(Math.abs(t - LAUNCH.chooseTicks - LAUNCH.countTicks) <= 2, `${t} ticks`);
+});
+
+test('in training the dummy never holds the launch', () => {
+  const s = createMatch({ beys: [bey(), bey()], treino: true });
+  stepMatch(s, [CONFIRMA, NEUTRAL_INPUT]);
+  assert.equal(launchView(s).etapa, 'contagem');
+});
+
+test('the cpu launches attack level and tilts the ones that live in the centre (D-080)', () => {
+  assert.deepEqual(['attack', 'balance', 'defense', 'stamina'].map(cpuLaunchTilt), [0, 0, 1, 1]);
 });

@@ -1,9 +1,10 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { cn } from 'cn';
 import { useSelectInput } from '@/hooks/use-select-input';
 import { uiSounds } from '@/audio/ui-sounds';
+import { APARELHOS, gravarAparelhos, lerAparelhos, proximoAparelho } from '@/input/devices';
 import { ControlHint } from './pad-glyph';
 import './select.css';
 
@@ -16,17 +17,29 @@ export const MODOS = [
 
 // Escolha do modo de jogo (D-005), navegável pelo controle e pelo teclado.
 export function ModeSelect({ onPick, onBack }) {
-  const [cursor, setCursor] = useState(0);
+  const [cursor, setCursor] = useState(0); // os modos e, depois deles, o aparelho do P1 e do P2
+  const [aparelhos, setAparelhos] = useState(['auto', 'auto']);
+  useEffect(() => setAparelhos(lerAparelhos()), []);
+  const trocarAparelho = useCallback((i) => {
+    uiSounds.confirm();
+    setAparelhos((a) => {
+      const novo = a.map((v, k) => (k === i ? proximoAparelho(v) : v));
+      gravarAparelhos(novo);
+      return novo;
+    });
+  }, []);
   const agir = useCallback(
     (jogador, acao) => {
       if (jogador !== 0) return;
-      if (acao === 'left' || acao === 'up') {
+      const [de, quantos] = cursor < MODOS.length ? [0, MODOS.length] : [MODOS.length, 2];
+      if (acao === 'left' || acao === 'right') {
         uiSounds.move();
-        setCursor((c) => (c - 1 + MODOS.length) % MODOS.length);
-      } else if (acao === 'right' || acao === 'down') {
+        setCursor(de + ((cursor - de + (acao === 'left' ? -1 : 1) + quantos) % quantos));
+      } else if (acao === 'up' || acao === 'down') {
         uiSounds.move();
-        setCursor((c) => (c + 1) % MODOS.length);
+        setCursor(de ? 0 : MODOS.length);
       } else if (acao === 'confirm') {
+        if (de) return trocarAparelho(cursor - de);
         uiSounds.lockIn();
         onPick(MODOS[cursor].id);
       } else if (acao === 'back') {
@@ -34,7 +47,7 @@ export function ModeSelect({ onPick, onBack }) {
         onBack();
       }
     },
-    [cursor, onPick, onBack],
+    [cursor, onPick, onBack, trocarAparelho],
   );
   useSelectInput(agir);
 
@@ -63,6 +76,26 @@ export function ModeSelect({ onPick, onBack }) {
           );
         })}
       </ul>
+      <div className="mx-auto grid w-full max-w-3xl gap-3" role="group" aria-label="Com o que cada um joga">
+        <div className="grid grid-cols-2 gap-6">
+          {aparelhos.map((a, i) => {
+            const foco = cursor === MODOS.length + i;
+            return (
+              <button
+                key={i}
+                type="button"
+                className={cn('sel-card flex items-center gap-4 px-5 py-4 text-left', foco && 'sel-cursor outline outline-4 outline-chamada')}
+                onMouseEnter={() => setCursor(MODOS.length + i)}
+                onClick={() => trocarAparelho(i)}
+              >
+                <span className={cn('px-2 py-0.5 text-base font-extrabold text-tinta', i === 0 ? 'bg-p1' : 'bg-p2')}>P{i + 1}</span>
+                <span className="text-xl font-extrabold text-papel">{APARELHOS[a].nome}</span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="min-h-6 text-center text-base font-semibold text-texto-2">{cursor >= MODOS.length ? APARELHOS[aparelhos[cursor - MODOS.length]].dica : 'Para trocar entre teclado e DualShock 4, desça até aqui.'}</p>
+      </div>
       <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-texto-2">
         <ControlHint pad="cross" tecla="F / Enter">
           Confirmar

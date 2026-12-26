@@ -1,0 +1,397 @@
+// The battle in 3D (D-135): the arena and the bladers of src/render/arena-3d.js, the real beys moved by the simulation, the
+// camera of src/game/camera-batalha.js and the bit beasts as spirits (D-136). It has no loop: the screen calls draw() each frame
+// with the same data of the 2D renderer, and the simulation knows nothing about it.
+import { CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, Mesh, MeshStandardMaterial, Quaternion, SRGBColorSpace, Sprite, SpriteMaterial, TextureLoader, Vector3 } from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { alturaDoPiso, cenario3d, FORMA_ARENA, inclinacaoDoPiso } from '../content/arenas-3d.js';
+import { ACABAMENTOS_BEY, arteDoChip, INDICE_CHIPS } from '../content/beys-3d.js';
+import { feraDaBey } from '../content/especiais.js';
+import { FERAS_3D, pastasDasFeras } from '../content/feras-3d.js';
+import { CLIPES } from '../content/personagens-3d.js';
+import { colors } from '../design/tokens.js';
+import { CAMERA, criarCamera, moverCamera } from '../game/camera-batalha.js';
+import { DT, PHYSICS } from '../sim/constants.js';
+import { LAUNCH } from '../sim/launch.js';
+import { Arena3D } from './arena-3d.js';
+import { EfeitosDaBatalha } from './batalha-efeitos.js';
+import { FeraViva } from './fera-viva.js';
+
+const MM = 0.001;
+const GIRO = 30; // rad/s on screen: faster only flickers at 60 fps
+const PULO = 0.11; // m
+const ALTURA_DA_FERA = 0.21; // m, over the bey
+const DENTRO = 0.84; // m: how far from the middle the camera goes in the fight; beyond it, the wall of the dish covers the beys
+const BLADER_PERTO = 0.75; // m: a blader this close to the lens would cover the fight
+const CIMA = new Vector3(0, 1, 0);
+const QUEDA = CLIPES.lancar.chao - CLIPES.lancar.largada;
+const json = (url) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+
+export class Batalha3D extends Arena3D {
+  // personagens: [{ slug, bey: id of the bey, sprite }]; perseguir: the camera follows the player 1.
+  constructor(canvas, { personagens, perseguir = false, movimentoReduzido = false }) {
+    super(canvas, { bladers: personagens.map((p) => p.slug), beys: false, movimentoReduzido });
+    this.controles.enabled = false;
+    this.personagens = personagens;
+    this.cam = criarCamera({ perseguir });
+    this.pes = personagens.map(() => ({ pos: new Vector3(), normal: new Vector3(0, 1, 0), queda: 0, fora: 0, investe: 0, inclina: new Quaternion() }));
+    this.corpos = [];
+    this.feras = [null, null];
+    this.abalo = 0;
+    this.zoom = 0;
+    this.relogio = 0;
+  }
+
+  quadro() {} // no loop of its own
+
+  async carregar(slug) {
+    this.neon = !cenario3d(slug);
+    await super.carregar(this.neon ? 'prototipo' : slug);
+    if (this.fim) return;
+    if (this.neon) this.acender();
+    this.efeitos = new EfeitosDaBatalha(this.scene, [colors.p1, colors.p2], this.personagens.map((p) => FERAS_3D[feraDaBey(p.bey)]?.aura ?? '#ffffff'), (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const [indice, chips] = await Promise.all([json('/3d/beys/index.json'), json(INDICE_CHIPS)]);
+    this.corpos = await Promise.all(this.personagens.map((p) => this.montarBey(loader, p, indice?.beys ?? [], chips)));
+    if (this.fim) return;
+    // Nothing big moves: the shadow of the place is drawn once. The beys have their own contact shadow.
+    this.renderer.shadowMap.autoUpdate = false;
+    this.renderer.shadowMap.needsUpdate = true;
+    this.pronta = true;
+    this.chamarFeras();
+  }
+
+  async montarBey(loader, p, feitas, chips) {
+    const slug = p.bey.split('@')[0];
+    const giro = new Group();
+    const corpo = new Group();
+    if (!this.cam.perseguir) giro.scale.setScalar(1.25); // the camera of two players stays farther away
+    corpo.add(giro);
+    corpo.visible = false;
+    this.scene.add(corpo);
+    const gltf = feitas.includes(slug) ? await loader.loadAsync(`/3d/beys/${slug}.glb`).catch(() => null) : null;
+    if (gltf) {
+      const arte = arteDoChip(chips, slug);
+      const chip = arte ? await new TextureLoader().loadAsync(arte).catch(() => null) : null;
+      const receita = ACABAMENTOS_BEY.anime.materiais;
+      gltf.scene.traverse((o) => {
+        if (!o.isMesh) return;
+        const m = o.material;
+        if (receita[m.name]) { const { color, ...resto } = receita[m.name]; if (color) m.color.set(color); Object.assign(m, resto); }
+        if (chip && m.name === 'adesivo_chip' && m.map !== chip) {
+          for (const k of ['offset', 'repeat', 'center']) chip[k].copy(m.map[k]);
+          Object.assign(chip, { flipY: false, colorSpace: SRGBColorSpace, channel: m.map.channel, rotation: m.map.rotation, anisotropy: 8, needsUpdate: true });
+          m.map = chip;
+        }
+      });
+      giro.add(gltf.scene);
+    } else giro.add(...(await this.beyDeFigura(p))); // no model yet: the drawing of the catalog on a disc
+    return { corpo, giro };
+  }
+
+  async beyDeFigura(p) {
+    const lateral = new MeshStandardMaterial({ color: '#aab2c4', metalness: 0.8, roughness: 0.3 });
+    const topo = new MeshStandardMaterial({ color: '#fff', roughness: 0.45, metalness: 0.2, transparent: true, side: DoubleSide });
+    topo.map = await new TextureLoader().loadAsync(p.sprite).catch(() => null);
+    if (topo.map) topo.map.colorSpace = SRGBColorSpace;
+    const disco = new Mesh(new CylinderGeometry(0.021, 0.019, 0.011, 48), lateral);
+    disco.position.y = 0.022;
+    const cima = new Mesh(new CylinderGeometry(0.024, 0.024, 0.0004, 48), topo);
+    cima.position.y = 0.028;
+    const base = new Mesh(new CylinderGeometry(0.012, 0.002, 0.017, 32), lateral);
+    base.position.y = 0.0085;
+    return [disco, cima, base];
+  }
+
+  // The dish without a scenario: dark, with the neon lines of the app.
+  acender() {
+    this.scene.background = new Color('#060a1c');
+    this.hemisferio.intensity = 0.35;
+    const cores = { base: '#1a2140', borda: '#e8b52a', linhas: '#2fb4ff', parede: '#141a33', piso: '#131a36', saidas: '#e02c4c' };
+    this.arena.traverse((o) => {
+      if (!o.isMesh || !cores[o.material.name]) return;
+      const m = o.material;
+      m.map = null;
+      m.color.set(cores[m.name]);
+      Object.assign(m, { metalness: 0.35, roughness: 0.4 });
+      if (['linhas', 'saidas', 'borda'].includes(m.name)) { m.emissive = new Color(cores[m.name]); m.emissiveIntensity = m.name === 'linhas' ? 1.6 : 0.5; }
+      if (m.name !== 'piso') return;
+      m.onBeforeCompile = (s) => {
+        s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vP;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\nvP=(modelMatrix*vec4(transformed,1.)).xyz;');
+        s.fragmentShader = s.fragmentShader.replace('void main() {', `varying vec3 vP;
+          float hexa(vec2 u){vec2 s=vec2(1.,1.7320508);vec2 a=mod(u,s)-s*.5,b=mod(u-s*.5,s)-s*.5;vec2 g=abs(dot(a,a)<dot(b,b)?a:b);return max(dot(g,normalize(s)),g.x);}
+          void main() {`).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+          totalEmissiveRadiance+=vec3(.05,.16,.42)*smoothstep(.46,.5,hexa(vP.xz*13.));
+          totalEmissiveRadiance+=vec3(.1,.5,1.)*smoothstep(.006,.0,abs(length(vP.xz)-.70))*1.2;`);
+      };
+      m.needsUpdate = true;
+    });
+  }
+
+  // The spirits load after the battle is on: nobody can call them in the first seconds.
+  async chamarFeras() {
+    const [a, b] = await Promise.all(['feras', 'feras-local'].map((p) => json(`/3d/${p}/index.json`).then((d) => d?.[p])));
+    const pastas = pastasDasFeras(a, b);
+    await Promise.all(this.personagens.map(async (p, i) => {
+      const fera = feraDaBey(p.bey);
+      if (!fera || this.fim) return;
+      const { aura } = FERAS_3D[fera];
+      let f = null;
+      if (pastas[fera]) {
+        f = await new FeraViva(fera, aura, { espirito: true }).carregar(`/3d/${pastas[fera]}/${fera}.glb`).catch(() => null);
+        if (this.fim) { f?.dispose(); return; }
+      }
+      f ??= await figuraDaFera(fera);
+      if (!f || this.fim) return;
+      f.grupo.visible = false;
+      f.grupo.scale.setScalar(ALTURA_DA_FERA / f.altura);
+      this.scene.add(f.grupo);
+      f.grupo.visible = true;
+      await this.preparada();
+      f.grupo.visible = false;
+      this.feras[i] = { f, nasce: 0, some: 0, giro: 0 };
+    }));
+  }
+
+  resize() {} // measured in draw()
+
+  // Same calls of ArenaRenderer: positions in mm, power in mm/s.
+  lugar(x, y, sobe = 0.018) {
+    const p = new Vector3(x * MM, 0, y * MM);
+    return p.setY(this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(p.x, p.z))) + sobe);
+  }
+
+  spawnSparks(x, y, nx, ny, power) {
+    if (!this.efeitos) return;
+    const forca = Math.min(1, power / PHYSICS.maxImpact);
+    const p = this.lugar(x, y);
+    const n = Math.hypot(nx, ny) || 1;
+    this.efeitos.faiscar(p, new Vector3(-ny / n, 0, nx / n), forca);
+    if (forca > 0.12) this.efeitos.impacto(p, forca);
+    if (this.movimentoReduzido) return;
+    this.abalo = Math.max(this.abalo, forca > 0.4 ? forca : 0);
+    this.zoom = Math.max(this.zoom, forca > 0.5 ? forca : 0);
+  }
+
+  bateuNoEscudo(slot, nx, ny) { this.efeitos?.auras[slot].bater(new Vector3(nx, 0.25, ny)); }
+  flash(slot) { if (this.pronta) this.efeitos.impacto(this.pes[slot].pos.clone().setY(this.pes[slot].pos.y + 0.02), 0.35, '#ffe9a8'); }
+  quebrarEscudo(slot) { this.efeitos?.quebrar(this.pes[slot].pos.clone(), 0.023); this.abalo = this.movimentoReduzido ? 0 : 0.7; }
+  posicao() { return null; } // the beast is in the scene, not in a layer of the page
+
+  // The beast rises from the bey.
+  invocar(slot) {
+    if (!this.pronta) return;
+    this.efeitos.lancar(slot, this.pes[slot].pos);
+  }
+
+  iniciarRodada() {
+    this.cam.pronta = false;
+    for (const e of this.feras) if (e) e.nasce = 0;
+    for (const p of this.pes) Object.assign(p, { queda: 0, fora: 0, investe: 0, vy: 0 });
+    this.fimDaRodada = null;
+    this.bladers.forEach((b) => b.tocar('pronto', 0.3));
+  }
+
+  largar() {
+    if (!this.pronta) return;
+    this.pes.forEach((p, i) => this.efeitos.lancar(i, p.pos));
+    this.abalo = this.movimentoReduzido ? 0 : 0.5;
+  }
+
+  acabou(vencedor) {
+    this.fimDaRodada = vencedor;
+    this.bladers.forEach((b, i) => { if (vencedor) b.tocar(vencedor === i + 1 ? 'comemorando' : 'derrota', 0.25); });
+  }
+
+  draw(antes, state, alfa, dt) {
+    if (!this.pronta || this.fim) return;
+    const { canvas, camera, renderer } = this;
+    const { clientWidth: w, clientHeight: h } = canvas;
+    if (w && h && (this.w !== w || this.h !== h)) {
+      [this.w, this.h] = [w, h];
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+    }
+    const agora = performance.now();
+    if (this.ultimoReal) this.aliviar(agora - this.ultimoReal);
+    this.ultimoReal = agora;
+    this.relogio += dt;
+    this.tempo.value += this.movimentoReduzido ? 0 : dt;
+    this.ponto.value = (2 * Math.tan((camera.fov * Math.PI) / 360)) / (this.h || 1); // width of the ink line of the bladers
+
+    // Launch: the clip ends with the bey on the floor exactly when the simulation lets it go.
+    const falta = state.phase === 'launch' && state.countdown !== null ? (LAUNCH.countTicks - state.countdown) * DT : null;
+    if (falta !== null && falta <= CLIPES.lancar.chao) this.bladers.forEach((b, i) => b.tocar(state.launch[i].tilt && b.acoes.lancar_inclinado ? 'lancar_inclinado' : 'lancar'));
+    const caindo = falta !== null && falta <= QUEDA ? 1 - falta / QUEDA : null;
+    const emJogo = state.phase !== 'launch';
+    this.beyNaMao(!emJogo && caindo === null);
+    state.beys.forEach((b, i) => this.moverBey(b, antes.beys[i], i, alfa, dt, state, caindo, emJogo));
+    this.moverFeras(state, dt);
+    for (const b of this.bladers) {
+      if (b.acoes[b.nome] && CLIPES[b.nome]?.laco === false && b.acoes[b.nome].paused && CLIPES[b.nome].depois) b.tocar(CLIPES[b.nome].depois, 0.15);
+      b.mover(dt, camera, this.movimentoReduzido);
+      b.modelo.visible = Math.hypot(b.modelo.position.x - camera.position.x, b.modelo.position.z - camera.position.z) > 0.55; // never in front of the lens
+    }
+    this.efeitos.avancar(this.relogio, dt);
+    for (const [mapa, [x, y]] of this.correntes) { mapa.offset.x = (mapa.offset.x + x * dt) % 1; mapa.offset.y = (mapa.offset.y - y * dt) % 1; }
+    this.filmarLuta(state, dt, falta);
+    renderer.render(this.scene, camera);
+  }
+
+  // The clip of the launch brings its own bey: from the moment it leaves the launcher, the real one takes its place.
+  beyNaMao(sim) {
+    if (this.naMao === sim && this.quantos === this.bladers.length) return;
+    [this.naMao, this.quantos] = [sim, this.bladers.length];
+    for (const b of this.bladers) b.modelo.traverse((o) => { if (o.isMesh && /^bey/.test(o.material.name)) { o.visible = sim; } });
+  }
+
+  moverBey(b, a, i, alfa, dt, state, caindo, emJogo) {
+    const p = this.pes[i];
+    const c = this.corpos[i];
+    const x = (a.x + (b.x - a.x) * alfa) * MM;
+    const z = (a.y + (b.y - a.y) * alfa) * MM;
+    const r = Math.hypot(x, z);
+    const dentro = Math.min(r, FORMA_ARENA.raio);
+    const incl = inclinacaoDoPiso(dentro);
+    const u = r > 1e-6 ? [x / r, z / r] : [1, 0];
+    p.normal.set(-u[0] * Math.sin(incl), Math.cos(incl), -u[1] * Math.sin(incl));
+    p.pos.set(x, this.altura + alturaDoPiso(dentro), z);
+    const visivel = emJogo || caindo !== null;
+    c.corpo.visible = visivel;
+    const ar = b.air > 0 ? 1 - b.air / PHYSICS.jumpTime : 0;
+    let sobe = b.air > 0 ? 4 * ar * (1 - ar) * PULO : 0;
+    if (caindo !== null) sobe = (1 - caindo ** 2) * 0.85;
+    const giro = b.state === 'active' ? Math.max(0, b.spin) : 0;
+    const vel = Math.hypot(b.vx, b.vy) * MM;
+    p.investe += ((b.dashCd > PHYSICS.dashCooldown - 0.45 || b.effects.some((e) => e.fx === 'especial') ? 1 : 0) - p.investe) * (1 - Math.exp(-12 * dt));
+
+    // Axis: square to the slope, plus its own lean, plus the wobble when the spin ends; stopped, it falls on its side.
+    const eixo = p.normal.clone();
+    eixo.x += b.tx;
+    eixo.z += b.ty;
+    const bambo = b.state === 'active' ? Math.max(0, 0.32 - giro) * 0.9 : 0;
+    const t = this.relogio;
+    eixo.x += Math.cos(t * 11) * (0.02 + bambo);
+    eixo.z += Math.sin(t * 11) * (0.02 + bambo);
+    c.tomba ??= new Vector3(1, 0, 0);
+    if (b.state === 'stopped') {
+      p.queda = Math.min(1, p.queda + dt * 2.6);
+      eixo.lerp(c.tomba.clone().addScaledVector(p.normal, 0.34), p.queda ** 2);
+    } else if (vel > 0.05) c.tomba.set(b.vx, 0, b.vy).normalize();
+    if (b.state === 'out') { // over the edge: flies and falls outside
+      p.fora += dt;
+      sobe += 0.55 * p.fora - 1.7 * p.fora ** 2;
+      eixo.applyAxisAngle(c.tomba, p.fora * 9);
+    }
+    c.corpo.position.copy(p.pos).addScaledVector(CIMA, sobe + 0.019 * p.queda);
+    c.corpo.quaternion.setFromUnitVectors(CIMA, eixo.normalize());
+    // Right spin is clockwise from above.
+    c.giro.rotation.y -= b.dir * GIRO * (caindo !== null ? 1 : giro ** 0.6) * dt;
+    this.efeitos.auras[i].mover(this.relogio, dt, p.pos, p.normal, {
+      r: b.r * MM, spin: giro, sentido: b.dir, carga: b.attackCharge, escudo: b.shield, guarda: b.guard, fera: b.effects.some((e) => e.fx === 'fera'), vel, investe: p.investe, altura: sobe,
+      visivel: emJogo && b.state !== 'out',
+    });
+    c.corpo.getWorldPosition(p.centro ??= new Vector3());
+  }
+
+  moverFeras(state, dt) {
+    state.beys.forEach((b, i) => {
+      const e = this.feras[i];
+      if (!e) return;
+      const fora = state.phase === 'battle' && b.effects.some((x) => x.fx === 'fera'); // the round is over: it goes back into the bit chip
+      e.nasce = fora ? Math.min(1.12, e.nasce + dt / 0.9) : Math.max(0, e.nasce - dt / 0.5);
+      const { f } = e;
+      f.grupo.visible = e.nasce > 0;
+      if (!e.nasce) return;
+      const p = this.pes[i].centro;
+      const especial = b.effects.some((x) => x.fx === 'especial');
+      e.golpe = (e.golpe ?? 0) + (Number(especial) - (e.golpe ?? 0)) * (1 - Math.exp(-9 * dt));
+      // Floats over the bey and always looks at the other one.
+      const o = state.beys[1 - i];
+      const alvo = Math.atan2((o.x - b.x) * MM, (o.y - b.y) * MM);
+      e.giro += Math.atan2(Math.sin(alvo - e.giro), Math.cos(alvo - e.giro)) * (1 - Math.exp(-6 * dt));
+      f.grupo.position.set(p.x, p.y + 0.045 + (this.movimentoReduzido ? 0 : 0.006 * Math.sin(this.relogio * 2.4)), p.z);
+      f.grupo.rotation.y = e.giro;
+      f.grupo.scale.setScalar((ALTURA_DA_FERA / f.altura) * (1 + 0.25 * e.golpe));
+      f.atuar({ t: this.relogio, nasce: e.nasce >= 1.12 ? 2 : e.nasce, visivel: 0.92, rugido: e.golpe, passo: 0.35 * Math.min(1, Math.hypot(b.vx, b.vy) / 900), fase: this.relogio * 6 });
+    });
+  }
+
+  filmarLuta(state, dt, falta) {
+    const { camera } = this;
+    this.zoom = Math.max(0, this.zoom - dt * 1.8);
+    this.abalo = Math.max(0, this.abalo - dt * 3);
+    const [a, b] = this.pes.map(({ pos }) => ({ x: pos.x, z: pos.z }));
+    let q;
+    if (state.phase === 'launch' && (falta === null || falta > QUEDA * 0.8)) { // the two on their marks; in the count the camera comes down and closer
+      this.conta = falta === null ? 0 : Math.min(1, (this.conta ?? 0) + dt / 2.4);
+      const g = this.movimentoReduzido ? 0 : Math.sin(this.relogio * 0.25) * 0.3 * (1 - this.conta);
+      q = { de: { x: Math.sin(g) * 2.5, y: (this.bladers.length ? 1.55 : 1.15) - 0.45 * this.conta, z: Math.cos(g) * (2.5 - 0.35 * this.conta) }, para: { x: 0, z: 0 }, y: this.bladers.length ? 0.42 : 0.05, fov: 46 };
+    } else {
+      const fora = state.beys.findIndex((x) => x.state === 'out'); // stays with who is on the dish
+      q = moverCamera(this.cam, fora === 0 ? b : a, fora === 1 ? a : b, dt, { perto: this.zoom, aspecto: camera.aspect, fera: this.feras.some((f) => f?.nasce) });
+      q.y = alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(q.para.x, q.para.z))) + 0.02 + (this.feras.some((f) => f?.nasce) ? 0.06 : 0);
+      q.fov = CAMERA.fov + 6 * Math.max(...this.pes.map((p) => p.investe));
+    }
+    const de = new Vector3(q.de.x, q.de.y + this.altura + (q.y ?? 0), q.de.z);
+    let r = Math.hypot(de.x, de.z);
+    if (state.phase !== 'launch' && r > DENTRO) {
+      de.y += (r - DENTRO) * 0.5;
+      de.x *= DENTRO / r;
+      de.z *= DENTRO / r;
+      r = DENTRO;
+    }
+    de.y = Math.max(de.y, this.altura + (r < 1.1 ? alturaDoPiso(Math.min(r, FORMA_ARENA.raio)) + 0.09 : 0.32)); // over the wall, never inside it
+    camera.position.copy(de);
+    (this.olhar ??= new Vector3()).set(q.para.x, this.altura + q.y, q.para.z);
+    const naLuta = state.phase !== 'launch' && state.beys.every((x) => x.state !== 'out');
+    if (naLuta) { // half way between the two as the lens sees them: near the wall, the middle of the floor left the closest one out
+      const meio = this.pes.reduce((m, p) => m.add(p.pos.clone().setY(p.pos.y + q.y * 0.5).sub(de).normalize()), new Vector3());
+      if (!this.cam.perseguir) meio.x = 0; // two players: up is the same for both, all the time
+      if (meio.lengthSq() > 0.05) this.olhar.copy(de).addScaledVector(meio.normalize(), 1);
+    }
+    const t = this.relogio;
+    const s = this.abalo ** 2 * 0.012;
+    camera.position.x += Math.sin(t * 91) * s;
+    camera.position.y += Math.sin(t * 77) * s;
+    camera.lookAt(this.olhar);
+    camera.updateMatrixWorld();
+    for (const b of this.bladers) b.modelo.visible = state.phase === 'launch' || Math.hypot(b.modelo.position.x - de.x, b.modelo.position.z - de.z) > BLADER_PERTO;
+    // Held by the rails, the camera may be too close: the lens opens until the two beys are in the picture.
+    let abre = 1;
+    if (state.phase !== 'launch') {
+      const meia = Math.tan((q.fov * Math.PI) / 360);
+      state.beys.forEach((x, i) => {
+        if (x.state === 'out') return;
+        const v = this.pes[i].pos.clone().applyMatrix4(camera.matrixWorldInverse);
+        const fundo = Math.max(0.08, -v.z);
+        abre = Math.max(abre, Math.abs(v.x) / (fundo * meia * camera.aspect * 0.86), Math.abs(v.y) / (fundo * meia * 0.74));
+      });
+      q.fov = Math.min(74, (Math.atan(meia * abre) * 360) / Math.PI);
+    }
+    camera.fov += (q.fov - camera.fov) * (1 - Math.exp(-(q.fov > camera.fov ? 12 : 3) * dt));
+    camera.updateProjectionMatrix();
+  }
+
+  dispose() {
+    for (const e of this.feras) e?.f.dispose();
+    super.dispose();
+  }
+}
+
+// Without the 3D beast on this PC: the art of the project, standing up over the bey.
+async function figuraDaFera(fera) {
+  const img = new Image();
+  img.src = `/art/feras/${fera}/invocacao.svg`;
+  if (!(await img.decode().then(() => true, () => false))) return null;
+  const c = document.createElement('canvas');
+  c.width = c.height = 512;
+  c.getContext('2d').drawImage(img, 0, 0, 512, 512);
+  const mapa = new CanvasTexture(c);
+  mapa.colorSpace = SRGBColorSpace;
+  const s = new Sprite(new SpriteMaterial({ map: mapa, transparent: true, depthWrite: false }));
+  s.center.set(0.5, 0);
+  const grupo = new Group();
+  grupo.add(s);
+  return { grupo, altura: 1, atuar: ({ nasce, visivel }) => { s.material.opacity = Math.min(1, nasce) * visivel * 0.8; }, dispose: () => { mapa.dispose(); s.material.dispose(); } };
+}

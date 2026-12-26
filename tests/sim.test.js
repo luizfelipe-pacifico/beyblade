@@ -1,8 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { aimAt, createMatch, stepMatch, launchPower, NEUTRAL_INPUT } from '../src/sim/match.js';
+import { aimAt, createMatch, stepMatch, NEUTRAL_INPUT } from '../src/sim/match.js';
 import { ARENA_RADIUS, DT, PHYSICS } from '../src/sim/constants.js';
-import { beatTick, LAUNCH } from '../src/sim/launch.js';
 
 const bey = (over = {}) => ({
   slug: 'teste',
@@ -50,28 +49,6 @@ test('countdown announces 3, 2, 1 and then go', () => {
   }
   assert.deepEqual(seen, [3, 2, 1, 'go']);
   assert.equal(s.phase, 'battle');
-});
-
-test('pressing on every beat of the launch gives the perfect launch, above the max spin (D-049)', () => {
-  const s = createMatch({ beys: [bey(), bey()] });
-  const batidas = new Set(Array.from({ length: LAUNCH.beats }, (_, n) => beatTick(n)));
-  const perfeito = [];
-  // P1 aperta no encontro do anel em todas as batidas; P2 não aperta.
-  while (s.phase === 'launch') {
-    stepMatch(s, [input({ pressed: { attack: batidas.has(s.phaseTicks + 1) } }), NEUTRAL_INPUT]);
-    for (const e of s.events) if (e.type === 'perfect') perfeito.push(e.slot);
-  }
-  assert.equal(launchPower(s, 0), 1);
-  assert.deepEqual(perfeito, [0]);
-  assert.ok(s.beys[0].spin > 1, 'o Lançamento Perfeito passa do máximo');
-  assert.equal(s.beys[1].spin, 0.55, 'sem apertar, giro mínimo');
-});
-
-test('the aim moves the launch point around the bowl (D-049)', () => {
-  const s = createMatch({ beys: [bey(), bey()] });
-  while (s.phase === 'launch') stepMatch(s, [input({ move: { x: 1, y: 0 } }), NEUTRAL_INPUT]);
-  assert.ok(Math.abs(s.beys[0].y) > 0.5 * Math.abs(s.beys[0].x), 'a mira no fim gira o ponto de entrada ~45°');
-  assert.equal(s.beys[1].y, 0);
 });
 
 test('colliding beys separate and both lose spin', () => {
@@ -135,13 +112,18 @@ test('L1 + R1 held together fire the bit-beast only with a full meter', () => {
   a.special = 0.5;
   stepMatch(s, [hold({ jump: true, dodge: true }), NEUTRAL_INPUT]);
   stepMatch(s, [NEUTRAL_INPUT, NEUTRAL_INPUT]);
-  assert.ok(!s.events.some((e) => e.type === 'special'), 'sem barra cheia não sai');
+  assert.ok(!s.events.some((e) => e.type === 'fera'), 'sem barra cheia não sai');
   assert.equal(a.air, 0, 'soltar a combinação não vira pulo');
   a.special = 1;
   a.spin = 0.4;
   stepMatch(s, [hold({ jump: true, dodge: true }), NEUTRAL_INPUT]);
+  assert.ok(s.events.some((e) => e.type === 'fera' && e.slot === 0));
+  assert.ok(a.special < 0.1, 'gasta a barra');
+  // De novo, com a fera fora: o ataque especial do tipo (o de resistência recupera giro).
+  stepMatch(s, [NEUTRAL_INPUT, NEUTRAL_INPUT]);
+  stepMatch(s, [hold({ jump: true, dodge: true }), NEUTRAL_INPUT]);
   assert.ok(s.events.some((e) => e.type === 'special' && e.slot === 0));
-  assert.ok(a.special < 0.1 && a.spin > 0.6, 'gasta a barra e recupera giro');
+  assert.ok(a.spin > 0.6, 'recupera giro');
 });
 
 test('tapping L1 jumps and an airborne bey passes over the other', () => {
@@ -270,8 +252,9 @@ test('beys bounce apart farther after a harder hit', () => {
     }
     return 0;
   };
-  const leve = gap(100);
-  const forte = gap(1200);
+  // Em fração do limiar da pancada forte: as velocidades crescem com a arena.
+  const leve = gap(0.15 * PHYSICS.strongImpact);
+  const forte = gap(1.8 * PHYSICS.strongImpact);
   assert.ok(forte > 2.5 * leve, `leve ${leve.toFixed(0)} mm, forte ${forte.toFixed(0)} mm`);
 });
 
@@ -282,13 +265,19 @@ test('the bit-beast boosts the bey for a limited time and cannot stack', async (
   a.special = 1;
   const lr = input({ held: { jump: true, dodge: true } });
   stepMatch(s, [lr, NEUTRAL_INPUT]);
-  assert.ok(s.events.some((e) => e.type === 'special'), 'a fera não saiu');
+  assert.ok(s.events.some((e) => e.type === 'fera'), 'a fera não saiu');
+  assert.ok(!s.events.some((e) => e.type === 'special'), 'o ataque especial saiu junto com a fera');
   assert.ok(a.effects.some((e) => e.fx === 'fera'));
-  // Barra cheia de novo com a fera fora: não invoca outra vez.
-  stepMatch(s, [NEUTRAL_INPUT, NEUTRAL_INPUT]);
-  a.special = 1;
-  stepMatch(s, [lr, NEUTRAL_INPUT]);
-  assert.equal(a.special, 1, 'invocou por cima da fera ativa');
+  // De novo com a fera fora: o ataque especial, uma vez só, e nunca outra fera por cima (D-136).
+  const usos = [];
+  for (let i = 0; i < 3; i++) {
+    stepMatch(s, [NEUTRAL_INPUT, NEUTRAL_INPUT]);
+    a.special = 1;
+    stepMatch(s, [lr, NEUTRAL_INPUT]);
+    usos.push(...s.events.filter((e) => e.type === 'special' || e.type === 'fera').map((e) => e.type));
+    assert.equal(a.special, 1, 'invocou por cima da fera ativa');
+  }
+  assert.deepEqual(usos, ['special']);
   // Depois do tempo, os atributos voltam e o fim é avisado.
   let fim = false;
   for (let t = 0; t < ticks(FERA.seconds + 0.5) && !fim; t++) {

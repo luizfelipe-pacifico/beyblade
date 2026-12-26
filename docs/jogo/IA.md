@@ -6,24 +6,24 @@ Como a CPU joga (D-051). Código em `src/sim/ai.js`, puro e determinístico: lê
 
 A cada "olhada" (o tempo de reação do nível) a CPU avalia a situação e escolhe uma **intenção**; entre olhadas, segue o plano. Apertos de mais de um tick (L1 + R1 da fera, ✕ + ○ do Engine Gear, toque de pulo e esquiva) viram um plano de alguns ticks. Ordem de prioridade:
 
-1. **Fera bit**, com a barra cheia e no momento do tipo: ataque com o oponente perto; resistência com o giro baixo; defesa sob ameaça ou com giro baixo.
+1. **Fera bit**, com a barra cheia e no momento do tipo: ataque com o oponente perto; resistência com o giro baixo; defesa sob ameaça ou com giro baixo. Com ela em campo, o **ataque especial** na primeira boa chance, ou antes de ela ir embora (D-136).
 2. **Engine Gear**, uma vez por rodada: com o giro abaixo de 60% ou para fechar contra um oponente fraco.
 3. **Defender** (○) contra uma investida carregada chegando, se o escudo aguenta; abaixa antes de quebrar (escudo abaixo de 35%).
 4. **Esquivar** (R1) se a investida chega e o escudo está quebrado ou fraco; a resistência também esquiva para fugir do contato.
 5. **Carregar e investir** (✕) com o oponente perto: no nível alto, mira o crítico (espera o alvo ficar entre ela e a borda e solta no estalo); sem mirar, solta antes de encher.
 6. **Mover:** a ataque ronda perto da borda, longe dos bolsos ("sobe na rampa e mergulha", como no app da Burst); defesa, resistência e equilíbrio voltam para o fundo da tigela.
 
-Na contagem, escolhe o ângulo do lançador pelo tipo da bey: ataque reto, defesa quase todo inclinado (`cpuLaunchTilt`, D-080).
+No lançamento, escolhe o ângulo pelo tipo: defesa e resistência inclinam, ataque e equilíbrio lançam reto (`cpuLaunchTilt`, D-135). A força é a mesma para todos.
 
-No lançamento, trava a barra quando ela passa da força que o nível espera (com um pouco de sorte).
+Os alcances são frações da arena (`ALCANCE`), então a CPU enxerga igual em qualquer tamanho.
 
 ## Níveis (`NIVEIS`)
 
-| Nível | Reação | Solta no estalo | Erro de mira | Ousadia | Defende a ameaça | Lançamento mínimo |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | 0,45 s | 15% | 0,6 rad | 35% | 30% | 45% |
-| 3 | 0,25 s | 50% | 0,3 rad | 60% | 60% | 72% |
-| 5 | 0,12 s | 88% | 0,08 rad | 80% | 90% | 90% |
+| Nível | Reação | Solta no estalo | Erro de mira | Ousadia | Defende a ameaça |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 0,45 s | 15% | 0,6 rad | 35% | 30% |
+| 3 | 0,25 s | 50% | 0,3 rad | 60% | 60% |
+| 5 | 0,12 s | 88% | 0,08 rad | 80% | 90% |
 
 A batalha usa o nível de `cpuNivel` (padrão 3). No treino o P2 é um boneco parado, sem IA.
 
@@ -40,8 +40,17 @@ A batalha usa o nível de `cpuNivel` (padrão 3). No treino o P2 é um boneco pa
 | Dranzer G (3) × Dranzer G (3) | 5 × 5 | Espelho equilibrado |
 | Draciel G (2) × Driger G (4) | 8 × 2 | A defesa segura a ataque mesmo com nível menor |
 
+## Medições na arena nova (2026-12-26, nível 3, 10 partidas cada)
+
+| Confronto | Resultado | Rodada média |
+| --- | --- | --- |
+| Dragoon G (ataque) × Draciel G (defesa) | 0 × 10 | 42,4 s |
+| Wolborg 4 × Draciel G | 8 × 2 | 62,7 s |
+| Dranzer G × Dragoon G | 9 × 1 | 40,7 s |
+
 ## Pontos de melhoria conhecidos
 
-- A ataque nível 5 ainda vence pouco da defesa (20%); o jogador roteirizado "preciso" do playtest chega a 55%, então dá para ela escolher melhor o momento (esperar o alvo subir a rampa antes de investir).
+- **A CPU de ataque nunca vence a defesa no nível 3** (0 × 20 antes e depois da D-135, então não veio da arena nova). O jogador roteirizado preciso vence 80%: o problema é a escolha do momento, não a física.
+- A ataque nível 5 vencia 20% da defesa na arena antiga; dá para ela escolher melhor o momento (esperar o alvo subir a rampa antes de investir).
 - A CPU não usa o pulo para escapar nem para cair em cima do oponente.
 - O equilíbrio usa a mesma estratégia da defesa; poderia alternar ronda e centro conforme o oponente.

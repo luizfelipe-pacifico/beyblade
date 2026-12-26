@@ -4,16 +4,15 @@
 export const DT = 1 / 60;
 export const SUBSTEPS = 2;
 
-// Arena ~20:1 em relação à bey (raio 450 mm; o GBA é 16:1 e o brinquedo ~9:1, ver GAME_FLOW.md).
+// Arena do app Beyblade Burst, a mesma dos modelos 3D: 37 beys de diâmetro (D-126, D-135).
 // As beys mantêm o tamanho real. Distâncias, velocidades e limiares de impacto foram desenhados para
 // uma arena de 200 mm e escalam por S, então o ritmo da luta em segundos não muda com o tamanho;
 // o dano por mm/s de impacto escala por 1/S.
-export const ARENA_RADIUS = 450;
+export const ARENA_RADIUS = 850;
 const S = ARENA_RADIUS / 200;
 export const POCKETS = [Math.PI / 2, (7 * Math.PI) / 6, (11 * Math.PI) / 6];
 export const POCKET_HALF_WIDTH = 0.26;
 
-export const LAUNCH_SECONDS = 3;
 export const ROUND_SECONDS = 60;
 export const FINISH_SECONDS = 1.4;
 export const ROUND_OVER_SECONDS = 1.8;
@@ -41,9 +40,9 @@ export const PHYSICS = {
   dodgeInvuln: 0.25,
   wallRestitution: 0.6,
   // Saída da arena escalada junto com o ritmo (D-041): mesma proporção do teto de velocidade.
-  pocketOutSpeed: 200 * S,
+  pocketOutSpeed: 350 * S,
   rimOutSpeed: 500 * S,
-  hitDamage: 0.00007 / S,
+  hitDamage: 0.0001 / S,
   // Atrito de contato entre as beys (por choque, além da força do impacto).
   contactDamage: 0.0002,
   // Raspão (D-048): encostar sem bater também tira giro, empurra pelo giro e solta faísca.
@@ -56,9 +55,8 @@ export const PHYSICS = {
   spinDecay: 0.006,
   guardDrain: 0.01,
   specialPassive: 0.03,
-  specialPerImpact: 0.0004 / S,
-  launchSpeed: 120 * S,
-  launchSpeedPerPower: 200 * S,
+  specialPerImpact: 0.00012 / S, // a fera sai cerca de uma vez por rodada: cada especial tem um vídeo (D-136)
+  launchSpeed: 320 * S, // a força máxima do lançamento, igual para todos (D-135)
   launchDrift: 40 * S,
   specialRush: 900 * S,
   hitEventImpact: 60 * S,
@@ -74,8 +72,8 @@ export const PHYSICS = {
 // mais íngreme perto da parede. Com d = 0,2·R o período de pêndulo fica em ~2 s.
 export const GRAVITY = 9810;
 export const BOWL = {
-  depth: 0.2 * ARENA_RADIUS,
-  rim: 2,
+  depth: 0.21 * ARENA_RADIUS,
+  rim: 0,
   maxTilt: 0.4,
   // Abaixo deste giro o eixo inclina mais (o "bambear" do fim da rodada).
   wobbleSpin: 0.3,
@@ -88,13 +86,14 @@ export const BOWL = {
 
 // Ponta, em frações de g: empurrão lateral na rampa (drive), impulso para frente que a borda da ponta
 // tira do giro mesmo no plano (fwd), tração máxima (mu) e atrito de deslizamento (slide).
-// Ponta fina quase não anda (fica no centro); ponta larga corre e desenha a flor.
+// Ponta fina quase não anda (fica no centro); ponta larga corre por fora. Medidas para a tigela rasa do app
+// (D-135): com os números da arena antiga, todas subiam até a parede.
 export const TIPS = {
   sharp: { drive: 0.05, fwd: 0, mu: 0.08, slide: 0.04 },
-  bola: { drive: 0.2, fwd: 0.075, mu: 0.15, slide: 0.03 },
-  'semi-flat': { drive: 0.45, fwd: 0.14, mu: 0.3, slide: 0.08 },
-  flat: { drive: 0.7, fwd: 0.22, mu: 0.45, slide: 0.1 },
-  grip: { drive: 0.9, fwd: 0.3, mu: 0.8, slide: 0.12 },
+  bola: { drive: 0.12, fwd: 0.06, mu: 0.15, slide: 0.03 },
+  'semi-flat': { drive: 0.3, fwd: 0.12, mu: 0.3, slide: 0.08 },
+  flat: { drive: 0.34, fwd: 0.165, mu: 0.45, slide: 0.1 },
+  grip: { drive: 0.45, fwd: 0.21, mu: 0.8, slide: 0.12 },
 };
 
 // O que a ponta não explica (massa efetiva, recuo próprio e "life after death" na equalização de giro)
@@ -125,7 +124,7 @@ export const CRITICAL = {
   hitWindow: 0.35,
   minAlign: 0.978,
   knock: 2.4,
-  damage: 6.2,
+  damage: 2.1,
   selfKnock: 0.5,
   selfDamage: 0.4,
   // Teto do empurrão no crítico, em múltiplos da parte do impulso que cabe ao alvo (D-043).

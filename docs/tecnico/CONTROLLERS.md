@@ -38,15 +38,29 @@ Segue os comandos do jogo de GBA, confirmados nos textos de dica da ROM ([D-024]
 | `defend` (segurar carrega) | ○ | B |
 | `jump` | L1 (toque) | L |
 | `dodge` | R1 (toque) | R |
-| Fera bit | L1 + R1 segurados | L + R |
+| Fera bit e, com ela em campo, ataque especial (D-136) | L1 + R1 | L + R |
 | Engine Gear | ✕ + ○ segurados | A + B |
 | Combos depois de um "HIT!" | ↑↓✕ forte, ←→✕ médio, →←✕ fraco | ↑↓A, ←→A, →←A |
-| `launch` | ✕ no ritmo (10 batidas) e, na contagem, analógico/direcional: ← → mira, ↓ inclina e ↑ endireita o lançador, D-049, D-080 | A |
+| Lançamento (D-135) | ← ou ↑ Reto, → ou ↓ Inclinado, ✕ confirma, ○ desfaz | A |
 | `pause` / entrar como P2 | Options | Start |
 
 Fera bit, Engine Gear e combos são **combinações** de `attack`, `defend`, `jump`, `dodge` e direções, então não têm binding próprio: remapear os botões base remapeia as combinações. As ações aceitas nas configurações salvas (`src/validate.js`, `ACTIONS`) e as lidas pelo input (`src/input/frame.js`) já são estas.
 
 Atualize esta tabela e registre em `DECISIONS.md` se o mapeamento padrão mudar.
+
+## Escolher o aparelho (D-135)
+
+Cada jogador escolhe em **Escolha o modo** ou na pausa. A escolha fica salva no navegador (`src/input/devices.js`).
+
+| Opção | O que vale |
+| --- | --- |
+| Automático (padrão) | Controle da porta do jogador, se houver, e também o teclado |
+| Teclado | Só o teclado; o controle ligado fica para o outro jogador, em qualquer porta |
+| DualShock 4 | Só o controle; sem controle ligado, o teclado continua valendo, para ninguém ficar preso |
+
+Contra a CPU, o P1 pode usar os dois lados do teclado: WASD com F/G/R/T ou setas com K/L/I/O.
+
+**Direção na batalha 3D:** "para cima" é sempre para longe da câmera. Contra a CPU a câmera gira com a luta, então o comando é convertido por `comandoNaArena` antes de chegar à simulação.
 
 ## Teclado
 
@@ -57,7 +71,7 @@ Quem não tiver controle joga pelo teclado ([D-015](../projeto/DECISIONS.md#d-01
 | Ação (botão do DualShock 4) | Jogador 1 (lado esquerdo) | Jogador 2 (lado direito) |
 | --- | --- | --- |
 | Mover | `W` `A` `S` `D` | Setas `↑` `←` `↓` `→` |
-| `attack` (✕): ataque, confirmar, lançamento | `F` | `K` |
+| `attack` (✕): ataque, confirmar | `F` | `K` |
 | `defend` (○): defesa, voltar | `G` | `L` |
 | `jump` (L1) | `R` | `I` |
 | `dodge` (R1) | `T` | `O` |

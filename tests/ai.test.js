@@ -28,19 +28,18 @@ test('the same seed gives the same CPU inputs (deterministic, own random)', () =
   assert.deepEqual(a.entradas, b.entradas);
 });
 
-test('the CPU hits the launch rhythm itself instead of taking the minimum power', () => {
-  const { eventos } = cpuXcpu({ ticks: 60 * 8 });
-  for (const slot of [0, 1]) {
-    const acertos = eventos.filter((e) => e.type === 'launchHit' && e.slot === slot && e.nota !== 'errou');
-    assert.ok(acertos.length >= 3, `CPU ${slot + 1} acertou ${acertos.length} batidas`);
-  }
+test('the CPU picks the launch angle of its type and is ready without waiting for the time limit (D-135)', () => {
+  const { eventos } = cpuXcpu({ ticks: 60 * 4 });
+  const prontas = eventos.filter((e) => e.type === 'launchReady');
+  assert.deepEqual(prontas.map((e) => [e.slot, e.tilt]), [[0, 0], [1, 1]]);
 });
 
 test('the CPU attacks, defends and uses the bit-beast and the Engine Gear during a match', () => {
-  const { eventos, cpus } = cpuXcpu({ ticks: 60 * 200 });
+  const { eventos, cpus } = cpuXcpu({ ticks: 60 * 260 });
   const tem = (tipo, slot) => eventos.some((e) => e.type === tipo && (slot === undefined || e.slot === slot));
   assert.ok(tem('attack'), 'ninguém investiu');
-  assert.ok(tem('special'), 'ninguém soltou a fera');
+  assert.ok(tem('fera'), 'ninguém soltou a fera');
+  assert.ok(tem('special'), 'ninguém usou o ataque especial');
   assert.ok(tem('engineGear', 0), 'a ataque com Engine Gear não usou');
   assert.ok(cpus.some((c) => c.log.some((l) => l.intencao === 'defender')), 'ninguém defendeu');
   // Cada decisão tem um motivo legível (é o "raciocínio" do relatório).

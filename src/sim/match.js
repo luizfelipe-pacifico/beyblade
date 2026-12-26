@@ -1,9 +1,9 @@
 // Simulação da partida (D-006): funções puras sobre um estado serializável, em mm e segundos.
 // Não importa nada de DOM, canvas, áudio ou relógio; a UI só lê o estado e os eventos de cada tick.
 // Comandos do jogo de GBA (D-024): ✕ ataca e ○ defende (segurar carrega), L1 pula, R1 esquiva,
-// L1+R1 soltam a fera bit, ✕+○ ativam o Engine Gear e o lançamento é ✕ no ritmo (D-049, src/sim/launch.js).
+// L1+R1 soltam a fera bit e ✕+○ ativam o Engine Gear. O lançamento é automático (D-135, src/sim/launch.js).
 import { nextRandom } from './rng.js';
-import { LAUNCH, createLaunch, launchHud, launchMisses, launchSpin, perfectLaunch, stepLaunchSlot } from './launch.js';
+import { LAUNCH, createLaunch, stepChoice } from './launch.js';
 import {
   ARENA_RADIUS,
   BANK,
@@ -72,6 +72,7 @@ function makeBey(def, slot) {
     bank: 0, // quanto ainda vale o lançamento inclinado, de 0 a 1 (D-080)
     spin: 0,
     special: 0,
+    superUsed: false,
     attackCharge: 0,
     // Janela da investida perfeita depois do estalo e golpe crítico armado (D-040).
     perfectWindow: 0,
@@ -117,6 +118,7 @@ export function createMatch({ beys, seed = 1, treino = false, regras = {} }) {
     rubCd: 0,
     beys: [],
     launch: [],
+    countdown: null, // ticks da contagem do lançamento; null enquanto alguém ainda escolhe
     events: [],
   };
   startRound(state);
@@ -125,20 +127,25 @@ export function createMatch({ beys, seed = 1, treino = false, regras = {} }) {
 
 function startRound(state) {
   state.beys = state.source.map((def, slot) => makeBey(def, slot));
-  state.launch = [0, 1].map(() => createLaunch());
+  // No treino o P2 é um boneco: não tem quem confirme por ele.
+  state.launch = [0, 1].map((slot) => createLaunch({ pronto: state.treino && slot === 1 }));
+  state.countdown = null;
   state.phase = 'launch';
   state.phaseTicks = 0;
   state.pending = null;
   state.events.push({ type: 'roundStart', round: state.round });
 }
 
-// Energia acumulada no lançamento (0–1): o que o HUD mostra no medidor.
-export function launchPower(state, slot) {
-  return state.launch[slot]?.energy ?? 0;
+// O que a tela do lançamento mostra: quem já confirmou, o ângulo de cada um e o número da contagem.
+export function launchView(state) {
+  if (state.phase !== 'launch') return null;
+  const contando = state.countdown !== null;
+  return {
+    etapa: contando ? 'contagem' : 'escolha',
+    restante: contando ? Math.max(1, Math.ceil((LAUNCH.countTicks - state.countdown) * DT)) : Math.max(0, Math.ceil((LAUNCH.chooseTicks - state.phaseTicks) * DT)),
+    jogadores: state.launch.map((l) => ({ ...l })),
+  };
 }
-
-// Ritmo do lançamento para o HUD: fase, mira, notas e o anel da batida atual.
-export const launchRhythm = (state, slot) => (state.phase === 'launch' ? launchHud(state.launch[slot], state.phaseTicks) : null);
 
 // Avança um tick (1/60 s). Os eventos ficam em state.events só até o próximo tick.
 export function stepMatch(state, inputs = [NEUTRAL_INPUT, NEUTRAL_INPUT]) {
@@ -178,46 +185,32 @@ export function stepMatch(state, inputs = [NEUTRAL_INPUT, NEUTRAL_INPUT]) {
 }
 
 function stepLaunch(state, inputs) {
-  const t = state.phaseTicks;
+  if (state.countdown === null) {
+    state.launch.forEach((l, slot) => {
+      for (const e of stepChoice(l, inputs[slot] ?? NEUTRAL_INPUT)) state.events.push({ ...e, slot });
+    });
+    if (state.launch.every((l) => l.pronto) || state.phaseTicks >= LAUNCH.chooseTicks) state.countdown = 0;
+    return;
+  }
   const second = ticksOf(1);
-  // Um número por segundo, no primeiro tick de cada segundo: 3, 2, 1.
-  if ((t - 1) % second === 0 && t <= 2 * second + 1) state.events.push({ type: 'countdown', n: 3 - (t - 1) / second });
-  state.launch.forEach((l, slot) => {
-    for (const e of stepLaunchSlot(l, t, inputs[slot] ?? NEUTRAL_INPUT)) state.events.push({ ...e, slot });
-    // A bey acompanha a mira na beira da arena, para o jogador ver onde vai entrar.
-    const [c, sn] = aimRotation(l);
-    const b = state.beys[slot];
-    const x0 = slot === 0 ? -START_X : START_X;
-    [b.x, b.y] = [x0 * c, x0 * sn];
-  });
-  // Cada um terminou as 10 batidas (ou soltou antes da hora); a contagem sempre vai até o fim.
-  if (t >= LAUNCH.aimTicks && state.launch.every((l) => l.done)) launchBeys(state);
+  if (state.countdown % second === 0 && state.countdown < LAUNCH.countTicks) state.events.push({ type: 'countdown', n: 3 - state.countdown / second });
+  if (++state.countdown > LAUNCH.countTicks) launchBeys(state);
 }
-
-// Mira em volta do centro, até 45° para cada lado (D-049): cosseno e seno do giro.
-const aimRotation = (l) => [Math.cos(l.aim * (Math.PI / 4)), Math.sin(l.aim * (Math.PI / 4))];
 
 function launchBeys(state) {
   state.beys.forEach((b, slot) => {
-    const l = state.launch[slot];
-    const power = l.energy;
-    b.spin = launchSpin(l);
-    // Lançamento torto: cada batida errada abre o desvio de direção e de força.
-    const torto = launchMisses(l) * 0.05;
-    // Os dois entram girando no mesmo sentido em volta do centro, como no lançamento do anime.
-    // Um desvio sorteado (com semente) de ângulo e força: lançamentos idênticos fariam órbitas
+    const { tilt } = state.launch[slot];
+    b.spin = LAUNCH.spin;
+    b.bank = tilt;
+    // Os dois entram girando no mesmo sentido em volta do centro, como no lançamento do anime, com a mesma
+    // força. Só a direção tem um desvio sorteado (com semente): lançamentos idênticos fariam órbitas
     // espelhadas que nunca se cruzam, e a rodada acabaria sempre empatada.
-    const speed = (P.launchSpeed + P.launchSpeedPerPower * power) * (0.85 - torto / 2 + (0.3 + torto) * nextRandom(state)) * (1 - BANK.speed * l.tilt);
-    b.bank = l.tilt;
-    const aim = (nextRandom(state) - 0.5) * (0.9 + torto);
+    const speed = P.launchSpeed * (1 - BANK.speed * tilt);
+    const aim = (nextRandom(state) - 0.5) * 0.9;
     const along = slot === 0 ? -1 : 1;
     b.vx = Math.sin(aim) * speed * along + (slot === 0 ? P.launchDrift : -P.launchDrift);
     b.vy = Math.cos(aim) * speed * along;
-    // Mira (D-049): o ponto de entrada já girou na contagem; a direção gira junto.
-    const [c, sn] = aimRotation(l);
-    [b.vx, b.vy] = [b.vx * c - b.vy * sn, b.vx * sn + b.vy * c];
     b.state = 'active';
-    if (perfectLaunch(l)) state.events.push({ type: 'perfect', slot });
   });
   state.phase = 'battle';
   state.phaseTicks = 0;
@@ -235,11 +228,14 @@ function handleCommands(state, inputs) {
     const h = inp.held;
     const prev = b.btn;
 
-    // L1 + R1 segurados: fera bit (se a barra estiver cheia). Tocar só um deles: pulo ou esquiva.
+    // L1 + R1 juntos: com a barra cheia, a fera bit sai; de novo, com ela fora, é o ataque especial (D-136).
+    // Tocar só um deles: pulo ou esquiva.
     const lr = Boolean(h.jump && h.dodge);
     if (lr && !prev.comboLR) {
       prev.comboLR = true;
-      if (b.special >= 1 && !feraAtiva(b)) activateSpecial(state, b);
+      if (!feraAtiva(b)) {
+        if (b.special >= 1) summonFera(state, b);
+      } else if (!b.superUsed) activateSpecial(state, b);
     }
     if (prev.jump && !h.jump && !prev.comboLR) jump(state, b);
     if (prev.dodge && !h.dodge && !prev.comboLR) dodge(state, b, inp.move);
@@ -384,16 +380,22 @@ function engineGear(state, b) {
   state.events.push({ type: 'engineGear', slot: b.slot });
 }
 
-// Especial genérico por tipo (protótipo): os efeitos únicos de cada fera entram depois (ROADMAP M3).
 export const feraAtiva = (b) => b.effects.some((e) => e.fx === 'fera');
 
+// A fera sai e paira em espírito sobre a bey: ataque, defesa, peso, resistência a KO, velocidade (e o teto
+// do tipo) e stamina sobem juntos por FERA.seconds.
+function summonFera(state, b) {
+  const k = FERA.boost;
+  b.special = 0;
+  b.superUsed = false;
+  b.effects.push({ t: FERA.seconds, fx: 'fera', mass: k, dmgOut: k, dmgIn: 1 / k, knockIn: 1 / k, speed: k, sta: k });
+  state.events.push({ type: 'fera', slot: b.slot, segundos: FERA.seconds });
+}
+
+// Ataque especial, uma vez por fera invocada: o golpe próprio do tipo. A tela mostra o vídeo da fera antes.
 function activateSpecial(state, b) {
   const opp = other(state, b);
-  b.special = 0;
-  // A fera sai: ataque, defesa, peso, resistência a KO, velocidade (e o teto do tipo) e stamina
-  // sobem juntos por FERA.seconds; o golpe próprio do tipo vem por cima.
-  const k = FERA.boost;
-  b.effects.push({ t: FERA.seconds, fx: 'fera', mass: k, dmgOut: k, dmgIn: 1 / k, knockIn: 1 / k, speed: k, sta: k });
+  b.superUsed = true;
   if (b.tipo === 'attack') {
     const dx = opp.x - b.x;
     const dy = opp.y - b.y;
@@ -409,7 +411,7 @@ function activateSpecial(state, b) {
   } else {
     b.effects.push({ t: 3, dmgOut: 1.4, dmgIn: 0.7, steal: 0.4, fx: 'especial' });
   }
-  state.events.push({ type: 'special', slot: b.slot, nome: state.defs[b.slot].especial, tipo: b.tipo, segundos: FERA.seconds });
+  state.events.push({ type: 'special', slot: b.slot, nome: state.defs[b.slot].especial, tipo: b.tipo });
 }
 
 function mods(b) {

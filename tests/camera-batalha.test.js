@@ -1,0 +1,66 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { CAMERA, comandoNaArena, criarCamera, frenteDe, moverCamera } from '../src/game/camera-batalha.js';
+
+const perto = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) < e, `${a} ≠ ${b}`);
+
+// A bey está dentro do quadro? Projeta no plano da câmera, só na horizontal.
+function deLado({ de, para }, p) {
+  const f = [para.x - de.x, para.z - de.z];
+  const m = Math.hypot(...f);
+  const [x, z] = [p.x - de.x, p.z - de.z];
+  const fundo = (x * f[0] + z * f[1]) / m;
+  return { fundo, lado: Math.abs((-x * f[1] + z * f[0]) / m) / Math.max(1e-6, fundo) };
+}
+
+test('the stick follows the picture: up always goes away from the camera, and the size never changes', () => {
+  assert.deepEqual(comandoNaArena({ x: 0.3, y: -0.8 }, 0), { x: 0.3, y: -0.8 });
+  for (const az of [0.4, Math.PI / 2, 2.8, -1.9]) {
+    const f = frenteDe(az);
+    const cima = comandoNaArena({ x: 0, y: -1 }, az);
+    perto(cima.x, f.x); perto(cima.y, f.z);
+    const lado = comandoNaArena({ x: 0.6, y: 0.8 }, az);
+    perto(Math.hypot(lado.x, lado.y), 1);
+  }
+  const direita = comandoNaArena({ x: 1, y: 0 }, Math.PI / 2); // looking to +x, right is +z
+  perto(direita.x, 0); perto(direita.y, 1);
+});
+
+test('against the cpu the camera stays behind the bey of the player, looking at the opponent', () => {
+  const c = criarCamera({ perseguir: true });
+  const [p1, p2] = [{ x: 0.1, z: 0.4 }, { x: -0.1, z: -0.3 }];
+  let q;
+  for (let i = 0; i < 240; i++) q = moverCamera(c, p1, p2, 1 / 60);
+  assert.ok(Math.hypot(q.de.x - p1.x, q.de.z - p1.z) < Math.hypot(q.de.x - p2.x, q.de.z - p2.z));
+  assert.ok(q.de.y > 0.1);
+});
+
+test('two players share a camera that never turns', () => {
+  const c = criarCamera();
+  for (let i = 0; i < 200; i++) moverCamera(c, { x: Math.cos(i / 9), z: Math.sin(i / 9) }, { x: -Math.cos(i / 9), z: 0 }, 1 / 60);
+  assert.equal(c.azimute, 0);
+});
+
+// Regressão (D-135): as beys saíam pela lateral do quadro quando corriam em volta uma da outra.
+test('the two beys stay in the picture while they run around each other', () => {
+  const meia = Math.tan((CAMERA.fov * Math.PI) / 360) * (16 / 9);
+  for (const perseguir of [true, false]) {
+    const c = criarCamera({ perseguir });
+    let fora = 0;
+    for (let i = 0; i < 900; i++) {
+      const a = (i / 60) * 2.2;
+      const [p1, p2] = [{ x: 0.6 * Math.cos(a), z: 0.6 * Math.sin(a) }, { x: 0.35 * Math.cos(-a * 0.7), z: 0.35 * Math.sin(-a * 0.7) }];
+      const q = moverCamera(c, p1, p2, 1 / 60);
+      if (i > 60 && [p1, p2].some((p) => { const v = deLado(q, p); return v.fundo <= 0 || v.lado > meia; })) fora++;
+    }
+    assert.ok(fora < 25, `perseguir ${perseguir}: ${fora} de 840 quadros com bey fora`);
+  }
+});
+
+test('when the beys touch, the camera does not spin around them', () => {
+  const c = criarCamera({ perseguir: true });
+  moverCamera(c, { x: 0, z: 0.3 }, { x: 0, z: -0.3 }, 0, { ja: true });
+  const antes = c.azimute;
+  for (let i = 0; i < 60; i++) moverCamera(c, { x: 0.04 * Math.cos(i), z: 0.04 * Math.sin(i) }, { x: 0, z: 0 }, 1 / 60);
+  assert.equal(c.azimute, antes);
+});

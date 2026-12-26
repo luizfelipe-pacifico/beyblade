@@ -5,10 +5,6 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { createMatch, stepMatch, NEUTRAL_INPUT } from '../src/sim/match.js';
-import { beatTick } from '../src/sim/launch.js';
-
-// Lançamento médio no ritmo (D-049): 3 Perfeitos e 1 Bom = 36% de energia, perto da força padrão antiga (35%).
-const LANCAMENTO_MEDIO = new Set([beatTick(0), beatTick(1), beatTick(2), beatTick(3) + 3]);
 import * as K from '../src/sim/constants.js';
 import { CENARIOS, regrasDe } from '../src/content/cenarios.js';
 
@@ -29,7 +25,7 @@ const JOGADORES = {
   afobado: (s, eu, ciclo, defasado) => input({ held: { attack: (ciclo + (eu === defasado ? 45 : 0)) % 90 < 36 } }),
   preciso: (s, eu) => {
     const [a, d] = eu === 0 ? s.beys : [s.beys[1], s.beys[0]];
-    const perto = Math.hypot(d.x - a.x, d.y - a.y) < 230;
+    const perto = Math.hypot(d.x - a.x, d.y - a.y) < 0.51 * ARENA_RADIUS;
     const solta = a.attackCharge >= 1 && (a.perfectWindow > 0 ? perto : true);
     return input({ held: { attack: !solta && a.dashCd <= 0 } });
   },
@@ -66,8 +62,8 @@ function partida({ p1, p2, j1, j2, seed, regras, defasado = 1 }) {
   while (s.phase !== 'matchOver' && s.tick < 60 * 600) {
     let comandos = [NEUTRAL_INPUT, NEUTRAL_INPUT];
     if (s.phase === 'launch') {
-      const trava = input({ pressed: { attack: LANCAMENTO_MEDIO.has(s.phaseTicks + 1) } });
-      comandos = [trava, trava];
+      const pronto = input({ pressed: { attack: true } });
+      comandos = [pronto, pronto];
     } else if (s.phase === 'battle') {
       ciclo++;
       comandos = [JOGADORES[j1](s, 0, ciclo, defasado), JOGADORES[j2](s, 1, ciclo, defasado)];

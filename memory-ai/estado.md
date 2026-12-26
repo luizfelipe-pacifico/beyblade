@@ -6,6 +6,8 @@ Atualizado em 2026-12-26. Reescreva a cada tarefa; o histórico fica no git.
 
 - **Gerador por dados** (D-084), prova em dois corpos, folhas de conferência, lançador e bey em superfície dura (D-083).
 
+- **Batalha em 3D** (D-135, D-136, `docs/jogo/BATALHA_3D.md`): câmera, efeitos, fera em espírito, 11 vídeos, lançamento automático e escolha do aparelho. Falta: dois DualShock 4 de verdade, medir sem o Blender rodando, CPU de ataque que nunca vence a defesa.
+
 ## Em andamento
 
 - **Elenco do G-Revolution em paralelo** (D-100): cinco terminais por vez, um personagem cada, comparando com foto da web para ficar **fiel ao anime**. Ordem: Tyson, Kai, Ray, Max, Daichi; depois Lee, Tala, Bryan, Brooklyn, Robert.
@@ -16,11 +18,10 @@ Atualizado em 2026-12-26. Reescreva a cada tarefa; o histórico fica no git.
 
 - **26/12, noite (D-124, D-125, D-128):** **Tyson com os três selos, pronto: não gerar de novo.** Os outros nove têm só o selo do corpo. Uma sessão cuida dos nove. Feito: olhos aproximados, sobrancelhas, mechas do Tala, roupa sempre por fora do corpo, cintas presas à coxa. O Gemini gerou a folha corrigida dos nove rostos, usada como alvo (em `temp/`, fora do git). Os nove foram regerados com a linha do cabelo cortada no traço, brilho em V, sobrancelha sem sombra e casacos longos inteiros atrás. Resta na roupa: casaco do Lee amassado ajoelhado, faixa branca da cava do Daichi irregular nas costas, laço do Lee com fiapos. Falta: o usuário olhar e dar os selos de rosto e roupa.
 
-- **Arenas em 3D** (D-126, D-127, D-129, `docs/jogo/CENARIOS.md`): base cinza, os dez cenários e a Arena Champions (final do Mundial do V-Force, D-132) prontos, com placar que lê `state.wins`, a entrada dos bladers já na partida (D-134), a cruz e os círculos no piso, o lugar fechado em volta, os postos dos bladers e prévia de câmera livre. Falta a batalha acontecer nela: ainda usa a arena 2D.
+- **Arenas em 3D** (D-126, D-127, D-129, `docs/jogo/CENARIOS.md`): base cinza, os dez cenários e a Arena Champions (final do Mundial do V-Force, D-132) prontos, com placar que lê `state.wins`, a entrada dos bladers já na partida (D-134), a cruz e os círculos no piso, o lugar fechado em volta, os postos dos bladers e prévia de câmera livre. A batalha já acontece nelas (D-135).
 
 ## Falta
 
-- Personagem 3D na tela de batalha (`clipeDoAngulo` ainda não está ligado).
 - Seleção estilo Street Fighter 6 (D-133) pronta: 10 cards 3:4, 11 paisagens 4:3 e as fotos das beys 3D. Bey 3D nova: `npm run art:cards:beys -- <slug> && npm run art:cards`. Falta testar com o DualShock 4.
 - Medir na GPU integrada, no Electron e com o DualShock 4.
 - Cachecol, trança e jaqueta aberta: molas testadas só com números; nenhum original usa ainda para ver na tela.

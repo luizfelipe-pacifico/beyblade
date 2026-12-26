@@ -153,6 +153,7 @@ Há arte para os 39 chips, das 45 beys. As fontes são as fotos da Beyblade Wiki
 - **Dragoon Grip Attacker**: anel e base são um quarto repetido; os painéis da base são peles sobre o cone (`relevo` em `dragoon_grip_attacker.py`), com as covinhas na própria altura.
 - **Draciel Metal Ball Defenser**: moldura de oito lados pelo torno (`oito_lados`) e abas inclinadas; as duas bolas de aço são modeladas dentro das fendas da base.
 - **Gaia Dragoon**: meio anel repetido a 180 graus; as saias descem da crista com `casca` (`gaia_dragoon.py`), o Sub-AR é translúcido (`subanel.alfa`) e as quatro bolas de aço ficam dentro dos copos da base.
-- **Faltam 3 das 45 jogáveis** (2026-12-26), em `npm run beys:fila`:
-  - Tala: Wolborg 2; Bryan: Falborg; Lee: Galeon;
-- **Na batalha:** nenhuma ainda. Os modelos só aparecem nas prévias do design system.
+- **Galeon**: meio anel repetido a 180 graus; o Sub-AR, solto no brinquedo, fica parado na posição da foto, em volta de uma gola do anel (`gola`) que desce até o disco.
+- **Faltam 2 das 45 jogáveis** (2026-12-26), em `npm run beys:fila`:
+  - Tala: Wolborg 2; Bryan: Falborg;
+- **Na batalha:** as que têm `.glb` lutam em 3D (D-135, [`BATALHA_3D.md`](../jogo/BATALHA_3D.md)); as outras usam a arte 2D no lugar.

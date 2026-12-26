@@ -124,6 +124,8 @@ a_fric = −μ_slide · g · v̂                          // freia sempre; zera 
 a_ctrl = input · control · μ_tip · g                // também limitado pela tração da ponta
 ```
 
+Os números abaixo são os da arena antiga (450 mm). Na de 850 mm (D-135) valem os de `TIPS` em `src/sim/constants.js`: a tigela é mais rasa na borda, e com os antigos todas subiam até a parede.
+
 | Ponta | `tipDrive` | `μ_tip` (tração) | `μ_slide` | Resultado esperado |
 | --- | --- | --- | --- | --- |
 | sharp | 0,05 | 0,08 | 0,04 | escorrega e fica no centro |
@@ -165,7 +167,7 @@ O usuário pediu a arena com a coloração da Beyblade Burst. O estádio da Burs
 
 ## Medidas da arena do app Burst (D-126)
 
-Rascunho, ainda fora do jogo. Não há medida publicada. Estas saem de dois quadros (0:35 e 2:05) de um [vídeo do app](https://www.youtube.com/watch?v=DUrl7GeR37w): a câmera e a tigela foram ajustadas às linhas do piso, com erro médio de 1 pixel. Supõe que as duas linhas vermelhas são diâmetros perpendiculares.
+Em uso no jogo desde a D-135: raio de 850 mm, `depth: 0.21 * ARENA_RADIUS` e `rim: 0`. Não há medida publicada. Estas saem de dois quadros (0:35 e 2:05) de um [vídeo do app](https://www.youtube.com/watch?v=DUrl7GeR37w): a câmera e a tigela foram ajustadas às linhas do piso, com erro médio de 1 pixel. Supõe que as duas linhas vermelhas são diâmetros perpendiculares.
 
 | Medida | Em beys | Com bey de 46 mm | Inclinação ali |
 | --- | --- | --- | --- |
@@ -174,6 +176,6 @@ Rascunho, ainda fora do jogo. Não há medida publicada. Estas saem de dois quad
 | Pé da parede (diâmetro) | 37 (33 a 38, conforme a bey medida) | 1700 mm | 23° |
 | Profundidade | 3,9 | 180 mm | |
 
-- O perfil é uma parábola simples: profundidade de 0,21 do raio, sem borda mais íngreme. No código seria `depth: 0.21 * ARENA_RADIUS` e `rim: 0`; hoje é 0,2 com `rim: 2`, que dá 50° na borda.
+- O perfil é uma parábola simples: profundidade de 0,21 do raio, sem borda mais íngreme. Antes o jogo usava 0,2 com `rim: 2`, que dá 50° na borda.
 - A câmera fica baixa e segue a bey do jogador: a arena inteira quase nunca aparece na batalha.
 - Limite: uma arena só, de um vídeo só. A altura da parede e as saídas não foram medidas.

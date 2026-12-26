@@ -34,8 +34,9 @@ Cuidado ao ler: o roteiro do P2 fica meio ciclo defasado no espelho. Dois roteir
 Para o que só se vê jogando (animação, HUD, som, sensação), a batalha roda no Electron com teclas simuladas. Em desenvolvimento, `window.__batalha` expõe o estado da partida para o script posicionar as beys (ex.: forçar um choque contra o escudo) e conferir o resultado. Use janela `offscreen` para capturar mesmo com a tela bloqueada. Roteiro mínimo de cada sessão:
 
 1. Início → abertura (pula com ✕) → Jogar → modos → seleção → batalha, sem erro no console.
-2. Lançamento: a barra oscila e trava no ✕; as duas beys entram.
-3. Batalha: investida mirando no oponente; estalo da carga; crítico de frente e para fora; escudo racha e quebra em duas pancadas; fera bit sai com a contagem no painel e volta no fim.
+2. Lançamento: escolher Reto ou Inclinado, confirmar; a contagem corre sozinha e as duas beys entram no giro máximo.
+3. Batalha: investida mirando no oponente; estalo da carga; crítico de frente e para fora; escudo racha e quebra em duas pancadas; fera bit aparece em espírito e some no fim; L1 + R1 de novo passa o vídeo e o nome do golpe.
+   Contra a CPU, as duas beys ficam sempre no quadro e "para cima" afasta da câmera.
 4. Fim: resultado, revanche, histórico salvo.
 5. Cada cenário: o chão do lugar aparece, a regra faz o que diz (gelo escorrega, parede alta não deixa sair).
 
@@ -43,6 +44,8 @@ Para o que só se vê jogando (animação, HUD, som, sensação), a batalha roda
 
 | Data | Achado | Causa | Correção e teste |
 | --- | --- | --- | --- |
+| 2026-12-26 | Todas as beys subiam para a parede | Pontas calibradas para a tigela antiga, mais funda na borda | `TIPS` refeitas para a arena de 850 mm (D-135); `tests/sim-bowl.test.js` |
+| 2026-12-26 | Fera saindo várias vezes por rodada, com um vídeo em cada | A barra enchia rápido demais por choque | `specialPerImpact` menor: cerca de uma por rodada (D-136) |
 | 2026-10-25 | Ataque com 0% contra a defesa | Sem forma de o ataque vencer a massa e o pouco recuo da defesa | Golpe crítico difícil (D-041); `tests/critico.test.js` |
 | 2026-10-25 | Defesa jogada a ~3,5 m/s por um crítico | O crítico multiplicava o empurrão inteiro, criando energia | Empurrão limitado pelo momento (D-043); regressão em `tests/critico.test.js` |
 | 2026-10-25 | Nenhum ring out em 48 rodadas | Ao baixar o ritmo, a velocidade de saída da arena ficou acima do teto de velocidade | Saída escalada com o ritmo (D-045) |

@@ -15,8 +15,8 @@ modo → personagem (P1, e P2 se entrar) → beyblade → [CPU: personagem → b
 | CPU | Se o P2 não entrou, o **P1 escolhe o personagem e a bey da CPU** logo depois dos seus. |
 | `stageSelect` | Escolha do estádio. A ROM tem **6 estádios** (chão + sombreado da tigela) **(ROM)**. |
 | `walkIn` | Os dois personagens **andam até a arena** usando os quadros de caminhada do jogo (29 quadros por personagem principal, com caminhada de lado, de frente e de costas e as poses de lançamento) **(ROM)**: entram de lado pelas laterais, freiam e param ao lado do prato, e os retratos cruzam a tela com o VS (D-052). |
-| `launch` | Mini-game de lançamento no ritmo, estilo Beyblade Burst app: mira na contagem, 10 batidas de ✕ com janela que estreita, energia e Lançamento Perfeito (D-049, [`LAUNCH.md`](LAUNCH.md)). O jogo de GBA tem **lançamento antecipado** ("Premature launch"), que virou ✕ antes da hora; o lançador e o ripcord influenciam o resultado **(ROM)**. |
-| `battle` | Batalha até um dos finais abaixo. |
+| `launch` | Cada jogador escolhe **Reto ou Inclinado** e confirma; o 3, 2, 1, Let it rip corre sozinho e todas as beys saem no giro máximo (D-135, [`LAUNCH.md`](LAUNCH.md)). |
+| `battle` | Batalha em 3D, com o jogador no controle da bey, até um dos finais abaixo ([`BATALHA_3D.md`](BATALHA_3D.md)). |
 | `results` | Placar, revanche, voltar à seleção. |
 
 ## Implementação da seleção (2026-10-25)
@@ -30,6 +30,8 @@ modo → personagem (P1, e P2 se entrar) → beyblade → [CPU: personagem → b
 - **Pendente de arte:** não existe imagem de corpo inteiro dos personagens (o GBA só tem bonecos de 16×32 e a pesquisa tem retratos de busto, 512×640). A seleção usa o retrato até a arte de corpo inteiro existir (D-008).
 
 ### Modos de jogo (D-005)
+
+Abaixo dos modos, cada jogador escolhe com o que joga: automático, teclado ou DualShock 4 (D-135; também dá para trocar na pausa).
 
 Início → **Jogar** → `/modos` (`mode-select.jsx`) → `/personagens?modo=versus|cpu|arcade|treino`:
 
@@ -68,12 +70,13 @@ Os textos de dica do próprio jogo (`TIP: ...`, ROM `0x08382924`–`0x08383676`)
 | Defender (segurar carrega) | B | ○ |
 | Pular | L (toque) | L1 |
 | Esquivar | R (toque) | R1 |
-| Fera bit (especial) | L + R segurados | L1 + R1 segurados |
+| Fera bit, em espírito (D-136) | L + R segurados | L1 + R1 com a barra cheia |
+| Ataque especial, com o vídeo da fera | — | L1 + R1 de novo, com a fera em campo |
 | Engine Gear | A + B segurados | ✕ + ○ segurados |
 | Combo forte, depois de um "HIT!" | ↑, ↓, A | ↑, ↓, ✕ |
 | Combo médio | ←, →, A | ←, →, ✕ |
 | Combo fraco | →, ←, A | →, ←, ✕ |
-| Lançar | A (com timing) | ← → mira e ↓ ↑ ângulo do lançador na contagem (D-080); ✕ no ritmo, 10 batidas (D-049) |
+| Lançar | A (com timing) | ← → escolhe Reto ou Inclinado, ✕ confirma, ○ desfaz (D-135) |
 
 Efeitos sonoros do jogo batem com essas ações: `impact1`–`3`, `jump`, `land`, `evade`, `defend`, `eg_active`, `beast1`–`2`, `ripper`, `ripperboost`, `ripperpulled` **(ROM)**.
 
@@ -120,4 +123,4 @@ O protótipo está fiel ao brinquedo, e por isso parece apertado. **Proposta:** 
 
 Ao travar a escolha e ao parar na beira do prato, o personagem 3D põe o joelho no chão (D-082), estende o lançador, tira a bey do estojo preso nesse braço com a outra mão, encaixa por baixo e segura a alça do ripcord. O gesto dura 2,3 s e termina antes de a batalha abrir, então a contagem começa com a mão no ripcord. Com movimento reduzido, a pose final aparece direto.
 
-A puxada do ripcord (`lancar`, 1,9 s, reto ou inclinado: D-080) está pronta na prévia e entra no jogo quando a tela de batalha tiver o personagem 3D.
+A puxada do ripcord (`lancar`, 1,9 s, reto ou inclinado: D-080) toca na batalha durante a contagem (D-135).

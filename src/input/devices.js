@@ -1,0 +1,41 @@
+// Com o que cada jogador joga (D-135): automático, teclado ou DualShock 4. Puro, para testar sem navegador.
+export const APARELHOS = {
+  auto: { nome: 'Automático', dica: 'Usa o controle da vez, se houver, e também o teclado' },
+  teclado: { nome: 'Teclado', dica: 'Só o teclado; o controle fica livre para o outro jogador' },
+  controle: { nome: 'DualShock 4', dica: 'Só o controle; sem controle ligado, o teclado continua valendo' },
+};
+const CHAVE = 'beyblade:aparelhos';
+const valido = (v) => (Object.hasOwn(APARELHOS, v ?? '') ? v : 'auto');
+
+export function lerAparelhos(guarda = globalThis.localStorage) {
+  try {
+    const v = JSON.parse(guarda?.getItem(CHAVE) ?? '[]');
+    return [valido(v[0]), valido(v[1])];
+  } catch {
+    return ['auto', 'auto'];
+  }
+}
+
+export function gravarAparelhos(escolha, guarda = globalThis.localStorage) {
+  try {
+    guarda?.setItem(CHAVE, JSON.stringify(escolha.map(valido)));
+  } catch { /* sem armazenamento, vale só nesta tela */ }
+}
+
+export const proximoAparelho = (atual) => { const l = Object.keys(APARELHOS); return l[(l.indexOf(valido(atual)) + 1) % l.length]; };
+
+// Que porta de controle fica com cada jogador (null = nenhuma). Porta 1 = P1 e porta 2 = P2; se um joga no
+// teclado, o outro fica com o primeiro controle ligado, em qualquer porta.
+export function distribuirControles(escolha, ligados) {
+  const [a, b] = escolha.map(valido);
+  const primeiro = ligados.findIndex(Boolean);
+  const livre = primeiro < 0 ? null : primeiro;
+  const da = (porta) => (ligados[porta] ? porta : null);
+  if (a === 'teclado' && b === 'teclado') return [null, null];
+  if (a === 'teclado') return [null, livre];
+  if (b === 'teclado') return [livre, null];
+  return [da(0), da(1)];
+}
+
+// O teclado vale para quem não escolheu o controle, ou escolheu e está sem ele.
+export const usaTeclado = (aparelho, porta) => valido(aparelho) !== 'controle' || porta === null;

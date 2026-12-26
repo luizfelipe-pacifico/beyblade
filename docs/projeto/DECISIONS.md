@@ -15,6 +15,29 @@ Formato:
 
 ---
 
+## D-136: a fera bit sai em espírito e o ataque especial tem vídeo próprio, um por fera
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário; muda o uso de L1 + R1 da D-043)
+- Contexto: no app a defesa é uma esfera verde e o ataque do avatar abre uma cena própria. O usuário quer as duas coisas com as nossas feras.
+- Decisão:
+  - a defesa aparece como uma **esfera verde** em volta da bey, e estilhaça quando quebra;
+  - L1 + R1 com a barra cheia: a **fera bit aparece em cima da bey, em espírito**, e fica enquanto o reforço durar. L1 + R1 de novo, com ela fora: o **ataque especial**, uma vez por fera invocada;
+  - o ataque especial pausa a luta e passa um **mini vídeo**: surge um cenário, a fera vem andando, para e ruge. Na volta para a batalha aparece o **nome do golpe usado no anime** e o golpe sai;
+  - são **11 vídeos, um por fera, não por bey**. O nome do golpe muda conforme a bey e é escrito pelo jogo, não gravado no vídeo.
+- Consequências: os vídeos mostram as feras fiéis ao anime, então ficam só no PC do usuário, como os modelos delas (D-095); sem o vídeo, o jogo usa uma cena curta com a arte do projeto.
+
+## D-135: batalha em 3D no estilo do app Beyblade Burst, com lançamento automático
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário; substitui o ritmo da D-049 e a mira da D-080, e aplica à simulação o tamanho de arena da D-126)
+- Decisão:
+  - a batalha é em 3D, com as beys 3D do projeto e a câmera, os efeitos e o painel no estilo do app; a diferença é que aqui **o jogador controla o movimento da bey**;
+  - antes de lançar, cada um escolhe só **Reto ou Inclinado**. Com os dois prontos, o 3, 2, 1, Let it rip corre sozinho e **todas as beys saem no giro máximo**: o controle do jogador começa na batalha;
+  - cada jogador escolhe o aparelho: automático, **teclado** ou DualShock 4;
+  - a simulação passa a usar a mesma arena dos modelos 3D (raio de 850 mm, tigela rasa); sem WebGL, vale o desenho 2D.
+- Consequências: velocidades, dano e pontas foram recalibrados para a arena nova (`npm run playtest`). O fluxo completo está em `docs/jogo/BATALHA_3D.md`.
+
 ## D-134: entrada em 3D na partida, cenários vivos e a Arena Champions no jogo
 
 - Data: 2026-12-26
@@ -26,7 +49,7 @@ Formato:
   - torcida, água e cascata se mexem; com movimento reduzido, tudo fica parado e os bladers já estão na marca;
   - a Arena Champions entra na escolha e no sorteio, **sem vantagem para ninguém**, e a última luta do Arcade é sempre nela;
   - em GPU lenta a cena perde resolução, não quadros.
-- Consequências: a batalha em si continua na arena 2D.
+- Consequências: a batalha em si continuava na arena 2D, até a D-135.
 
 ## D-133: seleção no estilo do Street Fighter 6, com cards do Gemini e fotos das beys 3D
 
@@ -909,7 +932,7 @@ Formato:
 ## D-049: lançamento no ritmo, estilo Beyblade Burst app
 
 - Data: 2026-10-25
-- Status: Aceita (implementada em 2026-10-25: `src/sim/launch.js`; ver LAUNCH.md)
+- Status: Substituída por D-135; era: Aceita (implementada em 2026-10-25: `src/sim/launch.js`; ver LAUNCH.md)
 - Contexto: o usuário pediu para trazer o lançamento do Beyblade Burst app ("acertar o local exato no clique e ir aumentando a energia final"), pesquisado na web e documentado.
 - Decisão: mira do ponto de entrada na contagem; 10 batidas com um anel que se fecha sobre a bey e janela que estreita (±110 → ±45 ms); Perfeito +10%, Bom +6%; **8 Perfeitos = Lançamento Perfeito** com giro 1,1 (acima do máximo, como no app); erros entortam o lançamento; o lançamento antecipado do GBA solta na hora sem energia; ripcord e lançador dão efeitos pequenos para o lançamento não decidir a partida. Detalhes, contrato com o sim e fontes em [`LAUNCH.md`](../jogo/LAUNCH.md).
 - Consequências: substitui a barra em triângulo de um aperto (`src/sim/match.js`); testes listados em LAUNCH.md.

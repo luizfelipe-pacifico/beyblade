@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createMatch, stepMatch, NEUTRAL_INPUT } from '../src/sim/match.js';
-import { CRITICAL, DT } from '../src/sim/constants.js';
+import { CRITICAL, DT, PHYSICS } from '../src/sim/constants.js';
 
 // Golpe crítico (D-040): investida perfeita, de frente e empurrando o alvo para fora.
 const attrs = { ataque: 9, defesa: 4.4, stamina: 6.8, velocidade: 5.5, peso: 7.9, equilibrio: 6.5, resistencia_knockout: 6.7 };
@@ -60,7 +60,7 @@ test('a hit that pushes the target toward the center is never critical', () => {
 // Escudo (D-042): investida do ataque contra a defesa segurando ○.
 function contraEscudo(s, { segura = true } = {}) {
   const [A, D] = s.beys;
-  Object.assign(A, { x: -80, y: 0, vx: 900, vy: 0 });
+  Object.assign(A, { x: -80, y: 0, vx: 1.33 * PHYSICS.strongImpact, vy: 0 });
   Object.assign(D, { x: 0, y: 0, vx: 0, vy: 0 });
   const antes = { a: A.spin, d: D.spin };
   const eventos = [];
@@ -93,7 +93,7 @@ test('a raised shield takes no spin loss from the hit; only the attacker loses s
 });
 
 test('the shield breaks after two strong hits and then cannot be raised until it recharges', async () => {
-  const { SHIELD, PHYSICS } = await import('../src/sim/constants.js');
+  const { SHIELD } = await import('../src/sim/constants.js');
   const s = emBatalha();
   const D = s.beys[1];
   let quebrou = false;

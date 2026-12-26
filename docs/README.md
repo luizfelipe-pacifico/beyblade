@@ -16,7 +16,8 @@ Para IA em sessão nova: comece por [`memory-ai/`](../memory-ai/README.md).
 
 - [`BEYBLADES.md`](jogo/BEYBLADES.md): catálogo, peças, lançadores e cálculo dos atributos
 - [`GAME_FLOW.md`](jogo/GAME_FLOW.md): telas da partida (personagem, bey, P2/CPU, arena, entrada, lançamento, batalha) e controles da batalha
-- [`LAUNCH.md`](jogo/LAUNCH.md): lançamento no ritmo estilo Beyblade Burst app (mira, 10 batidas, energia, Lançamento Perfeito), pesquisa e contrato com o sim
+- [`BATALHA_3D.md`](jogo/BATALHA_3D.md): a batalha em 3D, do lançamento ao fim da rodada (fluxo, câmera, efeitos, fera em espírito e vídeos)
+- [`LAUNCH.md`](jogo/LAUNCH.md): lançamento automático, reto ou inclinado, e contrato com o sim
 - [`BEY_BEHAVIOR.md`](jogo/BEY_BEHAVIOR.md): comportamento na arena por tipo (ataque, equilíbrio, defesa, resistência) e aparência da arena estilo Burst
 - [`CENARIOS.md`](jogo/CENARIOS.md): lugares clássicos do anime (episódio, visual, regra) e os que já viraram estádio no jogo
 - [`ESBOCOS_CENARIOS_3D.md`](jogo/ESBOCOS_CENARIOS_3D.md): esboço de cada cenário 3D, com o que aparece no anime e o que é adaptação nossa
