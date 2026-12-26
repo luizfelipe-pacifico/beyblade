@@ -68,8 +68,8 @@ def fazer_disco(F, M):
     return black_dranzer.fazer_disco(F, {**M, 'zamac': M['disco']})
 
 
-def sobre_cone(p, contorno, cone, mat, uv, sobe=-0.05, passo=0.9):
-    """Sticker that follows a cone: the outline is cut in small triangles and each point takes its height."""
+def sobre(p, contorno, altura, mat, uv=None, baixo=False, passo=0.9):
+    """Skin that follows altura(x, y): the outline is cut in small triangles and each point takes its height."""
     from mathutils.geometry import delaunay_2d_cdt
     q = horario(contorno)
     fino = []
@@ -82,20 +82,25 @@ def sobre_cone(p, contorno, cone, mat, uv, sobe=-0.05, passo=0.9):
     longe = [g for g in grade if dentro(*g) and min(math.dist(g, f) for f in fino) > passo * 0.45]
     n = len(fino)
     pts, _, tris, *_ = delaunay_2d_cdt(fino + longe, [(i, (i + 1) % n) for i in range(n)], [], 0, 1e-6)
-    r0, z0, k = cone
     bm = bmesh.new()
-    vs = [bm.verts.new((v.x, v.y, z0 + (math.hypot(v.x, v.y) - r0) * k + sobe)) for v in pts]
+    vs = [bm.verts.new((v.x, v.y, altura(v.x, v.y))) for v in pts]
     for t in tris:
         c = [sum(pts[i][j] for i in t) / 3 for j in (0, 1)]
         if dentro(*c):
             f = bm.faces.new([vs[i] for i in t])
             f.normal_update()
-            if f.normal.z > 0:
+            if (f.normal.z > 0) == baixo:
                 f.normal_flip()
     me = bpy.data.meshes.new(p.nome)
     bm.to_mesh(me)
     bm.free()
     return p._guardar(me, mat, uv)
+
+
+def sobre_cone(p, contorno, cone, mat, uv, sobe=-0.05, passo=0.9):
+    """Sticker under a cone (radius, height, slope)."""
+    r0, z0, k = cone
+    return sobre(p, contorno, lambda x, y: z0 + (math.hypot(x, y) - r0) * k + sobe, mat, uv, True, passo)
 
 
 def fazer_base(F, M):

@@ -38,6 +38,7 @@ Muitas beys saíram do mesmo molde. Antes de modelar uma peça, veja se ela já 
 | --- | --- |
 | Chip, disco e motor G (Engine Gear) comuns | `comum.py` |
 | Motor Right EG | `driger_g.py` |
+| Chip da linha GT e ponta CEW de metal | `dranzer_gt.py` |
 | Discos Eight Balance, Eight Heavy, Eight Wide | `draciel_f.py`, `black_dranzer.py`, `dragoon_f.py` |
 | Discos Ten Wide e Ten Balance | `dragoon_v.py`; `comum.py` com a ficha da `driger-v2` |
 | Spin Gear direito e base Full Auto Clutch | `driger_f.py` |
@@ -50,7 +51,7 @@ Muitas beys saíram do mesmo molde. Antes de modelar uma peça, veja se ela já 
 | Anel e chip do Howling Leo | `galeon_2_eg.py` |
 | Ferramentas: cortar bolsos, crescer e recuar contorno, sentido horário | `cortar`, `crescer` em `dragoon_v.py`; `recuar`, `recortar` em `dragoon_f.py`; `horario` em `draciel_f.py` |
 
-Adesivo novo: `scripts/lib/adesivos-mm.js` desenha em milímetros, com os mesmos eixos da peça (formas, degradês, letras em arco). Adesivo sobre cone: `sobre_cone`, em `driger_s.py`.
+Adesivo novo: `scripts/lib/adesivos-mm.js` desenha em milímetros, com os mesmos eixos da peça (formas, degradês, letras em arco). Adesivo sobre cone: `sobre_cone`, em `driger_s.py`; sobre qualquer altura `f(x, y)`: `sobre`, no mesmo arquivo.
 
 Bey irmã, só com outras cores: `PECAS` importado da outra, como em `dranzer_f.py`. Erro achado em uma peça se corrige no arquivo de origem, e todas as beys que a usam são geradas de novo.
 
@@ -139,8 +140,9 @@ Há arte para os 39 chips, das 45 beys. As fontes são as fotos da Beyblade Wiki
 - **Driger F**: aprovada contra as catorze vistas. Disco da Draciel F; os pesos da embreagem estão na posição aberta e o fundo do anel é liso, porque só há uma foto dele. Dela saiu a correção do "R" do motor da Draciel F.
 - **Driger S**: aprovada contra as doze vistas, com a edição dourada do mesmo molde para as alturas. Chip e capa da Dragoon S, Spin Gear da Draciel S, disco da Black Dranzer.
 - **Griffolyon**: anel lido em um quarto e repetido quatro vezes; base própria, com o Spin Gear preso; disco da Draciel F. A janela da base e os pinos foram conferidos por cima e por baixo.
-- **Faltam 15 das 45 jogáveis** (2026-12-26), em `npm run beys:fila`:
+- **Dranzer GT**: anel lido em um terço e repetido três vezes; motor Right EG da Driger G por dentro, com a ponta CEW e os ganchos azuis da foto. Alturas descontadas da câmera, que olha uns 9 graus de cima.
+- **Faltam 14 das 45 jogáveis** (2026-12-26), em `npm run beys:fila`:
   - Tyson: Dragoon Grip Attacker, GT, MS, MS Ultimate Version e Master Dragoon;
-  - Kai: Dranzer GT e MS; Ray: Driger MS; Max: Draciel Metal Ball Defenser e MS;
+  - Kai: Dranzer MS; Ray: Driger MS; Max: Draciel Metal Ball Defenser e MS;
   - Daichi: Gaia Dragoon e Gaia Dragoon MS; Tala: Wolborg 2; Bryan: Falborg; Lee: Galeon;
 - **Na batalha:** nenhuma ainda. Os modelos só aparecem nas prévias do design system.
