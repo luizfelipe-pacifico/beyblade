@@ -2,64 +2,97 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { ARENAS_3D, VISTAS_ARENA } from '@/content/arenas-3d';
+import { ARENAS_3D, VISTAS_ARENA, vistasDa } from '@/content/arenas-3d';
 import { Arena3D } from '@/render/arena-3d';
 import { Abas3D } from '../abas-3d';
 
-// Prévia das arenas em 3D, com duas beys reais para dar a escala.
+const NOMES = Object.keys(ARENAS_3D);
+const padrao = (arena) => vistasDa(arena)[0];
+
+// Prévia das arenas e dos cenários em 3D: troca de lugar e câmera livre com mouse, touchpad ou teclado.
 export function Visualizador() {
   const tela = useRef(null);
   const cena = useRef(null);
-  const [arena, setArena] = useState('prototipo');
-  const [vista, setVista] = useState('geral');
-  const [beys, setBeys] = useState(true);
+  const [arena, setArena] = useState(null);
+  const [vista, setVista] = useState(null);
+  const [mostra, setMostra] = useState({ beys: true, bladers: true });
+  const [arrasta, setArrasta] = useState('girar');
   const [triangulos, setTriangulos] = useState(null);
   const [erro, setErro] = useState(null);
-  const inicial = useRef({ vista, beys });
+  const atual = useRef({});
 
-  // ?vista=… abre direto no quadro que se quer conferir.
+  // ?arena=…&vista=… abre direto no quadro que se quer conferir.
   useEffect(() => {
-    const v = new URLSearchParams(window.location.search).get('vista');
-    if (Object.hasOwn(VISTAS_ARENA, v ?? '')) setVista(v);
+    const p = new URLSearchParams(window.location.search);
+    const a = Object.hasOwn(ARENAS_3D, p.get('arena') ?? '') ? p.get('arena') : NOMES[1];
+    setArena(a);
+    setVista(vistasDa(a).includes(p.get('vista')) ? p.get('vista') : padrao(a));
   }, []);
 
   useEffect(() => {
-    inicial.current = { vista, beys };
-    cena.current?.mostrarBeys(beys);
-  }, [vista, beys]);
+    atual.current = { vista, mostra, arrasta };
+    cena.current?.mostrar(mostra);
+    cena.current?.arrastar(arrasta);
+  }, [vista, mostra, arrasta]);
 
   useEffect(() => {
+    if (!arena) return undefined;
     setErro(null);
+    setTriangulos(null);
     const a = new Arena3D(tela.current);
-    a.carregar(arena).then(() => {
-      if (a.fim) return;
+    const aplicar = () => {
       cena.current = a;
-      a.vista(inicial.current.vista);
-      a.mostrarBeys(inicial.current.beys);
-      setTriangulos(a.triangulos);
-    }).catch(() => setErro('O modelo não carregou. Rode npm run art:arenas3d.'));
+      a.mostrar(atual.current.mostra);
+      a.arrastar(atual.current.arrasta);
+    };
+    a.aoAbrir = () => { aplicar(); a.vista(atual.current.vista); setTriangulos(a.triangulos); };
+    a.carregar(arena).catch(() => { if (!a.fim) setErro('O modelo não carregou. Rode npm run art:arenas3d.'); });
     return () => { cena.current = null; a.dispose(); };
   }, [arena]);
 
+  const trocar = (nova) => {
+    if (nova === arena) return;
+    setArena(nova);
+    if (!vistasDa(nova).includes(vista)) setVista(padrao(nova));
+  };
+  const vizinha = (passo) => trocar(NOMES[(NOMES.indexOf(arena) + passo + NOMES.length) % NOMES.length]);
+  const irPara = (id) => { setVista(id); cena.current?.vista(id); };
+
+  if (!arena) return <main className="h-dvh bg-tinta" />;
   return (
     <main className="grid h-dvh grid-cols-[18rem_1fr] bg-tinta text-papel">
       <aside className="flex flex-col gap-5 overflow-y-auto bg-tinta-2 p-5">
         <Abas3D ativa="arenas-3d" />
         <h1 className="cartela text-2xl uppercase">Arenas 3D</h1>
-        <Grupo titulo="Arena">
-          {Object.entries(ARENAS_3D).map(([id, a]) => <Opcao key={id} ativa={id === arena} onClick={() => setArena(id)}>{a.nome}</Opcao>)}
+        <Grupo titulo="Cenário">
+          {NOMES.map((id) => <Opcao key={id} ativa={id === arena} onClick={() => trocar(id)}>{ARENAS_3D[id].nome}</Opcao>)}
           {erro ? <p role="alert" className="text-sm text-texto-2">{erro}</p> : null}
         </Grupo>
-        <Grupo titulo="Vista (arraste para girar)">
-          {Object.entries(VISTAS_ARENA).map(([id, v]) => <Opcao key={id} ativa={vista === id} onClick={() => { setVista(id); cena.current?.vista(id); }}>{v.nome}</Opcao>)}
+        <Grupo titulo="Vista">
+          {vistasDa(arena).map((id) => <Opcao key={id} ativa={vista === id} onClick={() => irPara(id)}>{VISTAS_ARENA[id].nome}</Opcao>)}
         </Grupo>
-        <Grupo titulo="Escala">
-          <Opcao ativa={beys} onClick={() => setBeys(!beys)}>Beys</Opcao>
+        <Grupo titulo="Ao arrastar">
+          <Opcao ativa={arrasta === 'girar'} onClick={() => setArrasta('girar')}>Girar</Opcao>
+          <Opcao ativa={arrasta === 'mover'} onClick={() => setArrasta('mover')}>Mover</Opcao>
         </Grupo>
-        {triangulos ? <p className="mt-auto text-sm text-texto-2">{triangulos.toLocaleString('pt-BR')} triângulos</p> : null}
+        <Grupo titulo="Mostrar">
+          <Opcao ativa={mostra.beys} onClick={() => setMostra((m) => ({ ...m, beys: !m.beys }))}>Beys</Opcao>
+          {arena !== 'prototipo' ? <Opcao ativa={mostra.bladers} onClick={() => setMostra((m) => ({ ...m, bladers: !m.bladers }))}>Bladers</Opcao> : null}
+        </Grupo>
+        <ul className="mt-auto space-y-1 text-sm text-texto-2">
+          <li>Mouse: arraste para girar, botão direito para mover, roda para aproximar.</li>
+          <li>Touchpad: arraste para girar, dois dedos para aproximar, Shift e arraste para mover.</li>
+          <li>Teclado: clique na cena e use WASD ou as setas para andar.</li>
+          {triangulos ? <li>{triangulos.toLocaleString('pt-BR')} triângulos</li> : null}
+        </ul>
       </aside>
       <section className="relative overflow-hidden" style={{ background: 'radial-gradient(circle at 50% 38%, #8b93a1, #3d434f 62%, #1d2028 100%)' }}>
-        <canvas ref={tela} key={arena} className="absolute inset-0 h-full w-full cursor-grab active:cursor-grabbing" role="img" aria-label={`Arena ${ARENAS_3D[arena].nome} em 3D`} />
+        <canvas ref={tela} key={arena} tabIndex={0} className="absolute inset-0 h-full w-full cursor-grab touch-none outline-none active:cursor-grabbing" role="img" aria-label={`${ARENAS_3D[arena].nome} em 3D`} />
+        <div className="absolute inset-x-0 bottom-5 flex items-center justify-center gap-3">
+          <Button size="sm" variant="secondary" aria-label="Cenário anterior" onClick={() => vizinha(-1)}>←</Button>
+          <p className="min-w-56 rounded bg-tinta-2/85 px-4 py-1.5 text-center font-semibold" aria-live="polite">{triangulos || erro ? ARENAS_3D[arena].nome : 'Carregando…'}</p>
+          <Button size="sm" variant="secondary" aria-label="Próximo cenário" onClick={() => vizinha(1)}>→</Button>
+        </div>
       </section>
     </main>
   );
