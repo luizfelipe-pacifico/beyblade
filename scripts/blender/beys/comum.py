@@ -106,9 +106,9 @@ def fazer_disco(F, M):
 def fazer_motor(F, M):
     m = F['motor']
     p = Peca('motor')
-    (_, zp), (c0, c1), (t0, t1), (s0, s1) = m['z_ponta'], m['z_colar'], m['z_tambor'], m['z_tampa']
+    (zi, zp), (c0, c1), (t0, t1), (s0, s1) = m['z_ponta'], m['z_colar'], m['z_tambor'], m['z_tampa']
     rp, rc, rt, rs, rg = (m[f'raio_{n}'] for n in ('ponta', 'colar', 'tambor', 'tampa', 'garra'))
-    p.torno([(0, 0), (1.0, 0), (1.12, 0.1), (1.15, 0.6), (rp - 0.35, 0.75), (rp, 1.2), (rp, zp), (rp + 0.35, zp + 0.3), (0, zp + 0.3)], M['aco'], 64)
+    p.torno([(0, zi), (1.0, zi), (1.12, zi + 0.1), (1.15, zi + 0.6), (rp - 0.35, zi + 0.75), (rp, zi + 1.2), (rp, zp), (rp + 0.35, zp + 0.3), (0, zp + 0.3)], M['aco'], 64)
     p.torno([(0, c0), (3.3, c0), (3.6, c0 + 0.25), (3.6, c0 + 0.9), (0, c0 + 0.9)], M['aco'], 64)
     # The collar turns with the spring: two notches where the clutch bites.
     dente = lambda r, r2: dobro(arco(r, 12, 160) + arco(r2, 164, 188))
