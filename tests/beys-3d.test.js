@@ -76,6 +76,39 @@ for (const ficha of fichas) {
   });
 }
 
+// Bug: the four blades in one outline made the mesh lose faces in some of them.
+test('gaia-dragoon-v: the four blades of the Sub-AR are whole and equal', async () => {
+  const doc = await io.read(new URL('public/3d/beys/gaia-dragoon-v.glb', raiz).pathname);
+  const no = doc.getRoot().listNodes().find((n) => n.getName() === 'subanel');
+  const m = no.getWorldMatrix();
+  const triangulos = [];
+  for (const p of no.getMesh().listPrimitives()) {
+    const pos = p.getAttribute('POSITION');
+    const indices = p.getIndices().getArray();
+    const ponto = (i) => {
+      const [x, y, z] = pos.getElement(i, []);
+      return [(m[0] * x + m[4] * y + m[8] * z + m[12]) * 1000, (m[2] * x + m[6] * y + m[10] * z + m[14]) * 1000];
+    };
+    for (let i = 0; i < indices.length; i += 3) triangulos.push([0, 1, 2].map((j) => ponto(indices[i + j])));
+  }
+  const lado = ([ax, ay], [bx, by], [x, y]) => (bx - ax) * (y - ay) - (by - ay) * (x - ax);
+  const coberto = (q) => triangulos.some(([a, b, c]) => {
+    const s = [lado(a, b, q), lado(b, c, q), lado(c, a, q)];
+    return s.every((v) => v >= 0) || s.every((v) => v <= 0);
+  });
+  let diferentes = 0;
+  let total = 0;
+  for (const raio of [14, 16, 18, 20, 22]) {
+    for (let g = 0; g < 90; g += 3) {
+      const quatro = [0, 90, 180, 270].map((d) => coberto([raio * Math.cos((g + d) * Math.PI / 180), raio * Math.sin((g + d) * Math.PI / 180)]));
+      if (raio < 16.5) assert.ok(quatro.every(Boolean), `faixa furada em ${raio} mm, ${g} graus`);
+      total++;
+      if (new Set(quatro).size > 1) diferentes++;
+    }
+  }
+  assert.ok(diferentes / total < 0.04, `lâminas diferentes em ${diferentes} de ${total} pontos`);
+});
+
 test('finishes only recolour materials that exist in some model', () => {
   for (const m of Object.keys(ACABAMENTOS_BEY.anime.materiais)) assert.ok(materiais.has(m), m);
 });

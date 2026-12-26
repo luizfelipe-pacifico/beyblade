@@ -13,7 +13,7 @@ Atualizado em 2026-12-25. Reescreva a cada tarefa; o histórico fica no git.
 - **Ravi**: ciclo de revisão pelo Gemini (D-098): aprovado em tudo, menos 3 a 5% de folga na barra, que ficou de fora porque o usuário quer a lateral justa. Falta a nota do usuário. Peito em placa, lateral reta, manga em tubo e costuras do molde (D-096, D-097) já no gerador.
 - **Nunca** inventar personagem nem recusar a fidelidade: o usuário recusou a D-091. O Ravi é só piloto do gerador e não entra no jogo.
 
-- **Beys reais em 3D** (D-088, `docs/personagens-3d/BEYS_3D.md`): 17 de 45 aprovadas; arte original dos 39 chips no PC do usuário (D-092). As outras estão na fila (`npm run beys:fila`), quase todas sem foto baixada, feitas por sessões em paralelo (D-093); a sessão que coordena confere e commita.
+- **Beys reais em 3D** (D-088, `docs/personagens-3d/BEYS_3D.md`): 20 de 45 aprovadas; arte original dos 39 chips no PC do usuário (D-092). As outras estão na fila (`npm run beys:fila`), quase todas sem foto baixada, feitas por sessões em paralelo (D-093); a sessão que coordena confere e commita.
 - **Feras bit em 3D** (D-095, D-099, `docs/personagens-3d/FERAS_3D.md`): as 11 refeitas no kit realista, fiéis só no PC do usuário; falta só o ajuste fino das faces, para depois (D-102). Em seguida, entrar na batalha com menos camadas de pelo.
 
 ## Falta

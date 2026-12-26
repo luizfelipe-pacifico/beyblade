@@ -86,4 +86,6 @@ Há arte para os 39 chips, das 45 beys. As fontes são as fotos da Beyblade Wiki
 - **Dranzer V2**: aprovada contra as oito vistas, com o Cross Surviver.
 - **Driger V**: aprovada contra as oito vistas, na versão branca com os adesivos completos.
 - **Galeon 2**: aprovada contra as quinze vistas, com fotos do brinquedo e quadros do anime.
+- **Driger V2**: aprovada contra as dezesseis vistas; a edição vermelha tem a mesma peça e serviu para medir. O fundo do Spin Gear é o da Dranzer V2.
+- **Gaia Dragoon V**: aprovada contra as oito vistas. As quatro lâminas do Sub-AR são placas separadas sobre a faixa: em um contorno só, a malha perdia faces em algumas.
 - As outras: `npm run beys:fila`.
