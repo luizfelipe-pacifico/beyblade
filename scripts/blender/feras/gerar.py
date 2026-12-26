@@ -14,8 +14,9 @@ a = sys.argv[sys.argv.index('--') + 1:]
 slug, saida = a[0], a[1]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 rapido = '--rapido' in a
+from escultura import para_gltf
 modulo = importlib.import_module(slug.replace('-', '_'))
-obs = modulo.fazer(1024 if rapido else 2048)
+obs = modulo.fazer(2048 if rapido else 4096)
 raiz = bpy.data.objects.new(slug, None)
 bpy.context.collection.objects.link(raiz)
 for o in obs:
@@ -30,7 +31,9 @@ raiz['rosto'] = [float(rosto[0]), float(rosto[2]), float(-rosto[1])]  # glTF axe
 print(f'MEDIDA {np.round(hi - lo, 2).tolist()} m')
 bpy.context.view_layer.update()
 bpy.ops.object.select_all(action='SELECT')
-bpy.ops.export_scene.gltf(filepath=os.path.join(saida, f'{slug}.glb'), use_selection=True, export_yup=True, export_extras=True, export_vertex_color='ACTIVE', export_image_format='AUTO')
+para_gltf(True)
+bpy.ops.export_scene.gltf(filepath=os.path.join(saida, f'{slug}.glb'), use_selection=True, export_yup=True, export_extras=True, export_attributes=True, export_vertex_color='ACTIVE', export_image_format='AUTO')
+para_gltf(False)
 print('EXPORTADO', slug)
 
 if '--render' in a:

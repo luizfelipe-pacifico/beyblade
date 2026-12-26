@@ -26,5 +26,5 @@ export const VISTAS_FERA = {
   rosto: { nome: 'Rosto', az: -35, el: 4, perto: 0.36 },
 };
 
-// Anime: two tones and an ink line. Solid: skin, scales and horn. Spirit: how it leaves the bey in battle, lit by its own energy.
-export const APARENCIAS_FERA = { anime: 'Anime', solida: 'Realista', espirito: 'Espírito' };
+// Solid (default): fur, scales, feathers and metal under studio light. Anime: two tones and an ink line. Spirit: how it leaves the bey in battle, lit by its own energy.
+export const APARENCIAS_FERA = { solida: 'Realista', espirito: 'Espírito', anime: 'Anime' };

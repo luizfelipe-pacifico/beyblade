@@ -15,6 +15,17 @@ Formato:
 
 ---
 
+## D-099: feras bit realistas, com pelo, escama e pena de verdade
+
+- Data: 2026-12-25
+- Status: Aceita (muda a aparência padrão e o orçamento da D-095)
+- Contexto: com as 11 feras esculpidas, o usuário pediu: "quero as feras bits com muito mais qualidade, realismo e muito mais detalhes e texturas melhores".
+- Decisão:
+  - a forma continua fiel ao anime (D-095), mas a aparência padrão passa a ser a **realista**; anime e espírito continuam como opção;
+  - pele em 4096 com cor, relevo, rugosidade e sombra das dobras; pelo em volume, crescido no visualizador a partir da direção e do comprimento gravados no modelo; pena, crina, chifre, metal, carne e íris com textura própria, desenhada por código;
+  - orçamento das feras: 170 mil triângulos e 4096 de textura (as beys continuam em 75 mil e 2048).
+- Consequências: o pelo desenha a pele 26 vezes. Serve para uma fera por vez na tela; na batalha, com duas, é preciso reduzir as camadas.
+
 ## D-098: revisão de defeitos pelo Gemini é etapa padrão
 
 - Data: 2026-12-25

@@ -28,10 +28,15 @@ O gerador e a prévia preferem a fiel; `--publica` gera a outra. Faça cópia de
 
 - **Carne** (`Corpo`): tubos e bolas elípticos que se fundem num campo de distância (OpenVDB, dentro do Blender) e viram uma pele só. `k` é o quanto cada parte derrete na vizinha: 0,05 no ombro, 0,01 no dedo. `corte=True` escava (olho, narina).
 - **Pintura:** cada parte tem uma função `(s, ang, p, n) → (cor, relevo)`: `s` vai de 0 a 1 no comprimento, `ang` é 0 nas costas e ±π na barriga. As cores se misturam onde as partes se fundem.
-- **Relevo:** escamas e placas são esculpidas na malha densa e assadas (cor e normal, 2048) na malha leve.
+- **Relevo:** escamas e placas são esculpidas na malha densa e assadas em 4096 na malha leve, com rugosidade e sombra das dobras juntas em outra imagem.
 - **Fios** (`Fios`): chifres, garras, dentes, espinhos e cabelo, com cor por vértice e um material por tipo.
 - **Lâminas** (`Fios.laminas`): pelo ou escama solta em fileiras ao longo de um tubo.
-- Metros, Z para cima, de frente para −Y. Orçamento: 75 mil triângulos.
+- Metros, Z para cima, de frente para −Y. Orçamento: 170 mil triângulos (D-099).
+- **Micro superfície** (`tipo` da `pele` ou de cada tubo): `escama`, `couro`, `pluma` ou `pelo`, mais fina que a malha, feita no shader da escultura na hora de assar. `grao` muda o tamanho.
+- **Pelo** (`pelo=função(p, n)` → comprimento em metros): grava em cada vértice o atributo `_PELO` (direção × comprimento), e `src/render/pelo.js` desenha a pele em 26 camadas, cada uma um corte dos fios. Zero onde há armadura, olho e garra. `Cabeca.pelagem` já resolve o rosto.
+- **Superfície dos fios** (`texturas.py`): pena com barbas e rachas, cabelo com pontas soltas, chifre com anéis e sujeira, ouro riscado, carne, membrana com veias e íris. O nome do material escolhe; `superficie=` força outra (`''` deixa lisa).
+- **Olho** (`Fios.olho`): globo com córnea saltada e íris desenhada, dentro da órbita escavada.
+- **Bichos** (`bichos.py`): pata, perna, cabeça de felino ou lobo, cabeça e garra de ave, músculos e costelas que aparecem sob o pelo.
 - Uma fera por vez, com trava própria: na trava das beys ela esperava atrás de todas as sessões.
 - Aparência de anime (`src/render/fera-3d.js`): dois tons a partir da luz que chega de verdade e contorno feito da própria malha virada do avesso, um pouco maior. A linha afina junto com a garra pelo alfa da cor do vértice.
 
@@ -39,6 +44,12 @@ O gerador e a prévia preferem a fiel; `--publica` gera a outra. Faça cópia de
 
 - Raio mínimo da carne aplicado aos fios: dente e mecha terminavam rombudos.
 - Olho sem pálpebra parece bola colada: sobrancelha inclinada por cima, pálpebra embaixo e a órbita escavada.
+- Pelo com trama quadriculada: a grade dos fios estava alinhada aos eixos; girada, some.
+- Pelo branco estourado: sem raiz escura e sombra das dobras, a luz apaga a forma. O branco do bicho é cinza-claro quente, nunca `#fff`.
+- Pelo preto e curto parece tecido pontilhado e cinza: fio com menos de 1 cm só mostra a ponta, e o reflexo da sala clareia o preto. Use 2 cm no corpo e deixe o `specularIntensity` baixo em `src/render/pelo.js`.
+- Placa de armadura no material `fogo` vira palha, porque ele usa a textura de cabelo: armadura usa `superficie='metal'`.
+- Pedra preciosa feita no material `olhos` ganha pupila: ela tem material próprio (`joia`).
+- Quadrúpede em pé com os braços soltos parece gente fantasiada: o Wolborg voltou para as quatro patas.
 - Mecha que sai na horizontal lê como pente: ela cai já no primeiro terço.
 
 - Manchas de outra cor na palma e no joelho: partes sobrepostas na textura. Com `angle_limit` de 1,15 uma parte comprida se dobra sobre si mesma; o gerador mede e recusa.
@@ -49,5 +60,5 @@ O gerador e a prévia preferem a fiel; `--publica` gera a outra. Faça cópia de
 
 | Fera | Situação |
 |---|---|
-| Dragoon, Draciel | fiéis prontas para a nota do usuário |
-| Dranzer, Black Dranzer, Driger, Falborg, Gaia Dragoon, Galeon, Griffolyon, Wolborg, Zeus | na fila |
+| As 11 | esculpidas fiéis ao chip e refeitas no kit realista (D-099); prontas para a nota do usuário |
+| Dragoon do projeto (`--publica`) | versão do repositório, no mesmo kit |

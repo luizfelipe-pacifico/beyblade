@@ -2,12 +2,13 @@
 // It only draws what it is told; the screen decides (app/design-system/feras-3d).
 import {
   AdditiveBlending, BackSide, Box3, BufferAttribute, BufferGeometry, CircleGeometry, Color, DirectionalLight, Group, HemisphereLight, MathUtils, Mesh, MeshBasicMaterial,
-  NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Points, Scene, ShaderMaterial, ShadowMaterial, Vector3, WebGLRenderer,
+  ACESFilmicToneMapping, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Points, Scene, ShaderMaterial, ShadowMaterial, Vector3, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { criarPelo } from './pelo.js';
 import { VISTAS_FERA } from '../content/feras-3d.js';
 
 const DPR_MAX = 1.5;
@@ -23,10 +24,11 @@ const BALANCO = `
 export class Fera3D {
   constructor(canvas, aura) {
     this.canvas = canvas;
-    this.u = { t: { value: 0 }, mexe: { value: 1 }, espirito: { value: 0 }, anime: { value: 1 }, aura: { value: new Color(aura) } };
+    this.u = { t: { value: 0 }, mexe: { value: 1 }, espirito: { value: 0 }, anime: { value: 0 }, aura: { value: new Color(aura) } };
     const r = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
     this.renderer = r;
-    r.toneMapping = NeutralToneMapping;
+    r.toneMapping = ACESFilmicToneMapping;
+    r.toneMappingExposure = 0.95;
     r.shadowMap.enabled = true;
     r.shadowMap.type = PCFShadowMap;
     r.setPixelRatio(Math.min(window.devicePixelRatio || 1, DPR_MAX));
@@ -34,21 +36,22 @@ export class Fera3D {
     this.camera = new PerspectiveCamera(28, 1, 0.05, 40);
     this.controles = new OrbitControls(this.camera, canvas);
     Object.assign(this.controles, { enableDamping: true, enablePan: false, minDistance: 0.8, maxDistance: 9, autoRotateSpeed: 1.6 });
-    const sol = new DirectionalLight('#fff4e6', 2.1);
+    const sol = new DirectionalLight('#fff0dc', 2.7);
     sol.position.set(-2.5, 4, 3.2);
     sol.castShadow = true;
-    sol.shadow.mapSize.set(2048, 2048);
-    Object.assign(sol.shadow.camera, { left: -1.8, right: 1.8, top: 2, bottom: -1.6, near: 0.5, far: 10 });
+    sol.shadow.mapSize.set(3072, 3072);
+    Object.assign(sol.shadow.camera, { left: -2.7, right: 2.7, top: 2.9, bottom: -2.1, near: 0.5, far: 11 });
     sol.shadow.bias = -0.0008;
     sol.shadow.normalBias = 0.01;
-    this.recorte = new DirectionalLight(aura, 2.4);
+    sol.shadow.radius = 5;
+    this.recorte = new DirectionalLight(new Color(aura).lerp(new Color('#ffffff'), 0.45), 3.2);
     this.recorte.position.set(2.5, 2, -3.5);
-    this.scene.add(sol, this.recorte, new HemisphereLight('#e4eeff', '#4a4f66', 0.55));
+    this.scene.add(sol, this.recorte, new HemisphereLight('#dfe9ff', '#3a3d4c', 0.5));
     const pmrem = new PMREMGenerator(r);
     this.ambiente = pmrem.fromScene(new RoomEnvironment(), 0.03);
     pmrem.dispose();
     this.scene.environment = this.ambiente.texture;
-    this.scene.environmentIntensity = 0.45;
+    this.scene.environmentIntensity = 0.42;
     const sombra = new Mesh(new CircleGeometry(2.4, 64), new ShadowMaterial({ opacity: 0.35 }));
     sombra.rotation.x = -Math.PI / 2;
     sombra.receiveShadow = true;
@@ -58,7 +61,7 @@ export class Fera3D {
     this.scene.add(sombra, this.brilhoChao, this.fagulhas());
     this.fera = new Group();
     this.scene.add(this.fera);
-    this.estado = { aparencia: 'anime', animar: true, girar: false };
+    this.estado = { aparencia: 'solida', animar: true, girar: false };
     this.quadro = this.quadro.bind(this);
   }
 
@@ -92,10 +95,15 @@ export class Fera3D {
       o.castShadow = o.receiveShadow = true;
       o.frustumCulled = false; // the sway leaves the original box
       this.triangulos += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3;
-      if (o.material.map) o.material.map.anisotropy = 8;
+      for (const t of [o.material.map, o.material.normalMap, o.material.roughnessMap]) if (t) t.anisotropy = 8;
+      if (o.material.alphaTest > 0) o.material.alphaToCoverage = true; // feather and hair edges, smoothed by the antialias
       this.preparar(o.material);
     });
     this.fera.add(gltf.scene);
+    gltf.scene.updateMatrixWorld(true);
+    const peles = [];
+    gltf.scene.traverse((o) => { if (o.isMesh && o.geometry.getAttribute('_pelo')) peles.push(o); });
+    this.pelos = peles.map((o) => { const p = criarPelo(o, (m, extra) => this.preparar(m, extra)); if (p) o.add(p); return p; }).filter(Boolean);
     this.contornar(gltf.scene);
     this.altura = new Box3().setFromObject(gltf.scene).max.y;
     this.rosto = null;
@@ -119,7 +127,7 @@ export class Fera3D {
     };
     this.linhas = [];
     const malhas = [];
-    cena.traverse((o) => { if (o.isMesh && o.material.name !== 'boca' && o.material.name !== 'olhos') malhas.push(o); });
+    cena.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && !['boca', 'olhos'].includes(o.material.name)) malhas.push(o); });
     for (const o of malhas) {
       const l = new Mesh(o.geometry, this.tinta);
       l.frustumCulled = false;
@@ -128,7 +136,9 @@ export class Fera3D {
     }
   }
 
-  preparar(m) {
+  // `extra`: more shader, before the sway (the fur grows first, then moves with the body).
+  preparar(m, extra) {
+    m.customProgramCacheKey = () => (extra ? 'pelo' : 'fera');
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, this.u);
       s.vertexShader = s.vertexShader.replace('void main() {', 'uniform float t,mexe;\nvoid main() {').replace('#include <begin_vertex>', `#include <begin_vertex>${BALANCO}`);
@@ -140,9 +150,10 @@ export class Fera3D {
           float claro=smoothstep(.50,.54,luz);
           vec3 chapa=diffuseColor.rgb*mix(vec3(.46,.48,.66),vec3(1.12),claro)+smoothstep(.30,.34,dot(reflectedLight.directSpecular,vec3(.333)))*.35+totalEmissiveRadiance;
           outgoingLight=mix(outgoingLight,chapa,anime);
-          outgoingLight+=aura*beira*(.18*(1.-anime)+1.5*espirito);
+          outgoingLight+=aura*beira*(.05*(1.-anime)+1.5*espirito);
           outgoingLight=mix(outgoingLight,outgoingLight*.75+aura*.16,espirito);
           #include <opaque_fragment>`);
+      extra?.(s);
     };
   }
 
@@ -182,6 +193,7 @@ export class Fera3D {
     this.u.espirito.value += ((this.estado.aparencia === 'espirito' ? 1 : 0) - this.u.espirito.value) * k;
     this.u.anime.value = this.estado.aparencia === 'anime' ? 1 : 0;
     for (const l of this.linhas) l.visible = this.estado.aparencia === 'anime';
+    for (const p of this.pelos) p.visible = this.estado.aparencia !== 'anime';
     if (this.destino) {
       this.camera.position.lerp(this.destino, k);
       this.controles.target.lerp(this.olhar, k);

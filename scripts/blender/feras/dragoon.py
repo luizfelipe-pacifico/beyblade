@@ -75,7 +75,7 @@ def fazer(tex=2048):
     dentes = Fios('marfim', material('marfim', .3))
     azulados = Fios('espinhos', material('espinhos', .38))
     juba = Fios('juba', material('juba', .55))
-    olhos = Fios('olhos', material('olhos', .15, P['olho'], brilho=1.2))
+    olhos = Fios('olhos', material('olhos', .15))
     boca = Fios('boca', material('boca', .35))
 
     for x, pun, d, palma in maos:
@@ -110,7 +110,7 @@ def fazer(tex=2048):
         dentes.fio([(x * .055, -.055, 1.765, .026, .026), (x * .085, .06, 1.845, .023, .023), (x * .120, .20, 1.895, .017, .017), (x * .130, .36, 1.955, .010, .010), (x * .115, .47, 2.045, .0015, .0015)],
                    [P['chifre2'], P['chifre2'], P['chifre'], P['chifre'], '#fff6da'], n=34, aneis=.07, lados=14)
         juba.fio([(x * .050, -.405, 1.675, .0065, .0065), (x * .130, -.470, 1.690, .0065, .0065), (x * .205, -.470, 1.600, .0055, .0055), (x * .215, -.440, 1.470, .004, .004), (x * .270, -.450, 1.370, .001, .001)], [P['juba2'], P['juba'], P['juba']], n=30, lados=8)
-        olhos.bola((x * .0665, -.192, 1.7255), .0205, P['olho'])
+        olhos.olho((x * .0665, -.192, 1.7255), .0215, (x * .55, -.83, 0), P['olho'])
         boca.fio([(x * .0845, -.200, 1.7385, .0015, .003), (x * .0872, -.201, 1.7255, .0025, .0045), (x * .0845, -.200, 1.7125, .0015, .003)], ['#160008'], (0, 1, 0), n=8, lados=8)
 
     # Mane: flat locks in three layers from the crown and cheeks down the neck.
@@ -137,7 +137,7 @@ def fazer(tex=2048):
         g = b * np.cos(a) + n * np.sin(a)
         q = p + g * .008
         juba.fio([(*(q + t * .03), .016, .012), (*(q - t * .07 + g * .055), .028, .012), (*(q - t * .15 + g * .075 + V(0, 0, -.03)), .020, .009), (*(q - t * .25 + g * .050 + V(0, 0, -.09)), .001, .001)], [P['juba2'], P['juba'], P['juba2']], g, n=14)
-    return [pele(c, 36000, tex, .0075), *[f.objeto() for f in (dentes, azulados, juba, olhos, boca)]]
+    return [pele(c, 52000, tex, .0075, tipo='escama'), *[f.objeto() for f in (dentes, azulados, juba, olhos, boca)]]
 
 
 def pinta_braco(s, ang, p, n):

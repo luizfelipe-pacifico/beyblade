@@ -5,7 +5,8 @@ import { NodeIO, getBounds } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
 import { ORCAMENTOS, contarTriangulos } from '../scripts/lib/modelos-3d.js';
-import { FERAS_3D, pastasDasFeras } from '../src/content/feras-3d.js';
+import { APARENCIAS_FERA, FERAS_3D, pastasDasFeras } from '../src/content/feras-3d.js';
+import { peludos } from '../src/render/pelo.js';
 
 const raiz = new URL('../', import.meta.url);
 await MeshoptDecoder.ready;
@@ -32,6 +33,16 @@ test('a beast whose texture islands overlap is refused: parts were painted with 
   assert.match(kit, /repetido = sobreposto\(leve\)\n\s+if repetido > 0\.002:.*\n\s+raise ValueError/);
 });
 
+test('the realistic look comes first, as the user asked (D-099)', () => {
+  assert.equal(Object.keys(APARENCIAS_FERA)[0], 'solida');
+});
+
+test('fur grows only on the triangles that have hair, never on armour or claws', () => {
+  const lista = (v, n) => ({ count: v.length / n, getX: (i) => v[i * n], getY: (i) => v[i * n + 1], getZ: (i) => v[i * n + 2] });
+  const pelo = lista([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.02, 0, 0, 0.001, 0], 3);
+  assert.deepEqual(peludos(lista([0, 1, 2, 1, 2, 3, 0, 2, 4], 1), pelo), [1, 2, 3]);
+});
+
 for (const slug of feras) {
   test(`${slug}: stands on the floor, centred, near two meters tall and within the budget`, async () => {
     assert.ok(slug in FERAS_3D);
@@ -45,6 +56,10 @@ for (const slug of feras) {
     const materiais = doc.getRoot().listMaterials();
     const pele = materiais.find((m) => m.getName() === 'pele');
     assert.ok(pele?.getBaseColorTexture() && pele.getNormalTexture(), 'pele com cor e relevo');
+    assert.ok(pele.getMetallicRoughnessTexture() && pele.getOcclusionTexture(), 'pele com brilho por área e sombra das dobras');
+    assert.equal(pele.getBaseColorTexture().getSize()[0], 4096);
+    // Hair, horn and metal are never one flat colour: each has its own surface (texturas.py).
+    for (const m of materiais) if (m !== pele && m.getName() !== 'joia') assert.ok(m.getBaseColorTexture() && m.getNormalTexture(), `sem textura: ${m.getName()}`);
     assert.ok(materiais.some((m) => m.getName() === 'olhos'), 'olhos');
     // Horns, claws and hair carry their colours in the vertices.
     for (const malha of doc.getRoot().listMeshes()) for (const p of malha.listPrimitives()) if (p.getMaterial() !== pele) assert.ok(p.getAttribute('COLOR_0'), `sem cor: ${p.getMaterial().getName()}`);

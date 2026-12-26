@@ -15,7 +15,7 @@ export function Visualizador() {
   const [erro, setErro] = useState(null);
   const [triangulos, setTriangulos] = useState(null);
   const [vista, setVista] = useState('tresquartos');
-  const [estado, setEstado] = useState({ aparencia: 'anime', animar: true, girar: false });
+  const [estado, setEstado] = useState({ aparencia: 'solida', animar: true, girar: false });
   const atual = useRef({ estado, vista });
 
   // ?fera=…&aparencia=espirito&vista=… abre direto no quadro que se quer conferir.
@@ -79,7 +79,7 @@ export function Visualizador() {
       </aside>
       <section
         className="relative overflow-hidden"
-        style={{ background: espirito ? 'radial-gradient(circle at 50% 45%, #26365c, #0a0e1a 75%)' : 'radial-gradient(circle at 50% 40%, #aeb4bd, #666d7a 90%)' }}
+        style={{ background: espirito ? 'radial-gradient(circle at 50% 45%, #26365c, #0a0e1a 75%)' : 'radial-gradient(circle at 50% 38%, #8b93a1, #3d434f 62%, #1d2028 100%)' }}
       >
         <canvas ref={tela} key={fera} className="absolute inset-0 h-full w-full cursor-grab active:cursor-grabbing" role="img" aria-label={`${FERAS_3D[fera]?.nome ?? 'Fera bit'} em 3D, ${APARENCIAS_FERA[estado.aparencia]}`} />
       </section>

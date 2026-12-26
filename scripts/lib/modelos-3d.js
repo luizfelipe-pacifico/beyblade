@@ -9,7 +9,9 @@ export const ORCAMENTO_3D = { triangulos: 95000, textura: 1024 };
 
 // Real beys (D-088): seen up close and part by part; the sticker lettering needs 2048.
 const DE_PERTO = { triangulos: 75000, textura: 2048 };
-export const ORCAMENTOS = { beys: DE_PERTO, feras: DE_PERTO, 'feras-local': DE_PERTO };
+// Bit beasts (D-095): realistic skin in 4096; one on screen at a time.
+const FERA = { triangulos: 170000, textura: 4096 };
+export const ORCAMENTOS = { beys: DE_PERTO, feras: FERA, 'feras-local': FERA };
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const TRIANGLES = 4;
