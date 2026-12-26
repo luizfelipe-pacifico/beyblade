@@ -81,6 +81,15 @@ Começa só com o modelo 3D aprovado, ou quando o usuário pedir (D-133). Com o 
 
 Aprendido na primeira vez (2026-12-26): cerca de 50 s por imagem; a conta gratuita parou depois de 9 imagens; o Chrome precisa ficar **visível**, porque com a janela coberta a página do Gemini não desenha a conversa; e um Blender por vez, porque dois mais o Chrome esgotaram a memória.
 
+## Vídeo do ataque especial (D-136)
+
+1. Cenário e luz da fera em `CENAS_DAS_FERAS` (`src/content/especiais.js`); confira em `/design-system/feras-video`.
+2. Fotos dos momentos-chave: `QUADROS="0.5,3,4.5,5.3" PASTA=<pasta> npm run art:videos-feras -- <fera>`.
+3. Só depois de aprovar as fotos, grave: `npm run art:videos-feras -- <fera>`.
+4. Veja o vídeo dentro de uma luta, não só na prévia.
+
+O que deu retrabalho: rugido estourando em branco e emenda no céu. As fotos do passo 2 mostram os dois antes de gravar.
+
 ## Correção de bug
 
 1. Teste que reproduz e falha. 2. Correção. 3. Teste passa, com a suíte inteira verde. 4. Causa no doc do assunto.

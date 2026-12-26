@@ -56,6 +56,10 @@ O gerador e a prévia preferem a fiel; `--publica` gera a outra. Faça cópia de
 - Faixas pretas: relevo mais alto que a folga do assado (`cage_extrusion`).
 - Pontos pretos no meio das garras: o contorno precisa ficar atrás na profundidade.
 
+## Na batalha (D-136)
+
+As feras aparecem em espírito em cima da bey e nos 11 vídeos do ataque especial. Como não têm esqueleto, `src/render/fera-viva.js` as move por deformação. Refez uma fera? Grave o vídeo de novo: `npm run art:videos-feras -- <fera>`. Detalhes em [`BATALHA_3D.md`](../jogo/BATALHA_3D.md#fera-em-espírito-e-vídeos).
+
 ## Pendente: ajuste fino das faces (D-102)
 
 O usuário achou que as faces ainda não estão muito reais. Mexer só nelas, uma fera por vez, na vista Rosto da prévia. O usuário não apontou os pontos; esta lista é da IA, para começar:
