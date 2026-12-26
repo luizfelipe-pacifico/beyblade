@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { MEDIDAS, compararRosto, medirRosto } from '../scripts/lib/rosto-medidas.js';
+import { Vector3 } from 'three';
+import { MEDIDAS, MEDIDAS_CORPO, compararRosto, medirCorpo, medirRosto } from '../scripts/lib/rosto-medidas.js';
 
 const v = (x, y, z = 0, osso = 'head') => ({ x, y, z, osso });
 const quadro = (material, x0, x1, y0, y1, osso) => [
@@ -45,6 +46,27 @@ test('a mark on the forehead in the color of the lips is not taken for the mouth
 test('the measures taken from the anime use known names and sane shares', async () => {
   const fichas = JSON.parse(await readFile(new URL('../scripts/blender/rosto-referencia.json', import.meta.url), 'utf8'));
   for (const [slug, medidas] of Object.entries(fichas)) {
-    for (const [chave, valor] of Object.entries(medidas)) assert.ok(chave in MEDIDAS && valor > 0 && valor < 2, `${slug}: ${chave} ${valor}`);
+    for (const [chave, valor] of Object.entries(medidas)) assert.ok((chave in MEDIDAS && valor > 0 && valor < 2) || (chave in MEDIDAS_CORPO && valor > 0 && valor < 10), `${slug}: ${chave} ${valor}`);
   }
+});
+
+test('an ear that hangs beside the mouth is not taken for the jaw', () => {
+  // Regression: the lobe of Daichi came down to the mouth and the jaw jumped from 0.75 to 1.12 of the face.
+  const orelha = quadro('pele', 1.05, 1.3, 0.3, 0.9);
+  assert.equal(medirRosto([...rosto(0.38), ...orelha]).maxilar, medirRosto(rosto(0.38)).maxilar);
+});
+
+test('the body is measured in widths of the face', () => {
+  const partes = [
+    ...rosto(0.38),
+    ...quadro('pele', -1.5, 1.5, -2, -0.2, 'spine_02'), ...quadro('pele', -1, 1, -4, -2.5, 'pelvis'),
+    ...quadro('pele', -1, 1, -10, -5, 'calf_l'), ...quadro('pele', 2, 2.5, -1, -0.8, 'upperarm_l'),
+  ];
+  const juntas = { upperarm_l: new Vector3(2, -0.5, 0), lowerarm_l: new Vector3(2, -3, 0), thigh_l: new Vector3(0.5, -5, 0) };
+  const m = medirCorpo({ partes, juntas });
+  const perto = (a, b) => assert.ok(Math.abs(a - b) < 0.02, `${a} is not ${b}`);
+  perto(m.corpo, 5);
+  perto(m.pernas, 0.5);
+  perto(m.cintura, 2 / 3);
+  assert.ok(m.ombros > 2 && m.ombros < 2.6, `${m.ombros}`);
 });

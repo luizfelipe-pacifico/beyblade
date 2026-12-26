@@ -1,6 +1,7 @@
-// `npm run medir:rosto -- <slug> [--corpo]`: the face in the terms of drawing, against the anime and the canon (D-117).
+// `npm run medir:rosto -- <slug> [--corpo]`: the face in the terms of drawing, against the anime and the canon (D-117),
+// and with --corpo the proportions of the body, in widths of the face (D-118).
 import { access, readFile } from 'node:fs/promises';
-import { cabecaDoModelo, compararRosto, medirRosto } from './lib/rosto-medidas.js';
+import { MEDIDAS, MEDIDAS_CORPO, cabecaDe, compararRosto, lerModelo, medirCorpo, medirRosto } from './lib/rosto-medidas.js';
 
 const raiz = new URL('..', import.meta.url).pathname;
 const slugs = process.argv.slice(2).filter((a) => !a.startsWith('--'));
@@ -16,8 +17,10 @@ for (const slug of slugs) {
   let arquivo;
   for (const f of arquivos) if (!arquivo && (await existe(f))) arquivo = f;
   if (!arquivo) { console.error(`${slug}: modelo não encontrado`); process.exitCode = 1; continue; }
-  const linhas = compararRosto(medirRosto(await cabecaDoModelo(arquivo)), referencias[slug]);
+  const modelo = await lerModelo(arquivo);
+  const linhas = compararRosto(medirRosto(cabecaDe(modelo)), referencias[slug]);
+  if (arquivo.includes('/corpos/')) linhas.push(...compararRosto(medirCorpo(modelo), referencias[slug], MEDIDAS_CORPO));
   const n = (v) => v.toFixed(2).padStart(6);
   console.log(`\n${slug} (${arquivo.replace(raiz, '')})\n  nosso  anime cânone`);
-  for (const l of linhas) console.log(` ${n(l.valor)} ${l.doAnime ? n(l.alvo) : '     -'} ${n(l.canone)}  ${l.destoa ? 'DESTOA ' : '       '}${l.nome}`);
+  for (const l of linhas) console.log(` ${n(l.valor)} ${l.doAnime ? n(l.alvo) : '     -'} ${l.canone === undefined ? '     -' : n(l.canone)}  ${l.destoa ? 'DESTOA ' : '       '}${l.nome}`);
 }

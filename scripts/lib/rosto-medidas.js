@@ -23,14 +23,24 @@ export const MEDIDAS = {
 const daCabeca = (osso) => osso === 'head' || osso.startsWith('face_');
 const extremos = (vs, eixo) => vs.reduce(([a, b], v) => [Math.min(a, v[eixo]), Math.max(b, v[eixo])], [Infinity, -Infinity]);
 
-/** Triangles of the head at rest, by material: [{ material, pontos: [Vector3 x3], ossos }]. */
-export async function cabecaDoModelo(arquivo) {
+// The body in widths of the face: it is what the art shows, whatever the size of the picture.
+export const MEDIDAS_CORPO = {
+  corpo: { nome: 'Queixo ao chão / largura do rosto', folga: 0.35 },
+  ombros: { nome: 'Ombros / largura do rosto', folga: 0.2 },
+  cintura: { nome: 'Cintura / peito', folga: 0.06 },
+  pernas: { nome: 'Quadril ao chão / queixo ao chão', folga: 0.04 },
+};
+
+/** Triangles of the whole model at rest and its joints: { partes: [{ material, tri }], juntas: { osso: Vector3 } }. */
+export async function lerModelo(arquivo) {
   await MeshoptDecoder.ready;
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
   const raiz = (await io.read(arquivo)).getRoot();
   const partes = [];
+  const lugares = {};
   for (const no of raiz.listNodes().filter((n) => n.getMesh() && n.getSkin())) {
     const juntas = no.getSkin().listJoints();
+    for (const j of juntas) lugares[j.getName()] = new Vector3().setFromMatrixPosition(new Matrix4().fromArray(j.getWorldMatrix()));
     const inversas = no.getSkin().getInverseBindMatrices();
     const matrizes = juntas.map((j, i) => new Matrix4().fromArray(j.getWorldMatrix()).multiply(new Matrix4().fromArray(inversas.getElement(i, []))));
     for (const p of no.getMesh().listPrimitives()) {
@@ -46,11 +56,30 @@ export async function cabecaDoModelo(arquivo) {
       const material = p.getMaterial().getName();
       for (let i = 0; i < ind.length; i += 3) {
         const tri = [pontos[ind[i]], pontos[ind[i + 1]], pontos[ind[i + 2]]];
-        if (tri.every((v) => daCabeca(v.osso))) partes.push({ material, tri });
+        partes.push({ material, tri });
       }
     }
   }
-  return partes;
+  return { partes, juntas: lugares };
+}
+
+export const cabecaDe = ({ partes }) => partes.filter(({ tri }) => tri.every((v) => daCabeca(v.osso)));
+export const cabecaDoModelo = async (arquivo) => cabecaDe(await lerModelo(arquivo));
+
+/** Only the piece that holds the chin: an ear is another piece, and its lobe comes down to the height of the mouth. */
+function pecaDoQueixo(tris) {
+  const dono = new Map();
+  const achar = (k) => { while (dono.get(k) !== k) { dono.set(k, dono.get(dono.get(k))); k = dono.get(k); } return k; };
+  const chave = (v) => `${Math.round(v.x * 5e3)},${Math.round(v.y * 5e3)},${Math.round(v.z * 5e3)}`;
+  let baixo = null;
+  for (const { tri } of tris) {
+    const ks = tri.map(chave);
+    for (const k of ks) if (!dono.has(k)) dono.set(k, k);
+    for (const k of ks.slice(1)) dono.set(achar(k), achar(ks[0]));
+    for (const v of tri) if (!baixo || v.y < baixo.y) baixo = v;
+  }
+  const peca = achar(chave(baixo));
+  return tris.filter(({ tri }) => achar(chave(tri[0])) === peca);
 }
 
 /** Half-open slice of the skin at a height: the widest |x| times two. */
@@ -87,6 +116,7 @@ export function medirRosto(partes) {
   const sobrancelha = extremos(vs(de('raspado')).filter((v) => v.osso.startsWith('face_sobrancelha')), 'y').reduce((a, b) => a + b) / 2;
   const [dentro, fora] = extremos(vs(de('contorno', 'palpebra', 'olho')).filter((v) => v.x > 0 && Math.abs(v.y - olhos) < (fim - meio) * 0.75), 'x');
   const canto = extremos(labios, 'x');
+  const face = pecaDoQueixo(de('pele'));
   const desce = olhos - queixo;
   return {
     linha_dos_olhos: (topo - olhos) / (topo - queixo),
@@ -97,14 +127,42 @@ export function medirRosto(partes) {
     olho: (fora - dentro) / rosto,
     entre_olhos: (2 * dentro) / (fora - dentro),
     largura_boca: (canto[1] - canto[0]) / rosto,
-    maxilar: largura(pele, boca) / rosto,
-    queixo: largura(pele, (boca + queixo) / 2) / rosto,
+    maxilar: largura(face, boca) / rosto,
+    queixo: largura(face, (boca + queixo) / 2) / rosto,
   };
 }
 
+/** Only for the bare body (`--corpo`): clothes hide the shoulder and the waist. */
+export function medirCorpo({ partes, juntas }) {
+  const cabeca = cabecaDe({ partes });
+  const pele = vsDe(cabeca, 'pele');
+  const queixo = extremos(pele, 'y')[0];
+  const topo = extremos(pele.concat(vsDe(cabeca, 'raspado')), 'y')[1];
+  const olhos = extremos(vsDe(cabeca, 'olho'), 'y').reduce((a, b) => a + b) / 2;
+  const rosto = largura(cabeca.filter((p) => p.material === 'raspado'), olhos + 0.02 * (topo - queixo));
+  const corpo = partes.filter((p) => p.material === 'pele');
+  const chao = extremos(vsDe(corpo, 'pele'), 'y')[0];
+  const [ombro, cotovelo] = [juntas.upperarm_l, juntas.lowerarm_l];
+  const eixo = cotovelo.clone().sub(ombro);
+  const deltoide = vsDe(corpo, 'pele').filter((v) => v.osso === 'upperarm_l').map((v) => new Vector3(v.x, v.y, v.z).sub(ombro))
+    .map((d) => ({ t: d.dot(eixo) / eixo.lengthSq(), d })).filter(({ t }) => t > 0.1 && t < 0.35)
+    .map(({ t, d }) => d.sub(eixo.clone().multiplyScalar(t)).length());
+  const tronco = corpo.filter(({ tri }) => tri.every((v) => /^(spine|pelvis)/.test(v.osso)));
+  const entre = (a, b, n = 24) => Array.from({ length: n + 1 }, (_, i) => largura(tronco, a + ((b - a) * i) / n)).filter((l) => l > rosto * 0.5);
+  const [baixo, alto] = extremos(vsDe(tronco, 'pele'), 'y');
+  const altura = queixo - chao;
+  return {
+    corpo: altura / rosto,
+    ombros: (2 * (Math.abs(ombro.x) + deltoide.reduce((a, b) => a + b, 0) / deltoide.length)) / rosto,
+    cintura: Math.min(...entre(baixo + 0.02, baixo + (alto - baixo) * 0.45)) / Math.max(...entre(baixo + (alto - baixo) * 0.45, baixo + (alto - baixo) * 0.8)),
+    pernas: (juntas.thigh_l.y - chao) / altura,
+  };
+}
+const vsDe = (partes, material) => partes.filter((p) => p.material === material).flatMap((p) => p.tri);
+
 /** Against the drawing of the character when it was measured, against the canon otherwise. */
-export function compararRosto(medidas, referencia = {}) {
-  return Object.entries(MEDIDAS).map(([chave, { nome, canone, folga }]) => {
+export function compararRosto(medidas, referencia = {}, regua = MEDIDAS) {
+  return Object.entries(regua).map(([chave, { nome, canone, folga }]) => {
     const alvo = referencia[chave] ?? canone;
     const difere = medidas[chave] - alvo;
     // The canon is the average person: the anime draws bigger eyes on purpose, so it only informs.
