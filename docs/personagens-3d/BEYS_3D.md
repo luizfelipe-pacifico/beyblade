@@ -90,4 +90,5 @@ Há arte para os 39 chips, das 45 beys. As fontes são as fotos da Beyblade Wiki
 - **Gaia Dragoon V**: aprovada contra as oito vistas. As quatro lâminas do Sub-AR são placas separadas sobre a faixa: em um contorno só, a malha perdia faces em algumas.
 - **Black Dranzer**: aprovada contra as doze vistas. Tem as peças da Dranzer F em outras cores: cor e adesivos do anel vêm da foto dela; formas e adesivos da base, das fotos da Dranzer F.
 - **Draciel F**: aprovada contra as treze vistas. O fundo do anel e as duas esferas da base seguem a edição Crystal, transparente; falta a mola de arame do motor.
+- **Draciel S**: aprovada contra as treze vistas; a edição dourada, do mesmo molde, serviu para as alturas. Reusa peças da Draciel F.
 - As outras: `npm run beys:fila`.
