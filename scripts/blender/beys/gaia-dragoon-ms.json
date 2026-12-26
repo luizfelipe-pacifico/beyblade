@@ -1,0 +1,52 @@
+{
+ "slug": "gaia-dragoon-ms",
+ "nome": "Gaia Dragoon MS",
+ "sistema": "hms",
+ "obs": "Gaia Dragoon MS (azul-roxa), Heavy Metal System. Metade do anel lida em mm na foto do anel sozinho (pontos em coordenadas da foto; `gira` leva os braços do chip para o eixo x) e repetida uma vez; engrenagem de zinco lida na foto do fundo do anel: 16 dentes. Circle Heavy: borda funda, abaixo do cubo, diâmetro e alturas das fotos de lado e de fundo contra a engrenagem. Núcleo da foto dele em pé.",
+ "completado": "Miolo do Circle Heavy atrás do núcleo: encaixe da linha HMS. Marca do chip, dragão e letras: desenho do projeto.",
+ "cores": {
+  "corpo": ["plastico_roxo", "#33308c", 0.24, 0.0],
+  "disco": ["zamac", "#a9adab", 0.42, 0.95],
+  "sombra": ["sombra", "#0d0d10", 0.7, 0.0]
+ },
+ "anel": {
+  "gira": 33,
+  "niveis": {"cubo": 17.0, "engrenagem": [15.0, 17.6], "asa": [17.7, 20.9], "vermelho": 21.2, "faixa": 22.0, "relevo": 21.6, "bola": 22.7},
+  "cubo": [11.8, 9.9, 8.6, 7.0],
+  "engrenagem": {"raio": 21.0, "dentro": 18.9, "dente": 22.65, "dentes": 16, "miolo": [12.3, 13.7], "raios": [-93, 27, 147], "fase": 87},
+  "contorno": [[15.3,0],[15.3,3.0],[15.1,6.6],[15.7,7.8],[17.0,8.8],[18.9,9.6],[18.2,11.8],[15.6,15.2],[12.6,18.2],[9.8,19.9],[7.4,19.2],[4.0,20.3],[0,20.7],[-4.0,20.2],[-6.6,19.2],[-9.0,19.9],[-10.2,19.6],[-14.0,17.4],[-17.4,14.0],[-19.0,11.5],[-18.8,10.4],[-17.4,10.1],[-15.4,10.3],[-14.5,9.2],[-13.4,8.0],[-14.7,4.8]],
+  "faixa": [[-13.2,14.4],[-10.0,16.6],[-6.0,18.1],[-2.0,18.8],[2.0,18.8],[6.0,17.9],[10.0,15.9],[13.0,13.4],[12.4,11.2],[11.2,9.3],[10.4,10.4],[8.6,10.9],[6.9,10.2],[6.2,9.4],[3.4,11.1],[0,11.7],[-3.6,11.1],[-7.0,9.4],[-9.0,11.0]],
+  "ranhura": [12.45, 13.85, 80, 130],
+  "vermelhos": [
+   [[-18.2,11.7],[-16.7,14.0],[-13.6,16.9],[-9.8,19.1],[-7.2,18.4],[-10.4,17.2],[-14.0,14.5],[-10.8,11.4],[-11.8,10.0],[-13.2,10.9],[-15.0,11.2],[-16.4,10.6],[-17.8,10.7]],
+   [[7.6,18.4],[10.2,19.2],[13.9,16.3],[17.0,12.8],[18.3,9.8],[17.2,9.4],[15.5,8.4],[15.2,12.0],[13.7,14.1],[11.0,16.4]]
+  ],
+  "bola": [8.6, 8.1, 1.75],
+  "relevos": [
+   [[11.7,9.2],[13.2,12.9],[14.2,12.4],[14.8,8.0],[14.6,4.2],[13.7,5.4],[14.0,8.2],[12.9,6.6],[12.3,8.6],[11.1,5.6],[10.9,7.0]],
+   [[11.1,4.7],[12.2,5.1],[13.4,3.5],[13.7,0.6],[13.0,-2.2],[11.8,-2.6],[12.3,-0.4],[11.4,0.2],[12.5,1.4],[11.3,2.2],[12.4,3.2]]
+  ],
+  "trilho": [13.4, 14.9, -46, -8],
+  "gola": [10.0, 10.9, -46, -6],
+  "pontos": [[15.35,5.0],[15.5,0.3],[15.35,-4.4]]
+ },
+ "chip": {"z": [22.2, 25.2], "raio": 9.0, "raio_centro": 5.75, "raio_adesivo": 5.1, "meia_largura": 1.9, "z_aro": 23.6, "sobe": 0.7, "giro_arte": 90},
+ "disco": {"z": [7.9, 14.7], "raio": 15.8, "raio_aro": 11.9, "cubo": [10.4, 8.9, 7.2], "z_cubo": [13.6, 16.0], "dente": 27},
+ "nucleo": {
+  "z_tambor": [8.9, 21.2], "raio_tambor": 6.4, "raio_asa": 8.3, "meia_asa": 2.6, "sobe_asa": 0.9, "desce_asa": 4.4, "giro": 0,
+  "corpo": [[0, 0], [1.6, 0.04], [2.1, 0.2], [2.35, 0.7], [2.35, 3.5], [3.1, 3.7], [4.1, 5.1], [4.15, 5.7], [5.0, 5.8], [5.3, 6.1], [5.35, 8.5], [5.8, 8.8]]
+ },
+ "medidas": {
+  "anel": [45.3, 7.7],
+  "disco": [31.6, 8.1],
+  "total": 25.9
+ },
+ "vistas": {
+  "anel-topo": [["anel"], 80, -90, 33, 74, 19],
+  "catalogo-topo": [["anel","chip","disco","nucleo"], 70, -90, 65, 62, 18],
+  "anel-fundo": [["anel"], -80, -90, 120, 74, 18],
+  "montada-lado": [["anel","chip","disco","nucleo"], 17, 110, 0, 70, 12],
+  "montada-fundo": [["anel","chip","disco","nucleo"], -80, -90, 100, 74, 12],
+  "nucleo": [["nucleo"], 14, 45, 180, 46, 11]
+ }
+}

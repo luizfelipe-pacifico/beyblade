@@ -148,8 +148,9 @@ Há arte para os 39 chips, das 45 beys. As fontes são as fotos da Beyblade Wiki
 - **Dranzer MS**: meio anel repetido uma vez, com os pontos em coordenadas da foto e o `centro` na ficha; `fazer_cubo` serve aos anéis de cubo de zinco.
 - **Driger MS**: meio anel; as fotos são escuras, a de catálogo confere a posição do chip.
 - **Draciel MS**: um quarto de anel repetido quatro vezes; `inclina` desce asas e braços com a distância do eixo, e cada peça tem o seu `chao` para as faces de baixo não coincidirem (manchas pretas).
-- **Faltam 8 das 45 jogáveis** (2026-12-26), em `npm run beys:fila`:
+- **Gaia Dragoon MS**: engrenagem de zinco por baixo do plástico; o Circle Heavy é um sino fundo, com a borda abaixo do cubo. O gerador das beys entra na fila de memória do Blender (`scripts/lib/vez.js`), a mesma dos personagens.
+- **Faltam 7 das 45 jogáveis** (2026-12-26), em `npm run beys:fila`:
   - Tyson: Dragoon Grip Attacker e Master Dragoon;
   - Max: Draciel Metal Ball Defenser;
-  - Daichi: Gaia Dragoon e Gaia Dragoon MS; Tala: Wolborg 2; Bryan: Falborg; Lee: Galeon;
+  - Daichi: Gaia Dragoon; Tala: Wolborg 2; Bryan: Falborg; Lee: Galeon;
 - **Na batalha:** nenhuma ainda. Os modelos só aparecem nas prévias do design system.
