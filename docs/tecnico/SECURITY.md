@@ -74,6 +74,7 @@ Seguindo o [guia oficial de segurança do Electron](https://www.electronjs.org/d
 | `shadcn`, `radix-ui`, `class-variance-authority`, `cn`, `lucide-react` | Componentes de interface acessíveis do shadcn/ui (D-022); `cn` é do próprio mantenedor do shadcn |
 | `three` | Motor do render 3D (D-006, D-058): `GLTFLoader` e `MeshoptDecoder` para os `.glb` dos personagens. MIT, sem dependências |
 | `@pixiv/three-vrm` | Carrega modelos VRM (VRoid) no Three.js, se o VRoid for o substituto do Ready Player Me (D-057, D-058). MIT, da pixiv |
+| `@babylonjs/core`, `@babylonjs/loaders`, `playcanvas` (dev) | Motores 3D instalados a pedido do usuário para comparação. **Nenhum código os usa**: o render do jogo é o `three`, e nenhum deles modela personagem. Ficam em `devDependencies`, fora do `.exe`. Apache-2.0 e MIT |
 | `@gltf-transform/core`, `@gltf-transform/extensions`, `@gltf-transform/functions` (dev) | Otimizar os `.glb` do Blender/MPFB no `npm run art:3d` (D-058). MIT. A CLI do mesmo projeto **não** foi instalada: trazia 3 vulnerabilidades pelo parser de comandos |
 | `meshoptimizer` (dev) | Simplificar e comprimir a malha no `art:3d` (D-058). MIT, WebAssembly sem script de instalação |
 
