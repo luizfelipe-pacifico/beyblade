@@ -480,7 +480,7 @@ test('the face has planes: sunken eyes and cheeks, brow and cheekbones that stan
     const [x, y, z] = ['x', 'y', 'z'].map(media);
     const W = x / 0.51; // half the width of the face
     const frente = (mat, dy) => Math.max(...vertices(mat, 'head').filter((p) => p.z > 0 && Math.abs(p.x - x * 1.15) < 0.13 * W && Math.abs(p.y - y - dy * W) < 0.08 * W).map((p) => p.z));
-    const [sobrancelha, maca, bochecha] = [frente('raspado', 0.42), frente('pele', -0.38), frente('pele', -0.82)];
+    const [sobrancelha, maca, bochecha] = [Math.max(frente('raspado', 0.42), frente('sobrancelha', 0.42)), frente('pele', -0.38), frente('pele', -0.82)];
     // The limit is of the drawn brow: a sheet with `sobrancelha: false` has none to measure.
     if (Number.isFinite(sobrancelha)) assert.ok(sobrancelha - z > 0.28 * W, `${slug}: the eye is level with the brow`);
     assert.ok(maca - bochecha > 0.04 * W, `${slug}: flat cheek`);
@@ -636,7 +636,7 @@ test('who watches keeps the fists closed in front of the chest (D-080)', async (
 test('the clothes swing with the launch and rest when the body rests (D-080)', async () => {
   for (const { slug, raiz, posar, onde } of await modelos()) {
     const panos = raiz.listNodes().map((n) => n.getName()).filter((n) => n.startsWith('pano_'));
-    assert.equal(panos.length, 14, slug);
+    assert.equal(panos.length, slug.startsWith('prova-casaco') ? 20 : 14, slug); // a long coat has a second row of springs
     const local = (n) => { const no = raiz.listNodes().find((x) => x.getName() === n); return no.getTranslation(); };
     const passeio = (clipe, de, ate) => Math.max(...panos.map((n) => {
       const v = [];
@@ -726,6 +726,7 @@ test('the opening of the sneaker is filled up to the leg all around (D-081)', as
 
 test('the shirt falls straight: as wide at the waist as at the hem, which hugs the hips outside the shorts (D-073, D-081)', async () => {
   for (const { slug, onde, vertices } of await modelos()) {
+    if (slug.startsWith('prova-casaco')) continue; // a long coat flares from the waist on purpose: it has tests of its own
     const pano = (material) => ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'thigh_l', 'thigh_r', ...Array.from({ length: 6 }, (_, i) => `pano_camisa_${i}`)].flatMap((o) => vertices(material, o, 0.3));
     const camisa = [...pano('jaqueta'), ...pano('painel'), ...pano('camiseta')]; // an open jacket goes around with the shirt inside it
     const barra = Math.min(...camisa.map((p) => p.y));
@@ -1394,7 +1395,8 @@ test('narrow trousers never thin the leg: the cloth stays over the approved body
       return Math.max(...xs) - Math.min(...xs);
     };
     const [n, v] = [largura(nu), largura(vestido)];
-    assert.ok(v > n - 0.004, `at ${t * 100}% of the thigh: ${(n * 1000).toFixed(0)} mm bare, ${(v * 1000).toFixed(0)} mm dressed`);
+    // The bare model wears the shorts of the preview, whose hem hangs some millimeters off the thigh.
+    assert.ok(v > n - (t < 0.7 ? 0.008 : 0.004), `at ${t * 100}% of the thigh: ${(n * 1000).toFixed(0)} mm bare, ${(v * 1000).toFixed(0)} mm dressed`);
   }
 });
 
@@ -1408,4 +1410,61 @@ test('a strap on the thigh follows the leg, not the hem of the shirt', async () 
   assert.ok(tira.length > 100, 'strap not found');
   const soltos = tira.filter((v) => !v.osso.startsWith('thigh_')).length;
   assert.equal(soltos, 0, `${soltos} of ${tira.length} points follow another bone`);
+});
+
+test('the drawn shine is a thin V, open at the top (D-131)', async () => {
+  // Regression: cut without its normal, the concave shape came out as a filled triangle.
+  if (!process.env.MODELOS_3D) return;
+  const { partes } = (await corposDaProva()).find(({ nome }) => nome.startsWith('prova-cabeca'));
+  const v = partes.filter((p) => p.material === 'reflexo');
+  assert.ok(v.length > 50, 'shine not found');
+  const area = v.reduce((s, { tri: [a, b, c] }) => s + Math.abs((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)) / 2, 0);
+  const pts = v.flatMap(({ tri }) => tri);
+  const [xs, ys] = [pts.map((p) => p.x), pts.map((p) => p.y)];
+  const caixa = (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys));
+  assert.ok(area < 0.45 * caixa, `the V fills ${((area / caixa) * 100).toFixed(0)}% of its box`);
+});
+
+test('the drawn hairline keeps its point in the middle, with skin at both sides (D-131)', async () => {
+  // Regression: whole squares of the grid were left out, so the teeth came out blunt and with crumbs of hair.
+  if (!process.env.MODELOS_3D) return;
+  const { partes } = (await corposDaProva()).find(({ nome }) => nome.startsWith('prova-cabeca'));
+  const casca = partes.filter((p) => p.material === 'raspado' && p.tri.every((v) => v.osso === 'head')).flatMap(({ tri }) => tri);
+  const frente = Math.max(...casca.map((v) => v.z));
+  const [meia] = [Math.max(...casca.map((v) => Math.abs(v.x)))];
+  const baixo = (x) => Math.min(...casca.filter((v) => v.z > frente * 0.35 && Math.abs(v.x - x * meia) < 0.03 * meia).map((v) => v.y));
+  for (const s of [-1, 1]) assert.ok(baixo(s * 0.4) - baixo(0) > 0.15 * meia, `side ${s}: the point is ${((baixo(s * 0.4) - baixo(0)) * 1000).toFixed(0)} mm deep`);
+});
+
+test('the back of a long coat hangs whole: it was pulled in between the legs and tore (D-131)', async () => {
+  if (!process.env.MODELOS_3D) return;
+  const { lerModelo } = await import('../scripts/lib/rosto-medidas.js');
+  const { partes, juntas } = await lerModelo(`${PUBLICO}/3d/personagens/prova-casaco.glb`);
+  const pano = partes.filter((p) => p.material === 'jaqueta');
+  for (const d of [0.08, 0.13, 0.18]) {
+    const corte = pontosNaAltura(pano, juntas.thigh_l.y - d);
+    const tras = (x) => Math.min(...corte.filter((p) => Math.abs(p.x - x) < 0.012).map((p) => p.z));
+    const [meio, lado] = [tras(0), (tras(-0.05) + tras(0.05)) / 2];
+    assert.ok(meio < lado + 0.012, `${d * 100} cm under the hip the middle is ${((meio - lado) * 1000).toFixed(0)} mm in`);
+  }
+});
+
+test('a long coat has one layer of cloth: its halves crossed in the middle and opened in a slit (D-131)', async () => {
+  // Regression: `musculos` pushed the hem out from each thigh, and the two sides went through each other.
+  if (!process.env.MODELOS_3D) return;
+  const { lerModelo } = await import('../scripts/lib/rosto-medidas.js');
+  const { partes, juntas } = await lerModelo(`${PUBLICO}/3d/personagens/prova-casaco.glb`);
+  const pano = partes.filter((p) => ['jaqueta', 'manga', 'contorno'].includes(p.material));
+  for (const d of [0.08, 0.12, 0.16, 0.2]) {
+    const y = juntas.thigh_l.y - d;
+    const cortes = pano.map(({ tri }) => tri.flatMap((a, i) => {
+      const b = tri[(i + 1) % 3];
+      const t = (y - a.y) / (b.y - a.y);
+      return (a.y - y) * (b.y - y) < 0 ? [{ x: a.x + t * (b.x - a.x), z: a.z + t * (b.z - a.z) }] : [];
+    })).filter((q) => q.length === 2 && q[0].z < -0.02);
+    for (const x of [-0.0201, -0.0101, 0.0001, 0.0101, 0.0201]) {
+      const camadas = cortes.filter(([a, b]) => (a.x - x) * (b.x - x) < 0).length;
+      assert.ok(camadas <= 1, `${d * 100} cm under the hip, x ${x}: ${camadas} layers of cloth`);
+    }
+  }
 });

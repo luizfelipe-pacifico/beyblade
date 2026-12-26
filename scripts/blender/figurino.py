@@ -644,9 +644,9 @@ def testeira(rosto, cfg, por, mancha):
         por(f'testeira_ponta{s}', grade([[p + Vector((k * 0.13 * W, 0, 0)) for k in (-1, 0, 1)] for p in fita], False, c), 'testeira')
 
 
-def meio_da_cauda(pescoco, comprimento, s, n):
+def meio_da_cauda(pescoco, cfg, s, n):
     """Points down the middle of one tail of the scarf."""
-    ponto = lambda t: pescoco + Vector((s * (0.05 + 0.055 * t + 0.012 * math.sin(t * 6 + s)), 0.1 + 0.04 * suave(t * 4) + 0.05 * t + 0.014 * math.sin(t * 7 + s), 0.02 - comprimento * (t + 0.03 * s * t)))
+    ponto = lambda t: pescoco + Vector((s * (0.05 + 0.055 * t + 0.012 * math.sin(t * 6 + s)), 0.1 + 0.04 * suave(t * 4) + 0.05 * t + cfg.get('afasta', 0.0) * suave(t * 2) + 0.014 * math.sin(t * 7 + s), 0.02 - cfg['comprimento'] * (t + 0.03 * s * t)))
     return [ponto(i / (n - 1)) for i in range(n)]
 
 
@@ -698,7 +698,7 @@ def cachecol(pescoco, W, inclina, cfg, por, comprimento, corpo=None):
         linhas = []
         for j in range(15):
             t = j / 14
-            meio = pescoco + Vector((s * (0.05 + 0.055 * t + 0.012 * math.sin(t * 6 + s)), 0.1 + 0.04 * suave(t * 4) + 0.05 * t + 0.014 * math.sin(t * 7 + s), 0.02 - comprimento * (t + 0.03 * s * t)))
+            meio = pescoco + Vector((s * (0.05 + 0.055 * t + 0.012 * math.sin(t * 6 + s)), 0.1 + 0.04 * suave(t * 4) + 0.05 * t + cfg.get('afasta', 0.0) * suave(t * 2) + 0.014 * math.sin(t * 7 + s), 0.02 - comprimento * (t + 0.03 * s * t)))
             larg = (0.036 + 0.026 * t) * cfg.get('largura', 1)
             linhas.append([meio + Vector((k * larg, 0.016 * math.sin(k * 5.5 + 1.2 * t + s) * (0.5 + 0.5 * t), -0.018 * t * k * s)) for k in (i / 6 - 1 for i in range(13))])
         for lado in (0, 1):  # two faces: cloth is seen from both sides

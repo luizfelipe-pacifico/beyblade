@@ -71,6 +71,11 @@ test('the hair has flat tones and one shine, with no strands drawn along the loc
 
 test('no light or shadow falls on the eyes: the fringe turned the white and the iris grey (D-131)', () => {
   const codigo = (name) => compilar(anime(new MeshToonMaterial({ name }), { value: null }), 'toon').fragmentShader;
-  for (const n of ['olho_branco', 'olho', 'iris_escura', 'iris_luz']) assert.ok(codigo(n).lastIndexOf('outgoingLight = diffuseColor.rgb;') > codigo(n).indexOf('filete'), n);
+  for (const n of ['olho_branco', 'olho', 'iris_escura', 'iris_luz', 'sobrancelha']) assert.ok(codigo(n).lastIndexOf('outgoingLight = diffuseColor.rgb;') > codigo(n).indexOf('filete'), n);
   assert.ok(!codigo('pele').includes('outgoingLight = diffuseColor.rgb;'));
+});
+
+test('the rim light stays off the shaded side: under the thigh it looked like skin through the trousers (D-131)', () => {
+  const { fragmentShader } = compilar(anime(new MeshToonMaterial({ name: 'calca' }), { value: null }), 'toon');
+  assert.match(fragmentShader, /float filete = smoothstep\(0\.6, 0\.8, claro\)/);
 });

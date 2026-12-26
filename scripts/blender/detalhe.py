@@ -319,6 +319,10 @@ def musculos(bm, osso, regiao, ctx):
         reg = regiao(v.link_faces[0])
         if reg in ('tenis', 'sola'):
             continue
+        # The hem of a long coat hangs around both legs: pushed out from each thigh, its halves crossed in the middle and
+        # the coat showed a slit at the back and a torn vent at the front (D-131).
+        if ctx['queda'] > 0.12 and b.startswith(('thigh_', 'calf_')) and (reg in ('jaqueta', 'painel', 'manga') or (reg == 'contorno' and v.co.z > ctx['barra_jaqueta'] - ctx['queda'] - 0.02)):
+            continue
         a, eixo, comp, fr, la = quadros[b]
         r = v.co - a
         t = r.dot(eixo) / comp

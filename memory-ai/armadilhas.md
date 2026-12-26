@@ -50,3 +50,10 @@
 - **Perna fina depois de vestir:** `calca.largura` abaixo de 1 puxava a perna junto. `caimento.sobre_o_corpo` põe o pano de volta para fora do corpo aprovado; meça a perna nua contra a vestida (D-128).
 - **Cabelo curto vira capacete:** ponta da mecha dentro do crânio faz capacete, e ponta para cima faz coroa. Raízes no redemoinho (88 a 108 graus), pontas para a frente e para trás, com `folha` 0,3 e `achata` 0,42.
 - **Olhos afastados apesar da régua:** as medidas "anime" guardadas em Kai, Max, Bryan, Brooklyn e Ray davam espaço de 0,9 a 1,1 olho. O usuário recusou; a régua é o Tyson, perto de 0,65.
+- **Fenda no meio das costas do casaco:** não eram os pesos. `musculos` empurrava a barra a partir de cada coxa, e as duas metades se cruzavam. A barra longa agora fica fora dele. Para achar a etapa culpada, conte as camadas de pano em um corte horizontal depois de cada passo (D-131).
+- **Brilho em V preenchido:** contorno côncavo triangulado sem normal vira triângulo cheio. Chame `bm.normal_update()` antes.
+- **Linha do cabelo com dentes cegos e migalhas:** não descarte quadrados inteiros da grade; corte cada um exatamente na linha desenhada (`casca`, em `personagem.py`).
+- **Mancha clara sob a coxa ajoelhada:** era o filete de luz no lado da sombra. Ele só entra onde já há luz (`anime.js`).
+- **Dois Blenders ao mesmo tempo:** com 5,5 GB livres, o segundo ainda acabou com a memória e o kernel matou o Chrome do usuário. Com o Chrome e o Electron abertos, um por vez.
+- **Casca do cabelo sem luz no corpo de prévia:** duas cores iguais são fundidas pelo otimizador, e fica o nome da primeira (`sobrancelha`, que não recebe luz). Cor padrão derivada de outra sai um passo diferente.
+- **Prova com uma falha conhecida (26/12):** "an open jacket ends by the neck" acusa um degrau de 3 mm de cada lado da gola da `prova-alta`, que já existia antes da D-131. Falta corrigir no corte da gola (`tirar_cabeca`), não no teste.

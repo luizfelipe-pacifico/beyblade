@@ -721,7 +721,7 @@ def vestir(corpo, rig, cfg, mats):
         figurino.barra_em_bico(bm, ordem, ctx, ctx['traje']['bico'])
     if ctx['traje'].get('zonas'):
         acabamento.zonas(bm, ordem, osso, ctx, ctx['traje']['zonas'])
-    caimento.sobre_o_corpo(bm, corpo_nu, ordem, osso)
+    caimento.sobre_o_corpo(bm, corpo_nu, ordem, osso, ctx['barra_jaqueta'] + 0.01 if ctx['queda'] > 0.12 else None)
     bm.to_mesh(corpo.data)
     bm.free()
 
@@ -2058,7 +2058,7 @@ def acessorios(corpo, rig, cfg, mats, prop):
             (x2, z2), (x3, z3) = sobr[2], sobr[3]
             tracos_.append(([(x2 - s * 0.06, z2 - 0.02), ((x2 + x3) / 2, (z2 + z3) / 2 - 0.45 * exp['sobrancelha_dente']), (x3 + s * 0.02, z3 - exp['sobrancelha_dente'])], (0.1, 0.085, 0.01)))
         for i, (pts, larguras) in enumerate(tracos_):
-            por(f'sobrancelha{s}{i or ""}', rosto.traco(pts, [l * grossa for l in larguras], 7), 'raspado')
+            por(f'sobrancelha{s}{i or ""}', rosto.traco(pts, [l * grossa for l in larguras], 7), 'sobrancelha')
             soltos.pesar(pecas[-1], lambda co, l='l' if s > 0 else 'r': {f'face_sobrancelha_{l}': 1.0})
     for i, m in enumerate(exp.get('marcas', ())):  # scars, freckles, war paint
         for s in ((1, -1) if m.get('espelho') else (1,)):
@@ -2099,40 +2099,74 @@ def acessorios(corpo, rig, cfg, mats, prop):
         for t in ts:
             aneis.append([bm.verts.new(acima(rosto.ponto(t, 2 * math.pi * i / seg))) for i in range(seg)])
             angulo.update({v: 2 * math.pi * i / seg for i, v in enumerate(aneis[-1])})
-        for a, b in zip(aneis, aneis[1:]):
-            for i in range(seg):
-                f = bm.faces.new((a[i], b[i], b[(i + 1) % seg], a[(i + 1) % seg]))
-                m = f.calc_center_median() - c
-                u, fr, w = m.x / R.x, m.y / R.y, m.z / R.z
-                # Forehead line, around the ear and down to the nape.
-                fora = w < testa(u) if fr < -0.45 else w < tempora if fr < 0.2 else m.z / W < linha_nuca(m.y / W) or dentro_do_pescoco(m + c)
-                if fora or tira(u, fr, w):
-                    bm.faces.remove(f)
+        if dentes_:  # the edge is cut along the drawing: whole squares left out made crumbs of hair at the temple (D-131)
+            def sobra(v):
+                d = v.co - c
+                u, fr, w = d.x / R.x, d.y / R.y, d.z / R.z
+                k = figurino.suave((fr + 0.5) / 0.25)
+                return w - (testa(u) * (1 - k) + tempora * k) if fr < 0.2 else 1.0
+            altos, meios = {v: sobra(v) for a in aneis for v in a}, {}
+
+            def borda_em(p, q):
+                chave = frozenset((p, q))
+                if chave not in meios:
+                    k = altos[p] / (altos[p] - altos[q])
+                    v = meios[chave] = bm.verts.new(p.co.lerp(q.co, k))
+                    altos[v], da = 0.0, (angulo[q] - angulo[p] + math.pi) % (2 * math.pi) - math.pi
+                    angulo[v] = angulo[p] + da * k
+                return meios[chave]
+        def quadrados():
+            """The squares of the grid; those the drawn edge goes through come in 4 x 4, so that a tooth keeps its point."""
+            for r_, (a, b) in enumerate(zip(aneis, aneis[1:])):
+                for i in range(seg):
+                    quina = [a[i], b[i], b[(i + 1) % seg], a[(i + 1) % seg]]
+                    if not dentes_ or len({altos[v] >= 0 for v in quina}) == 1:
+                        yield quina
+                        continue
+                    miudo = {}
+                    for p in range(5):
+                        for q in range(5):
+                            t_, g_ = ts[r_] + (ts[r_ + 1] - ts[r_]) * p / 4, 2 * math.pi * (i + q / 4) / seg
+                            v = miudo[p, q] = bm.verts.new(acima(rosto.ponto(t_, g_)))
+                            angulo[v], altos[v] = g_, sobra(v)
+                    for p in range(4):
+                        for q in range(4):
+                            yield [miudo[p, q], miudo[p + 1, q], miudo[p + 1, q + 1], miudo[p, q + 1]]
+        for quina in quadrados():
+            if dentes_:
+                corte_ = []
+                for p, q in zip(quina, quina[1:] + quina[:1]):
+                    if altos[p] >= 0:
+                        corte_.append(p)
+                    if (altos[p] >= 0) != (altos[q] >= 0):
+                        corte_.append(borda_em(p, q))
+                quina = list(dict.fromkeys(corte_))
+                if len(quina) < 3:
                     continue
-                for l in f.loops:
-                    d = l.vert.co - c
-                    l[uv].uv = (d.y / R.y * 1.2, 0.5 - d.x / R.x * 0.4)
+            f = bm.faces.new(quina)
+            m = f.calc_center_median() - c
+            u, fr, w = m.x / R.x, m.y / R.y, m.z / R.z
+            # Forehead line, around the ear and down to the nape.
+            fora = (not dentes_ and w < testa(u)) if fr < -0.45 else (not dentes_ and w < tempora) if fr < 0.2 else m.z / W < linha_nuca(m.y / W) or dentro_do_pescoco(m + c)
+            if fora or tira(u, fr, w):
+                bm.faces.remove(f)
+                continue
+            for l in f.loops:
+                d = l.vert.co - c
+                l[uv].uv = (d.y / R.y * 1.2, 0.5 - d.x / R.x * 0.4)
         bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+        if dentes_:
+            bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
         # The forehead line follows a curve, instead of the steps of the grid.
         for v in bm.verts:
             u, fr, w = (v.co.x - c.x) / R.x, (v.co.y - c.y) / R.y, (v.co.z - c.z) / R.z
-            if v.is_boundary and fr < -0.4 and abs(w - testa(u)) < (0.2 if linha_ else 0.12):
+            if not dentes_ and v.is_boundary and fr < -0.4 and abs(w - testa(u)) < (0.2 if linha_ else 0.12):
                 v.co = acima(rosto.ponto(-testa(u), angulo[v]))
-        for u_, w_ in dentes_ or ():  # each point of the drawing is a vertex of the edge, or the teeth came out blunt
-            perto = [v for v in bm.verts if v.is_boundary and (v.co.y - c.y) / R.y < -0.4]
-            if perto and abs(u_) < 0.93:
-                v = min(perto, key=lambda v: abs((v.co.x - c.x) / R.x - u_))
-                lado_, a_, b_ = (1 if u_ >= 0 else -1), 0.0, math.pi / 2
-                for _ in range(20):
-                    m_ = (a_ + b_) / 2
-                    a_, b_ = (m_, b_) if (rosto.ponto(-w_, m_).x - c.x) / R.x < abs(u_) else (a_, m_)
-                q_ = acima(rosto.ponto(-w_, a_))
-                v.co = Vector((c.x + lado_ * (q_.x - c.x), q_.y, q_.z))
         for _ in range(5):  # rounds the steps of the grid around the ear and the nape
             novo = {}
             for v in bm.verts:
                 viz = [e.other_vert(v).co for e in v.link_edges if e.is_boundary]
-                if len(viz) == 2 and not (dentes_ and (v.co.y - c.y) / R.y < -0.42):
+                if len(viz) == 2 and not (dentes_ and (v.co.y - c.y) / R.y < 0.1):
                     novo[v] = v.co * 0.4 + (viz[0] + viz[1]) * 0.3
             for v, co in novo.items():
                 v.co = co
@@ -2356,7 +2390,7 @@ def acessorios(corpo, rig, cfg, mats, prop):
             for p_ in (partes_ := por_dentro(f'cachecol_cauda{s_}', ()) + por_dentro(f'cachecol_listra{s_}', ())):
                 p_.vertex_groups.clear()
                 p_.vertex_groups.new(name='spine_03').add(list(range(len(p_.data.vertices))), 1.0, 'REPLACE')
-            soltos.cadeia(f"cachecol_{'l' if s_ > 0 else 'r'}", partes_, figurino.meio_da_cauda(pescoco, cfg['traje']['cachecol']['comprimento'], s_, 5), 'spine_03', 'cachecol', 0.4)
+            soltos.cadeia(f"cachecol_{'l' if s_ > 0 else 'r'}", partes_, figurino.meio_da_cauda(pescoco, cfg['traje']['cachecol'], s_, 5), 'spine_03', 'cachecol', 0.4)
     if (cfg['traje'].get('pelo') or {}).get('cheio'):  # thick fur, on the path of the opening
         acabamento.pelos(co, pescoco, W, cfg['traje']['pelo'], por)
     elif cfg['traje'].get('pelo'):
@@ -3553,6 +3587,8 @@ def main():
     escurecer = lambda h, k, fundo=(0, 0, 0): '#' + ''.join(f'{round(int(h[i:i + 2], 16) * k + f * (1 - k)):02x}' for i, f in zip((1, 3, 5), fundo))
     cores.setdefault('olho_branco', '#fdfdff')
     cores.setdefault('iris_escura', escurecer(cores['olho'], 0.5, (12, 14, 30)))
+    # One step away from the shaved hair: with the very same color the optimizer joined the two, and the whole scalp lost its light.
+    cores.setdefault('sobrancelha', cores['raspado'][:-2] + f"{int(cores['raspado'][-2:], 16) ^ 1:02x}")
     cores.setdefault('traco_pele', escurecer(cores['pele_sombra'], 0.55, (40, 12, 10)))
     cores.setdefault('dentes', '#fbf7f0')
     cores.setdefault('lingua', '#c65a55')

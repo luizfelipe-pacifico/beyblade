@@ -42,7 +42,7 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - `npm run ajustar:rosto -- <slug> [--gravar]`: acha sozinho os números do rosto a partir das medidas do anime (D-118)
 - `npm run medir:rosto -- <slug> [--corpo]`: proporções do rosto em termos de desenho (terços, cinco olhos), contra o anime e o cânone, e as do corpo com `--corpo`; rode antes de pedir nota (D-117)
 - `npm run selo [-- <slug> <corpo|rosto|roupa|tudo>]`: selos de pronto dos personagens 3D; só o usuário dá ou tira, e a parte com selo não muda (D-124)
-- `npm run art:fotos -- <pasta> <slug>=<rosto|cabeca|corpo|tronco|quadril|geral>`: fotografa os modelos sem abrir o Chrome, com o jogo no ar; `ETAPA=corpo` fotografa a prévia (D-128)
+- `npm run art:fotos -- <pasta> <slug>=<rosto|cabeca|corpo|tronco|roupa|quadril|geral>`: fotografa os modelos sem abrir o Chrome, com o jogo no ar; `ETAPA=corpo` fotografa a prévia (D-128)
 - `npm run art:prova`: gera três bonecos de corpos diferentes (e quatro corpos sem roupa, D-119) e roda neles os testes do modelo; rode sempre que mexer em `scripts/blender/` (o CI não confere modelo, D-109)
 - `npm run art:beys3d [-- <slug>]`: gera as beys reais em 3D, peça por peça (`scripts/blender/beys/`, D-088); prévia em `/design-system/beys-3d`
 - `npm run beys:fila [-- pegar <sessão> | terminar <slug>]`: fila das beys 3D para várias sessões em paralelo (D-093)

@@ -1,4 +1,4 @@
-// npm run art:fotos -- <pasta> <slug>=<rosto|cabeca|corpo|tronco|quadril|geral> ...: fotografa os modelos sem abrir o Chrome, com o
+// npm run art:fotos -- <pasta> <slug>=<rosto|cabeca|corpo|roupa|tronco|quadril|geral> ...: fotografa os modelos sem abrir o Chrome, com o
 // jogo no ar na 5000. ETAPA=corpo fotografa a prévia (--rascunho ou --corpo).
 const {app,BrowserWindow}=require('electron');const fs=require('node:fs');
 const q=(o,a,d)=>({ossos:[o],acima:a,distancia:d,subir:0});
@@ -6,6 +6,7 @@ const C={tronco:[['parado',0,0],['parado',0,60],['parado',0,180],['pronto',0,0],
 quadril:[['parado',0,0],['parado',0,120],['parado',0,180],['pronto',0,0],['pronto',0,60],['pronto',0,240]].map(f=>[...f,q('spine_01',.05,3)]),
 rosto:[['parado',0,0],['parado',0,40],['parado',0,90]].map(f=>[...f,q('head',.1,1.7)]),
 corpo:[0,90].map(g=>['parado',0,g,'corpo']),
+roupa:[...[0,180].map(g=>['parado',0,g,q('spine_03',.02,1.45)]),...[0,180].map(g=>['parado',0,g,q('pelvis',-.1,1.45)]),['pronto',0,200,q('pelvis',-.05,1.3)],['pronto',0,250,q('pelvis',-.05,1.3)]],
 cabeca:[['parado',0,0],['parado',0,40]].map(f=>[...f,q('head',.13,1.5)]),
 geral:[...[0,40,90,180].map(g=>['parado',0,g,'corpo']),['parado',0,0,q('head',.13,2.3)],['parado',0,40,q('head',.13,2.3)],['parado',0,90,q('head',.13,2.3)],['pronto',0,325,'corpo']]};
 app.whenReady().then(async()=>{const [pasta,...l]=process.argv.slice(process.argv.findIndex(a=>a.endsWith('fotos-3d.cjs'))+1);

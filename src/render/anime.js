@@ -22,8 +22,8 @@ const CABELO = new Set(['cabelo', 'cabelo_tras']);
 // Pele e cabelo da cabeça tomam a luz de uma forma redonda: cada plano do rosto fazia a própria mancha.
 const REDONDO = { pele: 0.85, pele_sombra: 0.85, palpebra: 0.85, cabelo: 0.4, cabelo_tras: 0.4 };
 
-// O olho é desenho: cor chapada, sem luz nem sombra. Com elas, a franja e o rosto escureciam o branco e a íris (D-131).
-const OLHO = new Set(['olho_branco', 'olho_sombra', 'olho', 'iris_escura', 'iris_luz']);
+// O olho e a sobrancelha são desenho: cor chapada, sem luz nem sombra. Com elas, a franja e o rosto escureciam o branco e a íris (D-131).
+const OLHO = new Set(['olho_branco', 'olho_sombra', 'olho', 'iris_escura', 'iris_luz', 'sobrancelha']);
 
 // Brilho firme de cada pano, para malha, legging e borracha não parecerem o mesmo plástico: [força, abertura].
 const BRILHO = { legging: [0.16, 0.93], tenis: [0.2, 0.95], sola: [0.3, 0.96], luva: [0.12, 0.94], bico: [0.3, 0.96], cinto: [0.2, 0.95] };
@@ -70,7 +70,9 @@ float faixa = dot(nonPerturbedNormal, normalize(olhar + vec3(-0.25, 0.75, 0.0)))
 outgoingLight += diffuseColor.rgb * 0.6 * smoothstep(0.955, 0.965, faixa);` : ''}
 ${brilho ? `outgoingLight += ${brilho[0].toFixed(2)} * smoothstep(${brilho[1]}, ${brilho[1] + 0.008}, dot(nonPerturbedNormal, normalize(olhar + vec3(-0.55, 0.6, 0.3))));` : ''}
 ${redondo && !cabelo ? '// Sombra de pele do anime: quente e clara, nunca cinza.\noutgoingLight = max(outgoingLight, diffuseColor.rgb * vec3(0.74, 0.55, 0.45));' : ''}
-float filete = smoothstep(0.62, 0.7, beira) * smoothstep(-0.2, 0.5, nonPerturbedNormal.y + abs(nonPerturbedNormal.x) * 0.6);
+// Só onde já chega luz: na sombra, sob a coxa e entre as pernas, o filete parecia pele aparecendo pela calça.
+float claro = dot(outgoingLight, vec3(1.0)) / max(dot(diffuseColor.rgb, vec3(1.0)), 0.001);
+float filete = smoothstep(0.6, 0.8, claro) * smoothstep(0.62, 0.7, beira) * smoothstep(-0.2, 0.5, nonPerturbedNormal.y + abs(nonPerturbedNormal.x) * 0.6);
 outgoingLight += filete * (diffuseColor.rgb * ${cabelo ? '1.4 + 0.012' : '0.5 + 0.06'}) * (nonPerturbedNormal.x < 0.0 ? vec3(0.75, 0.95, 1.1) : vec3(1.25, 0.95, 0.65));
 ${redondo && !cabelo ? '// Debaixo do queixo é sempre sombra: a luz passava pela junta do pescoço e deixava uma mancha clara.\nvec3 cima = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);\nvec3 daCabeca = -vViewPosition - uCabeca.xyz;\nfloat desce = -dot(daCabeca, cima) / uCabeca.w;\nfloat longe = length(daCabeca + cima * desce * uCabeca.w) / uCabeca.w;\nfloat sobQueixo = max(smoothstep(0.7, 0.85, desce), smoothstep(0.42, 0.5, desce) * (1.0 - smoothstep(0.4, 0.48, longe))) * (1.0 - smoothstep(1.05, 1.25, desce)) * (1.0 - smoothstep(0.5, 0.6, longe));\noutgoingLight = mix(outgoingLight, min(outgoingLight, diffuseColor.rgb * vec3(0.8, 0.62, 0.52)), sobQueixo);' : ''}
 ${olho ? 'outgoingLight = diffuseColor.rgb;' : ''}

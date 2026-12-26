@@ -46,13 +46,17 @@ def copia(bm):
     return [v.co.copy() for v in bm.verts], [[v.index for v in f.verts] for f in bm.faces]
 
 
-def sobre_o_corpo(bm, corpo, ordem, osso):
+def sobre_o_corpo(bm, corpo, ordem, osso, saia=None):
     """The approved body is not changed by what is worn: a point of the cloth that ended inside it goes back over the
-    skin (D-128). Narrow trousers and a tight waist used to thin the leg and the trunk."""
+    skin (D-128). Narrow trousers and a tight waist used to thin the leg and the trunk.
+    `saia`: height below which a long hem hangs on its own: pulled to the skin between the legs, it opened in a tear."""
     nu = BVHTree.FromPolygons(*corpo)
     folga = {'jaqueta': 0.004, 'calca': 0.004, 'manga': 0.004, 'painel': 0.004, 'camiseta': 0.002, 'contorno': 0.002}
     folga = {ordem.index(m): f for m, f in folga.items() if m in ordem}
+    calca = ordem.index('calca')
     for v in bm.verts:
+        if saia is not None and v.co.z < saia and all(x.material_index != calca for x in v.link_faces):
+            continue
         f = [folga.get(x.material_index) for x in v.link_faces]
         if not f or None in f or (osso(v) or '').startswith(('hand_', 'foot_', 'ball_', 'neck_', 'head')):
             continue

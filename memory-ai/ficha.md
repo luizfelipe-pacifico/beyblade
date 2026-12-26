@@ -44,6 +44,7 @@ Quem confere é `scripts/lib/ficha-3d.js`. "Piloto" é o valor de `base-3d.json`
 | `traje.punho_vira` | Largura da manga dobrada (0,2 = um quinto do antebraço); sem isso, punho fino |
 | `traje.tiras` | Tira costurada ao longo do braço ou da perna: `osso`, `de`, `ate`, `graus` (90 é o lado de fora), `abre`, `cor` |
 | `traje.cachecol.pano`, `largura` | Pano largo enrolado, aberto sobre os ombros, em vez de rosca; largura das caudas |
+| `traje.cachecol.afasta` | Metros que a cauda se afasta das costas, para não entrar na perna ajoelhada (Kai: 0,06) |
 | `traje.bone.tira` | `false` tira a fita do boné que passa na testa |
 | `rosto.marcas[].fina` | Marca grande que acompanha a bochecha; sem isso a pele atravessa |
 | `cranio.nariz` | Quanto o nariz salta: 1 é o do gerador, 0,55 é o do anime |
@@ -116,3 +117,4 @@ Quem confere é `scripts/lib/ficha-3d.js`. "Piloto" é o valor de `base-3d.json`
 | `cabelo.reflexo_forma` | Metade direita do brilho desenhado, em um contorno fechado `[[x, z], ...]`, do meio de baixo ao meio de cima; troca os traços de `reflexo` |
 | `cabelo.linha` com dentes | Cada ponto vira um vértice da borda do cabelo: alterne alto e baixo para o ziguezague (Daichi, Lee, Tala) |
 | `cores.olho_branco`, `iris_escura`, `traco_pele` | Opcionais: branco do olho, topo escuro da íris e traço de dentro da orelha; saem de `olho` e `pele_sombra` |
+| `cores.sobrancelha` | Opcional: cor própria da sobrancelha, sem luz nem sombra; sai de `raspado` |

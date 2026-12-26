@@ -150,10 +150,10 @@ def friso_da_cava(co, ctx, osso, largura, fora=0.006):
         # Even and over the cut: the hits are smoothed as a ring and raised off the cloth.
         n = len(acertos) - 1
         raios = [(h[0] - centro).length for h in acertos[:n]]
-        raios = [max(raios[(k + d) % n] for d in (-1, 0, 1)) for k in range(n)]  # over every fold, then even
+        raios = [max(raios[(k + d) % n] for d in (-2, -1, 0, 1, 2)) for k in range(n)]  # over every fold, then even
         for _ in range(5):
             raios = [(raios[k - 1] + 2 * raios[k] + raios[(k + 1) % n]) / 4 for k in range(n)]
-        anel = [(centro + (h[0] - centro).normalized() * (raios[k % n] + 0.004), *h[1:]) for k, h in enumerate(acertos)]
+        anel = [(centro + (h[0] - centro).normalized() * (raios[k % n] + 0.007), *h[1:]) for k, h in enumerate(acertos)]
         co.traco(f'friso_cava{s}', anel, largura, 'manga', False)
 
 
@@ -212,6 +212,7 @@ def reflexo_no_cabelo(pecas, c, W, tracos, por, forma=None):
         bm = bmesh.new()
         volta = [(x, z) for x, z in forma] + [(-x, z) for x, z in reversed(forma) if x > 1e-4]
         bm.faces.new([bm.verts.new((x, 0, z)) for x, z in volta])
+        bm.normal_update()  # without its normal, a concave face is cut wrong: the V came out as a filled triangle
         bmesh.ops.triangulate(bm, faces=bm.faces)
         bmesh.ops.subdivide_edges(bm, edges=bm.edges, cuts=5, use_grid_fill=True)
         frente = lambda x, z: min((h.y for h in (em(x + dx, z + dz) for dx in (-0.05, 0, 0.05) for dz in (-0.05, 0, 0.05)) if h), default=c.y - W)
