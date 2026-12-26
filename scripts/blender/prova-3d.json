@@ -469,7 +469,25 @@
     },
     "cabelo": {
       "estilo": "espetado",
-      "comprimento": 0.8
+      "comprimento": 0.8,
+      "mechas": [
+        [
+          0.6,
+          30,
+          1.0,
+          1.02,
+          0.1,
+          1.0
+        ],
+        [
+          -0.6,
+          30,
+          -1.0,
+          1.02,
+          0.1,
+          1.0
+        ]
+      ]
     },
     "traje": {
       "manga": 0.12,
@@ -534,7 +552,9 @@
     },
     "rosto": {
       "dentes": 0.5,
-      "boca": 1.1
+      "boca": 1.1,
+      "sobrancelha_compr": 1.25,
+      "sobrancelha_largura": 1.4
     },
     "so_corpo": true
   }

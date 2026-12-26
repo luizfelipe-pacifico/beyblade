@@ -39,3 +39,6 @@
 - **Mancha clara no pescoço, embaixo da orelha:** era a luz de recorte, somada depois da sombra da pele em `src/render/anime.js`. Sombra que precisa vencer a luz vem por último.
 - **Régua do rosto e mecha solta:** `cabecaDe` só traz o que está preso à cabeça; as mechas têm osso próprio e ficam de fora. Para medir cabelo, use o modelo inteiro.
 - **Trava do gerador:** espera que termina por tempo não é trava concedida. Só edite `scripts/blender/*.py` depois de ver a trava no seu número.
+- **Cabelo preso com a nuca picotada:** `cabelo.nuca: true` põe 24 escamas de cabelo solto. Com rabo, use `nuca: false` e umas 8 mechas largas (1,1 a 1,5) que convergem no laço (Lee).
+- **`cabelo.rabo.mechas` é `[x, y, z, largura]`:** a largura é a quarta casa; mexer na segunda só afasta o rabo das costas.
+- **Risco do nariz na cor `boca`:** a régua o conta como lábio e para com "modelo sem o traço do nariz". Use `contorno` nos riscos de `rosto.marcas`.

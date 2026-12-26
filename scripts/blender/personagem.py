@@ -985,6 +985,41 @@ class Cranio:
         return para_frente(bm)
 
 
+def sob_o_cabelo(rosto, pecas):
+    """Layers of the head (D-122): skin, brow, hair. The brow stood 1 cm out of the skin and came through the locks,
+    whose roots lie closer to it. Under a lock it goes behind it; next to one, it lies low, for the brow moves."""
+    verts, faces = [], []
+    for p in pecas:
+        if p.data.materials and p.data.materials[0].name.startswith('cabelo'):
+            n = len(verts)
+            verts += [v.co.copy() for v in p.data.vertices]
+            faces += [[n + i for i in f.vertices] for f in p.data.polygons]
+    if not faces:
+        return
+    cabelo = BVHTree.FromPolygons(verts, faces)
+
+    def mecha(x, z):  # the outermost hair seen from the front
+        return cabelo.ray_cast(Vector((x, rosto.c.y - 5 * rosto.W, z)), Vector((0, 1, 0)))[0]
+    for p in pecas:
+        if not p.name.startswith('sobrancelha'):
+            continue
+        bm = bmesh.new()
+        bm.from_mesh(p.data)  # finer, to follow the edge of the lock
+        bmesh.ops.subdivide_edges(bm, edges=bm.edges, cuts=3, use_grid_fill=True)
+        for v in bm.verts:
+            pele = rosto._camada((v.co.x - rosto.c.x) / rosto.W, (v.co.z - rosto.c.z) / rosto.W, 0).y
+            perto = [(dx, dz, 0.0) for dx, dz in ((0.03, 0), (-0.03, 0), (0, 0.03), (0, -0.03))]
+            for dx, dz, camada in perto + [(0, 0.1, 1.5), (0.06, 0.05, 1.5), (-0.06, 0.05, 1.5)]:
+                h = mecha(v.co.x + dx * rosto.W, v.co.z + dz * rosto.W)
+                if h and h.y < pele + 0.0008:
+                    v.co.y = max(v.co.y, min(pele - 0.0014 * camada, h.y + 0.0008))
+            h = mecha(v.co.x, v.co.z)
+            if h and h.y < pele + 0.0008:
+                v.co.y = max(v.co.y, h.y + 0.0008)
+        bm.to_mesh(p.data)
+        bm.free()
+
+
 def para_frente(bm):
     bm.normal_update()
     bmesh.ops.reverse_faces(bm, faces=[f for f in bm.faces if f.normal.y > 0])
@@ -1764,6 +1799,15 @@ def acessorios(corpo, rig, cfg, mats, prop):
         lim = w_ * (1.1 - (0.6 if cfg['traje']['gola'].get('decote') else 0.4 + 0.66 * (1 - q.get('pescoco_fino', 1.0))) * k) * (1 + 1.6 * (r.x / r.length) ** 2 * (1 - k))
         if r.length > lim:
             v.co -= r * (1 - lim / r.length)
+    if cfg.get('so_corpo') and cfg.get('porte', {}).get('garganta_lisa', True):
+        # The cut rim of the trunk sinks into the neck, front and sides: left outside it, it showed as torn skin.
+        for v in corpo.data.vertices:
+            r = Vector((v.co.x, v.co.y - pescoco.y, 0))
+            k = soltos.suave((v.co.z - pescoco.z + 0.05) / 0.06)
+            if not k or not 1e-6 < r.length < 1.6 * w_ or r.y > 0.35 * r.length:
+                continue
+            r_ = r.length * (1 - k) + min(r.length, 0.34 * w_) * k
+            v.co -= r * (1 - r_ / r.length)
     if cfg['traje']['gola'].get('decote'):
         adereco.decote_rasgado(corpo, pescoco, w_, cfg['traje']['gola']['decote'])
     queixo = ossos['upperarm_l'].head_local.z + q['pescoco']
@@ -2094,6 +2138,7 @@ def acessorios(corpo, rig, cfg, mats, prop):
         adereco.topete(c, W, cabelo['topete'], por)
     if cabelo.get('reflexo'):
         adereco.reflexo_no_cabelo(pecas, c, W, cabelo['reflexo'], por)
+    sob_o_cabelo(rosto, pecas)
     if cabelo.get('rabo'):  # ponytail, from the nape down
         rb = cabelo['rabo']
         base_ = rosto.ponto(rb.get('t', 0.3), math.pi)

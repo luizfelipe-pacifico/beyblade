@@ -1252,6 +1252,36 @@ test('the nape goes from the back up to the skull in one line, with no lump behi
   }
 });
 
+/** How far the cut rim of the trunk stands out of the neck at the throat, in metres (negative: it is hidden inside). */
+function bordaDaGarganta({ partes, juntas }) {
+  const pele = partes.filter((p) => p.material === 'pele');
+  const chave = (v) => [v.x, v.y, v.z].map((n) => Math.round(n * 1e5)).join();
+  const arestas = new Map();
+  for (const { tri } of pele) {
+    tri.forEach((a, i) => {
+      const b = tri[(i + 1) % 3];
+      const k = [chave(a), chave(b)].sort().join('|');
+      arestas.set(k, [...(arestas.get(k) ?? []), a]);
+    });
+  }
+  const pe = juntas.neck_01.y;
+  const borda = [...arestas.values()].filter((l) => l.length === 1).map(([v]) => v)
+    .filter((v) => Math.abs(v.x) < 0.02 && v.z > juntas.neck_01.z + 0.02 && v.y > pe - 0.01 && v.y < pe + 0.025);
+  // The surface in front of each point of the rim, beside it.
+  const sobra = (v) => v.z - Math.max(...pontosNaAltura(pele.filter(({ tri }) => !tri.some((t) => chave(t) === chave(v))), v.y)
+    .filter((p) => Math.abs(p.x - v.x) < 0.006).map((p) => p.z));
+  return Math.max(...borda.map(sobra));
+}
+
+test('with garganta_lisa the cut rim of the trunk hides inside the neck, not as torn skin at the throat', async () => {
+  if (!process.env.MODELOS_3D) return;
+  const corpos = await corposDaProva();
+  const liso = corpos.find(({ nome }) => nome.startsWith('prova-cabeca'));
+  assert.ok(liso, 'the dummy with garganta_lisa');
+  const fora = bordaDaGarganta(liso);
+  assert.ok(fora < -0.002, `the rim stands ${(fora * 1000).toFixed(1)} mm out of the throat`);
+});
+
 test('the back opens from the waist to the armpits and the shoulder has a back (D-119)', async () => {
   // Regression: the trunk was as wide at the armpits as at the waist, and from the side the shoulder was flat behind.
   if (!process.env.MODELOS_3D) return;
@@ -1273,5 +1303,15 @@ test('the back opens from the waist to the armpits and the shoulder has a back (
     const braco = pele.filter(({ tri }) => tri.some((v) => v.osso === 'upperarm_l'));
     const tras = Math.min(...braco.flatMap(({ tri }) => tri).filter((v) => Math.abs(v.y - ombro.y) < 0.05 * k && v.x > ombro.x * 0.9).map((v) => v.z));
     assert.ok(ombro.z - tras > 0.044 * k, `${nome}: the back of the deltoid is ${((ombro.z - tras) * 1000).toFixed(0)} mm behind the joint`);
+  }
+});
+
+test('the hair covers the brow, never the other way round (D-122)', async () => {
+  // Regression: the brow stood 1 cm out of the skin and came through the locks, whose roots lie closer to it.
+  if (!process.env.MODELOS_3D) return;
+  const { sobrancelhaSobreCabelo } = await import('../scripts/lib/rosto-medidas.js');
+  for (const { nome, partes } of await corposDaProva()) {
+    const sobre = sobrancelhaSobreCabelo(partes);
+    assert.ok(sobre < 0.03, `${nome}: ${(sobre * 100).toFixed(0)}% of the brow is drawn over the hair`);
   }
 });

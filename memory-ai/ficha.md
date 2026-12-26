@@ -58,6 +58,7 @@ Quem confere é `scripts/lib/ficha-3d.js`. "Piloto" é o valor de `base-3d.json`
 | `cranio.triangulo` | `true`: rosto do anime, da bochecha ao queixo em V contínuo (sem isso, `gonio` baixo cria um calombo na bochecha). Com ele, `gonio` e `queixo` não têm efeito: para afinar maxilar e queixo use um número, como 0,85 |
 | `cranio.pescoco_fino` | Largura do pescoço acima dos ombros: 1 é o padrão, 0,76 no anime |
 | `porte.coxa`, `porte.panturrilha` | Volume do quadríceps e da panturrilha (1 = padrão); confira com `--corpo` (D-115) |
+| `porte.garganta_lisa` | Ligado por padrão (`false` desliga): no corpo sem roupa, a borda do tronco entra no pescoço, sem pele rasgada na garganta |
 | `porte.costas` | Abertura das costas da cintura à axila e trapézio (1 = padrão, D-119) |
 | `rosto.repouso` | Expressão de descanso (`serio` no Kai); sem isso, o sorriso de lado do `neutro` |
 | `cranio.nariz_sobe` | Sobe só o nariz; sem ele, o nariz acompanha 0,7 de `boca_sobe` |

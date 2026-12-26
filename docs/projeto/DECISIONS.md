@@ -18,10 +18,10 @@ Formato:
 ## D-122: a cabeça é construída em camadas: pele, sobrancelha, cabelo
 
 - Data: 2026-12-26
-- Status: Aceita; a régua está pronta e a correção no gerador entra em seguida
+- Status: Aceita
 - Contexto: "em alguns personagens a sobrancelha é tão grande que passa por cima do cabelo, pense a construção 3D também em camadas". A sobrancelha ficava 1 cm à frente da pele, e a raiz das mechas mais perto dela que isso. Medido no corpo: Tala 14% da sobrancelha sobre o cabelo, Ray 5%, os outros 0.
 - Decisão: cada parte tem a sua camada, de dentro para fora: pele, olho e marcas, sobrancelha, cabelo, acessório. Uma parte nunca atravessa a camada de fora, nem quando a expressão a move. Vale também para a roupa.
-- Consequências: `medir:rosto` mostra quanto da sobrancelha passa sobre o cabelo (`sobrancelhaSobreCabelo`), com teste. A correção é no gerador, para todos, não na ficha.
+- Consequências: `medir:rosto` mostra quanto da sobrancelha passa sobre o cabelo (`sobrancelhaSobreCabelo`), com teste. No gerador, `sob_o_cabelo` põe a sobrancelha atrás da mecha que a cobre e rente à pele perto dela; o boneco `prova-cabeca` reproduz o defeito (7,8% antes, 0,6% depois).
 
 ## D-121: corpo de todos, depois rosto e cabelo, depois roupa; o que foi aprovado vira a base
 
