@@ -31,6 +31,7 @@
     "art:novo": "node scripts/novo-personagem-3d.js",
     "art:prova": "node scripts/gerar-personagens-3d.js --prova",
     "art:beys3d": "node scripts/gerar-beys-3d.js",
+    "art:feras3d": "node scripts/gerar-feras-3d.js",
     "art:feras-bit": "node scripts/melhorar-feras-bit.js",
     "beys:fila": "node scripts/fila-beys.js",
     "playtest": "node scripts/playtest.js",

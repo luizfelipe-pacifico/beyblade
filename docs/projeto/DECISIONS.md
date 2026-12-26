@@ -15,6 +15,18 @@ Formato:
 
 ---
 
+## D-095: feras bit em 3D, fiéis ao anime no PC do usuário
+
+- Data: 2026-12-25
+- Status: Aceita
+- Contexto: o usuário pediu todas as feras bit em 3D, uma por uma, validadas no localhost, numa aba própria como a dos personagens e a das beys. Ao ver a primeira, feita do desenho simplificado do projeto, pediu: "a fera bit deve ser fiel a dos animes".
+- Decisão:
+  - as 11 feras são esculpidas por código no Blender seguindo a fera do anime e do bit chip;
+  - o repositório é público e a figura é de terceiros, então a escultura fiel fica **só no PC do usuário**, fora do git, como a arte dos chips (D-092): `scripts/blender/feras/local/` e `public/3d/feras-local/`. O kit, a prévia e a versão do desenho próprio são versionados, e a prévia prefere a fiel quando ela existe;
+  - prévia em `/design-system/feras-3d`, com aparência de anime (dois tons e contorno), realista e de espírito; as três prévias ganham abas entre si;
+  - orçamento de 75 mil triângulos e textura de 2048, como as beys.
+- Consequências: esteira e estado em [`FERAS_3D.md`](../personagens-3d/FERAS_3D.md). Entrar na batalha no lugar da arte 2D é um passo seguinte.
+
 ## D-094: roupa cai como molde de costura, não como pele
 
 - Data: 2026-12-25

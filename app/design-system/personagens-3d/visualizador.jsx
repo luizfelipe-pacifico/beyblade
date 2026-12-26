@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Personagem3D, useModelos3d } from '@/components/game/personagem-3d';
 import { CLIPES, ENQUADRAMENTOS, FOLHAS } from '@/content/personagens-3d';
 import { EXPRESSOES } from '@/content/expressoes';
+import { Abas3D } from '../abas-3d';
 import { Folha } from './folha';
 
 const NOMES = { parado: 'Parado', andando: 'Andando', preparo: 'Encaixar a bey', pronto: 'Contagem, reto', pronto_inclinado: 'Contagem, inclinado', lancar: 'Lançar reto', lancar_inclinado: 'Lançar inclinado', assistindo: 'Assistindo', comemorando: 'Comemorando', festejando: 'Festejando', mostrar: 'Mostrar a bey', mostrando: 'Mostrando a bey', derrota: 'Derrota', derrotado: 'Derrotado' };
@@ -56,6 +57,7 @@ export function Visualizador() {
   return (
     <main className="grid h-dvh grid-cols-[18rem_1fr] bg-tinta text-papel">
       <aside className="flex flex-col gap-5 overflow-y-auto bg-tinta-2 p-5">
+        <Abas3D ativa="personagens-3d" />
         <h1 className="cartela text-2xl uppercase">Personagens 3D</h1>
         <Grupo titulo="Personagem">
           {slugs.map((s) => <Opcao key={s} ativa={s === slug} onClick={() => setEscolhido(s)}>{s}</Opcao>)}

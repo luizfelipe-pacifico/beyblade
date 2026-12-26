@@ -41,3 +41,7 @@ __pycache__/
 /public/3d/elenco
 # Arte original dos bit chips, só no PC do usuário (D-092): nunca no git
 /public/3d/chips
+# Feras bit fiéis ao anime: só no PC do usuário (D-095)
+/scripts/blender/feras/local
+/public/3d/feras-local
+/assets/3d/feras*/

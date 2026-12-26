@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Abas3D } from '../abas-3d';
 import { ACABAMENTOS_BEY, arteDoChip, INDICE_CHIPS, PECAS_BEY, VISTAS_BEY } from '@/content/beys-3d';
 import BEYS from '@/content/beys.generated.json';
 import { Bey3D } from '@/render/bey-3d';
@@ -62,6 +63,7 @@ export function Visualizador() {
   return (
     <main className="grid h-dvh grid-cols-[18rem_1fr] bg-tinta text-papel">
       <aside className="flex flex-col gap-5 overflow-y-auto bg-tinta-2 p-5">
+        <Abas3D ativa="beys-3d" />
         <h1 className="cartela text-2xl uppercase">Beys 3D</h1>
         <Grupo titulo="Bey">
           {slugs.map((s) => <Opcao key={s} ativa={s === slug} onClick={() => { setSlug(s); mudar({ modo: 'montada' }); }}>{BEYS[s]?.nome ?? s}</Opcao>)}
