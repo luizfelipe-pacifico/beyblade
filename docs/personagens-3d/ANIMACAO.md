@@ -58,6 +58,7 @@ Os valores ficam em `LUZ`, em `src/content/personagens-3d.js`, e o teste confere
 ## O que já foi aplicado
 
 - `parado`: cabeça e antebraços atrasados em relação ao tronco e peso num lado só.
+- Entrada na arena (D-134): a perna segue a distância andada e a passada é medida no modelo (`medirPassada`); freia antes de parar, e o segundo sai 0,3 s depois para os dois não serem espelho.
 - `andando`: antebraço e cabeça atrasados em relação ao tronco.
 - `preparo`: recuo antes de esticar o braço, passagem do ponto, mão que contorna em arco do estojo ao lançador, encaixe com um leve tranco e olhar na bey (D-068); só depois do encaixe o braço do lançador estica para a contagem (D-082).
 - `lancar`: recuo curto, puxada que acelera, passagem do ponto; a bey quica ao cair. O lançador fica atravessado na frente do peito, palma para baixo, e o ripcord sai inteiro pelo lado (D-076, D-080).

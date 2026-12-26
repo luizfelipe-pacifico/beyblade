@@ -16,7 +16,7 @@ Atualizado em 2026-12-26. Reescreva a cada tarefa; o histórico fica no git.
 
 - **26/12, noite (D-124, D-125, D-128):** **Tyson com os três selos, pronto: não gerar de novo.** Os outros nove têm só o selo do corpo. Uma sessão cuida dos nove. Feito: olhos aproximados, sobrancelhas, mechas do Tala, roupa sempre por fora do corpo, cintas presas à coxa. O Gemini gerou a folha corrigida dos nove rostos, usada como alvo (em `temp/`, fora do git). Falta: o usuário olhar e dar os selos de rosto e roupa.
 
-- **Arenas em 3D** (D-126, D-127, D-129, `docs/jogo/CENARIOS.md`): base cinza, os dez cenários e a Arena Champions (final do Mundial do V-Force, D-132) prontos, com placar que lê `state.wins`, a cruz e os círculos no piso, o lugar fechado em volta, os postos dos bladers e prévia de câmera livre. Falta o usuário olhar cada um; depois, a caminhada dos personagens de `entrada_N` a `blader_N` e a entrada na batalha, que ainda usa a arena 2D.
+- **Arenas em 3D** (D-126, D-127, D-129, `docs/jogo/CENARIOS.md`): base cinza, os dez cenários e a Arena Champions (final do Mundial do V-Force, D-132) prontos, com placar que lê `state.wins`, a entrada dos bladers já na partida (D-134), a cruz e os círculos no piso, o lugar fechado em volta, os postos dos bladers e prévia de câmera livre. Falta a batalha acontecer nela: ainda usa a arena 2D.
 
 ## Falta
 

@@ -317,6 +317,12 @@ A tigela é a mesma em todos os cenários (`base.py`, com as medidas de `prototi
 
 **Placar (D-132):** `c.placar(centro, largura, moldura)` põe no modelo a peça `placar`, sempre 2,2 vezes mais larga que alta. O jogo desenha nela (`src/render/placar-3d.js`) com `arena.placar({ bladers, wins })`; ao fim da rodada basta `{ wins }`. Nada pode ficar entre ele e a vista "Cenário".
 
+**Entrada (D-134):** `arena.entrar()` leva os dois de `entrada_N` até `blader_N` e termina no clipe `pronto`. Tempos e cortes em `src/game/entrada-3d.js`; `?entrada=<segundos>` congela um instante para conferir. A câmera anda de frente para o blader, dentro do caminho livre.
+
+**O que se mexe:** `agua`, `mar` e `queda` correm, e `recorte_gente*` pula em ondas. Só pelo nome do material, sem gerar o modelo de novo.
+
+**Desempenho medido** (Chrome, Intel Arrow Lake integrada, 1298×827, com cinco Blenders rodando): 4,4 s para carregar e 20 ms por quadro na mediana. O que resolveu: carregar cenário e bladers juntos, `compileAsync` antes de mostrar (o primeiro quadro travava 0,9 s) e baixar a resolução quando a média passa de 21 ms.
+
 **O nome do material diz como o jogo o desenha:** `ceu` (sem luz nem sombra), `tela` (aceso), `recorte` (fundo vazado: plateia e alambrado).
 
 **Prévia:** arrastar gira; botão direito, ou Shift e arrastar, move; roda, dois dedos ou pinça aproximam; WASD ou setas andam. Os bladers aparecem só no PC do usuário (D-085).

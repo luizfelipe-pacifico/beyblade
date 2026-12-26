@@ -15,6 +15,19 @@ Formato:
 
 ---
 
+## D-134: entrada em 3D na partida, cenários vivos e a Arena Champions no jogo
+
+- Data: 2026-12-26
+- Status: Aceita (o usuário pediu "faça o que julgar necessário para lapidar e melhorar tudo"; continua a D-129 e a D-132)
+- Decisão:
+  - a entrada da partida acontece no cenário 3D: a câmera mostra cada blader chegando pelo seu lado, abre para o lugar com o placar, os dois encaixam a bey na marca e entra o VS. Dura cerca de 8 s e qualquer botão pula;
+  - sem cenário 3D (estádios do GBA), sem modelo de um dos dois, ou se falhar ou passar de 15 s carregando, vale a entrada 2D da D-052;
+  - a passada é medida no clipe de cada modelo, para o pé de apoio não escorregar;
+  - torcida, água e cascata se mexem; com movimento reduzido, tudo fica parado e os bladers já estão na marca;
+  - a Arena Champions entra na escolha e no sorteio, **sem vantagem para ninguém**, e a última luta do Arcade é sempre nela;
+  - em GPU lenta a cena perde resolução, não quadros.
+- Consequências: a batalha em si continua na arena 2D.
+
 ## D-132: Arena Champions e placar em todas as arenas 3D
 
 - Data: 2026-12-26

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { cn } from 'cn';
 import { retrato } from '@/content/roster';
 import { ps1Portrait } from '@/content/ps1';
@@ -8,15 +8,29 @@ import { WALK_FRAME_SIZE } from '@/content/gba';
 import { desenharEstadio } from '@/render/estadio-preview';
 import { WALK_IN, walkInPose } from '@/game/walk-in';
 import { faseDaCaminhada, viradaDoLado } from '@/content/personagens-3d';
-import { Personagem3D } from './personagem-3d';
+import { cenario3d } from '@/content/arenas-3d';
+import { Personagem3D, useModelos3d } from './personagem-3d';
 
+const Entrada3D = lazy(() => import('./walk-in-3d'));
 const ESCALA = 6; // pixel do sprite do GBA → pixels da tela
 const LARGURA_PRATO = 'min(62vh, 52vw)';
+
+// Com cenário 3D e os dois modelos, os bladers andam pelo lugar (D-134); sem um deles, ou se falhar, a entrada é a 2D.
+export function WalkIn(props) {
+  const modelos = useModelos3d();
+  const [falhou, setFalhou] = useState(false);
+  const falhar = useCallback(() => setFalhou(true), []);
+  const { arena, personagens } = props;
+  if (!modelos) return <section aria-label="Entrada na arena" className="sel-palco h-dvh" />;
+  const cabe = !falhou && cenario3d(arena) && personagens.every((p) => modelos.has(p.slug));
+  if (!cabe) return <WalkIn2D {...props} />;
+  return <Suspense fallback={<section aria-label="Entrada na arena" className="sel-palco h-dvh" />}><Entrada3D {...props} modelos={modelos} onFalha={falhar} /></Suspense>;
+}
 
 // Entrada na arena (D-023, D-052): o estádio de verdade (o mesmo desenho da batalha, deitado como chão),
 // os dois entrando pelas laterais com a caminhada do GBA até a beira do prato e, no fim, os retratos com o
 // VS. Os quadros de lado do GBA olham para a esquerda: o P1, que entra pela esquerda, vai espelhado.
-export function WalkIn({ personagens, romData, ps1, arena, onDone }) {
+function WalkIn2D({ personagens, romData, ps1, arena, onDone }) {
   const [tick, setTick] = useState(0);
   const prato = useRef(null);
 
@@ -59,13 +73,13 @@ export function WalkIn({ personagens, romData, ps1, arena, onDone }) {
           <canvas ref={prato} className="block h-full w-full rounded-full" aria-hidden="true" />
         </div>
         {personagens.map((p, i) => (
-          <Andante key={p.slug} p={p} i={i} pose={pose} romData={romData} />
+          <Andante key={i} p={p} i={i} pose={pose} romData={romData} />
         ))}
       </div>
       {pose.corte > 0 ? (
         <>
           {personagens.map((p, i) => (
-            <Retrato key={p.slug} p={p} i={i} corte={pose.corte} ps1={ps1} />
+            <Retrato key={i} p={p} i={i} corte={pose.corte} ps1={ps1} />
           ))}
           <p className="vs sel-vs pointer-events-none absolute left-1/2 top-[14%] z-20 -translate-x-1/2 text-[clamp(4rem,10vw,8rem)]" aria-label="contra">
             VS
@@ -130,7 +144,7 @@ function Andante({ p, i, pose, romData }) {
 }
 
 // Retrato de corpo, cruzando a tela do seu lado com o VS (estilo jogo de luta): PS1 bravo quando existe.
-function Retrato({ p, i, corte, ps1 }) {
+export function Retrato({ p, i, corte, ps1 }) {
   const lado = i === 0 ? -1 : 1;
   const src = ps1?.personagens?.[p.slug] ? ps1Portrait(p.slug, 'bravo', i === 0 ? 'a' : 'b') : retrato(p.slug);
   const sai = (1 - (1 - corte) ** 3) * 100;

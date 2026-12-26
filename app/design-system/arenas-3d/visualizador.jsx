@@ -21,11 +21,14 @@ export function Visualizador() {
   const [arrasta, setArrasta] = useState('girar');
   const [triangulos, setTriangulos] = useState(null);
   const [erro, setErro] = useState(null);
+  const congelar = useRef(null);
   const atual = useRef({});
 
-  // ?arena=…&vista=…&placar=1-0 abre direto no quadro que se quer conferir.
+  // ?arena=…&vista=…&placar=1-0&entrada=<segundos> abre direto no quadro que se quer conferir.
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
+    const e = Number.parseFloat(p.get('entrada') ?? '');
+    if (e >= 0) congelar.current = Math.min(e, 20);
     const w = /^([0-2])-([0-2])$/.exec(p.get('placar') ?? '');
     if (w) setWins([Number(w[1]), Number(w[2])]);
     const a = Object.hasOwn(ARENAS_3D, p.get('arena') ?? '') ? p.get('arena') : NOMES[1];
@@ -44,7 +47,7 @@ export function Visualizador() {
     if (!arena) return undefined;
     setErro(null);
     setTriangulos(null);
-    const a = new Arena3D(tela.current);
+    const a = new Arena3D(tela.current, { movimentoReduzido: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false });
     const aplicar = () => {
       cena.current = a;
       a.mostrar(atual.current.mostra);
@@ -52,7 +55,7 @@ export function Visualizador() {
       a.placar({ wins: atual.current.wins });
     };
     a.aoAbrir = () => { aplicar(); a.vista(atual.current.vista); setTriangulos(a.triangulos); };
-    a.carregar(arena).catch(() => { if (!a.fim) setErro('O modelo não carregou. Rode npm run art:arenas3d.'); });
+    a.carregar(arena).then(() => { if (congelar.current != null && !a.fim) a.entrar({ congelar: congelar.current }); }).catch(() => { if (!a.fim) setErro('O modelo não carregou. Rode npm run art:arenas3d.'); });
     return () => { cena.current = null; a.dispose(); };
   }, [arena]);
 
@@ -85,6 +88,11 @@ export function Visualizador() {
           <Opcao ativa={mostra.beys} onClick={() => setMostra((m) => ({ ...m, beys: !m.beys }))}>Beys</Opcao>
           {arena !== 'prototipo' ? <Opcao ativa={mostra.bladers} onClick={() => setMostra((m) => ({ ...m, bladers: !m.bladers }))}>Bladers</Opcao> : null}
         </Grupo>
+        {arena !== 'prototipo' ? (
+          <Grupo titulo="Bladers">
+            <Button size="sm" variant="secondary" onClick={() => cena.current?.entrar()}>Ver a entrada</Button>
+          </Grupo>
+        ) : null}
         {arena !== 'prototipo' ? (
           <Grupo titulo={`Placar: ${wins.join(' a ')}`}>
             {['Ponto do P1', 'Ponto do P2'].map((nome, i) => (
