@@ -77,4 +77,7 @@ Há arte para os 39 chips, das 45 beys. As fontes são as fotos da Beyblade Wiki
 - **Falborg 2**: aprovada. Nunca virou brinquedo: a referência são os quadros do anime (episódio 35) e um do mangá; disco e motor completados com peças da Dranzer G.
 - **Zeus**: aprovada contra as três vistas montadas e a vista explodida da caixa; não há foto de lado, então as alturas vêm da caixa.
 - **Galeon 2 EG**: aprovada contra as duas fotos do anel, os quadros do anime, o disco e o motor.
+- **Draciel V**: aprovada contra as fotos de cada peça e montada.
+- **Draciel V2**: aprovada contra as treze vistas; o Fin Tector sai nas duas cores de adesivo das fotos.
+- **Dragoon V**: aprovada contra as dez vistas.
 - As outras: `npm run beys:fila`.
