@@ -4,7 +4,8 @@ import { useEffect, useRef } from 'react';
 import { cn } from 'cn';
 import { desenharEstadio } from '@/render/estadio-preview';
 import { cenario } from '@/content/cenarios';
-import { RANDOM_STAGE } from '@/game/select-state';
+import { cardArena } from '@/content/roster';
+import { RANDOM_STAGE, STAGE_COLS } from '@/game/select-state';
 
 // "Foto do lugar" (D-050): o estádio de verdade, chão do cenário e prato, com o mesmo desenho da batalha,
 // feito uma vez num canvas pequeno (e de novo se o card mudar de tamanho). Aleatória é um "?".
@@ -23,31 +24,45 @@ export function ArenaSwatch({ slug, className }) {
   return <canvas ref={canvas} aria-hidden="true" className={cn('block rounded-md', className)} />;
 }
 
-// Escolha da arena (D-023, D-039): cenários do anime, estádios do jogo de GBA e a Aleatória (a batalha sorteia).
-export function StageSelect({ stages, cursor }) {
+// Paisagem 4:3 do lugar (D-133); sem a ilustração, o desenho do estádio sobre o fundo escuro.
+function Paisagem({ slug, cards, className }) {
+  if (cards?.includes(slug)) return <img src={cardArena(slug)} alt="" className={cn('h-full w-full object-cover', className)} />;
+  return (
+    <span className={cn('relative block h-full w-full overflow-hidden bg-tinta-3', className)}>
+      {/* Fora do fluxo: o canvas muda de tamanho sozinho e, no fluxo, esticaria o quadro em laço. */}
+      <span className="absolute inset-y-0 left-1/2 aspect-square -translate-x-1/2">
+        <ArenaSwatch slug={slug} className="absolute inset-0 h-full w-full" />
+      </span>
+    </span>
+  );
+}
+
+// Escolha da arena (D-023, D-039, D-133): a paisagem do lugar em destaque e, embaixo, as miniaturas dos cenários do
+// anime, dos estádios do jogo de GBA e da Aleatória (a batalha sorteia).
+export function StageSelect({ stages, cursor, cards, onPick }) {
   const atual = stages[cursor];
   const info = atual === RANDOM_STAGE ? null : cenario(atual);
   return (
-    <div className="grid gap-5">
-      <h2 className="cartela text-center text-4xl uppercase">Escolha a arena</h2>
-      <ul className="grid grid-cols-6 gap-3" role="listbox" aria-label="Arenas">
-        {stages.map((slug, i) => {
-          const foco = i === cursor;
-          const nome = slug === RANDOM_STAGE ? 'Aleatória' : cenario(slug)?.nome ?? slug;
-          return (
-            <li key={slug} role="option" aria-selected={foco} className={cn('sel-card grid gap-1.5 p-2', foco && 'sel-cursor outline outline-4 outline-chamada text-chamada')} data-foco={foco}>
-              <ArenaSwatch slug={slug} className="aspect-square w-full" />
-              <span className="line-clamp-2 text-center text-xs font-extrabold uppercase text-papel">{nome}</span>
-            </li>
-          );
-        })}
+    <div className="grid justify-items-center gap-4">
+      <h1 className="cartela text-center text-3xl uppercase">Escolha a arena</h1>
+      <figure className="sel-lugar relative overflow-hidden" aria-live="polite">
+        <Paisagem key={atual} slug={atual} cards={cards} className="sel-lugar-arte" />
+        <figcaption className="sel-lugar-legenda absolute inset-x-0 bottom-0 px-5 pb-3 pt-12">
+          <p className="cartela text-3xl uppercase leading-tight">{info?.nome ?? 'Aleatória'}</p>
+          <p className="text-base font-semibold">
+            {info ? [info.origem, info.regra].filter(Boolean).join(' · ') : 'A batalha sorteia um cenário do anime.'}
+          </p>
+        </figcaption>
+      </figure>
+      <ul className="grid w-full gap-2" style={{ gridTemplateColumns: `repeat(${STAGE_COLS}, minmax(0, 1fr))` }} role="listbox" aria-label="Arenas">
+        {stages.map((slug, i) => (
+          <li key={slug} role="option" aria-selected={i === cursor} aria-label={slug === RANDOM_STAGE ? 'Aleatória' : cenario(slug)?.nome ?? slug}>
+            <button type="button" tabIndex={-1} onClick={() => onPick?.(i)} className="sel-mini block aspect-[4/3] w-full overflow-hidden" data-foco={i === cursor}>
+              <Paisagem slug={slug} cards={cards} />
+            </button>
+          </li>
+        ))}
       </ul>
-      <div key={atual} className="sel-pop grid min-h-20 justify-items-center gap-1 text-center" aria-live="polite">
-        <p className="cartela text-3xl uppercase">{atual === RANDOM_STAGE ? 'Aleatória' : info?.nome}</p>
-        <p className="text-base font-semibold text-texto-2">
-          {atual === RANDOM_STAGE ? 'A batalha sorteia um cenário do anime.' : [info?.origem, info?.regra].filter(Boolean).join(' · ')}
-        </p>
-      </div>
     </div>
   );
 }

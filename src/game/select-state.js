@@ -7,20 +7,24 @@ export const RANDOM_STAGE = 'aleatoria';
 // Última opção do carrossel de quem tem mais de uma bey: a batalha sorteia uma do personagem (D-047).
 export const RANDOM_BEY = 'aleatoria';
 
+// Miniaturas por linha na escolha de arena.
+export const STAGE_COLS = 6;
+
 const emptySlot = (cursor = 0) => ({ step: 'character', cursor, character: null, randomPick: false, beyCursor: 0, bey: null });
 
 // characters: lista de { slug }; beysOf(slug) → lista de slugs de bey (a primeira é a padrão); a Aleatória
 // entra no fim de quem tem mais de uma.
 // mode (D-005): 'versus' (P2 pode entrar), 'cpu' e 'treino' (P1 escolhe o adversário, P2 não entra) e
 // 'arcade' (P1 escolhe só o próprio personagem e bey; os oponentes vêm da escada de src/game/arcade.js).
+// rows: cards em cada linha, centradas (ex.: [3, 4, 4]); sem isso, linhas cheias de `cols`.
 // stages: lista de slugs de arena na ordem da grade (cenários do anime e rom-0…rom-5); a Aleatória entra no fim.
 export const defaultStages = (romCount = 6) => Array.from({ length: romCount }, (_, i) => `rom-${i}`);
-export function createSelect({ characters, beysOf, stages = defaultStages(), cols = 6, mode = 'versus' }) {
+export function createSelect({ characters, beysOf, stages = defaultStages(), cols = 6, mode = 'versus', rows = null }) {
   return {
     characters: characters.map((c) => c.slug),
     beys: Object.fromEntries(characters.map((c) => [c.slug, withRandomBey(beysOf(c.slug) ?? [])])),
     stages: [...stages, RANDOM_STAGE],
-    cols,
+    rows: rows ?? linhasCheias(characters.length + 1, cols),
     mode,
     slots: [emptySlot(0), emptySlot(Math.min(1, characters.length - 1))],
     p2: 'none',
@@ -30,6 +34,8 @@ export function createSelect({ characters, beysOf, stages = defaultStages(), col
     exit: false,
   };
 }
+
+const linhasCheias = (total, cols) => Array.from({ length: Math.ceil(total / cols) }, (_, i) => Math.min(cols, total - i * cols));
 
 const withRandomBey = (ids) => (ids.length > 1 ? [...ids, RANDOM_BEY] : ids);
 
@@ -59,9 +65,22 @@ function moveCursor(s, cursor, dir) {
   const n = cardCount(s);
   if (dir === 'left') return (cursor - 1 + n) % n;
   if (dir === 'right') return (cursor + 1) % n;
-  if (dir === 'up') return cursor - s.cols >= 0 ? cursor - s.cols : cursor;
-  if (dir === 'down') return Math.min(n - 1, cursor + s.cols);
+  if (dir === 'up') return trocarLinha(s.rows, cursor, -1);
+  if (dir === 'down') return trocarLinha(s.rows, cursor, 1);
   return cursor;
+}
+
+// Sobe ou desce para o card mais perto na tela: as linhas são centradas e podem ter tamanhos diferentes.
+// Na primeira e na última linha, fica onde está.
+function trocarLinha(rows, cursor, passo) {
+  let linha = 0;
+  let inicio = 0;
+  while (cursor >= inicio + rows[linha]) inicio += rows[linha++];
+  const alvo = rows[linha + passo];
+  if (!alvo) return cursor;
+  const x = cursor - inicio + (alvo - rows[linha]) / 2;
+  const coluna = Math.max(0, Math.min(alvo - 1, Math.ceil(x - 0.5)));
+  return (passo > 0 ? inicio + rows[linha] : inicio - alvo) + coluna;
 }
 
 // Depois de cada confirmação: libera a CPU para o P1 ou passa para a escolha de arena.
@@ -104,6 +123,7 @@ export function reduceSelect(s, player, action, rng = Math.random) {
     const total = s.stages.length;
     if (action === 'left') return { ...s, stageCursor: (s.stageCursor - 1 + total) % total };
     if (action === 'right') return { ...s, stageCursor: (s.stageCursor + 1) % total };
+    if (action === 'up' || action === 'down') return { ...s, stageCursor: trocarLinha(linhasCheias(total, STAGE_COLS), s.stageCursor, action === 'up' ? -1 : 1) };
     if (action === 'confirm') {
       // Aleatória: sorteia aqui, entre os cenários do anime, para a entrada mostrar o mesmo lugar da batalha.
       // Sem cenário na lista (só estádios do GBA), fica para a batalha sortear.

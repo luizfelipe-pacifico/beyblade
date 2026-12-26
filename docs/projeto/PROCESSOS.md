@@ -69,17 +69,17 @@ Vale para o elenco do G-Revolution (D-100). O login é do usuário; a sessão us
 
 **Em paralelo:** um personagem por sessão, cada uma com sua ficha e sua conversa no ChatGPT. Quem mexe em `scripts/blender/*.py` avisa as outras e roda `npm run art:prova`. O comando de gerar entra sozinho numa fila entre os terminais (D-100). Enquanto espera, adiantar documento, teste ou a próxima pergunta.
 
-## Card do personagem (3:4)
+## Cards da seleção: blader (3:4), arena (4:3) e bey (1:1)
 
-Começa só com o modelo 3D aprovado.
+Começa só com o modelo 3D aprovado, ou quando o usuário pedir (D-133). Com o jogo no ar:
 
-1. **Foto:** pose de lançamento, enquadrada em 3:4, com cabelo e mãos inteiros dentro do quadro.
+1. **Foto:** `npm run art:cards:fotos [-- <slug>]` (pose de lançamento, cabelo e mãos inteiros), `npm run art:cards:arenas [-- <arena>]` (cenário sem beys nem bladers) ou `npm run art:cards:beys [-- <slug>]`. A bey não passa pelo Gemini: vá direto ao passo 5.
 2. **Gemini:** abrir `gemini.google.com` no Chrome do usuário, com a conta dele já aberta (o login é com ele), e anexar a foto já em 3:4.
-3. **Pedido:** "Melhore a qualidade desta imagem de um personagem original de jogo. Ajuste luz, sombras, contorno e acabamento. Mantenha o rosto, o cabelo, a roupa, as cores, a pose e o enquadramento 3:4. Não acrescente texto, logotipo nem personagens."
+3. **Pedido:** redesenhar em ilustração de anime com acabamento de arte de jogo (traço limpo, sombra em 2 ou 3 tons, luz de recorte), mantendo rosto, cabelo, roupa, cores, pose, enquadramento e cor de fundo; sem texto, logotipo, moldura nem outros personagens. Na arena: fundo de anime pintado, mesma câmera e mesmos elementos, **sem o placar**, com uma frase dizendo que lugar é. Os seguintes vão na **mesma conversa** ("faça o mesmo com este outro"), para o conjunto ter um traço só; em conversa nova, anexe um card pronto como referência de estilo.
 4. **Conferir:** mesma identidade da foto, mãos corretas, sem texto, proporção 3:4. Se mudou o personagem, pedir de novo.
-5. **Baixar e aplicar** como imagem do card, e ver no jogo ao lado dos outros cards.
+5. **Baixar e aplicar:** copiar para `assets-usuario/cards/bladers/<slug>.jpeg` ou `arenas/<slug>.jpeg` e rodar `npm run art:cards` (WebP sem perdas em `public/cards/`). Ver no jogo ao lado dos outros.
 
-Estado: definido pelo usuário e ainda não executado. Ajustar na primeira vez.
+Aprendido na primeira vez (2026-12-26): cerca de 50 s por imagem; a conta gratuita parou depois de 9 imagens; o Chrome precisa ficar **visível**, porque com a janela coberta a página do Gemini não desenha a conversa; e um Blender por vez, porque dois mais o Chrome esgotaram a memória.
 
 ## Correção de bug
 

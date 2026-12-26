@@ -2,9 +2,33 @@
 
 .sel-palco {
   background:
-    radial-gradient(ellipse 60% 55% at 50% 0%, rgb(255 255 255 / 0.10), transparent 70%),
-    radial-gradient(ellipse 90% 60% at 50% 110%, rgb(79 168 255 / 0.18), transparent 60%),
-    linear-gradient(180deg, #070a18 0%, var(--tinta) 45%, #050712 100%);
+    radial-gradient(ellipse 45% 50% at 50% 42%, rgb(255 255 255 / 0.10), transparent 70%),
+    linear-gradient(180deg, transparent 55%, rgb(5 7 18 / 0.75) 100%),
+    linear-gradient(100deg, color-mix(in srgb, var(--p1) 42%, var(--tinta)) 0%, var(--tinta) 38%, var(--tinta) 62%, color-mix(in srgb, var(--p2) 42%, var(--tinta)) 100%);
+}
+
+/* Duas faixas diagonais que separam o lado do P1 do lado do P2 (D-133). */
+.sel-divisa {
+  background:
+    linear-gradient(100deg, transparent 23%, color-mix(in srgb, var(--p1) 30%, transparent) 23% 23.6%, transparent 23.6% 76.4%, color-mix(in srgb, var(--p2) 30%, transparent) 76.4% 77%, transparent 77%);
+}
+
+/* Placa do personagem: fundo opaco inclinado, com a borda na cor do jogador. */
+.sel-placa {
+  background: linear-gradient(90deg, var(--tinta) 0 88%, transparent 100%);
+  border-left: 6px solid var(--luz);
+}
+.sel-placa[data-direita='true'] {
+  background: linear-gradient(270deg, var(--tinta) 0 88%, transparent 100%);
+  border-left: 0;
+  border-right: 6px solid var(--luz);
+}
+.sel-barra {
+  background: var(--tinta-3);
+  overflow: hidden;
+}
+.sel-barra > span {
+  transition: transform var(--dur-ui) var(--ease-out);
 }
 
 /* Piso com reflexo, onde os personagens "pisam". */
@@ -29,17 +53,78 @@
   }
 }
 
-/* Card do elenco: moldura metálica com brilho que passa no foco. */
+/* Card do elenco (3:4): três linhas cabem na altura da janela, quatro cards na largura do centro. */
 .sel-card {
+  width: min(11.2vw, (100dvh - 17rem) / 4);
   background: linear-gradient(160deg, #3a4470 0%, #161d38 45%, #0d1226 100%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), inset 0 -2px 0 rgb(0 0 0 / 0.5);
-  transition: transform var(--dur-ui) var(--ease-out);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.22), 0 6px 14px rgb(0 0 0 / 0.5);
+  transition: transform var(--dur-ui) var(--ease-out), filter var(--dur-ui) var(--ease-out);
 }
 .sel-card[data-foco='true'] {
-  transform: translateY(-4px);
+  transform: scale(1.09);
+  z-index: 2;
 }
-.sel-card img {
-  filter: saturate(1.05) contrast(1.05);
+.sel-card[data-travado='true']:not([data-foco='true']) {
+  filter: brightness(0.62);
+}
+/* A arte vai até o joelho; no card pequeno, o quadro fecha no rosto e no lançador. */
+.sel-card-arte {
+  transform: scale(1.3);
+  transform-origin: 45% 18%;
+}
+.sel-card-nome {
+  background: linear-gradient(0deg, var(--tinta) 30%, transparent);
+}
+
+/* Escolha da arena: a paisagem 4:3 em destaque e as miniaturas embaixo (D-133). */
+.sel-lugar {
+  aspect-ratio: 4 / 3;
+  width: min(100%, (100dvh - 27rem) * 4 / 3);
+  box-shadow: 0 0 0 4px var(--papel), 0 18px 40px rgb(0 0 0 / 0.6);
+}
+.sel-lugar-arte {
+  animation: sel-lugar-troca 180ms var(--ease-out);
+}
+@keyframes sel-lugar-troca {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+.sel-lugar-legenda {
+  background: linear-gradient(0deg, var(--tinta) 45%, transparent);
+}
+@media (max-height: 800px) {
+  .sel-lugar {
+    width: min(100%, (100dvh - 23rem) * 4 / 3);
+  }
+  .sel-lugar + ul {
+    width: 78%;
+  }
+  .sel-lugar-legenda p {
+    font-size: 0.95rem;
+  }
+  .sel-lugar-legenda .cartela {
+    font-size: 1.35rem;
+  }
+}
+.sel-card-espera {
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%);
+}
+.sel-mini {
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.22);
+}
+.sel-mini[data-foco='true'] {
+  position: relative;
+  z-index: 1;
+  transform: scale(1.1);
+  box-shadow: 0 0 0 4px var(--chamada);
+}
+
+/* Quadro 1:1 da bey no carrossel. */
+.sel-bey-quadro {
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 50% 40%, #6d7ba8, var(--tinta-2) 78%);
 }
 
 /* Bey girando: folha de sprite da ROM (quadros 0 e 1 giram; o 2 é a bey parada). */
@@ -83,6 +168,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .sel-lugar-arte {
+    animation: none;
+  }
+  .sel-card,
+  .sel-barra > span {
+    transition: none;
+  }
   .sel-bey-sprite,
   .sel-bey-svg[data-girando='true'] {
     animation: none;

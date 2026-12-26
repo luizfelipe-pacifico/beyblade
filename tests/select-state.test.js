@@ -125,6 +125,9 @@ test('beysByCharacter groups by owner, keeps the roster default first and falls 
   const rom = { beys: { 'dranzer-f': { sprite: '/rom/beys/dranzer-f.png', frames: 3, frameSize: { width: 32 } } } };
   assert.equal(beyImage('dranzer-f@kai', generated, rom).src, '/rom/beys/dranzer-f.png');
   assert.deepEqual(beyImage('dranzer-f@kai', generated, null), { kind: 'svg', src: '/art/beys/dranzer-f.svg' });
+  // A foto do modelo 3D ganha das duas, só para quem tem.
+  assert.deepEqual(beyImage('dranzer-f@kai', generated, rom, ['dranzer-f']), { kind: 'foto', src: '/cards/beys/dranzer-f.webp' });
+  assert.equal(beyImage('dragoon-s', generated, null, ['dranzer-f']).kind, 'svg');
 });
 
 test('selectFeedback maps state changes to the fighting game menu sounds', async () => {
@@ -168,4 +171,34 @@ test('stage options list scenarios first and keep the random option last', () =>
   assert.deepEqual(s.stages, ['piscina-publica', 'rom-0', 'aleatoria']);
   s = play(s, [[0, 'confirm'], [0, 'confirm'], [0, 'confirm'], [0, 'confirm'], [0, 'confirm']]);
   assert.match(battleQuery(s), /arena=piscina-publica/);
+});
+
+test('up and down follow the centered rows of the fighting game grid', () => {
+  const dez = Array.from({ length: 10 }, (_, i) => ({ slug: `b${i}` }));
+  const grade = createSelect({ characters: dez, beysOf: () => ['x'], rows: [3, 4, 4] });
+  const de = (cursor, acao) => reduceSelect({ ...grade, slots: [{ ...grade.slots[0], cursor }, grade.slots[1]] }, 0, acao).slots[0].cursor;
+  // Linhas: 0-2, 3-6, 7-10 (a 10 é a Aleatória).
+  assert.deepEqual([3, 4, 5, 6].map((i) => de(i, 'down')), [7, 8, 9, 10]);
+  assert.deepEqual([7, 8, 9, 10].map((i) => de(i, 'up')), [3, 4, 5, 6]);
+  for (const i of [0, 1, 2]) {
+    assert.ok([3 + i, 4 + i].includes(de(i, 'down')), 'desce para um vizinho');
+    assert.equal(de(i, 'up'), i, 'na primeira linha não sai do lugar');
+  }
+  assert.ok([3, 4, 5, 6].every((i) => de(i, 'up') <= 2), 'todo card do meio alcança a primeira linha');
+  assert.equal(de(10, 'down'), 10);
+  assert.deepEqual(grade.rows.reduce((a, b) => a + b), cardCount(grade));
+});
+
+test('up and down walk the stage thumbnails by row and stop at the edges', () => {
+  const base = play(createSelect({ characters, beysOf, cols: 2, stages: Array.from({ length: 13 }, (_, i) => `a${i}`) }), [[0, 'confirm'], [0, 'confirm'], [0, 'confirm'], [0, 'confirm']]);
+  assert.equal(base.phase, 'stage');
+  assert.equal(play(base, [[0, 'down']]).stageCursor, 6);
+  assert.equal(play(base, [[0, 'up']]).stageCursor, 0);
+  assert.equal(play(base, [[0, 'right'], [0, 'down'], [0, 'up']]).stageCursor, 1);
+  assert.ok(play(base, [[0, 'down'], [0, 'down']]).stageCursor >= 12);
+});
+
+test('the grid rows hold the whole roster plus the random card', async () => {
+  const { roster, LINHAS_DA_GRADE } = await import('../src/content/roster.js');
+  assert.equal(LINHAS_DA_GRADE.reduce((a, b) => a + b), roster.length + 1);
 });

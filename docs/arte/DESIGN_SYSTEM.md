@@ -78,6 +78,8 @@ Direção "Abertura do Anime" ([D-022](../projeto/DECISIONS.md#d-022-direção-v
 | Barras do HUD | `gauge-bar.jsx` | 20 segmentos chapados; especial cheio vira amarelo e diz "Pronto" |
 | Fileira de rodadas | `round-row.jsx` | Uma linha que nunca quebra; rodada ganha na cor da fera de quem venceu |
 | Anúncio de finalização | `announcement.jsx` | Faixa amarela inclinada que entra por varredura (`role="status"`) |
+| Card do elenco | `character-select.jsx` | 3:4, moldura na cor do jogador e rótulo P1, P2 ou CPU; os dois no mesmo card dividem a moldura na diagonal; travado escurece e mantém o rótulo |
+| Placa do blader | `ficha-blader.jsx` | Nome, bey, tipo e quatro atributos em barras, com borda na cor do jogador |
 | Seleção versus | `versus-select.jsx` | Cada metade no campo da fera do jogador; navega por controle e teclado (`src/hooks/use-menu-nav.js`) |
 
 Cuidados descobertos:

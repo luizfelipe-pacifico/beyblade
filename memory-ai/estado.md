@@ -21,7 +21,7 @@ Atualizado em 2026-12-26. Reescreva a cada tarefa; o histórico fica no git.
 ## Falta
 
 - Personagem 3D na tela de batalha (`clipeDoAngulo` ainda não está ligado).
-- Card 3:4 pelo Gemini (o login é do usuário), depois do modelo aprovado.
+- Seleção estilo Street Fighter 6 (D-133): os 10 cards 3:4 e as 37 fotos de bey prontos. Paisagens 4:3 das arenas: faltam lago-baikal, prato-de-gelo-final, praia-de-treino, estadio-bega e arena-champions (fotos em `temp/cards/arenas/`, esteira em `PROCESSOS.md`).
 - Medir na GPU integrada, no Electron e com o DualShock 4.
 - Cachecol, trança e jaqueta aberta: molas testadas só com números; nenhum original usa ainda para ver na tela.
 - Barra da camisa ainda amassa um pouco sobre a coxa levantada no lançamento.

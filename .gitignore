@@ -30,6 +30,8 @@ site/.image-cache/
 /public/video
 # Imagens do anime escolhidas pelo usuário e os retratos vetorizados delas (D-033): nunca no git
 /assets-usuario
+# Cards 3:4 dos bladers feitos no Gemini (D-133): só no PC do usuário, nunca no git
+/public/cards
 
 # Saída intermediária do Blender (D-059): regerada por npm run art:personagens3d
 /assets/3d/**/*.glb

@@ -29,6 +29,7 @@ export function Visualizador() {
     if (p.get('modo') in MODOS || p.get('modo') in PECAS_BEY) url.modo = p.get('modo');
     if (Object.hasOwn(ACABAMENTOS_BEY, p.get('acabamento') ?? '')) url.acabamento = p.get('acabamento');
     if (p.get('girar')) url.girando = true;
+    if (p.get('chao') === '0') url.chao = false; // sem o chão, para a foto do card (D-133)
     if (Object.hasOwn(VISTAS_BEY, p.get('vista') ?? '')) setVista(p.get('vista'));
     setEstado((e) => ({ ...e, ...url }));
     fetch('/3d/beys/index.json').then((r) => r.json()).then(({ beys }) => {

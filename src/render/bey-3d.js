@@ -127,7 +127,7 @@ export class Bey3D {
     }
     const { modo } = this.estado;
     for (const [n, g] of Object.entries(this.pecas)) g.visible = !(modo in PECAS_BEY) || modo === n;
-    this.chao.visible = modo === 'montada';
+    this.chao.visible = modo === 'montada' && this.estado.chao !== false;
     if (antes !== modo) this.vista(this.nomeVista);
   }
 

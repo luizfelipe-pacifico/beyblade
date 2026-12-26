@@ -28,6 +28,18 @@ Formato:
   - em GPU lenta a cena perde resolução, não quadros.
 - Consequências: a batalha em si continua na arena 2D.
 
+## D-133: seleção no estilo do Street Fighter 6, com cards do Gemini e fotos das beys 3D
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário; continua a D-023 e troca a "foto do lugar" da D-050 e a bey de topo do carrossel)
+- Contexto: o usuário quer a escolha dos bladers familiar para quem conhece o Street Fighter, com a imagem do blader no card, uma paisagem para reconhecer cada arena e a bey 3D no quadro da escolha da bey.
+- Decisão:
+  - grade centrada em linhas de 3, 4 e 4, blader de corpo inteiro em 3D de cada lado, lado do P1 vermelho e do P2 azul separados por diagonais, e uma placa com nome, bey, tipo e atributos. O card escolhido fica marcado depois de travar;
+  - **card do blader em 3:4** e **paisagem da arena em 4:3**, ilustrados no Gemini a partir de fotos dos nossos modelos 3D; **bey em 1:1**, foto do modelo 3D com fundo transparente;
+  - as imagens são renomeadas pelo slug e viram **WebP sem perdas**, na resolução original;
+  - ficam só no PC do usuário (`assets-usuario/cards/` e `public/cards/`), como os retratos (D-033). Sem elas, a tela usa a arte de antes.
+- Consequências: esteira em `PROCESSOS.md`. Modelo que mudar muito pede card novo; bey nova pede foto (`npm run art:cards:beys -- <slug>`).
+
 ## D-132: Arena Champions e placar em todas as arenas 3D
 
 - Data: 2026-12-26

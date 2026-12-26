@@ -15,6 +15,15 @@ export const roster = [
   { slug: 'robert-jurgen', beySlug: 'griffolyon', nome: 'Robert', fera: null, bey: 'Griffolyon', arteFera: 'griffolyon' },
 ];
 
+// Cards por linha na grade da seleção, centrados como no Street Fighter 6 (D-133); o último é o Aleatório.
+export const LINHAS_DA_GRADE = [3, 4, 4];
+
 export const retrato = (slug) => `/art/personagens/${slug}/retrato.svg`;
+// Card 3:4 da seleção (D-133): feito no Gemini a partir da foto do modelo 3D, só no PC do usuário.
+export const cardBlader = (slug) => `/cards/bladers/${slug}.webp`;
+// Paisagem 4:3 do cenário, para a escolha de arena.
+export const cardArena = (slug) => `/cards/arenas/${slug}.webp`;
+// Foto 1:1 da bey 3D, para o carrossel.
+export const cardBey = (slug) => `/cards/beys/${slug}.webp`;
 export const feraArte = (slug, pose = 'idle') => `/art/feras/${slug}/${pose}.svg`;
 export const beySprite = (beySlug) => `/art/beys/${beySlug}.svg`;

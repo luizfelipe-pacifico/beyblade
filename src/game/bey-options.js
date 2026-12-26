@@ -1,3 +1,4 @@
+import { cardBey } from '../content/roster.js';
 import { RANDOM_BEY } from './select-state.js';
 
 // Beys que cada personagem pode escolher no carrossel (D-023) e como desenhá-las.
@@ -19,11 +20,12 @@ export function beysByCharacter(generated, roster) {
   return groups;
 }
 
-// Vista de topo da bey: o sprite da ROM (folha de 3 quadros de 32x32: dois girando, um parado) quando
+// Arte da bey no carrossel: a foto 1:1 do modelo 3D, quando existe (D-133); senão, vista de topo: o sprite da ROM (folha de 3 quadros de 32x32: dois girando, um parado) quando
 // public/rom existe; senão, a arte vetorial da pesquisa.
-export function beyImage(id, generated, romData) {
+export function beyImage(id, generated, romData, cards = null) {
   if (id === RANDOM_BEY) return { kind: 'random' };
   const slug = generated?.[id]?.slug ?? id;
+  if (cards?.includes(slug)) return { kind: 'foto', src: cardBey(slug) };
   const rom = romData?.beys?.[slug];
   if (rom) return { kind: 'sprite', src: rom.sprite, frames: rom.frames, size: rom.frameSize.width };
   return { kind: 'svg', src: generated?.[id]?.sprite ?? `/art/beys/${slug}.svg` };
