@@ -9,7 +9,9 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { alturaDoPiso, ARENAS_3D, inclinacaoDoPiso, LUZ_BASE, vistaDa } from '../content/arenas-3d.js';
+import { retrato, roster } from '../content/roster.js';
 import { indice3d, modelo3d, PASTAS_3D } from '../content/personagens-3d.js';
+import { Placar3D } from './placar-3d.js';
 
 const DPR_MAX = 1.5;
 // Bey of the player and the opponent: position on the plan, in meters.
@@ -85,7 +87,8 @@ export class Arena3D {
 
   // The names of the materials come from scripts/blender/arenas/kit.py.
   preparar(o, base) {
-    let m = o.material;
+    if (o.name === 'placar') { this.quadroPlacar = new Placar3D(o); return; }
+    const m = o.material;
     if (/^(ceu|tela)/.test(m.name)) {
       o.material = new MeshBasicMaterial({ name: m.name, map: m.map, color: m.name === 'ceu' ? '#fff' : m.color, side: DoubleSide, fog: false, toneMapped: m.name !== 'ceu' });
       m.dispose();
@@ -118,6 +121,7 @@ export class Arena3D {
       this.preparar(o, slug === 'prototipo');
     });
     this.scene.add(this.arena);
+    this.placar({ bladers: BLADERS.map((b) => ({ nome: roster.find((r) => r.slug === b).nome, retrato: retrato(b) })) });
     this.arena.updateMatrixWorld(true);
     this.altura = this.arena.getObjectByName('arena')?.getWorldPosition(new Vector3()).y ?? 0;
     beys.forEach((b, i) => {
@@ -164,6 +168,11 @@ export class Arena3D {
     this.comBladers = bladers;
     for (const b of this.beys) b.visible = beys;
     for (const b of this.bladers) b.visible = bladers;
+  }
+
+  // The scoreboard of the place (D-132): { bladers: [{ nome, retrato }], wins } or only what changed.
+  placar(estado) {
+    this.quadroPlacar?.mostrar(estado);
   }
 
   // What dragging does: 'girar' or 'mover'. The other one is always on the right button and on Shift.

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ARENAS_3D, VISTAS_ARENA, vistasDa } from '@/content/arenas-3d';
+import { ROUNDS_TO_WIN } from '@/sim/constants';
 import { Arena3D } from '@/render/arena-3d';
 import { Abas3D } from '../abas-3d';
 
@@ -16,24 +17,28 @@ export function Visualizador() {
   const [arena, setArena] = useState(null);
   const [vista, setVista] = useState(null);
   const [mostra, setMostra] = useState({ beys: true, bladers: true });
+  const [wins, setWins] = useState([0, 0]);
   const [arrasta, setArrasta] = useState('girar');
   const [triangulos, setTriangulos] = useState(null);
   const [erro, setErro] = useState(null);
   const atual = useRef({});
 
-  // ?arena=…&vista=… abre direto no quadro que se quer conferir.
+  // ?arena=…&vista=…&placar=1-0 abre direto no quadro que se quer conferir.
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
+    const w = /^([0-2])-([0-2])$/.exec(p.get('placar') ?? '');
+    if (w) setWins([Number(w[1]), Number(w[2])]);
     const a = Object.hasOwn(ARENAS_3D, p.get('arena') ?? '') ? p.get('arena') : NOMES[1];
     setArena(a);
     setVista(vistasDa(a).includes(p.get('vista')) ? p.get('vista') : padrao(a));
   }, []);
 
   useEffect(() => {
-    atual.current = { vista, mostra, arrasta };
+    atual.current = { vista, mostra, arrasta, wins };
     cena.current?.mostrar(mostra);
     cena.current?.arrastar(arrasta);
-  }, [vista, mostra, arrasta]);
+    cena.current?.placar({ wins });
+  }, [vista, mostra, arrasta, wins]);
 
   useEffect(() => {
     if (!arena) return undefined;
@@ -44,6 +49,7 @@ export function Visualizador() {
       cena.current = a;
       a.mostrar(atual.current.mostra);
       a.arrastar(atual.current.arrasta);
+      a.placar({ wins: atual.current.wins });
     };
     a.aoAbrir = () => { aplicar(); a.vista(atual.current.vista); setTriangulos(a.triangulos); };
     a.carregar(arena).catch(() => { if (!a.fim) setErro('O modelo não carregou. Rode npm run art:arenas3d.'); });
@@ -79,6 +85,14 @@ export function Visualizador() {
           <Opcao ativa={mostra.beys} onClick={() => setMostra((m) => ({ ...m, beys: !m.beys }))}>Beys</Opcao>
           {arena !== 'prototipo' ? <Opcao ativa={mostra.bladers} onClick={() => setMostra((m) => ({ ...m, bladers: !m.bladers }))}>Bladers</Opcao> : null}
         </Grupo>
+        {arena !== 'prototipo' ? (
+          <Grupo titulo={`Placar: ${wins.join(' a ')}`}>
+            {['Ponto do P1', 'Ponto do P2'].map((nome, i) => (
+              <Button key={nome} size="sm" variant="secondary" disabled={wins.some((w) => w >= ROUNDS_TO_WIN)} onClick={() => setWins((w) => w.map((v, k) => v + (k === i)))}>{nome}</Button>
+            ))}
+            <Button size="sm" variant="secondary" onClick={() => setWins([0, 0])}>Zerar</Button>
+          </Grupo>
+        ) : null}
         <ul className="mt-auto space-y-1 text-sm text-texto-2">
           <li>Mouse: arraste para girar, botão direito para mover, roda para aproximar.</li>
           <li>Touchpad: arraste para girar, dois dedos para aproximar, Shift e arraste para mover.</li>
