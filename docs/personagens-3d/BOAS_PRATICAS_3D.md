@@ -25,6 +25,23 @@ O corpo completo caiu de cerca de 63 s para 17 s; o rascunho leva 8 s; uma cabe�
 6. **Do geral para o particular:** silhueta e proporção, depois volumes, depois sombra e detalhe. Detalhe em cima de forma errada é retrabalho.
 7. Mexeu no gerador? `npm run art:prova`: agora mede também quatro corpos sem roupa.
 
+## Base validada: comece daqui (D-121)
+
+`npm run art:novo` já abre a ficha com o que o usuário aprovou. Não refaça estas partes:
+
+| Parte | Padrão | Onde está |
+| --- | --- | --- |
+| Pernas, braços, nuca e costas | aprovados no Tyson, iguais para todos | gerador e `estilo` de `base-3d.json` |
+| Volume dos músculos | `definicao` 0,8, `coxa` 1,1 | `porte` de `base-3d.json` |
+| Crânio | 5,8 cabeças, rosto curto, nariz pequeno | `cranio` de `base-3d.json` |
+
+O que muda de um para outro, nesta ordem:
+
+1. **Rosto:** meça um quadro de frente do anime, anote só o que se vê em `rosto-referencia.json` e rode `ajustar:rosto -- <slug> --gravar`. Quadro de DVD em 720x480 está esticado: divida a largura por 1,125.
+2. **Expressão:** `rosto.repouso: "serio"` para quem não sorri, como o Kai; sem isso, sorriso de lado.
+3. **Cabelo:** poucas mechas grandes. No Kai e no Max, trocar muitas pontas finas (largura perto de 1) por poucas de 1,4 a 2 aproximou a silhueta do anime. A mecha entre os olhos termina em x perto de 0,2, para não cobrir um olho.
+4. **Camadas (D-122):** pele, olho e marcas, sobrancelha, cabelo, acessório. Confira a linha de camadas do `medir:rosto`.
+
 ## O que pedir ao Gemini
 
 O usuário quer as distâncias em **números** (D-119). Peça uma tabela, na referência e no nosso modelo, em fração da largura do rosto:

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { Vector3 } from 'three';
-import { MEDIDAS, MEDIDAS_CORPO, compararRosto, medirCorpo, medirRosto } from '../scripts/lib/rosto-medidas.js';
+import { MEDIDAS, MEDIDAS_CORPO, compararRosto, medirCorpo, medirRosto, sobrancelhaSobreCabelo } from '../scripts/lib/rosto-medidas.js';
 
 const v = (x, y, z = 0, osso = 'head') => ({ x, y, z, osso });
 const quadro = (material, x0, x1, y0, y1, osso) => [
@@ -69,4 +69,14 @@ test('the body is measured in widths of the face', () => {
   perto(m.pernas, 0.5);
   perto(m.cintura, 2 / 3);
   assert.ok(m.ombros > 2 && m.ombros < 2.6, `${m.ombros}`);
+});
+
+test('the ruler sees a brow drawn over the lock that should cover it (D-122)', () => {
+  const plano = (material, osso, z, lado = 1) => ({ material, tri: [[-lado, -lado], [lado, -lado], [0, lado]].map(([x, y]) => ({ x, y, z, osso })) });
+  const cabeca = (sobrancelha, mecha) => [plano('pele', 'head', 0), plano('raspado', 'face_sobrancelha_l', sobrancelha, 0.2), plano('cabelo', 'head', mecha)];
+  assert.equal(sobrancelhaSobreCabelo(cabeca(0.01, 0.005)), 1);
+  assert.equal(sobrancelhaSobreCabelo(cabeca(0.003, 0.005)), 0);
+  const solta = plano('cabelo', 'mecha_3', 0.02); // a loose lock, with its own bone, covers the brow
+  assert.equal(sobrancelhaSobreCabelo([...cabeca(0.01, 0.005), solta]), 0);
+  assert.equal(sobrancelhaSobreCabelo(cabeca(0.003, -0.01)), 0, 'the root inside the skull does not count');
 });

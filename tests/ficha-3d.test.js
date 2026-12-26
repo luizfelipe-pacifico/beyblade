@@ -16,6 +16,8 @@ test('a new character starts valid and does not share the base sheet', () => {
   const nova = novaFicha(base, 'Nova');
   assert.deepEqual(checarFicha('nova-pessoa', nova), []);
   assert.equal(nova.traje.emblema, null);
+  // The body and the places of the face the user approved (D-121) come with it.
+  assert.deepEqual([nova.porte, nova.estilo, nova.rosto], [base.porte, base.estilo, base.rosto]);
   nova.corpo.weight = 0.9;
   assert.notEqual(base.corpo.weight, 0.9);
 });

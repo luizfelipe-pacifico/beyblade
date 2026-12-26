@@ -1,7 +1,7 @@
 // `npm run medir:rosto -- <slug> [--corpo]`: the face in the terms of drawing, against the anime and the canon (D-117),
 // and with --corpo the proportions of the body, in widths of the face (D-118).
 import { access, readFile } from 'node:fs/promises';
-import { MEDIDAS, MEDIDAS_CORPO, cabecaDe, compararRosto, lerModelo, medirCorpo, medirRosto } from './lib/rosto-medidas.js';
+import { MEDIDAS, MEDIDAS_CORPO, cabecaDe, compararRosto, lerModelo, medirCorpo, medirRosto, sobrancelhaSobreCabelo } from './lib/rosto-medidas.js';
 
 const raiz = new URL('..', import.meta.url).pathname;
 const slugs = process.argv.slice(2).filter((a) => !a.startsWith('--'));
@@ -20,7 +20,9 @@ for (const slug of slugs) {
   const modelo = await lerModelo(arquivo);
   const linhas = compararRosto(medirRosto(cabecaDe(modelo)), referencias[slug]);
   if (arquivo.includes('/corpos/')) linhas.push(...compararRosto(medirCorpo(modelo), referencias[slug], MEDIDAS_CORPO));
+  const camadas = sobrancelhaSobreCabelo(modelo.partes);
   const n = (v) => v.toFixed(2).padStart(6);
   console.log(`\n${slug} (${arquivo.replace(raiz, '')})\n  nosso  anime cânone`);
   for (const l of linhas) console.log(` ${n(l.valor)} ${l.doAnime ? n(l.alvo) : '     -'} ${l.canone === undefined ? '     -' : n(l.canone)}  ${l.destoa ? 'DESTOA ' : '       '}${l.nome}`);
+  console.log(` ${n(camadas)}   0.00      -  ${camadas > 0.02 ? 'DESTOA ' : '       '}Sobrancelha por cima do cabelo (camadas, D-122)`);
 }

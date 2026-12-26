@@ -3,6 +3,7 @@
 // em meias larguras do rosto. `torto`: o canto esquerdo sobe isso a mais (sorriso de lado). `palpebra`: 0 aberta, 1 fechada. `fala`: a boca abre e fecha como quem conversa.
 export const EXPRESSOES = {
   neutro: { nome: 'Neutro', abre: 0, canto: [0.03, 0.02], torto: 0.06, sobrancelha: [0.04, -2], palpebra: 0.04 },
+  serio: { nome: 'Sério', abre: 0, canto: [0, 0], sobrancelha: [-0.02, 3], palpebra: 0.08 }, // rosto de descanso de quem não sorri (`rosto.repouso` na ficha)
   determinado: { nome: 'Determinado', abre: 0, canto: [0.02, 0.01], torto: 0.06, sobrancelha: [-0.03, 7], palpebra: 0.12 },
   esforco: { nome: 'Esforço', abre: 4, canto: [0.05, -0.03], sobrancelha: [-0.04, 10], palpebra: 0.22 },
   sorriso: { nome: 'Sorriso', abre: 5, canto: [0.06, 0.08], torto: 0.05, sobrancelha: [0.05, -3], palpebra: 0.1 },

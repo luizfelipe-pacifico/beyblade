@@ -132,6 +132,39 @@ export function medirRosto(partes) {
   };
 }
 
+/** Depth (z) of the triangles crossed by the line of sight at (x, y), seen from the front. */
+function cortes(tris, x, y) {
+  const saida = [];
+  for (const { tri: [p, q, s] } of tris) {
+    const d = (q.x - p.x) * (s.y - p.y) - (s.x - p.x) * (q.y - p.y);
+    if (Math.abs(d) < 1e-12) continue;
+    const i = ((x - p.x) * (s.y - p.y) - (s.x - p.x) * (y - p.y)) / d;
+    const j = ((q.x - p.x) * (y - p.y) - (x - p.x) * (q.y - p.y)) / d;
+    if (i >= 0 && j >= 0 && i + j <= 1) saida.push(p.z + (q.z - p.z) * i + (s.z - p.z) * j);
+  }
+  return saida;
+}
+
+/** Layers of the head (D-122): skin, then brow, then hair. Share of the brow drawn over a lock that should cover it.
+ * Takes the whole model: the loose locks have bones of their own and are not part of `cabecaDe`. */
+export function sobrancelhaSobreCabelo(partes) {
+  const sobrancelha = partes.filter(({ tri }) => tri.every((v) => v.osso.startsWith('face_sobrancelha')));
+  const cabelo = partes.filter((p) => p.material.startsWith('cabelo'));
+  const pele = partes.filter((p) => p.material === 'pele');
+  let [total, sobre] = [0, 0];
+  for (const { tri: [a, b, c] } of sobrancelha) {
+    for (const [u, v] of [[0.33, 0.33], [0.1, 0.1], [0.8, 0.1], [0.1, 0.8]]) {
+      const [x, y, z] = ['x', 'y', 'z'].map((e) => a[e] + (b[e] - a[e]) * u + (c[e] - a[e]) * v);
+      total += 1;
+      const mechas = cortes(cabelo, x, y);
+      if (mechas.some((h) => h > z)) continue; // covered, as it should be
+      const rosto = Math.max(-Infinity, ...cortes(pele, x, y));
+      if (rosto < z && mechas.some((h) => h > rosto)) sobre += 1;
+    }
+  }
+  return total ? sobre / total : 0;
+}
+
 /** Only for the bare body (`--corpo`): clothes hide the shoulder and the waist. */
 export function medirCorpo({ partes, juntas }) {
   const cabeca = cabecaDe({ partes });

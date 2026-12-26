@@ -75,6 +75,7 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ✅ Esteira dos personagens 3D: ficha em dados, prova em dois corpos, folhas de conferência, lançador e bey em superfície dura (D-083, D-084) e memória da IA em `memory-ai/` (D-086)
 - ✅ Expressões do rosto, cabelo e pano com mola e vento, pose de mostrar a bey e derrota surrada (D-089)
 - ✅ Forma dos personagens 3D por medida: rascunho em 8 s, ajuste automático do rosto e régua do corpo (D-118); corpo padrão aprovado no Tyson (D-119)
+- 🔄 Rosto e cabelo de todo o elenco, a partir da base validada (D-121) e em camadas (D-122); a roupa vem depois
 - 📋 Elenco 3D do G-Revolution fiel ao anime, um terminal por personagem (D-100; modelos só no PC do usuário)
 - 🔄 Personagens 3D do elenco do G-Revolution, gerados no Blender e guardados só no PC do usuário (D-085, D-100): o gerador tem estojo da bey e puxada do ripcord (D-080), punhos fechados (D-069), luz e sombra reais (D-070), roupa com caimento por simulação (D-073) e molas (D-080), costuras do molde (D-096, D-107) e lançador reto (D-076); falta cada personagem chegar à nota 9. O piloto Ravi saiu (D-109)
 - ✅ Os 10 personagens com suas beys, com a aparência do G-Revolution: retratos do PS1 e da Beyblade Wiki (D-005, D-040, D-046)

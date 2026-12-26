@@ -183,6 +183,8 @@ export class Personagem3D {
     // Medidos na pose de repouso, antes de qualquer clipe e da virada.
     modelo.updateMatrixWorld(true);
     this.rosto = new Expressao(modelo);
+    this.repouso = null; // rosto de descanso do personagem, no lugar do sorriso de lado
+    modelo.traverse((o) => { this.repouso ??= o.userData.repouso ?? null; });
     this.medirCabeca(modelo);
     this.balanco = new Balanco(modelo);
     this.scene.add(modelo);
@@ -355,7 +357,7 @@ export class Personagem3D {
       this.modelo.rotation.y = this.virada;
       const { expressao, surrado = 0 } = CLIPES[this.nome] ?? {};
       const parada = this.foto || this.movimentoReduzido;
-      this.rosto.aplicar(this.expressao ?? expressao, segundos, parada);
+      this.rosto.aplicar(this.expressao ?? (expressao && expressao !== 'neutro' ? expressao : this.repouso ?? expressao), segundos, parada);
       this.balanco.mover(parada ? 0 : segundos, this.vento);
       const sujo = this.sujo ?? surrado;
       this.surrado.value = parada ? sujo : this.surrado.value + (sujo - this.surrado.value) * Math.min(1, segundos * 4);

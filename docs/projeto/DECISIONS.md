@@ -15,6 +15,22 @@ Formato:
 
 ---
 
+## D-122: a cabeça é construída em camadas: pele, sobrancelha, cabelo
+
+- Data: 2026-12-26
+- Status: Aceita; a régua está pronta e a correção no gerador entra em seguida
+- Contexto: "em alguns personagens a sobrancelha é tão grande que passa por cima do cabelo, pense a construção 3D também em camadas". A sobrancelha ficava 1 cm à frente da pele, e a raiz das mechas mais perto dela que isso. Medido no corpo: Tala 14% da sobrancelha sobre o cabelo, Ray 5%, os outros 0.
+- Decisão: cada parte tem a sua camada, de dentro para fora: pele, olho e marcas, sobrancelha, cabelo, acessório. Uma parte nunca atravessa a camada de fora, nem quando a expressão a move. Vale também para a roupa.
+- Consequências: `medir:rosto` mostra quanto da sobrancelha passa sobre o cabelo (`sobrancelhaSobreCabelo`), com teste. A correção é no gerador, para todos, não na ficha.
+
+## D-121: corpo de todos, depois rosto e cabelo, depois roupa; o que foi aprovado vira a base
+
+- Data: 2026-12-26
+- Status: Aceita (complementa a D-115 e a D-119)
+- Contexto: "os corpos estão ficando excelentes"; terminados os corpos, o foco é rosto e cabelo fiéis, e por fim a roupa. "Sempre documente estes padrões bons, corretos e certos, para, se for criar outro personagem, fazer de uma base validada e terminar 5 vezes mais rápido."
+- Decisão: a ordem é corpo, rosto e cabelo, roupa, com todos os personagens em cada etapa. Todo padrão aprovado entra na hora em `base-3d.json` e na receita de `docs/personagens-3d/BOAS_PRATICAS_3D.md`.
+- Consequências: `art:novo` abre a ficha com o corpo aprovado no Tyson e um rosto de anime (antes, o corpo antigo). `rosto.repouso` dá a cada um a expressão de descanso.
+
 ## D-120: tudo o que o usuário pede vai para os documentos e para todos os terminais
 
 - Data: 2026-12-26

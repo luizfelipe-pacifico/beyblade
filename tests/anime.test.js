@@ -52,3 +52,11 @@ test('the soft shade of the muscles shows on the body and never on the face (D-1
   assert.ok(Number(rosto) <= 0.1, `face ${rosto}`);
   assert.ok(Number(corpo) >= 0.4, `body ${corpo}`);
 });
+
+test('the neck under the chin stays in the shade: the rim light left an orange blot below the ear', () => {
+  const pele = new MeshToonMaterial();
+  pele.name = 'pele';
+  const { fragmentShader } = compilar(anime(pele, { value: null }), 'toon');
+  const [recorte, sombra] = [fragmentShader.indexOf('outgoingLight += filete'), fragmentShader.lastIndexOf('sobQueixo)')];
+  assert.ok(recorte > 0 && sombra > recorte, 'the shade comes after the rim light, or the light undoes it');
+});

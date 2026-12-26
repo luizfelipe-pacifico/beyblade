@@ -3439,6 +3439,8 @@ def main():
     if RASCUNHO != 'rosto':  # to measure a face neither the shade nor the pose matters
         detalhe.pintar_vertices(corpo, rosto, ctx={**contexto_roupa(rig, cfg), 'so_corpo': so_corpo})
     corpo.name = args['slug']
+    if cfg.get('rosto', {}).get('repouso'):
+        rig['repouso'] = cfg['rosto']['repouso']  # the face at rest (src/content/expressoes.js)
     rig.name = f"{args['slug']}-rig"
     if RASCUNHO != 'rosto':
         medir_joelho(corpo, rig)

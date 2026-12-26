@@ -16,16 +16,16 @@
     }
   },
   "estilo": {
-    "perna": 1.13,
-    "braco_espessura": 0.8,
-    "tronco_largura": 0.82,
+    "perna": 1.29,
+    "braco_espessura": 0.9,
+    "tronco_largura": 0.86,
     "pe": 1.1,
-    "mao": 1.05,
+    "mao": 1.12,
     "dedo": 1.22,
-    "ombro": 1.2,
+    "ombro": 1.12,
     "quadril": 0.88,
-    "perna_espessura": 1.08,
-    "tronco_fundo": 0.76,
+    "perna_espessura": 0.88,
+    "tronco_fundo": 0.78,
     "postura": {
       "spine_01": 5,
       "spine_03": -1,
@@ -34,23 +34,37 @@
   },
   "cranio": {
     "cefalico": "mesocefalo",
-    "facial": "leptoprosopo",
-    "cabecas": 6.4,
-    "rosto": 0.88,
-    "gonio": 0.74,
-    "queixo": 0.2,
-    "pescoco": 0.135,
-    "avanco": -0.004,
+    "facial": "mesoprosopo",
+    "cabecas": 5.8,
+    "rosto": 0.78,
+    "gonio": 0.72,
+    "queixo": 0.18,
+    "pescoco": 0.12,
+    "avanco": -0.012,
     "fundo": 0.98,
     "nuca": 0.43,
     "topo": 1.1,
-    "angulo": -0.05,
-    "masseter": 0.35
+    "masseter": 0.1,
+    "maca": 0.2,
+    "nariz": 0.35,
+    "bochecha": 0.2,
+    "boca_sobe": 0.18
   },
   "roupa": {
     "folga": {
       "jaqueta": 0.55,
       "calca": 0.2
     }
+  },
+  "porte": {
+    "definicao": 0.8,
+    "peito": 1,
+    "pulso": 1,
+    "coxa": 1.1,
+    "justa": 0.8
+  },
+  "rosto": {
+    "olho_x": 0.62,
+    "boca": 1.2
   }
 }

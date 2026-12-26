@@ -7,8 +7,8 @@ export const BOTOES = {
   nariz: { campo: 'cranio.nariz_sobe', padrao: 0, passo: 0.03, faixa: [-0.1, 0.35] },
   altura: { campo: 'cranio.rosto', padrao: 0.88, passo: 0.03, faixa: [0.5, 1.05] },
   olho: { campo: 'rosto.olho_largura', padrao: 1, passo: 0.06, faixa: [0.7, 1.4] },
-  entre_olhos: { campo: 'rosto.olho_x', padrao: 0.52, passo: 0.03, faixa: [0.44, 0.64] },
-  largura_boca: { campo: 'rosto.boca', padrao: 1, passo: 0.1, faixa: [0.5, 2] },
+  entre_olhos: { campo: 'rosto.olho_x', padrao: 0.52, passo: 0.03, faixa: [0.44, 0.68] },
+  largura_boca: { campo: 'rosto.boca', padrao: 1, passo: 0.1, faixa: [0.4, 2] },
   maxilar: { campo: 'cranio.gonio', padrao: 0.74, passo: 0.04, faixa: [0.4, 0.95] },
   queixo: { campo: 'cranio.queixo', padrao: 0.2, passo: 0.04, faixa: [0.03, 0.4] },
 };

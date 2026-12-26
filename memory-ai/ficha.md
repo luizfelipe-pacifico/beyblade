@@ -59,6 +59,7 @@ Quem confere é `scripts/lib/ficha-3d.js`. "Piloto" é o valor de `base-3d.json`
 | `cranio.pescoco_fino` | Largura do pescoço acima dos ombros: 1 é o padrão, 0,76 no anime |
 | `porte.coxa`, `porte.panturrilha` | Volume do quadríceps e da panturrilha (1 = padrão); confira com `--corpo` (D-115) |
 | `porte.costas` | Abertura das costas da cintura à axila e trapézio (1 = padrão, D-119) |
+| `rosto.repouso` | Expressão de descanso (`serio` no Kai); sem isso, o sorriso de lado do `neutro` |
 | `cranio.nariz_sobe` | Sobe só o nariz; sem ele, o nariz acompanha 0,7 de `boca_sobe` |
 | `porte.cintura` | Largura da cintura (1 = padrão, pouco mais fina que o peito) |
 | `cabelo.tranca.curva` | Balanço da trança comprida (0 = reta, 1 = curva em S) |

@@ -36,3 +36,6 @@
 - **Vinco de veia na lateral do braço:** `max(0, x) ** 0.7` nasce com inclinação infinita e quebra a superfície. Use a rampa suave `entre`.
 - **Teste que não reprova o modelo antigo não protege:** o da nuca passava porque os bonecos tinham cabeça pequena. Daí o `prova-cabeca`.
 - **Deltoide posterior não é a lateral:** fica atrás do ombro, do lado das costas.
+- **Mancha clara no pescoço, embaixo da orelha:** era a luz de recorte, somada depois da sombra da pele em `src/render/anime.js`. Sombra que precisa vencer a luz vem por último.
+- **Régua do rosto e mecha solta:** `cabecaDe` só traz o que está preso à cabeça; as mechas têm osso próprio e ficam de fora. Para medir cabelo, use o modelo inteiro.
+- **Trava do gerador:** espera que termina por tempo não é trava concedida. Só edite `scripts/blender/*.py` depois de ver a trava no seu número.
