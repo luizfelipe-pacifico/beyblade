@@ -152,6 +152,7 @@ Há arte para os 39 chips, das 45 beys. As fontes são as fotos da Beyblade Wiki
 - **Master Dragoon**: um terço de anel repetido três vezes; as asas são uma parede em crescente (`asa` em `master_dragoon.py`, com alturas por ângulo). `scripts/lib/adesivos-sg.js` tem o selo de chip com a nossa fera e o rótulo da Right SG para as últimas Spin Gear.
 - **Dragoon Grip Attacker**: anel e base são um quarto repetido; os painéis da base são peles sobre o cone (`relevo` em `dragoon_grip_attacker.py`), com as covinhas na própria altura.
 - **Draciel Metal Ball Defenser**: moldura de oito lados pelo torno (`oito_lados`) e abas inclinadas; as duas bolas de aço são modeladas dentro das fendas da base.
-- **Faltam 4 das 45 jogáveis** (2026-12-26), em `npm run beys:fila`:
-  - Daichi: Gaia Dragoon; Tala: Wolborg 2; Bryan: Falborg; Lee: Galeon;
+- **Gaia Dragoon**: meio anel repetido a 180 graus; as saias descem da crista com `casca` (`gaia_dragoon.py`), o Sub-AR é translúcido (`subanel.alfa`) e as quatro bolas de aço ficam dentro dos copos da base.
+- **Faltam 3 das 45 jogáveis** (2026-12-26), em `npm run beys:fila`:
+  - Tala: Wolborg 2; Bryan: Falborg; Lee: Galeon;
 - **Na batalha:** nenhuma ainda. Os modelos só aparecem nas prévias do design system.
