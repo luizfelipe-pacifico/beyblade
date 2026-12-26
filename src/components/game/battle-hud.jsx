@@ -8,6 +8,7 @@ import { ROUND_SECONDS, ROUNDS_TO_WIN } from '@/sim/constants';
 import { golpesDaBey } from '@/content/golpes';
 import { useAjustes } from '@/hooks/use-ajustes';
 import { passosFeitos } from '@/sim/comandos';
+import { Girando } from './carregando';
 import { Sequencia } from './lista-golpes';
 import { ControlHint } from './pad-glyph';
 
@@ -178,6 +179,7 @@ function Comandos({ aparelho, sozinho }) {
 // Sem o vídeo neste computador (ou com movimento reduzido), a arte da fera entra por um instante.
 export function VideoEspecial({ fera, parado, volume = 0.9, onFim }) {
   const [semVideo, setSemVideo] = useState(parado || !fera);
+  const [esperando, setEsperando] = useState(true);
   const video = useRef(null);
   const fim = useRef(onFim);
   fim.current = onFim;
@@ -211,10 +213,13 @@ export function VideoEspecial({ fera, parado, volume = 0.9, onFim }) {
           ref={video}
           src={videoDaFera(fera)}
           playsInline
+          onPlaying={() => setEsperando(false)}
+          onWaiting={() => setEsperando(true)}
           onEnded={() => fim.current()}
           onError={() => setSemVideo(true)}
         />
       )}
+      {esperando && !semVideo ? <Girando className="absolute bottom-8">Acordando a fera bit</Girando> : null}
     </div>
   );
 }

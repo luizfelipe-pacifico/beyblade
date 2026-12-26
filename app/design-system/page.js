@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Kbd } from '@/components/ui/kbd';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { FeraField } from '@/components/game/fera-field';
+import { Girando, TelaCarregando } from '@/components/game/carregando';
 import { Contagem } from '@/components/game/contagem';
 import { FaixaTitulo } from '@/components/game/faixa-titulo';
 import { Locutor } from '@/components/game/locutor';
@@ -325,6 +326,16 @@ export default function DesignSystemPage() {
                 <div className="relative h-96 overflow-hidden bg-tinta-2">
                   <Contagem n={3} personagens={[{ slug: 'tyson-granger' }, { slug: 'kai-hiwatari' }]} />
                 </div>
+              </div>
+            </Sub>
+
+            <Sub titulo="Carregamento">
+              <div className="relative h-[42rem] overflow-hidden">
+                <TelaCarregando titulo="Carregando o jogo" etapa="Chamando os bladers" progresso={0.6} />
+              </div>
+              <div className="mt-6 flex flex-wrap items-center gap-8">
+                <Girando>Chamando Tyson</Girando>
+                <span className="esqueleto block h-32 w-24" role="img" aria-label="Esqueleto de um card" />
               </div>
             </Sub>
 

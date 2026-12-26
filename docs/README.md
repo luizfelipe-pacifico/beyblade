@@ -40,6 +40,7 @@ Para IA em sessão nova: comece por [`memory-ai/`](../memory-ai/README.md).
 - [`ART.md`](arte/ART.md): padrão visual dos SVGs, retratos e ícone
 - [`AUDIO.md`](arte/AUDIO.md): sons sintetizados e receitas
 - [`DESIGN_SYSTEM.md`](arte/DESIGN_SYSTEM.md): identidade, tokens e componentes
+- [`CARREGAMENTO.md`](arte/CARREGAMENTO.md): que tipo de espera pede qual indicador, onde cada um está e as dicas (D-150)
 
 ## Personagens 3D
 

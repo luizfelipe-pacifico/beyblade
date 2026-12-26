@@ -14,6 +14,9 @@ import { useSelectInput } from '@/hooks/use-select-input';
 import { selectFeedback } from '@/game/select-feedback';
 import { playVoice, uiSounds } from '@/audio/ui-sounds';
 import { BeyCarousel } from './bey-carousel';
+import { cenario3d } from '@/content/arenas-3d';
+import { aquecer } from '@/game/preparar';
+import { Arte, Girando, TelaCarregando } from './carregando';
 import { Emblema } from './emblema';
 import { FaixaTitulo } from './faixa-titulo';
 import { FichaBlader } from './ficha-blader';
@@ -26,18 +29,18 @@ import './select.css';
 const ARENAS = [...CENARIOS.map((c) => c.slug), ...defaultStages(ROM_STADIUMS)];
 
 // JSON gerado fora do git (public/rom, public/ps1): opcional; sem ele o jogo segue com a arte própria.
-function useJson(url) {
+function useJson(url, semArquivo = null) {
   const [data, setData] = useState(null);
   useEffect(() => {
     let vivo = true;
     fetch(url)
       .then((r) => (r.ok ? r.json() : null))
-      .then((d) => vivo && setData(d))
-      .catch(() => {});
+      .catch(() => null)
+      .then((d) => vivo && setData(d ?? semArquivo));
     return () => {
       vivo = false;
     };
-  }, [url]);
+  }, [url, semArquivo]);
   return data;
 }
 
@@ -45,8 +48,10 @@ function useJson(url) {
 export const useRomData = () => useJson('/rom/gba.json');
 // Retratos e feras bit do PS1 (public/ps1/ps1.json, D-040).
 export const usePs1Data = () => useJson('/ps1/ps1.json');
+// Sem os cards, uma lista vazia: `null` quer dizer que ainda está carregando.
+const SEM_CARDS = {};
 // Cards dos bladers (3:4) e das arenas (4:3), fora do git (D-133): os slugs que têm card, por tipo.
-export const useCards = () => useJson('/cards/index.json');
+export const useCards = () => useJson('/cards/index.json', SEM_CARDS);
 
 // Câmera da seleção, um pouco mais longe que a do corpo: o cabelo do Kai e do Lee passa do quadro normal (D-133).
 const QUADRO = { ossos: ['ball_l', 'ball_r'], acima: 0.9, distancia: 5, subir: 0 };
@@ -89,6 +94,17 @@ export function CharacterSelect({ onBattle, onExit, mode = 'versus' }) {
   useEffect(() => {
     if (s.exit) onExit?.();
   }, [s.exit, onExit]);
+
+  // Enquanto se escolhe a arena, os modelos da luta já vêm vindo (D-150); a arena só depois de o cursor parar nela.
+  const naArena = s.phase === 'stage';
+  const arenaEmFoco = naArena ? s.stages[s.stageCursor] : null;
+  const beysDaLuta = naArena ? s.slots.map((v) => String(v.bey ?? '').split('@')[0]).join() : '';
+  useEffect(() => { if (beysDaLuta) aquecer(beysDaLuta.split(',').filter((b) => cards?.beys?.includes(b)).map((b) => `/3d/beys/${b}.glb`)); }, [beysDaLuta, cards]);
+  useEffect(() => {
+    if (!cenario3d(arenaEmFoco)) return undefined;
+    const t = setTimeout(() => aquecer([`/3d/arenas/${arenaEmFoco}.glb`]), 350);
+    return () => clearTimeout(t);
+  }, [arenaEmFoco]);
 
   const irParaBatalha = useCallback(() => onBattle(battleQuery(s)), [onBattle, s]);
 
@@ -196,8 +212,10 @@ function Card({ i, s, ps1, cards, onPick }) {
     >
       {aleatorio ? (
         <span className="cartela grid h-full place-items-center text-6xl text-chamada">?</span>
+      ) : !cards ? (
+        <span className="esqueleto block h-full w-full" />
       ) : temCard ? (
-        <img src={cardBlader(c.slug)} alt="" className="sel-card-arte h-full w-full object-cover" />
+        <Arte src={cardBlader(c.slug)} alt="" className="sel-card-arte h-full w-full object-cover" />
       ) : (
         <img src={ps1?.personagens?.[c.slug] ? ps1Portrait(c.slug, 'normal', 'a') : retrato(c.slug)} alt="" className="h-full w-full object-cover object-top" />
       )}
@@ -278,6 +296,7 @@ function Lado({ jogador, s, cards, romData, ps1, flash }) {
               luz={cor}
               enquadramento={QUADRO}
               label={emFoco.nome}
+              espera={<Girando className={cn('absolute bottom-2 z-10', direita ? 'right-0' : 'left-0')}>Chamando {emFoco.nome}</Girando>}
               // Corpo inteiro: quando o carrossel das beys aparece em cima, o personagem encolhe para baixo dele.
               className={cn(
                 'sel-figura absolute bottom-0 max-h-[78vh] w-full max-w-[34rem] transition-[height] duration-300 ease-out motion-reduce:transition-none',
@@ -360,7 +379,7 @@ function Transicao({ onDone }) {
     const t = setTimeout(onDone, 400);
     return () => clearTimeout(t);
   }, [onDone]);
-  return <section aria-label="Preparando o Arcade" className="sel-palco h-dvh" />;
+  return <section aria-label="Preparando o Arcade" className="sel-palco relative h-dvh"><TelaCarregando titulo="Montando o torneio" /></section>;
 }
 
 function Dicas({ s }) {

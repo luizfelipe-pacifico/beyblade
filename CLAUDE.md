@@ -161,6 +161,7 @@ Atualize no mesmo commit da mudança (e crie novos arquivos quando surgir um ass
 - `docs/arte/ART.md`: padrão visual dos SVGs, retratos e ícone
 - `docs/arte/AUDIO.md`: sons sintetizados e receitas
 - `docs/arte/DESIGN_SYSTEM.md`: identidade, tokens e componentes
+- `docs/arte/CARREGAMENTO.md`: que tipo de espera pede qual indicador, onde cada um está e as dicas (D-150)
 - `docs/personagens-3d/ANIMACAO.md`: regras de animação (12 princípios de Thomas e Johnston, da Disney) e de luz, com lista de conferência
 - `docs/personagens-3d/ANATOMIA.md`: o que cada articulação faz, limites e como o script os respeita (D-082)
 - `docs/personagens-3d/BOAS_PRATICAS_3D.md`: como modelar melhor e mais rápido, com a pesquisa e as fontes (D-118)

@@ -3,6 +3,9 @@
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { pararMusica, tocarMusica } from '@/audio/music';
+import { ESPERA, seguraMais } from '@/game/carregamento';
+import { aquecer, prepararJogo } from '@/game/preparar';
+import { TelaCarregando } from './carregando';
 import { IntroVideo } from './intro-video';
 
 const SELECAO_KEY = 'bb:selecao';
@@ -30,7 +33,24 @@ export function GameShell({ children }) {
   const path = usePathname();
   // undefined até montar (sessionStorage só existe no cliente); true enquanto a abertura toca.
   const [intro, setIntro] = useState(undefined);
-  useEffect(() => setIntro(path === '/' && !introJaVista()), []);
+  // Abrindo o jogo pela tela inicial (D-150): a primeira pintura já é a tela de carregamento, vinda do servidor.
+  const [abrindo, setAbrindo] = useState(path === '/' ? { valor: 0, etapa: 'Abrindo a arena' } : null);
+  useEffect(() => {
+    setIntro(path === '/' && !introJaVista());
+    if (path !== '/') return undefined;
+    let vivo = true;
+    const inicio = performance.now();
+    prepararJogo((valor, etapa) => vivo && setAbrindo({ valor, etapa }))
+      .then(() => new Promise((r) => { setTimeout(r, seguraMais(performance.now() - inicio)); }))
+      .then(() => vivo && setAbrindo(null));
+    return () => { vivo = false; };
+  }, []);
+  // Com o jogo aberto, a seleção já vai esquentando enquanto o menu está na tela.
+  useEffect(() => {
+    if (abrindo) return undefined;
+    const t = setTimeout(() => aquecer(['/cards/index.json', '/rom/gba.json', '/ps1/ps1.json']), ESPERA.minimo);
+    return () => clearTimeout(t);
+  }, [abrindo]);
   const fimDaIntro = () => {
     try {
       sessionStorage.setItem(INTRO_KEY, '1');
@@ -40,17 +60,18 @@ export function GameShell({ children }) {
   // Trilha de cada tela; na batalha a própria tela troca para a faixa da rodada decisiva. Durante a
   // abertura em vídeo, o som é o do vídeo.
   useEffect(() => {
-    if (intro !== false) return pararMusica();
+    if (abrindo || intro !== false) return pararMusica();
     // Playlist de cada tela (D-055); a tela inicial abre com a música da abertura.
     const contexto = { '/': 'inicio', '/personagens': 'selecao', '/batalha': 'batalha' }[path] ?? 'menus';
     tocarMusica(contexto);
-  }, [path, intro]);
+  }, [path, intro, Boolean(abrindo)]);
 
   return (
-    <div className="h-dvh overflow-hidden bg-tinta">
+    <div className="relative h-dvh overflow-hidden bg-tinta">
       {/* A tela inicial só monta depois da abertura, para o botão que pula não confirmar a tela também. */}
-      <main className="relative h-full">{path === '/' && intro !== false ? null : children}</main>
-      {intro ? <IntroVideo onFim={fimDaIntro} /> : null}
+      <main className="relative h-full">{path === '/' && (abrindo || intro !== false) ? null : children}</main>
+      {abrindo ? <TelaCarregando titulo="Carregando o jogo" etapa={abrindo.etapa} progresso={abrindo.valor} /> : null}
+      {intro && !abrindo ? <IntroVideo onFim={fimDaIntro} /> : null}
     </div>
   );
 }

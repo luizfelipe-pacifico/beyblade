@@ -15,6 +15,14 @@ Formato:
 
 ---
 
+## D-150: todo carregamento tem um indicador próprio, e a tela cheia ensina o jogo
+
+- Data: 2026-12-26
+- Status: Aceita
+- Contexto: o usuário pediu uma tela cheia de carregamento com uma beyblade em flat design, inclinada para a frente e girando em laço, com frases que ensinam e o porquê de cada uma, e carregamento em todo o jogo, a partir de pesquisa. Também perguntou da barra de controles à direita: é da página de teste `/design-system/testar-controles`, que agora diz isso.
+- Decisão: tela cheia para o jogo e as cenas, com barra só quando há o que contar; chip girando para uma parte da tela; esqueleto para cards; busca antecipada na escolha da arena. Nada aparece antes de 0,3 s.
+- Consequências: tela ou espera nova segue [`CARREGAMENTO.md`](../arte/CARREGAMENTO.md). As dicas repetem regras do jogo: mudou a regra, mude a dica.
+
 ## D-147: a fera bit é o auge da luta, e o vídeo dela não se pula
 
 - Data: 2026-12-26

@@ -34,7 +34,7 @@ function resolverCor(cor) {
 // Personagem 3D (D-059). Sem modelo, sem WebGL ou enquanto carrega, mostra `fallback` (retrato ou sprite).
 // `clipe` e `virada` mudam a qualquer momento; `fase` (0–1) prende o clipe num ponto, como na caminhada.
 // `enquadramento` (ENQUADRAMENTOS) leva a câmera do corpo inteiro para uma peça de perto.
-export function Personagem3D({ slug, clipe = 'parado', fase = null, virada = 0, enquadramento = 'corpo', expressao = null, vento = 0, surrado = null, luz, className, style, fallback = null, label }) {
+export function Personagem3D({ slug, clipe = 'parado', fase = null, virada = 0, enquadramento = 'corpo', expressao = null, vento = 0, surrado = null, luz, className, style, fallback = null, espera = null, label }) {
   const canvas = useRef(null);
   const motor = useRef(null);
   const estado = useRef(null);
@@ -99,6 +99,7 @@ export function Personagem3D({ slug, clipe = 'parado', fase = null, virada = 0, 
   return (
     <>
       {pronto ? null : fallback}
+      {pronto ? null : espera}
       <canvas
         ref={canvas}
         role="img"

@@ -57,6 +57,7 @@ export function Teste({ tipo }) {
       </div>
       <aside className="grid content-start gap-4 overflow-y-auto bg-tinta-2 p-5">
         <h1 className="cartela text-3xl uppercase">Testar controles</h1>
+        <p className="text-base text-texto-2">Tela só para desenvolvimento: esta barra não existe no jogo. <a href="/" className="font-extrabold text-chamada underline">Ir para o jogo</a></p>
         <div className="grid gap-2">
           {Object.entries(TIPOS).map(([id, t]) => (
             <Button key={id} variant="secondary" disabled={Boolean(atual)} onClick={() => comecar(id)}>{t.nome}</Button>

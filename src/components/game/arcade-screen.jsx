@@ -11,6 +11,7 @@ import { advance, arenaDaLuta, currentFight, spendContinue } from '@/game/arcade
 import { clearLadder, loadLadder, saveLadder } from '@/game/arcade-storage';
 import { useSelectInput } from '@/hooks/use-select-input';
 import { uiSounds } from '@/audio/ui-sounds';
+import { Arte, TelaCarregando } from './carregando';
 import { Emblema } from './emblema';
 import { FaixaTitulo } from './faixa-titulo';
 import { ControlHint } from './pad-glyph';
@@ -96,7 +97,7 @@ export function ArcadeScreen({ etapa, resultado }) {
 
   const lutar = useCallback(() => router.push(`/batalha?${arcadeBattleQuery(ladder, beysOf, arena)}`), [ladder, beysOf, arena, router]);
 
-  if (!ladder) return <section className="sel-palco h-dvh" aria-busy="true" />;
+  if (!ladder) return <section className="sel-palco relative h-dvh"><TelaCarregando titulo="Montando o torneio" /></section>;
   const fight = currentFight(ladder);
   if (entrando && fight) {
     return <WalkIn personagens={[personagem(ladder.player), personagem(fight.character)]} romData={romData} arena={arena} onDone={lutar} />;
@@ -129,7 +130,7 @@ export function ArcadeScreen({ etapa, resultado }) {
               <li key={o.character} className={cn('sel-card flex items-center gap-4 px-3 py-2', atual && 'sel-cursor outline outline-4 outline-chamada text-chamada', vencido && 'opacity-40')}>
                 {temCard(c.slug) ? (
                   <span className="arc-rosto">
-                    <img src={cardBlader(c.slug)} alt="" />
+                    <Arte src={cardBlader(c.slug)} alt="" />
                   </span>
                 ) : (
                   <img src={retrato(c.slug)} alt="" className="h-12 w-12 rounded-full object-cover object-top" />

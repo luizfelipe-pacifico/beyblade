@@ -5,6 +5,7 @@ import { cn } from 'cn';
 import { desenharEstadio } from '@/render/estadio-preview';
 import { cenario } from '@/content/cenarios';
 import { cardArena } from '@/content/roster';
+import { Arte } from './carregando';
 import { FaixaTitulo } from './faixa-titulo';
 import { RANDOM_STAGE, STAGE_COLS } from '@/game/select-state';
 
@@ -27,7 +28,7 @@ export function ArenaSwatch({ slug, className }) {
 
 // Paisagem 4:3 do lugar (D-133); sem a ilustração, o desenho do estádio sobre o fundo escuro.
 function Paisagem({ slug, cards, className }) {
-  if (cards?.includes(slug)) return <img src={cardArena(slug)} alt="" className={cn('h-full w-full object-cover', className)} />;
+  if (cards?.includes(slug)) return <Arte src={cardArena(slug)} alt="" className={cn('h-full w-full object-cover', className)} />;
   return (
     <span className={cn('relative block h-full w-full overflow-hidden bg-tinta-3', className)}>
       {/* Fora do fluxo: o canvas muda de tamanho sozinho e, no fluxo, esticaria o quadro em laço. */}

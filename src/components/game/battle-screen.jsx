@@ -28,6 +28,8 @@ import { Button } from '@/components/ui/button';
 import { Announcement } from './announcement';
 import { FERAS_3D } from '@/content/feras-3d';
 import { FeraField } from './fera-field';
+import { seguraMais } from '@/game/carregamento';
+import { CarregandoCena, Girando } from './carregando';
 import { Contagem } from './contagem';
 import { AvisoDaJogada, FaixaDaRodada, NomeDoGolpe, PainelDaBatalha, VideoEspecial } from './battle-hud';
 import { Pausa } from './pausa';
@@ -41,6 +43,7 @@ const RESULT_LOCK_MS = 900;
 // Câmera lenta curta quando a fera sai (só no tempo do loop; a simulação continua determinística).
 const SLOW_MS = 900;
 const SLOW_RATE = 0.35;
+const GUARDANDO = 'Guardando a partida';
 const ESPERA_3D = 25_000; // depois disso, a batalha segue no desenho 2D
 const FERA_SAI_MS = 1000;
 const FERA_VOLTA_MS = 600;
@@ -100,6 +103,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     comBey(roster.find((r) => r.slug === p1) ?? roster[0], b1),
     comBey(roster.find((r) => r.slug === p2) ?? roster[1], b2),
   ];
+  const tipos = personagens.map((p) => p.tipo);
   const canvasRef = useRef(null);
   const [partida, setPartida] = useState(0);
   const [hud, setHud] = useState(null);
@@ -149,7 +153,8 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         renderer = new Batalha3D(canvasRef.current, { personagens: personagens.map((p) => ({ slug: p.slug, bey: p.beySlug, sprite: p.sprite })), perseguir: p2Maquina, movimentoReduzido: reduzMovimento });
         if (process.env.NODE_ENV === 'development') window.__cena = renderer;
         limite3d = setTimeout(() => cair(new Error('demorou para carregar')), ESPERA_3D);
-        renderer.carregar(cen?.slug).then(() => {
+        const inicioDaCarga = performance.now();
+        renderer.carregar(cen?.slug).then(() => new Promise((r) => { setTimeout(r, seguraMais(performance.now() - inicioDaCarga)); })).then(() => {
           clearTimeout(limite3d);
           if (!vivo) return;
           pronto = true;
@@ -444,6 +449,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         durationMs: Math.round(durationMs),
         rounds: s.rounds.map((r) => ({ winner: r.winner, finish: r.finish, points: r.winner ? 1 : 0 })),
       };
+      setSalvo(GUARDANDO);
       try {
         const res = await fetch('/api/matches', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
         setSalvo(res.ok ? 'Partida salva no histórico.' : 'A partida não entrou no histórico desta vez.');
@@ -557,7 +563,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     <div className="relative h-dvh overflow-hidden bg-tinta">
       {/* Canvas novo ao cair para o 2D: um canvas não troca de tipo de contexto. */}
       <canvas key={`${sem3d}-${partida}`} ref={canvasRef} className="absolute inset-0 h-full w-full transition-opacity duration-300" style={{ opacity: carregando ? 0 : 1 }} aria-label="Arena da batalha" role="img" />
-      {carregando ? <p className="cartela absolute left-1/2 top-1/2 w-fit -translate-x-1/2 -translate-y-1/2 text-center text-4xl uppercase" role="status">{cenarioNome || 'Preparando a arena'}</p> : null}
+      <CarregandoCena ativo={carregando} titulo={cenarioNome || 'Preparando a batalha'} arquivos={5} tipos={tipos} />
       {sem3d
         ? personagens.map((p, i) =>
             feraFase[i] && p.arteFera ? (
@@ -646,7 +652,7 @@ function Resultado({ personagens, fim, salvo, arcade, onArcade, onRevanche, onTr
               </div>
             </>
           )}
-          {salvo ? <p className="text-sm text-texto-2">{salvo}</p> : null}
+          {salvo === GUARDANDO ? <Girando>{salvo}</Girando> : salvo ? <p className="text-sm text-texto-2">{salvo}</p> : null}
         </div>
       </FeraField>
     </div>

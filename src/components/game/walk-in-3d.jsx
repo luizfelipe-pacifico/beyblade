@@ -5,6 +5,8 @@ import { cenario } from '@/content/cenarios';
 import { ENTRADA } from '@/game/entrada-3d';
 import { WALK_IN } from '@/game/walk-in';
 import { Arena3D } from '@/render/arena-3d';
+import { seguraMais } from '@/game/carregamento';
+import { CarregandoCena } from './carregando';
 import { Retrato } from './walk-in';
 
 const ESPERA = 15_000; // ms: depois disso, a entrada 2D assume
@@ -24,6 +26,7 @@ export default function Entrada3D({ personagens, modelos, ps1, arena, onDone, on
     let raf = 0;
     let cena = null;
     let andando = false;
+    const inicio = performance.now();
     const fim = () => { if (vivo) { vivo = false; onDone(); } };
     const falha = (erro) => { if (!vivo) return; console.warn('[3D] entrada 2D no lugar da 3D', erro); vivo = false; onFalha(); };
     const limite = setTimeout(() => falha(new Error('demorou para carregar')), ESPERA);
@@ -34,7 +37,7 @@ export default function Entrada3D({ personagens, modelos, ps1, arena, onDone, on
       });
       cena.controles.enabled = false;
       cena.aoAbrir = () => cena.vista('lugar');
-      cena.carregar(arena).then(() => {
+      cena.carregar(arena).then(() => new Promise((r) => { setTimeout(r, seguraMais(performance.now() - inicio)); })).then(() => {
         if (!vivo) return;
         clearTimeout(limite);
         if (cena.bladers.length < 2) return falha(new Error('faltou um personagem'));
@@ -69,7 +72,7 @@ export default function Entrada3D({ personagens, modelos, ps1, arena, onDone, on
   return (
     <section aria-label="Entrada na arena" className="sel-palco relative h-dvh overflow-hidden">
       <canvas ref={canvas} className="absolute inset-0 h-full w-full transition-opacity duration-300" style={{ opacity: pronta ? 1 : 0 }} role="img" aria-label={`${personagens.map((p) => p.nome).join(' e ')} chegam a: ${lugar}`} />
-      {pronta ? null : <p className="cartela absolute left-1/2 top-1/2 w-fit -translate-x-1/2 -translate-y-1/2 text-4xl uppercase" role="status">{lugar}</p>}
+      <CarregandoCena ativo={!pronta} titulo={lugar || 'Entrando na arena'} arquivos={3} />
       {corte > 0 ? (
         <>
           {personagens.map((p, i) => <Retrato key={i} p={p} i={i} corte={corte} ps1={ps1} />)}

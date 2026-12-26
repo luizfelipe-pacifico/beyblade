@@ -9,6 +9,7 @@ import { desenharEstadio } from '@/render/estadio-preview';
 import { WALK_IN, walkInPose } from '@/game/walk-in';
 import { faseDaCaminhada, viradaDoLado } from '@/content/personagens-3d';
 import { cenario3d } from '@/content/arenas-3d';
+import { CarregandoCena } from './carregando';
 import { Personagem3D, useModelos3d } from './personagem-3d';
 
 const Entrada3D = lazy(() => import('./walk-in-3d'));
@@ -21,10 +22,11 @@ export function WalkIn(props) {
   const [falhou, setFalhou] = useState(false);
   const falhar = useCallback(() => setFalhou(true), []);
   const { arena, personagens } = props;
-  if (!modelos) return <section aria-label="Entrada na arena" className="sel-palco h-dvh" />;
+  const espera = <section aria-label="Entrada na arena" className="sel-palco relative h-dvh"><CarregandoCena ativo titulo="Entrando na arena" arquivos={3} /></section>;
+  if (!modelos) return espera;
   const cabe = !falhou && cenario3d(arena) && personagens.every((p) => modelos.has(p.slug));
   if (!cabe) return <WalkIn2D {...props} />;
-  return <Suspense fallback={<section aria-label="Entrada na arena" className="sel-palco h-dvh" />}><Entrada3D {...props} modelos={modelos} onFalha={falhar} /></Suspense>;
+  return <Suspense fallback={espera}><Entrada3D {...props} modelos={modelos} onFalha={falhar} /></Suspense>;
 }
 
 // Entrada na arena (D-023, D-052): o estádio de verdade (o mesmo desenho da batalha, deitado como chão),

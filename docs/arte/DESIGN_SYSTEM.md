@@ -87,6 +87,8 @@ Direção "Abertura do Anime" ([D-022](../projeto/DECISIONS.md#d-022-direção-v
 | Placa do blader | `ficha-blader.jsx` | Nome, bey, tipo, triângulo de tipos e quatro atributos em barras, com borda na cor do jogador |
 | Seleção versus | `versus-select.jsx` | Cada metade no campo da fera do jogador; navega por controle e teclado (`src/hooks/use-menu-nav.js`) |
 
+Esperas usam `TelaCarregando`, `CarregandoCena`, `Girando` e `Arte` (`carregando.jsx`); qual usar em cada caso está em [`CARREGAMENTO.md`](CARREGAMENTO.md) (D-150).
+
 Os cinco do bloco da moldura vêm da pesquisa em [`JOGOS_BAKUTEN.md`](../referencias/JOGOS_BAKUTEN.md) (D-146) e usam `moldura.css`.
 
 Cuidados descobertos:
