@@ -12,6 +12,7 @@ Leia isto depois de um `/clear` ou em sessão nova, **antes** de mexer em person
 6. [`superficie-e-luz.md`](superficie-e-luz.md): textura, relevo, sombra, luz e quina viva das peças mecânicas.
 7. [`animacao.md`](animacao.md): clipes, quadros, juntas e física da roupa.
 8. [`armadilhas.md`](armadilhas.md): erros que já custaram rodadas, com a causa e a saída.
+9. [`docs/personagens-3d/BOAS_PRATICAS_3D.md`](../docs/personagens-3d/BOAS_PRATICAS_3D.md): a ordem de trabalho mais rápida e a pesquisa por trás dela.
 
 ## Como manter
 

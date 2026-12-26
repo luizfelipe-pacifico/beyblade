@@ -36,11 +36,13 @@ No limite de anexos do ChatGPT, siga este mesmo ciclo no Gemini e anote na nota 
 
 **Ordem de trabalho (D-115):** primeiro o corpo, o rosto e o cabelo, de short branco (`npm run art:personagens3d -- <slug> --corpo`), até a nota 8 no Gemini. Depois a roupa, separada, sobre o corpo aprovado. A pergunta da etapa do corpo cobre proporção, ombros, peito, abdome, braços, quadríceps, panturrilhas, mãos, pés, crânio, rosto e cabelo, e avisa que a falta de roupa é proposital.
 
+**Forma primeiro, em rascunho (D-118):** `ajustar:rosto` para quem tem medida do anime, `--rascunho` para a forma, `--corpo` só para conferir. Ordem completa em [`BOAS_PRATICAS_3D.md`](../personagens-3d/BOAS_PRATICAS_3D.md).
+
 **Referência realista (D-110, D-116),** em toda análise, desde a primeira:
 
 1. Procure na aba Imagens do Google "beyblade <nome> 3D render character" (ArtStation, figuras, esculturas). A busca de texto não acha.
 2. Em conversa nova no Gemini, envie uma imagem realista e duas do nosso modelo (corpo e rosto).
-3. Pergunte o que falta para a modelagem ficar mais real: caimento e dobras da roupa, tamanho dos braços, músculos, mechas, dentes e acessórios. Pergunte sempre também a proporção da cabeça com o corpo (rostos do queixo ao calcanhar, ombros em larguras de rosto) e o formato do crânio, do rosto, do maxilar, da bochecha e do queixo (D-111). Pergunte também que detalhes e texturas faltam (D-114) e se a boca aberta está grande demais (D-113). Peça medidas.
+3. Pergunte o que falta para a modelagem ficar mais real: caimento e dobras da roupa, tamanho dos braços, músculos, mechas, dentes e acessórios. Pergunte sempre também a proporção da cabeça com o corpo (rostos do queixo ao calcanhar, ombros em larguras de rosto) e o formato do crânio, do rosto, do maxilar, da bochecha e do queixo (D-111). Peça em **tabela de números** as distâncias do rosto: entre os olhos, olhos e nariz, olhos e boca, nariz e boca, boca e queixo (D-119, texto pronto em `docs/personagens-3d/BOAS_PRATICAS_3D.md`). Inclua uma captura de costas e uma de perfil. Pergunte também que detalhes e texturas faltam (D-114) e se a boca aberta está grande demais (D-113). Peça medidas.
    **Antes de enviar:** `npm run medir:rosto -- <slug> --corpo` sem nenhum DESTOA (D-117). Nota parada ou pedido que se contradiz: volte à régua, não à opinião.
 4. Ajuste para ficar muito fiel ao realista em volume e caimento, sem trocar peça, cor ou penteado do anime.
 5. Gere, confira no Chrome e envie de novo ao Gemini. Repita, anotando nota, avaliador e o que mudou.

@@ -20,6 +20,7 @@ export const ENQUADRAMENTOS = {
   corpo: { nome: 'Corpo' },
   rosto: { nome: 'Rosto', ossos: ['head'], acima: 0.1, distancia: 1.1, subir: 0 },
   camisa: { nome: 'Camisa', ossos: ['spine_02', 'spine_03'], acima: 0.03, distancia: 1.8, subir: 0.05 },
+  braco: { nome: 'Braço', ossos: ['upperarm_l', 'hand_l'], acima: 0.02, distancia: 1.5, subir: 0.05 },
   estojo: { nome: 'Estojo', ossos: ['estojo_tampa'], acima: 0, distancia: 0.7, subir: 0.1, vista: 270 },
   lancador: { nome: 'Lançador', ossos: ['hand_l', 'cordao'], acima: 0, distancia: 1.2, subir: 0.25, vista: 270 },
   bey: { nome: 'Bey', ossos: ['bey'], acima: 0, distancia: 0.8, subir: 0.2, vista: 270 },

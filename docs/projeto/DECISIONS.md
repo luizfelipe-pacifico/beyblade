@@ -15,6 +15,34 @@ Formato:
 
 ---
 
+## D-120: tudo o que o usuário pede vai para os documentos e para todos os terminais
+
+- Data: 2026-12-26
+- Status: Aceita (reforça a D-062 e a D-090)
+- Contexto: "tudo o que eu mandar sempre deve atualizar todos os documentos e terminais, sempre, nunca esqueça disso".
+- Decisão: todo pedido, correção ou aprovação do usuário entra nos documentos atingidos no mesmo commit **e** é avisado por mensagem às outras sessões ativas a que interessa, na hora, sem ele repassar.
+- Consequências: passo fixo no fim de todo pedido em `docs/projeto/PROCESSOS.md` e regra em `docs/projeto/EQUIPE.md`.
+
+## D-119: corpo padrão aprovado no Tyson; nuca reta, costas abertas e ombro com parte de trás
+
+- Data: 2026-12-26
+- Status: Aceita (complementa a D-115 e a D-117)
+- Contexto: o usuário viu um caroço atrás do pescoço que o Gemini não apontou, mandou uma foto de costas como referência de anatomia, pediu volume no deltoide posterior e no trapézio, aprovou as pernas ("ficaram perfeitas") e, depois da lapidação, o braço. Deu **nota 9 ao Tyson sem a camisa**.
+- Decisão:
+  - o corpo do gerador é o padrão de todos: **não mexer mais nas pernas nem no braço**; o que muda daqui em diante é a característica de cada personagem, na ficha;
+  - a nuca sobe das costas ao crânio em uma linha só;
+  - as costas abrem da cintura até a axila, o trapézio desce do pescoço ao ombro e o deltoide posterior fica **atrás** do ombro, nunca na lateral;
+  - o Gemini também mede: distância entre os olhos, dos olhos ao nariz e à boca, do nariz à boca, em números (`docs/personagens-3d/BOAS_PRATICAS_3D.md`).
+- Consequências: campo `porte.costas`; a prova do gerador mede quatro corpos sem roupa; enquadramento `braco` na prévia.
+
+## D-118: a forma se acerta por medida e em rascunho
+
+- Data: 2026-12-26
+- Status: Aceita (complementa a D-117)
+- Contexto: o usuário achou os ajustes lentos e difíceis e pediu pesquisa de boas práticas. O tempo ia em exportar animação e pintar textura para mudar só a forma, e em tentar números um a um com nota a cada vez.
+- Decisão: `npm run art:personagens3d -- <slug> --rascunho` para acertar a forma; `npm run ajustar:rosto -- <slug> [--gravar]` acha os números do rosto a partir das medidas do anime; a régua ganhou as proporções do corpo. Pesquisa, fontes e ordem de trabalho em `docs/personagens-3d/BOAS_PRATICAS_3D.md`.
+- Consequências: nada de dependência nova. `cranio.nariz_sobe` separa o nariz da boca. VRoid tem caminho no Linux, ao contrário do que a D-117 dizia, mas não compensa.
+
 ## D-117: distorção do rosto se mede com régua de desenho; ferramenta melhor pode entrar
 
 - Data: 2026-12-26

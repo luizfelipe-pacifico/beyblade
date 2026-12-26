@@ -796,7 +796,7 @@ test('limbs swell at the muscle and narrow at the joints', async () => {
         const biceps = braco(0.66, 0.78, 'pele');
         const largo = antebraco(0.2, 0.4);
         const medidas = `elbow ${(cotovelo * 1000).toFixed(1)}, biceps ${(biceps * 1000).toFixed(1)}, forearm ${(largo * 1000).toFixed(1)} mm`;
-        assert.ok(cotovelo > largo * 0.88 && cotovelo < largo * 1.08, `${slug}: elbow_${m}: ${medidas}`);
+        assert.ok(cotovelo > largo * 0.81 && /* the arm the user approved on Tyson (D-119) */ cotovelo < largo * 1.08, `${slug}: elbow_${m}: ${medidas}`);
         assert.ok(biceps > largo * 0.95 && biceps < largo * 1.18, `${slug}: biceps_${m}: ${medidas}`);
       }
       if (Number.isFinite(perna(0.25, 0.4))) assert.ok(perna(0.25, 0.4) > perna(0, 0.08) * 1.15 && perna(0.25, 0.4) > perna(0.75, 0.9) * 1.8, `${slug}: calf_${m} without a muscle`);
@@ -1221,5 +1221,57 @@ test('the mouth of a new character sits between the nose and the chin, not on th
     const { boca, nariz } = medirRosto(await cabecaDoModelo(`${PUBLICO}/3d/personagens/${slug}.glb`));
     assert.ok(boca > 0.54 && boca < 0.72, `${slug}: mouth at ${(boca * 100).toFixed(0)}% of the way to the chin`);
     assert.ok(nariz < boca - 0.12, `${slug}: nose at ${(nariz * 100).toFixed(0)}%, mouth at ${(boca * 100).toFixed(0)}%`);
+  }
+});
+
+// The bare body (`--corpo`) of the dummies, cut down the middle and seen from behind (D-119).
+async function corposDaProva() {
+  const { readdir } = await import('node:fs/promises');
+  const { lerModelo } = await import('../scripts/lib/rosto-medidas.js');
+  const pasta = `${PUBLICO}/3d/corpos`;
+  const nomes = (await readdir(pasta)).filter((f) => f.endsWith('.glb'));
+  assert.ok(nomes.length >= 4, 'the prova also makes the bare bodies');
+  return Promise.all(nomes.map(async (n) => ({ nome: n, ...(await lerModelo(`${pasta}/${n}`)) })));
+}
+const pontosNaAltura = (tris, y) => tris.flatMap(({ tri }) => tri.map((a, i) => [a, tri[(i + 1) % 3]])
+  .filter(([a, b]) => (a.y - y) * (b.y - y) < 0)
+  .map(([a, b]) => { const t = (y - a.y) / (b.y - a.y); return { x: a.x + t * (b.x - a.x), z: a.z + t * (b.z - a.z) }; }));
+
+test('the nape goes from the back up to the skull in one line, with no lump behind the neck (D-119)', async () => {
+  // Regression: the base of the bare neck stood 2 to 4 cm behind the back and came in again under the hair.
+  if (!process.env.MODELOS_3D) return;
+  for (const { nome, partes, juntas } of await corposDaProva()) {
+    const pele = partes.filter((p) => p.material === 'pele');
+    const pe = juntas.neck_01.y;
+    const fundo = (y) => Math.min(...pontosNaAltura(pele, y).filter((p) => Math.abs(p.x) < 0.012).map((p) => p.z));
+    const [baixo, alto] = [fundo(pe - 0.06), fundo(pe + 0.03)];
+    for (let d = -0.05; d < 0.03; d += 0.005) {
+      const reta = baixo + ((alto - baixo) * (d + 0.06)) / 0.09;
+      assert.ok(fundo(pe + d) > reta - 0.005, `${nome}: at ${(d * 1000).toFixed(0)} mm the nape stands ${((reta - fundo(pe + d)) * 1000).toFixed(0)} mm out`);
+    }
+  }
+});
+
+test('the back opens from the waist to the armpits and the shoulder has a back (D-119)', async () => {
+  // Regression: the trunk was as wide at the armpits as at the waist, and from the side the shoulder was flat behind.
+  if (!process.env.MODELOS_3D) return;
+  for (const { nome, partes, juntas } of await corposDaProva()) {
+    const [ombro, k] = [juntas.upperarm_l, juntas.upperarm_l.y / 1.215];
+    const pele = partes.filter((p) => p.material === 'pele');
+    const tronco = pele.filter(({ tri }) => tri.every((v) => /^spine/.test(v.osso)));
+    const largo = (h) => Math.max(...pontosNaAltura(tronco, ombro.y + h * k).map((p) => Math.abs(p.x)));
+    assert.ok(largo(-0.12) > largo(-0.23) * 1.06, `${nome}: ${largo(-0.12)} at the armpits, ${largo(-0.23)} at the waist`);
+    // Regression: the arm was a tube, as wide at the elbow as at the biceps.
+    const cotovelo = juntas.lowerarm_l;
+    const eixo = cotovelo.clone().sub(ombro);
+    const grosso = (t) => {
+      const ds = pele.flatMap(({ tri }) => tri).filter((v) => v.osso === 'upperarm_l').map((v) => ombro.clone().set(v.x, v.y, v.z).sub(ombro))
+        .map((d) => ({ t: d.dot(eixo) / eixo.lengthSq(), d })).filter((q) => Math.abs(q.t - t) < 0.05).map((q) => q.d.addScaledVector(eixo, -q.t).length());
+      return ds.reduce((a, b) => a + b, 0) / ds.length;
+    };
+    assert.ok(grosso(0.55) > grosso(0.93) * 1.06, `${nome}: biceps ${(grosso(0.55) * 1000).toFixed(1)} mm, elbow ${(grosso(0.93) * 1000).toFixed(1)} mm`);
+    const braco = pele.filter(({ tri }) => tri.some((v) => v.osso === 'upperarm_l'));
+    const tras = Math.min(...braco.flatMap(({ tri }) => tri).filter((v) => Math.abs(v.y - ombro.y) < 0.05 * k && v.x > ombro.x * 0.9).map((v) => v.z));
+    assert.ok(ombro.z - tras > 0.044 * k, `${nome}: the back of the deltoid is ${((ombro.z - tras) * 1000).toFixed(0)} mm behind the joint`);
   }
 });

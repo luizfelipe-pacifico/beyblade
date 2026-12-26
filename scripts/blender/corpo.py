@@ -28,7 +28,15 @@ def vestir_short(bm, osso, ordem, ctx):
     cortes += [((0, 0, barras[x]), lambda v, x=x: v.co.x * x > 0 and na_coxa(v)) for x in (-1, 1)]
     for f in bm.faces:
         f.material_index, f.smooth = pele, True
-    maos = lambda f: any((osso(v) or '').startswith(('hand_', 'thumb', 'index', 'middle', 'ring', 'pinky')) for v in f.verts)
+    da_mao = {}  # asked millions of times: the bone of a point does not change while it is cut
+
+    def maos(f):
+        for v in f.verts:
+            if v not in da_mao:
+                da_mao[v] = (osso(v) or '').startswith(('hand_', 'thumb', 'index', 'middle', 'ring', 'pinky'))
+            if da_mao[v]:
+                return True
+        return False
     for limite in (0.014, 0.011):
         finas = [e for e in bm.edges if e.calc_length() > limite and not any(maos(f) for f in e.link_faces)]
         bmesh.ops.subdivide_edges(bm, edges=finas, cuts=1, use_grid_fill=True)
@@ -42,7 +50,8 @@ def vestir_short(bm, osso, ordem, ctx):
     tronco, pernas = detalhe.sombra_dos_musculos(ctx), sombra_das_pernas(ctx)
     fundo = {v: (pernas if na_coxa(v) else tronco)(v.co) for v in bm.verts if not any(maos(f) for f in v.link_faces)}
     for v, f in fundo.items():
-        v.co -= v.normal * 0.0035 * ctx['porte']['definicao'] * f
+        raso = 0.2 if (osso(v) or '').startswith(('upperarm_', 'lowerarm_')) else 0.4  # carved deeper, a thin arm showed veins and the chest broke into patches of light
+        v.co -= v.normal * 0.0035 * raso * ctx['porte']['definicao'] * f
     for ponto, filtro in cortes:
         faces = [f for f in bm.faces if all(filtro(v) for v in f.verts)]
         geom = list(dict.fromkeys([e for f in faces for e in f.edges])) + list(dict.fromkeys([v for f in faces for v in f.verts])) + faces
@@ -59,14 +68,14 @@ def vestir_short(bm, osso, ordem, ctx):
         f.material_index = calca
     for v in vs:
         abre = max(0.0, min(1.0, (ctx['quadril'] - v.co.z) / (ctx['quadril'] - barras[1])))
-        v.co += v.normal * (0.013 + 0.02 * abre)
+        v.co += v.normal * (0.017 + 0.016 * abre)
     # Plain loose cloth: it bridges what is under it and never draws the body (D-115), also over a thick thigh.
     dentro = [v for v in vs if not v.is_boundary]
     for _ in range(140):
         bmesh.ops.smooth_vert(bm, verts=dentro, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     bm.normal_update()
     # The skin well inside the shorts is never seen: it goes, so it cannot come through.
-    escondida = [f for f in pano if f.is_valid and all(barras[1 if v.co.x > 0 else -1] + 0.03 < v.co.z < cintura - 0.03 for v in f.verts)]
+    escondida = [f for f in pano if f.is_valid and all(barras[1 if v.co.x > 0 else -1] + 0.03 < v.co.z < cintura - 0.018 for v in f.verts)]
     bmesh.ops.delete(bm, geom=escondida, context='FACES')
 
 

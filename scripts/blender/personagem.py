@@ -60,6 +60,7 @@ def cor(hexa):
     return (*lin, 1.0)
 
 
+RASCUNHO = None  # 'rascunho' or 'rosto': shape first, with no textures and one clip (D-118)
 LADRILHO = 0.24  # meters per texture tile on the clothes
 
 
@@ -70,7 +71,7 @@ def material(nome, cores, rugosidade=0.75):
     bsdf.inputs['Base Color'].default_value = cor(cores[0])
     bsdf.inputs['Roughness'].default_value = rugosidade
     mat.diffuse_color = cor(cores[0])
-    if nome in detalhe.TECIDO:
+    if nome in detalhe.TECIDO and not RASCUNHO:
         tipo, forca, relevo = detalhe.TECIDO[nome]
         rgb = lambda h: [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
         n = detalhe.N
@@ -301,7 +302,7 @@ def contexto_roupa(rig, cfg):
         'traje': traje,
         # Build: how marked the muscles are, volume of the upper chest, width of the wrist, and how much
         # of the chest shows through the shirt.
-        'porte': {'definicao': 1.0, 'peito': 1.0, 'pulso': 1.0, 'braco': 1.0, 'justa': 1.0, 'coxa': 1.0, 'panturrilha': 1.0, 'cintura': 1.0, **cfg.get('porte', {})},
+        'porte': {'definicao': 1.0, 'peito': 1.0, 'pulso': 1.0, 'braco': 1.0, 'justa': 1.0, 'coxa': 1.0, 'panturrilha': 1.0, 'cintura': 1.0, 'costas': 1.0, **cfg.get('porte', {})},
         'palma': lambda l: palma_do(rig, l),
         'tecido': cfg['roupa'].get('tecido', {}),
         'dobras': cfg['roupa'].get('dobras', {}),
@@ -606,9 +607,14 @@ def vestir(corpo, rig, cfg, mats):
         pesos = v[deform].items()
         return nomes.get(max(pesos, key=lambda e: e[1])[0]) if pesos else None
 
+    ctx['so_corpo'] = bool(cfg.get('so_corpo'))
     detalhe.esculpir_corpo(bm, osso, ctx)
     if cfg.get('so_corpo'):
-        corpo_nu_.vestir_short(bm, osso, ordem, ctx)
+        if RASCUNHO == 'rosto':  # only the head is measured
+            for f in bm.faces:
+                f.material_index, f.smooth = ordem.index('pele'), True
+        else:
+            corpo_nu_.vestir_short(bm, osso, ordem, ctx)
         bm.to_mesh(corpo.data)
         bm.free()
         return
@@ -823,6 +829,7 @@ class Cranio:
         # `bochecha`: soft cheek (0 lean, 1 chubby). It is not the jaw: it sits higher, between the cheekbone and the mouth.
         self.bochecha = q.get('bochecha', 0.0)
         self.sobe = q.get('boca_sobe', 0.0)  # raises the mouth, and the nose with it: on a short face they sat on the chin
+        self.nariz_sobe = q.get('nariz_sobe', 0.7 * self.sobe)  # the nose alone, when the drawing asks
         self.nariz = q.get('nariz', 1.0)  # how far the nose stands out: the anime draws it small
         self.maca = q.get('maca', 1.0)  # how hard the cheekbone and the hollow under it are: less is younger
         # By depth below the eyes (0) down to the chin (1): half width, front, back and the
@@ -831,6 +838,9 @@ class Cranio:
         self.t_larg = [(0, 1.02), (0.2, 1.0), (0.4, 0.97), (0.56 + a, g * 1.12), (0.67 + a, g * 1.02), (0.76 + a, g * 0.86), (0.86 + a * 0.6, (g + k) / 2 * 0.98), (0.93, k * 1.36), (0.97, k * 0.88), (1, k * 0.2)]
         if q.get('triangulo'):  # drawn face: from the cheek to the chin in one even V, with no corner to stick out
             self.t_larg = [(0, 1.02), (0.2, 1.01), (0.35, 0.975), (0.5, 0.905), (0.62, 0.795), (0.74, 0.635), (0.84, 0.47), (0.92, 0.315), (0.97, 0.19), (1, 0.06)]
+            # `gonio` and `queixo` do nothing here: a number below 1 sharpens the V, more and more down to the chin.
+            fino = 1 - float(q['triangulo'])
+            self.t_larg = [(t, v * (1 - fino * max(0.0, min(1.0, (t - 0.35) / 0.5)))) for t, v in self.t_larg]
         self.t_frente = [(0, f * 0.96), (0.35, f * 0.965), (0.6, f * 0.966), (0.7, f * 0.95), (0.8, f * 0.9), (0.92, f * 0.862), (0.97, f * 0.815), (1, f * 0.735)]  # the lower third goes back: level with the brow, the jaw looked pushed out
         # The sides of the face go down almost straight to the corner of the jaw (gonion), at the
         # height of the mouth and about 90% as wide as the face: it is the jaw, not the cheek, that
@@ -869,7 +879,7 @@ class Cranio:
         passo = lambda v, a, b: (lambda k: k * k * (3 - 2 * k))(max(0.0, min(1.0, (v - a) / (b - a))))
         # The bridge is born between the eyes, right under the brows, and goes down in a straight line
         # to the tip, with a side plane next to each eye; starting below the eyes it was just a lump.
-        zr, z = z, z if z > 0 else z * 0.64 / (0.64 - 0.7 * self.sobe)  # the nose, shorter
+        zr, z = z, z if z > 0 else z * 0.64 / (0.64 - self.nariz_sobe)  # the nose, shorter
         desce = max(0.0, min(1.0, (0.2 - z) / 0.74))
         dorso = (0.055 + 0.165 * desce) * passo(-z, -0.36, -0.14) * (1 - passo(-z, 0.54, 0.68))
         nariz = self.nariz * dorso * math.exp(-abs(x / (0.105 + 0.045 * desce)) ** 2.6)
@@ -1747,6 +1757,8 @@ def acessorios(corpo, rig, cfg, mats, prop):
     for v in corpo.data.vertices:
         r = Vector((v.co.x, v.co.y - pescoco.y, 0))
         k = max(0.0, min(1.0, (v.co.z - pescoco.z + 0.4 * w_) / (0.3 * w_)))
+        if cfg.get('so_corpo') and r.length > 1e-6:  # bare, the sides and the back are the trapezius: only the throat goes in
+            k *= max(0.0, min(1.0, -1.8 * r.y / r.length - 0.4))
         if not k or r.length > 4 * w_:
             continue
         lim = w_ * (1.1 - (0.6 if cfg['traje']['gola'].get('decote') else 0.4 + 0.66 * (1 - q.get('pescoco_fino', 1.0))) * k) * (1 + 1.6 * (r.x / r.length) ** 2 * (1 - k))
@@ -1801,6 +1813,10 @@ def acessorios(corpo, rig, cfg, mats, prop):
     # How it leans at that height: the neck leaves it at the same angle, or the light shows the joint.
     inclina = [(rosto.ponto(t_borda - 0.05, 2 * math.pi * i / 240) - fim - b) / (0.05 * rosto.baixo * W) for i, b in enumerate(borda)]
 
+    # The nape leaves the back and goes up to the skull in one even line: with a depth of its own, the bare neck
+    # stood 2 to 3 cm behind the back and came in again under the hair, a lump (D-119).
+    nas_costas = max((v.co.y for v in corpo.data.vertices if abs(v.co.x) < 0.03 and abs(v.co.z - ini.z) < 0.012), default=None) if nu else None
+
     def no_pescoco(k, a, folga=0.0):
         rx, ry, ty = (curva(colunas[n], k) for n in ('rx', 'ry', 'ty'))
         fino = 1 - (1 - q.get('pescoco_fino', 1.0)) * min(1.0, k / 0.25)  # the shoulders keep their width
@@ -1813,7 +1829,23 @@ def acessorios(corpo, rig, cfg, mats, prop):
             n_ = max(range(240), key=lambda i: borda[i].normalized().dot(d))
             alvo = borda[n_] * 1.004 - inclina[n_] * 0.22 * W * (1 - math.exp(-(fim.z - ini.z) * (1 - k) / (0.22 * W)))
             p = p.lerp(Vector((alvo.x, alvo.y, 0)), x * x * (3 - 2 * x) * min(1.0, tras_ * 2.2) ** 0.8)
+        if nas_costas is not None and tras_:
+            meio = ini.lerp(fim, k)
+            reta = (nas_costas - 0.004) * (1 - k) + (fim.y + topo_nuca) * k
+            fundo = no_eixo(k)
+            p.y = (reta - meio.y) * (p.y / fundo if fundo > 0.2 * W else tras_)
         return ini.lerp(fim, k) + p + p.normalized() * folga * W
+
+    def no_eixo(k):
+        """How far back the middle of the nape goes at this height, before it is set straight."""
+        nonlocal nas_costas
+        guarda, nas_costas = nas_costas, None
+        y = (no_pescoco(k, math.pi / 2) - ini.lerp(fim, k)).y
+        nas_costas = guarda
+        return y
+    topo_nuca = no_eixo(1.0)
+    if nu:  # under a big low head the skull starts far ahead: the nape does not follow it there, it goes on up into it
+        topo_nuca = max(topo_nuca, nas_costas - 0.3 * (fim.z - ini.z) - fim.y)
 
     def dentro_do_pescoco(p):
         k = (p.z - ini.z) / (fim.z - ini.z)
@@ -1827,6 +1859,8 @@ def acessorios(corpo, rig, cfg, mats, prop):
     linha_nuca = lambda y: -0.42 - 0.6 * (lambda k: k * k * (3 - 2 * k))(max(0.0, min(1.0, (y - 0.16) / 0.66)))
     bm = bmesh.new()
     aneis = [[bm.verts.new(no_pescoco(k, 2 * math.pi * i / 32)) for i in range(32)] for k in [i / 14 for i in range(15)]]
+    if nu:
+        aneis.append([bm.verts.new(v.co + Vector((0, 0, 0.4 * W * max(0.0, math.sin(2 * math.pi * i / 32))))) for i, v in enumerate(aneis[-1])])
     for a_, b_ in zip(aneis, aneis[1:]):
         for i in range(32):
             bm.faces.new((a_[i], a_[(i + 1) % 32], b_[(i + 1) % 32], b_[i]))
@@ -1922,7 +1956,7 @@ def acessorios(corpo, rig, cfg, mats, prop):
             por(f'marca{i}{s}', rosto.traco(pts, [m['larg']] * len(pts), 3) if 'larg' in m else rosto.mancha(pts, 3, m.get('fina', False)), m.get('cor', 'marca'))
             soltos.pesar(pecas[-1], expressao.pesos(rosto))
     # Nose: the sharp wedge of shadow of the anime; its base at 44% of the face, as measured.
-    por('nariz', rosto.traco([(x * min(1.0, 0.1 + rosto.nariz), z + 0.7 * rosto.sobe) for x, z in ((-0.13, -0.6), (-0.05, -0.645), (0.05, -0.645), (0.13, -0.6))], (0.02, 0.035, 0.035, 0.02), 1), 'pele_sombra')
+    por('nariz', rosto.traco([(x * min(1.0, 0.1 + rosto.nariz), z + rosto.nariz_sobe) for x, z in ((-0.13, -0.6), (-0.05, -0.645), (0.05, -0.645), (0.13, -0.6))], (0.02, 0.035, 0.035, 0.02), 1), 'pele_sombra')
     # Side plane of the bridge, from under the brow, next to the eye, to the wing: the light of the
     # game is soft and seen from the front the straight line of the nose vanished.
     for s, forca in ((1, 1.0), (-1, 0.4)):
@@ -3298,6 +3332,9 @@ def animar(rig):
             'spine_03': [((0, 1, 0), -1.1)],
             'head': [((1, 0, 0), 1.5 * cab), ((0, 0, 1), 3 + 2 * cab)],
         }))
+    if RASCUNHO:
+        bpy.context.scene.render.fps = FPS
+        return acoes
     # andando: one cycle (two steps) in 1 s; in the game the phase follows the distance walked.
     nova('andando')
     for q in range(0, 31, 3):
@@ -3373,7 +3410,9 @@ def main():
     args = argumentos()
     with open(args['config'], encoding='utf-8') as f:
         cfg = json.load(f)[args['slug']]
-    so_corpo = args.get('etapa') == 'corpo'  # body stage (D-115): no clothes, only shorts
+    global RASCUNHO
+    RASCUNHO = args['etapa'] if args.get('etapa') in ('rascunho', 'rosto') else None
+    so_corpo = args.get('etapa') in ('corpo', 'rascunho', 'rosto')  # body stage (D-115): no clothes, only shorts
     if so_corpo:
         cfg = corpo_nu_.ficha(cfg)
     with open(os.path.join(AQUI, 'proporcoes.json'), encoding='utf-8') as f:
@@ -3397,11 +3436,13 @@ def main():
     mats = {nome: material(nome, (hexa, cores['cabelo_luz'])) for nome, hexa in cores.items() if nome != 'cabelo_luz'}
     vestir(corpo, rig, {**cfg, 'so_corpo': so_corpo}, {k: mats[k] for k in ('pele', 'jaqueta', 'painel', 'faixa', 'calca', 'legging', 'tenis', 'sola', 'contorno', 'camiseta', 'luva', 'manga', 'azul')})
     rosto = acessorios(corpo, rig, {**cfg, 'so_corpo': so_corpo}, mats, prop)
-    detalhe.pintar_vertices(corpo, rosto, ctx={**contexto_roupa(rig, cfg), 'so_corpo': so_corpo})
+    if RASCUNHO != 'rosto':  # to measure a face neither the shade nor the pose matters
+        detalhe.pintar_vertices(corpo, rosto, ctx={**contexto_roupa(rig, cfg), 'so_corpo': so_corpo})
     corpo.name = args['slug']
     rig.name = f"{args['slug']}-rig"
-    medir_joelho(corpo, rig)
-    animar(rig)
+    if RASCUNHO != 'rosto':
+        medir_joelho(corpo, rig)
+        animar(rig)
     tris = sum(len(p.vertices) - 2 for p in corpo.data.polygons)
     print(f'TRIANGULOS {tris}')
     if args['preview']:
@@ -3412,7 +3453,7 @@ def main():
     bpy.ops.export_scene.gltf(
         filepath=os.path.abspath(args['saida']),
         export_format='GLB',
-        export_animations=True,
+        export_animations=RASCUNHO != 'rosto',
         export_animation_mode='ACTIONS',
         export_vertex_color='ACTIVE',
         export_skins=True,

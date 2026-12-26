@@ -27,3 +27,5 @@
 - Mais detalhe, textura e precisão nas peças, perto do realista (D-114).
 - Corpo primeiro, sem roupa e de short branco, até a nota 8; depois a roupa, separada (D-115).
 - A referência das análises é o 3D realista do personagem (D-116).
+- Tudo o que ele pede vai para os documentos **e** para todos os terminais, sempre (D-120).
+- Corrige anatomia pelo nome do músculo e manda foto de referência; quer o defeito achado por nós antes dele, com medida.

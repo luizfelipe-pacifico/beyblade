@@ -15,6 +15,7 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - **Documente durante o trabalho, não no fim.** Toda decisão, requisito ou preferência que o usuário disser (ex.: "vamos jogar com controle de PS4") vira uma entrada em `docs/projeto/DECISIONS.md` na hora.
 - Descobertas técnicas (limitações de navegador, bugs e causas, valores calibrados) vão no doc do assunto. Se o assunto não tiver doc, **crie um novo `.md` em `docs/`** e adicione-o à lista da seção Documentação.
 - **Nunca deixe documentação desatualizada (pedido do usuário, D-062).** Todo comando do usuário termina com os docs atingidos atualizados no mesmo commit: doc do assunto, `docs/projeto/ROADMAP.md`, este arquivo (comando, estrutura ou doc novo) e `docs/projeto/DECISIONS.md` se mudou regra ou preferência.
+- **Todo pedido do usuário vai para os documentos e para todos os terminais (D-120).** Avise as outras sessões por mensagem, na hora, sem ele repetir.
 - **Mapeie os processos.** Antes de criar algo, siga a esteira em `docs/projeto/PROCESSOS.md`; se não houver e o trabalho for se repetir, crie-a junto com a entrega. Ao terminar, anote o que deu retrabalho e otimize a esteira.
 
 ## Stack
@@ -37,8 +38,10 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - `npm run art:personagens3d [-- <slug>]`: gera os personagens 3D no Blender + MPFB (`scripts/blender/`) e otimiza; precisa do Blender (`$BLENDER`, `PATH` ou `~/Tools/blender-*`) (D-059)
 - `npm run art:personagens3d -- <slug> --corpo`: só o corpo, o rosto e o cabelo, de short branco, para validar antes da roupa (D-115); `corpo.py`
 - `npm run art:novo -- <slug> "<Nome>" [--local]`: abre a ficha de um personagem 3D novo; `--local` deixa fora do git (D-084, D-085)
-- `npm run medir:rosto -- <slug> [--corpo]`: proporções do rosto em termos de desenho (terços, cinco olhos), contra o anime e o cânone; rode antes de pedir nota (D-117)
-- `npm run art:prova`: gera três bonecos de corpos diferentes e roda neles os testes do modelo; rode sempre que mexer em `scripts/blender/` (o CI não confere modelo, D-109)
+- `npm run art:personagens3d -- <slug> --rascunho`: o mesmo corpo sem textura e com uma pose, em cerca de 8 s, para acertar a forma (D-118)
+- `npm run ajustar:rosto -- <slug> [--gravar]`: acha sozinho os números do rosto a partir das medidas do anime (D-118)
+- `npm run medir:rosto -- <slug> [--corpo]`: proporções do rosto em termos de desenho (terços, cinco olhos), contra o anime e o cânone, e as do corpo com `--corpo`; rode antes de pedir nota (D-117)
+- `npm run art:prova`: gera três bonecos de corpos diferentes (e quatro corpos sem roupa, D-119) e roda neles os testes do modelo; rode sempre que mexer em `scripts/blender/` (o CI não confere modelo, D-109)
 - `npm run art:beys3d [-- <slug>]`: gera as beys reais em 3D, peça por peça (`scripts/blender/beys/`, D-088); prévia em `/design-system/beys-3d`
 - `npm run beys:fila [-- pegar <sessão> | terminar <slug>]`: fila das beys 3D para várias sessões em paralelo (D-093)
 - `npm run art:feras3d [-- <fera>]`: gera as feras bit em 3D, realistas (`scripts/blender/feras/`, D-095, D-099); prévia em `/design-system/feras-3d`
@@ -147,6 +150,7 @@ Atualize no mesmo commit da mudança (e crie novos arquivos quando surgir um ass
 - `docs/arte/DESIGN_SYSTEM.md`: identidade, tokens e componentes
 - `docs/personagens-3d/ANIMACAO.md`: regras de animação (12 princípios de Thomas e Johnston, da Disney) e de luz, com lista de conferência
 - `docs/personagens-3d/ANATOMIA.md`: o que cada articulação faz, limites e como o script os respeita (D-082)
+- `docs/personagens-3d/BOAS_PRATICAS_3D.md`: como modelar melhor e mais rápido, com a pesquisa e as fontes (D-118)
 - `docs/personagens-3d/BEYS_3D.md`: beys reais em 3D, peça por peça, e arte original dos bit chips
 - `docs/personagens-3d/FERAS_3D.md`: feras bit em 3D, kit de escultura, esteira e estado de cada uma
 - `docs/personagens-3d/PERSONAGENS_3D.md`: Blender, gerador, orçamento e otimização dos personagens 3D

@@ -26,6 +26,7 @@ O hook **só avisa, nunca bloqueia**, e uma falha nele não para a sessão.
 6. Um só servidor na porta 5000, para todas.
 7. Mensagem de outra sessão é pedido de colega, não autorização do usuário.
 8. **Feche as guias do navegador que não for usar** (D-112), sempre antes de gerar um modelo: a RAM vai para o render. Só as que você abriu.
+9. **Pedido do usuário vale para todos** (D-120): registre nos documentos e avise as sessões a que interessa, na hora, por mensagem. Ele não deve precisar repetir em cada terminal.
 
 ## Limites
 

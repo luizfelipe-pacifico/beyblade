@@ -55,9 +55,11 @@ Quem confere é `scripts/lib/ficha-3d.js`. "Piloto" é o valor de `base-3d.json`
 | `rosto.iris_fina` | Abaixo de 1, íris alta e estreita do anime (0,8) |
 | `roupa.folga.caixa` | Jaqueta quadrada, afastada do corpo (0,14); a manga acompanha |
 | `cabelo.achata` | Espessura das mechas: 0,62 é o padrão, 0,42 deixa a ponta chata e afiada |
-| `cranio.triangulo` | `true`: rosto do anime, da bochecha ao queixo em V contínuo (sem isso, `gonio` baixo cria um calombo na bochecha) |
+| `cranio.triangulo` | `true`: rosto do anime, da bochecha ao queixo em V contínuo (sem isso, `gonio` baixo cria um calombo na bochecha). Com ele, `gonio` e `queixo` não têm efeito: para afinar maxilar e queixo use um número, como 0,85 |
 | `cranio.pescoco_fino` | Largura do pescoço acima dos ombros: 1 é o padrão, 0,76 no anime |
 | `porte.coxa`, `porte.panturrilha` | Volume do quadríceps e da panturrilha (1 = padrão); confira com `--corpo` (D-115) |
+| `porte.costas` | Abertura das costas da cintura à axila e trapézio (1 = padrão, D-119) |
+| `cranio.nariz_sobe` | Sobe só o nariz; sem ele, o nariz acompanha 0,7 de `boca_sobe` |
 | `porte.cintura` | Largura da cintura (1 = padrão, pouco mais fina que o peito) |
 | `cabelo.tranca.curva` | Balanço da trança comprida (0 = reta, 1 = curva em S) |
 | `rosto.dentes` | Quanto dos dentes aparece com a boca aberta (1 é tudo, 0,45 no Tyson); a língua ocupa o resto |

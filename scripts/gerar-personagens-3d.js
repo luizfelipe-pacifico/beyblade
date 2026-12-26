@@ -14,7 +14,9 @@ import { esperarVez } from './lib/vez.js';
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const prova = process.argv.includes('--prova');
 // --corpo (D-115): só o corpo, o rosto e o cabelo, de short branco, na pasta `corpos` (fora do git).
-const soCorpo = process.argv.includes('--corpo');
+// --rascunho (D-118): o mesmo corpo sem textura e só com a pose parada, em um terço do tempo, para acertar a forma.
+const rascunho = process.argv.includes('--rascunho');
+const soCorpo = rascunho || process.argv.includes('--corpo');
 // personagens-3d.local.json (fora do git, D-085): personagens feitos só para este PC, na pasta `elenco`.
 const fontes = (prova ? [['prova-3d.json', 'personagens']] : [['personagens-3d.json', 'personagens'], ['personagens-3d.local.json', 'elenco']])
   .map(([nome, pasta]) => ({ arquivo: join(raiz, 'scripts', 'blender', nome), pasta }))
@@ -52,15 +54,15 @@ if (!blender) {
   process.exit(1);
 }
 
-async function gerar(slug) {
+async function gerar(slug, etapa = rascunho ? 'rascunho' : soCorpo ? 'corpo' : null) {
   const { arquivo } = fonteDe(slug);
-  const pasta = soCorpo ? 'corpos' : fonteDe(slug).pasta;
+  const pasta = etapa ? 'corpos' : fonteDe(slug).pasta;
   const saida = join(origem, pasta, slug, `${slug}.glb`);
   const soltar = await esperarVez(join(tmpdir(), 'beyblade-blender.vez'), { avisar: () => console.log(`${slug}: esperando uma vaga do Blender...`) });
   console.log(`${slug}: gerando no Blender...`);
   const linhas = [];
   const status = await new Promise((fim) => {
-    const p = spawn(blender, ['-b', '--python', join(raiz, 'scripts', 'blender', 'personagem.py'), '--', '--slug', slug, '--saida', saida, '--config', arquivo, ...(soCorpo ? ['--etapa', 'corpo'] : [])]);
+    const p = spawn(blender, ['-b', '--python', join(raiz, 'scripts', 'blender', 'personagem.py'), '--', '--slug', slug, '--saida', saida, '--config', arquivo, ...(etapa ? ['--etapa', etapa] : [])]);
     let texto = '';
     for (const s of [p.stdout, p.stderr]) s.setEncoding('utf8').on('data', (t) => { texto += t; });
     p.on('close', (codigo) => { linhas.push(...texto.split('\n')); fim(codigo); });
@@ -83,7 +85,7 @@ function otimizar(slug, pasta) {
 }
 
 // Cada personagem espera a própria vaga. Um que falha não derruba os outros.
-const certos = await Promise.all(slugs.map(gerar));
+const certos = await Promise.all([...slugs.filter((s) => !config[s].so_corpo).map((s) => gerar(s)), ...(prova ? slugs.map((s) => gerar(s, 'rascunho')) : [])]); // a prova mede também o corpo sem roupa (D-119)
 if (!prova || certos.includes(false)) process.exit(certos.includes(false) ? 1 : 0);
 console.log(`modelos da prova em ${destino}`);
 const testes = spawnSync(process.execPath, ['--test', join(raiz, 'tests', 'personagens-3d.test.js')], { stdio: 'inherit', env: { ...process.env, MODELOS_3D: join(temporaria, 'public') } });
