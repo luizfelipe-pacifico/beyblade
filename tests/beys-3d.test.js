@@ -49,7 +49,11 @@ for (const ficha of fichas) {
     const todas = Object.values(pecas);
     assert.ok(Math.abs(Math.min(...todas.map((p) => p.base))) < 0.1, 'a ponta toca o chão');
     assert.ok(Math.abs(Math.max(...todas.map((p) => p.topo)) - total) < 0.3, `altura total de ${total} mm`);
-    if (pecas.base) assert.ok(pecas.disco.base >= pecas.base.topo - 0.1 && pecas.disco.base - pecas.base.topo < 0.7, 'disco apoiado na base');
+    if (pecas.base) {
+      // A base with the gear built in (Griffolyon) rises through the disk: the disk rests on its rim.
+      const borda = ficha.base.motor_preso ? ficha.base.z[1] : pecas.base.topo;
+      assert.ok(pecas.disco.base >= borda - 0.1 && pecas.disco.base - borda < 0.7, 'disco apoiado na base');
+    }
     // The claws of some rings (Driger G) come down around the disk: only what is over it rests on it.
     const sobre = pecas.anel.pontos.filter(([r]) => r < pecas.disco.diametro * 0.45).map(([, y]) => y);
     const apoio = Math.min(...sobre) - pecas.disco.topo;

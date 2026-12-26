@@ -138,9 +138,9 @@ Há arte para os 39 chips, das 45 beys. As fontes são as fotos da Beyblade Wiki
 - **Dranzer S**: aprovada contra as treze vistas. Disco da Draciel S; motor visto só em uma foto da edição transparente; vistas de lado e por baixo em 3/4 vêm da edição dourada, do mesmo molde.
 - **Driger F**: aprovada contra as catorze vistas. Disco da Draciel F; os pesos da embreagem estão na posição aberta e o fundo do anel é liso, porque só há uma foto dele. Dela saiu a correção do "R" do motor da Draciel F.
 - **Driger S**: aprovada contra as doze vistas, com a edição dourada do mesmo molde para as alturas. Chip e capa da Dragoon S, Spin Gear da Draciel S, disco da Black Dranzer.
-- **Faltam 16 das 45 jogáveis** (2026-12-26), em `npm run beys:fila`:
+- **Griffolyon**: anel lido em um quarto e repetido quatro vezes; base própria, com o Spin Gear preso; disco da Draciel F. A janela da base e os pinos foram conferidos por cima e por baixo.
+- **Faltam 15 das 45 jogáveis** (2026-12-26), em `npm run beys:fila`:
   - Tyson: Dragoon Grip Attacker, GT, MS, MS Ultimate Version e Master Dragoon;
   - Kai: Dranzer GT e MS; Ray: Driger MS; Max: Draciel Metal Ball Defenser e MS;
   - Daichi: Gaia Dragoon e Gaia Dragoon MS; Tala: Wolborg 2; Bryan: Falborg; Lee: Galeon;
-  - Robert: Griffolyon, a única bey principal do elenco sem modelo.
 - **Na batalha:** nenhuma ainda. Os modelos só aparecem nas prévias do design system.

@@ -92,12 +92,12 @@ export function adesivoBase({ base: b }) {
 }
 
 // `dragao`: the project's own drawing (pesquisa-bakuten/feras-bit/dragoon/idle.svg), in the toy's colours.
-export function adesivoChip(dragao, { aro = '#17883a', kana = KANA } = {}) {
+export function adesivoChip(dragao, { aro = '#17883a', kana = KANA, meio = 2.5 } = {}) {
   const zigue = Array.from({ length: 96 }, (_, i) => [i, i % 24 < 3 || (i % 24 > 11 && i % 24 < 14) ? 86 : 97]).map(([i, r]) => [Math.cos((i * Math.PI) / 48) * r, Math.sin((i * Math.PI) / 48) * r]);
   const corpo = `<circle r="130" fill="${aro}"/>${poli(zigue, '#f7d90f', 'stroke="#12170f" stroke-width="5"')}`
     + `<image href="data:image/png;base64,${dragao.toString('base64')}" x="-98" y="-106" width="196" height="196"/>`
     // Read from below the chip, so the arc runs the other way: the letters are turned half a turn.
-    + `<g transform="translate(0 111)">${kana.map((g, i) => g.map((t) => `<polyline points="${pts(t.map(([x, y]) => [(i - 2.5) * 15 + x * 12, (y - 0.5) * 13 - Math.abs(i - 2) ** 2 * 1.6]))}" fill="none" stroke="#fff" stroke-width="2.6"/>`).join('')).join('')}</g>`;
+    + `<g transform="translate(0 111)">${kana.map((g, i) => g.map((t) => `<polyline points="${pts(t.map(([x, y]) => [(i - meio) * 15 + x * 12, (y - 0.5) * 13 - Math.abs(i - meio + 0.5) ** 2 * 1.6]))}" fill="none" stroke="#fff" stroke-width="2.6"/>`).join('')).join('')}</g>`;
   return svg([0, 0], 128, 1024, aro, corpo);
 }
 
