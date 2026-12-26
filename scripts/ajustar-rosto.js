@@ -8,6 +8,7 @@ import { BOTOES, ajustar, escrever } from './lib/ajuste-rosto.js';
 import { candidatosBlender } from './lib/blender.js';
 import { checarFicha } from './lib/ficha-3d.js';
 import { cabecaDoModelo, compararRosto, medirRosto } from './lib/rosto-medidas.js';
+import { erroDeSelo, travadas } from './lib/selos.js';
 import { esperarVez } from './lib/vez.js';
 
 const raiz = new URL('..', import.meta.url).pathname;
@@ -57,6 +58,8 @@ try {
     const todas = JSON.parse(readFileSync(arquivo, 'utf8')); // read again: another terminal may have changed its own
     const nova = escrever(todas[slug], r.valores);
     const erros = checarFicha(slug, nova);
+    const presas = travadas(todas[slug], nova);
+    if (presas.length) erros.push(erroDeSelo(slug, presas));
     if (erros.length) sair(erros.join('\n'));
     const novo = `${arquivo}.novo-${process.pid}`;
     writeFileSync(novo, `${JSON.stringify({ ...todas, [slug]: nova }, null, 2)}\n`);

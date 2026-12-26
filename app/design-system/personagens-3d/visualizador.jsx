@@ -9,11 +9,12 @@ import { Abas3D } from '../abas-3d';
 import { Folha } from './folha';
 
 const NOMES = { parado: 'Parado', andando: 'Andando', preparo: 'Encaixar a bey', pronto: 'Contagem, reto', pronto_inclinado: 'Contagem, inclinado', lancar: 'Lançar reto', lancar_inclinado: 'Lançar inclinado', assistindo: 'Assistindo', comemorando: 'Comemorando', festejando: 'Festejando', mostrar: 'Mostrar a bey', mostrando: 'Mostrando a bey', derrota: 'Derrota', derrotado: 'Derrotado' };
+const ETAPAS = [['corpo', 'Corpo'], ['rosto', 'Rosto'], ['roupa', 'Roupa']];
 const VENTOS = [['Sem vento', 0], ['Brisa', 9], ['Ventania', 26]];
 const VISTAS = [['Frente', 0], ['3/4', 325], ['Lado esquerdo', 270], ['Lado direito', 90], ['Costas', 180]];
 
 // Prévia ao vivo dos modelos 3D, com o mesmo render do jogo: para validar a aparência a cada mudança.
-export function Visualizador() {
+export function Visualizador({ selos = {} }) {
   const modelos = useModelos3d();
   const slugs = [...(modelos?.keys() ?? [])];
   const [escolhido, setEscolhido] = useState(null);
@@ -63,9 +64,14 @@ export function Visualizador() {
         <Abas3D ativa="personagens-3d" />
         <h1 className="cartela text-2xl uppercase">Personagens 3D</h1>
         <Grupo titulo="Personagem">
-          {slugs.map((s) => <Opcao key={s} ativa={s === slug} onClick={() => setEscolhido(s)}>{s}</Opcao>)}
+          {slugs.map((s) => <Opcao key={s} ativa={s === slug} onClick={() => setEscolhido(s)}>{s}{ETAPAS.every(([e]) => selos[s]?.includes(e)) ? ' ✔' : ''}</Opcao>)}
           {modelos && !slugs.length ? <p className="text-sm text-texto-2">Nenhum modelo gerado. Rode npm run art:personagens3d.</p> : null}
         </Grupo>
+        {slug ? (
+          <Grupo titulo="Selos de pronto">
+            {ETAPAS.map(([e, nome]) => <Selo key={e} dado={selos[slug]?.includes(e)}>{nome}</Selo>)}
+          </Grupo>
+        ) : null}
         <Grupo titulo="Folha de conferência">
           <Opcao ativa={!folha} onClick={() => setFolha(null)}>Ao vivo</Opcao>
           {Object.entries(FOLHAS).map(([id, f]) => <Opcao key={id} ativa={folha === id} onClick={() => setFolha(id)}>{f.nome}</Opcao>)}
@@ -111,6 +117,15 @@ export function Visualizador() {
         ) : null}
       </section>
     </main>
+  );
+}
+
+// Etapa aprovada pelo usuário não se remodela mais (D-124).
+function Selo({ dado, children }) {
+  return (
+    <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${dado ? 'border-transparent bg-[var(--ok,#3f9d5f)] text-white' : 'border-current text-texto-2'}`}>
+      {dado ? `✔ ${children} pronto` : `${children} em aberto`}
+    </span>
   );
 }
 

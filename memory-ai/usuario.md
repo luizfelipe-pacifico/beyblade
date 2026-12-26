@@ -29,3 +29,9 @@
 - A referência das análises é um painel com 2 a 3 versões realistas de fãs, fixo e salvo por personagem, sempre o mesmo em toda rodada (D-123).
 - Tudo o que ele pede vai para os documentos **e** para todos os terminais, sempre (D-120).
 - Corrige anatomia pelo nome do músculo e manda foto de referência; quer o defeito achado por nós antes dele, com medida.
+- **Selo de pronto (D-124):** etapa com selo não se remodela. Os dez corpos já têm. Ao vestir, ajuste a roupa ao corpo, nunca o contrário; do corpo, só o rosto muda.
+- Avaliação: ChatGPT primeiro (página ou `codex exec -i`), Gemini quando o limite acabar.
+- **Detalhe sutil é o que faz a diferença (D-125):** olhe o personagem em vários ângulos, liste os detalhes (de onde a mecha nasce, para onde dobra, sobrancelha por cima ou por baixo, traço do olho) e só então ajuste. Pode ficar caricato.
+- **A roupa fica sobre o corpo (D-128):** o corpo aprovado não afina nem engorda ao vestir; compare a perna nua com a vestida. O Tyson é o único 100% pronto e serve de régua para os olhos e as sobrancelhas.
+- **Trabalho em série (D-130):** uma peça por vez, commit e push ao terminar cada uma, e só voltar a ele quando todas estiverem prontas. Pesquise em toda a web, não só na wiki.
+- **Em lote, com prévia:** corrija todos juntos, valide a prévia no Blender (`--rascunho`) e só depois gere os finais em paralelo. Peça ao Gemini a imagem corrigida como alvo.

@@ -30,6 +30,14 @@ O passo a passo, com comando e critério de cada etapa, está em [`memory-ai/est
 7. **Testar:** `npm test`. Mexeu no gerador, também `npm run art:prova`.
 8. **No jogo** e, com o modelo aprovado, o card abaixo.
 
+## Correção em lote (D-128)
+
+1. **Medir todos** (`npm run medir:rosto`) e fotografar (`npm run art:fotos`); comparar com o Tyson, que é a régua.
+2. **Folha com todos** e, na mesma ordem, a folha das referências; pedir ao Gemini a imagem corrigida, que vira o alvo.
+3. **Corrigir as fichas de uma vez** e gerar as prévias juntas (`--rascunho`, cerca de 90 s para nove).
+4. **Comparar a prévia com o alvo**; só com ela boa, gerar os finais em paralelo.
+5. **Conferir a roupa:** perna nua contra vestida, parado e ajoelhado. O Gemini erra detalhe (deu sobrancelha ao Robert): vale o anime.
+
 ## Revisão pelo ChatGPT
 
 No limite de anexos do ChatGPT, siga este mesmo ciclo no Gemini e anote na nota quem avaliou (D-108).

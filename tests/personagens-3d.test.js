@@ -1159,6 +1159,37 @@ test('an open jacket ends by the neck in one even line, not in torn scraps', asy
   }
 });
 
+/** Gap in meters, at the middle of the chest, between the ribbed neck of the T-shirt (the highest loose piece) and the cloth under it. */
+function vaoDoDecote(raiz) {
+  const pai = new Map();
+  const raizDe = (k) => { while (pai.get(k) !== k) k = pai.get(k); return k; };
+  const onde = new Map();
+  const corpo = raiz.listNodes().find((n) => n.getSkin());
+  for (const prim of corpo.getMesh().listPrimitives().filter((q) => q.getMaterial().getName() === 'camiseta')) {
+    const [pos, ind] = [prim.getAttribute('POSITION'), prim.getIndices()];
+    const chave = (i) => { const p = pos.getElement(i, []); const k = p.map((x) => Math.round(x * 4000)).join(); if (!pai.has(k)) { pai.set(k, k); onde.set(k, p); } return k; };
+    for (let t = 0; t < ind.getCount(); t += 3) {
+      const v = [0, 1, 2].map((k) => raizDe(chave(ind.getScalar(t + k))));
+      pai.set(v[1], raizDe(v[0]));
+      pai.set(raizDe(v[2]), raizDe(v[0]));
+    }
+  }
+  const pecas = new Map();
+  for (const [k, p] of onde) if (Math.abs(p[0]) < 0.03) pecas.set(raizDe(k), [...(pecas.get(raizDe(k)) ?? []), p[1]]);
+  const [friso, ...pano] = [...pecas.values()].sort((a, b) => Math.max(...b) - Math.max(...a));
+  return friso && pano.length ? Math.min(...friso) - Math.max(...pano.flat()) : null;
+}
+
+test('the ribbed neck of the T-shirt lies on the edge of the cloth, however low the neckline is', async () => {
+  // Regression: with a deep `abertura.decote` the search for the cloth ended half way, and the rib floated as a strip over the bare chest.
+  for (const { slug, raiz } of await modelos()) {
+    if (!slug.startsWith('prova-alta')) continue; // the dummy with `abertura`
+    const vao = vaoDoDecote(raiz);
+    assert.ok(vao !== null, `${slug}: rib or T-shirt not found`);
+    assert.ok(vao < 0.012, `${slug}: the rib is ${(vao * 1000).toFixed(0)} mm above the cloth`);
+  }
+});
+
 test('the seam of the armhole is where the color of the sleeve begins (D-107)', async () => {
   // Regression: the seam ran 3 cm inside the trunk, away from the change of color that shows the right place.
   for (const { slug, raiz, repouso } of await modelos()) {
@@ -1347,4 +1378,34 @@ test('only the front of the cut rim sinks into the throat: at the sides it left 
   };
   const parte = medio(50, 70) / medio(70, 110);
   assert.ok(parte > 0.88, `at 60 degrees the rim has ${(parte * 100).toFixed(0)}% of the radius of the side`);
+});
+
+test('narrow trousers never thin the leg: the cloth stays over the approved body (D-128)', async () => {
+  // Regression: a width under 1 pulled the thigh in with the cloth, and the dressed leg was thinner than the bare one.
+  if (!process.env.MODELOS_3D) return;
+  const { lerModelo } = await import('../scripts/lib/rosto-medidas.js');
+  const nu = (await corposDaProva()).find(({ nome }) => nome.startsWith('prova-alta'));
+  const vestido = await lerModelo(`${PUBLICO}/3d/personagens/prova-alta.glb`);
+  const { thigh_l: a, calf_l: b } = nu.juntas;
+  for (const t of [0.4, 0.6, 0.8]) {
+    const [y, cx] = [a.y + (b.y - a.y) * t, a.x + (b.x - a.x) * t];
+    const largura = ({ partes }) => {
+      const xs = pontosNaAltura(partes, y).filter((p) => p.x > 0.004 && Math.abs(p.x - cx) < 0.16).map((p) => p.x);
+      return Math.max(...xs) - Math.min(...xs);
+    };
+    const [n, v] = [largura(nu), largura(vestido)];
+    assert.ok(v > n - 0.004, `at ${t * 100}% of the thigh: ${(n * 1000).toFixed(0)} mm bare, ${(v * 1000).toFixed(0)} mm dressed`);
+  }
+});
+
+test('a strap on the thigh follows the leg, not the hem of the shirt', async () => {
+  // Regression: the straps of Tala have a color of the shirt, so they swung with its hem and sank in the trousers.
+  if (!process.env.MODELOS_3D) return;
+  const { lerModelo } = await import('../scripts/lib/rosto-medidas.js');
+  const { partes, juntas } = await lerModelo(`${PUBLICO}/3d/personagens/prova-alta.glb`);
+  const [alto, baixo] = [juntas.thigh_l.y, juntas.calf_l.y];
+  const tira = partes.filter((p) => p.material === 'azul').flatMap((p) => p.tri).filter((v) => v.y < alto - 0.4 * (alto - baixo) && v.y > baixo);
+  assert.ok(tira.length > 100, 'strap not found');
+  const soltos = tira.filter((v) => !v.osso.startsWith('thigh_')).length;
+  assert.equal(soltos, 0, `${soltos} of ${tira.length} points follow another bone`);
 });

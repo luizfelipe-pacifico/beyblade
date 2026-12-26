@@ -45,3 +45,8 @@
 - **Massas atravessadas atrás da cabeça:** seções de `topete` cruzando a nuca se cortam em emenda reta. Para costas espetadas, use três fileiras de mechas largas (1,3 a 2) em `cabelo.mechas`, com raízes em 160, 140 e 120 graus (Daichi).
 - **Amplie a arte 4 vezes antes de pedir nota:** franja, reflexo, cicatriz e cor do Daichi estavam errados e nenhuma nota disse como. A cor se lê no pixel da arte; o Gemini erra o hexadecimal.
 - **Prova que falha num teste diferente a cada rodada:** o Blender com vários núcleos e endereços sorteados não repete o modelo. A prova roda com um núcleo e sem sorteio; se falhar, é defeito de verdade.
+- **Mais triângulo no cabelo estraga a roupa:** o otimizador espreme o modelo para 90 mil triângulos no total. Seis mil a mais nas mechas rasgaram a borda da jaqueta e afinaram o antebraço. Detalhe de cabelo vai no sombreado, não na malha.
+- **Tira ou cinta que afunda na calça:** não é o otimizador. A barra da camiseta em `pano.py` pegava toda peça da mesma cor, e a cinta da coxa balançava com a camisa. Agora só conta o pano costurado nela (`costurado`).
+- **Perna fina depois de vestir:** `calca.largura` abaixo de 1 puxava a perna junto. `caimento.sobre_o_corpo` põe o pano de volta para fora do corpo aprovado; meça a perna nua contra a vestida (D-128).
+- **Cabelo curto vira capacete:** ponta da mecha dentro do crânio faz capacete, e ponta para cima faz coroa. Raízes no redemoinho (88 a 108 graus), pontas para a frente e para trás, com `folha` 0,3 e `achata` 0,42.
+- **Olhos afastados apesar da régua:** as medidas "anime" guardadas em Kai, Max, Bryan, Brooklyn e Ray davam espaço de 0,9 a 1,1 olho. O usuário recusou; a régua é o Tyson, perto de 0,65.

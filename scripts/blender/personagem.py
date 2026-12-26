@@ -679,7 +679,7 @@ def vestir(corpo, rig, cfg, mats):
     perfil = [((i + 1) / passos, 0.004 + roda * (i + 1) / passos) for i in range(passos)]
     barra_solta(bm, {ix('jaqueta')}, {ix('calca')}, ix('jaqueta'), ix('contorno'), lambda co: abs(co.z - ctx['barra_jaqueta']) < 0.05 and abs(co.x) < 0.19, ctx['queda'], perfil, 0.05, 1.0)
     for lado in (-1, 1):
-        barra_solta(bm, {ix('calca')}, {ix('legging'), ix('pele')}, ix('calca'), ix('contorno'), lambda co, lado=lado: co.x * lado > 0 and abs(co.x) < 0.25 and abs(co.z - ctx['barra_da_perna'](lado)) < 0.05, (ctx['traje'].get('calca') or {}).get('queda', 0.034), ((0.12, 0.0), (0.13, vira), (1.0, vira)), 0.07, (ctx['traje'].get('calca') or {}).get('barra', 0.86))
+        barra_solta(bm, {ix('calca')}, {ix('legging'), ix('pele')}, ix('calca'), ix('contorno'), lambda co, lado=lado: co.x * lado > 0 and abs(co.x) < 0.32 and abs(co.z - ctx['barra_da_perna'](lado)) < 0.05, (ctx['traje'].get('calca') or {}).get('queda', 0.034), ((0.12, 0.0), (0.13, vira), (1.0, vira)), 0.07, (ctx['traje'].get('calca') or {}).get('barra', 0.86))
     if ctx['barra_bermuda'] < ctx['tornozelo'] + 0.12:  # the hem of long trousers goes around the heel of the shoe
         calcanhar = ctx['osso']('foot_l')[0].y
         for v in bm.verts:
@@ -721,6 +721,7 @@ def vestir(corpo, rig, cfg, mats):
         figurino.barra_em_bico(bm, ordem, ctx, ctx['traje']['bico'])
     if ctx['traje'].get('zonas'):
         acabamento.zonas(bm, ordem, osso, ctx, ctx['traje']['zonas'])
+    caimento.sobre_o_corpo(bm, corpo_nu, ordem, osso)
     bm.to_mesh(corpo.data)
     bm.free()
 
@@ -950,6 +951,12 @@ class Cranio:
     def _camada(self, x, z, camada):
         return self.frente(x, z) + Vector((0, -0.0008 - 0.0014 * camada, 0))
 
+    def _sobre(self, x, z, camada):
+        """Like `_camada`, but off the skin along its normal: on the side of the cheek, straight ahead was almost along it."""
+        e = 0.03
+        n = (self.frente(x + e, z) - self.frente(x - e, z)).cross(self.frente(x, z + e) - self.frente(x, z - e)).normalized()
+        return self.frente(x, z) + n * (0.0008 + 0.0014 * camada)
+
     def mancha(self, contorno, camada, fina=False):
         """Filled shape lying on the face; the contour is star shaped around its middle."""
         if fina:  # a big shape follows the cheek: with few points the skin came through it
@@ -958,10 +965,11 @@ class Cranio:
             contorno = arredondar(contorno, 3, fechado=True)
         bm = bmesh.new()
         mx, mz = (sum(p[k] for p in contorno) / len(contorno) for k in (0, 1))
-        meio = bm.verts.new(self._camada(mx, mz, camada))
+        na_pele = self._sobre if fina else self._camada
+        meio = bm.verts.new(na_pele(mx, mz, camada))
         n, ant = len(contorno), None
         for k in [i / 9 for i in range(1, 10)] if fina else (0.35, 0.7, 1.0):
-            anel = [bm.verts.new(self._camada(mx + (x - mx) * k, mz + (z - mz) * k, camada)) for x, z in contorno]
+            anel = [bm.verts.new(na_pele(mx + (x - mx) * k, mz + (z - mz) * k, camada)) for x, z in contorno]
             for i in range(n):
                 j = (i + 1) % n
                 bm.faces.new((meio, anel[i], anel[j]) if ant is None else (ant[i], anel[i], anel[j], ant[j]))
@@ -985,9 +993,10 @@ class Cranio:
         return para_frente(bm)
 
 
-def sob_o_cabelo(rosto, pecas):
+def sob_o_cabelo(rosto, pecas, sobre=False):
     """Layers of the head (D-122): skin, brow, hair. The brow stood 1 cm out of the skin and came through the locks,
-    whose roots lie closer to it. Under a lock it goes behind it; next to one, it lies low, for the brow moves."""
+    whose roots lie closer to it. Under a lock it goes behind it; next to one, it lies low, for the brow moves.
+    `sobre`: drawn over the hair of the temple instead (D-125), but not over a loose lock that hangs ahead of the face."""
     verts, faces = [], []
     for p in pecas:
         if p.data.materials and p.data.materials[0].name.startswith('cabelo'):
@@ -1008,6 +1017,12 @@ def sob_o_cabelo(rosto, pecas):
         bmesh.ops.subdivide_edges(bm, edges=bm.edges, cuts=3, use_grid_fill=True)
         for v in bm.verts:
             pele = rosto._camada((v.co.x - rosto.c.x) / rosto.W, (v.co.z - rosto.c.z) / rosto.W, 0).y
+            if sobre:
+                y = pele - 0.4 * rosto.W
+                h = cabelo.ray_cast(Vector((v.co.x, y, v.co.z)), Vector((0, 1, 0)))[0]
+                if h and h.y < pele + 0.002:
+                    v.co.y = min(v.co.y, h.y - 0.0015)
+                continue
             perto = [(dx, dz, 0.0) for dx, dz in ((0.03, 0), (-0.03, 0), (0, 0.03), (0, -0.03))]
             for dx, dz, camada in perto + [(0, 0.1, 1.5), (0.06, 0.05, 1.5), (-0.06, 0.05, 1.5)]:
                 h = mecha(v.co.x + dx * rosto.W, v.co.z + dz * rosto.W)
@@ -1030,9 +1045,10 @@ def elipse(x, z, rx, rz, n=18):
     return [(x + rx * math.cos(2 * math.pi * i / n), z + rz * math.sin(2 * math.pi * i / n)) for i in range(n)]
 
 
-def mecha_curva(base, controle, ponta, largura, fora, espessura=0.45, partes=8, seg=10, u0=0.0, raiz=1.0):
+def mecha_curva(base, controle, ponta, largura, fora, espessura=0.45, partes=8, seg=10, u0=0.0, raiz=1.0, folha=0.0):
     """Lock of hair: a flattened tube with ridges along a curve that ends in a point. `fora` is
-    where the flat side looks. The UVs run along the lock, so the strands of the texture do too."""
+    where the flat side looks. The UVs run along the lock, so the strands of the texture do too.
+    `folha` draws a leaf instead of a cone: widest near the middle, with the tip flicked outwards by that much of the width."""
     bm = bmesh.new()
     uv = bm.loops.layers.uv.new('UVMap')
     aneis = []
@@ -1046,10 +1062,12 @@ def mecha_curva(base, controle, ponta, largura, fora, espessura=0.45, partes=8, 
         p = base * (1 - t) ** 2 + controle * 2 * t * (1 - t) + ponta * t * t
         tang = ((controle - base) * (1 - t) + (ponta - controle) * t).normalized()
         face = lado.cross(tang).normalized()
-        r = largura / 2 * (1 - t ** 1.35) * (raiz + (1 - raiz) * math.sin(math.pi / 2 * min(1.0, t / 0.3)))
+        if folha:
+            p = p + face * (math.copysign(1, face.dot(fora)) * folha * largura * t ** 3)
+        r = largura / 2 * (1 - t ** (1.8 if folha else 1.35)) * (raiz + (1 - raiz) * math.sin(math.pi / 2 * min(1.0, t / (0.45 if folha else 0.3))))
         aneis.append([bm.verts.new(p + (lado * math.cos(a) + face * espessura * math.sin(a)) * r * (1.0 if k % 2 == 0 else 0.9))
                       for k, a in ((k, 2 * math.pi * k / seg) for k in range(seg))])
-    bico = bm.verts.new(ponta)
+    bico = bm.verts.new(ponta + (face * (math.copysign(1, face.dot(fora)) * folha * largura) if folha else Vector()))
     vao = 0.6 / seg
 
     def face_(vs, uvs):
@@ -1092,6 +1110,24 @@ class Costura:
         p = a + d * t
         return self.bvh.ray_cast(p + r * de, -r)
 
+    def pano_do_membro(self, osso, t, graus, perto):
+        """Outer cloth of this limb at an angle, looking from the bone outward: from outside, the inner side of a thigh
+        met the other leg, and the strap sank and followed the wrong one. `perto` is the usual distance."""
+        b = self.rig.data.bones[osso]
+        r, a = self.radial(osso, graus), b.head_local + (b.tail_local - b.head_local) * t
+        de, achado = 0.0, None
+        while de < perto * 1.6:
+            h = self.bvh.ray_cast(a + r * de, r, perto * 1.6 - de)
+            if h[0] is None:
+                break
+            d = (h[0] - a).length
+            if h[1].dot(r) > 0:
+                achado = h
+            elif achado and d - (achado[0] - a).length > 0.012:
+                break  # the near face of the other leg
+            de = d + 1e-4
+        return achado
+
     def radial(self, osso, graus):
         """Direction out of a limb at that angle."""
         b = self.rig.data.bones[osso]
@@ -1106,7 +1142,8 @@ class Costura:
         """Point of the torso at a height: 0 = front, 90 = left side."""
         eixo = Vector((0, self.rig.data.bones['spine_02'].head_local.y, z))
         r = Vector((math.sin(math.radians(graus)), -math.cos(math.radians(graus)), 0))
-        return self.bvh.ray_cast(eixo + r * 0.17, -r)
+        # A loose tunic stands more than 17 cm in front of the spine: the ray began inside it and the sash had no front.
+        return self.bvh.ray_cast(eixo + r * (0.32 if abs(r.y) > 0.6 else 0.17), -r)
 
     def de_cima(self, x, y, z):
         """Point of the clothes seen from above: the top of the shoulders."""
@@ -1917,15 +1954,26 @@ def acessorios(corpo, rig, cfg, mats, prop):
         tronco = 0.85 * (1 - soltos.suave((v.co.z - ini.z) / (fim.z - ini.z) / 0.4))
         for n, k in (('spine_03', tronco), ('neck_01', 0.7 * (1 - tronco)), ('head', 0.3 * (1 - tronco))):
             grupo[n].add([v.index], k, 'REPLACE')
+    ponta_ = cfg.get('rosto', {}).get('orelha_ponta', 0.0)  # pointed ear: how far the top goes up and back, in W
+
+    def afinar_orelha(bm, lado):
+        for v in bm.verts if ponta_ else ():
+            t = max(0.0, v.co.z / (0.45 * W)) ** 2
+            v.co.y = v.co.y * (1 - 0.8 * min(1.0, t)) + 0.9 * ponta_ * t * W
+            v.co.x += lado * 0.7 * ponta_ * t * W  # clear of the hair
+            v.co.z += ponta_ * t * W
+
     for lado in (-1, 1):
         # From the brow to the base of the nose, at the tragion (the origin of the skull).
         centro = c + Vector((lado * 1.07, 0.06, -0.12)) * W
         tomba = Matrix.Translation(centro) @ Matrix.Rotation(math.radians(-14), 4, 'X') @ Matrix.Rotation(math.radians(-lado * 34), 4, 'Z')  # the back edge stands off the head
-        for nome, desvio, esc, mat in (('orelha', (0, 0, 0), (0.11, 0.33, 0.45), 'pele'), ('orelha_dentro', (lado * 0.05, -0.03, 0.04), (0.075, 0.17, 0.29), 'pele_sombra')):
+        for nome, desvio, esc, mat in (('orelha', (0, 0, 0), (0.11, 0.33, 0.45), 'pele'), ('orelha_dentro', (lado * 0.055, -0.07, -0.03), (0.07, 0.1, 0.15), 'pele_sombra')):
             bm = esfera(1.0, Vector(), [k * W for k in esc], seg=14, aneis=9)
             for v in bm.verts:  # narrower at the lobe
                 v.co.y *= 1 + 0.35 * v.co.z / (esc[2] * W)
-            bmesh.ops.transform(bm, matrix=tomba @ Matrix.Translation(Vector(desvio) * W), verts=bm.verts)
+            bmesh.ops.translate(bm, vec=Vector(desvio) * W, verts=bm.verts)
+            afinar_orelha(bm, lado)
+            bmesh.ops.transform(bm, matrix=tomba, verts=bm.verts)
             por(f'{nome}{lado}', bm, mat)
         # Helix: the rim of the ear.
         for nome, ry, rz, de, ate, r_, sai in (('helice', 0.27, 0.38, -60, 200, 0.055, 0.05),):
@@ -1940,8 +1988,16 @@ def acessorios(corpo, rig, cfg, mats, prop):
                 for i in range(6):
                     bm.faces.new((x_[i], x_[(i + 1) % 6], y_[(i + 1) % 6], y_[i]))
             bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            afinar_orelha(bm, lado)
             bmesh.ops.transform(bm, matrix=tomba, verts=bm.verts)
             por(f'{nome}{lado}', bm, 'pele')
+        # The pen line inside the ear: the inner edge of the helix and the hollow, as the anime draws it.
+        for nome, linha in (('concha', [(0.03 + 0.17 * math.cos(math.radians(g_)), 0.03 + 0.28 * math.sin(math.radians(g_))) for g_ in range(-30, 176, 9)]), ('antelice', arredondar([(-0.02, 0.13), (0.06, 0.08), (0.075, -0.04), (0.03, -0.16), (-0.06, -0.2)], 5))):
+            pts = [Vector((lado * (0.012 + 0.11 * math.sqrt(max(0.0, 1 - (y / 0.33) ** 2 - (z / 0.45) ** 2))), y * (1 + 0.35 * z / 0.45), z)) * W for y, z in linha]
+            bm = tubo(pts, 0.011 * W, 5)
+            afinar_orelha(bm, lado)
+            bmesh.ops.transform(bm, matrix=tomba, verts=bm.verts)
+            por(f'{nome}{lado}', bm, 'traco_pele')
 
     # Face drawn on the surface (units: skull half width, from the eye line).
     exp = cfg.get('rosto', {})
@@ -1966,19 +2022,20 @@ def acessorios(corpo, rig, cfg, mats, prop):
         branco = [(s * (ex + dx * lg), dz * k) for dx, dz in (
             (-0.21, -0.04), (-0.2, 0.08), (-0.1, 0.18), (0.05, 0.25), (0.18, 0.22), (0.24, 0.08),
             (0.21, -0.1), (0.12, -0.22), (-0.02, -0.26), (-0.14, -0.2))]
-        por(f'olho{s}', rosto.mancha(branco, 1), 'gola')
+        por(f'olho{s}', rosto.mancha(branco, 1), 'olho_branco')
         # The upper lid casts a shadow on the white of the eye.
         teto = [(s * (ex + dx * lg), dz * k) for dx, dz in ((-0.2, 0.06), (-0.1, 0.17), (0.05, 0.24), (0.18, 0.21), (0.23, 0.08), (0.15, 0.12), (0.04, 0.14), (-0.09, 0.08))]
         por(f'olho_sombra{s}', rosto.mancha(teto, 1.5), 'olho_sombra')
-        por(f'iris_borda{s}', rosto.mancha(no_olho(elipse(s * (ex - 0.01), -0.02 * k, 0.2 * ir * fina, 0.232 * ir, 26), branco), 2), 'contorno')
+        por(f'iris_borda{s}', rosto.mancha(no_olho(elipse(s * (ex - 0.01), -0.02 * k, 0.192 * ir * fina, 0.224 * ir, 26), branco), 2), 'contorno')
         por(f'iris{s}', rosto.mancha(no_olho(elipse(s * (ex - 0.01), -0.035 * k, 0.168 * ir * fina, 0.2 * ir, 26), branco), 3), 'olho')
+        por(f'iris_escura{s}', rosto.mancha(no_olho(elipse(s * (ex - 0.01), 0.055 * min(k, ir), 0.15 * ir * fina, 0.105 * ir, 22), branco), 3.5), 'iris_escura')  # the lid shades the top of the iris
         por(f'iris_luz{s}', rosto.mancha(no_olho(elipse(s * (ex - 0.01), -0.14 * min(k, ir), 0.12 * ir * fina, 0.08 * ir, 18), branco), 4), 'iris_luz')
         por(f'pupila{s}', rosto.mancha(no_olho(elipse(s * (ex - 0.01), -0.01 * k, *((0.024 * ir, 0.165 * ir, 18) if exp.get('pupila') == 'fenda' else (0.078 * ir, 0.105 * ir, 18))), branco), 5), 'contorno')
         # The highlights are on the same side in both eyes: there is one light.
-        por(f'brilho{s}', rosto.mancha(elipse(s * (ex - 0.01) - 0.075 * ir, 0.09 * min(k, ir), 0.07 * ir * brilho_, 0.08 * min(k, ir) * brilho_, 12), 6), 'gola')
-        por(f'brilho2{s}', rosto.mancha(elipse(s * (ex - 0.01) + 0.075 * ir, -0.11 * min(k, ir), 0.03 * ir * brilho_, 0.038 * ir * brilho_, 8), 6), 'gola')
+        por(f'brilho{s}', rosto.mancha(elipse(s * (ex - 0.01) - 0.075 * ir, 0.09 * min(k, ir), 0.08 * ir * brilho_, 0.09 * min(k, ir) * brilho_, 14), 6), 'olho_branco')
+        por(f'brilho2{s}', rosto.mancha(elipse(s * (ex - 0.01) + 0.075 * ir, -0.11 * min(k, ir), 0.034 * ir * brilho_, 0.042 * ir * brilho_, 10), 6), 'olho_branco')
         for p_ in pecas:  # the iris and its lights go together where he looks
-            if p_.name in {f'{n_}{s}' for n_ in ('iris_borda', 'iris', 'iris_luz', 'pupila', 'brilho', 'brilho2')}:
+            if p_.name in {f'{n_}{s}' for n_ in ('iris_borda', 'iris', 'iris_escura', 'iris_luz', 'pupila', 'brilho', 'brilho2')}:
                 soltos.pesar(p_, lambda co, l='l' if s > 0 else 'r': {f'face_olhar_{l}': 1.0})
         cilio = [(s * (ex + dx * lg), dz * k) for dx, dz in ((-0.25, 0.02), (-0.2, 0.1), (-0.1, 0.19), (0.05, 0.265), (0.18, 0.24), (0.26, 0.11))]
         # `cauda`: the line of the lashes goes on past the outer corner, up, as in the narrow eyes of the anime.
@@ -1995,9 +2052,14 @@ def acessorios(corpo, rig, cfg, mats, prop):
             continue
         # Straight brows, one a little higher: a confident look.
         alto = 0.03 if s > 0 else 0.0
-        sobr = [(s * (ex + 0.02 + dx * 1.26 * exp.get('sobrancelha_compr', 1.0)), dz + alto + sobe_ - 0.2 * (1 - k)) for dx, dz, sobe_ in (((-0.31, 0.27, sob_dentro), (-0.1, 0.37, sob_dentro * 0.6), (0.14, 0.48, sob_fora * 0.6), (0.36, 0.6, sob_fora)) if exp.get('sobrancelha_reta') else ((-0.29, 0.27, sob_dentro), (-0.05, 0.39, sob_dentro * 0.5), (0.14, 0.45, sob_fora * 0.6), (0.31, 0.36, sob_fora)))]
-        por(f'sobrancelha{s}', rosto.traco(sobr, [l * grossa for l in (0.07, 0.125, 0.105, 0.03)], 7), 'raspado')
-        soltos.pesar(pecas[-1], lambda co, l='l' if s > 0 else 'r': {f'face_sobrancelha_{l}': 1.0})
+        sobr = [(s * (ex + 0.02 + exp.get('sobrancelha_x', 0.0) + dx * 1.26 * exp.get('sobrancelha_compr', 1.0)), dz + alto + sobe_ - 0.2 * (1 - k)) for dx, dz, sobe_ in (((-0.31, 0.27, sob_dentro), (-0.1, 0.37, sob_dentro * 0.6), (0.14, 0.48, sob_fora * 0.6), (0.36, 0.6, sob_fora)) if exp.get('sobrancelha_reta') else ((-0.29, 0.27, sob_dentro), (-0.05, 0.39, sob_dentro * 0.5), (0.14, 0.45, sob_fora * 0.6), (0.31, 0.36, sob_fora)))]
+        tracos_ = [(sobr, exp.get('sobrancelha_larguras', (0.07, 0.125, 0.105, 0.03)))]  # from the inner end to the outer one
+        if exp.get('sobrancelha_dente'):  # the outer end splits in two points: how far the lower one opens
+            (x2, z2), (x3, z3) = sobr[2], sobr[3]
+            tracos_.append(([(x2 - s * 0.06, z2 - 0.02), ((x2 + x3) / 2, (z2 + z3) / 2 - 0.45 * exp['sobrancelha_dente']), (x3 + s * 0.02, z3 - exp['sobrancelha_dente'])], (0.1, 0.085, 0.01)))
+        for i, (pts, larguras) in enumerate(tracos_):
+            por(f'sobrancelha{s}{i or ""}', rosto.traco(pts, [l * grossa for l in larguras], 7), 'raspado')
+            soltos.pesar(pecas[-1], lambda co, l='l' if s > 0 else 'r': {f'face_sobrancelha_{l}': 1.0})
     for i, m in enumerate(exp.get('marcas', ())):  # scars, freckles, war paint
         for s in ((1, -1) if m.get('espelho') else (1,)):
             pts = [(s * x, z) for x, z in m['pontos']]
@@ -2056,6 +2118,16 @@ def acessorios(corpo, rig, cfg, mats, prop):
             u, fr, w = (v.co.x - c.x) / R.x, (v.co.y - c.y) / R.y, (v.co.z - c.z) / R.z
             if v.is_boundary and fr < -0.4 and abs(w - testa(u)) < (0.2 if linha_ else 0.12):
                 v.co = acima(rosto.ponto(-testa(u), angulo[v]))
+        for u_, w_ in dentes_ or ():  # each point of the drawing is a vertex of the edge, or the teeth came out blunt
+            perto = [v for v in bm.verts if v.is_boundary and (v.co.y - c.y) / R.y < -0.4]
+            if perto and abs(u_) < 0.93:
+                v = min(perto, key=lambda v: abs((v.co.x - c.x) / R.x - u_))
+                lado_, a_, b_ = (1 if u_ >= 0 else -1), 0.0, math.pi / 2
+                for _ in range(20):
+                    m_ = (a_ + b_) / 2
+                    a_, b_ = (m_, b_) if (rosto.ponto(-w_, m_).x - c.x) / R.x < abs(u_) else (a_, m_)
+                q_ = acima(rosto.ponto(-w_, a_))
+                v.co = Vector((c.x + lado_ * (q_.x - c.x), q_.y, q_.z))
         for _ in range(5):  # rounds the steps of the grid around the ear and the nape
             novo = {}
             for v in bm.verts:
@@ -2112,13 +2184,15 @@ def acessorios(corpo, rig, cfg, mats, prop):
         return Vector((x, (-rosto.frente_y if a > math.pi / 2 else rosto.frente_y) * math.cos(a) * k * (-1 if a > math.pi / 2 else 1) * (rosto.tras / -rosto.frente_y if a > math.pi / 2 else 1), math.sin(a) * rosto.alto * k))
 
     gorro = cfg['traje'].get('bone')
+    folha = cabelo.get('folha', 0.0)
 
     def espeto(nome, r, ponta, larg, solta=0.5, preso=False, graus=0):
         """r, ponta: in W from the center of the skull (x = left, y = back, z = up)."""
         n = Vector((r.x / rosto.larg ** 2, r.y / rosto.comp ** 2, r.z / rosto.alto ** 2)).normalized()
         comp = (ponta - r).length
-        k = r + n * comp * solta + (ponta - r) * 0.18
-        bm = mecha_curva(c + r * 0.88 * W, c + k * W, c + ponta * W, larg * W, n, cabelo.get('achata', 0.62), 12 if 'achata' in cabelo else 8, u0=random.Random(nome).random(), raiz=0.4 if 'achata' in cabelo else 1.0)
+        # `solta` as a point: the lock goes that way first, as the two that rise from the forehead and fall in an arch.
+        k = solta if isinstance(solta, Vector) else r + n * comp * solta + (ponta - r) * 0.18
+        bm = mecha_curva(c + r * 0.88 * W, c + k * W, c + ponta * W, larg * W, n, cabelo.get('achata', 0.62), 24 if isinstance(solta, Vector) else 12 if 'achata' in cabelo else 8, u0=random.Random(nome).random(), raiz=0.12 if isinstance(solta, Vector) else 0.4 if 'achata' in cabelo else 1.0, folha=folha)
         if preso:
             figurino.sob_o_bone(rosto, gorro, bm)
         mecha_ = 'cabelo_tras' if graus >= cabelo.get('tras_de', 999) else 'cabelo'
@@ -2140,9 +2214,9 @@ def acessorios(corpo, rig, cfg, mats, prop):
         espeto(nome, raiz(x, graus), ponta, larg, solta, gorro is not None and graus > 55, graus)  # the fringe comes out of the gap
     if cabelo.get('topete'):
         adereco.topete(c, W, cabelo['topete'], por)
-    if cabelo.get('reflexo'):
-        adereco.reflexo_no_cabelo(pecas, c, W, cabelo['reflexo'], por)
-    sob_o_cabelo(rosto, pecas)
+    if cabelo.get('reflexo') or cabelo.get('reflexo_forma'):
+        adereco.reflexo_no_cabelo(pecas, c, W, cabelo.get('reflexo') or [], por, cabelo.get('reflexo_forma'))
+    sob_o_cabelo(rosto, pecas, cfg.get('rosto', {}).get('sobrancelha_sobre', False))
     if cabelo.get('rabo'):  # ponytail, from the nape down
         rb = cabelo['rabo']
         base_ = rosto.ponto(rb.get('t', 0.3), math.pi)
@@ -2164,7 +2238,7 @@ def acessorios(corpo, rig, cfg, mats, prop):
     if cfg['traje'].get('testeira'):
         figurino.testeira(rosto, cfg['traje']['testeira'], por, None)
     for l in cfg['traje'].get('brincos', ()):
-        figurino.brinco(rosto, figurino.LADO[l], por, tubo)
+        figurino.brinco(rosto, figurino.LADO[l], por, tubo, cfg['traje'].get('brinco_forma', 'argola'))
     # Lines shaved into the bare side.
     for i in range(cabelo.get('riscos', 0) if cabelo.get('lado_raspado') else 0):
         bm = bmesh.new()
@@ -2201,7 +2275,8 @@ def acessorios(corpo, rig, cfg, mats, prop):
                 for i in range(n + 1):
                     a = math.radians(-24 + volta * i / n)  # 0 = front, 90 = left (+x)
                     sobe = 1 - 0.2 * math.cos(a)
-                    r = W * raio_ * gola.get('raio', 1) - folga * (1 if alt < 0.6 else 0.4)
+                    # Behind, the foot goes under the cloth: straight down it hung over the back as a loose flap.
+                    r = W * (raio_ - 0.5 * max(0.0, -math.cos(a)) * (alt < -0.3)) * gola.get('raio', 1) - folga * (1 if alt < 0.6 else 0.4)
                     anel.append(bm.verts.new(pescoco + Vector((0, (fim.y - ini.y) * ((alt * ga if alt > 0 else alt) + 0.42) * W / (fim.z - ini.z), 0)) + Vector((math.sin(a) * r, -math.cos(a) * r * 0.86, W * (alt * ga * sobe if alt > 0 else alt) - folga * 0.5))))
                 aneis.append(anel)
             for a_, b_ in zip(aneis, aneis[1:]):
@@ -2266,7 +2341,7 @@ def acessorios(corpo, rig, cfg, mats, prop):
         aro = []
         for i in range(15):
             x = larg * (i / 7 - 1)
-            zs = [co.reto(x, ponto.z + 0.05 - 0.003 * j) for j in range(50)]
+            zs = [co.reto(x, ponto.z + 0.05 - 0.003 * j) for j in range(90)]
             h = min((h for h in zs if h[0] is not None), key=lambda h: abs((h[0] - ponto).dot(normal)))
             aro.append(h[0] + h[1] * 0.003)
         for _ in range(3):
@@ -3475,6 +3550,10 @@ def main():
     cores = {**mecanica.CORES, **cfg['cores']}
     for nova, igual in (('camiseta', 'painel'), ('luva', 'faixa'), ('manga', 'jaqueta'), ('palpebra', 'pele'), ('azul', 'faixa')):
         cores.setdefault(nova, cores[igual])
+    escurecer = lambda h, k, fundo=(0, 0, 0): '#' + ''.join(f'{round(int(h[i:i + 2], 16) * k + f * (1 - k)):02x}' for i, f in zip((1, 3, 5), fundo))
+    cores.setdefault('olho_branco', '#fdfdff')
+    cores.setdefault('iris_escura', escurecer(cores['olho'], 0.5, (12, 14, 30)))
+    cores.setdefault('traco_pele', escurecer(cores['pele_sombra'], 0.55, (40, 12, 10)))
     cores.setdefault('dentes', '#fbf7f0')
     cores.setdefault('lingua', '#c65a55')
     if cfg['traje'].get('calcado') == 'bota':  # the shaft of the boot, not a ribbed sock

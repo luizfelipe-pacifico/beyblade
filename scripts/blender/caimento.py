@@ -46,6 +46,22 @@ def copia(bm):
     return [v.co.copy() for v in bm.verts], [[v.index for v in f.verts] for f in bm.faces]
 
 
+def sobre_o_corpo(bm, corpo, ordem, osso):
+    """The approved body is not changed by what is worn: a point of the cloth that ended inside it goes back over the
+    skin (D-128). Narrow trousers and a tight waist used to thin the leg and the trunk."""
+    nu = BVHTree.FromPolygons(*corpo)
+    folga = {'jaqueta': 0.004, 'calca': 0.004, 'manga': 0.004, 'painel': 0.004, 'camiseta': 0.002, 'contorno': 0.002}
+    folga = {ordem.index(m): f for m, f in folga.items() if m in ordem}
+    for v in bm.verts:
+        f = [folga.get(x.material_index) for x in v.link_faces]
+        if not f or None in f or (osso(v) or '').startswith(('hand_', 'foot_', 'ball_', 'neck_', 'head')):
+            continue
+        q, n, _, d = nu.find_nearest(v.co)
+        if q is not None and d < 0.06 and (v.co - q).dot(n) < min(f):
+            v.co = q + n * min(f)
+    bm.normal_update()
+
+
 def para_fora(bm, faces):
     """Normals out. Blender guesses the side of an open surface, and a shirt has four openings."""
     bmesh.ops.recalc_face_normals(bm, faces=faces)

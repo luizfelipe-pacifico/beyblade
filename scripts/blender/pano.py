@@ -35,6 +35,24 @@ def _faixa(corpo, materiais, filtro):
     return faces, {v for f in faces for v in f}
 
 
+def costurado(me):
+    """Points of the shirt: its own cloth and the trims that share an edge with it. A strap or a stripe of the same color on
+    the legs is not its hem: with them in, the straps of the thigh swung with the shirt and sank in the trousers."""
+    nome = [m.name if m else '' for m in me.materials]
+    pano, enfeite = ('jaqueta', 'painel', 'camiseta'), ('manga', 'azul', 'faixa')
+    calca = {v for p in me.polygons if nome[p.material_index] == 'calca' for v in p.vertices}
+    dentro = {v for p in me.polygons if nome[p.material_index] in pano for v in p.vertices}
+    resta = [tuple(p.vertices) for p in me.polygons if nome[p.material_index] in enfeite]
+    while True:
+        fica, novos = [], set()
+        for f in resta:
+            (novos.update(f) if any(v in dentro and v not in calca for v in f) else fica.append(f))
+        if not novos:
+            return dentro
+        dentro |= novos
+        resta = fica
+
+
 def preparar(corpo, rig):
     _pontos.clear()
     _pontos_fenda[:] = [1] if corpo.get('fenda') else []
@@ -57,7 +75,7 @@ def preparar(corpo, rig):
     ):
         faces, ids = _faixa(corpo, materiais, filtro)
         if nome == 'camisa':  # the sleeves stay with the arms
-            ids = {i for i in ids if sum(w for b, w in pesos(i).items() if b in tronco) > 0.8}
+            ids = {i for i in ids if sum(w for b, w in pesos(i).items() if b in tronco) > 0.8} & costurado(me)
             faces = [f for f in faces if all(v in ids for v in f)]
         barra = min(co[i].z for i in ids)
         alto = ALTURA['camisa' if nome == 'camisa' else 'perna']

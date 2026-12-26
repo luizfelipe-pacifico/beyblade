@@ -193,8 +193,9 @@ def decote_rasgado(corpo, pescoco, W, fundo, dentes=7, aberto=78):
     bm.free()
 
 
-def reflexo_no_cabelo(pecas, c, W, tracos, por):
-    """Drawn shine on the fringe (`cabelo.reflexo`): strokes [[x, z, width], ...] in W, laid on whatever lock is in front."""
+def reflexo_no_cabelo(pecas, c, W, tracos, por, forma=None):
+    """Drawn shine on the fringe (`cabelo.reflexo`): strokes [[x, z, width], ...] in W, laid on whatever lock is in front.
+    `forma` (`cabelo.reflexo_forma`): right half of a filled shape [[x, z], ...], from the bottom of the middle to its top, mirrored."""
     from mathutils.bvhtree import BVHTree
     vs, fs = [], []
     for o in pecas:
@@ -207,6 +208,18 @@ def reflexo_no_cabelo(pecas, c, W, tracos, por):
     def em(x, z):
         h = arvore.ray_cast(c + Vector((x * W, -6 * W, z * W)), Vector((0, 1, 0)))[0]
         return h and h + Vector((0, -0.02 * W, 0))
+    if forma:
+        bm = bmesh.new()
+        volta = [(x, z) for x, z in forma] + [(-x, z) for x, z in reversed(forma) if x > 1e-4]
+        bm.faces.new([bm.verts.new((x, 0, z)) for x, z in volta])
+        bmesh.ops.triangulate(bm, faces=bm.faces)
+        bmesh.ops.subdivide_edges(bm, edges=bm.edges, cuts=5, use_grid_fill=True)
+        frente = lambda x, z: min((h.y for h in (em(x + dx, z + dz) for dx in (-0.05, 0, 0.05) for dz in (-0.05, 0, 0.05)) if h), default=c.y - W)
+        for v in bm.verts:  # over the locks around it too, or their edges cut the shape
+            v.co = Vector((c.x + v.co.x * W, frente(v.co.x, v.co.z), c.z + v.co.z * W))
+        bm.normal_update()
+        bmesh.ops.reverse_faces(bm, faces=[f for f in bm.faces if f.normal.y > 0])
+        por('reflexo_forma', bm, 'reflexo')
     for t, traco in enumerate(tracos):
         bm, pares, n = bmesh.new(), [], 8
         for (x0, z0, l0), (x1, z1, l1) in zip(traco, traco[1:]):

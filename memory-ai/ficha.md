@@ -56,6 +56,11 @@ Quem confere é `scripts/lib/ficha-3d.js`. "Piloto" é o valor de `base-3d.json`
 | `rosto.iris_fina` | Abaixo de 1, íris alta e estreita do anime (0,8) |
 | `roupa.folga.caixa` | Jaqueta quadrada, afastada do corpo (0,14); a manga acompanha |
 | `cabelo.achata` | Espessura das mechas: 0,62 é o padrão, 0,42 deixa a ponta chata e afiada |
+| `cabelo.mechas[][6]` como `[x, frente, alto]` | Ponto que puxa o arco da mecha: ela sobe até perto dele e só depois cai (as duas da testa do Tala) |
+| `rosto.orelha_ponta` | Orelha pontuda (0 por padrão) |
+| `rosto.sobrancelha_x` | Leva a sobrancelha para fora (+) sem mexer no olho: comprida e centrada, as duas se juntam no meio |
+| `rosto.sobrancelha_sobre` | `true` deixa a sobrancelha por cima do cabelo, como no Tala (D-125) |
+| `cabelo.folha` | Mecha em forma de folha, larga no meio e com a ponta virada para fora: 0,14 é o valor aprovado na comparação com as realistas; sem ele, é cone (D-123) |
 | `cranio.triangulo` | `true`: rosto do anime, da bochecha ao queixo em V contínuo (sem isso, `gonio` baixo cria um calombo na bochecha). Com ele, `gonio` e `queixo` não têm efeito: para afinar maxilar e queixo use um número, como 0,85 |
 | `cranio.pescoco_fino` | Largura do pescoço acima dos ombros: 1 é o padrão, 0,76 no anime |
 | `porte.coxa`, `porte.panturrilha` | Volume do quadríceps e da panturrilha (1 = padrão); confira com `--corpo` (D-115) |
@@ -90,7 +95,9 @@ Quem confere é `scripts/lib/ficha-3d.js`. "Piloto" é o valor de `base-3d.json`
 | `cabelo.linha` | Linha do cabelo desenhada, com bicos ou dentes: `[[lado de -1 a 1, altura], ...]`. `tempora` é a altura do cabelo entre a testa e a orelha (0,02) |
 | `rosto.inclina`, `cauda` | Canto de fora do olho mais alto (0,33 no Tala); traço do cílio que passa do canto |
 | `rosto.brilho`, `boca_canto`, `sobrancelha_reta` | Tamanho do brilho do olho (1); cantos da boca para cima (+) ou para baixo (-); sobrancelha reta que sobe para fora |
-| `traje.zonas` | Áreas de outra cor cortadas no pano: `z` a partir da barra, `x` e `x_baixo` (meia largura), `face`, `em`; ou `osso`, `t` e `graus` num membro (`arm` é a manga inteira) |
+| `traje.brinco_forma` | `triangulo` para brinco triangular nas duas orelhas (Lee) |
+| `traje.calca.largura` | Abaixo de 1 é calça justa: o pano nunca passa para dentro da perna (D-128) |
+| `traje.zonas` | `sem_braco: true` tira o braço da zona. Áreas de outra cor cortadas no pano: `z` a partir da barra, `x` e `x_baixo` (meia largura), `face`, `em`; ou `osso`, `t` e `graus` num membro (`arm` é a manga inteira) |
 | `traje.alcas`, `talabartes`, `pontas`, `botoes` | Tiras sobre o ombro; cintos caídos no quadril; pontas soltas de tira; botões redondos (`sai` afasta o botão do pano, sobre um cinto; com `osso`, `t` e `graus`, vai num braço ou perna) |
 | `traje.gola.raio`, `tiras` | Abertura da gola em pé (1); tiras com botões na gola |
 | `traje.pelo.cheio` | Pele grossa ao longo da abertura da gola e da canela, em vez da rosca fina |
@@ -105,3 +112,7 @@ Quem confere é `scripts/lib/ficha-3d.js`. "Piloto" é o valor de `base-3d.json`
 | `traje.saia_sino`, `saia_recua` | Quanto a saia do casaco longo abre até a barra (0,045) e recua, em metros |
 | `traje.bico` | Barra em bico: `desce` na fenda (0,1 m) e `sobe` nos lados (0,03 m) |
 | `traje.gola.frente`, `vivo`, `pe` | Placa de outra cor na frente da gola em pé (`abre` em graus, `cor`, `risco`); grossura do anel da base (0,065); raio do pé da gola (1,08; 0,9 esconde o pé dentro da jaqueta) |
+| `rosto.sobrancelha_larguras`, `sobrancelha_dente` | Quatro larguras, da ponta de dentro à de fora (`[0.035, 0.1, 0.12, 0.02]`); quanto a ponta de baixo se abre (0,13): a de fora termina em duas |
+| `cabelo.reflexo_forma` | Metade direita do brilho desenhado, em um contorno fechado `[[x, z], ...]`, do meio de baixo ao meio de cima; troca os traços de `reflexo` |
+| `cabelo.linha` com dentes | Cada ponto vira um vértice da borda do cabelo: alterne alto e baixo para o ziguezague (Daichi, Lee, Tala) |
+| `cores.olho_branco`, `iris_escura`, `traco_pele` | Opcionais: branco do olho, topo escuro da íris e traço de dentro da orelha; saem de `olho` e `pele_sombra` |

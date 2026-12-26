@@ -60,3 +60,17 @@ test('the neck under the chin stays in the shade: the rim light left an orange b
   const [recorte, sombra] = [fragmentShader.indexOf('outgoingLight += filete'), fragmentShader.lastIndexOf('sobQueixo)')];
   assert.ok(recorte > 0 && sombra > recorte, 'the shade comes after the rim light, or the light undoes it');
 });
+
+test('the hair has flat tones and one shine, with no strands drawn along the lock (D-131)', () => {
+  // Regression: strands of noise striped each lock like a watermelon.
+  const material = new MeshToonMaterial({ name: 'cabelo' });
+  const { fragmentShader } = compilar(anime(material, { value: null }), 'toon');
+  assert.ok(fragmentShader.includes('float faixa'), 'the shine stays');
+  assert.doesNotMatch(fragmentShader, /ruidoFio|FIOS/);
+});
+
+test('no light or shadow falls on the eyes: the fringe turned the white and the iris grey (D-131)', () => {
+  const codigo = (name) => compilar(anime(new MeshToonMaterial({ name }), { value: null }), 'toon').fragmentShader;
+  for (const n of ['olho_branco', 'olho', 'iris_escura', 'iris_luz']) assert.ok(codigo(n).lastIndexOf('outgoingLight = diffuseColor.rgb;') > codigo(n).indexOf('filete'), n);
+  assert.ok(!codigo('pele').includes('outgoingLight = diffuseColor.rgb;'));
+});

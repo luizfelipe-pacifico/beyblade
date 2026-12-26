@@ -30,7 +30,7 @@ const RUGOSIDADE = { lancador: 0.36, lancador_detalhe: 0.4, bey: 0.26, bey_detal
 const METAL = { metal: 0.85, dourado: 0.75 };
 const REFLEXO = { lancador: 0.55, lancador_detalhe: 0.6, bey: 0.7, bey_detalhe: 0.7, grafite: 0.6, metal: 1.3, dourado: 1.2 };
 // Desenhos colados no rosto: não projetam sombra na pele logo atrás.
-const COLADOS = new Set(['olho', 'olho_sombra', 'iris_luz', 'contorno', 'pele_sombra', 'boca', 'marca', 'dentes', 'lingua']);
+const COLADOS = new Set(['olho', 'olho_branco', 'iris_escura', 'traco_pele', 'reflexo', 'olho_sombra', 'iris_luz', 'contorno', 'pele_sombra', 'boca', 'marca', 'dentes', 'lingua']);
 
 // Sombra de contato: sem ela o personagem parece flutuar.
 function sombraDeContato() {

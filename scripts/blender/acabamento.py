@@ -95,7 +95,8 @@ def zonas(bm, ordem, osso, ctx, lista):
         x0 = z.get('x_baixo', x1)
         lado = z.get('face')
         lados = [LADO[l] for l in z.get('lado', 'lr')]
-        tronco = lambda f: f.material_index in pano and (lado is None or (f.calc_center_median().y < cy) == (lado == 'frente')) and not any((osso(v) or '').startswith(('lowerarm_', 'hand_')) for v in f.verts)
+        braco_ = ('upperarm_', 'lowerarm_', 'hand_') if z.get('sem_braco') else ('lowerarm_', 'hand_')
+        tronco = lambda f: f.material_index in pano and (lado is None or (f.calc_center_median().y < cy) == (lado == 'frente')) and not any((osso(v) or '').startswith(braco_) for v in f.verts)
         for k in (z0, z1):
             cortar(bm, tronco, (0, 0, k), Vector((0, 0, 1)))
         if x1 < 1:
@@ -272,7 +273,7 @@ def pelagem(caminho, ra, rb, tam, por, nome, ossos, fechado, semente=5):
         bm.faces.new(rolo[-1])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     # Drawn fur is a smooth roll with a ragged edge: long tufts at both rims, a few nearly flat ones between them.
-    for fila, (g, sobe, solto) in enumerate(((118, True, 0.3), (100, True, 0.5), (35, False, 0.08), (-25, False, 0.12), (-62, False, 0.35), (-88, False, 0.5))):
+    for fila, (g, sobe, solto) in enumerate(((118, True, 0.1), (100, True, 0.18), (35, False, 0.08), (-25, False, 0.12), (-62, False, 0.35), (-88, False, 0.5))):
         for i in range(n if fechado else n - 1):
             if fila % 2 and not fechado and i == n - 2:
                 continue
@@ -289,10 +290,6 @@ def pelagem(caminho, ra, rb, tam, por, nome, ossos, fechado, semente=5):
                 f_.normal_update()
                 if f_.normal.dot(nor) < 0:
                     f_.normal_flip()
-            f_ = bm.faces.new((a, x, b))
-            f_.normal_update()
-            if f_.normal.dot(nor) > 0:
-                f_.normal_flip()
     por(nome, bm, 'pelagem', ossos)
 
 

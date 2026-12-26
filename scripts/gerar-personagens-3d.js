@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { candidatosBlender } from './lib/blender.js';
 import { checarFicha } from './lib/ficha-3d.js';
+import { pronto } from './lib/selos.js';
 import { esperarVez } from './lib/vez.js';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -28,7 +29,9 @@ const temporaria = prova ? mkdtempSync(join(tmpdir(), 'prova-3d-')) : null;
 const origem = prova ? join(temporaria, 'assets') : join(raiz, 'assets', '3d');
 const destino = prova ? join(temporaria, 'public', '3d') : join(raiz, 'public', '3d');
 const pedidos = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-const slugs = pedidos.length ? pedidos : Object.keys(config);
+// Personagem pronto não se refaz (D-124): o gerador muda, e o modelo aprovado mudaria junto.
+const selado = (s) => pronto(config[s]) && existsSync(join(destino, fonteDe(s).pasta, `${s}.glb`));
+const slugs = (pedidos.length ? pedidos : Object.keys(config)).filter((s) => !config[s] || !selado(s) || console.log(`${s}: com selo de pronto, não foi refeito`));
 const desconhecidos = slugs.filter((s) => !config[s]);
 if (desconhecidos.length) {
   console.error(`Sem configuração em personagens-3d.json: ${desconhecidos.join(', ')}`);

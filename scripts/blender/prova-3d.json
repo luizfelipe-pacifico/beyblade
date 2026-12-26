@@ -232,9 +232,11 @@
       "sola_linha": "#437b8d",
       "estojo": "#2b3a7c",
       "bey_detalhe": "#3b4a8c",
-      "manga": "#d8d2c0"
+      "manga": "#d8d2c0",
+      "azul": "#2f55a8"
     },
     "cabelo": {
+      "folha": 0.14,
       "estilo": "caido",
       "comprimento": 1
     },
@@ -257,7 +259,36 @@
         "topo": 0.076,
         "decote": 0.078
       },
-      "mangas_de_cor": true
+      "mangas_de_cor": true,
+      "calca": {
+        "largura": [
+          [
+            0,
+            0.88
+          ],
+          [
+            0.4,
+            0.76
+          ],
+          [
+            0.75,
+            0.72
+          ],
+          [
+            1,
+            0.78
+          ]
+        ]
+      },
+      "cintas": [
+        {
+          "osso": "thigh",
+          "t": 0.6,
+          "larg": 0.036,
+          "alto": 0.005,
+          "cor": "azul"
+        }
+      ]
     },
     "bey": {
       "laminas": 5

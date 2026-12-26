@@ -15,6 +15,33 @@ Formato:
 
 ---
 
+## D-131: a folha corrigida das nove cabeças é o mínimo do elenco; cabelo liso e olho sem sombra
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário; muda os fios da D-123 e a sobrancelha do Robert da D-128)
+- Contexto: o usuário mandou a folha das nove cabeças corrigidas e disse que espera, no mínimo, "exatamente desse jeito". Pediu também a roupa feita por cima do corpo pronto, sem mexer nele, e commits em partes.
+- Decisão: a folha é o alvo do rosto e do cabelo, também onde difere do anime (o Robert tem sobrancelha fina). Para todos: cabelo em tons lisos com um brilho só, sem fios riscados; olho desenhado, que não recebe luz nem sombra; orelha com traço dentro; boca em uma linha só; sobrancelha que afina para dentro e pode terminar em duas pontas.
+- Consequências: o cabelo do Tyson também fica liso, porque o sombreado é um só (o modelo dele não mudou). Compare sempre no mesmo enquadramento (`npm run art:fotos -- <pasta> <slug>=cabeca`) e confira a roupa pondo o contorno do corpo nu sobre o vestido (`<slug>=corpo`).
+
+## D-130: beys uma por uma, com commit e push de cada, e pesquisa em toda a web
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário; ajusta a D-093 no commit)
+- Contexto: 28 das 45 beys jogáveis têm modelo 3D. O usuário pediu para pesquisar também nas imagens da web e em outros sites, e para não esperar o lote terminar para salvar.
+- Decisão:
+  - a pesquisa não se limita à Beyblade Wiki: vale a busca de imagens e qualquer site que ajude;
+  - quem trabalha sozinho faz uma bey por vez, com commit e push ao terminar cada uma, e só volta ao usuário quando todas estiverem prontas;
+  - com várias sessões em paralelo, continua a D-093: a sessão que coordena faz os commits.
+- Consequências: regras e lista das que faltam em [`BEYS_3D.md`](../personagens-3d/BEYS_3D.md). Pendente: a sessão que recebeu o pedido não fez as 17, porque a IA não quis copiar o design de terceiros; propôs beys originais ou levar as 28 prontas para a batalha. O usuário ainda não escolheu.
+
+## D-128: a roupa fica sobre o corpo e nunca o deforma; olhos na distância do Tyson
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário; reforça a D-124)
+- Contexto: com a roupa, a coxa do Brooklyn "virou um palito" e a panturrilha engordou. `calca.largura` abaixo de 1 puxava a perna junto com o pano (coxa do Robert: 211 mm nua, 154 mm vestida). O usuário deu o Tyson como 100% pronto e apontou nos outros olhos muito afastados e sobrancelhas fora do lugar.
+- Decisão: nenhum ponto da roupa fica para dentro do corpo aprovado (`caimento.sobre_o_corpo`), e largura abaixo de 1 só significa calça justa. O Tyson é a régua do rosto: espaço entre os olhos perto de 0,65 da largura de um olho.
+- Consequências: roupa que precisa de menos volume se resolve no pano, nunca na perna. Correção de rosto segue a esteira: medir todos, folha com as referências, imagem corrigida pelo Gemini, prévia (`--rascunho`) de todos em paralelo e só então a geração final (`docs/projeto/PROCESSOS.md`).
+
 ## D-127: arena cinza padrão em 3D, base de todos os cenários
 
 - Data: 2026-12-26
@@ -30,6 +57,26 @@ Formato:
 - Contexto: o estilo de batalha vai ficar parecido com o do app. O usuário quer a arena do jogo, não a do brinquedo, que é muito menor que a do app e a dos animes.
 - Decisão: proporção entre arena e bey e ângulos medidos em vídeo do app: cerca de 37 beys de diâmetro, tigela parabólica, 23° na borda. Tabela em [`BEY_BEHAVIOR.md`](../jogo/BEY_BEHAVIOR.md#medidas-da-arena-do-app-burst-d-126).
 - Consequências: ao aplicar, substitui o raio de 450 mm e o perfil de borda íngreme da D-028; pede recalibrar velocidade, dano e saída (`npm run playtest`) e uma câmera que acompanhe as beys.
+
+## D-125: o detalhe pequeno faz o personagem; pode ficar caricato
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário; ajusta a D-122)
+- Contexto: numa imagem do Tala, o usuário mostrou que as duas mechas da frente nascem juntas, em ponta, no meio da testa, sobem cada uma para um lado, soltas do cabelo, dobram e caem até perto do pescoço; e que a sobrancelha passa por cima do cabelo e o traço preto do olho é pontudo.
+- Decisão: antes de ajustar, olhar o personagem em mais de um ângulo e listar esses detalhes. O rosto pode ficar caricato, desde que pareça com o anime.
+- Consequências: sobrancelha por baixo do cabelo (D-122) continua o padrão; quem é desenhado com ela por cima usa `rosto.sobrancelha_sobre`. Mecha em arco usa um ponto de controle em `cabelo.mechas`.
+
+## D-124: selo de pronto por etapa; com o corpo pronto, só a roupa se ajusta
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "quando tiver com o badge pronto aquele personagem, não mexeríamos mais nele, assim evitamos de sempre voltar a remodelar um personagem". No mesmo dia o usuário deu os dez corpos do elenco por prontos.
+- Decisão: a ficha guarda `selos` com três etapas: **corpo** (`altura`, `corpo`, `porte`, `estilo`), **rosto** (`cranio`, `rosto`, `cabelo`) e **roupa** (`traje`, `roupa`, `cores`). Cada selo trava a sua parte (`scripts/lib/selos.js`); com os três, o personagem está pronto e o gerador não refaz o modelo.
+- Consequências:
+  - **só o usuário dá ou tira um selo** (`npm run selo -- <slug> <corpo|rosto|roupa|tudo> [--tirar]`); nota de avaliação não dá selo;
+  - ao vestir, a roupa se ajusta ao corpo, nunca o corpo à roupa. Do corpo pronto, só o rosto ainda pode mudar (maxilar, queixo), para ficar mais parecido;
+  - `elenco.mjs mudar` e `ajustar:rosto --gravar` recusam mudança em parte com selo; os selos aparecem em `/design-system/personagens-3d`;
+  - o avaliador é o ChatGPT (página ou `codex` no terminal) e, quando o limite dele acaba, o Gemini.
 
 ## D-123: de duas a três versões realistas fixas por personagem, salvas no projeto
 

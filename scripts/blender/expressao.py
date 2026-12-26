@@ -82,9 +82,9 @@ def boca(rosto, por, pecas, canto=0.0):
             for b, k in w.items():
                 nomes[b].add([v.index], k, 'REPLACE')
             nomes['head'].add([v.index], max(0.0, 1 - sum(w.values())), 'REPLACE')
-    cortina('boca', -0.215, 0.222, (0.0, 0.33, 0.67, 1.0), 1, 'boca', 0.038)
-    cortina('dentes', -0.17, 0.175, (0.02, 0.02 + 0.11 * rosto.dentes, 0.02 + 0.22 * rosto.dentes), 3.2, 'dentes', 0.004)
-    cortina('lingua', -0.12 - 0.05 * (1 - rosto.dentes), 0.125 + 0.05 * (1 - rosto.dentes), (0.68 - 0.1 * (1 - rosto.dentes), 0.8 - 0.05 * (1 - rosto.dentes), 0.95), 2.8, 'lingua', 0.004)
+    cortina('boca', -0.215, 0.222, (0.0, 0.33, 0.67, 1.0), 1, 'boca', 0.026)
+    cortina('dentes', -0.17, 0.175, (0.02, 0.02 + 0.11 * rosto.dentes, 0.02 + 0.22 * rosto.dentes), 1.3, 'dentes', 0.0004)
+    cortina('lingua', -0.12 - 0.05 * (1 - rosto.dentes), 0.125 + 0.05 * (1 - rosto.dentes), (0.68 - 0.1 * (1 - rosto.dentes), 0.8 - 0.05 * (1 - rosto.dentes), 0.95), 1.2, 'lingua', 0.0004)
 
 
 def palpebra(rosto, por, pecas, s, l, cima, baixo):

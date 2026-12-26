@@ -40,7 +40,7 @@ def largar_calca(bm, osso, reg_vert, ctx, tabela):
             continue
         m = eixo['l' if v.co.x > 0 else 'r'](v.co.z)
         t = (quadril - v.co.z) / (quadril - ctx['barra_da_perna'](v.co.x))
-        k = 1 + (curva(tabela, t) - 1) * suave(t / 0.12)
+        k = 1 + (max(1.0, curva(tabela, t)) - 1) * suave(t / 0.12)  # never under 1: tight trousers follow the leg, they do not thin it
         x = m.x + (v.co.x - m.x) * k
         v.co.x = math.copysign(max(0.004, x * math.copysign(1, v.co.x)), v.co.x)  # never over the other leg
         v.co.y = m.y + (v.co.y - m.y) * k
@@ -595,7 +595,8 @@ def gola_aberta(pescoco, W, inclina, g, por):
         a = abre + (2 * math.pi - 2 * abre) * i / n
         ponta = math.exp(-((min(i, n - i)) / 3.2) ** 2)  # the front corners
         x = max(0.0, k)
-        r = W * (1.14 + 0.1 * min(0.0, k) + vira * x ** 1.4 * (1 + 0.55 * ponta)) - folga
+        # Behind, the foot of the collar goes under the jacket: straight down it hung over the back as a loose flap.
+        r = W * (1.14 + (0.1 + 0.8 * max(0.0, -math.cos(a))) * min(0.0, k) + vira * x ** 1.4 * (1 + 0.55 * ponta)) - folga
         z = W * (k * altura * (1 - 0.18 * math.cos(a) + 0.12 * ponta)) - 0.12 * W * max(0.0, math.cos(a))
         return pescoco + Vector((math.sin(a) * r, inclina * z / W - math.cos(a) * r * 0.88, z))
     ks = (-0.5, -0.2, 0.05, 0.3, 0.6, 0.85, 1.0)
@@ -710,9 +711,14 @@ def cachecol(pescoco, W, inclina, cfg, por, comprimento, corpo=None):
     return saidas
 
 
-def brinco(rosto, lado, por, tubo):
+def brinco(rosto, lado, por, tubo, forma='argola'):
     c, W = rosto.c, rosto.W
     m = c + Vector((lado * 1.16, 0.05, -0.62)) * W
+    if forma == 'triangulo':  # large, hanging by one corner
+        cantos = [m + Vector((lado * x, y, z)) * W for x, y, z in ((0, 0, 0.06), (0.12, 0.5, -0.02), (0.1, 0.2, -0.5))]
+        pts = [a.lerp(b, k / 4) for a, b in zip(cantos, cantos[1:] + cantos[:1]) for k in range(4)]
+        por(f'brinco{lado}', tubo(pts + pts[:1], 0.03 * W, 6), 'dourado')
+        return
     por(f'brinco{lado}', tubo([m + Vector((0, math.cos(a), math.sin(a))) * 0.13 * W for a in (2 * math.pi * i / 14 for i in range(15))], 0.021 * W, 6), 'dourado')
 
 
@@ -797,12 +803,8 @@ def vestir_por_cima(co, ctx, traje, W):
                     # On the inner side the ray first met the chest or the other leg: start it right over the limb.
                     volta_ = []
                     for h, gr in zip(volta, range(0, 361, 12)):
-                        if h[0] is None or (h[0] - eixo).length > perto * 1.3:
-                            for k in (1.2, 1.45, 1.75, 2.1):  # the first surface that looks outward is the cloth of this limb
-                                p = co.no_osso(nome, t, gr, perto * k)
-                                if p[0] is not None and p[1].dot(co.radial(nome, gr)) > 0 and (p[0] - eixo).dot(co.radial(nome, gr)) > perto * 0.6:
-                                    h = p
-                                    break
+                        if h[0] is None or (h[0] - eixo).length > perto * 1.3 or gr > 180:
+                            h = co.pano_do_membro(nome, t, gr, perto) or h
                         volta_.append(h)
                     voltas.append(volta_)
                     eixos.append(eixo)
