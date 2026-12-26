@@ -76,4 +76,5 @@ Há arte para os 39 chips, das 45 beys. As fontes são as fotos da Beyblade Wiki
 - **Gaia Dragoon G**: aprovada contra as dez vistas. O disco segue a espessura da foto (3 mm), que não fecha com os 16,4 g da wiki.
 - **Falborg 2**: aprovada. Nunca virou brinquedo: a referência são os quadros do anime (episódio 35) e um do mangá; disco e motor completados com peças da Dranzer G.
 - **Zeus**: aprovada contra as três vistas montadas e a vista explodida da caixa; não há foto de lado, então as alturas vêm da caixa.
+- **Galeon 2 EG**: aprovada contra as duas fotos do anel, os quadros do anime, o disco e o motor.
 - As outras: `npm run beys:fila`.
