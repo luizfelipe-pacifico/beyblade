@@ -1,6 +1,8 @@
 // Dicas da tela de carregamento (D-150). Cada uma ensina uma regra que vale no jogo e diz o porquê: a base está em
 // docs/jogo/ESTRATEGIA.md, ESCOLA_DE_BLADERS.md e BEY_BEHAVIOR.md. Regra mudou? A dica muda junto.
 // `tipos`: confronto de que ela fala; vem primeiro quando as duas beys são essas.
+import { PODERES } from './poderes.js';
+
 export const DICAS = [
   { tema: 'Tipos', tipos: ['attack', 'stamina'], texto: 'Ataque leva vantagem sobre resistência: ela fica parada no centro, vira alvo fácil e quase não tem atrito para segurar a pancada.' },
   { tema: 'Tipos', tipos: ['defense', 'attack'], texto: 'Defesa leva vantagem sobre ataque: ela aguenta o choque no lugar, e o recuo volta para quem bateu.' },
@@ -19,6 +21,9 @@ export const DICAS = [
   { tema: 'Estratégia', texto: 'Repetir o mesmo golpe tira a força dele, porque o oponente já espera. Varie as jogadas.' },
   { tema: 'Fôlego', texto: 'Cada ação gasta fôlego, e sem ele o golpe sai fraco. Volte para o centro e respire.' },
   { tema: 'Reta final', texto: 'No último minuto as pancadas ficam mais fortes. Quem está atrás ainda pode virar.' },
+  { tema: 'Acelerar', texto: 'Segure R2, ou V no teclado, para acelerar: a bey corre e bate mais, mas gasta de 2 a 3 vezes mais giro.' },
+  { tema: 'Acelerar', texto: 'Quem vem acelerando e leva um aparo ou uma esquiva perde bem mais giro no contra-ataque.' },
+  ...Object.values(PODERES).map((p) => ({ tema: p.nome, texto: `${p.faz}.` })),
   { tema: 'Golpes', texto: 'Segure L2, ou Espaço no teclado, para ver os golpes da sua bey e a sequência de cada um.' },
 ];
 

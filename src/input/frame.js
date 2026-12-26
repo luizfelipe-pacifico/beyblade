@@ -1,25 +1,25 @@
 // Conversão pura de controle e teclado em InputFrame (ARCHITECTURE.md §6). Sem DOM: testável em Node.
 // Mapas padrão de docs/tecnico/CONTROLLERS.md (D-001, D-015).
 
-export const ACTIONS = ['attack', 'defend', 'jump', 'dodge', 'tecnica', 'pause', 'confirm', 'back', 'prevTab', 'nextTab'];
+export const ACTIONS = ['attack', 'defend', 'jump', 'dodge', 'tecnica', 'acelera', 'pause', 'confirm', 'back', 'prevTab', 'nextTab'];
 
-// Teclado (D-015) espelhando os botões da D-024: F/K = ✕, G/L = ○, R/I = L1, T/O = R1, Esc/P = Options.
+// Teclado (D-015) espelhando os botões da D-024: F/K = ✕, G/L = ○, R/I = L1, T/O = R1, V/U = R2 (acelerar, D-149), Esc/P = Options.
 // Troca de aba só pelo P1 (Q/E) para não colidir com a esquiva do P2 no O.
 export const KEYBOARD = [
   {
     up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD',
-    attack: ['KeyF'], defend: ['KeyG'], jump: ['KeyR'], dodge: ['KeyT'], tecnica: ['Space'], pause: ['Escape'],
+    attack: ['KeyF'], defend: ['KeyG'], jump: ['KeyR'], dodge: ['KeyT'], tecnica: ['Space'], acelera: ['KeyV'], pause: ['Escape'],
     confirm: ['KeyF', 'Enter'], back: ['KeyG', 'Backspace'], prevTab: ['KeyQ'], nextTab: ['KeyE'],
   },
   {
     up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight',
-    attack: ['KeyK'], defend: ['KeyL'], jump: ['KeyI'], dodge: ['KeyO'], tecnica: ['KeyJ'], pause: ['KeyP'],
+    attack: ['KeyK'], defend: ['KeyL'], jump: ['KeyI'], dodge: ['KeyO'], tecnica: ['KeyJ'], acelera: ['KeyU'], pause: ['KeyP'],
     confirm: ['KeyK'], back: ['KeyL'], prevTab: [], nextTab: [],
   },
 ];
 
 // Índices do mapeamento "standard" do DualShock 4 (CONTROLLERS.md, D-024).
-const PAD = { attack: [0], defend: [1], jump: [4], dodge: [5], tecnica: [6], pause: [9], confirm: [0], back: [1], prevTab: [4], nextTab: [5] };
+const PAD = { attack: [0], defend: [1], jump: [4], dodge: [5], tecnica: [6], acelera: [7], pause: [9], confirm: [0], back: [1], prevTab: [4], nextTab: [5] };
 const DPAD = { up: 12, down: 13, left: 14, right: 15 };
 const TRIGGER_THRESHOLD = 0.5;
 
@@ -56,7 +56,8 @@ export function readPad(pad, deadzone = DEFAULT_DEADZONE) {
     else move = normalize(dx, dy);
   }
   if (held.tecnica) {
-    held.attack ||= pressedButton(buttons[7]);
+    held.attack ||= held.acelera;
+    held.acelera = false;
     held.defend ||= held.dodge;
     held.dodge = false;
   }

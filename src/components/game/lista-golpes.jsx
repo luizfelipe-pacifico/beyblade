@@ -10,8 +10,8 @@ import { PadGlyph } from './pad-glyph';
 import './menu.css';
 
 const TECLAS = [
-  { tecnica: 'Espaço', attack: 'F', jump: 'R', defend: 'G', dodge: 'T' },
-  { tecnica: 'J', attack: 'K', jump: 'I', defend: 'L', dodge: 'O' },
+  { tecnica: 'Espaço', attack: 'F', jump: 'R', defend: 'G', dodge: 'T', acelera: 'V' },
+  { tecnica: 'J', attack: 'K', jump: 'I', defend: 'L', dodge: 'O', acelera: 'U' },
 ];
 const BOTOES = { tecnica: 'l2', attack: 'r2', jump: 'l1', defend: 'r1' };
 
@@ -44,6 +44,7 @@ const BASICOS = [
   { nome: 'Ataque carregado', pad: ['cross'], t: ['attack'], segure: true, faz: 'Segure e solte. Bate mais forte e quebra o escudo. Soltar no brilho dá crítico' },
   { nome: 'Defesa', pad: ['circle'], t: ['defend'], segure: true, faz: 'Segure para bloquear. Levantar na hora do choque apara e abre a guarda do oponente' },
   { nome: 'Pulo e pisão', pad: ['l1'], t: ['jump'], faz: 'Salta. Na direção do oponente vira pisão, que vence a defesa' },
+  { nome: 'Acelerar', pad: ['r2'], t: ['acelera'], segure: true, faz: 'A bey ganha velocidade em pouco tempo e bate mais forte, mas gasta de 2 a 3 vezes mais giro. Quem é lido acelerando leva um contra-ataque pior' },
   { nome: 'Esquiva', pad: ['r1'], t: ['dodge'], faz: 'Atravessa o golpe sem levar dano. No tempo certo, quem errou fica exposto' },
   { nome: 'Fera bit e golpe do anime', pad: ['l1', 'r1'], t: ['jump', 'dodge'], faz: 'Barra cheia: chama a fera. Com ela em campo, solta o golpe principal, mais fraco do que pelo comando' },
   { nome: 'Engine Gear', pad: ['cross', 'circle'], t: ['attack', 'defend'], faz: 'Só nas beys com Engine Gear: recupera giro' },

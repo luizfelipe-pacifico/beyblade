@@ -29,6 +29,7 @@ const ACABA = { attack: 'attack', jump: 'jump', defend: 'defend' };
 // Antes de um tick novo apagar os eventos: quem acertou no anterior abre a janela do combo.
 export function verAcertos(state) {
   state.golpeBateu = state.events.some((e) => e.type === 'hit');
+  state.chocou = state.golpeBateu; // este ninguém apaga: os poderes das feras leem depois dos golpes (D-148)
   for (const b of state.beys) {
     const t = b.encaixe > 0 ? b.encaixe - DT : 0;
     const investia = b.investia;

@@ -23,6 +23,65 @@ Formato:
 - Decisão: tela cheia para o jogo e as cenas, com barra só quando há o que contar; chip girando para uma parte da tela; esqueleto para cards; busca antecipada na escolha da arena. Nada aparece antes de 0,3 s.
 - Consequências: tela ou espera nova segue [`CARREGAMENTO.md`](../arte/CARREGAMENTO.md). As dicas repetem regras do jogo: mudou a regra, mude a dica.
 
+## D-155: o traçado é de quem guia, não do lançamento
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário; completa a D-138 e a D-145)
+- Contexto: "se a pessoa lançar reto, ela pode com o controle fazer a bey pegar o padrão de movimento em flor. O padrão não deve ficar preso ao lançamento".
+- Decisão:
+  - o lançamento só dá o começo: guiando, qualquer bey entra em flor, volta para as voltas de fora ou toma o centro a qualquer hora;
+  - a de **defesa** lançada inclinada desce girando em torno do centro até tomá-lo; lá fica firme, aguenta pancada e repele;
+  - a de **resistência** parada no centro economiza muito giro.
+- Consequências: [`docs/jogo/POSTURA.md`](../jogo/POSTURA.md).
+
+## D-154: disputa de força no choque, para quem está atento
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "crie uma situação em que as beys se chocam e quem apertar várias vezes o botão mais rápido de ataque em 2 segundos vai dar um ataque forte que joga a bey longe".
+- Decisão: num choque forte de frente, as duas podem travar por **2 s**; quem tocar mais vezes o botão de ataque vence e joga a outra longe. **A tela não mostra contagem nem manda apertar**: só se vê as beys presas, faiscando. O jogador precisa perceber.
+- Consequências: `src/sim/disputa.js`; regra em [`docs/jogo/POSTURA.md`](../jogo/POSTURA.md).
+
+## D-153: a fera bate junto com a bey
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Decisão: com a fera em campo, cada choque da bey leva o golpe da fera na mesma hora. Com as duas feras em campo, elas também batem uma na outra.
+- Consequências: é imagem e som. A força já vem do bônus da fera (D-147), então o equilíbrio não muda.
+
+## D-152: a Dranzer sobe num tornado de fogo e cai em cima do outro
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Decisão: com a Dranzer em campo, segurar o acelerador **parado** levanta um tornado de fogo que tira a bey do chão. No alto, o jogador mira com o direcional, a bey se inclina para a marca e cai; se acertar, o oponente voa muito longe. Errar deixa a Dranzer aberta. O rastro dela é uma cortina de fogo contínua, não pontos.
+- Consequências: o usuário quer que cada fera abra **maneiras novas de vencer**. Poder novo segue este caminho: um comando, um risco e uma resposta possível do outro.
+
+## D-151: a inclinação, o lado do golpe e a borracha mudam a luta
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "o jogo precisa de estratégia". No anime, a bey que corre se inclina para a frente, e isso abre as costas dela.
+- Decisão:
+  - quem corre ou acelera **se inclina para a frente**. Se uma mais rápida bate por trás, ela tropeça: voa, quica no chão e perde giro a cada batida. Quem bateu quase não sente;
+  - cair em cima pode deixar uma bey **montada** na outra. Com giro oposto e ponta de borracha, quem está em cima e gira mais drena a de baixo; se girar menos, é ela quem perde. A de baixo se livra pulando, esquivando ou investindo;
+  - **anel com borracha** joga mais longe. Com giros opostos, o choque na borracha passa um pouco de giro da mais rápida para a mais lenta.
+- Consequências: [`docs/jogo/POSTURA.md`](../jogo/POSTURA.md). A inclinação aparece na tela, porque é por ela que o outro lê a chance.
+
+## D-149: botão de acelerar
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Decisão: segurar **R2** (V no P1 e U no P2, no teclado) acelera. Em pouco mais de 1 s a bey passa a velocidade de quem juntou o embalo todo girando por fora, deixa rastro, bate mais forte e gasta de **2 a 3 vezes** mais giro. Com L2 segurado, R2 continua encerrando o golpe por comando.
+- Consequências: para não ser só vantagem, quem vem acelerado e é lido (aparo, esquiva) leva uma punição até 50% maior. Com a guarda alta não acelera; sem fôlego, vai só até a metade.
+
+## D-148: cada fera em campo muda a arena com o elemento dela
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "cada beyblade deve ter uma cor, a dranzer emana luz vermelha e solta fogo, a dragoon faz furacões [...] a draciel faz tudo virar um moinho de água".
+- Decisão: cada uma das 11 feras tem **cor, elemento e poder próprios** enquanto está fora, baseados no anime. Feras de mesmo elemento agem de jeitos diferentes. A Draciel fica no centro e puxa o outro: ele anda menos, bate mais fraco, apanha mais e sofre mais com o contra-ataque dela.
+- Consequências: [`docs/jogo/PODERES.md`](../jogo/PODERES.md) tem a tabela, os números e o que é adaptação nossa. Todo poder tem saída: a esquiva atravessa e a guarda segura metade.
+
 ## D-147: a fera bit é o auge da luta, e o vídeo dela não se pula
 
 - Data: 2026-12-26

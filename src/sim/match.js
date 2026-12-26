@@ -4,11 +4,13 @@
 // L1+R1 soltam a fera bit e ✕+○ ativam o Engine Gear. O lançamento é automático (D-135, src/sim/launch.js).
 import { nextRandom } from './rng.js';
 import { modoTecnica, passoDosGolpes, usarGolpe, verAcertos } from './golpes.js';
+import { passoDosPoderes } from './poderes.js';
 import { LAUNCH, createLaunch, stepChoice } from './launch.js';
 import {
   ARENA_RADIUS,
   BANK,
   ESCOLA,
+  TURBO,
   BOWL,
   DT,
   GRAVITY,
@@ -86,6 +88,7 @@ function makeBey(def, slot) {
     // Desvio próprio da inclinação do eixo (radianos), além da que vem da rampa (D-053).
     tx: 0,
     ty: 0,
+    turbo: 0, // acelerador segurado, de 0 a 1 (D-149)
     bank: 0, // quanto ainda vale o lançamento inclinado, de 0 a 1 (D-080)
     spin: 0,
     special: 0,
@@ -182,6 +185,7 @@ export function stepMatch(state, inputs = [NEUTRAL_INPUT, NEUTRAL_INPUT]) {
       handleCommands(state, inputs);
       passoDosGolpes(state);
       passarEstrategia(state);
+      passoDosPoderes(state);
       simulate(state, inputs, true);
       if (state.treino) treinar(state);
       else if (state.phase === 'battle' && state.phaseTicks >= ticksOf(ROUND_SECONDS)) decide(state);
@@ -293,6 +297,11 @@ function handleCommands(state, inputs) {
         state.events.push({ type: 'chargeFull', slot: b.slot });
       } else b.perfectWindow = Math.max(0, b.perfectWindow - DT);
     }
+    // R2 segurado: acelera (D-149). Com a guarda alta não dá.
+    const quer = h.acelera && !b.guard && b.exposta <= 0 ? (b.cansada ? TURBO.cansada : 1) : 0;
+    const antes = b.turbo;
+    b.turbo = quer > b.turbo ? Math.min(quer, b.turbo + DT / TURBO.enche) : Math.max(quer, b.turbo - DT / TURBO.esvazia);
+    if (antes < 1 && b.turbo === 1) state.events.push({ type: 'turbo', slot: b.slot });
     b.critReady = Math.max(0, b.critReady - DT);
     if (prev.attack && !h.attack && !prev.comboAD) attack(state, b, inp.move);
     if (!h.attack && !h.defend) prev.comboAD = false;
@@ -442,7 +451,7 @@ function summonFera(state, b) {
 }
 
 function mods(b) {
-  const m = { mass: 1, dmgIn: 1, dmgOut: danoDoEmbalo(b), knockIn: 1, knockOut: 1, steal: 0, speed: velocidadeDoEmbalo(b), sta: 1 };
+  const m = { mass: 1, dmgIn: 1, dmgOut: danoDoEmbalo(b) * (1 + TURBO.dano * b.turbo), knockIn: 1, knockOut: 1, steal: 0, speed: Math.max(velocidadeDoEmbalo(b), 1 + TURBO.velocidade * b.turbo), sta: 1 };
   if (b.guard) {
     m.mass *= 1.8;
     m.knockIn *= 0.6 - 0.25 * b.guardCharge;
@@ -450,7 +459,7 @@ function mods(b) {
     m.dmgIn = 0;
   }
   if (b.invuln > 0) m.dmgIn = 0;
-  for (const e of b.effects) {
+  for (const e of b.sofre ? [...b.effects, b.sofre] : b.effects) { // `sofre`: o poder da fera do outro (D-148)
     m.mass *= e.mass ?? 1;
     m.dmgIn *= e.dmgIn ?? 1;
     m.dmgOut *= e.dmgOut ?? 1;
@@ -524,7 +533,7 @@ function moveBey(state, b, h, inp) {
     const tilt = Math.min(TILT.max, lm);
     const desvio = Math.hypot(b.tx, b.ty);
     // Desequilibrada, a ponta perde tração (raspa a borda no chão).
-    const tracao = tip.mu * GRAVITY * state.regras.atrito * (1 - TILT.loseGrip * Math.min(1, desvio / TILT.max));
+    const tracao = tip.mu * (b.sofre?.mu ?? 1) * GRAVITY * state.regras.atrito * (1 - TILT.loseGrip * Math.min(1, desvio / TILT.max));
     const lado = Math.min(tracao, tip.drive * spin * tilt * GRAVITY * (noAr(b) ? 0 : 1));
     // A ponta inclinada rola de lado em relação à inclinação, no sentido do giro: sem desvio é a órbita
     // de sempre; com desvio, a bey sai para onde foi empurrada.
@@ -534,7 +543,7 @@ function moveBey(state, b, h, inp) {
     ay += px * lado * b.dir;
     // A borda da ponta, girando no chão, empurra a bey para frente (também limitada pela tração).
     if (speed0 > 1 && !noAr(b)) {
-      const frente = Math.min(tracao, tip.fwd * spin * GRAVITY + EMBALO.empurra * tracao * Math.min(1, b.embalo.valor));
+      const frente = Math.min(tracao, tip.fwd * spin * GRAVITY + EMBALO.empurra * tracao * Math.min(1, b.embalo.valor)) + TURBO.empurra * tracao * b.turbo;
       ax += (b.vx / speed0) * frente;
       ay += (b.vy / speed0) * frente;
     }
@@ -573,7 +582,7 @@ function moveBey(state, b, h, inp) {
       const forca = Math.min(1, Math.hypot(inp.move.x, inp.move.y));
       if (forca > 0.1 && speed0 > 1) {
         const lado = (b.vx * inp.move.y - b.vy * inp.move.x) / (speed0 * forca);
-        const giro = Math.max(-1, Math.min(1, lado)) * MOTION.steerRate * (1 + EMBALO.mergulho * b.mergulho * Math.min(1, b.embalo.valor)) * forca * (0.4 + 0.6 * spin) * h;
+        const giro = Math.max(-1, Math.min(1, lado)) * MOTION.steerRate * (b.sofre?.vira ?? 1) * (1 + EMBALO.mergulho * b.mergulho * Math.min(1, b.embalo.valor)) * forca * (0.4 + 0.6 * spin) * h;
         const cos = Math.cos(giro);
         const sin = Math.sin(giro);
         [b.vx, b.vy] = [b.vx * cos - b.vy * sin, b.vx * sin + b.vy * cos];
@@ -635,7 +644,8 @@ function moveBey(state, b, h, inp) {
     b.egCd = Math.max(0, b.egCd - h);
     const correndo = P.gastoParada + P.gastoCorrendo * Math.min(1.3, Math.hypot(b.vx, b.vy) / P.maxSpeed);
     b.spin = Math.min(1, b.spin + b.effects.reduce((g, e) => g + (e.giro ?? 0), 0) * h);
-    b.spin -= ((P.spinDecay * correndo * (1.6 - b.sta) * desgaste * state.regras.giro) / m.sta + (b.guard ? P.guardDrain : 0)) * h;
+    const queima = b.turbo > 0 ? TURBO.gasto[0] + (TURBO.gasto[1] - TURBO.gasto[0]) * b.turbo : 1;
+    b.spin -= ((P.spinDecay * queima * correndo * (1.6 - b.sta) * desgaste * state.regras.giro) / m.sta + (b.guard ? P.guardDrain : 0)) * h;
     b.special = Math.min(1, b.special + P.specialPassive * h);
     b.dashCd = Math.max(0, b.dashCd - h);
     b.jumpCd = Math.max(0, b.jumpCd - h);
@@ -943,7 +953,7 @@ function wall(state, b, finishes) {
     // Primeiro se cansa, depois se joga para fora (D-142): firme, a bey não sai com um empurrão; fraca, sai mais fácil.
     const preso = (de, ate) => Math.max(0, Math.min(1, (b.spin - de) / (ate - de)));
     const saida = state.regras.saida * (1 + P.firmeNoPrato * preso(0.6, 0.85) - P.fracaNoPrato * (1 - preso(0.2, 0.5)))
-      * (feraAtiva(b) ? FERA.velocidade : 1); // a pressa da fera não joga a própria bey para fora (D-147)
+      * (feraAtiva(b) ? FERA.velocidade : 1) * (1 + TURBO.saida * b.turbo); // a pressa da fera não joga a própria bey para fora (D-147)
     // Num bolso não há parede que segure a força centrífuga: quem passou do ponto nas voltas sai por ali.
     const solta = Math.abs(b.vy * nx - b.vx * ny) * EMBALO.escapa * excesso(b) * (1 - b.mergulho);
     // Parede alta (sem ring out): bolso e borda viram parede.

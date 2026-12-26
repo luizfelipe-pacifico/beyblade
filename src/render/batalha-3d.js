@@ -18,6 +18,8 @@ import { Arena3D } from './arena-3d.js';
 import { EfeitosDaBatalha } from './batalha-efeitos.js';
 import { FeraViva } from './fera-viva.js';
 import { Golpes3D } from './golpes-3d.js';
+import { Poderes3D } from './poderes-3d.js';
+import { PODERES } from '../content/poderes.js';
 
 const MM = 0.001;
 const GIRO = 30; // rad/s on screen: faster only flickers at 60 fps
@@ -56,8 +58,9 @@ export class Batalha3D extends Arena3D {
     await super.carregar(this.neon ? 'prototipo' : slug);
     if (this.fim) return;
     if (this.neon) this.acender();
-    this.efeitos = new EfeitosDaBatalha(this.scene, [colors.p1, colors.p2], this.personagens.map((p) => FERAS_3D[feraDaBey(p.bey)]?.aura ?? '#ffffff'), (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
-    this.golpes = new Golpes3D(this.scene, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))), this.personagens.map((p) => FERAS_3D[feraDaBey(p.bey)]?.aura ?? '#ffffff'), this.personagens.map((p) => feraDaBey(p.bey)));
+    this.efeitos = new EfeitosDaBatalha(this.scene, [colors.p1, colors.p2], this.personagens.map((p) => PODERES[feraDaBey(p.bey)]?.cor ?? '#ffffff'), (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
+    this.golpes = new Golpes3D(this.scene, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))), this.personagens.map((p) => PODERES[feraDaBey(p.bey)]?.cor ?? '#ffffff'), this.personagens.map((p) => feraDaBey(p.bey)));
+    this.poderes = new Poderes3D(this.scene, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))), this.personagens.map((p) => PODERES[feraDaBey(p.bey)] ?? null));
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     const [indice, chips] = await Promise.all([json('/3d/beys/index.json'), json(INDICE_CHIPS)]);
     this.corpos = await Promise.all(this.personagens.map((p) => this.montarBey(loader, p, indice?.beys ?? [], chips)));
@@ -143,7 +146,7 @@ export class Batalha3D extends Arena3D {
     await Promise.all(this.personagens.map(async (p, i) => {
       const fera = feraDaBey(p.bey);
       if (!fera || this.fim) return;
-      const { aura } = FERAS_3D[fera];
+      const aura = PODERES[fera].cor; // the colour of its power (D-148)
       let f = null;
       if (pastas[fera]) {
         f = await new FeraViva(fera, aura, { espirito: true }).carregar(`/3d/${pastas[fera]}/${fera}.glb`).catch(() => null);
@@ -300,6 +303,18 @@ export class Batalha3D extends Arena3D {
     this.golpes?.cortar(slot, o, Math.atan2(o.z - a.z, o.x - a.x));
   }
 
+  // The power of a beast reached the other bey, or came down on the floor (D-148).
+  poder(slot, x, y, acertou) {
+    if (!this.pronta) return;
+    const def = PODERES[feraDaBey(this.personagens[slot].bey)];
+    const p = this.lugar(x, y);
+    if (acertou && def.elemento === 'raio') this.cortar(slot);
+    if (acertou) this.efeitos.impacto(p, 0.5, def.cor);
+    else if (def.elemento !== 'terra') this.efeitos.onda(p, def.cor);
+    this.efeitos.brasas(p, 0.03, def.cor, acertou ? 14 : 5);
+    if (!this.movimentoReduzido && (acertou || def.elemento === 'terra')) this.abalo = Math.max(this.abalo, 0.35);
+  }
+
   // Mixes the shot in and out. Returns the roll of the lens.
   dirigir(state, dt) {
     const { camera } = this;
@@ -386,6 +401,7 @@ export class Batalha3D extends Arena3D {
     this.olharAgonia(state);
     this.moverFeras(state, dt);
     this.golpes.mover(state, this.pes.map((p) => p.pos), state.beys.map((b) => (b.alto ?? 0) * MM), dt);
+    this.poderes.mover(state, this.pes.map((p) => p.pos), state.beys.map((b) => (b.alto ?? 0) * MM), dt);
     this.bladers.forEach((b, i) => {
       if (!this.reage?.[i]) return;
       this.reage[i] = Math.max(0, this.reage[i] - dt);
@@ -501,9 +517,14 @@ export class Batalha3D extends Arena3D {
       this.efeitos.brasas(p.pos, b.r * MM, cor, 12);
       this.aoEstourar?.(i);
     }
+    // Accelerating (D-149): sparks fly from the tip and the trail burns.
+    if (emJogo && b.turbo > 0.25 && b.state === 'active') {
+      p.brasa = (p.brasa ?? 0) - dt;
+      if (p.brasa <= 0) { p.brasa = 0.07; this.efeitos.faiscar(p.pos, new Vector3(-b.vx, 0, -b.vy).normalize(), 0.05 + 0.1 * b.turbo); }
+    }
     this.efeitos.auras[i].mover(this.relogio, dt, p.pos, p.normal, {
-      sonico: this.movimentoReduzido ? 0 : p.sonico, vx: b.vx, vz: b.vy,
-      r: b.r * MM, spin: giro, sentido: b.dir, carga: b.attackCharge, escudo: b.shield, guarda: b.guard, fera: b.effects.some((e) => e.fx === 'fera'), furia: Number(emJogo && b.effects.some((e) => e.fx === 'furia')), brilho: c.brilho ?? 0, vel, investe: Math.max(p.investe, p.sonico, 0.8 * Math.min(1, b.embalo?.valor ?? 0)), altura: sobe,
+      sonico: this.movimentoReduzido ? 0 : Math.max(p.sonico, 0.65 * (emJogo ? b.turbo ?? 0 : 0)), vx: b.vx, vz: b.vy,
+      r: b.r * MM, spin: giro, sentido: b.dir, carga: b.attackCharge, escudo: b.shield, guarda: b.guard, fera: b.effects.some((e) => e.fx === 'fera'), furia: Number(emJogo && b.effects.some((e) => e.fx === 'furia')), brilho: c.brilho ?? 0, vel, investe: Math.max(p.investe, p.sonico, b.turbo ?? 0, 0.8 * Math.min(1, b.embalo?.valor ?? 0)), altura: sobe,
       visivel: emJogo && b.state !== 'out',
     });
     c.corpo.getWorldPosition(p.centro ??= new Vector3());
@@ -623,6 +644,7 @@ export class Batalha3D extends Arena3D {
 
   dispose() {
     for (const e of this.feras) e?.f.dispose();
+    this.poderes?.dispose();
     super.dispose();
   }
 }

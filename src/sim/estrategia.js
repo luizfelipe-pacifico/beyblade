@@ -7,9 +7,9 @@
 //   pisão (pulo)      quebra a guarda                  perde da esquiva
 //   guarda na hora    apara a investida                perde do pisão
 //   esquiva na hora   deixa a cheia e o pisão no vazio não rende contra a rápida
-import { ARENA_RADIUS, DT, ESTRATEGIA as E, PHYSICS as P, ROUND_SECONDS } from './constants.js';
+import { ARENA_RADIUS, DT, ESTRATEGIA as E, PHYSICS as P, ROUND_SECONDS, TURBO } from './constants.js';
 
-export const estrategiaNova = () => ({ folego: 1, cansada: false, exposta: 0, bote: null, acoes: [], guardaHa: Infinity, semGuarda: Infinity });
+export const estrategiaNova = () => ({ folego: 1, cansada: false, exposta: 0, pressa: 0, bote: null, acoes: [], guardaHa: Infinity, semGuarda: Infinity });
 
 const limitar = (v) => Math.min(1, Math.max(0, v));
 const outra = (state, b) => state.beys[1 - b.slot];
@@ -45,6 +45,7 @@ export function abrirGuarda(state, b, segundos) {
 
 // Quem acertou a leitura ganha a abertura do outro, fôlego e barra da fera.
 function ler(state, quem, alvo, tipo, segundos) {
+  alvo.pressa = alvo.turbo ?? 0; // vinha acelerando: a punição dói mais (D-149)
   abrirGuarda(state, alvo, segundos);
   quem.folego = limitar(quem.folego + E.premioFolego);
   quem.special = limitar(quem.special + E.premioFera);
@@ -93,10 +94,13 @@ export function resolverPisao(state, b, o) {
 function punir(state, quem, alvo, forca) {
   if (alvo.exposta <= 0) return 0;
   alvo.exposta = 0;
+  const pressa = 1 + TURBO.contra * alvo.pressa;
+  alvo.pressa = 0;
   quem.special = limitar(quem.special + E.premioFera);
   state.events.push({ type: 'punicao', slot: quem.slot, alvo: alvo.slot, forca, x: alvo.x, y: alvo.y });
   // O atributo pesa pouco aqui, de propósito: quem leu certo com a bey mais fraca também tira muito giro.
-  return E.punicao * forca * (E.contragolpe[quem.tipo] ?? 1) * (0.9 + 0.2 * quem.atk) * (1.05 - 0.1 * alvo.def);
+  // No redemoinho da Draciel o contra-ataque dói mais (D-148).
+  return (alvo.sofre?.contra ?? 1) * pressa * E.punicao * forca * (E.contragolpe[quem.tipo] ?? 1) * (0.9 + 0.2 * quem.atk) * (1.05 - 0.1 * alvo.def);
 }
 
 // Choque com a investida de `quem` no ar. dano: multiplica o giro que o alvo perde; extra: giro da punição;

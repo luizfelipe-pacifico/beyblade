@@ -169,6 +169,7 @@ function Comandos({ aparelho, sozinho }) {
       <ControlHint {...so('circle', 'G / L')}>Defesa</ControlHint>
       <ControlHint {...so('l1', 'R / I')}>Pulo</ControlHint>
       <ControlHint {...so('r1', 'T / O')}>Esquiva</ControlHint>
+      <ControlHint {...so('r2', 'V / U')}>Segure: acelera</ControlHint>
       <ControlHint {...so('l2', 'Espaço / J')}>Segure: golpes</ControlHint>
       <ControlHint {...so('options', 'Esc / P')}>Pausa</ControlHint>
     </div>

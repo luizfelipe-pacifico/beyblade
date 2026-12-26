@@ -267,6 +267,20 @@ export const HIT_ANGLE = {
 };
 
 // Estratégia (D-142, estrategia.js, docs/jogo/ESTRATEGIA.md). Tempos em segundos; fôlego e giro de 0 a 1.
+// Acelerador (D-149): segurado, a bey ganha em pouco tempo mais velocidade do que muitas voltas dão, bate mais forte e
+// queima de 2 a 3 vezes o giro.
+export const TURBO = {
+  enche: 1.2, // s até o máximo
+  esvazia: 0.5,
+  velocidade: 0.8, // a mais no teto; o embalo cheio de excesso dá 0,7
+  empurra: 1.1, // da tração da ponta, para a frente
+  dano: 0.45, // a mais na pancada
+  gasto: [2, 3], // vezes o giro que ela gastaria, do começo ao máximo
+  saida: 0.35, // a mais para sair do prato: a pressa sozinha não joga para fora
+  cansada: 0.5, // até onde vai sem fôlego
+  contra: 0.5, // a mais na punição de quem vinha acelerado e foi lido: a pressa tem risco
+};
+
 export const ESTRATEGIA = {
   firmeza: { defense: 0.75 }, // a pesada se recompõe antes de abrir a guarda por muito tempo
   contragolpe: { defense: 1.18, attack: 1.25 }, // e, quando acerta a leitura, a massa dela pesa: poucas chances, cada uma vale mais

@@ -144,6 +144,8 @@ Atualize no mesmo commit da mudança (e crie novos arquivos quando surgir um ass
 - `docs/jogo/BEYBLADES.md`: catálogo, peças, lançadores e cálculo dos atributos
 - `docs/jogo/GAME_FLOW.md`: telas da partida (personagem, bey, P2/CPU, arena, entrada, lançamento, batalha) e controles da batalha
 - `docs/jogo/GOLPES.md`: golpes especiais por comando, com a tabela de todas as beys, e combos (D-143)
+- `docs/jogo/PODERES.md`: o poder de cada fera em campo (cor, elemento, efeito e como responder) (D-148)
+- `docs/jogo/POSTURA.md`: inclinação, golpe por trás, montar na outra, borracha, disputa de força e traçado livre (D-151 a D-155)
 - `docs/jogo/ESCOLA_DE_BLADERS.md`: o que as aulas da Escola de Bladers e o app da Burst ensinam e o que virou regra no jogo
 - `docs/jogo/BATALHA_3D.md`: a batalha em 3D, do lançamento ao fim da rodada (fluxo, câmera, efeitos, fera em espírito, vídeos do especial, reservas)
 - `docs/jogo/ESTRATEGIA.md`: o que cada jogada vence, fôlego, golpe manjado, medições e a pesquisa de física e imersão (D-142)

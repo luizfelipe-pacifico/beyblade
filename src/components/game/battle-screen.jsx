@@ -27,6 +27,7 @@ import { vidroQuebrando } from '@/audio/sfx';
 import { Button } from '@/components/ui/button';
 import { Announcement } from './announcement';
 import { FERAS_3D } from '@/content/feras-3d';
+import { PODERES } from '@/content/poderes';
 import { FeraField } from './fera-field';
 import { seguraMais } from '@/game/carregamento';
 import { CarregandoCena, Girando } from './carregando';
@@ -360,7 +361,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           clearTimeout(feraTimers[e.slot]);
           faseDa(e.slot, 'sai');
           feraTimers[e.slot] = setTimeout(() => faseDa(e.slot, 'ativa'), FERA_SAI_MS);
-          mostrar(`${FERAS_3D[personagens[e.slot].feraSlug]?.nome ?? 'Fera bit'}!`, `${Math.round((FERA.boost - 1) * 100)}% mais força, velocidade supersônica e giro de volta, por ${e.segundos} s. De novo para o especial`, 1600);
+          mostrar(`${FERAS_3D[personagens[e.slot].feraSlug]?.nome ?? 'Fera bit'}!`, PODERES[personagens[e.slot].feraSlug] ? `${PODERES[personagens[e.slot].feraSlug].nome}: ${PODERES[personagens[e.slot].feraSlug].faz}` : `${Math.round((FERA.boost - 1) * 100)}% mais força, por ${e.segundos} s`, 2600);
           break;
         case 'embalo':
           if (e.valor >= 1 && !avisado[e.slot] && !(e.slot === 1 && p2Maquina)) {
@@ -395,6 +396,17 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           sons.play(e.forca > 0.6 ? 'choqueForte' : 'choqueLeve', 0.5 + 0.5 * e.forca);
           input.rumble(e.alvo, 0.5 + 0.5 * e.forca, 0.6, 90 + 160 * e.forca);
           if (e.forca > 0.9 && !reduzMovimento) congelaAte = performance.now() + 90;
+          break;
+        case 'poderSolta': // o poder da fera em campo (D-148)
+        case 'poderAcerta':
+          renderer.poder?.(e.slot, e.x, e.y, e.type === 'poderAcerta');
+          if (e.type === 'poderSolta') break;
+          sons.play('choqueLeve', 0.5);
+          input.rumble(e.alvo, 0.5, 0.3, 90);
+          break;
+        case 'turbo': // acelerador no máximo (D-149)
+          sons.play('lancamento', 0.35);
+          input.rumble(e.slot, 0.2, 0.5, 120);
           break;
         case 'combo':
           clearTimeout(comboTimer);

@@ -245,6 +245,9 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
       }
     }
 
+    // Acelera (D-149) para chegar na pancada, com giro para gastar; os níveis de baixo quase não usam.
+    const acelerar = nivelNum > 1 && eu.spin > 0.3 && !eu.cansada && dist > 0.2 * R;
+
     // Execução da intenção atual.
     if (intencao === 'defender') {
       // Não deixa o escudo quebrar: abaixa antes (quebrado, ele demora a voltar).
@@ -287,7 +290,7 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
       const m = { x: Math.cos(a), y: Math.sin(a) };
       if (eu.embalo.valor < 1) decidir(t, 'orbitar', 'embalo gasto na pancada');
       const solta = eu.attackCharge >= 1 && dist < ALCANCE.ameaca && (!soltarNoEstalo || eu.perfectWindow > 0);
-      return frame({ attack: eu.dashCd <= 0 && !solta }, m);
+      return frame({ attack: eu.dashCd <= 0 && !solta, acelera: acelerar }, m);
     }
     if (intencao === 'embalar') {
       const r = Math.hypot(eu.x, eu.y) || 1;

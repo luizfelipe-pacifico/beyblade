@@ -6,7 +6,7 @@ const MM = 0.001;
 // Element of each beast: 0 wind, 1 fire, 2 lightning, 3 water, 4 ice, 5 earth, 6 darkness.
 export const ELEMENTO = { dragoon: 0, falborg: 0, griffolyon: 0, dranzer: 1, 'black-dranzer': 6, driger: 2, galeon: 2, draciel: 3, wolborg: 4, 'gaia-dragoon': 5, zeus: 6 };
 
-const RUIDO = `float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
+export const RUIDO = `float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){return n(p)*.55+n(p*2.1)*.3+n(p*4.3)*.15;}
 // Lightning is thin and jagged; the others are soft tongues.
@@ -14,18 +14,18 @@ float veio(vec2 p){float v=fbm(p);return elem>1.5&&elem<2.5?smoothstep(.1,.0,abs
 const CABECA = `uniform float t,forca,elem,frente;uniform vec3 cor;varying vec2 u;varying vec3 vL;${RUIDO}`;
 const FIM = '\n#include <colorspace_fragment>\n}';
 
-const material = (vertex, fragment, extra = {}) => new ShaderMaterial({
+export const material = (vertex, fragment, extra = {}) => new ShaderMaterial({
   transparent: true, depthWrite: false, side: DoubleSide, toneMapped: false, blending: AdditiveBlending,
   uniforms: { t: { value: 0 }, forca: { value: 0 }, elem: { value: 0 }, frente: { value: 0 }, cor: { value: new Color() }, curva: { value: 0 }, piso: { value: 0 } },
   vertexShader: `varying vec2 u;varying vec3 vL;uniform float curva,piso,t;${vertex}`,
   fragmentShader: `${CABECA}void main(){${fragment}${FIM}`,
   ...extra,
 });
-const SOLTO = 'void main(){u=uv;vL=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+export const SOLTO = 'void main(){u=uv;vL=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 // The disc is laid on the dish point by point: flat, a wide one would sink into the slope.
-const NO_PISO = 'void main(){u=uv;vL=position;vec4 w=modelMatrix*vec4(position.x,0.,position.y,1.);w.y=piso+curva*dot(w.xz,w.xz)+.004;gl_Position=projectionMatrix*viewMatrix*w;}';
+export const NO_PISO = 'void main(){u=uv;vL=position;vec4 w=modelMatrix*vec4(position.x,0.,position.y,1.);w.y=piso+curva*dot(w.xz,w.xz)+.004;gl_Position=projectionMatrix*viewMatrix*w;}';
 
-const TORNADO = `float a=u.x*6.2832,y=u.y;float g=a*2.-t*11.+y*9.;
+export const TORNADO = `float a=u.x*6.2832,y=u.y;float g=a*2.-t*11.+y*9.;
   float v=veio(vec2(g*.55,y*5.-t*2.6));float faixa=smoothstep(.55,1.,sin(g+n(vec2(y*7.,t))*2.)*.5+.5);
   float al=(v*.75+faixa*.5)*smoothstep(0.,.08,y)*smoothstep(1.,.62,y)*forca;
   gl_FragColor=vec4(mix(cor,vec3(1.),v*faixa*.5),al*.42);`;

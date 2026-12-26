@@ -40,6 +40,7 @@ Segue os comandos do jogo de GBA, confirmados nos textos de dica da ROM ([D-024]
 | `defend` (segurar carrega) | ○ | B |
 | `jump` | L1 (toque) | L |
 | `dodge` | R1 (toque) | R |
+| `acelera` (D-149) | R2 segurado; no teclado, V (P1) e U (P2) | não havia |
 | Fera bit e, com ela em campo, ataque especial (D-136) | L1 + R1 | L + R |
 | Engine Gear | ✕ + ○ segurados | A + B |
 | **Golpes especiais** (D-143) | **L2 segurado**, sequência no analógico direito (ou D-pad) e R2/✕, L1 ou R1/○ | ↑↓A, ←→A, →←A (combos) |

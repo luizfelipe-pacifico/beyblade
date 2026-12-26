@@ -351,3 +351,30 @@ test('with the bit beast out for 40 s the bey runs much faster and does not thro
     assert.ok(solta > normal * 1.3, `${tipo}: ${normal.toFixed(0)} → ${solta.toFixed(0)} mm/s`);
   }
 });
+
+// D-149: acelerar passa, em pouco tempo, quem juntou o embalo todo girando por fora, e cobra de 2 a 3 vezes o giro.
+test('holding accelerate soon beats the speed of a bey with a full lap build-up, hits harder and burns 2 to 3 times the spin', () => {
+  const correr = (acelera, embalo, segundos) => {
+    const s = toBattle(createMatch({ beys: [bey({ tipo: 'attack', ponta: 'flat' }), bey()], seed: 3 }));
+    const a = s.beys[0];
+    Object.assign(a, { x: 0.6 * ARENA_RADIUS, y: 0, vx: 0, vy: 700, spin: 0.9 });
+    const antes = a.spin;
+    let v = 0;
+    for (let t = 0; t < ticks(segundos); t++) {
+      Object.assign(s.beys[1], { x: 0, y: ARENA_RADIUS * 3, vx: 0, vy: 0, spin: 1, air: 1 });
+      if (embalo) a.embalo.valor = 1;
+      const r = Math.hypot(a.x, a.y) || 1;
+      const lado = Math.sign(a.x * a.vy - a.y * a.vx) || 1;
+      const fora = r > 0.65 * ARENA_RADIUS ? -0.8 : 0.1;
+      stepMatch(s, [{ move: { x: (-a.y / r) * lado * 0.7 + (a.x / r) * fora, y: (a.x / r) * lado * 0.7 + (a.y / r) * fora }, held: { acelera }, pressed: {} }, NEUTRAL_INPUT]);
+      v = Math.max(v, Math.hypot(a.vx, a.vy));
+    }
+    assert.equal(a.state, 'active');
+    return { v, gasto: antes - a.spin, turbo: a.turbo };
+  };
+  const [embalada, turbo, normal] = [correr(false, true, 2.5), correr(true, false, 2.5), correr(false, false, 2.5)];
+  assert.ok(turbo.v > embalada.v * 1.05, `turbo ${turbo.v.toFixed(0)} × embalo ${embalada.v.toFixed(0)} mm/s`);
+  assert.equal(turbo.turbo, 1);
+  const vezes = turbo.gasto / normal.gasto;
+  assert.ok(vezes > 1.9 && vezes < 4.6, `${vezes.toFixed(1)}x o giro`);
+});
