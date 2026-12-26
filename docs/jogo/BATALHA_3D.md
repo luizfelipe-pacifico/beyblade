@@ -28,7 +28,7 @@ Reto | Inclinado → 3, 2, 1, Let  →  mover, atacar, defender...      →  fai
 1. **Escolha (`launch`, `countdown` nulo):** cada jogador escolhe Reto ou Inclinado e confirma com ✕. Quem não confirma em 10 s vai com o que está marcado.
 2. **Contagem:** com os dois prontos, corre sozinha por 3 s. Os bladers puxam o ripcord e a bey sai do lançador. Todas entram com o **giro máximo** e a mesma força.
 3. **Batalha (`battle`):** é aqui que o jogador assume. Comandos em [`CONTROLLERS.md`](../tecnico/CONTROLLERS.md).
-4. **Fera bit:** com a barra cheia, L1 + R1 invoca. Ela aparece em espírito em cima da bey, olhando para o adversário, por 8 s, com 35% mais força e velocidade, metade da perda de giro e um pouco de giro de volta (D-140).
+4. **Fera bit:** com a barra cheia, L1 + R1 invoca. Ela aparece em espírito em cima da bey, olhando para o adversário, por 40 s, com 25% mais força, 80% mais velocidade, metade da perda de giro e um pouco de giro de volta. A bey corre em chamas da cor da fera, com cone de choque e estrondo acima de 0,7 m/s (D-147).
 5. **Ataque especial:** com a fera fora, L1 + R1 de novo, uma vez por invocação. A simulação para, passa o vídeo, e na volta entram o nome do golpe do anime e o golpe.
 6. **Fim (`finishing`):** a fera volta para o bit chip, os bladers comemoram ou lamentam e a faixa diz o motivo.
 
@@ -87,7 +87,7 @@ As referências são o trauma ao quadrado e a pausa de 60 a 120 ms ([Godot Camer
 - As feras não têm esqueleto. Andar, respirar e rugir são deformações no shader (`FeraViva`), com a altura do quadril e do focinho medidas no modelo.
 - **São 11 vídeos, um por fera, não por bey.** O nome do golpe muda conforme a bey e é escrito pelo jogo.
 - Roteiro de 6,7 s: o lugar (0 s), os passos (1,5 s), a fera chega (2,7 s), para (4,1 s), ruge (4,85 s) e o clarão devolve à luta (6,35 s).
-- O vídeo inteiro passa na primeira vez de cada jogador na partida; depois, só do rugido em diante. ✕ pula.
+- O vídeo passa inteiro, sempre. Nenhum botão pula (D-147). Sem o vídeo no computador, ou com movimento reduzido, entra a arte da fera por 1,3 s.
 - **Gravar:** `npm run art:videos-feras [-- <fera>]`, com o jogo no ar e o ffmpeg instalado. `QUADROS="0.5,3,5" PASTA=<pasta>` tira só fotos, para conferir antes. Prévia em `/design-system/feras-video`.
 - Os vídeos ficam em `public/video/especiais/`, **fora do git**, porque mostram as feras fiéis ao anime (D-095).
 

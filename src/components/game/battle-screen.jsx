@@ -13,6 +13,7 @@ import { DT, FERA, FINISHES, PHYSICS, ROUND_SECONDS, ROUNDS_TO_WIN } from '@/sim
 import { colors, feras } from '@/design/tokens';
 import './battle.css';
 import { InputManager } from '@/input/manager';
+import { entregar, guardar } from '@/input/frame';
 import { feraDaBey, nomeDoGolpe, videoDaFera } from '@/content/especiais';
 import { avisoDaEstrategia } from '@/content/leituras';
 import { comandoNaArena } from '@/game/camera-batalha';
@@ -40,7 +41,6 @@ const RESULT_LOCK_MS = 900;
 const SLOW_MS = 900;
 const SLOW_RATE = 0.35;
 const ESPERA_3D = 25_000; // depois disso, a batalha segue no desenho 2D
-const PULAR_MS = 350; // o vídeo só aceita pular depois disso: o botão do golpe ainda está apertado
 const FERA_SAI_MS = 1000;
 const FERA_VOLTA_MS = 600;
 const corDaFera = (p) => feras[p.fera]?.campo ?? colors.ataque;
@@ -169,7 +169,6 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     const pararAjustes = aoMudarAjustes(aplicarAjustes);
     // O vídeo do especial para a luta: `cena` guarda quem golpeia até ele acabar.
     let cena = null;
-    const jaViu = new Set();
     const avisado = [false, false]; // "Embalo cheio!" aparece uma vez por embalo
     encerrarRef.current = () => {
       if (!cena) return;
@@ -188,6 +187,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     let lentoAte = 0;
     let congelaAte = 0;
     const ritmo = (now) => (now < congelaAte ? 0.04 : now < lentoAte ? SLOW_RATE : 1);
+    let guardados = [null, null]; // apertos à espera do próximo tick da simulação
     const feraTimers = [0, 0];
     const input = new InputManager({ sozinho: p2Maquina });
     inputRef.current = input;
@@ -198,6 +198,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       ...Object.fromEntries(personagens.map((p, i) => [`invocacao${i}`, p.arteFera ? `/audio/feras/${p.arteFera}/invocacao.wav` : BATALHA.lancamento])),
     });
     tocarMusica('batalha');
+    if (renderer) renderer.aoEstourar = () => sons.play('choqueLeve', 0.5); // a bey da fera passa do som (D-147)
     const inicio = performance.now();
     let prev = state.beys.map((b) => ({ x: b.x, y: b.y, angle: b.angle }));
     let acc = 0;
@@ -348,7 +349,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           clearTimeout(feraTimers[e.slot]);
           faseDa(e.slot, 'sai');
           feraTimers[e.slot] = setTimeout(() => faseDa(e.slot, 'ativa'), FERA_SAI_MS);
-          mostrar(`${FERAS_3D[personagens[e.slot].feraSlug]?.nome ?? 'Fera bit'}!`, `${Math.round((FERA.boost - 1) * 100)}% mais força e velocidade, e recupera giro, por ${e.segundos} s. De novo para o especial`, 1600);
+          mostrar(`${FERAS_3D[personagens[e.slot].feraSlug]?.nome ?? 'Fera bit'}!`, `${Math.round((FERA.boost - 1) * 100)}% mais força, velocidade supersônica e giro de volta, por ${e.segundos} s. De novo para o especial`, 1600);
           break;
         case 'embalo':
           if (e.valor >= 1 && !avisado[e.slot] && !(e.slot === 1 && p2Maquina)) {
@@ -360,9 +361,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           cena = { slot: e.slot, nome: nomeDoGolpe(e.nome), desde: performance.now() };
           clearTimeout(anuncioTimer);
           setAnuncio(null);
-          if (ajustes().video === 'nunca') { encerrarRef.current(); break; }
-          setEspecial({ fera: personagens[e.slot].feraSlug, curto: ajustes().video === 'curto' && jaViu.has(e.slot), parado: reduzMovimento, id: performance.now() });
-          jaViu.add(e.slot);
+          setEspecial({ fera: personagens[e.slot].feraSlug, parado: reduzMovimento, id: performance.now() });
           break;
         case 'golpe': // segundo golpe ou técnica do tipo: sai na hora, sem vídeo (D-143)
           clearTimeout(anuncioTimer);
@@ -455,7 +454,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       const any = (acao) => frames.some((f) => f.pressed[acao]);
 
       if (cena) {
-        if (now - cena.desde > PULAR_MS && (any('confirm') || any('pause'))) encerrarRef.current();
+        // O vídeo do ataque especial passa inteiro: nenhum botão o encerra (D-147).
       } else if (state.phase === 'matchOver') {
         if (now - fimEm > RESULT_LOCK_MS) {
           // Arcade: o resultado volta para a escada, que decide a próxima luta.
@@ -471,7 +470,9 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       }
 
       const parar = () => pausaRef.current || cena !== null || !pronto;
-      if (!parar()) {
+      if (parar()) guardados = [null, null];
+      else {
+        guardados = frames.map((f, i) => guardar(guardados[i], f));
         acc += dtReal * ritmo(now);
         let primeiro = true;
         while (acc >= DT && !cena) {
@@ -479,7 +480,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           // As bordas (pressed) do controle valem só no primeiro tick do frame; a CPU pensa a cada tick e
           // as bordas dela são sempre dela (tirá-las perdia o aperto do lançamento da CPU).
           const olhando = state.phase === 'battle' ? (renderer.cam?.azimute ?? 0) : 0;
-          const humanos = noMenu ? [NEUTRAL_INPUT, NEUTRAL_INPUT] : frames.map((f) => ({ ...f, move: comandoNaArena(f.move, olhando), pressed: primeiro ? f.pressed : {} }));
+          const humanos = noMenu ? [NEUTRAL_INPUT, NEUTRAL_INPUT] : guardados.map((g) => { const f = entregar(g, primeiro); return { ...f, move: comandoNaArena(f.move, olhando) }; });
           const comandos = p2Maquina ? [humanos[0], cpuP2 ? cpuP2.pensar(state) : NEUTRAL_INPUT] : humanos;
           stepMatch(state, comandos);
           primeiro = false;
@@ -490,6 +491,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       const parado = parar();
       renderer.draw({ beys: prev }, state, parado ? 1 : acc / DT, parado ? 0 : dtReal * ritmo(now), dtReal);
       // A camada da fera segue a bey: transform direto no elemento, sem passar pelo React.
+          guardados = guardados.map((g) => g && { ...g, tocados: {} });
       feraRefs.forEach((ref, i) => {
         const p = sem3d ? renderer.posicao(i) : null;
         if (ref.current && p) ref.current.style.transform = `translate(${p.x}px, ${p.y - p.r}px)`;
@@ -567,7 +569,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         {anuncio?.titulo ? <Announcement key={anuncio.id} titulo={anuncio.titulo} sub={anuncio.sub} /> : null}
       </div>
       {leitura ? <AvisoDaJogada key={leitura.id} titulo={leitura.titulo} sub={leitura.sub} tom={leitura.tom} /> : null}
-      {especial ? <VideoEspecial key={especial.id} fera={especial.fera} curto={especial.curto} parado={especial.parado} volume={0.9 * efeitos()} onFim={() => encerrarRef.current()} /> : null}
+      {especial ? <VideoEspecial key={especial.id} fera={especial.fera} parado={especial.parado} volume={0.9 * efeitos()} onFim={() => encerrarRef.current()} /> : null}
       <div>
         {pausado && !fim ? (
           <Pausa

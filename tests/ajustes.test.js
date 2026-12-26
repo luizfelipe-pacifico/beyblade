@@ -4,7 +4,7 @@ import { aoMudarAjustes, efeitos, limpar, mudarAjustes, PADRAO } from '../src/ga
 
 test('broken or unknown settings fall back to the default, field by field', () => {
   assert.deepEqual(limpar(null), PADRAO);
-  assert.deepEqual(limpar({ musica: 99, efeitos: 3, tremor: 'sim', video: 'x', lixo: 1 }), { ...PADRAO, efeitos: 3 });
+  assert.deepEqual(limpar({ musica: 99, efeitos: 3, tremor: 'sim', lixo: 1 }), { ...PADRAO, efeitos: 3 });
 });
 
 test('changing a setting takes effect at once and tells who is listening', () => {

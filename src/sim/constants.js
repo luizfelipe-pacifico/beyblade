@@ -137,10 +137,12 @@ export const TYPES = {
 // Fera bit invocada (D-036): todos os atributos sobem por um tempo e depois voltam. Sem acumular:
 // enquanto ela está fora, L1 + R1 não invoca de novo.
 export const FERA = {
-  seconds: 8,
-  boost: 1.35,
+  seconds: 40, // 5x os 8 s da D-136 (D-147)
+  boost: 1.25, // era 1,35 com 8 s; por 40 s, 25% mantém os tipos equilibrados
+  velocidade: 1.8, // corre como um supersônico
+  parede: 0.3, // do giro que a batida na borda tira: correr mais não pode custar a rodada
   stamina: 2, // o giro gasta a metade
-  giro: 0.012, // e ainda volta um pouco por segundo (D-140)
+  giro: 0.0024, // e ainda volta um pouco por segundo (D-140): no total, o mesmo que em 8 s
 };
 
 // Ataque especial (D-137): além do golpe do tipo, a bey fica mais rápida e mais forte enquanto a aura durar.

@@ -1,12 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { mudarAjustes, PADRAO, VIDEOS } from '@/game/ajustes';
+import { mudarAjustes, PADRAO } from '@/game/ajustes';
 import { useAjustes } from '@/hooks/use-ajustes';
 import { APARELHOS, gravarAparelhos, lerAparelhos } from '@/input/devices';
 import { MenuLista } from './menu-lista';
 
-const NOMES_VIDEO = { sempre: 'Sempre inteiro', curto: 'Inteiro só na primeira vez', nunca: 'Desligado' };
 const girar = (lista, atual, passo) => lista[(lista.indexOf(atual) + passo + lista.length) % lista.length];
 
 // Configurações (D-144): áudio, vídeo, controles e jogo numa lista só. Cada mudança vale na hora.
@@ -30,7 +29,6 @@ export function Configuracoes({ onVoltar, onStart, onAparelhos }) {
     volume('efeitos', 'Efeitos e vozes', 'Volume dos choques, do lançamento, das feras e dos menus'),
     chave('cinema', 'Vídeo', 'Câmera de cinema', 'Aproxima e gira a câmera na fera, no crítico e na vitória'),
     chave('tremor', 'Vídeo', 'Tremor da câmera', 'Desligue se o balanço incomodar'),
-    { id: 'video', grupo: 'Vídeo', rotulo: 'Vídeo do ataque especial', dica: 'O vídeo da fera antes do golpe do anime', valor: NOMES_VIDEO[a.video], onLado: (p) => mudarAjustes({ video: girar(VIDEOS, a.video, p) }) },
     aparelho(0),
     aparelho(1),
     chave('vibracao', 'Controles', 'Vibração', 'O DualShock 4 vibra nos choques e nos golpes'),

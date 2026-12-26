@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { cardBlader, cardFera, feraArte, retrato } from '@/content/roster';
 import { acenderFogo } from '@/render/fogo';
-import { nomeDoGolpe, ROTEIRO, videoDaFera } from '@/content/especiais';
+import { nomeDoGolpe, videoDaFera } from '@/content/especiais';
 import { ROUND_SECONDS, ROUNDS_TO_WIN } from '@/sim/constants';
 import { golpesDaBey } from '@/content/golpes';
 import { useAjustes } from '@/hooks/use-ajustes';
@@ -20,7 +20,7 @@ export function PainelDaBatalha({ personagens, hud, modo, etapa, aparelhos, sozi
     <div className="hud" aria-label="Painel da batalha">
       {personagens.map((p, i) => <Jogador key={i} i={i} p={p} b={hud?.beys[i]} />)}
       <div className="hud-relogio">
-        <span className="hud-tempo cartela tabular-nums" data-livre={modo === 'treino'} data-longo={(hud?.restante ?? ROUND_SECONDS) > 99} role="timer" aria-label="Tempo da rodada">{modo === 'treino' ? 'Livre' : (hud?.restante ?? ROUND_SECONDS)}</span>
+        <span className="hud-tempo cartela tabular-nums" data-livre={modo === 'treino'} data-longo={modo !== 'treino' && (hud?.restante ?? ROUND_SECONDS) > 99} role="timer" aria-label="Tempo da rodada">{modo === 'treino' ? 'Livre' : (hud?.restante ?? ROUND_SECONDS)}</span>
         {modo === 'treino' ? null : (
           <span className="hud-rodadas" role="img" aria-label={`Rodadas vencidas: ${hud?.wins[0] ?? 0} a ${hud?.wins[1] ?? 0}`}>
             {[0, 1].map((i) => <span key={i} className="flex gap-1.5">{Array.from({ length: ROUNDS_TO_WIN }, (_, k) => <i key={k} data-cheia={(hud?.wins[i] ?? 0) > (i ? k : ROUNDS_TO_WIN - 1 - k)} data-p={i + 1} />)}</span>)}
@@ -174,9 +174,9 @@ function Comandos({ aparelho, sozinho }) {
   );
 }
 
-// Mini vídeo do ataque especial (D-136). `curto`: da segunda vez em diante na partida, só o rugido.
+// Mini vídeo do ataque especial (D-136). Passa inteiro, sempre: nenhum botão pula (D-147).
 // Sem o vídeo neste computador (ou com movimento reduzido), a arte da fera entra por um instante.
-export function VideoEspecial({ fera, curto, parado, volume = 0.9, onFim }) {
+export function VideoEspecial({ fera, parado, volume = 0.9, onFim }) {
   const [semVideo, setSemVideo] = useState(parado || !fera);
   const video = useRef(null);
   const fim = useRef(onFim);
@@ -211,12 +211,10 @@ export function VideoEspecial({ fera, curto, parado, volume = 0.9, onFim }) {
           ref={video}
           src={videoDaFera(fera)}
           playsInline
-          onLoadedMetadata={(e) => { if (curto) e.currentTarget.currentTime = ROTEIRO.folego; }}
           onEnded={() => fim.current()}
           onError={() => setSemVideo(true)}
         />
       )}
-      <span className="especial-pular"><ControlHint pad="cross" tecla="F / K">Pular</ControlHint></span>
     </div>
   );
 }

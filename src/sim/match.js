@@ -437,7 +437,7 @@ function summonFera(state, b) {
   const k = FERA.boost;
   b.special = 0;
   b.superUsed = false;
-  b.effects.push({ t: FERA.seconds, fx: 'fera', mass: k, dmgOut: k, dmgIn: 1 / k, knockIn: 1 / k, speed: k, sta: FERA.stamina, giro: FERA.giro });
+  b.effects.push({ t: FERA.seconds, fx: 'fera', mass: k, dmgOut: k, dmgIn: 1 / k, knockIn: 1 / k, speed: FERA.velocidade, sta: FERA.stamina, giro: FERA.giro });
   state.events.push({ type: 'fera', slot: b.slot, segundos: FERA.seconds });
 }
 
@@ -513,7 +513,7 @@ function moveBey(state, b, h, inp) {
     const cansa = b.cansada ? ESCOLA.cansada : { fwd: 1, drive: 1 };
     // Inclinada na rampa, a bola encosta uma parte maior da esfera: guiada pelo jogador, pega velocidade e contra-ataca.
     const agarra = b.ponta === 'bola' ? 1 + ESCOLA.bola * Math.min(1, r / (ESCOLA.bolaLonge * ARENA_RADIUS)) : 1;
-    const tip = { ...b.tip, drive: b.tip.drive * mola * cansa.drive, fwd: b.tip.fwd * mola * cansa.fwd, mu: b.tip.mu * Math.sqrt(mola) };
+    const tip = { ...b.tip, drive: b.tip.drive * mola * cansa.drive, fwd: b.tip.fwd * mola * cansa.fwd * (feraAtiva(b) ? FERA.velocidade : 1), mu: b.tip.mu * Math.sqrt(mola) };
     // 2) Ponta: inclinada na rampa, empurra a bey de lado no sentido da rotação. Giro baixo inclina mais.
     const wobble = spin < BOWL.wobbleSpin ? ((BOWL.wobbleSpin - spin) / BOWL.wobbleSpin) * BOWL.wobbleTilt : 0;
     // Inclinação total: a da rampa (para fora) mais o desvio próprio da bey (D-053).
@@ -942,7 +942,8 @@ function wall(state, b, finishes) {
     const { ringOut } = state.regras;
     // Primeiro se cansa, depois se joga para fora (D-142): firme, a bey não sai com um empurrão; fraca, sai mais fácil.
     const preso = (de, ate) => Math.max(0, Math.min(1, (b.spin - de) / (ate - de)));
-    const saida = state.regras.saida * (1 + P.firmeNoPrato * preso(0.6, 0.85) - P.fracaNoPrato * (1 - preso(0.2, 0.5)));
+    const saida = state.regras.saida * (1 + P.firmeNoPrato * preso(0.6, 0.85) - P.fracaNoPrato * (1 - preso(0.2, 0.5)))
+      * (feraAtiva(b) ? FERA.velocidade : 1); // a pressa da fera não joga a própria bey para fora (D-147)
     // Num bolso não há parede que segure a força centrífuga: quem passou do ponto nas voltas sai por ali.
     const solta = Math.abs(b.vy * nx - b.vx * ny) * EMBALO.escapa * excesso(b) * (1 - b.mergulho);
     // Parede alta (sem ring out): bolso e borda viram parede.
@@ -955,7 +956,7 @@ function wall(state, b, finishes) {
     }
     b.vx -= (1 + P.wallRestitution) * vOut * nx;
     b.vy -= (1 + P.wallRestitution) * vOut * ny;
-    if (b.state === 'active') b.spin -= vOut * P.wallDamage;
+    if (b.state === 'active') b.spin -= vOut * P.wallDamage * (feraAtiva(b) ? FERA.parede : 1);
     if (vOut > P.wallEventSpeed) state.events.push({ type: 'wall', slot: b.slot, impact: vOut, x: b.x + nx * b.r, y: b.y + ny * b.r });
   }
   const k = (ARENA_RADIUS - b.r) / d;

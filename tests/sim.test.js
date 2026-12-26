@@ -322,3 +322,32 @@ test('launched level the bey circles outside (Flash); tilted it dives through th
     }
   }
 });
+
+// D-147: a fera dura 5x mais e a bey corre como um supersônico, sem se jogar para fora por causa disso.
+test('with the bit beast out for 40 s the bey runs much faster and does not throw itself out', async () => {
+  const { FERA } = await import('../src/sim/constants.js');
+  assert.equal(FERA.seconds, 40);
+  const correr = (fera, tipo, ponta) => {
+    const s = toBattle(createMatch({ beys: [bey({ tipo, ponta }), bey()], seed: 3 }));
+    const a = s.beys[0];
+    if (fera) {
+      a.special = 1;
+      stepMatch(s, [{ move: { x: 0, y: 0 }, held: { jump: true, dodge: true }, pressed: {} }, NEUTRAL_INPUT]);
+      assert.ok(a.effects.some((e) => e.fx === 'fera'));
+    }
+    let v = 0;
+    const n = ticks(12);
+    for (let t = 0; t < n; t++) {
+      Object.assign(s.beys[1], { x: 0, y: ARENA_RADIUS * 3, vx: 0, vy: 0, spin: 1, air: 1 });
+      const k = 1 / Math.hypot(a.x, a.y, 1); // guiada em círculos
+      stepMatch(s, [{ move: { x: a.y * k, y: -a.x * k }, held: {}, pressed: {} }, NEUTRAL_INPUT]);
+      v += Math.hypot(a.vx, a.vy) / n;
+    }
+    assert.equal(a.state, 'active', `${tipo}: saiu da arena sozinha`);
+    return v;
+  };
+  for (const [tipo, ponta] of [['attack', 'flat'], ['balance', 'semi-flat'], ['defense', 'metal-ball'], ['stamina', 'sharp']]) {
+    const [normal, solta] = [correr(false, tipo, ponta), correr(true, tipo, ponta)];
+    assert.ok(solta > normal * 1.3, `${tipo}: ${normal.toFixed(0)} → ${solta.toFixed(0)} mm/s`);
+  }
+});

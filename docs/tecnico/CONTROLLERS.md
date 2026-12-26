@@ -2,6 +2,8 @@
 
 Controle de referência: **DualShock 4 (PS4)**, dois jogadores ([D-001](../projeto/DECISIONS.md#d-001-controle-principal-é-o-dualshock-4-ps4)). Teclado é fallback.
 
+**Aperto guardado (2026-12-26):** um quadro da tela pode não rodar nenhum tick da simulação (monitor acima de 60 Hz, câmera lenta, congelamento da pancada). O aperto desse quadro se perdia; agora fica guardado e entra no próximo tick (`guardar` e `entregar` em `src/input/frame.js`, com teste).
+
 ## Mapeamento "standard" do DualShock 4 na Gamepad API
 
 Quando o navegador reconhece o controle, `gamepad.mapping === 'standard'` e os índices seguem o layout padrão do W3C:

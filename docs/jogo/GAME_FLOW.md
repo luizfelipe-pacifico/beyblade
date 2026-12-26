@@ -54,7 +54,7 @@ Todas as listas são o mesmo componente, `menu-lista.jsx`: ↑ ↓ andam e dão 
 | Menu principal | 1 vs 1, 1 vs CPU, Arcade, Treino, Configurações e, no `.exe`, Sair do jogo |
 | Pausa (`pausa.jsx`) | Continuar, Lista de golpes, Configurações, Reiniciar a partida (não no Arcade), Trocar personagens (com confirmação) |
 | Lista de golpes (`lista-golpes.jsx`) | uma aba por bey (← →): golpes especiais, combos e comandos básicos; ✕ fixa o comando na luta |
-| Configurações (`configuracoes.jsx`) | Áudio: música, efeitos e vozes. Vídeo: câmera de cinema, tremor, vídeo do especial. Controles: aparelho de cada um, vibração. Jogo: comandos na tela, restaurar o padrão |
+| Configurações (`configuracoes.jsx`) | Áudio: música, efeitos e vozes. Vídeo: câmera de cinema, tremor. Controles: aparelho de cada um, vibração. Jogo: comandos na tela, restaurar o padrão |
 
 O que a pesquisa mostrou e foi adotado: retomar é o primeiro item e já vem em foco; sair é o último e pede confirmação; o jogo continua à vista atrás do painel; poucos níveis; a mesma ordem em toda parte; ajuste vale sem reiniciar. Botão que já vinha apertado da tela anterior não vale na nova (`use-select-input.js`). Fontes: [Bugnet, menu de pausa](https://bugnet.io/blog/how-to-design-a-pause-menu-that-players-appreciate) e [Indie Klem, menus intuitivos](https://indieklem.substack.com/p/9-creating-an-intuitive-in-game-menu).
 

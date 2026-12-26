@@ -56,12 +56,14 @@ export async function rodar(w, tipo, avisar) {
     s().phaseTicks = 0;
     s().beys.forEach((b, i) => Object.assign(b, { x: i ? 260 : -260, y: 0, vx: 0, vy: 0, spin: 0.95, air: 0, jumpCd: 0, dodgeCd: 0, dashCd: 0, egCd: 0, attackCharge: 0, shield: 1, shieldBroken: false, special: 0, superUsed: false, effects: [], state: 'active' }));
   };
+  // Num quadro lento a resposta demora; um toque perdido de verdade nunca chega.
+  const esperarAte = async (cond, ms = 2000) => { for (let t = 0; t < ms; t += 50) { if (cond()) return true; await espera(50); } return false; };
   const parada = async () => { const t = s().tick; await espera(400); return s().tick === t; };
 
   async function escolher(q, i, ap) {
     await passo(`${q}: → marca Inclinado`, async () => { await toque(ap, ['dir']); return s().launch[i].tilt === 1; });
     await passo(`${q}: ← marca Reto`, async () => { await toque(ap, ['esq']); return s().launch[i].tilt === 0; });
-    await passo(`${q}: ✕ confirma`, async () => { await toque(ap, ['x']); return s().launch[i].pronto; });
+    await passo(`${q}: ✕ confirma`, async () => { await toque(ap, ['x']); return esperarAte(() => s().launch[i].pronto); });
   }
 
   async function lutar(q, i, ap) {
@@ -86,7 +88,7 @@ export async function rodar(w, tipo, avisar) {
     await passo(`${q}: L1 + R1 sem barra cheia não faz nada`, async () => { zerar(); await toque(ap, ['l1', 'r1']); return !b().effects.length && !(b().jumpCd > 0) && !(b().dodgeCd > 0); });
     await passo(`${q}: L1 + R1 solta a fera em espírito`, async () => { zerar(); b().special = 1; await toque(ap, ['l1', 'r1']); const f = b().effects.some((e) => e.fx === 'fera'); await espera(1200); return f; });
     await passo(`${q}: L1 + R1 de novo passa o vídeo e a luta espera`, async () => { await toque(ap, ['l1', 'r1']); await espera(600); return video() && (await parada()); });
-    await passo(`${q}: ✕ pula o vídeo e o golpe sai`, async () => { await toque(ap, ['x']); await espera(250); return !video() && !(await parada()); });
+    await passo(`${q}: nada pula o vídeo, e no fim o golpe sai`, async () => { await toque(ap, ['x']); await toque(ap, ['options']); await espera(300); if (!video()) return [false, 'o botão tirou o vídeo']; if (!(await esperarAte(() => !video(), 12000))) return [false, 'o vídeo ficou']; const t = s().tick; return [await esperarAte(() => s().tick > t), 'a luta voltou']; });
     // Cada golpe da bey pelo comando: segura L2, faz as direções no analógico direito (ou nas teclas) e encerra (D-143).
     const FIM = { attack: 'x', jump: 'l1', defend: 'o' };
     for (const g of golpesDaBey(s().defs[i].id, b().tipo)) {
@@ -105,7 +107,7 @@ export async function rodar(w, tipo, avisar) {
         ap([FIM[g.botao]], false);
         ap(['l2'], false);
         await espera(500);
-        if (video()) await toque(ap, ['x']);
+        await esperarAte(() => !video(), 12000);
         await espera(900);
         return [Boolean(saiu) && folha > 0 && (g.papel === 'principal') === passaVideo, passaVideo ? 'com vídeo' : 'sem vídeo'];
       });

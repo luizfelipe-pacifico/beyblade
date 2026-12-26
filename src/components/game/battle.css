@@ -244,7 +244,6 @@
 .especial-video { position: absolute; inset: 0; z-index: 20; background: #000; display: grid; place-items: center; animation: especial-abre 0.32s cubic-bezier(0.23, 1, 0.32, 1) both; }
 .especial-video video { width: 100%; height: 100%; object-fit: cover; }
 .especial-video > img { height: 90%; animation: especial-arte 1.3s cubic-bezier(0.23, 1, 0.32, 1) both; }
-.especial-pular { position: absolute; right: 1.5rem; bottom: 1.25rem; padding: 0.4rem 0.9rem; background: rgb(8 12 30 / 0.62); }
 @keyframes especial-abre { from { clip-path: circle(0 at 50% 55%); } to { clip-path: circle(75% at 50% 55%); } }
 @keyframes especial-arte { from { transform: scale(0.6); opacity: 0; } }
 

@@ -114,18 +114,28 @@ class Aura {
     }
     this.chamas.visible = false;
     // The light that leaves the bit chip and draws the beast over the bey, like the projector of a hologram.
-    this.feixe = new Mesh(new CylinderGeometry(1, 0.1, 1, 40, 1, true).translate(0, 0.5, 0), new ShaderMaterial({ ...COR, side: DoubleSide, uniforms: { t: this.u.t, fera: this.u.fera, abre: { value: 0 } },
+    this.feixe = new Mesh(new CylinderGeometry(1, 0.1, 1, 40, 1, true).translate(0, 0.5, 0), new ShaderMaterial({ ...COR, side: DoubleSide, uniforms: { t: this.u.t, fera: this.u.fera, abre: { value: 0 }, forca: { value: 1 } },
       vertexShader: 'varying vec2 w;varying vec3 nv,vv;void main(){w=uv;vec4 m=modelViewMatrix*vec4(position,1.);nv=normalize(normalMatrix*normal);vv=normalize(-m.xyz);gl_Position=projectionMatrix*m;}',
-      fragmentShader: `uniform float t,abre;uniform vec3 fera;varying vec2 w;varying vec3 nv,vv;${RUIDO}
+      fragmentShader: `uniform float t,abre,forca;uniform vec3 fera;varying vec2 w;varying vec3 nv,vv;${RUIDO}
         void main(){float beira=pow(1.-abs(dot(nv,vv)),1.5);float raios=smoothstep(.35,.9,vn(w.x*26.+t*1.5))*.5+smoothstep(.45,.95,vn(w.x*61.-t*2.3))*.35;
           float sobe=smoothstep(.8,1.,fract(w.y*5.-t*1.7))*.25;float o=(.34+.6*raios+.3*beira+sobe)*pow(1.-w.y,.9)*step(w.y,abre);
-          gl_FragColor=vec4(mix(fera,vec3(1.),pow(1.-w.y,4.)*.85),min(.92,(o+pow(1.-w.y,9.)*.6)*min(1.,abre*3.)));${COR_FINAL}` }));
+          gl_FragColor=vec4(mix(fera,vec3(1.),pow(1.-w.y,4.)*.85),min(.92,(o*smoothstep(0.,.12,w.y))*min(1.,abre*3.))*forca);${COR_FINAL}` }));
     this.feixe.frustumCulled = false;
     this.feixe.renderOrder = 7;
     this.feixe.visible = false;
+    // The shock wave of a supersonic bey (D-147): a cone with its tip ahead of it, in the direction it runs.
+    this.cone = new Mesh(new CylinderGeometry(1, 0.05, 1, 48, 1, true), new ShaderMaterial({ ...COR, side: DoubleSide, uniforms: { t: this.u.t, fera: this.u.fera, forca: { value: 0 } },
+      vertexShader: 'varying vec2 w;varying vec3 nv,vv;void main(){w=uv;vec4 m=modelViewMatrix*vec4(position,1.);nv=normalize(normalMatrix*normal);vv=normalize(-m.xyz);gl_Position=projectionMatrix*m;}',
+      fragmentShader: `uniform float t,forca;uniform vec3 fera;varying vec2 w;varying vec3 nv,vv;${RUIDO}
+        void main(){float beira=pow(1.-abs(dot(nv,vv)),2.);float risco=smoothstep(.55,.95,vn(w.x*44.+floor(t*30.)*1.7));
+          float onda=smoothstep(.12,.0,abs(fract(w.y*2.2-t*4.)-.5));float some=pow(1.-w.y,1.3);
+          gl_FragColor=vec4(mix(fera,vec3(1.),.35+some*.55),min(.95,(.22+.85*beira+.6*risco+.45*onda)*some*forca));${COR_FINAL}` }));
+    this.cone.frustumCulled = false;
+    this.cone.renderOrder = 7;
+    this.cone.visible = false;
     this.rastro.renderOrder = 2;
     this.grupo.add(this.sombra, this.disco);
-    cena.add(this.grupo, this.escudo, this.rastro, this.chamas, this.feixe);
+    cena.add(this.grupo, this.escudo, this.rastro, this.chamas, this.feixe, this.cone);
     this.limpa = true;
   }
 
@@ -139,7 +149,9 @@ class Aura {
     this.sombra.scale.setScalar(d.r * (1.5 + d.altura * 5));
     this.disco.scale.setScalar(d.r * (4 + 3 * this.uf.furia.value));
     u.brilho.value = d.brilho;
-    this.uf.furia.value += (d.furia - this.uf.furia.value) * (1 - Math.exp(-(d.furia ? 10 : 3) * dt));
+    // With the beast out the bey burns all the time; the special attack takes it to the top.
+    const queima = Math.max(d.furia, d.fera ? 0.62 : 0);
+    this.uf.furia.value += (queima - this.uf.furia.value) * (1 - Math.exp(-(queima ? 10 : 3) * dt));
     const furia = this.uf.furia.value;
     this.chamas.visible = d.visivel && furia > 0.02;
     this.chamas.position.copy(pos).addScaledVector(normal, 0.001);
@@ -156,6 +168,16 @@ class Aura {
     this.escudo.visible = d.visivel && ue.abre.value > 0.03;
     this.escudo.position.copy(pos).addScaledVector(normal, d.r * 0.55);
     this.escudo.scale.setScalar(d.r * 1.95 * (0.55 + 0.45 * ue.abre.value) * (1 + 0.06 * ue.bate.value));
+    const forca = d.visivel ? d.sonico ?? 0 : 0;
+    this.cone.visible = forca > 0.03;
+    if (this.cone.visible) {
+      const v = LADO.set(d.vx, 0, d.vz).normalize().projectOnPlane(normal).normalize();
+      this.cone.quaternion.setFromUnitVectors(CIMA, v.clone().negate()); // the tip looks ahead
+      const longo = d.r * (8 + 9 * forca);
+      this.cone.position.copy(pos).addScaledVector(normal, d.r * 0.6 + d.altura).addScaledVector(v, d.r * 2.2 - longo / 2);
+      this.cone.scale.set(d.r * 4.2, longo, d.r * 4.2);
+      this.cone.material.uniforms.forca.value = forca;
+    }
     this.riscar(t, dt, pos, normal, d);
   }
 

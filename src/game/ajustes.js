@@ -1,9 +1,8 @@
 // Configurações do jogo (D-144): valem na hora, sem reiniciar, e ficam guardadas neste computador.
-export const PADRAO = Object.freeze({ musica: 10, efeitos: 10, tremor: true, cinema: true, video: 'curto', vibracao: true, dicas: true });
-export const VIDEOS = ['sempre', 'curto', 'nunca'];
+export const PADRAO = Object.freeze({ musica: 10, efeitos: 10, tremor: true, cinema: true, vibracao: true, dicas: true });
 const CHAVE = 'beyblade:ajustes';
 const FAIXA = (v) => Number.isInteger(v) && v >= 0 && v <= 10;
-const VALE = { musica: FAIXA, efeitos: FAIXA, video: (v) => VIDEOS.includes(v) };
+const VALE = { musica: FAIXA, efeitos: FAIXA };
 
 // Só entra o que existe e tem valor válido: um arquivo estragado volta ao padrão, campo por campo.
 export const limpar = (cru) => Object.fromEntries(Object.entries(PADRAO).map(([k, v]) => {

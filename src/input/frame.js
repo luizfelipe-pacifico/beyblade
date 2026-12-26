@@ -90,3 +90,8 @@ export function makeFrame(sources, prevHeld = {}) {
   }
   return { move, held, pressed, gesto };
 }
+
+// Um quadro da tela pode não rodar nenhum tick da simulação (monitor rápido, câmera lenta, congelamento da pancada).
+// O aperto fica guardado até o próximo tick e é entregue uma vez, como segurado e solto.
+export const guardar = (guardado, frame) => ({ ...frame, tocados: { ...guardado?.tocados, ...Object.fromEntries(Object.entries(frame.pressed).filter(([, v]) => v)) } });
+export const entregar = ({ tocados, ...frame }, primeiro) => (primeiro ? { ...frame, held: { ...frame.held, ...tocados }, pressed: tocados } : { ...frame, pressed: {} });

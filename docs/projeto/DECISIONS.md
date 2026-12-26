@@ -15,6 +15,18 @@ Formato:
 
 ---
 
+## D-147: a fera bit é o auge da luta, e o vídeo dela não se pula
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário; muda a D-136, a D-140 e a opção de vídeo da D-144)
+- Contexto: o usuário quer a fera 3x maior e mais alta, durando 5x mais, com a bey mais rápida, aura forte e movimento supersônico, e o vídeo sem poder pular.
+- Decisão:
+  - o vídeo do ataque especial passa **inteiro, sempre**: nenhum botão o tira, e a opção saiu das Configurações;
+  - a fera tem **0,63 m** (era 0,21) e flutua a 0,24 m da bey; a câmera recua e sobe para caber tudo;
+  - ela fica **40 s** (eram 8), com a bey **80% mais rápida**, em chamas da cor da fera, com cone de choque, estrondo e rastro largo;
+  - a força a mais caiu de 35% para **25%** e o giro devolvido por segundo foi dividido por 5: com 40 s, os números antigos desequilibravam os tipos.
+- Consequências: `FERA` em `src/sim/constants.js`. A velocidade da fera não joga a própria bey para fora, e a batida na borda custa 30%. Medido em 40 partidas por par, entre 18 × 22 e 26 × 14.
+
 ## D-145: a física segue as aulas da Escola de Bladers
 
 - Data: 2026-12-26

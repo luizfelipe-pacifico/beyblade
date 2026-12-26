@@ -8,7 +8,10 @@ export const CAMERA = {
   semGirar: 0.16, // m: com as beys mais perto que isso, a câmera não troca de lado
   folga: 0.74, // parte da tela, do centro para o lado, que as beys podem ocupar
   frente: 0.34, // m entre a lente e a bey mais próxima
-  fera: 1, // m: com uma fera em campo, a câmera não chega mais perto que isso (vezes o tamanho dela)
+  fera: 1.35, // m: com uma fera em campo, a câmera não chega mais perto que isso (vezes o tamanho dela)
+  frenteFera: 1.1, // m: a mesma folga da lente, com a fera (0,63 m de altura) em cima da bey
+  sobeFera: 11, // graus a mais: por cima da parede do prato, que senão cobre a bey
+  longeFera: 0.35, // m a mais no limite de distância
   suave: 7, // por segundo
   desce: 6, // graus a menos quando a bey dispara, para sentir a velocidade
   abre: 9, // por segundo, quando uma bey está saindo do quadro
@@ -45,14 +48,15 @@ export function moverCamera(c, p1, p2, dt, { perto = 0, aspecto = 16 / 9, fera =
   const plano = Math.cos(c.altura * RAD); // inclinada, a câmera está mais perto no plano
   let d = m.perto * (1 - 0.3 * perto);
   if (fera) d = Math.max(d, CAMERA.fera * fera);
+  const frente = CAMERA.frente + (CAMERA.frenteFera - CAMERA.frente) * Math.min(1, fera);
   for (const p of [p1, p2]) {
     const [x, z] = [p.x - c.x, p.z - c.z];
     const fundo = x * olha.x + z * olha.z;
-    d = Math.max(d, (Math.abs(x * -olha.z + z * olha.x) / largura - fundo) / plano, (CAMERA.frente - fundo) / plano);
+    d = Math.max(d, (Math.abs(x * -olha.z + z * olha.x) / largura - fundo) / plano, (frente - fundo) / plano);
   }
-  d = Math.min(d, m.longe * Math.max(1, 1.6 / aspecto));
+  d = Math.min(d, m.longe * Math.max(1, 1.6 / aspecto) + CAMERA.longeFera * Math.min(1, fera));
   c.d += (d - c.d) * (k === 1 ? 1 : 1 - Math.exp(-(d > c.d ? CAMERA.abre : CAMERA.suave * 0.5) * dt));
-  c.altura += (m.altura - CAMERA.desce * baixa - c.altura) * k;
+  c.altura += (m.altura + CAMERA.sobeFera * Math.min(1, fera) - CAMERA.desce * baixa - c.altura) * k;
   c.pronta = true;
   const [cos, sen] = [Math.cos(c.altura * RAD), Math.sin(c.altura * RAD)];
   return { de: { x: c.x - olha.x * cos * c.d, y: sen * c.d, z: c.z - olha.z * cos * c.d }, para: { x: c.x, z: c.z } };
