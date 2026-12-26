@@ -11,19 +11,17 @@ test('every versioned character sheet is complete (D-084)', () => {
   }
 });
 
-test('a new character starts valid and is not a copy of the pilot', () => {
-  const piloto = ler('personagens-3d.json')['ravi-torrente'];
-  const nova = novaFicha(piloto, 'Nova');
+test('a new character starts valid and does not share the base sheet', () => {
+  const base = ler('base-3d.json');
+  const nova = novaFicha(base, 'Nova');
   assert.deepEqual(checarFicha('nova-pessoa', nova), []);
-  assert.notEqual(nova.cabelo.estilo, piloto.cabelo.estilo);
   assert.equal(nova.traje.emblema, null);
-  for (const cor of ['cabelo', 'jaqueta', 'faixa', 'lancador', 'bey']) assert.notEqual(nova.cores[cor], piloto.cores[cor], cor);
   nova.corpo.weight = 0.9;
-  assert.notEqual(piloto.corpo.weight, 0.9, 'the new sheet must not share objects with the pilot');
+  assert.notEqual(base.corpo.weight, 0.9);
 });
 
 test('the check names what is wrong before Blender opens', () => {
-  const ficha = novaFicha(ler('personagens-3d.json')['ravi-torrente'], 'Nova');
+  const ficha = novaFicha(ler('base-3d.json'), 'Nova');
   ficha.altura = 2.4;
   ficha.cores.pele = 'azul';
   ficha.cabelo.estilo = 'moicano';

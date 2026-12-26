@@ -268,5 +268,120 @@
         "calca": 0.2
       }
     }
+  },
+  "prova-base": {
+    "nome": "Prova base",
+    "visual": "Boneco de prova: o corpo e o crânio da base (base-3d.json), com manga curta, faixa e bermuda. Nunca vai para o jogo",
+    "altura": 1.6,
+    "corpo": {
+      "gender": 1,
+      "age": 0.24,
+      "muscle": 0.1,
+      "weight": 0.22,
+      "proportions": 0.5,
+      "height": 0.5,
+      "cupsize": 0.5,
+      "firmness": 0.5,
+      "race": {
+        "asian": 0.2,
+        "caucasian": 0.4,
+        "african": 0.4
+      }
+    },
+    "estilo": {
+      "perna": 1.13,
+      "braco_espessura": 0.8,
+      "tronco_largura": 0.82,
+      "pe": 1.1,
+      "mao": 1.05,
+      "dedo": 1.22,
+      "ombro": 1.2,
+      "quadril": 0.88,
+      "perna_espessura": 1.08,
+      "tronco_fundo": 0.76,
+      "postura": {
+        "spine_01": 5,
+        "spine_03": -1,
+        "neck_01": -4
+      }
+    },
+    "cranio": {
+      "cefalico": "mesocefalo",
+      "facial": "leptoprosopo",
+      "cabecas": 6.4,
+      "rosto": 0.88,
+      "gonio": 0.74,
+      "queixo": 0.2,
+      "pescoco": 0.135,
+      "avanco": -0.004,
+      "fundo": 0.98,
+      "nuca": 0.43,
+      "topo": 1.1,
+      "angulo": -0.05,
+      "masseter": 0.35
+    },
+    "cores": {
+      "pele": "#d6a07c",
+      "pele_sombra": "#ae7759",
+      "cabelo": "#4a4e5c",
+      "cabelo_luz": "#968879",
+      "raspado": "#24252c",
+      "olho": "#5a6b8a",
+      "iris_luz": "#adb5c5",
+      "jaqueta": "#6b7280",
+      "jaqueta_linha": "#494e57",
+      "painel": "#e5e7eb",
+      "calca": "#3a3d47",
+      "calca_linha": "#26282e",
+      "legging": "#2d3037",
+      "faixa": "#9aa3b2",
+      "tenis": "#e8e9ed",
+      "sola": "#9aa3b2",
+      "cadarco": "#6b7280",
+      "gola": "#fbfaf6",
+      "contorno": "#14171f",
+      "boca": "#6e2f2a",
+      "lancador": "#e5e7eb",
+      "lancador_detalhe": "#6b7280",
+      "bey": "#9aa3b2",
+      "olho_sombra": "#c3d0da",
+      "jaqueta_ponto": "#9fa3ac",
+      "calca_ponto": "#75777e",
+      "legging_linha": "#17181c",
+      "sola_linha": "#6c727d",
+      "estojo": "#434e76",
+      "bey_detalhe": "#6b7280"
+    },
+    "cabelo": {
+      "estilo": "espetado",
+      "comprimento": 1
+    },
+    "traje": {
+      "manga": -0.42,
+      "bermuda": 0.25,
+      "gola": {
+        "altura": 1,
+        "ziper": true
+      },
+      "munhequeira": {
+        "lado": "r",
+        "de": 0.66,
+        "ate": 0.9
+      },
+      "faixa_peito": true,
+      "emblema": null,
+      "divisas": true,
+      "listra_bermuda": true,
+      "listra_legging": true
+    },
+    "bey": {
+      "laminas": 3
+    },
+    "roupa": {
+      "folga": {
+        "jaqueta": 0.55,
+        "calca": 0.2
+      }
+    }
   }
 }

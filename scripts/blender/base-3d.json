@@ -1,0 +1,56 @@
+{
+  "altura": 1.6,
+  "corpo": {
+    "gender": 1,
+    "age": 0.24,
+    "muscle": 0.1,
+    "weight": 0.22,
+    "proportions": 0.5,
+    "height": 0.5,
+    "cupsize": 0.5,
+    "firmness": 0.5,
+    "race": {
+      "asian": 0.2,
+      "caucasian": 0.4,
+      "african": 0.4
+    }
+  },
+  "estilo": {
+    "perna": 1.13,
+    "braco_espessura": 0.8,
+    "tronco_largura": 0.82,
+    "pe": 1.1,
+    "mao": 1.05,
+    "dedo": 1.22,
+    "ombro": 1.2,
+    "quadril": 0.88,
+    "perna_espessura": 1.08,
+    "tronco_fundo": 0.76,
+    "postura": {
+      "spine_01": 5,
+      "spine_03": -1,
+      "neck_01": -4
+    }
+  },
+  "cranio": {
+    "cefalico": "mesocefalo",
+    "facial": "leptoprosopo",
+    "cabecas": 6.4,
+    "rosto": 0.88,
+    "gonio": 0.74,
+    "queixo": 0.2,
+    "pescoco": 0.135,
+    "avanco": -0.004,
+    "fundo": 0.98,
+    "nuca": 0.43,
+    "topo": 1.1,
+    "angulo": -0.05,
+    "masseter": 0.35
+  },
+  "roupa": {
+    "folga": {
+      "jaqueta": 0.55,
+      "calca": 0.2
+    }
+  }
+}

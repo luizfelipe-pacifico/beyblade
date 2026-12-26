@@ -36,7 +36,7 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - `npm run cpu:duelo -- --p1 <bey> --p2 <bey> --n1 <1-5> --n2 <1-5> [--log]`: duas CPUs batalham sem tela, com relatório do comportamento (`docs/jogo/IA.md`)
 - `npm run art:personagens3d [-- <slug>]`: gera os personagens 3D no Blender + MPFB (`scripts/blender/`) e otimiza; precisa do Blender (`$BLENDER`, `PATH` ou `~/Tools/blender-*`) (D-059)
 - `npm run art:novo -- <slug> "<Nome>" [--local]`: abre a ficha de um personagem 3D novo; `--local` deixa fora do git (D-084, D-085)
-- `npm run art:prova`: gera dois bonecos bem diferentes do piloto e roda neles os testes do modelo; rode sempre que mexer em `scripts/blender/`
+- `npm run art:prova`: gera três bonecos de corpos diferentes e roda neles os testes do modelo; rode sempre que mexer em `scripts/blender/` (o CI não confere modelo, D-109)
 - `npm run art:beys3d [-- <slug>]`: gera as beys reais em 3D, peça por peça (`scripts/blender/beys/`, D-088); prévia em `/design-system/beys-3d`
 - `npm run beys:fila [-- pegar <sessão> | terminar <slug>]`: fila das beys 3D para várias sessões em paralelo (D-093)
 - `npm run art:feras3d [-- <fera>]`: gera as feras bit em 3D, realistas (`scripts/blender/feras/`, D-095, D-099); prévia em `/design-system/feras-3d`
@@ -58,7 +58,7 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - `app/(jogo)/`: telas do jogo com as abas Início, Personagens e Batalha; `app/design-system/`: galeria do design system
 - `electron/main.js`: janela do Electron (segurança em `docs/tecnico/SECURITY.md`); `scripts/dev-all.js`: o `dev:all`; `scripts/lib/vez.js`: fila do Blender, uma geração por vez
 - `temp/` (fora do git): guia, fichas e placar de quem desenvolve cada personagem do elenco (D-103)
-- `scripts/blender/`: geração dos personagens 3D (Python do Blender), com figurino em `figurino.py` (D-087), rosto em `expressao.py`, partes soltas em `soltos.py` e clipes extras em `poses.py` (D-089), e `personagens-3d.json`, `proporcoes.json` (crânio e corpo, com fontes), com o lançador padrão em `lancador.py` (D-061), as camadas de detalhe em `detalhe.py` (D-067) o caimento da roupa em `caimento.py` (D-073) e o balanço dela em `pano.py` (D-080), penteados em `cabelos.py` (D-084), e lançador e bey em superfície dura com `mecanica.py` e `bey.py` (D-083); `public/3d/` com os `.glb` otimizados (versionados)
+- `scripts/blender/`: geração dos personagens 3D (Python do Blender), com figurino em `figurino.py` (D-087), rosto em `expressao.py`, partes soltas em `soltos.py` e clipes extras em `poses.py` (D-089), e `personagens-3d.json`, `base-3d.json` (corpo e crânio de partida, D-109), `proporcoes.json` (crânio e corpo, com fontes), com o lançador padrão em `lancador.py` (D-061), as camadas de detalhe em `detalhe.py` (D-067) o caimento da roupa em `caimento.py` (D-073) e o balanço dela em `pano.py` (D-080), penteados em `cabelos.py` (D-084), e lançador e bey em superfície dura com `mecanica.py` e `bey.py` (D-083); `public/3d/` com os `.glb` otimizados (versionados)
 - `src/sim/` (simulação, sem DOM), `src/input/` (controle e teclado → `InputFrame`), `src/render/` (canvas, personagem 3D, sombreado de anime em `anime.js` (D-101), bey escondida até o lançamento em `bey-guardada.js` e `efeito-lancamento.js`), `src/components/game/` (telas e HUD)
 - `public/art/`, `public/audio/` e `src/content/beys.generated.json`: gerados por `scripts/sync-art.js` (fora do git)
 - `tests/`: testes (`*.test.js`), incluindo os de regressão

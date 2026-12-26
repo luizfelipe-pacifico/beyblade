@@ -1,7 +1,7 @@
 # Generates a 3D character from scripts/blender/personagens-3d.json (D-059).
 # Runs inside Blender (headless), with the MPFB extension installed (D-057):
-#   blender -b --python scripts/blender/personagem.py -- --slug ravi-torrente \
-#       --saida assets/3d/personagens/ravi-torrente/ravi-torrente.glb [--preview out.png]
+#   blender -b --python scripts/blender/personagem.py -- --slug <slug> \
+#       --saida assets/3d/personagens/<slug>/<slug>.glb [--preview out.png]
 # The body comes from MPFB with the game engine rig; clothes are regions of the
 # same mesh (painted by the dominant bone and pushed outward), so nothing hides
 # under the clothes and nothing clips through; hair, cap and eyes are low poly
@@ -1132,10 +1132,8 @@ class Costura:
 
 
 def emblema(qual):
-    """Strokes of the emblem: [([(x, up)] in shares of its width, line width in meters, material)].
-    'ondas' is the torrent of Ravi; the others come written in the JSON."""
-    if qual == 'ondas':
-        return [([(-0.5 + j / 11, 0.324 - 0.324 * i + 0.132 * math.sin(j / 11 * 2 * math.pi)) for j in range(12)], 0.0055 - 0.001 * i, 'faixa' if i == 1 else 'painel') for i in range(3)]
+    """Strokes of the emblem: [([(x, up)] in shares of its width, line width in meters, material)],
+    written in the JSON."""
     return [([tuple(p) for p in q['pontos']], q.get('largura', 0.005), q.get('cor', 'painel')) for q in qual or ()]
 
 
@@ -2235,15 +2233,11 @@ def estojo(rig, co, por, simbolo, manga, aparece=True):
         ('estojo_fecho', 'faixa', caixa((0.008, 0.012, 0.0022), (0, -0.028, 0.0315), 0, 0.0015), tampa),
         ('estojo_botao', 'painel', esfera(1.0, Vector((0, -0.032, 0.0335)), (0.0035, 0.0035, 0.002), seg=8, aneis=5), tampa),
     ]
-    if simbolo == 'ondas':  # own emblem on the lid
-        for i in range(3):
-            itens.append((f'estojo_onda{i}', 'painel', caixa((0.013 - 0.002 * i, 0.0015, 0.001), (0, 0.016 - 0.007 * i, 0.0318), 0, 0), tampa))
-    else:
-        for i, (pontos, _, mat) in enumerate(emblema(simbolo)):
-            for j, (a, b_) in enumerate(zip(pontos, pontos[1:])):
-                a, b_ = (Vector((x * 0.03, 0.008 + z_ * 0.03, 0.0318)) for x, z_ in (a, b_))
-                traco = caixa(((b_ - a).length / 2 + 0.0008, 0.0014, 0.001), (0, 0, 0), 0, 0)
-                itens.append((f'estojo_traco{i}{j}', mat, mecanica.mover(traco, (a + b_) / 2, math.degrees(math.atan2((b_ - a).y, (b_ - a).x))), tampa))
+    for i, (pontos, _, mat) in enumerate(emblema(simbolo)):
+        for j, (a, b_) in enumerate(zip(pontos, pontos[1:])):
+            a, b_ = (Vector((x * 0.03, 0.008 + z_ * 0.03, 0.0318)) for x, z_ in (a, b_))
+            traco = caixa(((b_ - a).length / 2 + 0.0008, 0.0014, 0.001), (0, 0, 0), 0, 0)
+            itens.append((f'estojo_traco{i}{j}', mat, mecanica.mover(traco, (a + b_) / 2, math.degrees(math.atan2((b_ - a).y, (b_ - a).x))), tampa))
     for nome, mat, bm, ossos in itens:
         bmesh.ops.transform(bm, matrix=m, verts=bm.verts)
         por(nome, bm, mat, ossos)

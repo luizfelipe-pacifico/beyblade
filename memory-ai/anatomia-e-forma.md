@@ -41,3 +41,4 @@ Limites das articulações em [`ANATOMIA.md`](../docs/personagens-3d/ANATOMIA.md
 
 - Feito por seções, com proporções de tênis reais: bico redondo e baixo, mais largo a um terço, cintura estreita, gola que desce no tornozelo.
 - A boca é cortada pela medida da perna, com acolchoado em volta. A sola dobra em `ball_l` e `ball_r`.
+- Cabelo do elenco (pedido do usuário): antes de modelar, veja na foto se há franja, para que lado ele é penteado e quanto sobe. Daichi não tem franja e a sobrancelha é curta, longe do cabelo; Tala é todo para trás, com só dois fios na frente; Max tem franja só rente à testa e o resto para cima. Mecha colada no crânio parece cabelo amassado: ela sai da raiz para cima. Além do anime, procure na web imagens em 3D ou mais detalhadas do personagem.

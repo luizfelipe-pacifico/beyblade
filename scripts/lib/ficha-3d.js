@@ -49,7 +49,7 @@ export function paleta({ pele, cabelo, olho, principal, clara, calca, destaque }
   };
 }
 
-// Ponto de partida de um personagem novo: o corpo e o crânio aprovados do piloto (`base`) com roupa, cabelo e
+// Ponto de partida de um personagem novo: o corpo e o crânio aprovados (`base`, de base-3d.json) com roupa, cabelo e
 // cores neutros, para ninguém nascer cópia dele. O que dá a silhueta se escolhe depois, pela ficha.
 export function novaFicha(base, nome) {
   return {

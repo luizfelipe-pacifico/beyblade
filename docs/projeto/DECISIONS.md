@@ -15,6 +15,17 @@ Formato:
 
 ---
 
+## D-109: o Ravi saiu do projeto; só o elenco do anime é trabalhado
+
+- Data: 2026-12-26
+- Status: Aceita (encerra o piloto da D-064 e da D-100)
+- Contexto: o usuário mandou apagar o Ravi Torrente, que não está no jogo, e mexer só nos personagens padrões.
+- Decisão: ficha, modelo e emblema do Ravi apagados. Só os dez do G-Revolution recebem trabalho.
+- Consequências:
+  - o corpo e o crânio aprovados ficaram em `scripts/blender/base-3d.json`, de onde sai a ficha de um personagem novo;
+  - os testes que só rodavam no Ravi rodam no boneco `prova-base`; `npm run art:prova` gera três bonecos;
+  - `public/3d/personagens/` fica vazia no git, então o CI não confere mais nenhum modelo: quem mexe em `scripts/blender/` precisa rodar a prova.
+
 ## D-108: no limite do ChatGPT, a análise volta para o Gemini
 
 - Data: 2026-12-26

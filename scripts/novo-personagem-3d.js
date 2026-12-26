@@ -11,9 +11,9 @@ const arquivo = join(pasta, local ? 'personagens-3d.local.json' : 'personagens-3
 const [slug, nome] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const ler = (a) => (existsSync(a) ? JSON.parse(readFileSync(a, 'utf8')) : {});
 const config = ler(arquivo);
-const piloto = ler(join(pasta, 'personagens-3d.json'))['ravi-torrente'];
+const base = ler(join(pasta, 'base-3d.json')); // approved body and skull
 const erros = !slug || !nome ? ['uso: npm run art:novo -- <slug> "<Nome>"'] : config[slug] ? [`${slug} já existe`] : [];
-const ficha = erros.length ? null : novaFicha(piloto, nome);
+const ficha = erros.length ? null : novaFicha(base, nome);
 if (ficha) erros.push(...checarFicha(slug, ficha));
 if (erros.length) {
   for (const e of erros) console.error(e);

@@ -10,7 +10,7 @@
 | Lançador e bey "arredondados" | Alisamento de normais igual ao da pele | `quinas` |
 | Bey fora da mão em um clipe | Osso sem quadro-chave guarda a pose do clipe anterior | Limpar a pose entre clipes |
 | Coxa atravessa a barra | Mola não sabe da perna | `_na_coxa` |
-| Funciona no Ravi, quebra em outro | Medida em metros | `npm run art:prova` |
+| Funciona num corpo, quebra em outro | Medida em metros | `npm run art:prova` |
 | Dois modelos iguais saem com contagem diferente de triângulos | A simulação de tecido e o MPFB variam um pouco a cada rodada (cerca de 0,2%) | Teste com folga; não compare arquivos byte a byte |
 | Folha ou prévia mostra o modelo antigo | Cache do navegador | Recarregar a página |
 

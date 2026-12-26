@@ -1,7 +1,7 @@
 // npm run art:personagens3d [-- <slug>...]: generates the 3D characters in Blender (D-059)
 // from scripts/blender/personagens-3d.json and optimizes them (npm run art:3d).
-// npm run art:prova: does the same with the two dummies of prova-3d.json, in a temporary folder, and runs the
-// model tests on them: what works only for the pilot fails here (D-084).
+// npm run art:prova: does the same with the three dummies of prova-3d.json, in a temporary folder, and runs the
+// model tests on them: what works only for one body fails here (D-084).
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';

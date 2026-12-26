@@ -52,7 +52,8 @@ test('index only lists valid slugs', () => {
 test('3d characters stay slim kids in loose clothes, not muscular bodies in painted clothes', async () => {
   // The first pilot was rejected twice: an athletic MPFB body and clothes that followed every muscle.
   const { readFile } = await import('node:fs/promises');
-  const cfg = JSON.parse(await readFile(new URL('../scripts/blender/personagens-3d.json', import.meta.url)));
+  // The sheet every new character starts from (D-109).
+  const cfg = { base: JSON.parse(await readFile(new URL('../scripts/blender/base-3d.json', import.meta.url))) };
   for (const [slug, p] of Object.entries(cfg)) {
     assert.ok(p.corpo.muscle <= 0.2, `${slug}: muscle`);
     assert.ok(p.corpo.proportions <= 0.6, `${slug}: proportions (1.0 is the athletic ideal)`);
@@ -157,7 +158,7 @@ test('the walk really moves the legs when the phase comes from the distance walk
 test('skull presets stay inside the documented ranges and every character uses one (D-064)', async () => {
   const { readFile } = await import('node:fs/promises');
   const ler = async (f) => JSON.parse(await readFile(new URL(`../scripts/blender/${f}`, import.meta.url)));
-  const [prop, cfg] = [await ler('proporcoes.json'), await ler('personagens-3d.json')];
+  const [prop, cfg] = [await ler('proporcoes.json'), { base: await ler('base-3d.json') }];
   for (const tabela of ['indice_cefalico', 'indice_facial']) {
     for (const [nome, { faixa, valor }] of Object.entries(prop[tabela])) assert.ok(valor >= faixa[0] && valor <= faixa[1], nome);
   }
@@ -203,6 +204,7 @@ test('the celebration pulls the arms back before raising them (anticipation, D-0
   }
 });
 
+// The cast stays out of git (D-085), so without `npm run art:prova` there may be no model here and these tests pass empty.
 // Opens every published character with helpers to pose it and to measure it.
 async function modelos() {
   const { readFile } = await import('node:fs/promises');
@@ -397,7 +399,7 @@ test('the jaw keeps its corner over a wide neck', async () => {
     const pescoco = vertices('pele', 'neck_01', 0.6);
     // D-089: a finer face than the first pilot (it was over 0.66), still with a corner.
     // The dummies of the proof may have a wide jaw on purpose.
-    assert.ok(canto > 0.54 && (slug !== 'ravi-torrente' || canto < 0.66), `${slug}: jaw corner ${canto.toFixed(2)} of the face width`);
+    assert.ok(canto > 0.54 && (slug !== 'prova-base' || canto < 0.66), `${slug}: jaw corner ${canto.toFixed(2)} of the face width`);
     // The shaved hair follows the nape down over the neck, instead of a straight cut on the skull.
     const raspado = vertices('raspado', 'neck_01', 0.6);
     const largo = Math.max(...faixa(pescoco, queixo).map((p) => p.x)) / meia(0.45);
@@ -438,7 +440,7 @@ test('the bridge of the nose starts between the eyes and runs straight to the ti
 test('from the side the lower face goes back from the brow to the chin (D-098)', async () => {
   // Regression: the chin was as far forward as the brow, and in profile the jaw looked pushed out.
   for (const { slug, vertices } of await modelos()) {
-    if (slug !== 'ravi-torrente') continue;
+    if (slug !== 'prova-base') continue;
     const meio = vertices('pele', 'head', 0.6).filter((p) => Math.abs(p.x) < 0.012);
     const chao = Math.min(...meio.filter((p) => p.z > 0.04).map((p) => p.y));
     const frente = (de, ate) => Math.max(...meio.filter((p) => p.y > chao + de && p.y < chao + ate).map((p) => p.z)) * 1000;
@@ -785,7 +787,7 @@ test('limbs swell at the muscle and narrow at the joints', async () => {
       if (nu) assert.ok(meioX >= pulsoX * 0.99 && meioZ >= pulsoZ * 0.99, `${slug}: forearm_${m} ${[meioX, meioZ].map((v) => (v * 1000).toFixed(0))} mm, wrist ${[pulsoX, pulsoZ].map((v) => (v * 1000).toFixed(0))} mm`);
       // Regression (D-089): "no biceps, triceps or shoulder". Middle of the upper arm against the shoulder and the forearm.
       const braco = (de, fim, material = 'jaqueta') => raio(material, `upperarm_${m}`, `lowerarm_${m}`, de, fim);
-      if (slug === 'ravi-torrente') {
+      if (slug === 'prova-base') {
         const [ombro, meio] = [braco(0.1, 0.3), braco(0.4, 0.5)];
         assert.ok(meio > ombro * 0.8 && meio < ombro * 1.02, `${slug}: biceps_${m} ${(meio * 1000).toFixed(0)} mm, shoulder ${(ombro * 1000).toFixed(0)} mm`);
         // Regression (D-097): a thin elbow between two bulges. Proportions of the reference: elbow as wide as the
@@ -958,7 +960,7 @@ test('the defeat ends on one knee, with the head down, and looks up again', asyn
 test('the short sleeve ends at the biceps and shows the elbow, with the seams of a sewn shirt (D-096)', async () => {
   // Regression: the sleeve covered the elbow, so neither the biceps nor the triceps could be seen.
   for (const { slug, vertices, onde } of await modelos()) {
-    if (slug !== 'ravi-torrente') continue;
+    if (slug !== 'prova-base') continue;
     for (const m of 'lr') {
       const [a, b] = [onde(`upperarm_${m}`), onde(`lowerarm_${m}`)];
       const ao_longo = (p) => p.clone().sub(a).dot(b.clone().sub(a)) / b.distanceToSquared(a);
@@ -979,7 +981,7 @@ test('the short sleeve ends at the biceps and shows the elbow, with the seams of
 test('the shoulder is outside of the chest and the armhole goes straight up from the side of the shirt (D-096)', async () => {
   // Regression: the joint sat inside the trunk and the seam ran 4 cm into the chest at the armpit.
   for (const { slug, vertices, onde } of await modelos()) {
-    if (slug !== 'ravi-torrente') continue;
+    if (slug !== 'prova-base') continue;
     const camisa = ['spine_01', 'spine_02'].flatMap((o) => vertices('jaqueta', o, 0.5)).map((p) => Math.abs(p.x));
     const lateral = Math.max(...camisa);
     const ombro = Math.abs(onde('upperarm_l').x);
@@ -990,7 +992,7 @@ test('the shoulder is outside of the chest and the armhole goes straight up from
 test('the shirt is fullest high on the chest and falls straight, in front, behind and at the sides (D-097)', async () => {
   // Regression: from the side the front came out at the height of the liver; from behind the middle was a barrel.
   for (const { slug, vertices, onde } of await modelos()) {
-    if (slug !== 'ravi-torrente') continue;
+    if (slug !== 'prova-base') continue;
     const camisa = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'thigh_l', 'thigh_r'].flatMap((o) => [...vertices('jaqueta', o, 0.3), ...vertices('painel', o, 0.3)]);
     const ombro = onde('upperarm_l').y;
     const barra = Math.min(...camisa.map((p) => p.y));
@@ -1007,7 +1009,7 @@ test('the chest is one wide flat plate and the side falls in one line from the a
   // Regression: the chest came forward to a single point and went back right below it, so in three quarters it read as
   // a breast; and the side of the shirt came out under the armpit, went in at the waist and only then fell straight.
   for (const { slug, vertices, onde } of await modelos()) {
-    if (slug !== 'ravi-torrente') continue;
+    if (slug !== 'prova-base') continue;
     const camisa = ['pelvis', 'spine_01', 'spine_02', 'spine_03', 'clavicle_l', 'clavicle_r', 'thigh_l', 'thigh_r', ...Array.from({ length: 6 }, (_, i) => `pano_camisa_${i}`)].flatMap((o) => [...vertices('jaqueta', o, 0.3), ...vertices('painel', o, 0.3)]);
     const ombro = onde('upperarm_l').y;
     const barra = Math.min(...camisa.map((p) => p.y));
@@ -1035,7 +1037,7 @@ test('the chest is one wide flat plate and the side falls in one line from the a
 test('the short sleeve keeps one width down to its hem (D-097)', async () => {
   // Regression: it went in right above the hem, as if tied to the arm.
   for (const { slug, vertices, onde } of await modelos()) {
-    if (slug !== 'ravi-torrente') continue;
+    if (slug !== 'prova-base') continue;
     for (const m of 'lr') {
       const [a, b] = [onde(`upperarm_${m}`), onde(`lowerarm_${m}`)];
       const eixo = b.clone().sub(a);
@@ -1140,7 +1142,7 @@ test('an open jacket ends by the neck in one even line, not in torn scraps', asy
 test('the seam of the armhole is where the color of the sleeve begins (D-107)', async () => {
   // Regression: the seam ran 3 cm inside the trunk, away from the change of color that shows the right place.
   for (const { slug, raiz, repouso } of await modelos()) {
-    if (!slug.startsWith('prova-')) continue; // both have `mangas_de_cor`: one with the sleeve set in at the shoulder, the other raglan
+    if (!['prova-alta', 'prova-baixa'].includes(slug)) continue; // both have `mangas_de_cor`: one with the sleeve set in at the shoulder, the other raglan
     const pontos = (material) => raiz.listNodes().find((n) => n.getSkin()).getMesh().listPrimitives().filter((q) => q.getMaterial().getName() === material)
       .flatMap((q) => { const pos = q.getAttribute('POSITION'); return Array.from({ length: pos.getCount() }, (_, i) => pos.getElement(i, [])); });
     const chave = (p) => p.map((x) => Math.round(x * 4000)).join();

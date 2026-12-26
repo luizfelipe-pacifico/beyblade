@@ -29,9 +29,9 @@ Os personagens não são modelados à mão: `scripts/blender/personagem.py` gera
 
 ```
 npm run art:personagens3d              # todos os do JSON
-npm run art:personagens3d -- ravi-torrente
+npm run art:personagens3d -- <slug>
 npm run art:novo -- <slug> "<Nome>"    # abre a ficha de um novo (--local: fora do git, D-085)
-npm run art:prova                      # gera dois bonecos bem diferentes e roda os testes neles (D-084)
+npm run art:prova                      # gera três bonecos de corpos diferentes e roda os testes neles (D-084)
 ```
 
 O comando acha o Blender (`$BLENDER`, o `PATH` ou o mais novo em `~/Tools/blender-*`), gera `assets/3d/personagens/<slug>/<slug>.glb` e roda o `art:3d`. Para ver o resultado sem o jogo: `blender -b --python scripts/blender/personagem.py -- --slug <slug> --saida /tmp/x.glb --preview /tmp/x.png` grava frente, lado (andando), costas (comemorando), a pose de lançamento (frente, lado e 3/4) e o rosto.
@@ -70,7 +70,7 @@ Como o script monta o personagem:
 
 **No jogo** (`src/render/personagem-3d.js`): material físico com rugosidade por peça (D-070), textura, normal e cor de vértice, sombra projetada, borda fina na cor escurecida da peça por casca invertida, luz de cima à esquerda e um filete na cor do jogador em volta da silhueta (segunda casca, atrás de tudo). Seleção: corpo inteiro, menor quando o carrossel das beys aparece em cima; parado escolhendo, pose de lançamento ao travar. Entrada na arena: de lado, com o passo preso à distância andada (`faseDaCaminhada`) e a pose de lançamento ao chegar ao prato. Sem modelo em `public/3d/personagens/index.json`, ou sem WebGL, cada tela usa a arte 2D de antes.
 
-**Próximos passos:** deixar os dez do elenco do G-Revolution fiéis ao anime (D-100). O Ravi é só o boneco de teste do gerador: não entra no jogo, e nenhum outro personagem original é criado. Para animações de captura de movimento, o MPFB também tem o esqueleto `mixamo` e há a extensão *Moveset Free* (55 animações para esqueletos humanoides).
+**Próximos passos:** deixar os dez do elenco do G-Revolution fiéis ao anime (D-100). Nenhum personagem original é criado (D-109): quem testa o gerador são os três bonecos de `prova-3d.json`. Para animações de captura de movimento, o MPFB também tem o esqueleto `mixamo` e há a extensão *Moveset Free* (55 animações para esqueletos humanoides).
 
 ## Otimizar para o jogo: `npm run art:3d`
 

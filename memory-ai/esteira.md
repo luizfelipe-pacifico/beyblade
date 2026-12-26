@@ -7,7 +7,7 @@ O gerador é um só; o personagem é **dado** (D-084). Tempos medidos neste PC: 
 | 1 | Referências: frente, lado, costas, rosto, mãos, em pose | Chrome do usuário; nada delas entra no git | Tabela de traços preenchida, com o que é certo e o que é suposição |
 | 2 | Abrir a ficha | `npm run art:novo -- <slug> "<Nome>"` (`--local` para personagem de terceiros, D-085) | Entrada criada com valores neutros |
 | 3 | Preencher | [`ficha.md`](ficha.md) | `checarFicha` sem erro |
-| 4 | Peça que o gerador não tem | Opção nova no Python, ligada por dado, com valor padrão que não muda os outros | Ravi e prova continuam verdes |
+| 4 | Peça que o gerador não tem | Opção nova no Python, ligada por dado, com valor padrão que não muda os outros | A prova continua verde |
 | 5 | Gerar | `npm run art:personagens3d -- <slug>` | Sem `ALTURA fora do alcance` e dentro do orçamento |
 | 6 | Conferir as sete folhas | `/design-system/personagens-3d?slug=<slug>&folha=corpo` (também `rosto`, `roupa`, `maos`, `mecanica`, `lancamento`, `poses`) | Lista do que destoa, com nota por item |
 | 7 | Corrigir e repetir 5 e 6 | Primeiro silhueta, depois proporção, rosto, roupa e detalhe | 9 ou mais, na nota do usuário |

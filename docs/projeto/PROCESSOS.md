@@ -34,7 +34,7 @@ O passo a passo, com comando e critério de cada etapa, está em [`memory-ai/est
 
 No limite de anexos do ChatGPT, siga este mesmo ciclo no Gemini e anote na nota quem avaliou (D-108).
 
-Vale para o elenco do G-Revolution e para o piloto (D-100). O login é do usuário; a sessão usa a aba do Chrome dele.
+Vale para o elenco do G-Revolution (D-100). O login é do usuário; a sessão usa a aba do Chrome dele.
 
 0. **Referência primeiro (D-100).** Buscar na web fotos do personagem no Beyblade G-Revolution (corpo inteiro, rosto, costas) e guardar fora do repositório. Toda pergunta leva a foto e o nosso modelo e pede **o que difere da foto**, nunca "o que melhorar", com uma nota de semelhança de 0 a 10. Repetir em conversa nova até a nota 9 (D-104). Anexar **uma** arte de referência e as fotos do nosso modelo, conferindo as miniaturas antes de enviar.
 1. **Pronto aos olhos da sessão.** Só mandar quando os testes passam e a sessão, olhando, não acha mais defeito.

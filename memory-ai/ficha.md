@@ -1,6 +1,6 @@
 # A ficha: cada campo de `personagens-3d.json`
 
-Quem confere é `scripts/lib/ficha-3d.js`. "Piloto" é o valor do Ravi, aprovado pelo usuário.
+Quem confere é `scripts/lib/ficha-3d.js`. "Piloto" é o valor de `base-3d.json`, o corpo e o crânio aprovados pelo usuário.
 
 ## Corpo
 
