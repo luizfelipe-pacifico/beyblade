@@ -15,6 +15,7 @@ Limites das articulações em [`ANATOMIA.md`](../docs/personagens-3d/ANATOMIA.md
 ## Corpo
 
 - Membro incha no músculo e afina na junta: o antebraço é mais grosso logo abaixo do cotovelo do que no cotovelo e no punho.
+- Peitoral é um leque: nasce no esterno e na clavícula e prende no braço, sob o deltoide. Nunca duas bolas no centro. O ombro tem topo.
 - Costas em V discreto, com lombar levemente para dentro.
 - Braço em repouso: cotovelo para fora e para trás, mão junto ao quadril.
 - Dedos: mindinho com cerca de 80% do anelar.
@@ -27,7 +28,7 @@ Limites das articulações em [`ANATOMIA.md`](../docs/personagens-3d/ANATOMIA.md
 ## Roupa
 
 - A roupa é a pele empurrada para fora, simulada como tecido e depois esculpida. Molde grosso e limpo, começando por fora do que está embaixo.
-- Camisa: larga no peito, cintura quase da largura da barra, barra justa no quadril e por fora da bermuda.
+- Camisa é **molde**, não pele (D-094): apoia no ombro e no peito e desce reta até a barra, com folga. Não entra em vão nem desenha músculo.
 - Cortes de cor (faixa, barra) **depois** do caimento; antes, saem em zigue-zague.
 
 ## Tênis

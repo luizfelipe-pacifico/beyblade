@@ -154,7 +154,13 @@ def esculpir_corpo(bm, osso, ctx):
             frente = entre(-v.normal.y, 0.1, 0.6)
             alto = entre(h, -0.095, -0.012) * (1 - entre(h, 0.03, 0.075))
             m.y -= 0.0165 * k * p['peito'] * alto * (1 - entre(x, 0.62, 1.02)) * (0.72 + 0.28 * entre(x, 0.05, 0.3)) * frente
-            m.y -= 0.004 * k * p['peito'] * g(h, -0.075, 0.035) * g(x, 0.45, 0.32) * frente
+            # The pectoral is a fan: born on the collarbone and along the sternum, it narrows toward the arm and goes
+            # under the deltoid. One even plate that thins out at the shoulder, not a ball on each side.
+            borda = -0.105 + 0.06 * min(1.2, x) ** 2.2  # lower edge, rising to the armpit
+            placa = entre(h, borda - 0.008, borda + 0.022) * (1 - entre(h, -0.03, 0.02))
+            m.y -= 0.0055 * k * p['peito'] * placa * entre(x, 0.02, 0.14) * (1 - 0.6 * entre(x, 0.7, 1.05)) * frente
+            # Shoulder with a top: the deltoid starts level on the end of the collarbone (acromion).
+            m.z += 0.02 * k * p['braco'] * g(x, 1.08, 0.24) * g(h, 0.03, 0.055) * entre(v.normal.z, 0.05, 0.6)
         if b.startswith('upperarm_'):
             a, eixo, comp, fr, la = quadros[b]
             r = v.co - a
@@ -166,8 +172,8 @@ def esculpir_corpo(bm, osso, ctx):
                 # the biceps in front, fullest just past the middle, and the triceps behind, longer and higher.
                 f_, l_ = d.dot(fr), d.dot(la)
                 m += d * 0.0135 * k * p['braco'] * g(t, 0.2, 0.2) * max(0.0, l_ + 0.4 * abs(f_))
-                m += d * 0.026 * k * p['braco'] * g(t, 0.62, 0.17) * max(0.0, f_) ** 0.7
-                m += d * 0.025 * k * p['braco'] * g(t, 0.56, 0.2) * max(0.0, -f_ + 0.25 * l_) ** 0.7
+                m += d * 0.031 * k * p['braco'] * g(t, 0.62, 0.17) * max(0.0, f_) ** 0.7
+                m += d * 0.03 * k * p['braco'] * g(t, 0.56, 0.2) * max(0.0, -f_ + 0.25 * l_) ** 0.7
                 m -= d * 0.0045 * k * p['braco'] * g(t, 0.41, 0.055) * max(0.0, l_ + 0.3 * f_)  # where the deltoid ends, over the biceps
         elif b.startswith(('lowerarm_', 'hand_')):
             a, eixo, comp, fr, la = quadros['lowerarm_' + b[-1]]
@@ -318,7 +324,7 @@ def dobras(bm, osso, regiao, ctx, ao_longo, corpo_nu):
     bmesh.ops.smooth_vert(bm, verts=macios, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     bm.normal_update()
     musculos(bm, osso, regiao, ctx)
-    caimento.vestir_com_fisica(bm, corpo_nu, regiao, ctx)
+    caimento.vestir_com_fisica(bm, corpo_nu, regiao, ctx, osso)
     crista = lambda x: (1 - abs(math.sin(x))) ** 1.6  # sharp crest, wide valley: how cloth folds
     entre = lambda v, a, b: max(0.0, min(1.0, (v - a) / (b - a)))
     barra, quadril = ctx['barra_jaqueta'], ctx['quadril']
@@ -352,8 +358,8 @@ def dobras(bm, osso, regiao, ctx, ao_longo, corpo_nu):
             h *= entre(barra - 0.034 - co.z, 0.0, 0.025)  # under the hem of the shirt it stays flat, or it pokes through
         elif b.startswith(('upperarm_', 'lowerarm_')):
             t = ao_longo(ctx, 'upperarm_' + b[-1], co)
-            h = 0.016 * entre(t, 0.3, 0.9) * falha * crista(t * 17 + 1.6 * math.sin(g * 2 + 1) + r * 2.4)
-            h += 0.008 * math.exp(-((t - 0.24) / 0.12) ** 2) * crista(math.atan2(co.y, co.z - ctx['gola']) * 9 + r * 2)  # hangs from the shoulder
+            h = 0.008 * entre(t, 0.45, 0.95) * falha * crista(t * 17 + 1.6 * math.sin(g * 2 + 1) + r * 2.4)
+            h += 0.003 * math.exp(-((t - 0.24) / 0.12) ** 2) * crista(math.atan2(co.y, co.z - ctx['gola']) * 9 + r * 2)  # hangs from the shoulder
         else:
             cintura = math.exp(-((co.z - barra - 0.07) / 0.06) ** 2) * entre(co.z, barra + 0.004, barra + 0.03)
             puxa = math.exp(-((co.z - barra - 0.25) / 0.08) ** 2) * entre(abs(co.x), 0.02, 0.09)
@@ -361,8 +367,9 @@ def dobras(bm, osso, regiao, ctx, ao_longo, corpo_nu):
             dx, dz = 0.125 - abs(co.x), co.z - barra - 0.3
             axila = math.exp(-((math.hypot(dx, dz) - 0.055) / 0.045) ** 2) * crista(math.atan2(dz, dx) * 4.5 + r * 2)
             onda = entre(barra + 0.15 - co.z, 0.0, 0.1) * crista(g * 5 + r * 3)
-            h = 0.012 * axila * falha + 0.007 * onda + (0.015 * cintura * crista(co.z * 52 + 1.8 * math.sin(g * 3) + r * 3) * falha
-                 + 0.016 * puxa * crista((co.z + 0.9 * abs(co.x)) * 44 + r * 2) * falha)
+            # Knitted cloth hangs clean (D-094): soft folds from the armpit and one or two at the waist, no more.
+            h = 0.005 * axila * falha + 0.004 * onda + (0.005 * cintura * crista(co.z * 52 + 1.8 * math.sin(g * 3) + r * 3) * falha
+                 + 0.003 * puxa * crista((co.z + 0.9 * abs(co.x)) * 44 + r * 2) * falha)
         if reg in ('painel', 'contorno') or any(regiao(f) == 'contorno' for f in v.link_faces):
             h *= 0.55  # the printed band keeps a clean edge
         mover[v] = h * (1.25 if reg == 'legging' else ESCULPE * ctx['dobras'].get('calca' if reg == 'calca' else 'jaqueta', 1.0))
@@ -486,7 +493,7 @@ def pintar_vertices(corpo, rosto, raio=0.11, raios=40, ctx=None):
                 f = min(1.0, forca * musculo(co))
                 cor = Vector((cor.x * (1 - 0.34 * f), cor.y * (1 - 0.46 * f), cor.z * (1 - 0.5 * f)))
         elif mat[i] in ('jaqueta', 'painel', 'camiseta', 'manga'):  # the chest shows through the shirt, softly
-            cor *= 1 - 0.32 * ctx['porte']['justa'] * min(1.0, forca * musculo(co))
+            cor *= 1 - 0.1 * ctx['porte']['justa'] * min(1.0, forca * musculo(co))
         elif mat[i] in ('cabelo', 'cabelo_tras'):
             cor *= 0.62 + 0.38 * min(1.0, fio.get(i, 1) / 0.45)
         camada.data[i].color = (*[max(0.0, min(1.0, x)) for x in cor], 1.0)

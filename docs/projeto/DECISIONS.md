@@ -15,6 +15,19 @@ Formato:
 
 ---
 
+## D-094: roupa cai como molde de costura, não como pele
+
+- Data: 2026-12-25
+- Status: Aceita
+- Contexto: o usuário achou o caimento da camisa marcado demais, com o peito em "duas bolinhas" e o ombro sem volume em cima. A camisa nascia da pele empurrada para fora e copiava cada relevo.
+- Decisão:
+  - camisa fechada apoia no ombro, no peito e nas escápulas e desce em linha até a barra (`corte`, em `caimento.py`), com 5 a 15 cm de folga na volta;
+  - dobras esculpidas e sombra de músculo quase somem no pano;
+  - peitoral em leque, do esterno e da clavícula até o braço, por baixo do deltoide; ombro com topo;
+  - `cranio.bochecha` (0 magra, 1 cheia) é separada do maxilar;
+  - faixa de cor é cortada depois do caimento.
+- Consequências: vale para todos os personagens originais, pelo gerador. Substitui a barra justa no quadril da D-081.
+
 ## D-091: elenco original no lugar das recriações em 3D
 
 - Data: 2026-12-25

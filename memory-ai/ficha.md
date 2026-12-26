@@ -23,6 +23,7 @@ Quem confere é `scripts/lib/ficha-3d.js`. "Piloto" é o valor do Ravi, aprovado
 | `cabecas` | 6,4 | Altura em cabeças. 5 a 5,8 é criança; 6,4 a 6,6 é adolescente alto |
 | `rosto` | 0,88 | Encurta o rosto, única licença de anime |
 | `gonio`, `queixo` | 0,82, 0,27 | Largura do canto do maxilar e da ponta do queixo |
+| `bochecha` | 0 | Bochecha de 0 (magra) a 1 (cheia); não é o maxilar |
 | `pescoco` | 0,135 | Distância do ombro ao queixo em metros; sem isso o pescoço some |
 | `avanco`, `fundo`, `nuca`, `topo` | -0,012, 0,98, 0,43, 1,1 | Cabeça para a frente, profundidade, quanto fica atrás da orelha, altura do topo |
 

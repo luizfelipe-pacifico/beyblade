@@ -668,9 +668,9 @@ def vestir(corpo, rig, cfg, mats):
                 v.co.y += 0.028 * figurino.suave((ctx['tornozelo'] + 0.09 - v.co.z) / 0.08) * figurino.suave((v.co.y - calcanhar) / 0.03)
     if ctx['queda'] > 0.12:
         figurino.pesos_da_saia(bm, ordem, deform, {g.name: g.index for g in corpo.vertex_groups}, ctx)
-    if ctx['traje'].get('faixa_peito'):
-        painel(bm, ordem, ctx)
     detalhe.dobras(bm, osso, lambda f: ordem[f.material_index], ctx, ao_longo, corpo_nu)
+    if ctx['traje'].get('faixa_peito'):  # cut on the cloth that already hangs: before it, the straight edges came out wavy
+        painel(bm, ordem, ctx)
     if ctx['queda'] > 0.12:
         figurino.armar_saia(bm, ordem, ctx)
         if 'abertura' not in ctx['traje']:
@@ -790,6 +790,8 @@ class Cranio:
         g, k, f, t = q['gonio'], q['queixo'], self.frente_y, self.tras
         # `masseter`: how much the muscle swells over the corner of the jaw; `angulo`: how low that corner is.
         self.masseter, a = q.get('masseter', 1.0), q.get('angulo', 0.0)
+        # `bochecha`: soft cheek (0 lean, 1 chubby). It is not the jaw: it sits higher, between the cheekbone and the mouth.
+        self.bochecha = q.get('bochecha', 0.0)
         # By depth below the eyes (0) down to the chin (1): half width, front, back and the
         # depth of the widest point. The jaw corner is at 0.62, at the height of the mouth.
         # The corner stays wide (masseter): seen from the front the jaw is square, not a funnel.
@@ -843,7 +845,7 @@ class Cranio:
         k = self.baixo / 1.33
         # A face is not a flat wall: the cheekbones and the mouth stand out, the cheeks go in.
         maca = 0.075 * g(abs(x), 0.62, 0.22) * g(z, -0.38, 0.16)
-        bochecha = 0.085 * g(abs(x), 0.6, 0.2) * g(z, -0.84, 0.22)
+        bochecha = 0.085 * (1 - 1.5 * self.bochecha) * g(abs(x), 0.6, 0.2) * g(z, -0.84, 0.22) - 0.07 * self.bochecha * g(abs(x), 0.6, 0.24) * g(z, -0.62, 0.24)
         boca = 0.05 * g(x, 0, 0.3) * g(z, -0.92, 0.2)
         return (nariz + arco - cova + maca - bochecha + boca
                 + 0.03 * g(z, -0.83 * k, 0.08) * g(x, 0, 0.24) - 0.05 * g(z, -0.98 * k, 0.07) * g(x, 0, 0.32)
@@ -869,6 +871,7 @@ class Cranio:
         if t > 0.3:  # masseter: the muscle swells out over the corner, and the cheek ahead of it goes in
             g = lambda v, m, s: math.exp(-((v - m) / s) ** 2)
             x *= 1 + 0.04 * self.masseter * g(t, 0.63, 0.11) * abs(se) ** 6 - 0.05 * self.masseter * g(t, 0.6, 0.14) * g(co, 0.62, 0.22)
+            x *= 1 + 0.07 * self.bochecha * g(t, 0.48, 0.13) * g(co, 0.45, 0.35)
         if co > 0:
             x *= 1 - 0.05 * math.exp(-((z - 0.32) / 0.24) ** 2 - ((co - 0.42) / 0.24) ** 2)  # temples
             y -= self.relevo(x, z) * min(1.0, co * 2)

@@ -239,7 +239,65 @@ def _justar_barra(faces, colisores, fim, topo):
         v.co.x, v.co.y = d.x, cy + d.y
 
 
-def vestir_com_fisica(bm, corpo, regiao, ctx):
+def corte(faces, osso, ctx, fim):
+    """The cut of the garment. A shirt is sewn from flat panels with almost straight side seams: it rests on the
+    shoulders, the chest and the shoulder blades and falls in a straight line to the hem. Grown out of the skin,
+    it drew each breast and went in at the waist. Seen from above every height is one convex round; seen from the
+    side no height goes in behind the line from the chest to the hem."""
+    vs = [v for v in dict.fromkeys(v for f in faces for v in f.verts) if (osso(v) or '').startswith(('spine_', 'pelvis', 'thigh_', 'clavicle_'))]
+    topo = ctx['osso']('upperarm_l')[0].z - 0.02
+    vs = [v for v in vs if v.co.z < topo]
+    if not vs:
+        return
+    cy = (min(v.co.y for v in vs) + max(v.co.y for v in vs)) / 2
+    A, Z = 48, 26
+    lugar = lambda co: (math.atan2(co.y - cy, co.x) / (2 * math.pi) % 1.0 * A, max(0.0, min(Z - 1.001, (co.z - fim) / (topo - fim) * (Z - 1))))
+    r = [[0.0] * A for _ in range(Z)]
+    for v in vs:
+        a, h = lugar(v.co)
+        for j in (int(h), int(h) + 1):
+            for i in (int(a) % A, (int(a) + 1) % A):
+                r[j][i] = max(r[j][i], math.hypot(v.co.x, v.co.y - cy))
+    for j in range(Z):  # the armhole has no cloth of the trunk: the round goes on from its neighbours
+        cheios = [i for i in range(A) if r[j][i] > 0]
+        for i in range(A):
+            if r[j][i] == 0 and cheios:
+                r[j][i] = r[j][min(cheios, key=lambda c: min((c - i) % A, (i - c) % A))]
+    for j in range(Z):
+        p = [(x * math.cos(2 * math.pi * i / A), x * math.sin(2 * math.pi * i / A)) for i, x in enumerate(r[j])]
+        for i in range(A):  # support line of the round in each direction, back to a radius
+            c, s_ = math.cos(2 * math.pi * i / A), math.sin(2 * math.pi * i / A)
+            melhor = r[j][i]
+            for u in range(1, 9):
+                (x0, y0), (x1, y1) = p[(i - u) % A], p[(i + u) % A]
+                n0, n1 = c * y0 - s_ * x0, c * y1 - s_ * x1  # to each side of the direction
+                if abs(n1 - n0) > 1e-6:
+                    t = n0 / (n0 - n1)
+                    melhor = max(melhor, (x0 + (x1 - x0) * t) * c + (y0 + (y1 - y0) * t) * s_)
+            r[j][i] = melhor
+    for i in range(A):
+        col = [r[j][i] for j in range(Z)]
+        for j in range(Z):
+            r[j][i] = max([col[j]] + [col[a] + (col[b] - col[a]) * (j - a) / (b - a) for a in range(j) for b in range(j + 1, Z)])
+    for _ in range(3):
+        r = [[(r[j][i - 1] + 2 * r[j][i] + r[j][(i + 1) % A]) / 4 for i in range(A)] for j in range(Z)]
+        r = [[(r[max(0, j - 1)][i] + 2 * r[j][i] + r[min(Z - 1, j + 1)][i]) / 4 for i in range(A)] for j in range(Z)]
+    suave = lambda x: (lambda k: k * k * (3 - 2 * k))(max(0.0, min(1.0, x)))
+    ombro = ctx['osso']('upperarm_l')[0]
+    for v in vs:
+        a, h = lugar(v.co)
+        i, j, x, y = int(a) % A, int(h), a - int(a), h - int(h)
+        alvo = (r[j][i] * (1 - x) + r[j][(i + 1) % A] * x) * (1 - y) + (r[j + 1][i] * (1 - x) + r[j + 1][(i + 1) % A] * x) * y
+        d = Vector((v.co.x, v.co.y - cy, 0))
+        # Fades out at the collar bones and next to the armhole, where the sleeve is sewn.
+        k = suave((topo - v.co.z) / 0.06) * (1 - suave((abs(v.co.x) - ombro.x * 0.72) / (ombro.x * 0.25)) * suave((v.co.z - ombro.z + 0.14) / 0.05))
+        k *= suave((v.co.z - fim) / 0.012 + 0.5)
+        if d.length > 1e-5:
+            d *= 1 + (max(alvo, d.length * 0.985) / d.length - 1) * k
+            v.co.x, v.co.y = d.x, cy + d.y
+
+
+def vestir_com_fisica(bm, corpo, regiao, ctx, osso):
     """Shorts first, over the body; then the shirt, over the body and the shorts."""
     fora = lambda v, faces: any(f not in faces for f in v.link_faces)
     pele = _colisor('pele_colisor', *corpo)
@@ -270,6 +328,8 @@ def vestir_com_fisica(bm, corpo, regiao, ctx):
     _simular('camisa', camisa, lambda v, fs: 1.0 if fora(v, fs) or v.co.z > gola - 0.03 else dobrada(v, ctx['barra_jaqueta'] + 0.01, 0.85), [pele, por_baixo, forro], ctx['tecido'].get('jaqueta'))
     fim = min(v.co.z for f in camisa for v in f.verts)
     _justar_barra(camisa, [pele, por_baixo], fim, ctx['barra_jaqueta'] + 0.06)
+    if not ctx['traje'].get('abertura'):  # an open jacket hangs from the shoulders only
+        corte(camisa, osso, ctx, fim)
     # The shorts never show above the hem: what stays under the shirt only costs triangles.
     bmesh.ops.delete(bm, geom=[f for f in pecas(bm, regiao, {'calca'}) if min(v.co.z for v in f.verts) > max(fim, ctx['barra_jaqueta'] - 0.09) + 0.03], context='FACES')
     for o in (pele, por_baixo, forro):
