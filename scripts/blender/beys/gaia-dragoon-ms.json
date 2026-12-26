@@ -5,7 +5,7 @@
  "obs": "Gaia Dragoon MS (azul-roxa), Heavy Metal System. Metade do anel lida em mm na foto do anel sozinho (pontos em coordenadas da foto; `gira` leva os braços do chip para o eixo x) e repetida uma vez; engrenagem de zinco lida na foto do fundo do anel: 16 dentes. Circle Heavy: borda funda, abaixo do cubo, diâmetro e alturas das fotos de lado e de fundo contra a engrenagem. Núcleo da foto dele em pé.",
  "completado": "Miolo do Circle Heavy atrás do núcleo: encaixe da linha HMS. Marca do chip, dragão e letras: desenho do projeto.",
  "cores": {
-  "corpo": ["plastico_roxo", "#33308c", 0.24, 0.0],
+  "corpo": ["plastico_azul", "#33308c", 0.24, 0.0],
   "disco": ["zamac", "#a9adab", 0.42, 0.95],
   "sombra": ["sombra", "#0d0d10", 0.7, 0.0]
  },
