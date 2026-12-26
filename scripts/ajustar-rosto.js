@@ -10,8 +10,9 @@ import { checarFicha } from './lib/ficha-3d.js';
 import { cabecaDoModelo, compararRosto, medirRosto } from './lib/rosto-medidas.js';
 import { erroDeSelo, travadas } from './lib/selos.js';
 import { esperarVez } from './lib/vez.js';
+import { fileURLToPath } from 'node:url';
 
-const raiz = new URL('..', import.meta.url).pathname;
+const raiz = fileURLToPath(new URL('..', import.meta.url));
 const pasta = join(raiz, 'scripts', 'blender');
 const slug = process.argv.slice(2).find((a) => !a.startsWith('--'));
 const sair = (texto) => { console.error(texto); process.exit(1); };

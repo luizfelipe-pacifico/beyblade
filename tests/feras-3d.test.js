@@ -7,6 +7,7 @@ import { MeshoptDecoder } from 'meshoptimizer';
 import { ORCAMENTOS, contarTriangulos } from '../scripts/lib/modelos-3d.js';
 import { APARENCIAS_FERA, FERAS_3D, pastasDasFeras } from '../src/content/feras-3d.js';
 import { peludos } from '../src/render/pelo.js';
+import { fileURLToPath } from 'node:url';
 
 const raiz = new URL('../', import.meta.url);
 await MeshoptDecoder.ready;
@@ -47,7 +48,7 @@ for (const slug of feras) {
   test(`${slug}: stands on the floor, centred, near two meters tall and within the budget`, async () => {
     assert.ok(slug in FERAS_3D);
     assert.ok(existsSync(new URL(`scripts/blender/feras/${slug.replaceAll('-', '_')}.py`, raiz)), 'o modelo sai do gerador');
-    const doc = await io.read(new URL(`public/3d/feras/${slug}.glb`, raiz).pathname);
+    const doc = await io.read(fileURLToPath(new URL(`public/3d/feras/${slug}.glb`, raiz)));
     const { min, max } = getBounds(doc.getRoot().getDefaultScene() ?? doc.getRoot().listScenes()[0]);
     assert.ok(Math.abs(min[1]) < 0.02, `pés em ${min[1].toFixed(3)} m`);
     assert.ok(Math.abs(min[0] + max[0]) < 0.05 && Math.abs(min[2] + max[2]) < 0.05, 'no centro');

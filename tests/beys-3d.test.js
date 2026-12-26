@@ -8,6 +8,7 @@ import { chipsDasBeys } from '../scripts/lib/feras-bit.js';
 import { ORCAMENTOS, contarTriangulos } from '../scripts/lib/modelos-3d.js';
 import { ACABAMENTOS_BEY, arteDoChip, PECAS_BEY } from '../src/content/beys-3d.js';
 import { FAISCAS_GIRO, faiscaGiro } from '../src/render/efeito-giro.js';
+import { fileURLToPath } from 'node:url';
 
 const raiz = new URL('../', import.meta.url);
 const pastaFichas = new URL('scripts/blender/beys/', raiz);
@@ -37,7 +38,7 @@ function medir(no) {
 for (const ficha of fichas) {
   const { slug } = ficha;
   test(`${slug}: every part is its own object, in the measured size, and the tip touches the floor`, async () => {
-    const doc = await io.read(new URL(`public/3d/beys/${slug}.glb`, raiz).pathname);
+    const doc = await io.read(fileURLToPath(new URL(`public/3d/beys/${slug}.glb`, raiz)));
     const pecas = Object.fromEntries(doc.getRoot().listNodes().filter((n) => n.getMesh()).map((n) => [n.getName(), medir(n)]));
     for (const nome of Object.keys(pecas)) assert.ok(nome in PECAS_BEY, `peça sem nome na prévia: ${nome}`);
     for (const nome of ['chip', 'anel', 'disco']) assert.ok(pecas[nome], `falta a peça ${nome}`);
@@ -82,7 +83,7 @@ for (const ficha of fichas) {
 
 // Bug: the four blades in one outline made the mesh lose faces in some of them.
 test('gaia-dragoon-v: the four blades of the Sub-AR are whole and equal', async () => {
-  const doc = await io.read(new URL('public/3d/beys/gaia-dragoon-v.glb', raiz).pathname);
+  const doc = await io.read(fileURLToPath(new URL('public/3d/beys/gaia-dragoon-v.glb', raiz)));
   const no = doc.getRoot().listNodes().find((n) => n.getName() === 'subanel');
   const m = no.getWorldMatrix();
   const triangulos = [];
@@ -116,7 +117,7 @@ test('gaia-dragoon-v: the four blades of the Sub-AR are whole and equal', async 
 // Bug: the engine of the Black Dranzer came out mirrored, with the round lugs on the wrong side.
 for (const slug of ['black-dranzer', 'dranzer-f']) {
   test(`${slug}: the round lugs of the Spin Gear are on the side of the photo`, async () => {
-    const doc = await io.read(new URL(`public/3d/beys/${slug}.glb`, raiz).pathname);
+    const doc = await io.read(fileURLToPath(new URL(`public/3d/beys/${slug}.glb`, raiz)));
     const no = doc.getRoot().listNodes().find((n) => n.getName() === 'nucleo');
     const m = no.getWorldMatrix();
     const lados = [];
@@ -137,7 +138,7 @@ for (const slug of ['black-dranzer', 'dranzer-f']) {
 // Bug: the R of the Draciel F Spin Gear was upside down (and less than half the size of the photo).
 for (const [slug, raio, altura] of [['draciel-f', 9.2, 16.25], ['driger-f', 9.2, 15.15]]) {
   test(`${slug}: the R sunk in the Spin Gear stands up and is not mirrored`, async () => {
-    const doc = await io.read(new URL(`public/3d/beys/${slug}.glb`, raiz).pathname);
+    const doc = await io.read(fileURLToPath(new URL(`public/3d/beys/${slug}.glb`, raiz)));
     const no = doc.getRoot().listNodes().find((n) => n.getName() === 'nucleo');
     const m = no.getWorldMatrix();
     const pontos = [];

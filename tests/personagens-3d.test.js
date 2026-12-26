@@ -2,9 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { clipeDaEtapa, clipeDoAngulo, faseDaCaminhada, viradaDoLado, slugsComModelo, modelo3d, CLIPES, ENQUADRAMENTO, ENQUADRAMENTOS, faixaVisivel, FOLHAS, LUZ, luzes } from '../src/content/personagens-3d.js';
 import { WALK_IN, walkInPose } from '../src/game/walk-in.js';
+import { fileURLToPath } from 'node:url';
 
 // `npm run art:prova` points this to the dummies, to test the generator on other bodies (D-084).
-const PUBLICO = process.env.MODELOS_3D ?? new URL('../public', import.meta.url).pathname;
+const PUBLICO = process.env.MODELOS_3D ?? fileURLToPath(new URL('../public', import.meta.url));
 
 test('selection idles while choosing and takes the anime launch pose when locked', () => {
   assert.equal(clipeDaEtapa('character'), 'parado');

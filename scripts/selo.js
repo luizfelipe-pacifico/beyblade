@@ -3,8 +3,9 @@
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SELOS, pronto } from './lib/selos.js';
+import { fileURLToPath } from 'node:url';
 
-const pasta = join(new URL('..', import.meta.url).pathname, 'scripts', 'blender');
+const pasta = join(fileURLToPath(new URL('..', import.meta.url)), 'scripts', 'blender');
 const arquivos = ['personagens-3d.json', 'personagens-3d.local.json'].map((f) => join(pasta, f)).filter((f) => existsSync(f));
 const ler = (f) => JSON.parse(readFileSync(f, 'utf8'));
 const [slug, etapa] = process.argv.slice(2).filter((a) => !a.startsWith('--'));

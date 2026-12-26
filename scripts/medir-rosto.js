@@ -2,8 +2,9 @@
 // and with --corpo the proportions of the body, in widths of the face (D-118).
 import { access, readFile } from 'node:fs/promises';
 import { MEDIDAS, MEDIDAS_CORPO, cabecaDe, compararRosto, lerModelo, medirCorpo, medirRosto, sobrancelhaSobreCabelo } from './lib/rosto-medidas.js';
+import { fileURLToPath } from 'node:url';
 
-const raiz = new URL('..', import.meta.url).pathname;
+const raiz = fileURLToPath(new URL('..', import.meta.url));
 const slugs = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const referencias = JSON.parse(await readFile(`${raiz}scripts/blender/rosto-referencia.json`, 'utf8'));
 const existe = (f) => access(f).then(() => true, () => false);

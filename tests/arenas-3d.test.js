@@ -8,6 +8,7 @@ import { ORCAMENTOS, contarTriangulos } from '../scripts/lib/modelos-3d.js';
 import { ARENAS_3D, FORMA_ARENA, MARCAS, alturaDoPiso, inclinacaoDoPiso } from '../src/content/arenas-3d.js';
 import { CENARIOS } from '../src/content/cenarios.js';
 import { POCKETS, POCKET_HALF_WIDTH } from '../src/sim/constants.js';
+import { fileURLToPath } from 'node:url';
 
 const raiz = new URL('../', import.meta.url);
 await MeshoptDecoder.ready;
@@ -20,7 +21,7 @@ const ficha = JSON.parse(readFileSync(new URL('scripts/blender/arenas/prototipo.
 
 for (const slug of Object.keys(ARENAS_3D)) {
   const aberta = !FECHADAS.includes(slug);
-  const doc = await io.read(new URL(`public/3d/arenas/${slug}.glb`, raiz).pathname);
+  const doc = await io.read(fileURLToPath(new URL(`public/3d/arenas/${slug}.glb`, raiz)));
   const no = (nome) => doc.getRoot().listNodes().find((n) => n.getName() === nome);
   const altura = no('arena').getWorldTranslation()[1];
   // Points of a part, from the bottom of the bowl.
