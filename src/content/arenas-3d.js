@@ -11,12 +11,12 @@ export const ARENAS_3D = {
   'parque-lago-cachoeira': { nome: 'Parque do lago', luz: DIA },
   'terraco-blade-sharks': { nome: 'Terraço dos Blade Sharks', luz: { ...DIA, sol: [6, 11, 7], forca: 2.2 } },
   'bb-shop': { nome: 'Prato da BB Shop', lugar: { de: [-2.6, 2, 5.5], para: [0.2, 0.95, -0.6] }, luz: { sol: [-2.5, 8, 4], cor: '#fffaf0', forca: 1.4, ambiente: ['#f4faff', '#b9c2c2', 1.3], reflexo: 0.35, nevoa: null, fundo: '#1a2430' } },
-  'becos-hong-kong': { nome: 'Becos de Hong Kong', lugar: { de: [-3.4, 1.9, 3.7], para: [0.9, 1.25, -0.5] }, luz: { sol: [9, 5.5, 1.2], cor: '#ffab66', forca: 2.6, ambiente: ['#d3c0d4', '#7c6864', 1.7], reflexo: 0.25, nevoa: ['#7a3a34', 14, 70], fundo: '#5a2a30' } },
-  'torres-da-china': { nome: 'Topo das torres da China', luz: { sol: [-4, 10, 5], cor: '#fff3d6', forca: 2.5, ambiente: ['#cfc4f0', '#6a5a50', 1.1], reflexo: 0.2, nevoa: null, fundo: '#15121f' } },
+  'becos-hong-kong': { nome: 'Becos de Hong Kong', atras: { de: [3.6, 1.9, -2.4], para: [-0.9, 1.1, 0.6], fov: 62 }, lugar: { de: [-3.4, 1.9, 3.7], para: [0.9, 1.25, -0.5] }, luz: { sol: [9, 5.5, 1.2], cor: '#ffab66', forca: 2.6, ambiente: ['#d3c0d4', '#7c6864', 1.7], reflexo: 0.25, nevoa: ['#7a3a34', 14, 70], fundo: '#5a2a30' } },
+  'torres-da-china': { nome: 'Topo das torres da China', atras: { de: [3.8, 2.1, -0.7], para: [-0.8, 0.8, 0.5], fov: 62 }, luz: { sol: [-7, 8, 3], cor: '#fff3d6', forca: 2.7, ambiente: ['#cfc4f0', '#6a5a50', 0.75], reflexo: 0.2, nevoa: null, fundo: '#15121f' } },
   'lago-baikal': { nome: 'Lago Baikal congelado', luz: { ...DIA, sol: [-8, 8, 4], cor: '#f2f7ff', forca: 1.9, ambiente: ['#cfe4fa', '#9fc0d6', 1.05], nevoa: ['#cfe4f2', 26, 85] } },
-  'prato-de-gelo-final': { nome: 'Prato de gelo da final', luz: { sol: [3, 11, 5], cor: '#dcebff', forca: 2.6, ambiente: ['#a9c6ea', '#2c4a58', 1.1], reflexo: 0.25, nevoa: null, fundo: '#070d14', neve: true } },
+  'prato-de-gelo-final': { nome: 'Prato de gelo da final', atras: { de: [3.6, 2, -1.9], para: [-0.8, 0.9, 0.9], fov: 62 }, luz: { sol: [7, 8, 3], cor: '#dcebff', forca: 2.8, ambiente: ['#a9c6ea', '#2c4a58', 0.8], reflexo: 0.25, nevoa: null, fundo: '#070d14', neve: true } },
   'praia-de-treino': { nome: 'Praia de treino', luz: { ...DIA, forca: 2.3, ambiente: ['#c4e2ff', '#c49a68', 1] } },
-  'estadio-bega': { nome: 'Estádio da BEGA', luz: { sol: [-4, 12, 6], cor: '#fffdf2', forca: 2.2, ambiente: ['#eceaff', '#a3b3ae', 1.15], reflexo: 0.35, nevoa: null, fundo: '#2b3336' } },
+  'estadio-bega': { nome: 'Estádio da BEGA', luz: { sol: [-7, 8, -3], cor: '#fffdf2', forca: 2.5, ambiente: ['#eceaff', '#a3b3ae', 0.75], reflexo: 0.35, nevoa: null, fundo: '#2b3336' } },
 };
 export const LUZ_BASE = { sol: [-1.6, 2.2, 1.1], cor: '#ffffff', forca: 2.2, ambiente: ['#ffffff', '#77797d', 0.5], reflexo: 0.45, nevoa: null, fundo: null };
 
@@ -29,7 +29,7 @@ export const inclinacaoDoPiso = (r) => Math.atan((2 * FORMA_ARENA.profundidade *
 export const MARCAS = ['entrada_1', 'blader_1', 'entrada_2', 'blader_2'];
 
 // Camera of each view, in meters from the bottom of the arena: where it is and where it looks.
-// `lugar` of an arena replaces the camera of the first view where the place is narrower.
+// `lugar` and `atras` of an arena replace the camera of these views where something would be in front of it.
 // `so`: 'base' or 'cenario' when the view only makes sense in one of them.
 export const VISTAS_ARENA = {
   lugar: { nome: 'Cenário', de: [-2.4, 2.1, 6.4], para: [0.1, 1.05, -0.6], fov: 52, so: 'cenario' },
@@ -41,5 +41,5 @@ export const VISTAS_ARENA = {
   cima: { nome: 'De cima', de: [0, 4, 0.001], para: [0, 0, 0] },
   corte: { nome: 'Corte', de: [0, 0.35, 3.4], para: [0, 0.08, 0], corte: true, so: 'base' },
 };
-export const vistaDa = (arena, id) => ({ ...VISTAS_ARENA[id], ...(id === 'lugar' ? ARENAS_3D[arena].lugar : null) });
+export const vistaDa = (arena, id) => ({ ...VISTAS_ARENA[id], ...(['lugar', 'atras'].includes(id) ? ARENAS_3D[arena][id] : null) });
 export const vistasDa = (arena) => Object.entries(VISTAS_ARENA).filter(([, v]) => !v.so || (v.so === 'base') === (arena === 'prototipo')).map(([id]) => id);
