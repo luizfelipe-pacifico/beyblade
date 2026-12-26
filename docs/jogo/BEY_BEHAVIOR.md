@@ -61,7 +61,7 @@ Desde a D-142 o giro cai pouco sozinho e em choque comum: quem decide é a puni�
 
 O que mais tira giro de um pião é o atrito da ponta, e o ar em menor parte ([física dos piões](https://scovieprecisionturning.com/the-basic-physics-of-spinning-tops/)). Que correr gasta mais do que rodar parada é inferência nossa, não medida em bey. No jogo, parada no centro gasta metade do normal; na velocidade máxima, 1,4 vez.
 
-### Engine Gear (D-053, D-138, D-140: devolve 50%, ou 65% na de ataque)
+### Engine Gear (D-053, D-138, D-142: devolve 13% do giro, ou 20% na de ataque, até duas vezes por rodada)
 
 No brinquedo, uma mola fica presa na própria ponta e uma embreagem a solta logo no lançamento, quando o giro enfraquece ou ao levar uma pancada, conforme a base ([Aniwota Wiki](https://w.atwiki.jp/aniwotawiki/pages/14036.html)). O efeito é um pico curto de velocidade ([Driger G](https://beyblade.fandom.com/wiki/Driger_G)). No jogo: arranque de 55% do teto do tipo e ponta até 2,6 vezes mais forte, caindo em 4 s. As fontes não descrevem a cena do anime; o brilho na cor da bey é pedido do usuário.
 

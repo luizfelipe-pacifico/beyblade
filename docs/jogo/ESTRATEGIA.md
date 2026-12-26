@@ -12,7 +12,7 @@ A luta dura cerca de três vezes o que durava e não se vence só atacando, só 
 | **Esquiva** (no momento em que passa) | a carregada e o pisão | a rápida, que não abre a guarda se errar |
 | **Pisão** (pular em cima) | a guarda | esquiva; errar abre a sua guarda |
 
-Quem perde a leitura fica **com a guarda aberta** (anéis amarelos, a bey cambaleia) por 0,8 a 1,7 s. Acertar uma investida nela é a **punição**: tira 5,8% do giro, umas sete vezes o que tira um acerto comum. É ela que decide a rodada.
+Quem perde a leitura fica **com a guarda aberta** (anéis amarelos, a bey cambaleia) por 0,8 a 1,7 s. Acertar uma investida nela é a **punição**: tira 4,8% do giro, quase seis vezes o que tira um acerto comum. É ela que decide a rodada.
 
 ## O que obriga a mudar no meio da luta
 
@@ -23,15 +23,15 @@ Quem perde a leitura fica **com a guarda aberta** (anéis amarelos, a bey cambal
 - **Último minuto:** pancadas 1,5 vez mais fortes e fôlego mais rápido.
 - **Tipos:** a de defesa apara com mais folga, se recompõe antes e bate mais forte no contragolpe; a de ataque pune um pouco mais. Os atributos pesam menos do que antes, para a bey fraca bem jogada vencer.
 
-## Medições: `npm run estrategia` (2026-12-26, 16 partidas por confronto)
+## Medições: `npm run estrategia` (2026-12-26, 20 partidas por confronto)
 
 | Pergunta | Resultado |
 | --- | --- |
-| Quem se adapta (Dranzer F), contra quem só gira, só ataca, só carrega ou só defende, com três beys | 192 vitórias em 192 |
-| Bey fraca bem jogada (5) × forte mal jogada (1) | 9 × 7, 8 × 8, 16 × 0, 14 × 2. O Galeon × Zeus é meio a meio (50 × 50 em 100 partidas, com ou sem a D-145) |
-| Mesma bey, só um lê o outro | 12 × 4, 15 × 1, 16 × 0, 15 × 1 |
-| Tipos diferentes, jogadores iguais | entre 10 × 6 e 6 × 10: nenhum tipo decide sozinho |
-| Duração entre jogadores iguais | 191 a 238 s por rodada (antes, 62 a 78 s) |
+| Quem se adapta (Dranzer F), contra quem só gira, só ataca, só carrega ou só defende, com três beys | 240 vitórias em 240 |
+| Bey fraca bem jogada (5) × forte mal jogada (1) | em 40 partidas: Driger MS × Draciel G 38 × 2, Galeon × Zeus 36 × 4, Draciel S × Dragoon GT 39 × 1. Falta a Dragoon V × Draciel G: 23 × 17 |
+| Mesma bey, só um lê o outro | 18 × 2, 20 × 0, 18 × 2, 20 × 0 |
+| Tipos diferentes, jogadores iguais | de 10 × 10 a 5 × 15. O pior caso é o da Dragoon G, 5 × 15 contra Draciel G e Zeus: a de ataque ainda sofre |
+| Duração entre jogadores iguais | 176 a 209 s por rodada (antes, 62 a 78 s) |
 
 São CPUs jogando: falta a prova com duas pessoas.
 
@@ -55,5 +55,7 @@ São CPUs jogando: falta a prova com duas pessoas.
 - O giro passivo decidia a rodada; hoje rodar à toa quase não gasta.
 - Com jogadores iguais, a Draciel G perdia de 24 × 0 para a Dranzer G: a lenta erra mais e ficava aberta o dobro. `firmeza` e `contragolpe` corrigem, com teste.
 - Uma bey de giro cheio saía pelo bolso com um empurrão e a rodada acabava em 3 s. A firmeza no prato corrige, com teste.
+- O Engine Gear devolvia 25% do giro, duas vezes por rodada: valia umas oito punições, e a Zeus mal jogada empatava com a Galeon bem jogada. Agora devolve 13% (20% na de ataque), com teste.
+- Meça com 40 partidas: com 6 ou 16, a sorte escondia o empate da Galeon.
 - A CPU sorteava a espera do estalo a cada olhada, então a mais rápida desistia mais dele. Sorteia uma vez por carga.
 - Mudou `ESTRATEGIA`, `PHYSICS` ou `GOLPES`? Rode `npm run estrategia` e `npm run playtest`.

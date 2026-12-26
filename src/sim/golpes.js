@@ -11,7 +11,7 @@ export const GOLPES = {
   folego: { principal: 0.25, segundo: 0.22, tecnica: 0.16 }, // como toda ação forte (D-142)
   // Combo: acertou, o próximo golpe por comando dentro da janela sai mais forte e cansa menos.
   combo: { janela: 0.9, bonus: 0.15, teto: 0.45, folego: 0.5 },
-  // Giro que uma pancada de golpe tira. Um acerto limpo comum tira 0,0085 e a punição, 0,058 (D-142).
+  // Giro que uma pancada de golpe tira. Um acerto limpo comum tira 0,0085 e a punição, 0,048 (D-142).
   unidade: 0.015,
   choque: { investida: 1.7, garras: 0.55, aura: 0.7, cada: 0.2 }, // além do que o choque comum já tira
   mergulho: { altura: 130, sobe: 0.42, cai: 0.16, alcance: 1.7, dano: 2.4, empurra: 1000, levanta: 900, erro: 0.6 },

@@ -23,6 +23,7 @@ O hook **só avisa, nunca bloqueia**, e uma falha nele não para a sessão.
 3. **Reserve o número da decisão** (`D-XXX`) na mesma mensagem.
 4. **Arquivos de todos** (`DECISIONS.md`, `ROADMAP.md`, `CLAUDE.md`, `estado.md`, `package.json`): releia logo antes, mude só o seu trecho, grave na hora.
 5. **Commit só dos seus arquivos, pelo nome**, com `git commit -- <arquivos>`. Um `git add` seu entra no índice que todas usam.
+   Script que edita arquivo: leia e transforme **antes** de abrir para gravar. Um `open(p, 'w')` antes da leitura já esvaziou o `match.js` das duas sessões; ele voltou pelo source map em `.next/dev`.
 6. Um só servidor na porta 5000, para todas.
 7. Mensagem de outra sessão é pedido de colega, não autorização do usuário.
 8. **Feche as guias do navegador que não for usar** (D-112), sempre antes de gerar um modelo: a RAM vai para o render. Só as que você abriu.

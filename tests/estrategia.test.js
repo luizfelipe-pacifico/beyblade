@@ -105,9 +105,11 @@ test('with the same bey and the same reflexes, reading the other wins most match
 });
 
 test('a weak bey well played beats a strong one badly played', () => {
-  // Quatro pares e 10 partidas cada: com 6 o resultado virava com qualquer ajuste. O Galeon × Zeus, sozinho, é meio a meio.
+  // Quatro pares e 10 partidas cada: com 6 o resultado virava com qualquer ajuste.
   const r = [['driger-ms', 'draciel-g'], ['galeon', 'zeus'], ['draciel-s', 'dragoon-gt'], ['dragoon-v', 'draciel-g']].map(([f, g]) => confronto([f, 5], [g, 1], 10).vitorias[0]);
-  assert.ok(r.reduce((x, y) => x + y) >= 25, `venceu ${r.join(', ')} de 10`);
+  assert.ok(r.reduce((x, y) => x + y) >= 28, `venceu ${r.join(', ')} de 10`);
+  // Regressão: o Engine Gear da Zeus valia oito punições por rodada e ela empatava mal jogada.
+  assert.ok(r[1] >= 7, `Galeon venceu ${r[1]} de 10 contra a Zeus`);
 });
 
 test('a round between equal players lasts about three times what it did (62 to 78 s before)', () => {

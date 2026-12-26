@@ -204,8 +204,8 @@ export const SHIELD = {
 // Engine Gear (D-053): devolve giro (mais na ataque), recarrega devagar e, depois de usado, a bey
 // passa a gastar giro um pouco mais rápido até o fim da rodada.
 export const ENGINE_GEAR = {
-  recover: 0.25,
-  recoverAttack: 0.32,
+  recover: 0.13, // valia oito punições por rodada: a bey com a peça ganhava mal jogada (D-142)
+  recoverAttack: 0.2,
   cooldown: 110, // até duas vezes na rodada longa (D-142)
   decayAfter: 1.15,
   // A mola fica presa na própria ponta (D-138): ao destravar, a bey dispara e corre muito até a corda acabar.
@@ -267,7 +267,7 @@ export const HIT_ANGLE = {
 // Estratégia (D-142, estrategia.js, docs/jogo/ESTRATEGIA.md). Tempos em segundos; fôlego e giro de 0 a 1.
 export const ESTRATEGIA = {
   firmeza: { defense: 0.75 }, // a pesada se recompõe antes de abrir a guarda por muito tempo
-  contragolpe: { defense: 1.18, attack: 1.1 }, // e, quando acerta a leitura, a massa dela pesa: poucas chances, cada uma vale mais
+  contragolpe: { defense: 1.18, attack: 1.25 }, // e, quando acerta a leitura, a massa dela pesa: poucas chances, cada uma vale mais
   custo: { rapida: 0.16, cheia: 0.3, pulo: 0.18, esquiva: 0.16 },
   respira: 0.09, // fôlego por segundo
   respiraMeio: 1.4, // devagar no fundo da tigela
@@ -287,7 +287,7 @@ export const ESTRATEGIA = {
   raspao: 0.26, // da arena
   pisaoAlcance: 0.6,
   abre: { aparo: 1.7, esquiva: 1.6, pisao: 1.7, interrupcao: 1.4, errou: 0.8 },
-  punicao: 0.058, // giro que a pancada na abertura tira, além do choque
+  punicao: 0.048, // giro que a pancada na abertura tira, além do choque
   acertoLimpo: 0.0085, // investida que o outro nem tentou responder
   voltaLimpo: 0.35, // o que quem bateu perde nela
   premioFolego: 0.2,
