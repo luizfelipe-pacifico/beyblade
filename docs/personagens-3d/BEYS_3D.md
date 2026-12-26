@@ -8,6 +8,7 @@ Cada bey do brinquedo é modelada peça por peça, em milímetros reais, e monta
 | --- | --- | --- |
 | 1 | Reunir fotos de cada peça, de cima, de baixo, de lado e montada | Página da bey na Beyblade Wiki, aberta no Chrome (receita abaixo). Ficam fora do repositório, em `../beyblade-referencias/<bey>/wiki/`; discos em `../beyblade-referencias/discos/` |
 | 2 | Traçar | `python3 scripts/blender/beys/tracar.py <foto> --recorte x0,y0,x1,y1 --cor peca\|vazio\|verde\|vermelho\|amarelo\|branco --previa <png>` extrai os contornos por cor. Disco de metal: `--limiar 2 --escuro 0.62`. Revise olhando a prévia; peça que se repete a cada meia volta: guarde só uma metade |
+| 2b | Endireitar e ler em mm | `python3 scripts/blender/beys/retificar.py <foto> <saida.png> --centro x,y --raio r0,r1 --mm <mm por px> --giro <graus>` tira a inclinação da câmera pela própria simetria da peça (meia volta, ou `--ordem 4`) e põe uma grade em milímetros por cima: o contorno se lê direto na grade |
 | 3 | Achar a escala | Disco pelo peso (zamac, cerca de 6,7 g/cm³) **e** pela vista lateral: as duas têm que bater. Anel pelo chip, que é igual nas beys do mesmo sistema: 8,3 mm de raio, adesivo de 7,1 a 7,3 mm |
 | 4 | Escrever a bey | `scripts/blender/beys/<slug>.json` (medidas, cores, vistas), `<slug_>.py` (`fazer_anel`, `fazer_base` ou `PECAS`) e `scripts/lib/adesivos-<slug>.js`. Chip, disco e motor vêm prontos de `comum.py`. Modelo a copiar: `dranzer-g` |
 | 5 | Gerar e comparar | `node scripts/gerar-beys-3d.js <slug> --render <pasta>` e `python3 scripts/blender/beys/lado_a_lado.py <fotos> <pasta> <png>`: foto à esquerda, modelo à direita. `vistas` na ficha põe a câmera no ângulo da foto |
@@ -24,6 +25,10 @@ Orçamento: 75 mil triângulos e textura de 2048 por bey, porque ela é vista de
 Na página da bey na Beyblade Wiki, com o JavaScript da extensão: pedir a lista em `/api.php?action=query&prop=images&titles=<página>`, os endereços em `prop=imageinfo&iiprop=url|size`, e cobrir a tela com um `div` fixo. Primeiro uma folha de contato com todas, para escolher; depois duas fotos por tela, e `screenshot` com `save_to_disk`. **Sem `scale`**: a captura reduzida salva a imagem reduzida. Recorte de cada foto: `(0, 137, 720, 675)` e `(721, 137, 1441, 675)`. Se o site pedir verificação de robô, pare e avise o usuário.
 
 Nomes: `anel-topo`, `anel-fundo`, `base-fundo`, `base-3q`, `base-dentro`, `disco-topo`, `motor-3q`, `montada-topo`, `montada-lado`, `montada-fundo-3q`. O lado a lado casa a foto com o render de mesmo nome.
+
+### Onde pesquisar (D-130)
+
+A Beyblade Wiki é o começo, não o limite: use também a busca de imagens e outros sites que ajudem. As fotos ficam fora do repositório, e o endereço de cada uma vai anotado junto delas.
 
 ### Peças prontas para reaproveitar (D-121)
 
@@ -44,6 +49,8 @@ Muitas beys saíram do mesmo molde. Antes de modelar uma peça, veja se ela já 
 | Neo Spin Gear esquerdo | `dragoon_v.py`, `dragoon_v2.py` |
 | Anel e chip do Howling Leo | `galeon_2_eg.py` |
 | Ferramentas: cortar bolsos, crescer e recuar contorno, sentido horário | `cortar`, `crescer` em `dragoon_v.py`; `recuar`, `recortar` em `dragoon_f.py`; `horario` em `draciel_f.py` |
+
+Adesivo novo: `scripts/lib/adesivos-mm.js` desenha em milímetros, com os mesmos eixos da peça (formas, degradês, letras em arco). Adesivo sobre cone: `sobre_cone`, em `driger_s.py`.
 
 Bey irmã, só com outras cores: `PECAS` importado da outra, como em `dranzer_f.py`. Erro achado em uma peça se corrige no arquivo de origem, e todas as beys que a usam são geradas de novo.
 
@@ -81,7 +88,7 @@ Regras de cada sessão:
 
 - **Arquivos seus:** só `<slug>.json`, `<slug_>.py`, `adesivos-<slug>.js`, `public/3d/beys/<slug>.glb` e as fotos dessa bey. Em `src/content/beys-3d.js`, só acrescentar a cor de um plástico novo.
 - **Não mexa** em `comum.py`, `pecas.py`, `gerar.py`, testes e docs: peça à sessão que coordena. Precisa de outra forma de chip, disco ou motor? Escreva no seu `<slug_>.py`.
-- **Não faça commit nem push**: a sessão que coordena confere cada bey contra as fotos e commita.
+- **Não faça commit nem push**: a sessão que coordena confere cada bey contra as fotos e commita. Exceção (D-130): sessão que trabalha sozinha faz commit e push ao terminar cada bey, só dos arquivos dela.
 - O gerador roda um Blender por vez e espera a vez sozinho. Não abra outro servidor: a porta 5000 já está no ar.
 - **Fidelidade:** primeiro o brinquedo real, depois o anime; só o que não aparece em nenhum dos dois se completa, pelo mais provável (peça de bey da mesma geração), e fica anotado na ficha.
 - Nota do usuário esperada: 9 ou mais. Bey pela metade não é `terminar`.
@@ -130,4 +137,10 @@ Há arte para os 39 chips, das 45 beys. As fontes são as fotos da Beyblade Wiki
 - **Dranzer F**: aprovada contra as doze vistas. Mesmo molde da Black Dranzer: as duas usam as peças de `black_dranzer.py`, com o motor remedido aqui (o da Black Dranzer saía espelhado).
 - **Dranzer S**: aprovada contra as treze vistas. Disco da Draciel S; motor visto só em uma foto da edição transparente; vistas de lado e por baixo em 3/4 vêm da edição dourada, do mesmo molde.
 - **Driger F**: aprovada contra as catorze vistas. Disco da Draciel F; os pesos da embreagem estão na posição aberta e o fundo do anel é liso, porque só há uma foto dele. Dela saiu a correção do "R" do motor da Draciel F.
-- As outras: `npm run beys:fila`.
+- **Driger S**: aprovada contra as doze vistas, com a edição dourada do mesmo molde para as alturas. Chip e capa da Dragoon S, Spin Gear da Draciel S, disco da Black Dranzer.
+- **Faltam 16 das 45 jogáveis** (2026-12-26), em `npm run beys:fila`:
+  - Tyson: Dragoon Grip Attacker, GT, MS, MS Ultimate Version e Master Dragoon;
+  - Kai: Dranzer GT e MS; Ray: Driger MS; Max: Draciel Metal Ball Defenser e MS;
+  - Daichi: Gaia Dragoon e Gaia Dragoon MS; Tala: Wolborg 2; Bryan: Falborg; Lee: Galeon;
+  - Robert: Griffolyon, a única bey principal do elenco sem modelo.
+- **Na batalha:** nenhuma ainda. Os modelos só aparecem nas prévias do design system.

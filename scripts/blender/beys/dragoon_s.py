@@ -65,11 +65,11 @@ def fazer_chip(F, M):
     p = Peca('chip')
     p.torno([(0, z0 + 0.4), (r - 0.4, z0 + 0.4), (r - 0.4, z0), (r - 0.1, z0), (r, z0 + 0.2), (r, z1 - 0.15), (r - 0.15, z1), (0, z1)], mat, 128)
     p.placa(circulo(r - 0.35, 96), z0 + 0.12, z0 + 0.5, mat, [circulo(0.95, 28, girar([(5.6, 0)], g)[0]) for g in (90, 28, -28, 152, -152, -90)], 0.08, 1)
-    p.adesivo(circulo(rs - 0.03, 96), z1 + 0.03, M['adesivo_chip'], uv_de(128, rs / 128))
+    p.adesivo(circulo(rs - 0.03, 96), z1 + 0.03, M['adesivo_chip'], lambda co: uv_de(128, rs / 128)(girar([co[:2]], -c.get('giro_arte', 0))[0]))
     a = math.degrees(math.asin(w / rb))
     for lado in (0, 180):
         rot = lambda q: horario(girar(q, lado))
-        p.placa(rot([(6, -w), *arco(rb, -a, a), (6, w)]), zb - 1.3, zb, mat, [circulo(0.42, 20, girar([(9.4, 0)], lado)[0])], 0.18, 2)
+        p.placa(rot([(6, -w), *arco(rb, -a, a), (6, w)]), zb - 1.3, zb, mat, [circulo(0.42, 20, girar([(c.get('furo', 9.4), 0)], lado)[0])], 0.18, 2)
         p.placa(rot(retangulo(r - 0.7, r + 0.6, -w - 0.45, w + 0.45)), zb - 1.22, zb - 0.12, mat, (), 0.2, 2)
     # Clear cover snapped over the chip: disc with a short skirt and the two arms that bend down.
     v, clara = c['capa'], M['capa']
