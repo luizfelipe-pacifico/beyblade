@@ -3,12 +3,13 @@
 // npm run art:prova: does the same with the two dummies of prova-3d.json, in a temporary folder, and runs the
 // model tests on them: what works only for the pilot fails here (D-084).
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { candidatosBlender } from './lib/blender.js';
 import { checarFicha } from './lib/ficha-3d.js';
+import { esperarVez } from './lib/vez.js';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const prova = process.argv.includes('--prova');
@@ -21,6 +22,7 @@ const config = Object.assign({}, ...fontes.map((f) => f.fichas));
 const fonteDe = (slug) => fontes.find((f) => f.fichas[slug]);
 const temporaria = prova ? mkdtempSync(join(tmpdir(), 'prova-3d-')) : null;
 const origem = prova ? join(temporaria, 'assets') : join(raiz, 'assets', '3d');
+const destino = prova ? join(temporaria, 'public', '3d') : join(raiz, 'public', '3d');
 const pedidos = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const slugs = pedidos.length ? pedidos : Object.keys(config);
 const desconhecidos = slugs.filter((s) => !config[s]);
@@ -51,6 +53,7 @@ if (!blender) {
 async function gerar(slug) {
   const { arquivo, pasta } = fonteDe(slug);
   const saida = join(origem, pasta, slug, `${slug}.glb`);
+  const soltar = await esperarVez(join(tmpdir(), 'beyblade-blender.vez'), { avisar: () => console.log(`${slug}: esperando uma vaga do Blender...`) });
   console.log(`${slug}: gerando no Blender...`);
   const linhas = [];
   const status = await new Promise((fim) => {
@@ -59,25 +62,28 @@ async function gerar(slug) {
     for (const s of [p.stdout, p.stderr]) s.setEncoding('utf8').on('data', (t) => { texto += t; });
     p.on('close', (codigo) => { linhas.push(...texto.split('\n')); fim(codigo); });
   });
+  soltar();
   for (const l of linhas) if (/^(TRIANGULOS|EXPORTADO)|Error|Traceback|File .*scripts.blender/.test(l)) console.log(`  ${slug}: ${l}`);
   if (status !== 0 || !linhas.some((l) => l.startsWith('EXPORTADO'))) {
     console.error(`${slug}: falhou no Blender`);
     return false;
   }
-  return true;
+  return otimizar(slug, pasta);
 }
 
-// Três por vez: cada Blender usa perto de 1 GB. Um que falha não derruba os outros.
-const fila = [...slugs];
-const certos = await Promise.all([1, 2, 3].map(async () => {
-  let ok = true;
-  while (fila.length) ok = (await gerar(fila.shift())) && ok;
-  return ok;
-}));
-if (prova && certos.includes(false)) process.exit(1);
-const destino = prova ? join(temporaria, 'public', '3d') : join(raiz, 'public', '3d');
-const otimizar = spawnSync(process.execPath, [join(raiz, 'scripts', 'otimizar-3d.js')], { stdio: 'inherit', env: { ...process.env, ORIGEM_3D: origem, DESTINO_3D: destino } });
-if (!prova || otimizar.status) process.exit(otimizar.status || (certos.includes(false) ? 1 : 0));
+// Só o modelo que mudou: refazer todos levava minutos e mexia no que outro terminal estava vendo.
+function otimizar(slug, pasta) {
+  return new Promise((fim) => {
+    spawn(process.execPath, [join(raiz, 'scripts', 'otimizar-3d.js'), pasta, slug], { stdio: 'inherit', env: { ...process.env, ORIGEM_3D: origem, DESTINO_3D: destino } })
+      .on('close', (codigo) => fim(codigo === 0));
+  });
+}
+
+// Cada personagem espera a própria vaga. Um que falha não derruba os outros.
+const certos = await Promise.all(slugs.map(gerar));
+if (!prova || certos.includes(false)) process.exit(certos.includes(false) ? 1 : 0);
 console.log(`modelos da prova em ${destino}`);
 const testes = spawnSync(process.execPath, ['--test', join(raiz, 'tests', 'personagens-3d.test.js')], { stdio: 'inherit', env: { ...process.env, MODELOS_3D: join(temporaria, 'public') } });
+// /tmp fica na memória: cada prova deixava 80 MB ocupados. Só sobra a que falhou, para olhar.
+if (testes.status === 0) rmSync(temporaria, { recursive: true, force: true });
 process.exit(testes.status ?? 1);
