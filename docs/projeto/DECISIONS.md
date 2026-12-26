@@ -91,7 +91,7 @@ Formato:
   - a pesquisa não se limita à Beyblade Wiki: vale a busca de imagens e qualquer site que ajude;
   - quem trabalha sozinho faz uma bey por vez, com commit e push ao terminar cada uma, e só volta ao usuário quando todas estiverem prontas;
   - com várias sessões em paralelo, continua a D-093: a sessão que coordena faz os commits.
-- Consequências: regras e lista das que faltam em [`BEYS_3D.md`](../personagens-3d/BEYS_3D.md). Pendente: a sessão que recebeu o pedido não fez as 17, porque a IA não quis copiar o design de terceiros; propôs beys originais ou levar as 28 prontas para a batalha. O usuário ainda não escolheu.
+- Consequências: regras e lista das que faltam em [`BEYS_3D.md`](../personagens-3d/BEYS_3D.md). Em 2026-12-26 o usuário pediu de novo as que faltavam e as 17 foram feitas, uma por commit; falta a nota dele.
 
 ## D-129: cenários em 3D fiéis ao anime, fechados em volta e com o lugar de cada blader
 
