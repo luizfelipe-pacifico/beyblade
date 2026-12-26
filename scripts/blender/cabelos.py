@@ -30,6 +30,11 @@ def _nuca(filas, larg=0.72):
 
 def varrido(p):
     t = {**VARRIDO, **p}
+    junta = p.get('agrupa', 0.0)  # tips lean to the one of their pair: fewer and bigger points in the outline
+    if junta:
+        par = lambda v, i: v[i] + (v[i - i % 2] - v[i]) * junta if i % 2 else v[i]
+        t['leque'] = [(g, par([l[1] for l in t['leque']], i), par([l[2] for l in t['leque']], i)) for i, (g, _, _) in enumerate(t['leque'])]
+        t['varre'] = [par(t['varre'], i) for i in range(len(t['varre']))]
     for i, ((g, fr, up), vx) in enumerate(zip(t['leque'], t['varre'])):
         arco = max(0.0, vx) * 0.12
         yield f'crista{i}', (-0.45, -0.22, -0.34)[i % 3], g, Vector((vx, -fr, up)), 0.62, 0.5 + arco
@@ -93,5 +98,11 @@ def mechas(cfg):
     s = cfg.get('lado', 1)
     for nome, x, g, ponta, larg, solta in ESTILOS[cfg['estilo']](cfg):
         yield nome, x * s, g, Vector((ponta.x * s, ponta.y, ponta.z)), larg, solta
+    if cfg.get('lado_raspado') and cfg.get('transicao'):
+        # Short locks lying along the edge of the shaved side: long hair over bare scalp ended in a hard step.
+        for i in range(9):
+            g = 48 + 12 * i
+            a = math.radians(g)
+            yield f'curta{i}', -0.46 * s, g, Vector(((-0.86 - 0.05 * (i % 2)) * s, -math.cos(a) * 1.22 + 0.16, math.sin(a) * 1.08 + 0.02)), 0.3, 0.16
     for i, (x, g, px, fr, up, larg) in enumerate(cfg.get('mechas', ())):
         yield f'extra{i}', x, g, Vector((px, -fr, up)), larg, 0.45

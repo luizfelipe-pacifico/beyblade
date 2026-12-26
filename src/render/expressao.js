@@ -40,11 +40,12 @@ export class Expressao {
     const alvo = rostoEm(nome, this.tempo, parada);
     const k = parada || !this.agora ? 1 : 1 - Math.exp(-segundos * 16);
     this.agora = alvo.map((v, i) => (this.agora?.[i] ?? v) * (1 - k) + v * k);
-    const [abre, fora, sobe, sobr, bravo, palpebra] = this.agora;
+    const [abre, fora, sobe, sobr, bravo, palpebra, torto, olhar] = this.agora;
     const { W } = this;
     this.por('mandibula', new Vector3(0, -abre * 0.004 * W, 0), X, abre);
     for (const [l, s] of [['l', 1], ['r', -1]]) {
-      this.por(`canto_${l}`, new Vector3(s * fora * W, sobe * W, 0), Z, 0);
+      this.por(`canto_${l}`, new Vector3(s * fora * W, (sobe + (s > 0 ? torto : -torto * 0.2)) * W, 0), Z, 0);
+      this.por(`olhar_${l}`, new Vector3(olhar * 0.05 * W, 0, 0), Z, 0);
       this.por(`sobrancelha_${l}`, new Vector3(0, sobr * W, 0), Z, s * bravo);
       const desce = Math.hypot(...(this.ossos[`palpebra_${l}`]?.osso.userData.ponta ?? [0]));
       this.por(`palpebra_${l}`, new Vector3(0, -desce * palpebra, 0), Z, 0);

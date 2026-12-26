@@ -71,7 +71,7 @@ def abrir(bm, ordem, ctx, ab):
         h = suave((v.co.z - z0 - 0.01) / 0.05)
         if (v.co - ponto).dot(normal) < 0:  # skin: no folds
             h = 0.0
-        v.co.y += 0.0035 * h * math.sin(v.co.z * 55 + 60 * abs(v.co.x + 0.012) + 9 * v.co.x) * suave((z1 - 0.05 - v.co.z) / 0.06)
+        v.co.y += 0.0015 * h * math.sin(v.co.z * 55 + 60 * abs(v.co.x + 0.012) + 9 * v.co.x) * suave((z1 - 0.05 - v.co.z) / 0.06)
         v.co.y += (0.004 + (fundo - 0.004) * suave((v.co.z - z0) / 0.07)) * topo(v.co.z)  # at the hem it lies on the trousers
     # The jacket stands off the shirt next to the opening, and its edge is a folded hem.
     frente_ = lambda v: v.link_faces and not any(dentro(f) for f in v.link_faces) and all(frente(f) for f in v.link_faces)
@@ -90,6 +90,10 @@ def abrir(bm, ordem, ctx, ab):
                 f.normal_flip()
         vs = {g for g in novo if isinstance(g, bmesh.types.BMVert)}
         solta = [e for e in bm.edges if len(e.link_faces) == 1 and e.verts[0] in vs and e.verts[1] in vs]
+    # The muscles under the shirt came out as stains in the flat shading: it is one even plane.
+    miolo = [v for v in bm.verts if v.link_faces and all(dentro(f) for f in v.link_faces) and not v.is_boundary]
+    for _ in range(30):
+        bmesh.ops.smooth_vert(bm, verts=miolo, factor=0.5, use_axis_y=True)
     # Neckline of the shirt: above this slanted plane it is skin.
     cortar(bm, dentro, ponto, normal)
     for f in bm.faces:
@@ -137,7 +141,7 @@ def vivo_da_cava(bm, ordem, ctx, manga):
                 f.material_index = ix('manga')
 
 
-def vivo_da_barra(bm, ordem, ctx, cor, alto):
+def vivo_da_barra(bm, ordem, ctx, cor, alto, sob=0):
     """Trim along the hem of a coat: part of the cloth, so it bends with it when the legs open."""
     ix = ordem.index
     fim = ctx['barra_jaqueta'] - ctx['queda']
@@ -146,6 +150,26 @@ def vivo_da_barra(bm, ordem, ctx, cor, alto):
     for f in bm.faces:
         if perto(f) and f.calc_center_median().z < fim + alto:
             f.material_index = ix(cor)
+    if not sob:
+        return
+    # `sob`: it is not a trim but the shirt showing under a shorter jacket, whose hem stands off it.
+    da_barra = lambda f: f.material_index == ix(cor)
+    corte = [e for e in bm.edges if len(e.link_faces) == 2 and da_barra(e.link_faces[0]) != da_barra(e.link_faces[1]) and all(abs(v.co.z - fim - alto) < 0.002 for v in e.verts)]
+    bmesh.ops.split_edges(bm, edges=corte)
+    aba = {v for f in bm.faces if perto(f) and f.material_index == ix('jaqueta') for v in f.verts if not any(da_barra(g) for g in v.link_faces)}
+    cy = ctx['osso']('spine_02')[0].y
+    fora = lambda v: Vector((v.co.x, (v.co.y - cy) * 1.3, 0)).normalized()
+    for v in aba:
+        v.co += fora(v) * sob * (1 - suave((v.co.z - fim - alto) / 0.075))
+    solta = [e for e in bm.edges if len(e.link_faces) == 1 and e.verts[0] in aba and e.verts[1] in aba and all(abs(v.co.z - fim - alto) < 0.002 for v in e.verts)]
+    novo = bmesh.ops.extrude_edge_only(bm, edges=solta)['geom']  # turned in, so no edge of paper shows
+    for v in (g for g in novo if isinstance(g, bmesh.types.BMVert)):
+        v.co += Vector((0, 0, 0.004)) - fora(v) * (sob + 0.004)
+    for f in (g for g in novo if isinstance(g, bmesh.types.BMFace)):
+        f.material_index = ix('jaqueta')
+        f.normal_update()
+        if f.normal.z > 0:
+            f.normal_flip()
 
 
 def recolorir_mangas(bm, ordem, osso, ctx):
@@ -344,9 +368,15 @@ def bone(rosto, cfg, por, tubo, esfera):
     alto_topo = sum((p for p in linhas[0]), Vector()) / seg
     por('bone_botao', esfera(1.0, alto_topo + Vector((0, 0, 0.004)), (0.16 * W, 0.16 * W, 0.07 * W), seg=14, aneis=8), 'bone_tras')
     # Adjusting strap across the gap.
+    if not cfg.get('tira', True):
+        return aba_do_bone(cfg, c, W, borda, ponto, folga, por, tubo)
     fita = [[ponto(0.5 + dz, abre * 1.12 * (i / 12 * 2 - 1), folga + s) for i in range(13)] for dz, s in ((-0.065, 0.0), (-0.055, 0.025), (0.055, 0.025), (0.065, 0.0))]
     por('bone_tira', grade(fita, False, c), 'bone')
-    # Peak: comes out of the back edge, dips at the sides, with a pale rim.
+    aba_do_bone(cfg, c, W, borda, ponto, folga, por, tubo)
+
+
+def aba_do_bone(cfg, c, W, borda, ponto, folga, por, tubo):
+    """Peak: comes out of the back edge, dips at the sides, with a pale rim."""
     n, meio = 20, math.radians(cfg.get('aba', 62))
     comp, desce = cfg.get('comprimento', 0.95) * W, math.radians(cfg.get('desce', 38))
 
@@ -400,6 +430,15 @@ def testeira(rosto, cfg, por, mancha):
         return p + (p - c).normalized() * f * W
     linhas = [[ponto(2 * math.pi * i / 64, dz, f) for i in range(64)] for dz, f in ((-larg, 0.05), (-larg * 0.9, 0.09), (0, 0.105), (larg * 0.9, 0.09), (larg, 0.05))]
     por('testeira', grade(linhas, True, c), 'testeira')
+    if cfg.get('yin_yang'):  # drawn on the band, over the forehead
+        r0 = cfg['yin_yang']
+
+        def disco(nome, z, r, de, ate, f, mat):
+            por(nome, grade([[ponto(r * k * math.sin(g), z + r * k * math.cos(g), f) for g in (math.radians(de + (ate - de) * i / 24) for i in range(25))] for k in (0.02, 0.5, 1.0)], False, c), mat)
+        disco('yin', 0, r0, 0, 360, 0.125, 'preto')
+        disco('yang', 0, r0 * 0.93, 0, 180, 0.135, 'gola')
+        for nome, z, r, f, mat in (('yang_alto', 0.46, 0.46, 0.145, 'gola'), ('yin_baixo', -0.46, 0.46, 0.145, 'preto'), ('yin_ponto', 0.46, 0.14, 0.155, 'preto'), ('yang_ponto', -0.46, 0.14, 0.155, 'gola')):
+            disco(nome, z * r0, r * r0, 0, 360, f, mat)
     no = ponto(math.pi, 0, 0.14)
     for s in (-1, 1):
         fita = [no, no + Vector((s * 0.3, 0.28, -0.5)) * W, no + Vector((s * 0.5, 0.3, -1.25)) * W]
@@ -412,7 +451,34 @@ def meio_da_cauda(pescoco, comprimento, s, n):
     return [ponto(i / (n - 1)) for i in range(n)]
 
 
-def cachecol(pescoco, W, inclina, cfg, por, comprimento):
+def pano_no_pescoco(pescoco, W, inclina, corpo, por):
+    """Wide cloth wound around the neck: it stands under the chin, opens over the shoulders and hangs lower
+    on the chest, in long slanted folds. `corpo` keeps it over the jacket."""
+    n = 72
+    perfil = ((0.86, 0.02), (0.98, 0.46), (1.14, 0.55), (1.34, 0.42), (1.42, 0.2), (1.34, 0.08), (1.52, 0.04), (1.72, -0.12), (1.88, -0.34), (1.96, -0.52), (1.93, -0.58), (1.76, -0.46))
+    linhas = []
+    for k, (r, z) in enumerate(perfil):
+        x, linha = k / (len(perfil) - 1), []
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            frente = max(0.0, math.cos(a)) ** 1.5
+            prega = (0.11 * math.sin(3 * a + 7 * x) + 0.07 * math.sin(7 * a - 8 * x + 1)) * math.sin(math.pi * min(1.0, x * 1.15)) ** 0.5
+            raio = (r + prega) * W * (1 - 0.1 * abs(math.cos(a)) * x)
+            alto = z - 0.55 * frente * x - 0.12 * math.cos(a) * (1 - x) + prega * 0.5
+            p = pescoco + Vector((math.sin(a) * raio, inclina * z * W * 0.4 - math.cos(a) * raio * (0.94 - 0.2 * x), alto * W))
+            if k > 2:
+                q, normal, _, dist = corpo.find_nearest(p)
+                folga = 0.007 + 0.004 * (1 - abs(2 * x - 1))
+                if q is not None and (p - q).dot(normal) < folga:
+                    p = q + normal * folga
+            linha.append(p)
+        linhas.append(linha)
+    for _ in range(2):  # pushing it out of the shoulders left steps
+        linhas = [linhas[0]] + [[(l[i - 1] + 2 * l[i] + l[(i + 1) % n]) / 4 for i in range(n)] for l in linhas[1:]]
+    por('cachecol', grade(linhas, True, pescoco + Vector((0, 0, -0.6 * W))), 'cachecol', {'spine_03': 0.9, 'neck_01': 0.1})
+
+
+def cachecol(pescoco, W, inclina, cfg, por, comprimento, corpo=None):
     """Long scarf: a loose roll around the neck and two tails down the back."""
     n, anel = 32, []
     for i in range(n):
@@ -420,7 +486,10 @@ def cachecol(pescoco, W, inclina, cfg, por, comprimento):
         m = pescoco + Vector((math.sin(a) * 1.3 * W, inclina * 0.25 - math.cos(a) * 1.22 * W, W * (0.22 - 0.2 * math.cos(a) + 0.05 * math.sin(3 * a))))
         r = Vector((math.sin(a), -math.cos(a), 0))
         anel.append([m + (r * math.cos(k) * 0.36 + Vector((0, 0, 1)) * math.sin(k) * 0.42) * W * (1 + 0.14 * math.sin(4 * k + 5 * a)) for k in (2 * math.pi * q / 14 for q in range(14))])
-    por('cachecol', grade(anel + anel[:1], True), 'cachecol', {'spine_03': 0.8, 'neck_01': 0.2})
+    if cfg.get('pano'):
+        pano_no_pescoco(pescoco, W, inclina, corpo, por)
+    else:
+        por('cachecol', grade(anel + anel[:1], True), 'cachecol', {'spine_03': 0.8, 'neck_01': 0.2})
     if cfg.get('listras'):
         for i in range(2, n, 5):
             faixa = [[p + (p - sum(l, Vector()) / 14) * 0.07 for p in l] for l in (anel + anel[:2])[i:i + 3]]
@@ -431,7 +500,7 @@ def cachecol(pescoco, W, inclina, cfg, por, comprimento):
         for j in range(15):
             t = j / 14
             meio = pescoco + Vector((s * (0.05 + 0.055 * t + 0.012 * math.sin(t * 6 + s)), 0.1 + 0.04 * suave(t * 4) + 0.05 * t + 0.014 * math.sin(t * 7 + s), 0.02 - comprimento * (t + 0.03 * s * t)))
-            larg = 0.036 + 0.026 * t
+            larg = (0.036 + 0.026 * t) * cfg.get('largura', 1)
             linhas.append([meio + Vector((k * larg, 0.016 * math.sin(k * 5.5 + 1.2 * t + s) * (0.5 + 0.5 * t), -0.018 * t * k * s)) for k in (i / 6 - 1 for i in range(13))])
         for lado in (0, 1):  # two faces: cloth is seen from both sides
             bm = grade([[p + Vector((0, 0.003 * (1 - 2 * lado), 0)) for p in l] for l in linhas], False, pescoco + Vector((0, (-3, 3)[lado], 0)))
@@ -507,6 +576,10 @@ def vestir_por_cima(co, ctx, traje, W):
                     linha.append(co.reto(s * a['x'] + x * math.cos(g) - z * math.sin(g), hem + a['z'] + x * math.sin(g) + z * math.cos(g), 1 if a.get('atras') else -1))
                 linhas.append(linha)
             co.retalho(f'aplica{i}{s}', linhas, a.get('alto', 0.003), a['cor'])
+            if a.get('linha'):  # drawn outline, as on the anime sheet
+                beira = linhas[0] + [l[-1] for l in linhas[1:]] + linhas[-1][-2::-1] + [l[0] for l in linhas[-2::-1]]
+                sobe = a.get('alto', 0.003)
+                co.traco(f'aplica_linha{i}{s}', [(h[0] + h[1] * sobe, *h[1:]) if h[0] is not None else h for h in beira], 0.004, a['linha'], False)
     for i, a in enumerate(traje.get('cintas', ())):
         lados = 'lr' if a.get('lado', 'lr') == 'lr' and a['osso'] != 'tronco' else a.get('lado', 'l')[:1]
         for l in lados:
@@ -536,6 +609,11 @@ def vestir_por_cima(co, ctx, traje, W):
                     voltas.append(volta_)
                     eixos.append(eixo)
             co.retalho(f'cinta{i}_{l}', esticar(voltas, eixos), a.get('alto', 0.003), a['cor'])
+    for i, a in enumerate(traje.get('tiras', ())):  # strap sewn along a limb, by its angle (0 front, 90 outer side)
+        for l in a.get('lado', 'lr'):
+            nome, meio = f"{a['osso']}_{l}", a.get('graus', 90)
+            linhas = [[co.no_osso(nome, t, meio + a['abre'] * u) for u in lin(-0.5, 0.5, 5)] for t in lin(a['de'], a['ate'], 9)]
+            co.retalho(f'tira{i}_{l}', linhas, a.get('alto', 0.003), a['cor'])
     for i, a in enumerate(traje.get('riscos', ())):
         for s in ((1, -1) if a.get('espelho') else (1,)):
             pts = [(s * x, z) for x, z in a['pontos']]
@@ -544,12 +622,31 @@ def vestir_por_cima(co, ctx, traje, W):
 
 
 def tranca(rosto, corpo_y, cfg, tubo, mecha, por):
-    """Very long tail wrapped in cloth, tied at both ends: from the nape almost to the calf."""
+    """Very long tail tied at both ends, from the nape almost to the calf: wrapped in cloth, or braided (`tramada`)."""
     c, W = rosto.c, rosto.W
     a = c + Vector((0, rosto.tras * 0.95 * W, -0.75 * W))
     fim = cfg.get('fim', 0.5)
     pts = [Vector((0.02 * math.sin(t * 5), a.y + 0.035 + 0.085 * suave(t * 3) + 0.02 * math.sin(t * 4), a.z + (fim - a.z) * t)) for t in (i / 22 for i in range(23))]
-    por('tranca_pano', tubo(pts, 0.0125, 9), 'cachecol')
+    if cfg.get('tramada'):  # three strands that cross, about one crossing every 35 mm
+        r = cfg.get('raio', 0.0115)
+        comp = sum((q - p).length for p, q in zip(pts, pts[1:]))
+        N = 110
+
+        def em(t):
+            x = min(21.999, t * 22)
+            return pts[int(x)].lerp(pts[int(x) + 1], x - int(x))
+        for j in range(3):
+            cordao = []
+            for i in range(N + 1):
+                t = i / N
+                f = 2 * math.pi * (t * comp / 0.105 + j / 3)
+                d = (em(min(1, t + 0.01)) - em(max(0, t - 0.01))).normalized()
+                tras = (Vector((0, 1, 0)) - d * d.y).normalized()
+                fino = 1 - 0.35 * t
+                cordao.append(em(t) + d.cross(tras) * 1.25 * r * fino * math.sin(f) + tras * 0.62 * r * fino * math.sin(2 * f))
+            por(f'tranca_fio{j}', tubo(cordao, r * 0.92, 7), 'cabelo')
+    else:
+        por('tranca_pano', tubo(pts, 0.0125, 9), 'cachecol')
     for k, i in enumerate((0, 21)):
         por(f'tranca_no{k}', tubo([pts[i], pts[i].lerp(pts[i + 1], 0.9)], 0.0165, 9), 'faixa')
     for i in range(6):

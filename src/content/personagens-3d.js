@@ -31,7 +31,7 @@ export const ENQUADRAMENTOS = {
 // preenchimento é a luz ambiente, até metade da principal. As duas somam π: na luz, a cor sai
 // igual à do modelo, sem estourar. O recorte vem de trás, do lado da sombra, e `reflexo` é a força do ambiente nos
 // brilhos (D-070). A luz do jogador é o filete em volta da silhueta.
-export const LUZ = { lado: -38, altura: 38, preenchimento: 0.4, recorte: 0.6, reflexo: 0.22 };
+export const LUZ = { lado: -38, altura: 38, preenchimento: 0.4, recorte: 1.5, reflexo: 0.22 };
 export function luzes({ lado, altura, preenchimento, recorte, reflexo } = LUZ) {
   const [a, e] = [lado, altura].map((g) => g * (Math.PI / 180));
   const principal = Math.PI / (1 + preenchimento);

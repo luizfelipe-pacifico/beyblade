@@ -123,7 +123,10 @@
       ],
       "divisas": false,
       "listra_bermuda": false,
-      "listra_legging": false
+      "listra_legging": false,
+      "gomos": 4,
+      "punho_vira": 0.15,
+      "punho_cor": "gola"
     },
     "bey": {
       "laminas": 4
@@ -133,6 +136,10 @@
         "jaqueta": 0.55,
         "calca": 0.2
       }
+    },
+    "rosto": {
+      "dentes": 0.5,
+      "boca": 1.1
     }
   },
   "prova-alta": {

@@ -4,7 +4,7 @@
     "visual": "Personagem original (ficha em docs/jogo/PERSONAGENS.md): velocista de 14 anos, cabelo cobre espetado para um lado e raspado do outro com dois riscos, corta-vento verde-petróleo de gola alta e mangas dobradas, faixa creme em diagonal na frente e duas divisas nas costas, bermuda grafite sobre legging com listra laranja, munhequeira laranja e tênis de corrida",
     "altura": 1.6,
     "corpo": {
-      "gender": 1.0,
+      "gender": 1,
       "age": 0.24,
       "muscle": 0.1,
       "weight": 0.22,
@@ -51,19 +51,19 @@
       "masseter": 0.35
     },
     "cores": {
-      "pele": "#dc9a70",
-      "pele_sombra": "#b5744d",
-      "cabelo": "#b4541f",
+      "pele": "#eab088",
+      "pele_sombra": "#c98a62",
+      "cabelo": "#c8602a",
       "cabelo_luz": "#e58a3e",
       "raspado": "#552a1a",
       "olho": "#2a8a80",
       "iris_luz": "#7fd3c2",
       "jaqueta": "#1b7073",
       "jaqueta_linha": "#13504f",
-      "painel": "#e9dfcd",
-      "calca": "#353540",
-      "calca_linha": "#24242d",
-      "legging": "#2a2932",
+      "painel": "#dce2e6",
+      "calca": "#454860",
+      "calca_linha": "#2c2e40",
+      "legging": "#3a3b50",
       "faixa": "#ec7124",
       "tenis": "#ebe1d3",
       "sola": "#e4691f",
@@ -77,7 +77,7 @@
       "olho_sombra": "#c3d0da",
       "jaqueta_ponto": "#4fa7a3",
       "calca_ponto": "#6f6f82",
-      "legging_linha": "#17161d",
+      "legging_linha": "#24253a",
       "sola_linha": "#a8480f",
       "estojo": "#2b4a78",
       "bey_detalhe": "#1b7073"
@@ -92,6 +92,8 @@
       "estilo": "varrido",
       "lado": 1,
       "lado_raspado": true,
+      "transicao": true,
+      "agrupa": 0.55,
       "riscos": 2,
       "mechas": [
         [
@@ -204,7 +206,7 @@
       "manga": -0.42,
       "bermuda": 0.25,
       "gola": {
-        "altura": 1.0,
+        "altura": 1,
         "ziper": true
       },
       "munhequeira": {
@@ -224,7 +226,7 @@
     "rosto": {
       "olho": 0.8,
       "olho_largura": 1.06,
-      "iris": 0.92
+      "iris": 1.04
     }
   }
 }

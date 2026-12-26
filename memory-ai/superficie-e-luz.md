@@ -34,6 +34,6 @@
 ## Luz
 
 - Uma principal a 38° de lado e 38° de altura, preenchimento de 40%, recorte fraco por trás. Céu frio e chão quente, para o lado escuro ter volume.
-- Contorno quase sumido (0,9 mm), na cor escurecida da peça; o filete colorido em volta é a cor do jogador.
+- Sombreado de anime (D-101, `src/render/anime.js`): três tons, traço de 1,7 ponto de tela na cor escurecida da peça e, em volta, o filete na cor do jogador. A oclusão pintada entra pela metade (25% na pele): inteira, parece sujeira nos tons chapados. Rosto e cabelo tomam a luz de uma esfera, senão cada plano faz a própria mancha.
 - A luz do jogo é suave de frente: relevo que só existe na malha some (nariz, bochecha). Reforce com sombra pintada leve.
 - Julgue sempre pelo render do jogo; o do Blender é mais escuro.

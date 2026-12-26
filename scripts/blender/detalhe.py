@@ -81,7 +81,7 @@ def altura(tipo, n=N):
 
 # Fabric of each material: pattern, how much the grooves darken the color, relief of the normals.
 TECIDO = {
-    'jaqueta': ('ripstop', 0.24, 2.0), 'painel': ('ripstop', 0.14, 1.6), 'calca': ('sarja', 0.62, 2.4),
+    'jaqueta': ('ripstop', 0.16, 1.6), 'painel': ('ripstop', 0.1, 1.2), 'calca': ('sarja', 0.4, 2.0),
     'legging': ('canelado', 0.7, 2.6), 'bota': ('borracha', 0.14, 0.8), 'faixa': ('canelado', 0.34, 2.2), 'tenis': ('tela', 0.3, 2.2),
     'sola': ('borracha', 0.24, 1.4), 'raspado': ('raspado', 0.85, 1.6), 'cabelo': ('cabelo', 0.62, 1.5),
     'pele': ('pele', 0.14, 0.4),
@@ -414,9 +414,14 @@ def dobras(bm, osso, regiao, ctx, ao_longo, corpo_nu):
             dx, dz = 0.125 - abs(co.x), co.z - barra - 0.3
             axila = math.exp(-((math.hypot(dx, dz) - 0.055) / 0.045) ** 2) * crista(math.atan2(dz, dx) * 4.5 + r * 2)
             onda = entre(barra + 0.15 - co.z, 0.0, 0.1) * crista(g * 5 + r * 3)
+            # Main lines of tension (D-101): from each armpit across to the opposite side of the waist, and one from the
+            # shoulder. They only go in, so that the outline of the trunk stays straight.
+            linha = lambda x0, z0, x1, z1, larg: (lambda t, d: math.exp(-(d / larg) ** 2) * math.sin(math.pi * t) if 0 < t < 1 else 0.0)(
+                *((lambda ux, uz, c2: (((co.x - x0) * ux + (co.z - z0) * uz) / c2, ((co.x - x0) * uz - (co.z - z0) * ux) / math.sqrt(c2)))(x1 - x0, z1 - z0, (x1 - x0) ** 2 + (z1 - z0) ** 2)))
+            tensao = linha(0.125, barra + 0.27, -0.03, barra + 0.09, 0.009) + linha(-0.125, barra + 0.29, 0.0, barra + 0.15, 0.008) + linha(-0.13, barra + 0.17, 0.02, barra + 0.05, 0.01) + 0.8 * linha(0.12, barra + 0.14, 0.04, barra + 0.035, 0.009)
             # Knitted cloth hangs clean (D-094): soft folds from the armpit and one or two at the waist, no more.
             h = 0.005 * axila * falha + 0.004 * onda + (0.005 * cintura * crista(co.z * 52 + 1.8 * math.sin(g * 3) + r * 3) * falha
-                 + 0.003 * puxa * crista((co.z + 0.9 * abs(co.x)) * 44 + r * 2) * falha)
+                 + 0.003 * puxa * crista((co.z + 0.9 * abs(co.x)) * 44 + r * 2) * falha) - 0.008 * tensao
         if reg in ('painel', 'contorno') or any(regiao(f) == 'contorno' for f in v.link_faces):
             h *= 0.55  # the printed band keeps a clean edge
         mover[v] = h * (1.25 if reg == 'legging' else ESCULPE * ctx['dobras'].get('calca' if reg == 'calca' else 'jaqueta', 1.0))

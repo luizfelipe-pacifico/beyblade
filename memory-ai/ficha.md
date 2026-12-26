@@ -39,6 +39,29 @@ Quem confere é `scripts/lib/ficha-3d.js`. "Piloto" é o valor do Ravi, aprovado
 | `traje.gola` | `altura` 1 é gola alta, 0,45 é gola redonda; `ziper` |
 | `traje.munhequeira`, `faixa_peito`, `emblema`, `divisas`, `listra_*` | Peças ligadas ou desligadas. Emblema: `'ondas'` ou traços próprios |
 | `bey` | `laminas` (2 a 5) e `lamina`, o contorno de uma lâmina: `[fração da volta, fração do raio]` |
+| `traje.vivo_barra.sob` | Metros (0,014) que a barra da jaqueta fica para fora: a faixa vira a camiseta aparecendo embaixo, não um vivo |
+| `traje.punho_vira` | Largura da manga dobrada (0,2 = um quinto do antebraço); sem isso, punho fino |
+| `traje.tiras` | Tira costurada ao longo do braço ou da perna: `osso`, `de`, `ate`, `graus` (90 é o lado de fora), `abre`, `cor` |
+| `traje.cachecol.pano`, `largura` | Pano largo enrolado, aberto sobre os ombros, em vez de rosca; largura das caudas |
+| `traje.bone.tira` | `false` tira a fita do boné que passa na testa |
+| `rosto.marcas[].fina` | Marca grande que acompanha a bochecha; sem isso a pele atravessa |
+| `cranio.nariz` | Quanto o nariz salta: 1 é o do gerador, 0,55 é o do anime |
+| `cranio.maca`, `masseter`, `bochecha` | Osso da maçã, músculo do maxilar e bochecha cheia: rosto redondo de anime pede maçã e masseter baixos (0,2) e bochecha acima de 0,2 |
+| `cranio.boca_sobe` | Sobe a boca, e o nariz junto (0,16 no Tyson): rosto curto deixava a boca colada no queixo |
+| `rosto.boca` | Largura da boca (1 = padrão, 1,2 a 1,3 no anime); ossos e abertura acompanham |
+| `rosto.sobrancelha_compr`, `sobrancelha_largura` | Comprimento e grossura; no anime é maior (1,15 e 1,4) e colada no olho (`sobrancelha` perto de -0,12) |
+| `rosto.iris_fina` | Abaixo de 1, íris alta e estreita do anime (0,8) |
+| `roupa.folga.caixa` | Jaqueta quadrada, afastada do corpo (0,14); a manga acompanha |
+| `cabelo.achata` | Espessura das mechas: 0,62 é o padrão, 0,42 deixa a ponta chata e afiada |
+| `cranio.triangulo` | `true`: rosto do anime, da bochecha ao queixo em V contínuo (sem isso, `gonio` baixo cria um calombo na bochecha) |
+| `cranio.pescoco_fino` | Largura do pescoço acima dos ombros: 1 é o padrão, 0,76 no anime |
+| `rosto.dentes` | Quanto dos dentes aparece com a boca aberta (1 é tudo, 0,45 no Tyson); a língua ocupa o resto |
+| `traje.aplicacoes[].linha` | Cor do contorno desenhado em volta do bolso ou da aba |
+| `traje.gomos` | Número de costuras horizontais da jaqueta acolchoada (4 no Tyson), no tronco e nas mangas |
+| `traje.calcado` | `tira` (tira larga no lugar do cadarço), `sapatilha` ou `bota`; sem isso, tênis de cadarço |
+| `traje.estojo: false` | Tira a bolsa do braço, que o anime não tem; os ossos dela ficam para os clipes |
+| `traje.testeira.yin_yang` | Raio do símbolo desenhado na testeira, sobre a testa |
+| `cabelo.fios` | Fios soltos em volta da mecha: 0 deixa a ponta limpa, como no desenho |
 | `roupa.folga` | Quanto a roupa se afasta do corpo; camisa 0,55 |
 
 ## Ângulo da raiz da mecha

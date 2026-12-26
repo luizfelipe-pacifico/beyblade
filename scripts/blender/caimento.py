@@ -495,6 +495,31 @@ def ombro_macio(bm, faces, ctx):
                 bmesh.ops.smooth_vert(bm, verts=perto, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
 
 
+def borda_da_regata(faces, osso, ctx, corpo):
+    """The armhole of a sleeveless shirt is one clean curve: the cut follows the grid of the body, in steps."""
+    pele = BVHTree.FromPolygons(*corpo)
+    dentro = set(faces)
+    a = ctx['osso']('upperarm_l')[0]
+    k = a.z / 1.215
+    viz = {}
+    for f in faces:
+        for e in f.edges:
+            if all(x in dentro for x in e.link_faces) and not e.is_boundary:
+                continue
+            u, w = e.verts
+            if all(abs(abs(v.co.x) - a.x) < 0.075 * k and abs(v.co.z - a.z) < 0.14 * k for v in (u, w)):
+                viz.setdefault(u, []).append(w)
+                viz.setdefault(w, []).append(u)
+    for _ in range(30):
+        novo = {v: v.co * 0.5 + (n[0].co + n[1].co) * 0.25 for v, n in viz.items() if len(n) == 2}
+        for v, co in novo.items():
+            v.co = co
+    for v in viz:
+        q, normal, _, _ = pele.find_nearest(v.co)
+        if q is not None and (v.co - q).dot(normal) < 0.003:
+            v.co = q + normal * 0.003
+
+
 def vestir_com_fisica(bm, corpo, regiao, ctx, osso):
     """Shorts first, over the body; then the shirt, over the body and the shorts."""
     fora = lambda v, faces: any(f not in faces for f in v.link_faces)
@@ -540,6 +565,8 @@ def vestir_com_fisica(bm, corpo, regiao, ctx, osso):
     if -0.85 < ctx['manga'] < 0:
         manga_reta(camisa, osso, ctx, corpo, ctx['manga'])
         ombro_macio(bm, camisa, ctx)
+    if ctx['manga'] <= -0.85:
+        borda_da_regata(camisa, osso, ctx, corpo)
     if not ctx['traje'].get('abertura'):
         cava_lisa(bm, camisa, osso, ctx, corpo)
     # The shorts never show above the hem: what stays under the shirt only costs triangles.
