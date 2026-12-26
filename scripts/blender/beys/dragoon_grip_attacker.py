@@ -71,9 +71,9 @@ def fazer_disco(F, M):
     p.placa(horario(fora), z0, z1, mat, [circulo(d['raio_vao'], 128)], 0.45, 3)
     for g in VOLTA:
         rot = lambda q: horario(girar(q, g - 90))
-        janelas = [rot(q) for q in (d['janela'], [(-x, y) for x, y in d['janela']])]
+        janelas = [rot(q) for q in ((d['janela'], [(-x, y) for x, y in d['janela']]) if 'janela' in d else ())]
         p.placa(rot(arco(d['raio_vao'] + 0.4, 48, 132) + d['garfo']), z0 + 0.6, z1 - 0.5, mat, janelas, 0.3, 2)
-        p.placa(horario(girar([(14.6, -1.9), (16.2, -1.9), (16.2, 1.9), (14.6, 1.9)], g + 90)), z0 + 0.7, z1 - 0.7, mat, (), 0.25, 2)
+        p.placa(horario(girar([(d['raio_vao'] - 1.2, -1.9), (d['raio_vao'] + 0.4, -1.9), (d['raio_vao'] + 0.4, 1.9), (d['raio_vao'] - 1.2, 1.9)], g + 90)), z0 + 0.7, z1 - 0.7, mat, (), 0.25, 2)
         for l in (1, -1):  # injection marks
             p.torno([(0, z1 + 0.05), (0.6, z1 + 0.05), (0.7, z1 - 0.1), (0, z1 - 0.1)], mat, 20, girar([(17.6, 0)], g + l * 58)[0])
     return p.juntar()

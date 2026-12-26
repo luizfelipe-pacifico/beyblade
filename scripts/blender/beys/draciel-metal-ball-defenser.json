@@ -1,0 +1,55 @@
+{
+ "slug": "draciel-metal-ball-defenser",
+ "nome": "Draciel Metal Ball Defenser",
+ "sistema": "4-camadas",
+ "obs": "Draciel Metal Ball Defenser da Takara (nº 32, verde), quatro camadas. Anel Max Shield lido em mm na foto de cima, com a escala pelo raio do chip; base lida na foto de baixo, descontada a paralaxe da torre. Alturas das duas fotos de catálogo em três quartos e do esquema de peças da caixa. Eixo x = braços do chip.",
+ "completado": "Miolo do Six Heavy: só a borda aparece nas fotos; segue o encaixe do Six Wide da Dragoon Grip Attacker, da mesma linha. Interior da base: sem foto. Tartaruga do chip e letras: desenho do projeto.",
+ "cores": {
+  "corpo": ["plastico_verde", "#1c8f45", 0.3, 0.0],
+  "disco": ["zamac", "#b3b7b8", 0.3, 0.95],
+  "aco": ["aco", "#c3c6c9", 0.18, 1.0]
+ },
+ "anel": {
+  "z": 15.4,
+  "perfil": [[12.4,0],[16.9,0],[17.1,0.2],[17.1,2.2],[16.8,2.5],[13.55,5.85],[13.35,6.0],[12.55,6.0],[12.3,5.75],[12.3,0.15]],
+  "aba": [[13.0,-4.7],[14.2,-4.8],[16.0,-4.45],[21.2,-3.35],[21.6,-3.0],[21.6,3.0],[21.2,3.35],[16.0,4.45],[14.2,4.8],[13.0,4.7]],
+  "queda": [6.1, 13.2, 0.44],
+  "max": [[14.5,-3.6],[15.6,-3.95],[19.9,-2.95],[19.9,2.95],[15.6,3.95],[14.5,3.6]],
+  "amarelo": [14.15, 16.35, 4.1],
+  "dentes": [0.85, 2.15],
+  "piso": [8.9, 12.6, 42]
+ },
+ "chip": {"z": [18.5, 20.8], "raio": 8.6, "raio_adesivo": 7.6, "meia_largura": 4.4, "raio_braco": 12.6, "z_braco": 19.6, "barra": [12.1, 14.0, 24], "z_barra": [18.6, 22.0], "giro_arte": -90},
+ "disco": {
+  "z": [12.25, 15.35],
+  "apotema": 17.3,
+  "canto": 4.0,
+  "raio_vao": 13.4,
+  "garfo": [[-7.4,11.3],[-5.6,8.7],[-2.2,8.7],[-2.1,10.8],[-1.5,11.9],[0,12.3],[1.5,11.9],[2.1,10.8],[2.2,8.7],[5.6,8.7],[7.4,11.3]]
+ },
+ "base": {
+  "z": [0, 12.2],
+  "giro": 45,
+  "ponta": [[0,0],[0.9,0.07],[1.5,0.42],[1.85,1.0],[1.95,1.5],[2.6,1.8],[4.3,2.85],[4.45,3.1],[4.5,3.7],[0,3.7]],
+  "torre": [8.9, 4.2, 3.2, 8.0],
+  "corpo": [[10.0,6.9],[13.6,7.1],[17.5,8.5],[17.8,8.8],[17.8,11.9],[17.6,12.2]],
+  "degrau": [12.9, 6.2],
+  "bloco": [[7.0,-5.1],[13.7,-4.4],[13.7,4.4],[7.0,5.1]],
+  "z_bloco": 5.3,
+  "furos": [7.5, 2.9, 6.6],
+  "fendas": [5.9, 8.6, 1.6],
+  "bola": [12.3, 2.4, 1.95, 8.3]
+ },
+ "medidas": {
+  "anel": [44.6, 6.0],
+  "disco": [38.7, 3.1],
+  "base": [38.8, 12.2],
+  "total": 22.0
+ },
+ "vistas": {
+  "montada-topo": [["anel","chip","disco","base"], 80, -90, -90, 52, 13],
+  "montada-fundo": [["anel","chip","disco","base"], -78, 0, 45, 64, 9],
+  "catalogo-3q": [["anel","chip","disco","base"], 38, -35, 52, 52, 12],
+  "catalogo-3q-2": [["anel","chip","disco","base"], 52, -15, 28, 52, 12]
+ }
+}
