@@ -27,7 +27,7 @@ def luz(nome, pos, forca, lado):
     return ob
 
 
-def conferir(obs, pasta):
+def conferir(obs, pasta, troca):
     os.makedirs(pasta, exist_ok=True)
     cena = bpy.context.scene
     cena.render.engine = 'CYCLES'
@@ -44,7 +44,9 @@ def conferir(obs, pasta):
     cena.collection.objects.link(olho)
     cena.camera = olho
     luzes = []
-    for nome, (quem, el, az, rolo, largura, alvo) in VISTAS.items():
+    for nome, (quem, el, az, rolo, largura, alvo) in {**VISTAS, **troca}.items():
+        if not set(quem) & set(obs):
+            continue
         for n, ob in obs.items():
             ob.hide_render = n not in quem
         e, a = math.radians(el), math.radians(az)

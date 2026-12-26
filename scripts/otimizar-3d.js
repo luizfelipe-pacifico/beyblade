@@ -25,8 +25,8 @@ async function listar(pasta) {
 }
 
 // `node scripts/otimizar-3d.js beys` cuida só de uma categoria: as outras podem estar em edição.
-const so = process.argv[2];
-const { jobs, ignorados } = planejarModelos((await listar(origem)).filter((a) => !so || a.split(/[\\/]/)[0] === so));
+const [so, umSo] = process.argv.slice(2); // o segundo cuida de um modelo só
+const { jobs, ignorados } = planejarModelos((await listar(origem)).filter((a) => !so || a.split(/[\\/]/)[0] === so).filter((a) => !umSo || a.split(/[\\/]/)[1] === umSo));
 for (const arquivo of ignorados) {
   console.warn(`ignorado: assets/3d/${arquivo} (use <categoria>/<slug>/<slug>.glb)`);
 }

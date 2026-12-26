@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ACABAMENTOS_BEY, arteDoChip, INDICE_CHIPS, PECAS_BEY, VISTAS_BEY } from '@/content/beys-3d';
+import BEYS from '@/content/beys.generated.json';
 import { Bey3D } from '@/render/bey-3d';
 
 const EFEITOS = { vento: 'Vento', faiscas: 'Faíscas', luzes: 'Luzes' };
@@ -14,6 +15,7 @@ export function Visualizador() {
   const cena = useRef(null);
   const [slugs, setSlugs] = useState([]);
   const [slug, setSlug] = useState(null);
+  const [pecas, setPecas] = useState([]);
   const [erro, setErro] = useState(null);
   const [vista, setVista] = useState('tresquartos');
   const [estado, setEstado] = useState({ modo: 'montada', acabamento: 'brinquedo', girando: false, efeitos: { vento: true, faiscas: true, luzes: true } });
@@ -42,11 +44,12 @@ export function Visualizador() {
     const b = new Bey3D(tela.current);
     b.mudar(inicial.current);
     fetch(INDICE_CHIPS).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((indice) => {
-      if (!b.fim) return b.carregar(`/3d/beys/${slug}.glb`, arteDoChip(indice, slug));
+      if (!b.fim) return b.carregar(`/3d/beys/${slug}.glb`, arteDoChip(indice, slug), BEYS[slug]?.rotacao === 'esquerda' ? 1 : -1);
       return undefined;
     }).then(() => {
       if (b.fim) return;
       cena.current = b;
+      setPecas(Object.keys(b.pecas));
       b.mudar(inicial.current);
       b.vista(new URLSearchParams(window.location.search).get('vista') ?? undefined, true);
     }).catch(() => setErro('O modelo não carregou.'));
@@ -61,14 +64,14 @@ export function Visualizador() {
       <aside className="flex flex-col gap-5 overflow-y-auto bg-tinta-2 p-5">
         <h1 className="cartela text-2xl uppercase">Beys 3D</h1>
         <Grupo titulo="Bey">
-          {slugs.map((s) => <Opcao key={s} ativa={s === slug} onClick={() => setSlug(s)}>{s}</Opcao>)}
+          {slugs.map((s) => <Opcao key={s} ativa={s === slug} onClick={() => { setSlug(s); mudar({ modo: 'montada' }); }}>{BEYS[s]?.nome ?? s}</Opcao>)}
           {erro ? <p role="alert" className="text-sm text-texto-2">{erro}</p> : null}
         </Grupo>
         <Grupo titulo="Conjunto">
           {Object.entries(MODOS).map(([id, nome]) => <Opcao key={id} ativa={modo === id} onClick={() => mudar({ modo: id, girando: false })}>{nome}</Opcao>)}
         </Grupo>
         <Grupo titulo="Peça sozinha">
-          {Object.entries(PECAS_BEY).map(([id, p]) => <Opcao key={id} ativa={modo === id} onClick={() => mudar({ modo: id, girando: false })}>{p.nome}</Opcao>)}
+          {Object.entries(PECAS_BEY).filter(([id]) => pecas.includes(id)).map(([id, p]) => <Opcao key={id} ativa={modo === id} onClick={() => mudar({ modo: id, girando: false })}>{p.nome}</Opcao>)}
         </Grupo>
         <Grupo titulo="Acabamento">
           {Object.entries(ACABAMENTOS_BEY).map(([id, a]) => <Opcao key={id} ativa={estado.acabamento === id} onClick={() => mudar({ acabamento: id })}>{a.nome}</Opcao>)}

@@ -65,12 +65,15 @@ export class Bey3D {
     this.pecas = {};
     this.originais = new Map();
     this.forca = 0;
+    this.sentido = 1;
     this.tempo = 0;
     this.quadro = this.quadro.bind(this);
   }
 
   // `arte`: original sticker of the chip, when this PC has it (D-092). Without it the model's own drawing stays.
-  async carregar(url, arte = null) {
+  async carregar(url, arte = null, sentido = 1) {
+    this.sentido = sentido;
+    this.efeito.grupo.scale.x = sentido; // the wind and the sparks are made for the left spin
     const [gltf, chip] = await Promise.all([
       new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url),
       arte ? new TextureLoader().loadAsync(arte).catch(() => null) : null,
@@ -172,8 +175,8 @@ export class Bey3D {
     const gira = this.estado.girando && this.estado.modo === 'montada';
     this.forca += ((gira ? 1 : 0) - this.forca) * (1 - Math.exp(-(gira ? 2.2 : 3.5) * dt));
     this.tempo += dt;
-    // Left spin: counterclockwise from above. Fast, it leans and walks around its own axis.
-    this.bey.rotation.y = (this.bey.rotation.y + this.forca * GIRO * dt) % (Math.PI * 2);
+    // Left spin (sentido 1): counterclockwise from above. Right spin: -1. Fast, it leans and walks around its own axis.
+    this.bey.rotation.y = (this.bey.rotation.y + this.forca * GIRO * this.sentido * dt) % (Math.PI * 2);
     if (!gira && this.forca < 0.03) this.bey.rotation.y *= 1 - k;
     this.inclina.rotation.set(Math.cos(this.tempo * 5) * 0.055 * this.forca, 0, Math.sin(this.tempo * 5) * 0.055 * this.forca);
     for (const [n, g] of Object.entries(this.pecas)) g.position.y += (this.alvoDe(n) - g.position.y) * k;

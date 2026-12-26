@@ -51,13 +51,30 @@ def girar(pontos, graus):
     return [(x * c - y * s, x * s + y * c) for x, y in pontos]
 
 
+def eixos(ang, r, z, sobe=0.0):
+    """Local plane for plates that do not lie flat: x runs outward (tilted up by `sobe` degrees), y runs
+    sideways and z leaves the bey downward. With sobe=90 the outline is x → height."""
+    a, s = math.radians(ang), math.radians(sobe)
+    rad, lado = Vector((math.cos(a), math.sin(a), 0)), Vector((math.sin(a), -math.cos(a), 0))
+    u = rad * math.cos(s) + Vector((0, 0, math.sin(s)))
+    m = Matrix((u, lado, u.cross(lado))).transposed().to_4x4()
+    return Matrix.Translation(rad * r + Vector((0, 0, z))) @ m
+
+
+def perfil(ang, lado=0.0):
+    """Side section: outline in (radius, height), thickness sideways from the angle `ang`."""
+    a = math.radians(ang)
+    rad, t = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+    return Matrix.Translation(t * lado) @ Matrix((rad, Vector((0, 0, 1)), -t)).transposed().to_4x4()
+
+
 class Peca:
     """One toy part: gathers solids and stickers and becomes a single object."""
 
     def __init__(self, nome):
         self.nome, self.objs = nome, []
 
-    def _guardar(self, me, mat, uv=None):
+    def _guardar(self, me, mat, uv=None, matriz=None):
         me.materials.clear()
         me.materials.append(mat)
         camada = me.uv_layers.get('UVMap') or me.uv_layers.new(name='UVMap')
@@ -67,12 +84,14 @@ class Peca:
             for li in f.loop_indices:
                 co = me.vertices[me.loops[li].vertex_index].co
                 camada.data[li].uv = uv(co) if uv else (co[u] / 14, co[v] / 14)
+        if matriz:
+            me.transform(matriz)
         ob = bpy.data.objects.new(self.nome, me)
         bpy.context.scene.collection.objects.link(ob)
         self.objs.append(ob)
         return ob
 
-    def placa(self, contorno, z0, z1, mat, furos=(), borda=0.25, passos=2, uv=None):
+    def placa(self, contorno, z0, z1, mat, furos=(), borda=0.25, passos=2, uv=None, matriz=None):
         """Plate cut in the outline, holes included, with a molded round edge."""
         cu = bpy.data.curves.new(self.nome, 'CURVE')
         cu.dimensions, cu.fill_mode = '2D', 'BOTH'
@@ -90,9 +109,9 @@ class Peca:
         me = bpy.data.meshes.new_from_object(tmp.evaluated_get(bpy.context.evaluated_depsgraph_get()))
         bpy.data.objects.remove(tmp)
         me.transform(Matrix.Translation((0, 0, (z0 + z1) / 2)))
-        return self._guardar(me, mat, uv)
+        return self._guardar(me, mat, uv, matriz)
 
-    def adesivo(self, contorno, z, mat, uv, baixo=False):
+    def adesivo(self, contorno, z, mat, uv, baixo=False, matriz=None):
         bm = bmesh.new()
         f = bm.faces.new([bm.verts.new((x, y, z)) for x, y in contorno])
         f.normal_update()
@@ -102,7 +121,7 @@ class Peca:
         me = bpy.data.meshes.new(self.nome)
         bm.to_mesh(me)
         bm.free()
-        return self._guardar(me, mat, uv)
+        return self._guardar(me, mat, uv, matriz)
 
     def torno(self, secao, mat, lados=96, centro=(0, 0)):
         """Closed section [(radius, z)] turned around the axis; a radius of 0 closes on the axis."""
@@ -127,6 +146,24 @@ class Peca:
         me = bpy.data.meshes.new(self.nome)
         bm.to_mesh(me)
         bm.free()
+        return self._guardar(me, mat)
+
+    def mola(self, inicio, fim, raio, voltas, fio, mat):
+        """Coil spring between two points."""
+        cu = bpy.data.curves.new(self.nome, 'CURVE')
+        cu.dimensions, cu.bevel_depth, cu.bevel_resolution = '3D', fio, 1
+        a, b = Vector(inicio), Vector(fim)
+        q = (b - a).to_track_quat('Z', 'Y')
+        n = voltas * 14
+        sp = cu.splines.new('POLY')
+        sp.points.add(n)
+        for i, p in enumerate(sp.points):
+            g = 2 * math.pi * i / 14
+            p.co = (*(a + (b - a) * i / n + q @ Vector((math.cos(g) * raio, math.sin(g) * raio, 0))), 1)
+        tmp = bpy.data.objects.new('tmp', cu)
+        bpy.context.scene.collection.objects.link(tmp)
+        me = bpy.data.meshes.new_from_object(tmp.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+        bpy.data.objects.remove(tmp)
         return self._guardar(me, mat)
 
     def juntar(self, giro=0.0, corte=None):

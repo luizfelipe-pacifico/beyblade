@@ -70,7 +70,7 @@ Uma partida **com cara de produto final**, de ponta a ponta, com 2 personagens.
 
 Tudo que o MVP terá, mesmo sem polimento.
 
-- 🔄 Beys reais em 3D, peça por peça (D-088): Dragoon G modelada, com prévia, dois acabamentos e efeitos de giro; arte original dos chips só no PC do usuário (D-092); faltam as outras 44 beys
+- 🔄 Beys reais em 3D, peça por peça (D-088): Dragoon G e Dranzer G modeladas, com prévia, dois acabamentos e efeitos de giro; arte original dos chips só no PC do usuário (D-092); as outras 43 estão na fila, em paralelo (D-093)
 - ✅ Esteira dos personagens 3D: ficha em dados, prova em dois corpos, folhas de conferência, lançador e bey em superfície dura (D-083, D-084) e memória da IA em `memory-ai/` (D-086)
 - ✅ Expressões do rosto, cabelo e pano com mola e vento, pose de mostrar a bey e derrota surrada (D-089)
 - 📋 Elenco 3D original pela esteira (D-091, proposta)

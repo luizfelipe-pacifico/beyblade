@@ -11,7 +11,7 @@ Atualizado em 2026-12-25. Reescreva a cada tarefa; o histórico fica no git.
 
 - **Elenco original** (D-091, proposta): esperando o usuário aceitar. Não refinar nem gerar os personagens do anime.
 
-- **Beys reais em 3D** (D-088, `docs/personagens-3d/BEYS_3D.md`): Dragoon G pronta para nota; arte original dos 39 chips no PC do usuário (D-092). Próxima: Dranzer G, com as fotos já reunidas.
+- **Beys reais em 3D** (D-088, `docs/personagens-3d/BEYS_3D.md`): Dragoon G pronta para nota; arte original dos 39 chips no PC do usuário (D-092). Dranzer G também. As outras estão na fila (`npm run beys:fila`), feitas por várias sessões em paralelo (D-093); a sessão que coordena confere e commita.
 
 ## Falta
 

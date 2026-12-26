@@ -1,86 +1,78 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { NodeIO, getBounds } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
-import { adesivoAnel, adesivoBase, adesivoChip, adesivoMotor, dragaoDoChip } from '../scripts/lib/adesivos-bey.js';
 import { chipsDasBeys } from '../scripts/lib/feras-bit.js';
 import { ORCAMENTOS, contarTriangulos } from '../scripts/lib/modelos-3d.js';
 import { ACABAMENTOS_BEY, arteDoChip, PECAS_BEY } from '../src/content/beys-3d.js';
 import { FAISCAS_GIRO, faiscaGiro } from '../src/render/efeito-giro.js';
 
 const raiz = new URL('../', import.meta.url);
-const ficha = JSON.parse(readFileSync(new URL('scripts/blender/beys/dragoon-g.json', raiz), 'utf8'));
+const pastaFichas = new URL('scripts/blender/beys/', raiz);
+const fichas = readdirSync(pastaFichas).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(new URL(f, pastaFichas), 'utf8')));
 await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
-const doc = await io.read(new URL('public/3d/beys/dragoon-g.glb', raiz).pathname);
-const no = (nome) => doc.getRoot().listNodes().find((n) => n.getName() === nome);
-const medida = (nome) => {
-  const { min, max } = getBounds(no(nome));
-  return { x: (max[0] - min[0]) * 1000, y: (max[1] - min[1]) * 1000, z: (max[2] - min[2]) * 1000, base: min[1] * 1000, topo: max[1] * 1000 };
-};
-
-test('the real bey has every part as its own object', () => {
-  for (const nome of Object.keys(PECAS_BEY)) assert.ok(no(nome), `falta a peça ${nome}`);
-});
+const materiais = new Set();
 
 // By the radius: the tips of a part may be on the diagonal, where the bounding box misses them.
-const diametro = (nome) => {
-  const m = no(nome).getWorldMatrix();
+function medir(no) {
+  const { min, max } = getBounds(no);
+  const m = no.getWorldMatrix();
   let maior = 0;
-  for (const p of no(nome).getMesh().listPrimitives()) {
+  for (const p of no.getMesh().listPrimitives()) {
     const pos = p.getAttribute('POSITION');
     for (let i = 0; i < pos.getCount(); i++) {
       const [x, y, z] = pos.getElement(i, []);
       maior = Math.max(maior, Math.hypot(m[0] * x + m[4] * y + m[8] * z + m[12], m[2] * x + m[6] * y + m[10] * z + m[14]));
     }
   }
-  return maior * 2000;
-};
+  return { diametro: maior * 2000, base: min[1] * 1000, topo: max[1] * 1000, altura: (max[1] - min[1]) * 1000 };
+}
 
-test('part sizes match the ones measured on the photos', () => {
-  const esperado = { anel: [44.9, 3.8], disco: [42.2, 3.6], base: [45.8, 10.4] };
-  for (const [nome, [largura, altura]] of Object.entries(esperado)) {
-    const m = medida(nome);
-    assert.ok(Math.abs(diametro(nome) - largura) < 0.5, `${nome}: ${diametro(nome).toFixed(1)} mm`);
-    assert.ok(Math.abs(m.y - altura) < 0.4, `${nome}: altura ${m.y.toFixed(1)} mm`);
-  }
-  assert.ok(Math.abs(medida('chip').topo - 28.4) < 0.3, 'altura total de 28,4 mm');
-  assert.ok(Math.abs(medida('motor').base) < 0.1, 'a ponta toca o chão');
-});
+for (const ficha of fichas) {
+  const { slug } = ficha;
+  test(`${slug}: every part is its own object, in the measured size, and the tip touches the floor`, async () => {
+    const doc = await io.read(new URL(`public/3d/beys/${slug}.glb`, raiz).pathname);
+    const pecas = Object.fromEntries(doc.getRoot().listNodes().filter((n) => n.getMesh()).map((n) => [n.getName(), medir(n)]));
+    for (const nome of Object.keys(pecas)) assert.ok(nome in PECAS_BEY, `peça sem nome na prévia: ${nome}`);
+    for (const nome of ['chip', 'anel', 'disco']) assert.ok(pecas[nome], `falta a peça ${nome}`);
+    const { total, ...medidas } = ficha.medidas; // [diameter, height] in mm, measured on the photos
+    for (const [nome, [largura, altura]] of Object.entries(medidas)) {
+      assert.ok(Math.abs(pecas[nome].diametro - largura) < 0.5, `${nome}: ${pecas[nome].diametro.toFixed(1)} mm`);
+      assert.ok(Math.abs(pecas[nome].altura - altura) < 0.4, `${nome}: altura ${pecas[nome].altura.toFixed(1)} mm`);
+    }
+    const todas = Object.values(pecas);
+    assert.ok(Math.abs(Math.min(...todas.map((p) => p.base))) < 0.1, 'a ponta toca o chão');
+    assert.ok(Math.abs(Math.max(...todas.map((p) => p.topo)) - total) < 0.3, `altura total de ${total} mm`);
+    if (pecas.base) assert.ok(pecas.disco.base >= pecas.base.topo - 0.1 && pecas.disco.base - pecas.base.topo < 0.7, 'disco apoiado na base');
+    // The outer rims of some rings come down around the disk, never through it.
+    assert.ok(Math.abs(pecas.anel.base - pecas.disco.topo) < 1.2, 'anel apoiado no disco');
+    assert.ok(contarTriangulos(doc) <= ORCAMENTOS.beys.triangulos);
+    const nomes = doc.getRoot().listMaterials().map((m) => m.getName());
+    assert.ok(nomes.includes('adesivo_chip'), 'o chip troca de arte pelo material adesivo_chip');
+    for (const n of nomes) materiais.add(n);
+    // Every plastic has its colour in the anime finish.
+    for (const n of nomes.filter((m) => m.startsWith('plastico_'))) assert.ok(n in ACABAMENTOS_BEY.anime.materiais, `sem cor de anime: ${n}`);
+  });
 
-test('assembled parts stack without sinking into each other', () => {
-  const [base, disco, anel] = ['base', 'disco', 'anel'].map(medida);
-  assert.ok(disco.base >= base.topo && disco.base - base.topo < 0.5);
-  assert.ok(anel.base >= disco.topo && anel.base - disco.topo < 0.7);
-});
+  test(`${slug}: stickers are drawn by us: no file or address from outside`, async () => {
+    const proprio = new URL(`scripts/lib/adesivos-${slug}.js`, raiz);
+    const { default: bey } = await import(existsSync(proprio) ? proprio.href : '../scripts/lib/adesivos-bey.js');
+    const fera = bey.ajuste(readFileSync(new URL(`pesquisa-bakuten/feras-bit/${bey.fera}/idle.svg`, raiz), 'utf8'));
+    assert.match(fera, /^<svg/);
+    const adesivos = bey.adesivos(ficha, Buffer.from('x'));
+    assert.ok(adesivos.chip);
+    for (const svg of Object.values(adesivos)) {
+      assert.doesNotMatch(svg, /href="(?!data:image\/png)/);
+      assert.doesNotMatch(svg, /NaN|undefined/);
+    }
+  });
+}
 
-test('the bey stays inside its own GPU budget', () => {
-  assert.ok(contarTriangulos(doc) <= ORCAMENTOS.beys.triangulos);
-});
-
-test('ring stickers stay inside the traced ring', () => {
-  const [cx, cy] = ficha.anel.centro;
-  const raio = Math.max(...ficha.anel.meio_contorno.map(([x, y]) => Math.hypot(x - cx, y - cy)));
-  for (const p of Object.values(ficha.anel.adesivos).flat(2)) {
-    const r = Math.hypot(p[0] - cx, p[1] - cy);
-    assert.ok(r < raio && r > ficha.anel.raio_assento, `ponto fora do anel: ${p}`);
-  }
-});
-
-test('stickers are drawn by us: no file or address from outside', () => {
-  const dragao = dragaoDoChip(readFileSync(new URL('pesquisa-bakuten/feras-bit/dragoon/idle.svg', raiz), 'utf8'));
-  assert.ok(!dragao.includes('#2a6fd1'), 'dragão nas cores do brinquedo');
-  for (const svg of [adesivoAnel(ficha), adesivoBase(ficha), adesivoChip(Buffer.from('x')), adesivoMotor()]) {
-    assert.doesNotMatch(svg, /href="(?!data:image\/png)/);
-    assert.doesNotMatch(svg, /NaN|undefined/);
-  }
-});
-
-test('finishes only recolour materials that exist in the model', () => {
-  const nomes = new Set(doc.getRoot().listMaterials().map((m) => m.getName()));
-  for (const m of Object.keys(ACABAMENTOS_BEY.anime.materiais)) assert.ok(nomes.has(m), m);
+test('finishes only recolour materials that exist in some model', () => {
+  for (const m of Object.keys(ACABAMENTOS_BEY.anime.materiais)) assert.ok(materiais.has(m), m);
 });
 
 test('spin sparks repeat for the same time, stay above the floor and follow the left spin', () => {

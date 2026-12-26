@@ -53,6 +53,17 @@ Formato:
 - Contexto: cada personagem precisa de roupa diferente sem mudar o gerador.
 - Decisão: `figurino.py` monta gola, abertura, cachecol, trança, cintas, faixas e barras a partir de `traje` na ficha. Faixa e barra são recortadas na malha do pano, não coladas por cima. O gerador faz três personagens ao mesmo tempo.
 
+## D-093: beys feitas em paralelo por sessões do Claude e do Codex
+
+- Data: 2026-12-25
+- Status: Aceita
+- Contexto: o usuário pediu todas as beys, com várias sendo feitas ao mesmo tempo em terminais do Claude e do Codex.
+- Decisão:
+  - uma fila (`npm run beys:fila`) entrega uma bey por sessão; o gerador usa uma trava e roda um Blender por vez;
+  - cada sessão mexe só nos arquivos da sua bey; uma sessão coordena, confere contra as fotos e faz os commits;
+  - cada sessão abre no modo de permissão padrão do usuário, que aprova o que ela pedir.
+- Consequências: o que é comum fica em `comum.py` e cada bey tem ficha, geometria e adesivos próprios. Regras em [`BEYS_3D.md`](../personagens-3d/BEYS_3D.md).
+
 ## D-092: arte original da fera bit nos chips, só no PC do usuário
 
 - Data: 2026-12-25

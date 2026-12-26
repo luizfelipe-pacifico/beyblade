@@ -2,6 +2,8 @@
   "slug": "dragoon-g",
   "nome": "Dragoon G (Dragoon Galaxy)",
   "obs": "Contornos em pixels da foto de cada peça (vista de frente para a peça); mm_px vem do peso do disco (docs/personagens-3d/BEYS_3D.md). Alturas em mm a partir da ponta.",
+  "medidas": { "anel": [44.9, 3.8], "disco": [42.2, 3.6], "base": [45.8, 10.4], "total": 28.4 },
+  "cores": { "corpo": ["plastico_branco", "#efece2"], "motor": ["plastico_vermelho", "#d8161a"] },
   "anel": {
     "centro": [686, 416], "mm_px": 0.0595, "z": [22.5, 26.2],
     "raio_janela": 202, "raio_assento": 150, "janela": [68, 156],
@@ -33,7 +35,7 @@
     "raio": 139, "raio_adesivo": 123, "eixo": 21.6, "meia_largura": 66, "gancho": [203, 240, 21.5]
   },
   "disco": {
-    "centro": [676, 426], "mm_px": 0.064, "z": [18.5, 22.1],
+    "centro": [676, 426], "mm_px": 0.064, "raio_rebaixo": 272, "z": [18.5, 22.1],
     "meio_contorno": [[370,343],[480,177],[640,111],[646,101],[656,97],[668,99],[680,113],[850,157],[971,307]],
     "meio_furos": [
       [[623,166],[617,246],[612,266],[601,277],[588,276],[575,262],[531,195],[560,177],[590,168]],

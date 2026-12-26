@@ -3,9 +3,13 @@
 export const PECAS_BEY = {
   chip: { nome: 'Bit chip', sobe: 4.6 },
   anel: { nome: 'Anel de ataque', sobe: 3.0 },
+  subanel: { nome: 'Anel secundário', sobe: 2.35 },
   disco: { nome: 'Disco de peso', sobe: 1.7 },
+  suporte: { nome: 'Peça de suporte', sobe: 0.9 },
   motor: { nome: 'Engine Gear', sobe: 0 },
+  nucleo: { nome: 'Spin Gear', sobe: 0 },
   base: { nome: 'Base', sobe: -2.5 },
+  ponta: { nome: 'Ponta', sobe: -4 },
 };
 
 // Original art of the bit chips, only on the user's PC (D-092): /3d/chips/index.json says which bey uses which.
@@ -26,6 +30,8 @@ export const ACABAMENTOS_BEY = {
     nome: 'Anime',
     materiais: {
       plastico_branco: { color: '#ccd3db', metalness: 0.72, roughness: 0.27, envMapIntensity: 2 },
+      plastico_azul: { color: '#4326cf', metalness: 0.4, roughness: 0.26, envMapIntensity: 1.4 },
+      plastico_azul_claro: { color: '#2f86f0', metalness: 0.3, roughness: 0.28, envMapIntensity: 1.2 },
       plastico_vermelho: { color: '#c4161c', metalness: 0.45, roughness: 0.25, envMapIntensity: 1.3 },
       zamac: { color: '#b9c4d4', roughness: 0.3, envMapIntensity: 1.8 },
       ponta_metal: { color: '#aab4c2', roughness: 0.22, envMapIntensity: 2 },

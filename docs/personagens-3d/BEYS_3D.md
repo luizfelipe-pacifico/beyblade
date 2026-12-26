@@ -6,21 +6,53 @@ Cada bey do brinquedo é modelada peça por peça, em milímetros reais, e monta
 
 | # | Passo | Onde |
 | --- | --- | --- |
-| 1 | Reunir fotos de cada peça, de cima, de baixo, de lado e montada | Páginas da bey na Beyblade Wiki, abertas no Chrome. As capturas ficam fora do repositório, em `../beyblade-referencias/<bey>/wiki/` |
-| 2 | Achar a escala | O disco é de zamac (cerca de 6,7 g/cm³): área na foto × espessura na vista lateral × densidade = peso conhecido. Isso dá os milímetros por pixel |
-| 3 | Traçar | Contornos em pixels da foto, em `scripts/blender/beys/<slug>.json`. Peça com duas metades iguais: traçar uma e girar 180° |
-| 4 | Gerar | `npm run art:beys3d -- <slug>`: adesivos (`scripts/lib/adesivos-bey.js`), peças (`gerar.py`, com as ferramentas de `pecas.py`), oclusão e otimização |
-| 5 | Comparar | `node scripts/gerar-beys-3d.js <slug> --render <pasta>` fotografa cada peça do mesmo ângulo da foto (`conferir.py`) |
-| 6 | Conferir na prévia | Montada, explodida, peça sozinha, brinquedo e anime, girando |
-| 7 | Testar | `tests/beys-3d.test.js`: medidas, encaixe, orçamento e adesivos |
+| 1 | Reunir fotos de cada peça, de cima, de baixo, de lado e montada | Página da bey na Beyblade Wiki, aberta no Chrome (receita abaixo). Ficam fora do repositório, em `../beyblade-referencias/<bey>/wiki/`; discos em `../beyblade-referencias/discos/` |
+| 2 | Traçar | `python3 scripts/blender/beys/tracar.py <foto> --recorte x0,y0,x1,y1 --cor peca\|vazio\|verde\|vermelho\|amarelo\|branco --previa <png>` extrai os contornos por cor. Disco de metal: `--limiar 2 --escuro 0.62`. Revise olhando a prévia; peça que se repete a cada meia volta: guarde só uma metade |
+| 3 | Achar a escala | Disco pelo peso (zamac, cerca de 6,7 g/cm³) **e** pela vista lateral: as duas têm que bater. Anel pelo chip, que é igual nas beys do mesmo sistema: 8,3 mm de raio, adesivo de 7,1 a 7,3 mm |
+| 4 | Escrever a bey | `scripts/blender/beys/<slug>.json` (medidas, cores, vistas), `<slug_>.py` (`fazer_anel`, `fazer_base` ou `PECAS`) e `scripts/lib/adesivos-<slug>.js`. Chip, disco e motor vêm prontos de `comum.py`. Modelo a copiar: `dranzer-g` |
+| 5 | Gerar e comparar | `node scripts/gerar-beys-3d.js <slug> --render <pasta>` e `python3 scripts/blender/beys/lado_a_lado.py <fotos> <pasta> <png>`: foto à esquerda, modelo à direita. `vistas` na ficha põe a câmera no ângulo da foto |
+| 6 | Corrigir | Listar o que destoa (tamanho, proporção, cor, detalhe), corrigir e gerar de novo, até o lado a lado bater em todas as vistas |
+| 7 | Conferir na prévia | Montada, explodida, peça sozinha, brinquedo e anime, girando |
+| 8 | Testar | `node --test tests/beys-3d.test.js`: roda sozinho para toda ficha nova. `medidas` na ficha é o que se mediu na foto, não o que o gerador imprimiu |
 
 Atalhos da prévia: `?slug=`, `?modo=montada|explodida|chip|anel|disco|motor|base`, `?acabamento=brinquedo|anime`, `?vista=tresquartos|topo|lado|fundo`, `?girar=1`.
 
 Orçamento: 75 mil triângulos e textura de 2048 por bey, porque ela é vista de perto e peça por peça.
 
+### Receita das fotos no Chrome
+
+Na página da bey na Beyblade Wiki, com o JavaScript da extensão: pedir a lista em `/api.php?action=query&prop=images&titles=<página>`, os endereços em `prop=imageinfo&iiprop=url|size`, e cobrir a tela com um `div` fixo. Primeiro uma folha de contato com todas, para escolher; depois duas fotos por tela, e `screenshot` com `save_to_disk`. **Sem `scale`**: a captura reduzida salva a imagem reduzida. Recorte de cada foto: `(0, 137, 720, 675)` e `(721, 137, 1441, 675)`. Se o site pedir verificação de robô, pare e avise o usuário.
+
+Nomes: `anel-topo`, `anel-fundo`, `base-fundo`, `base-3q`, `base-dentro`, `disco-topo`, `motor-3q`, `montada-topo`, `montada-lado`, `montada-fundo-3q`. O lado a lado casa a foto com o render de mesmo nome.
+
+### O que já deu errado
+
+- Duas chapas no mesmo plano viram mancha preta na oclusão: separe por 0,05 mm.
+- Parede de uma peça alta no mesmo contorno da chapa de baixo deixa triângulos pretos na lateral: aumente a de fora em 0,7%.
+- Adesivo com contorno que sai da peça: recue 0,5 mm da borda.
+- Peça de lado inclinado: `matriz=eixos(...)` ou `matriz=perfil(...)` em `pecas.py`, em vez de degraus.
+- Cor da ficha da pesquisa pode estar errada (a base da Dranzer G dizia vermelho): vale a foto.
+- Material novo `plastico_<cor>` precisa da cor de anime em `ACABAMENTOS_BEY` (`src/content/beys-3d.js`); o teste cobra.
+
+## Várias sessões em paralelo (D-093)
+
+A fila diz quem faz o quê; ninguém repete bey.
+
+1. `npm run beys:fila -- pegar <nome da sessão>` (com `--chrome` se a sessão tem o navegador e vai capturar as fotos).
+2. Faça a esteira acima inteira para essa bey.
+3. `npm run beys:fila -- terminar <slug>` e pegue a próxima. Travou de verdade? `soltar <slug>` e diga o motivo.
+
+Regras de cada sessão:
+
+- **Arquivos seus:** só `<slug>.json`, `<slug_>.py`, `adesivos-<slug>.js`, `public/3d/beys/<slug>.glb` e as fotos dessa bey. Em `src/content/beys-3d.js`, só acrescentar a cor de um plástico novo.
+- **Não mexa** em `comum.py`, `pecas.py`, `gerar.py`, testes e docs: peça à sessão que coordena. Precisa de outra forma de chip, disco ou motor? Escreva no seu `<slug_>.py`.
+- **Não faça commit nem push**: a sessão que coordena confere cada bey contra as fotos e commita.
+- O gerador roda um Blender por vez e espera a vez sozinho. Não abra outro servidor: a porta 5000 já está no ar.
+- Nota do usuário esperada: 9 ou mais. Bey pela metade não é `terminar`.
+
 ## Arte original dos bit chips
 
-A arte real de cada chip só existe no PC do usuário (D-092). O `.glb` versionado leva um desenho nosso; se houver arte local, o jogo a põe por cima ao carregar (`trocarChip` em `src/render/bey-3d.js`).
+A arte real de cada chip só existe no PC do usuário (D-092). O `.glb` versionado leva um desenho nosso; se houver arte local, a prévia a põe por cima ao carregar (`trocarChip` em `src/render/bey-3d.js`).
 
 1. Recortar o adesivo num quadrado, com o círculo tocando as bordas e o nome embaixo: `assets-usuario/feras-bit/original/<chip>.png`. O nome é o do chip em `pesquisa-bakuten/pecas/bit-chip/`.
 2. `npm run art:feras-bit [-- <chip>]`: amplia 4× com o Real-ESRGAN (modelo de anime), recorta o círculo e grava `public/3d/chips/`, com o índice de qual bey usa qual chip. Sem o Real-ESRGAN, só amplia.
@@ -35,4 +67,5 @@ Há arte para os 39 chips, das 45 beys. As fontes são as fotos da Beyblade Wiki
 ## Estado
 
 - **Dragoon G**: pronta para a nota do usuário.
-- **Dranzer G**: fotos de todas as peças reunidas. Base e anel são azuis (a ficha da pesquisa diz base vermelha) e o Engine Gear é azul-claro. O anel e a base têm forma própria: `gerar.py` hoje só faz a geometria da Dragoon G e precisa separar o que é comum do que é de cada bey.
+- **Dranzer G**: pronta para a nota do usuário. Aproximações: o topo do motor e o miolo da base (peça desmontada) têm menos detalhe que o brinquedo, e os dentes da trava da base são mais rasos.
+- As outras 43: `npm run beys:fila`.

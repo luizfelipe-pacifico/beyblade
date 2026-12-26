@@ -3,21 +3,24 @@
 const VERDE = ['#5cb531', '#127a34'];
 const VERMELHO = ['#e8231f', '#b3131b'];
 const AMARELO = '#f6e21a';
-const rad = (g) => (g * Math.PI) / 180;
+export const rad = (g) => (g * Math.PI) / 180;
 const pts = (l) => l.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ');
-const poli = (l, fill, extra = '') => `<polygon points="${pts(l)}" fill="${fill}" ${extra}/>`;
+export const poli = (l, fill, extra = '') => `<polygon points="${pts(l)}" fill="${fill}" ${extra}/>`;
 
 // Wide technical letters as strokes in a 1 × 1 box, y down.
-const LETRAS = {
+export const LETRAS = {
   D: [[[0, 0], [0.8, 0], [1, 0.25], [1, 0.75], [0.8, 1], [0, 1], [0, 0.3]]],
   R: [[[0, 1], [0, 0.32]], [[0, 0], [1, 0], [1, 0.55], [0.25, 0.55]], [[0.55, 0.55], [1, 1]]],
   A: [[[0, 1], [0.55, 0], [1, 0], [1, 1]], [[0.35, 0.66], [1, 0.66]]],
   G: [[[1, 0], [0.15, 0], [0, 0.2], [0, 1], [1, 1], [1, 0.5], [0.5, 0.5]]],
   O: [[[0.1, 0], [1, 0], [1, 0.9], [0.9, 1], [0, 1], [0, 0.1], [0.1, 0]]],
   N: [[[0, 1], [0, 0], [1, 1], [1, 0]]],
+  Z: [[[0, 0], [1, 0], [0, 1], [1, 1]]],
+  E: [[[1, 0], [0, 0], [0, 1], [1, 1]], [[0, 0.5], [0.85, 0.5]]],
+  '-': [[[0.1, 0.5], [0.9, 0.5]]],
 };
 // ドラグーン, katakana in strokes.
-const KANA = [
+export const KANA = [
   [[[0.3, 0], [0.3, 1]], [[0.3, 0.35], [0.8, 0.6]], [[0.65, 0.05], [0.72, 0.22]], [[0.85, 0], [0.92, 0.17]]],
   [[[0.15, 0.08], [0.85, 0.08]], [[0.05, 0.38], [0.95, 0.38], [0.8, 0.75], [0.35, 1]]],
   [[[0.35, 0], [0.05, 0.45]], [[0.3, 0.2], [0.8, 0.2], [0.65, 0.7], [0.2, 1]], [[0.8, 0], [0.86, 0.12]], [[0.95, 0], [1, 0.1]]],
@@ -26,7 +29,7 @@ const KANA = [
 ];
 
 // Text bent over an arc, top outward and read clockwise. The last letter may be larger.
-function arco(glifos, { centro: [cx, cy], raio, angulo, abertura, altura, traco, ultima = 1, italico = 0.22, folga = 0.32 }) {
+export function arco(glifos, { centro: [cx, cy], raio, angulo, abertura, altura, traco, ultima = 1, cor = '#fff', italico = 0.22, folga = 0.32 }) {
   const larguras = glifos.map((_, i) => (i === glifos.length - 1 ? ultima : 1));
   const total = larguras.reduce((a, b) => a + b, 0) + folga * (glifos.length - 1);
   const passo = abertura / total;
@@ -41,7 +44,7 @@ function arco(glifos, { centro: [cx, cy], raio, angulo, abertura, altura, traco,
         const r = raio - altura / 2 + altura * (1 - v) * k;
         return [cx + Math.cos(a) * r, cy - Math.sin(a) * r];
       });
-      saida.push(`<polyline points="${pts(l)}" fill="none" stroke="#fff" stroke-width="${(traco * (k > 1 ? 1.2 : 1)).toFixed(2)}" stroke-linejoin="miter"/>`);
+      saida.push(`<polyline points="${pts(l)}" fill="none" stroke="${cor}" stroke-width="${(traco * (k > 1 ? 1.2 : 1)).toFixed(2)}" stroke-linejoin="miter"/>`);
     }
     x += k + folga;
   });
@@ -55,18 +58,18 @@ const CABECA = [
   [[0.0, -0.05], [0.18, -0.2], [0.42, -0.16], [0.36, 0.04], [0.12, 0.1]],
 ];
 const VOO = [[[-1, 0.42], [-0.62, 0.02], [-0.22, -0.16], [-0.3, -0.36], [-0.12, -0.26], [-0.02, -0.5], [0.08, -0.24], [0.26, -0.34], [0.2, -0.12], [0.6, 0], [1, 0.42], [0.5, 0.16], [0.16, 0.1], [0.24, 0.24], [0.62, 0.6], [0.1, 0.32], [-0.02, 0.18], [-0.14, 0.3], [-0.14, 0.06], [-0.5, 0.14]]];
-function marca(forma, [cx, cy], raio, giro) {
+export function marca(forma, [cx, cy], raio, giro) {
   const c = Math.cos(rad(giro)), s = Math.sin(rad(giro));
   const d = forma.map((l) => `M${pts(l.map(([x, y]) => [cx + (x * c + y * s) * raio, cy + (-x * s + y * c) * raio])).replaceAll(' ', 'L')}Z`).join('');
   return `<path d="${d}" fill="#fff" fill-rule="evenodd"/>`;
 }
 
-const radial = (id, [cx, cy], r0, r1, [fora, dentro]) => `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${r1}"><stop offset="${r0 / r1}" stop-color="${dentro}"/><stop offset="1" stop-color="${fora}"/></radialGradient>`;
+export const radial = (id, [cx, cy], r0, r1, [fora, dentro]) => `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${r1}"><stop offset="${r0 / r1}" stop-color="${dentro}"/><stop offset="1" stop-color="${fora}"/></radialGradient>`;
 // Everything appears twice, half a turn apart.
-const duas = (corpo, [cx, cy]) => `${corpo}<g transform="rotate(180 ${cx} ${cy})">${corpo}</g>`;
-const svg = ([cx, cy], meio, lado, fundo, corpo) => `<svg xmlns="http://www.w3.org/2000/svg" width="${lado}" height="${lado}" viewBox="${cx - meio} ${cy - meio} ${2 * meio} ${2 * meio}"><rect x="${cx - meio}" y="${cy - meio}" width="${2 * meio}" height="${2 * meio}" fill="${fundo}"/>${corpo}</svg>`;
+export const duas = (corpo, [cx, cy]) => `${corpo}<g transform="rotate(180 ${cx} ${cy})">${corpo}</g>`;
+export const svg = ([cx, cy], meio, lado, fundo, corpo) => `<svg xmlns="http://www.w3.org/2000/svg" width="${lado}" height="${lado}" viewBox="${cx - meio} ${cy - meio} ${2 * meio} ${2 * meio}"><rect x="${cx - meio}" y="${cy - meio}" width="${2 * meio}" height="${2 * meio}" fill="${fundo}"/>${corpo}</svg>`;
 // A wider stroke of the same colour: the die cut never shows a gap at the edge.
-const sangria = (fill) => `stroke="${fill}" stroke-width="5" stroke-linejoin="round"`;
+export const sangria = (fill) => `stroke="${fill}" stroke-width="5" stroke-linejoin="round"`;
 
 export function adesivoAnel({ anel: { centro, adesivos, letreiros, dragoes } }) {
   const defs = `<defs>${radial('v', centro, 200, 350, VERDE)}${radial('r', centro, 200, 330, VERMELHO)}</defs>`;
@@ -89,13 +92,13 @@ export function adesivoBase({ base: b }) {
 }
 
 // `dragao`: the project's own drawing (pesquisa-bakuten/feras-bit/dragoon/idle.svg), in the toy's colours.
-export function adesivoChip(dragao) {
+export function adesivoChip(dragao, { aro = '#17883a', kana = KANA } = {}) {
   const zigue = Array.from({ length: 96 }, (_, i) => [i, i % 24 < 3 || (i % 24 > 11 && i % 24 < 14) ? 86 : 97]).map(([i, r]) => [Math.cos((i * Math.PI) / 48) * r, Math.sin((i * Math.PI) / 48) * r]);
-  const corpo = `<circle r="130" fill="#17883a"/>${poli(zigue, '#f7d90f', 'stroke="#12170f" stroke-width="5"')}`
+  const corpo = `<circle r="130" fill="${aro}"/>${poli(zigue, '#f7d90f', 'stroke="#12170f" stroke-width="5"')}`
     + `<image href="data:image/png;base64,${dragao.toString('base64')}" x="-98" y="-106" width="196" height="196"/>`
     // Read from below the chip, so the arc runs the other way: the letters are turned half a turn.
-    + `<g transform="translate(0 111)">${KANA.map((g, i) => g.map((t) => `<polyline points="${pts(t.map(([x, y]) => [(i - 2.5) * 15 + x * 12, (y - 0.5) * 13 - Math.abs(i - 2) ** 2 * 1.6]))}" fill="none" stroke="#fff" stroke-width="2.6"/>`).join('')).join('')}</g>`;
-  return svg([0, 0], 128, 1024, '#17883a', corpo);
+    + `<g transform="translate(0 111)">${kana.map((g, i) => g.map((t) => `<polyline points="${pts(t.map(([x, y]) => [(i - 2.5) * 15 + x * 12, (y - 0.5) * 13 - Math.abs(i - 2) ** 2 * 1.6]))}" fill="none" stroke="#fff" stroke-width="2.6"/>`).join('')).join('')}</g>`;
+  return svg([0, 0], 128, 1024, aro, corpo);
 }
 
 export function adesivoMotor() {
@@ -107,7 +110,7 @@ export function adesivoMotor() {
     + texto('ENGINE GEAR', 2, 10.5) + texto('LEFT SPIN', 58, 10));
 }
 const EXTRA = {
-  E: [[[1, 0], [0, 0], [0, 1], [1, 1]], [[0, 0.5], [0.85, 0.5]]], I: [[[0.5, 0], [0.5, 1]]], L: [[[0, 0], [0, 1], [1, 1]]],
+  I: [[[0.5, 0], [0.5, 1]]], L: [[[0, 0], [0, 1], [1, 1]]],
   F: [[[1, 0], [0, 0], [0, 1]], [[0, 0.5], [0.8, 0.5]]], T: [[[0, 0], [1, 0]], [[0.5, 0], [0.5, 1]]],
   S: [[[1, 0], [0, 0], [0, 0.5], [1, 0.5], [1, 1], [0, 1]]], P: [[[0, 1], [0, 0], [1, 0], [1, 0.55], [0, 0.55]]],
 };
@@ -119,3 +122,10 @@ export function dragaoDoChip(svgTexto) {
   for (const id of ['aura', 'wind-back', 'wind-front', 'particles']) s = s.replace(`<g id="${id}"`, `<g id="${id}" display="none"`);
   return s;
 }
+
+// Each bey: { fera: sheet of the project's own drawing, ajuste: its colours on the toy, adesivos(ficha, art) }.
+export default {
+  fera: 'dragoon',
+  ajuste: dragaoDoChip,
+  adesivos: (ficha, arte) => ({ anel: adesivoAnel(ficha), base: adesivoBase(ficha), chip: adesivoChip(arte), motor: adesivoMotor() }),
+};

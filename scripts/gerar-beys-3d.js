@@ -4,10 +4,10 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import sharp from 'sharp';
-import { adesivoAnel, adesivoBase, adesivoChip, adesivoMotor, dragaoDoChip } from './lib/adesivos-bey.js';
 import { candidatosBlender } from './lib/blender.js';
+import { travar } from './lib/trava.js';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pasta = join(raiz, 'scripts', 'blender', 'beys');
@@ -21,16 +21,22 @@ const blender = candidatosBlender({ env: process.env, home: homedir(), platform:
   .find((c) => spawnSync(c, ['--version']).status === 0);
 if (!blender) throw new Error('Blender não encontrado (docs/arte/ART.md)');
 
+// Sessions working in parallel take turns (D-093).
+const soltar = travar(join(raiz, 'assets', '3d', 'beys', '.trava'), { aviso: (pid) => console.log(`Esperando outro gerador (processo ${pid})...`) });
+process.on('exit', soltar);
 for (const slug of fichas) {
   const ficha = JSON.parse(readFileSync(join(pasta, `${slug}.json`), 'utf8'));
   const saida = join(raiz, 'assets', '3d', 'beys', slug);
   mkdirSync(saida, { recursive: true });
-  const dragao = await sharp(Buffer.from(dragaoDoChip(readFileSync(join(raiz, 'pesquisa-bakuten/feras-bit/dragoon/idle.svg'), 'utf8'))), { density: 144 }).resize(900).png().toBuffer();
-  const adesivos = { anel: adesivoAnel(ficha), base: adesivoBase(ficha), chip: adesivoChip(dragao), motor: adesivoMotor() };
+  // Stickers of this bey: scripts/lib/adesivos-<slug>.js, or the Dragoon G ones (adesivos-bey.js).
+  const proprio = join(raiz, 'scripts', 'lib', `adesivos-${slug}.js`);
+  const { default: bey } = await import(existsSync(proprio) ? pathToFileURL(proprio).href : './lib/adesivos-bey.js');
+  const fera = readFileSync(join(raiz, 'pesquisa-bakuten', 'feras-bit', bey.fera, 'idle.svg'), 'utf8');
+  const adesivos = bey.adesivos(ficha, await sharp(Buffer.from(bey.ajuste(fera)), { density: 144 }).resize(900).png().toBuffer());
   for (const [nome, svg] of Object.entries(adesivos)) await sharp(Buffer.from(svg)).png().toFile(join(saida, `adesivo-${nome}.png`));
   const r = spawnSync(blender, ['-b', '--python-exit-code', '1', '--python', join(pasta, 'gerar.py'), '--', slug, saida, ...process.argv.slice(3)], { encoding: 'utf8', maxBuffer: 1e8 });
   for (const l of `${r.stdout}\n${r.stderr}`.split('\n')) if (/^(PECA|EXPORTADO|RENDER)|Error|Traceback|File .*beys/.test(l)) console.log(`  ${slug}: ${l}`);
   if (r.status !== 0) process.exit(1);
 }
-const o = spawnSync(process.execPath, [join(raiz, 'scripts', 'otimizar-3d.js'), 'beys'], { stdio: 'inherit' });
+const o = spawnSync(process.execPath, [join(raiz, 'scripts', 'otimizar-3d.js'), 'beys', ...(pedido ? [pedido] : [])], { stdio: 'inherit' });
 process.exit(o.status ?? 1);
