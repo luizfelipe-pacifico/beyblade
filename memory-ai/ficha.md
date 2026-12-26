@@ -90,6 +90,7 @@ Quem confere é `scripts/lib/ficha-3d.js`. "Piloto" é o valor de `base-3d.json`
 | `traje.abertura.vivo` | Metros da borda colorida (cor `faixa`) ao longo da abertura, cortada no próprio pano |
 | `traje.calcado: 'alpargata'` | Sapatilha baixa, com o peito do pé à mostra |
 | `traje.gola.fecha`, `decote` | Gola rente; decote rasgado cortado no próprio pano |
+| `traje.aplicacoes[].liso` | `true`: a peça tem forma própria e não copia as rugas do pano (laço do Lee) |
 | `traje.friso_cava_fora` | Metros (0,006) que o friso da cava fica para fora do ombro |
 | `traje.friso_cava`, `barriga`, `canela_nua`, `colar` | Friso da cava em metros; pele na cintura sob a camisa curta; canela sem legging; colar (`sai`: metros para fora da pele) |
 | `traje.calcado: 'velcro'`, `lancador: 'sino'` | Tira larga de velcro; lançador em forma de sino do Daichi |

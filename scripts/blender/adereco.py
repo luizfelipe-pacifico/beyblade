@@ -137,24 +137,58 @@ def lancador_sino(bey):
 
 
 def friso_da_cava(co, ctx, osso, largura, fora=0.006):
-    """Even band around each armhole, lying on the cloth (`traje.friso_cava`, meters): the cut of the mesh alone was jagged."""
+    """Even band around each armhole (`traje.friso_cava`, meters): one closed ring with a round of its own. Drawn along the
+    cloth it turned with every fold and stopped at the armpit. The cloth ends under it: what passed it becomes skin."""
+    passos = 40
+    me = co.corpo.data
+    pele, pano = (me.materials.find(n) for n in ('pele', 'jaqueta'))
+    linha = me.materials.find('contorno')
     for lado, s in (('l', 1), ('r', -1)):
         a = osso(f'upperarm_{lado}')[0]
         centro = a + Vector((s * fora, 0, -0.012))
-        acertos = []
-        for g in range(0, 361, 12):
-            c_, s_ = math.cos(math.radians(g)), math.sin(math.radians(g))
-            h = co.de_dentro(centro, Vector((-s * 0.12 * c_, s_, c_)).normalized(), 0.075)
-            if h[0] is not None:
-                acertos.append(h)
-        # Even and over the cut: the hits are smoothed as a ring and raised off the cloth.
-        n = len(acertos) - 1
-        raios = [(h[0] - centro).length for h in acertos[:n]]
-        raios = [max(raios[(k + d) % n] for d in (-2, -1, 0, 1, 2)) for k in range(n)]  # over every fold, then even
-        for _ in range(5):
-            raios = [(raios[k - 1] + 2 * raios[k] + raios[(k + 1) % n]) / 4 for k in range(n)]
-        anel = [(centro + (h[0] - centro).normalized() * (raios[k % n] + 0.007), *h[1:]) for k, h in enumerate(acertos)]
-        co.traco(f'friso_cava{s}', anel, largura, 'manga', False)
+        eixo = Vector((s, 0, 0.12)).normalized()
+        dirs = [Vector((-s * 0.12 * math.cos(g), math.sin(g), math.cos(g))).normalized() for g in (2 * math.pi * k / passos for k in range(passos))]
+        # The widest of the two edges and the middle of the band, so that nothing comes through it.
+        raios = []
+        for d in dirs:
+            hs = [co.de_dentro(centro + eixo * k * largura / 2, d, 0.085)[0] for k in (-1, 0, 1)]
+            rs = [(h - centro - eixo * k * largura / 2).length for h, k in zip(hs, (-1, 0, 1)) if h is not None]
+            raios.append(max(rs) if rs else None)
+        achados = sorted(r for r in raios if r is not None)
+        if len(achados) < passos / 2:
+            print(f'FRISO DA CAVA {lado}: sem pano')
+            continue
+        teto = achados[len(achados) // 2] * 1.25  # in the armpit the ray runs down the trunk
+        raios = [min(r, teto) if r is not None else teto for r in raios]
+        raios = [max(raios[(k + d) % passos] for d in (-1, 0, 1)) for k in range(passos)]
+        for _ in range(8):
+            raios = [(raios[k - 1] + 2 * raios[k] + raios[(k + 1) % passos]) / 4 for k in range(passos)]
+        for p in me.polygons:
+            d = p.center - centro
+            ao_longo = d.dot(eixo)
+            if d.length > teto + 0.03 or p.material_index not in (pele, pano, linha):
+                continue
+            if ao_longo > 0 and p.material_index in (pano, linha):
+                p.material_index = pele
+            elif -0.06 < ao_longo <= 0 and p.material_index in (pele, linha) and (ao_longo > -largura / 2 or (d - eixo * ao_longo).length < teto):  # all that is inside the ring
+                p.material_index = pano
+        bm, donos, aneis = bmesh.new(), [], []
+        for k, alto in ((-0.5, 0.0), (-0.45, 0.004), (0.45, 0.004), (0.5, 0.0)):  # the edges fold down to the cloth
+            anel = []
+            for d, r in zip(dirs, raios):
+                p = centro + eixo * k * largura + d * (r + alto)
+                q = co.bvh.find_nearest(p)
+                donos.append(co.dono(q[2], q[0]))
+                anel.append(bm.verts.new(p))
+            aneis.append(anel)
+        for x, y in zip(aneis, aneis[1:]):
+            for k in range(passos):
+                f = bm.faces.new((x[k], y[k], y[(k + 1) % passos], x[(k + 1) % passos]))
+                f.smooth = True
+                f.normal_update()
+                if f.normal.dot(dirs[k]) < 0:
+                    f.normal_flip()
+        co.pesar(co.sair(f'friso_cava{s}', bm, 'manga'), donos)
 
 
 def tapar_nuca(corpo, pescoco, W):

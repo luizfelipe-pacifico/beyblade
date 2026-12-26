@@ -779,6 +779,12 @@ def vestir_por_cima(co, ctx, traje, W):
                     x, z = u * w, v * a['h'] - a.get('bico', 0) * a['h'] * (0.5 - abs(u)) * (v < -0.49)
                     linha.append(co.reto(s * a['x'] + x * math.cos(g) - z * math.sin(g), hem + a['z'] + x * math.sin(g) + z * math.cos(g), 1 if a.get('atras') else -1))
                 linhas.append(linha)
+            if a.get('liso') and all(h[0] is not None for l in linhas for h in l):
+                # A knot has a round of its own: with every wrinkle of the cloth under it, the bow came out in crumbs.
+                fundo = [min(l[k][0].y for l in linhas) for k in range(9)]
+                for _ in range(3):
+                    fundo = [(fundo[max(0, k - 1)] + 2 * fundo[k] + fundo[min(8, k + 1)]) / 4 for k in range(9)]
+                linhas = [[(Vector((h[0].x, fundo[k], h[0].z)), Vector((0, -1, 0)), *h[2:]) for k, h in enumerate(l)] for l in linhas]
             co.retalho(f'aplica{i}{s}', linhas, a.get('alto', 0.003), a['cor'])
             if a.get('linha'):  # drawn outline, as on the anime sheet
                 beira = linhas[0] + [l[-1] for l in linhas[1:]] + linhas[-1][-2::-1] + [l[0] for l in linhas[-2::-1]]

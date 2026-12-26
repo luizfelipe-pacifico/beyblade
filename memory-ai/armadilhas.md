@@ -57,3 +57,4 @@
 - **Dois Blenders ao mesmo tempo:** com 5,5 GB livres, o segundo ainda acabou com a memória e o kernel matou o Chrome do usuário. Com o Chrome e o Electron abertos, um por vez.
 - **Casca do cabelo sem luz no corpo de prévia:** duas cores iguais são fundidas pelo otimizador, e fica o nome da primeira (`sobrancelha`, que não recebe luz). Cor padrão derivada de outra sai um passo diferente.
 - **Prova com uma falha conhecida (26/12):** "an open jacket ends by the neck" acusa um degrau de 3 mm de cada lado da gola da `prova-alta`, que já existia antes da D-131. Falta corrigir no corte da gola (`tirar_cabeca`), não no teste.
+- **Faixa em volta da cava torta ou interrompida:** `co.traco` segue cada dobra e para na axila. Faixa fechada é um anel com raio próprio, e o pano por baixo é repintado até ele (`friso_da_cava`).

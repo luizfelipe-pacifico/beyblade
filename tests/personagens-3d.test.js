@@ -1469,3 +1469,20 @@ test('a long coat has one layer of cloth: its halves crossed in the middle and o
     }
   }
 });
+
+test('the band around the armhole is one closed ring of even width (D-131)', async () => {
+  // Regression: drawn along the cloth it turned with the folds and stopped at the armpit, in torn pieces of white.
+  if (!process.env.MODELOS_3D) return;
+  const { lerModelo } = await import('../scripts/lib/rosto-medidas.js');
+  const { partes, juntas } = await lerModelo(`${PUBLICO}/3d/personagens/prova-casaco.glb`);
+  for (const [l, s] of [['l', 1], ['r', -1]]) {
+    const o = juntas[`upperarm_${l}`];
+    const centro = { x: o.x + s * 0.024, y: o.y - 0.012 };
+    const faixa = partes.filter((p) => p.material === 'manga' && p.tri.every((v) => Math.hypot(v.x - centro.x, v.y - centro.y, v.z - o.z) < 0.16)).flatMap(({ tri }) => tri);
+    assert.ok(faixa.length, `${l}: no band`);
+    const setores = new Set(faixa.map((v) => Math.floor(((Math.atan2(v.z - o.z, v.y - centro.y) + Math.PI) / (2 * Math.PI)) * 11.999)));
+    assert.equal(setores.size, 12, `${l}: the band covers ${setores.size} of 12 parts of the round`);
+    const larguras = faixa.map((v) => s * (v.x - centro.x) + 0.12 * (v.y - centro.y));
+    assert.ok(Math.max(...larguras) - Math.min(...larguras) < 0.036, `${l}: the band is ${((Math.max(...larguras) - Math.min(...larguras)) * 1000).toFixed(0)} mm wide`);
+  }
+});

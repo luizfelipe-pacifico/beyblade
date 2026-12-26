@@ -773,7 +773,9 @@
       "comprimento": 1
     },
     "traje": {
-      "manga": -0.42,
+      "manga": -1,
+      "friso_cava": 0.03,
+      "friso_cava_fora": 0.024,
       "bermuda": 0.25,
       "gola": {
         "altura": 1,
