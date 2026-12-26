@@ -15,6 +15,7 @@
     "build:research": "node scripts/build-research.js",
     "test": "node --test",
     "equipe": "node scripts/equipe.js",
+    "medir:rosto": "node scripts/medir-rosto.js",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "db:migrate": "prisma migrate dev",

@@ -25,3 +25,7 @@
 - Medida que o teste usa sai do modelo bom **e** do ruim, nunca de palpite. Prove que o teste falha no modelo antigo (`git show HEAD:public/3d/... > pasta/3d/...` e `MODELOS_3D=pasta`).
 - Página de referência que bloqueia leitura automática (403, captcha): abra no Chrome ou use outra fonte; não insista.
 - Python do Blender cria `__pycache__`: os scripts desligam isso; não versionar.
+- **Degrau em volta do braço em personagem baixo:** o cotovelo era suavizado num raio que segue a altura, mas o volume voltava num raio fixo de 7 cm (`detalhe.musculos`). Medida de corpo em metros sempre escala com `ombro.z / 1.215`.
+- **Pescoço solto por fora do tronco no `--corpo`:** a gola escondia a base larga do tubo. Sem roupa ele usa a base estreita dos decotes (`nu` em `acessorios`).
+- **Queixo comprido e em ponta:** `cranio.rosto` é a **altura** do olho ao queixo, não a largura do rosto. Meça na arte (centro do olho ao queixo) ÷ (largura do rosto) e divida por 0,775 (`euriprosopo`) ou 0,81 (`mesoprosopo`): Daichi 0,44 dá 0,57; Lee 0,5 dá 0,61. Encurtou o rosto? Suba `boca_sobe` e `queixo`.
+- Nota do Gemini pode parar de responder ao modelo: o Tala recebeu 7,2 quatro vezes seguidas, com cabelo, ombros e cores bem diferentes, e pedidos que se contradiziam (mechas mais perto, depois mais longe da testa). Com a nota parada, meça na arte: largura do cabelo e altura do olho em larguras de rosto, altura da testa, cabeças de altura. Na arte do Tala o corpo tem umas 5,5 cabeças, e o Gemini pedia 7.

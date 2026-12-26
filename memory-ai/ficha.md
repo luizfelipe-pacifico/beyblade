@@ -48,6 +48,7 @@ Quem confere é `scripts/lib/ficha-3d.js`. "Piloto" é o valor de `base-3d.json`
 | `rosto.marcas[].fina` | Marca grande que acompanha a bochecha; sem isso a pele atravessa |
 | `cranio.nariz` | Quanto o nariz salta: 1 é o do gerador, 0,55 é o do anime |
 | `cranio.maca`, `masseter`, `bochecha` | Osso da maçã, músculo do maxilar e bochecha cheia: rosto redondo de anime pede maçã e masseter baixos (0,2) e bochecha acima de 0,2 |
+| `rosto.olho_x` | Meio do olho, em meias larguras de rosto (0,52 = padrão, juntos; 0,6 no Ray). Confira com `npm run medir:rosto` (D-117) |
 | `cranio.boca_sobe` | Sobe a boca, e o nariz junto (0,16 no Tyson): rosto curto deixava a boca colada no queixo |
 | `rosto.boca` | Largura da boca (1 = padrão, 1,2 a 1,3 no anime); ossos e abertura acompanham |
 | `rosto.sobrancelha_compr`, `sobrancelha_largura` | Comprimento e grossura; no anime é maior (1,15 e 1,4) e colada no olho (`sobrancelha` perto de -0,12) |
@@ -58,6 +59,7 @@ Quem confere é `scripts/lib/ficha-3d.js`. "Piloto" é o valor de `base-3d.json`
 | `cranio.pescoco_fino` | Largura do pescoço acima dos ombros: 1 é o padrão, 0,76 no anime |
 | `porte.coxa`, `porte.panturrilha` | Volume do quadríceps e da panturrilha (1 = padrão); confira com `--corpo` (D-115) |
 | `porte.cintura` | Largura da cintura (1 = padrão, pouco mais fina que o peito) |
+| `cabelo.tranca.curva` | Balanço da trança comprida (0 = reta, 1 = curva em S) |
 | `rosto.dentes` | Quanto dos dentes aparece com a boca aberta (1 é tudo, 0,45 no Tyson); a língua ocupa o resto |
 | `traje.aplicacoes[].linha` | Cor do contorno desenhado em volta do bolso ou da aba |
 | `traje.mangas_de_cor`, `raglan` | Manga na cor `manga`, cortada na junta do ombro. `raglan` (0,062 m do centro) leva a manga até a gola, como no Max |

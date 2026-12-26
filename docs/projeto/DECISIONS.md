@@ -15,6 +15,19 @@ Formato:
 
 ---
 
+## D-117: distorção do rosto se mede com régua de desenho; ferramenta melhor pode entrar
+
+- Data: 2026-12-26
+- Status: Aceita (complementa a D-111 e a D-116)
+- Contexto: o usuário pediu para usar ferramentas melhores sempre que derem mais rapidez, qualidade e consistência, e para achar distorções do rosto com termos de desenho (terços, espaço que cada parte ocupa). O Gemini deu a mesma nota a rostos diferentes (Ray 5,5 duas vezes, Tala 7,2 quatro vezes) e pedidos que se contradizem.
+- Decisão:
+  - `npm run medir:rosto -- <slug> [--corpo]` lê o `.glb` e mostra linha dos olhos, nariz, boca, terços, largura de um olho, espaço entre os olhos, boca, maxilar e queixo, contra o anime e contra o cânone (Loomis e cinco olhos);
+  - a medida vem **antes** da nota: primeiro o rosto fica dentro da folga do anime, depois vai ao Gemini;
+  - o cânone é a pessoa média e só informa; quem manda é o desenho do personagem. A medida do anime entra em `scripts/blender/rosto-referencia.json` só com arte de frente e queixo à mostra; sem ela, não se inventa número;
+  - ferramenta nova entra sem pedir licença ao usuário quando resolve um defeito medido, roda neste PC e a licença permite; justifique em `docs/tecnico/SECURITY.md`.
+- Ferramentas avaliadas: VRoid Studio (licença permite, mas não achamos versão para Linux nem uso por comando), CharMorph (corpo realista, o MPFB já faz isso), Cloth Lab (livre, a avaliar na etapa da roupa), detector de rosto de anime `hysts/anime-face-detector` (MIT, mas mede imagem; no modelo a leitura direta é exata). Gerador de 3D por imagem rodando aqui: descartado, o PC só tem GPU integrada.
+- Consequências: a posição dos olhos deixou de ser fixa (`rosto.olho_x`). No Ray a boca estava a 82% do caminho entre os olhos e o queixo (62% no anime) e os olhos a meio olho de distância (quase um no anime).
+
 ## D-116: a imagem de referência das análises passa a ser o 3D realista
 
 - Data: 2026-12-26

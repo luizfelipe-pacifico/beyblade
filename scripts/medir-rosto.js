@@ -1,0 +1,23 @@
+// `npm run medir:rosto -- <slug> [--corpo]`: the face in the terms of drawing, against the anime and the canon (D-117).
+import { access, readFile } from 'node:fs/promises';
+import { cabecaDoModelo, compararRosto, medirRosto } from './lib/rosto-medidas.js';
+
+const raiz = new URL('..', import.meta.url).pathname;
+const slugs = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const referencias = JSON.parse(await readFile(`${raiz}scripts/blender/rosto-referencia.json`, 'utf8'));
+const existe = (f) => access(f).then(() => true, () => false);
+if (!slugs.length || slugs.some((s) => !/^[a-z0-9-]+$/.test(s))) {
+  console.error('Uso: npm run medir:rosto -- <slug> [--corpo]');
+  process.exit(1);
+}
+for (const slug of slugs) {
+  const pastas = process.argv.includes('--corpo') ? ['corpos'] : ['personagens', 'elenco', 'corpos'];
+  const arquivos = pastas.map((p) => `${raiz}public/3d/${p}/${slug}.glb`);
+  let arquivo;
+  for (const f of arquivos) if (!arquivo && (await existe(f))) arquivo = f;
+  if (!arquivo) { console.error(`${slug}: modelo não encontrado`); process.exitCode = 1; continue; }
+  const linhas = compararRosto(medirRosto(await cabecaDoModelo(arquivo)), referencias[slug]);
+  const n = (v) => v.toFixed(2).padStart(6);
+  console.log(`\n${slug} (${arquivo.replace(raiz, '')})\n  nosso  anime cânone`);
+  for (const l of linhas) console.log(` ${n(l.valor)} ${l.doAnime ? n(l.alvo) : '     -'} ${n(l.canone)}  ${l.destoa ? 'DESTOA ' : '       '}${l.nome}`);
+}

@@ -330,7 +330,8 @@ def musculos(bm, osso, regiao, ctx):
     # The fold of the elbow: each half was pushed out along its own bone, and a ledge showed where they met.
     for l in 'lr':
         meio = ctx['osso'](f'lowerarm_{l}')[0]
-        perto = [v for v in mover if (v.co - meio).length < 0.07 * ctx['osso']('upperarm_l')[0].z / 1.215 and v.link_faces and all(regiao(f) == 'pele' for f in v.link_faces)]
+        raio = 0.07 * ctx['osso']('upperarm_l')[0].z / 1.215  # the same reach below, or a short body gets a ledge on the arm
+        perto = [v for v in mover if (v.co - meio).length < raio and v.link_faces and all(regiao(f) == 'pele' for f in v.link_faces)]
         if perto:
             antes = sum(((v.co - meio).length for v in perto)) / len(perto)
             for _ in range(5):
@@ -338,7 +339,7 @@ def musculos(bm, osso, regiao, ctx):
             depois = sum(((v.co - meio).length for v in perto)) / len(perto)
             for v in perto:  # smoothing shrinks it: the volume comes back, fading out at the edge
                 d = v.co - meio
-                v.co = meio + d * (1 + (antes / depois * 1.29 - 1) * max(0.0, 1 - (d.length / 0.07) ** 4))
+                v.co = meio + d * (1 + (antes / depois * (1 + 0.29 * min(1.0, ctx['porte']['definicao'])) - 1) * max(0.0, 1 - (d.length / raio) ** 4))
             print(f'COTOVELO {l}: {len(perto)} pontos, {antes * 1000:.1f} para {sum(((v.co - meio).length for v in perto)) / len(perto) * 1000:.1f} mm')
     # Torso, under a loose shirt: broad chest without a groove, collarbones, and a back in a V.
     alto, baixo_ = ctx['osso']('neck_01')[0].z, ctx['barra_jaqueta']

@@ -1,0 +1,44 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { MEDIDAS, compararRosto, medirRosto } from '../scripts/lib/rosto-medidas.js';
+
+const v = (x, y, z = 0, osso = 'head') => ({ x, y, z, osso });
+const quadro = (material, x0, x1, y0, y1, osso) => [
+  { material, tri: [v(x0, y0, 0, osso), v(x1, y0, 0, osso), v(x1, y1, 0, osso)] },
+  { material, tri: [v(x0, y0, 0, osso), v(x1, y1, 0, osso), v(x0, y1, 0, osso)] },
+];
+// A square face, 2 wide: crown at 2, eyes at 1, chin at 0.
+const rosto = (boca) => [
+  ...quadro('pele', -1, 1, 0, 2), ...quadro('raspado', -1, 1, 0.5, 2),
+  ...quadro('raspado', 0.2, 0.6, 1.25, 1.35, 'face_sobrancelha_l'),
+  ...quadro('olho', 0.2, 0.6, 0.9, 1.1), ...quadro('olho', -0.6, -0.2, 0.9, 1.1),
+  ...quadro('pele_sombra', -0.1, 0.1, 0.55, 0.59), ...quadro('boca', -0.3, 0.3, boca - 0.01, boca + 0.01),
+];
+
+test('the face is measured in the terms of drawing: thirds, five eyes and the eye line', () => {
+  const m = medirRosto(rosto(0.38));
+  const perto = (a, b) => assert.ok(Math.abs(a - b) < 0.01, `${a} is not ${b}`);
+  perto(m.linha_dos_olhos, 0.5);
+  perto(m.nariz, 0.43);
+  perto(m.boca, 0.62);
+  perto(m.olho, 0.2);
+  perto(m.entre_olhos, 1);
+  perto(m.largura_boca, 0.3);
+  perto(m.maxilar, 1);
+});
+
+test('a mouth sitting on the chin is out of the drawing, and the canon alone only informs', () => {
+  // Regression: Ray had the mouth at 82% of the way from the eyes to the chin; the reviewer only said "short chin".
+  const boca = (referencia) => compararRosto(medirRosto(rosto(0.18)), referencia).find((l) => l.chave === 'boca');
+  assert.equal(boca({ boca: 0.62 }).destoa, true);
+  assert.equal(boca().destoa, false);
+  assert.equal(compararRosto(medirRosto(rosto(0.38)), { boca: 0.62 }).find((l) => l.chave === 'boca').destoa, false);
+});
+
+test('the measures taken from the anime use known names and sane shares', async () => {
+  const fichas = JSON.parse(await readFile(new URL('../scripts/blender/rosto-referencia.json', import.meta.url), 'utf8'));
+  for (const [slug, medidas] of Object.entries(fichas)) {
+    for (const [chave, valor] of Object.entries(medidas)) assert.ok(chave in MEDIDAS && valor > 0 && valor < 2, `${slug}: ${chave} ${valor}`);
+  }
+});

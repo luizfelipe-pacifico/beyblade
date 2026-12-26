@@ -41,6 +41,7 @@ No limite de anexos do ChatGPT, siga este mesmo ciclo no Gemini e anote na nota 
 1. Procure na aba Imagens do Google "beyblade <nome> 3D render character" (ArtStation, figuras, esculturas). A busca de texto não acha.
 2. Em conversa nova no Gemini, envie uma imagem realista e duas do nosso modelo (corpo e rosto).
 3. Pergunte o que falta para a modelagem ficar mais real: caimento e dobras da roupa, tamanho dos braços, músculos, mechas, dentes e acessórios. Pergunte sempre também a proporção da cabeça com o corpo (rostos do queixo ao calcanhar, ombros em larguras de rosto) e o formato do crânio, do rosto, do maxilar, da bochecha e do queixo (D-111). Pergunte também que detalhes e texturas faltam (D-114) e se a boca aberta está grande demais (D-113). Peça medidas.
+   **Antes de enviar:** `npm run medir:rosto -- <slug> --corpo` sem nenhum DESTOA (D-117). Nota parada ou pedido que se contradiz: volte à régua, não à opinião.
 4. Ajuste para ficar muito fiel ao realista em volume e caimento, sem trocar peça, cor ou penteado do anime.
 5. Gere, confira no Chrome e envie de novo ao Gemini. Repita, anotando nota, avaliador e o que mudou.
 

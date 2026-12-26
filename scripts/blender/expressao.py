@@ -126,8 +126,8 @@ def ossos(rosto):
     p = lambda x, y, z: c + Vector((x, y, z)) * W
     soltos.osso('face_mandibula', 'head', p(0, 0.05, -0.5), p(0, rosto.frente_y * 0.85, -1.05))
     for s, l in ((1, 'l'), (-1, 'r')):
-        canto, sobr = rosto.frente(s * CANTO * rosto.boca, BOCA + rosto.sobe), rosto.frente(s * 0.54, 0.4)
-        olho = rosto.frente(s * 0.51, -0.02)
+        canto, sobr = rosto.frente(s * CANTO * rosto.boca, BOCA + rosto.sobe), rosto.frente(s * (rosto.olho_x + 0.02), 0.4)
+        olho = rosto.frente(s * (rosto.olho_x - 0.01), -0.02)
         soltos.osso(f'face_olhar_{l}', 'head', olho, olho + Vector((0, 0, 0.1 * W)))
         soltos.osso(f'face_canto_{l}', 'head', canto, canto + Vector((0, 0, 0.1 * W)))
         soltos.osso(f'face_sobrancelha_{l}', 'head', sobr, sobr + Vector((0, 0, 0.1 * W)))

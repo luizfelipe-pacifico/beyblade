@@ -824,7 +824,8 @@ def tranca(rosto, corpo_y, cfg, tubo, mecha, por):
     c, W = rosto.c, rosto.W
     a = c + Vector((0, rosto.tras * 0.95 * W, -0.75 * W))
     fim = cfg.get('fim', 0.5)
-    pts = [Vector((0.02 * math.sin(t * 5), a.y + 0.035 + 0.085 * suave(t * 3) + 0.02 * math.sin(t * 4), a.z + (fim - a.z) * t)) for t in (i / 22 for i in range(23))]
+    curva = cfg.get('curva', 0)  # how much it swings: a straight one looks like a stiff cable
+    pts = [Vector((0.02 * math.sin(t * 5) + 0.05 * curva * math.sin(t * 6.3) * suave(t * 2), a.y + 0.035 + 0.085 * suave(t * 3) + 0.02 * math.sin(t * 4) + 0.045 * curva * suave(t * 1.3 - 0.3) * t, a.z + (fim - a.z) * t)) for t in (i / 22 for i in range(23))]
     if cfg.get('tramada'):  # three strands that cross, about one crossing every 35 mm
         r = cfg.get('raio', 0.0115)
         comp = sum((q - p).length for p, q in zip(pts, pts[1:]))

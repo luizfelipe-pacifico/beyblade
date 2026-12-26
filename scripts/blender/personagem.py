@@ -1452,7 +1452,10 @@ def tubo(pontos, raio, lados=6, achatar=1.0):
     for i, p in enumerate(pontos):
         d = (pontos[min(len(pontos) - 1, i + 1)] - pontos[max(0, i - 1)]).normalized()
         u = d.cross(Vector((0, 0, 1)))
+        if aneis and achatar == 1.0:  # a round cord carries its frame along: a hanging one crossed the vertical, turned at once and pinched
+            u = antes - d * antes.dot(d)
         u = (u if u.length > 1e-3 else Vector((1, 0, 0))).normalized()
+        antes = u
         w = d.cross(u)
         aneis.append([bm.verts.new(p + (u * math.cos(a) + w * math.sin(a) * achatar) * raio) for a in (2 * math.pi * k / lados for k in range(lados))])
     for a, b in zip(aneis, aneis[1:]):
@@ -1754,6 +1757,7 @@ def acessorios(corpo, rig, cfg, mats, prop):
     queixo = ossos['upperarm_l'].head_local.z + q['pescoco']
     rosto = Cranio(Vector((0, pescoco.y + q['avanco'], 0)), altura, q, prop)
     rosto.boca = cfg.get('rosto', {}).get('boca', 1.0)  # width of the mouth
+    rosto.olho_x = cfg.get('rosto', {}).get('olho_x', 0.52)  # middle of the eye: the bones of the look and of the brow follow it
     rosto.dentes = cfg.get('rosto', {}).get('dentes', 1.0)  # how much of the teeth shows; the tongue takes the rest
     rosto.queixo_fica = 0.7  # how much of the opening the chin does not follow
     rosto.c.z = queixo + rosto.baixo * rosto.W
@@ -1786,10 +1790,11 @@ def acessorios(corpo, rig, cfg, mats, prop):
     # back half opens towards the top (nape and the muscle behind the ear) and meets the skull in one
     # shallow curve: the head must not end in a step over the neck.
     ini, fim = pescoco + Vector((0, 0, -0.045)), Vector((0, c.y + W * 0.16, c.z - W * 0.38))
+    nu = cfg.get('so_corpo')  # no collar to hide its base: it narrows and ends inside the trunk
     colunas = {  # by height along the neck: half width, then depth of the front and of the back
-        'rx': [(0, 0.5), (0.2, 0.62), (0.42, 0.73), (0.7, 0.71), (1, 0.72)] if cfg['traje']['gola'].get('decote') else [(0, 0.86), (0.2, 0.78), (0.42, 0.73), (0.7, 0.71), (1, 0.72)],
-        'ry': [(0, 0.25), (0.2, 0.42), (0.42, 0.62), (0.7, 0.64), (1, 0.66)] if cfg['traje']['gola'].get('decote') else [(0, 0.64), (0.2, 0.63), (0.42, 0.63), (0.7, 0.64), (1, 0.66)],
-        'ty': [(0, 0.42), (0.2, 0.5), (0.42, 0.63), (1, 0.68)] if cfg['traje']['gola'].get('fecha') else [(0, 0.66), (0.2, 0.65), (0.42, 0.65), (1, 0.68)]}
+        'rx': [(0, 0.5), (0.2, 0.62), (0.42, 0.73), (0.7, 0.71), (1, 0.72)] if nu or cfg['traje']['gola'].get('decote') else [(0, 0.86), (0.2, 0.78), (0.42, 0.73), (0.7, 0.71), (1, 0.72)],
+        'ry': [(0, 0.25), (0.2, 0.42), (0.42, 0.62), (0.7, 0.64), (1, 0.66)] if nu or cfg['traje']['gola'].get('decote') else [(0, 0.64), (0.2, 0.63), (0.42, 0.63), (0.7, 0.64), (1, 0.66)],
+        'ty': [(0, 0.42), (0.2, 0.5), (0.42, 0.63), (1, 0.68)] if nu or cfg['traje']['gola'].get('fecha') else [(0, 0.66), (0.2, 0.65), (0.42, 0.65), (1, 0.68)]}
     # The top of its back half is the surface of the skull itself, so there is no crease between them.
     t_borda = (c.z - fim.z) / (rosto.baixo * W)
     borda = [rosto.ponto(t_borda, 2 * math.pi * i / 240) - fim for i in range(240)]
@@ -1876,7 +1881,7 @@ def acessorios(corpo, rig, cfg, mats, prop):
             saida.append((x, max(min(zs), min(max(zs), z))) if zs else (x, z))
         return saida
     for s in (-1, 1):
-        ex, k = 0.52, alto_olho
+        ex, k = rosto.olho_x, alto_olho
         lg = 1.26 * exp.get('olho_largura', 1.0)
         branco = [(s * (ex + dx * lg), dz * k) for dx, dz in (
             (-0.21, -0.04), (-0.2, 0.08), (-0.1, 0.18), (0.05, 0.25), (0.18, 0.22), (0.24, 0.08),

@@ -1193,3 +1193,33 @@ test('a V neck comes down in two straight lines to a point, and the back stays r
     assert.ok(costas > bico + 0.01, `${slug}: the back is as low as the front`);
   }
 });
+
+test('the elbow gets its volume back within the same reach it was smoothed', async () => {
+  // Regression: the reach was a fixed 70 mm and the smoothed area followed the height, so a short body (Daichi) got a
+  // ledge around the arm. The bare arm is not in the versioned models, so this checks the generator itself.
+  const { readFile } = await import('node:fs/promises');
+  const fonte = await readFile(new URL('../scripts/blender/detalhe.py', import.meta.url), 'utf8');
+  const dobra = fonte.slice(fonte.indexOf('# The fold of the elbow'), fonte.indexOf("print(f'COTOVELO"));
+  assert.match(dobra, /\.length < raio /);
+  assert.match(dobra, /d\.length \/ raio\)/);
+});
+
+test('a hanging round cord carries its frame along and never pinches', async () => {
+  // Regression: the frame of each ring came from the vertical alone. A braid that crossed the vertical turned 180
+  // degrees from one ring to the next and closed like a twisted sausage. Only the local cast has a braid.
+  const { readFile } = await import('node:fs/promises');
+  const fonte = await readFile(new URL('../scripts/blender/personagem.py', import.meta.url), 'utf8');
+  const tubo = fonte.slice(fonte.indexOf('def tubo('), fonte.indexOf('def medida('));
+  assert.match(tubo, /u = antes - d \* antes\.dot\(d\)/);
+});
+
+test('the mouth of a new character sits between the nose and the chin, not on the chin (D-117)', async () => {
+  // Regression: at 82% of the way from the eyes to the chin the face had no chin, and a shout ate it.
+  if (!process.env.MODELOS_3D) return; // the measured faces are the dummies of `npm run art:prova`
+  const { cabecaDoModelo, medirRosto } = await import('../scripts/lib/rosto-medidas.js');
+  for (const slug of ['prova-base', 'prova-alta', 'prova-baixa']) {
+    const { boca, nariz } = medirRosto(await cabecaDoModelo(`${PUBLICO}/3d/personagens/${slug}.glb`));
+    assert.ok(boca > 0.54 && boca < 0.72, `${slug}: mouth at ${(boca * 100).toFixed(0)}% of the way to the chin`);
+    assert.ok(nariz < boca - 0.12, `${slug}: nose at ${(nariz * 100).toFixed(0)}%, mouth at ${(boca * 100).toFixed(0)}%`);
+  }
+});

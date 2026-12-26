@@ -37,6 +37,7 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - `npm run art:personagens3d [-- <slug>]`: gera os personagens 3D no Blender + MPFB (`scripts/blender/`) e otimiza; precisa do Blender (`$BLENDER`, `PATH` ou `~/Tools/blender-*`) (D-059)
 - `npm run art:personagens3d -- <slug> --corpo`: só o corpo, o rosto e o cabelo, de short branco, para validar antes da roupa (D-115); `corpo.py`
 - `npm run art:novo -- <slug> "<Nome>" [--local]`: abre a ficha de um personagem 3D novo; `--local` deixa fora do git (D-084, D-085)
+- `npm run medir:rosto -- <slug> [--corpo]`: proporções do rosto em termos de desenho (terços, cinco olhos), contra o anime e o cânone; rode antes de pedir nota (D-117)
 - `npm run art:prova`: gera três bonecos de corpos diferentes e roda neles os testes do modelo; rode sempre que mexer em `scripts/blender/` (o CI não confere modelo, D-109)
 - `npm run art:beys3d [-- <slug>]`: gera as beys reais em 3D, peça por peça (`scripts/blender/beys/`, D-088); prévia em `/design-system/beys-3d`
 - `npm run beys:fila [-- pegar <sessão> | terminar <slug>]`: fila das beys 3D para várias sessões em paralelo (D-093)
