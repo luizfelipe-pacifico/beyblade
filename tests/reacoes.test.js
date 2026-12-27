@@ -6,7 +6,7 @@ import { REACOES, reacaoDe } from '../src/content/reacoes.js';
 import { girar, bamboleio } from '../src/render/giro-visual.js';
 import { VISUAL } from '../src/render/reacoes-3d.js';
 import { DT, GIRO_MAXIMO } from '../src/sim/constants.js';
-import { FORMA, fundir, passoDasReacoes } from '../src/sim/reacoes.js';
+import { ENORME, FORMA, fundir, fusaoAVista, passoDasReacoes } from '../src/sim/reacoes.js';
 import { NEUTRAL_INPUT, createMatch, stepMatch } from '../src/sim/match.js';
 
 const ticksOf = (s) => Math.round(s / DT);
@@ -87,4 +87,13 @@ test('the bey still spins fast on screen at 2000 and is only slow at 100', () =>
   assert.ok(girar(2000 / GIRO_MAXIMO) > 3 * antes2000);
   assert.ok(Math.abs(girar(100 / GIRO_MAXIMO) - antes2000) < 1.5);
   assert.equal(bamboleio(2000 / GIRO_MAXIMO), 0);
+});
+
+// Regressão (O-119): a câmera saía da tomada aberta e voltava por causa da fusão, quatro saltos em 5,5 s.
+test('the first enormous fusion of the round is known in advance, and the others are not', () => {
+  const s = { ambiente: { t: 8, total: 9 }, calma: 0, enormes: 0, beys: ['vento', 'fogo'].map((elemento) => ({ poder: { elemento } })) };
+  assert.ok(fusaoAVista(s));
+  assert.ok(!fusaoAVista({ ...s, enormes: 1 }) && !fusaoAVista({ ...s, calma: 1 }) && !fusaoAVista({ ...s, ambiente: null }));
+  assert.ok(!fusaoAVista({ ...s, ambiente: { ...s.ambiente, t: 9 - ENORME.quando - 0.2 } }), 'passou da hora: não segura a câmera para sempre');
+  assert.ok(!fusaoAVista({ ...s, beys: [s.beys[0], { poder: null }] }));
 });

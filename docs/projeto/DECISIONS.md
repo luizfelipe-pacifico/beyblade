@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-229: a câmera procura lugar para o duelo e espera a fusão
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); ajusta a D-188 e a D-204
+- Contexto: nas torres-da-china um duelo inteiro foi filmado de dentro de uma pedra (O-118), e a fusão enorme tirava e devolvia a tomada aberta em segundos (O-119).
+- Decisão: antes de as feras entrarem, a linha do duelo gira até o lado livre mais perto. A tomada aberta do golpe principal continua até a fusão enorme quando ela é certa; a que nasce logo depois sem aviso não reabre o plano.
+- Consequências: `ladoComLugar` em `src/game/camera-batalha.js` e `fusaoAVista` em `src/sim/reacoes.js`, com testes.
+
 ## D-228: o golpe principal marca a lente
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário)

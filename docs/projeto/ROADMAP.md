@@ -83,6 +83,7 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ✅ Arenas 35% maiores, com as beys e os personagens no tamanho real (D-185)
 - ✅ Golpes principais gigantes que mudam a arena, entradas das feras na luta, misturas e fusões enormes, firmeza, padrões de movimento e ímã na mira (D-186 a D-201)
 - ✅ Feras com esqueleto e gestos próprios, duelo das feras e modo supremo sem o efeito de espírito (D-203 a D-205)
+- ✅ Duelo sempre com a câmera em lado livre e golpe principal sem vaivém de câmera (D-229)
 - ✅ Garra, corte e geada na lente no golpe principal (D-228)
 - ✅ Cada rodada começa de um ponto diferente: só as beys, feras acordadas, rodada decisiva (D-227)
 - ✅ Tornados-cobra no golpe principal da Dragoon (D-226)

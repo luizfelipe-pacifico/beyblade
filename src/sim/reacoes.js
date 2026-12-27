@@ -83,6 +83,9 @@ function estourar(state, f, G) {
   }
 }
 
+// O golpe principal vai virar fusão enorme daqui a pouco? A primeira da rodada é certa; as outras dependem de um choque.
+export const fusaoAVista = ({ ambiente: A, calma, enormes, beys }) => Boolean(A && !A.fundiu && !calma && !enormes && A.total - A.t <= ENORME.quando + 2 * DT && beys.every((b) => b.poder) && reacaoDe(...beys.map((b) => b.poder.elemento)));
+
 export function fundir(state, r, donos, x, y, enorme = false) {
   const G = enorme ? cresce(FORMA[r.forma]) : FORMA[r.forma];
   const f = { enorme, G, forma: r.forma, nome: r.nome, donos, t: 0, dura: G.dura, x, y, a: Math.atan2(y, x), preso: [0, 0] };

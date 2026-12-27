@@ -29,6 +29,7 @@ import { Monstro3D } from './monstro-3d.js';
 import { LADO, Zona3D } from './zona-3d.js';
 import { AuraDoBlader, forcaDaAura } from './aura-blader.js';
 import { Cicatrizes3D, CICATRIZ } from './cicatriz-3d.js';
+import { fusaoAVista } from '../sim/reacoes.js';
 import { decisiva, VIRADA } from '../sim/virada.js';
 import { Reacoes3D, VISUAL } from './reacoes-3d.js';
 import { passarMania, semMania } from './gesto-da-fera.js';
@@ -925,6 +926,7 @@ export class Batalha3D extends Arena3D {
       e.levanta = Math.max(0, (e.levanta ?? 0) - dt);
       e.ferida = (e.ferida ?? 0) + (Number(Boolean(e.marcada)) - (e.ferida ?? 0)) * (1 - Math.exp(-(e.marcada ? 2.5 : 9) * dt));
     }
+    this.solidas.livre = (az) => this.livreAte(az, 3, 0);
     this.solidas.donos = this.feras.map((e) => e?.f);
     this.solidas.passar(state, dt);
     state.beys.forEach((b, i) => {
@@ -1072,7 +1074,15 @@ export class Batalha3D extends Arena3D {
       this.olhar.lerp(new Vector3(m.x, this.altura + 0.4, m.z), respira);
       q.fov += (56 - q.fov) * respira;
     }
-    const cena = state.phase === 'battle' && !this.semTomadas && !this.movimentoReduzido ? Math.max(this.monstro.cena, this.mistura.cena) : 0;
+    // The enormous fusion comes right after the main attack: the wide shot waits for it, and one that nobody expected does not open the
+    // shot again (O-119). Before, there were four jumps in five seconds.
+    if (state.phase === 'battle') {
+      if (this.monstro.filme > 0.6 && this.monstro.filme < 4.6 && (this.segura || this.monstro.cena > 0.5) && (fusaoAVista(state) || (state.fusao?.enorme && state.fusao.t < 0.5))) this.segura = true;
+      else this.segura = false;
+      this.desdeAberta = this.monstro.cena > 0.1 || this.segura ? 0 : (this.desdeAberta ?? 9) + this.dtReal;
+      if (this.mistura.filme < 0.1 && this.desdeAberta > 0 && this.desdeAberta < 1.5) this.mistura.filme = 99;
+    }
+    const cena = state.phase === 'battle' && !this.semTomadas && !this.movimentoReduzido ? Math.max(this.monstro.cena, this.mistura.cena, Number(Boolean(this.segura))) : 0;
     if (cena > 0) { // the monster seen whole: from the side, low, with a blader on each hand (D-188)
       const [p, o] = this.bladers.length === 2 ? this.bladers.map((x) => x.casa?.p ?? x.modelo.position) : [{ x: -1, z: 0 }, { x: 1, z: 0 }];
       const eixo = Math.atan2(o.x - p.x, o.z - p.z) + Math.PI / 2;
@@ -1153,7 +1163,7 @@ export class Batalha3D extends Arena3D {
   }
 
   // How far the lens can go from the middle in this direction before it enters a rock or a tower (O-81). One ray for each slice, kept.
-  livreAte(az, quer) {
+  livreAte(az, quer, menor = 1.9) {
     const fatia = Math.round((az / (Math.PI * 2)) * 48);
     this.livres ??= new Map();
     if (!this.livres.has(fatia)) {
@@ -1161,9 +1171,9 @@ export class Batalha3D extends Arena3D {
       const raio = new Raycaster(new Vector3(0, 0, 0), new Vector3(Math.sin(a), 0, Math.cos(a)), 0, 8); // from the middle: started further out it began inside the rock. The rail of the dish does not count
       let livre = 8;
       for (const alto of [0.5, 1, 1.6]) { raio.ray.origin.y = this.altura + alto; const bate = raio.intersectObject(this.arena, true).find((x) => x.distance > FORMA_ARENA.raio + 0.3 && x.object.visible); if (bate) livre = Math.min(livre, bate.distance - 0.35); }
-      this.livres.set(fatia, Math.max(1.9, livre));
+      this.livres.set(fatia, livre);
     }
-    return Math.min(quer, this.livres.get(fatia));
+    return Math.min(quer, Math.max(menor, this.livres.get(fatia)));
   }
 
   // How much the lens has to rise to see the bey over the wall of the arena (O-95): the rail of the BEGA filled the picture.

@@ -2,7 +2,7 @@
 // is as large as the picture allows. Only reads state.duelo and state.suprema of the simulation.
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 import { alturaDoPiso, FORMA_ARENA, MM } from '../content/arenas-3d.js';
-import { sobreABorda } from '../game/camera-batalha.js';
+import { ladoComLugar, sobreABorda } from '../game/camera-batalha.js';
 import { DUELO } from '../sim/duelo.js';
 import { SUPREMA } from '../sim/suprema.js';
 import { encenar, lugarNaCena } from './coreografia.js';
@@ -11,6 +11,7 @@ import { GOLPES_DA_FERA, poseDoGolpe } from './golpe-da-fera.js';
 const NO_DUELO = 0.84; // m: how tall each one is in the duel
 const SUPREMO = 1.05; // m: and in the supreme mode
 const AFASTA = 0.5; // m from the middle to each beast
+const LENTE = 2; // m from the middle to the lens in the duel
 const suave = (v) => { const k = Math.min(1, Math.max(0, v)); return k * k * (3 - 2 * k); };
 const piso = (x, z) => alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z)));
 const volta = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -37,7 +38,7 @@ export class FerasSolidas {
   passar(state, dt) {
     const luta = state.phase === 'battle';
     const d = luta ? state.duelo : null;
-    if (d && !this.havia) this.eixo = -d.ang; // the beasts face each other on one line, and the camera sees it from the side
+    if (d && !this.havia) this.eixo = this.livre ? ladoComLugar(-d.ang, this.livre, LENTE + 0.35) : -d.ang; // the beasts face each other on one line, and the camera sees it from the side
     this.havia = Boolean(d);
     const vai = (de, liga) => (this.reduzido ? Number(liga) : liga ? Math.min(1, de + dt / 0.45) : Math.max(0, de - dt / 0.6));
     this.duelo = vai(this.duelo, d);
@@ -152,7 +153,7 @@ export class FerasSolidas {
       const [nx, nz] = [Math.sin(this.eixo), Math.cos(this.eixo)]; // from this side the beast of the player 1 is always on the left, as its name
       // All or nothing (D-223): the lens closes in while they choose.
       this.tudo = (this.tudo ?? 0) + (Number(Boolean(state.duelo?.tudo)) - (this.tudo ?? 0)) * (this.reduzido ? 0 : 0.045);
-      const longe = 2 - 0.42 * this.tudo;
+      const longe = LENTE - 0.42 * this.tudo;
       camera.position.lerp(new Vector3(this.meio.x + nx * longe, this.altura + 1.02 - 0.2 * this.tudo, this.meio.z + nz * longe), w); // over the tall rim of the shop (O-114)
       olhar.lerp(new Vector3(this.meio.x, this.altura + 0.3, this.meio.z), w); // a little low: the panel of the choice is under them
       // On the way in and out it goes over the rim: at the height of the beys the whole picture was the wall.

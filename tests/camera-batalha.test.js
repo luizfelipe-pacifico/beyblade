@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CAMERA, comandoNaArena, criarCamera, frenteDe, moverCamera, passarPalco, sobreABorda, tapaALente } from '../src/game/camera-batalha.js';
+import { CAMERA, comandoNaArena, criarCamera, frenteDe, ladoComLugar, moverCamera, passarPalco, sobreABorda, tapaALente } from '../src/game/camera-batalha.js';
 
 const perto = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) < e, `${a} ≠ ${b}`);
 
@@ -94,4 +94,18 @@ test('outside the dish the lens goes over the rim, and inside it stays free to g
   assert.equal(sobreABorda(0.7), 0);
   assert.ok(sobreABorda(1.05) > 0.7 && sobreABorda(2) > 0.7);
   for (let r = 0.7; r < 1.2; r += 0.02) assert.ok(sobreABorda(r + 0.02) - sobreABorda(r) < 0.08, 'sobe sem salto');
+});
+
+// Regressão (O-118): nas torres da China o duelo inteiro foi filmado de dentro de uma pedra.
+test('the duel turns to a side with room before it begins, and stays where it is when there is room', () => {
+  const perto = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+  const pedras = [0.4, 2.2, 4.1]; // rumos com pedra a 1,2 m, com 0,5 rad para cada lado
+  const livre = (a) => (pedras.some((p) => perto(a, p) < 0.5) ? 1.2 : 3);
+  for (let i = 0; i < 48; i++) {
+    const az = (i / 48) * Math.PI * 2;
+    const lado = ladoComLugar(az, livre, 2.35);
+    for (const d of [-0.26, 0, 0.26]) assert.ok(livre(lado + d) >= 2.35, `rumo ${i} ficou na pedra`);
+    if ([-0.26, -0.13, 0, 0.13, 0.26].every((d) => livre(az + d) >= 2.35)) assert.equal(lado, az);
+  }
+  assert.ok(Number.isFinite(ladoComLugar(1, () => 1, 2.35)), 'sem lado livre, ainda escolhe um');
 });

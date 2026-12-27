@@ -78,6 +78,20 @@ export function comandoNaArena(move, azimute) {
 // shop, or the whole picture is the wall.
 export const sobreABorda = (r) => { const k = Math.min(1, Math.max(0, (r - 0.75) / 0.3)); return 0.72 * k * k * (3 - 2 * k); };
 
+// The direction closest to `az` from where a lens at `quer` meters sees the whole scene, with room on both sides (O-118): between the
+// rocks of China the duel was filmed from inside one. `livre(a)` is how far the lens can go in that direction. Without a clear side,
+// the one with the most room.
+export function ladoComLugar(az, livre, quer) {
+  let melhor = [-Infinity, az];
+  for (let i = 0; i <= 24; i++) for (const s of i ? [1, -1] : [1]) {
+    const a = az + (s * i * Math.PI) / 24;
+    const lugar = Math.min(...[-0.26, -0.13, 0, 0.13, 0.26].map((d) => livre(a + d)));
+    if (lugar >= quer) return a;
+    if (lugar > melhor[0]) melhor = [lugar, a];
+  }
+  return melhor[1];
+}
+
 // Does a blader stand in the way of the shot? Too close, between the lens and what it looks at (O-92), or right behind the two
 // beasts, where the head of one is read against the blader (O-72, O-80).
 export function tapaALente(b, lente, alvo, { perto = 0.75, feras = false, largo = 0.5 } = {}) {
