@@ -1,0 +1,63 @@
+name: Instalador
+
+# Gera o BeybladeArena-Setup.exe no Windows, instala, abre o jogo e grava uma partida (D-266).
+# Com uma tag v*, deixa uma versão em rascunho no GitHub Releases: só uma pessoa publica.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  instalador:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+        env:
+          DATABASE_URL: postgresql://x:x@127.0.0.1:5432/x
+      - run: npm run empacotar
+      - name: Instalar e jogar
+        shell: pwsh
+        run: |
+          Start-Process -Wait dist\BeybladeArena-Setup.exe -ArgumentList '/S'
+          $exe = Join-Path $env:LOCALAPPDATA 'Programs\Beyblade Arena\Beyblade Arena.exe'
+          if (-not (Test-Path $exe)) { Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Depth 2 | Select-Object FullName; throw 'O jogo não foi instalado' }
+          Start-Process $exe
+          $ok = $false
+          foreach ($i in 1..60) { try { if ((Invoke-WebRequest http://127.0.0.1:5000/ -UseBasicParsing).StatusCode -eq 200) { $ok = $true; break } } catch { Start-Sleep 2 } }
+          if (-not $ok) { throw 'O servidor do jogo não respondeu' }
+          $partida = '{"p1":{"name":"Teste","bey":"dranzer-g","score":2},"p2":{"name":"CPU","bey":"draciel-g","score":0},"winner":1,"targetPoints":2,"durationMs":60000,"rounds":[{"winner":1,"finish":"spin","points":1},{"winner":1,"finish":"ringout","points":1}]}'
+          Invoke-RestMethod http://127.0.0.1:5000/api/matches -Method Post -ContentType 'application/json' -Body $partida
+          $lista = Invoke-WebRequest http://127.0.0.1:5000/api/matches -UseBasicParsing
+          if ($lista.Content -notmatch 'dranzer-g') { throw 'A partida não foi gravada' }
+          if (-not (Get-ChildItem $env:APPDATA -Recurse -Filter beyblade.db)) { throw 'O banco não está na pasta do usuário' }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: BeybladeArena-Setup
+          path: |
+            dist/BeybladeArena-Setup.exe
+            dist/BeybladeArena-Setup.exe.sha256
+          retention-days: 7
+
+  rascunho:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: instalador
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: BeybladeArena-Setup
+      - run: gh release create "$GITHUB_REF_NAME" --draft --title "Beyblade Arena $GITHUB_REF_NAME" --notes-file BeybladeArena-Setup.exe.sha256 BeybladeArena-Setup.exe BeybladeArena-Setup.exe.sha256
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

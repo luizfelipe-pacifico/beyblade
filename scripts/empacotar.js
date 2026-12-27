@@ -1,6 +1,7 @@
 // npm run empacotar [-- --pasta]: gera dist/BeybladeArena-Setup.exe (D-266). Funciona no Windows e no Linux.
 // Sai sempre de uma cópia limpa do último commit: músicas, vídeos e imagens do anime, que só existem no PC do usuário
 // (.gitignore), nunca entram no instalador. `--pasta` só monta o jogo descompactado, para testar mais depressa.
+// `--so-instalador` refaz só a última etapa, com o jogo que já está em dist/app.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -40,7 +41,7 @@ function apagarCaminhos(dir) {
   }
 }
 
-function empacotar() {
+function montar() {
   if (git('status', '--porcelain')) console.warn('Atenção: o que não está em commit fica fora do instalador.');
   tirarCopia();
   rmSync(palco, { recursive: true, force: true });
@@ -71,8 +72,14 @@ function empacotar() {
   } finally {
     tirarCopia();
   }
+}
+
+function empacotar() {
+  if (!process.argv.includes('--so-instalador')) montar();
   // No Linux, o NSIS roda no Wine: pasta própria e sem Mono nem Gecko, que abriam uma janela e travavam a geração.
   const wine = process.platform === 'win32' ? {} : { WINEPREFIX: path.join(dist, 'wine'), WINEDEBUG: '-all', WINEDLLOVERRIDES: 'mscoree,mshtml=' };
+  // Criada durante a geração, a pasta passava do tempo limite do electron-builder.
+  if (wine.WINEPREFIX && !existsSync(path.join(wine.WINEPREFIX, 'system.reg'))) rodar('wineboot', ['-i'], raiz, wine);
   const soPasta = process.argv.includes('--pasta');
   rodar('npx', ['electron-builder', '--win', soPasta ? 'dir' : 'nsis', '--x64', '--publish', 'never', '--config', 'electron-builder.json'], raiz, wine);
   if (soPasta) return;
