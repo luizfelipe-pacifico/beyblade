@@ -15,8 +15,8 @@ void main(){float r=length(p),a=atan(p.y,p.x);
   float dentes=step(.5,fract(a*1.9099+t*.35))*smoothstep(.05,.03,abs(r-.8));
   float enche=smoothstep(.05,.0,abs(r-carga))*(1.-acesa);
   float raios=pow(max(0.,sin(a*6.+t*2.2-r*5.)),5.)*acesa*smoothstep(.1,.5,r)*step(r,.76);
-  // A crash star in the middle, and four arrows that close on it: hit the other one here (O-90).
-  float pontas=abs(fract(a*1.2732+.125)-.5)*2.;float estrela=acesa*smoothstep(.02,0.,r-(.13+.17*pow(pontas,2.2))*(1.+.1*sin(t*7.)));
+  // A sight in the middle (it was a comic star, D-257), and four arrows that close on it: hit the other one here (O-90).
+  float mira=.2+.015*sin(t*7.);float traco=step(abs(abs(fract(a*.63662+.125)-.5)-.5)*mira*1.5708,.012);float estrela=acesa*max(smoothstep(.014,.004,abs(r-mira)),max(smoothstep(.03,.02,r),traco*step(mira,r)*step(r,mira+.11)));
   float ao=abs(fract(a*.63662+.5)-.5)*1.5708,rr=r-(.62-.1*fract(t*1.3));float seta=acesa*step(abs(rr),.075)*step(ao*r,.5*(rr+.075))*(1.-fract(t*1.3)*.6);
   raios*=1.-seta;float bate=acesa*(.2+.14*sin(t*7.))*step(r,.94);
   float claro=clamp(linha+dentes+enche+raios*.35+some+estrela+seta,0.,1.);
