@@ -274,7 +274,7 @@ export class Arsenal3D {
     const w = this.pintar(c.borda, c.des);
     w.t.value = this.t;
     w.forca.value = c.nivel * (0.8 + 0.2 * c.pulso);
-    const forte = Math.min(1, (b.turbo ?? 0) + c.pulso + (p?.furacao ? 1 : 0));
+    const forte = Math.min(1, (b?.turbo ?? 0) + c.pulso + (p?.furacao ? 1 : 0));
     const chefe = p?.elemento === 'trevas' ? 1.7 : 1;
     c.borda.scale.set(this.raio, (0.17 + 0.2 * forte) * c.nivel * chefe + c.alto + 0.001, this.raio);
     // The electric ones flash around the dish all the time; the king of the storm, with giant bolts.
