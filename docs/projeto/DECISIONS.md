@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-226: tornados-cobra no golpe da Dragoon
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); completa a D-207
+- Contexto: no Galaxy Turbo Twister (GR ep. 27), o golpe da Dragoon são vários tornados finos e curvos, como cobras de anéis brancos. Aqui havia só o funil.
+- Decisão: cinco tornados serpenteiam em volta do funil, só no plano aberto; perto da câmera da luta eles tapariam as beys.
+- Consequências: `Helice` de `mistura-3d.js` com cinco braços, usada em `monstro-3d.js`.
+
 ## D-225: a fusão enorme é uma hélice dupla
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); ajusta a D-201

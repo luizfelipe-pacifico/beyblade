@@ -83,6 +83,7 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ✅ Arenas 35% maiores, com as beys e os personagens no tamanho real (D-185)
 - ✅ Golpes principais gigantes que mudam a arena, entradas das feras na luta, misturas e fusões enormes, firmeza, padrões de movimento e ímã na mira (D-186 a D-201)
 - ✅ Feras com esqueleto e gestos próprios, duelo das feras e modo supremo sem o efeito de espírito (D-203 a D-205)
+- ✅ Tornados-cobra no golpe principal da Dragoon (D-226)
 - ✅ Fusão enorme em hélice dupla, como Tyson × Kai no anime (D-225)
 - ✅ O golpe da Zeus apaga a arena, e Brooklyn abre asas negras (D-224)
 - ✅ Tudo ou nada: a troca que decide o duelo das feras, no escuro (D-223)

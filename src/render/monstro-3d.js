@@ -6,6 +6,7 @@ import { MM } from '../content/arenas-3d.js';
 import { ESCALA_ARENA as E } from '../sim/constants.js';
 import { MATERIA, TINTAS } from './arsenal-3d.js';
 import { Assinatura3D } from './assinatura-3d.js';
+import { Helice } from './mistura-3d.js';
 
 const suave = (x) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
 // base, topo: radius at the floor and up there; gira: turns per second; ergue: how far it lifts the bladers; nuvem: storm over it;
@@ -75,6 +76,8 @@ export class Monstro3D {
     this.espinhos = new InstancedMesh(new ConeGeometry(1, 1, 5).translate(0, 0.5, 0), new MeshStandardMaterial({ color: '#fff', roughness: 0.35, flatShading: true }), ESPINHOS);
     for (const m of [this.detritos, this.espinhos]) { m.frustumCulled = false; m.castShadow = true; this.grupo.add(m); }
     this.assinatura = new Assinatura3D(cena, altura);
+    this.cobras = new Helice(this.grupo, 5); // Galaxy Turbo Twister (GR ep. 27): thin whirls like snakes around the funnel (D-226)
+    this.cobras.vestir(Array(5).fill('vento'));
     this.longe = new Vector3();
     this.sorte = Array.from({ length: DETRITOS }, () => [Math.random(), Math.random(), Math.random(), Math.random()]);
     this.aux = new Object3D();
@@ -139,8 +142,10 @@ export class Monstro3D {
     u.forca.value = Math.min(1, k * 1.6);
     // While only the changed arena is left (D-198), the funnel opens so the beys can be seen.
     this.cheio += ((m && !m.aberto && !state.fusao?.enorme ? 1 : 0) - this.cheio) * (1 - Math.exp(-2.5 * dt));
-    for (const x of this.funis) { x.material.uniforms.forca.value = u.forca.value * this.cheio; x.visible = f.funil !== false && this.cheio > 0.03; }
+    for (const x of this.funis) { x.material.uniforms.forca.value = u.forca.value * this.cheio * (this.des === 'vento' ? 0.7 : 1); x.visible = f.funil !== false && this.cheio > 0.03; }
     this.assinatura.mover(this.des, this.t, suave(k * 1.5) * this.cheio, this.grupo.position, camera, calmo);
+    // Only in the wide shot: beside the lens of the fight they would cover the beys.
+    this.cobras.mover({ sobe: suave((this.filme - 0.35) / 1.1), forca: this.des === 'vento' ? this.cheio * suave(this.cena * 1.6 - 0.5) : 0 }, 0, 0, this.t * (calmo ? 0.3 : 1), { alto: 0.86 * f.alto * k * E, raio: 1.55 * E, grosso: 0.19 * E, voltas: 4 });
     const porte = 0.35 + 0.65 * k;
     const [base, topo, alto] = [f.base * porte * E, f.topo * porte * E, f.alto * k * E];
     u.base.value = base; u.topo.value = topo; u.alto.value = alto;
