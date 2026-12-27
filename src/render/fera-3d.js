@@ -144,7 +144,7 @@ export class Fera3D {
       s.vertexShader = s.vertexShader.replace('void main() {', 'uniform float t,mexe;\nvoid main() {').replace('#include <begin_vertex>', `#include <begin_vertex>${BALANCO}`);
       // Spirit: the shape stays readable (its own light inside) and the outline burns in the aura colour.
       s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float espirito,anime;uniform vec3 aura;\nvoid main() {')
-        .replace('#include <opaque_fragment>', `float beira=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.2);
+        .replace('#include <opaque_fragment>', `float beira=pow(max(0.,1.-abs(dot(normal,normalize(vViewPosition)))),2.2);
           // Two flat tones and a hard highlight, from the light the surface really gets (cast shadow included).
           float luz=dot(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,vec3(.333))/max(dot(diffuseColor.rgb,vec3(.333)),.004);
           float claro=smoothstep(.50,.54,luz);

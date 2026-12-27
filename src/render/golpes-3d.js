@@ -37,7 +37,7 @@ const DISCO = `float r=length(vL.xy),a=atan(vL.y,vL.x);
   float k=r-frente;float crista=smoothstep(.10,.0,abs(k))+smoothstep(-.45,.0,k)*step(k,0.)*campo*.8;
   float f=frente<0.?c:crista*smoothstep(1.,.8,r);
   gl_FragColor=vec4(mix(cor,vec3(1.),clamp(f-.55,0.,.7)),clamp(f,0.,1.)*forca*.85);`;
-const REDOMA = `float b=pow(1.-abs(normalize(vL).y),1.5);vec2 q=vec2(atan(vL.z,vL.x)*4.+t*frente,vL.y*30.);float v=veio(q);
+const REDOMA = `float b=pow(max(0.,1.-abs(normalize(vL).y)),1.5);vec2 q=vec2(atan(vL.z,vL.x)*4.+t*frente,vL.y*30.);float v=veio(q);
   gl_FragColor=vec4(mix(cor,vec3(1.),v*.7),(v*.65+b*.22)*forca);`;
 const COMETA = `float y=u.y;float v=veio(vec2(u.x*9.,y*3.+t*7.));
   gl_FragColor=vec4(mix(vec3(1.),cor,smoothstep(1.,.55,y)),(v*.7+.35)*smoothstep(0.,.95,y)*forca);`;

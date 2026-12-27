@@ -19,7 +19,7 @@ const ATUA = `
     transformed=(osso*vec4(transformed,1.)).xyz;
   }`;
 
-const VISTO = `float beira=pow(1.-abs(dot(normal,normalize(vViewPosition))),1.8);
+const VISTO = `float beira=pow(max(0.,1.-abs(dot(normal,normalize(vViewPosition)))),1.8);
   outgoingLight=mix(outgoingLight,outgoingLight*.55+aura*(.22+1.6*beira),espirito);
   if(palco>.5) outgoingLight=mix(diffuseColor.rgb*.55+outgoingLight*.85+aura*.5*beira*beira,outgoingLight,espirito); // in the flesh it never gets lost in a dark arena
   #include <opaque_fragment>

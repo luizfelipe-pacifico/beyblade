@@ -74,7 +74,7 @@ class Aura {
       vertexShader: 'varying vec3 q,nv,vv;void main(){q=position;vec4 m=modelViewMatrix*vec4(position,1.);nv=normalize(normalMatrix*normal);vv=normalize(-m.xyz);gl_Position=projectionMatrix*m;}',
       fragmentShader: `uniform float t,vida,abre,bate;uniform vec3 cor,lado;varying vec3 q,nv,vv;
       float hexa(vec2 u){vec2 s=vec2(1.,1.7320508);vec2 a=mod(u,s)-s*.5,b=mod(u-s*.5,s)-s*.5;vec2 g=dot(a,a)<dot(b,b)?a:b;g=abs(g);return max(dot(g,normalize(s)),g.x);}
-      void main(){float beira=pow(1.-abs(dot(nv,vv)),1.7);
+      void main(){float beira=pow(max(0.,1.-abs(dot(nv,vv))),1.7);
         vec2 u=vec2(atan(q.z,q.x)*2.9,asin(clamp(q.y,-1.,1.))*3.1)*1.15;
         float linha=smoothstep(.40,.49,hexa(u));
         float onda=smoothstep(.16,.0,abs(acos(clamp(dot(normalize(q),lado),-1.,1.))-(1.-bate)*2.6))*bate;
@@ -120,9 +120,9 @@ class Aura {
     this.feixe = new Mesh(new CylinderGeometry(1, 0.1, 1, 40, 1, true).translate(0, 0.5, 0), new ShaderMaterial({ ...COR, side: DoubleSide, uniforms: { t: this.u.t, fera: this.u.fera, abre: { value: 0 }, forca: { value: 1 } },
       vertexShader: 'varying vec2 w;varying vec3 nv,vv;void main(){w=uv;vec4 m=modelViewMatrix*vec4(position,1.);nv=normalize(normalMatrix*normal);vv=normalize(-m.xyz);gl_Position=projectionMatrix*m;}',
       fragmentShader: `uniform float t,abre,forca;uniform vec3 fera;varying vec2 w;varying vec3 nv,vv;${RUIDO}
-        void main(){float beira=pow(1.-abs(dot(nv,vv)),1.5);float raios=smoothstep(.35,.9,vn(w.x*26.+t*1.5))*.5+smoothstep(.45,.95,vn(w.x*61.-t*2.3))*.35;
-          float sobe=smoothstep(.8,1.,fract(w.y*5.-t*1.7))*.25;float o=(.34+.6*raios+.3*beira+sobe)*pow(1.-w.y,.9)*step(w.y,abre);
-          gl_FragColor=vec4(mix(fera,vec3(1.),pow(1.-w.y,4.)*.85),min(.92,(o*smoothstep(.05,.3,w.y))*min(1.,abre*3.))*forca);${COR_FINAL}` }));
+        void main(){float beira=pow(max(0.,1.-abs(dot(nv,vv))),1.5);float raios=smoothstep(.35,.9,vn(w.x*26.+t*1.5))*.5+smoothstep(.45,.95,vn(w.x*61.-t*2.3))*.35;
+          float sobe=smoothstep(.8,1.,fract(w.y*5.-t*1.7))*.25;float o=(.34+.6*raios+.3*beira+sobe)*pow(max(0.,1.-w.y),.9)*step(w.y,abre);
+          gl_FragColor=vec4(mix(fera,vec3(1.),pow(max(0.,1.-w.y),4.)*.85),min(.92,(o*smoothstep(.05,.3,w.y))*min(1.,abre*3.))*forca);${COR_FINAL}` }));
     this.feixe.frustumCulled = false;
     this.feixe.renderOrder = 7;
     this.feixe.visible = false;
@@ -130,8 +130,8 @@ class Aura {
     this.cone = new Mesh(new CylinderGeometry(1, 0.05, 1, 48, 1, true), new ShaderMaterial({ ...COR, side: DoubleSide, uniforms: { t: this.u.t, fera: this.u.fera, forca: { value: 0 } },
       vertexShader: 'varying vec2 w;varying vec3 nv,vv;void main(){w=uv;vec4 m=modelViewMatrix*vec4(position,1.);nv=normalize(normalMatrix*normal);vv=normalize(-m.xyz);gl_Position=projectionMatrix*m;}',
       fragmentShader: `uniform float t,forca;uniform vec3 fera;varying vec2 w;varying vec3 nv,vv;${RUIDO}
-        void main(){float beira=pow(1.-abs(dot(nv,vv)),2.);float risco=smoothstep(.55,.95,vn(w.x*44.+floor(t*30.)*1.7));
-          float onda=smoothstep(.12,.0,abs(fract(w.y*2.2-t*4.)-.5));float some=pow(1.-w.y,1.3);
+        void main(){float beira=pow(max(0.,1.-abs(dot(nv,vv))),2.);float risco=smoothstep(.55,.95,vn(w.x*44.+floor(t*30.)*1.7));
+          float onda=smoothstep(.12,.0,abs(fract(w.y*2.2-t*4.)-.5));float some=pow(max(0.,1.-w.y),1.3);
           gl_FragColor=vec4(mix(fera,vec3(1.),.35+some*.55),min(.95,(.22+.85*beira+.6*risco+.45*onda)*some*forca));${COR_FINAL}` }));
     this.cone.frustumCulled = false;
     this.cone.renderOrder = 7;
@@ -255,7 +255,7 @@ export class EfeitosDaBatalha {
     this.colunas = cores.map((c) => {
       const m = new Mesh(new CylinderGeometry(0.022, 0.034, 0.9, 24, 1, true), new ShaderMaterial({ ...COR, side: DoubleSide, uniforms: { k: { value: 1 }, t: { value: 0 }, cor: { value: new Color(c) } },
         vertexShader: 'varying vec2 w;void main(){w=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-        fragmentShader: `uniform float k,t;uniform vec3 cor;varying vec2 w;${RUIDO}void main(){float o=(1.-k)*pow(1.-w.y,1.5)*(.5+.7*vn(w.x*22.+t*20.));gl_FragColor=vec4(mix(cor,vec3(1.),.35*o),min(.9,o));${COR_FINAL}` }));
+        fragmentShader: `uniform float k,t;uniform vec3 cor;varying vec2 w;${RUIDO}void main(){float o=(1.-k)*pow(max(0.,1.-w.y),1.5)*(.5+.7*vn(w.x*22.+t*20.));gl_FragColor=vec4(mix(cor,vec3(1.),.35*o),min(.9,o));${COR_FINAL}` }));
       m.visible = false;
       cena.add(m);
       return m;

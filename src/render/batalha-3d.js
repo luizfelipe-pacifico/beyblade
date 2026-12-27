@@ -472,7 +472,7 @@ export class Batalha3D extends Arena3D {
       const m = new Mesh(new CylinderGeometry(1, 1, 1, 32, 1, true).translate(0, 0.5, 0), new ShaderMaterial({
         transparent: true, depthWrite: false, side: DoubleSide, toneMapped: false, uniforms: { t: { value: 0 }, k: { value: 0 } },
         vertexShader: 'varying vec2 w;void main(){w=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-        fragmentShader: 'uniform float t,k;varying vec2 w;void main(){float topo=smoothstep(.06,.0,abs(w.y-.97));float riscos=.35+.65*pow(.5+.5*sin(w.x*50.3+t*4.),3.);float pulsa=.75+.25*sin(t*(18.-10.*k));gl_FragColor=vec4(mix(vec3(1.,.72,.1),vec3(1.,.97,.75),topo+riscos*.4),clamp((pow(1.-w.y,1.4)*riscos*.6+topo)*pulsa,0.,.9));\n#include <colorspace_fragment>\n}',
+        fragmentShader: 'uniform float t,k;varying vec2 w;void main(){float topo=smoothstep(.06,.0,abs(w.y-.97));float riscos=.35+.65*pow(.5+.5*sin(w.x*50.3+t*4.),3.);float pulsa=.75+.25*sin(t*(18.-10.*k));gl_FragColor=vec4(mix(vec3(1.,.72,.1),vec3(1.,.97,.75),topo+riscos*.4),clamp((pow(max(0.,1.-w.y),1.4)*riscos*.6+topo)*pulsa,0.,.9));\n#include <colorspace_fragment>\n}',
       }));
       m.renderOrder = 9.5;
       m.visible = false;

@@ -24,7 +24,7 @@ void main(){float r=length(p),a=atan(p.y,p.x);
   gl_FragColor=vec4(c,clamp(max(fundo*.8,max(claro,bate)),0.,1.)*forca);${FIM}`;
 const PAREDE_V = 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 const PAREDE_F = `uniform float t,forca,acesa;uniform vec3 cor;varying vec2 u;
-void main(){float l=pow(.5+.5*sin(u.x*75.4+t*3.),4.);float sobe=smoothstep(.06,.0,abs(fract(u.y*2.-t*.9)-.5)*(1.-u.y+.3));gl_FragColor=vec4(mix(cor,vec3(1.),.3+.5*l),(pow(1.-u.y,2.)*(.12+.5*l)+.35*sobe*(1.-u.y))*forca*(.35+.65*acesa));${FIM}`;
+void main(){float l=pow(.5+.5*sin(u.x*75.4+t*3.),4.);float sobe=smoothstep(.06,.0,abs(fract(u.y*2.-t*.9)-.5)*(1.-u.y+.3));gl_FragColor=vec4(mix(cor,vec3(1.),.3+.5*l),(pow(max(0.,1.-u.y),2.)*(.12+.5*l)+.35*sobe*(1.-u.y))*forca*(.35+.65*acesa));${FIM}`;
 
 export class Zona3D {
   constructor(cena, chao) {

@@ -53,7 +53,7 @@ const FRAG = {
     float topo=smoothstep(1.,.55,u.y+.25*n(q*1.5));gl_FragColor=vec4(m.rgb,m.a*topo*smoothstep(0.,.22,u.y)*forca*perto*.9);${FIM}`,
   borda: `void main(){float a=u.x*6.2832;vec2 q=vec2(cos(a)*7.+t*.8*(elem<.5?4.:1.),u.y*2.2-t*2.6+sin(a)*7.);vec4 m=materia(q,1.-u.y);
     float topo=smoothstep(1.,.25,u.y+.55*n(q*1.1));gl_FragColor=vec4(m.rgb,m.a*topo*forca*mix(.07,.92,perto));${FIM}`,
-  esfera: `void main(){vec3 v=normalize(vL);vec4 m=materia(vec2(v.x*2.+v.z,v.y*2.4-t*2.),.6);float b=pow(1.-abs(v.y),2.);gl_FragColor=vec4(mix(m.rgb,c3,b*.35),(elem>2.5&&elem<3.5?.42+b*.3:.92)*forca);${FIM}`,
+  esfera: `void main(){vec3 v=normalize(vL);vec4 m=materia(vec2(v.x*2.+v.z,v.y*2.4-t*2.),.6);float b=pow(max(0.,1.-abs(v.y)),2.);gl_FragColor=vec4(mix(m.rgb,c3,b*.35),(elem>2.5&&elem<3.5?.42+b*.3:.92)*forca);${FIM}`,
   // A bolt with a dark halo, a coloured body and a white core; it jumps 20 times a second and has two branches.
   raio: `float traco(vec2 q,float s,float am){float z=(fbm(vec2(q.y*7.+s,floor(t*20.)*.37+s))-.5)*am+(n(vec2(q.y*26.,s+floor(t*20.)))-.5)*am*.35;return abs(q.x-z);}
     void main(){vec2 q=vec2((u.x-.5)*2.,u.y);float ab=smoothstep(0.,.12,u.y);float d=traco(q,1.,1.1*ab);float e=min(traco(q+vec2(-.12,0.),5.,1.9*ab*(1.-u.y)),traco(q+vec2(.12,0.),9.,1.9*ab*(1.-u.y)))*1.8;d=min(d,e);

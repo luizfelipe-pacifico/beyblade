@@ -63,7 +63,7 @@ export function criarPelo(malha, preparar) {
         diffuseColor.a=smoothstep(-suave,suave,dentro)*step(sobe,1.);
         if(diffuseColor.a<.25) discard;
         // Dark at the root, sun-bleached at the tip, and no two hairs alike.
-        diffuseColor.rgb*=mix(mix(.72,.26,smoothstep(.006,.022,vLongo)),1.14,pow(vCamada,.75))*(.70+.52*r.y);
+        diffuseColor.rgb*=mix(mix(.72,.26,smoothstep(.006,.022,vLongo)),1.14,pow(max(0.,vCamada),.75))*(.70+.52*r.y);
         #ifdef USE_AOMAP
           diffuseColor.rgb*=mix(.45,1.,texture2D(aoMap,vAoMapUv).r);
         #endif`)
