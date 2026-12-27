@@ -892,7 +892,7 @@ Contas feitas com o código das 5h53, sem tela. "Parada" é quanto cada parte an
 | O-104 | alta | erro | A última chance pode ficar aberta por quase um minuto: o relógio dela para em cada golpe principal e fusão | 50, rodada 2: abriu no tick 15749 e só acabou no 18907, 52 s depois; `src/sim/virada.js` | Pôr um limite total de uns 15 s, ou descontar metade enquanto a tela não está limpa | **feita** (D-216) e conferida: na 55 abriu no tick 8279 e fechou no 9179, 15 s certos |
 | O-105 | média | estratégia | Quem apanha pode passar a rodada inteira sem chamar a fera | 49: Tala, 210 s, nenhuma; 51: Max, 182 s, nenhuma. Na 48, Brooklyn ficou uns 54 s com a barra cheia | Encher a barra também ao apanhar e ao defender, para a fera vir ao menos uma vez até uns 120 s. E a CPU de resistência não guardar a barra cheia por mais de 10 s | feita em parte: na 59, Brooklyn perdia feio e passou 154 s sem chamar a fera, até a página recarregar. Sem tela, a D-216 mediu 6% das rodadas |
 | O-106 | média | visual | Com as duas feras em campo, a câmera baixa mostra só patas; as cabeças ficam fora do quadro | 50 (385 e 358), 51 (367) | De vez em quando, afastar e baixar a câmera até as duas cabeças caberem, abaixo do placar | feita (D-218), conferida em folha de quadros |
-| O-107 | média | visual | Zeus quase parado da cintura para baixo, e rugido fraco em 7 das 11 feras | Tabela acima; 51 (396 e 367) | Zeus: trocar o peso entre as patas, cauda chicoteando, pescoço virando para o oponente. Aves, Draciel e dragões: pescoço recolhe e se lança para a frente, com o peito junto | feita (D-216), a conferir: não medi o rugido nem as pernas do Zeus na rodada 13 |
+| O-107 | média | visual | Zeus quase parado da cintura para baixo, e rugido fraco em 7 das 11 feras | Tabela acima; 51 (396 e 367) | Zeus: trocar o peso entre as patas, cauda chicoteando, pescoço virando para o oponente. Aves, Draciel e dragões: pescoço recolhe e se lança para a frente, com o peito junto | feita (D-216), conferida em parte: as pernas do Zeus mudam de pose nas fotos dos dois duelos da 62. O rugido continua sem medida |
 
 ### Para exagerar
 
@@ -948,10 +948,10 @@ Contas sem tela, 30 rodadas com o código das 6h33: 18 duelos. Em 14 rodadas as 
 | Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
 | O-108 | alta | estratégia | O duelo, a melhor cena nova, quase não acontece | 14 de 30 rodadas sem duelo; 55, rodada 1: 189 s sem nenhum; `podeDuelar` em `src/sim/duelo.js` | Deixar o choque forte abrir o duelo mesmo com ambiente aberto, com o relógio do ambiente parado. Ou garantir um por rodada, no primeiro choque depois do fim da fusão | **feita** (D-217) e conferida: 8 duelos em 7 rodadas com as duas feras (56, 57, 58 e 60) |
-| O-109 | alta | visual | Em esquiva × ataque, quem apanha cai sem ser tocado; em esquiva × esquiva empatado há clarão, som e tremor sem golpe | 52 e 53, tabela acima; `encenar` em `src/render/coreografia.js` | Ataque que pega a esquiva: avançar uns 15 cm a mais e seguir o arco da outra. Esquiva empatada: sem pancada, só o vento e as duas se encarando | **feita** (D-217) e conferida com duelo forçado na 60: o ataque agora chega a 5 e a 2 cm da esquiva. Falta esquiva × esquiva com vencedor: 18 cm (60) e 47 cm (58) |
+| O-109 | alta | visual | Em esquiva × ataque, quem apanha cai sem ser tocado; em esquiva × esquiva empatado há clarão, som e tremor sem golpe | 52 e 53, tabela acima; `encenar` em `src/render/coreografia.js` | Ataque que pega a esquiva: avançar uns 15 cm a mais e seguir o arco da outra. Esquiva empatada: sem pancada, só o vento e as duas se encarando | **feita** (D-217) e conferida: esquiva × esquiva com vencedor chegou a 7 cm na 62 (natural) e a 25 cm na 64 (forçada) |
 | O-110 | média | visual | O ataque para no escudo sem som, sem tremor e longe dele | 52: 27 e 49 cm em 0,32 da cena; só há um `dueloPancada` por troca, o da resposta | Um evento de bloqueio em 0,32, com som de escudo, faísca e tremor curto, e o golpe chegando até a guarda | **feita** (D-217) e conferida: o golpe chega a 5 cm (56) e a 14 cm (60) da guarda, e o evento de bloqueio sai |
 | O-111 | média | visual | As manias quase nunca terminam nem são vistas | 55: 7 de 58 completas | Manias de 1,2 s em luta, e a mesma recomeça em vez de pular para a próxima. Guardar a longa para quando a câmera mostra a fera inteira: chegada, fim do duelo e fim da rodada | **feita** (D-217) e conferida: 34% das manias terminam (eram 12%) e 21% são bem vistas (eram 2%) |
-| O-112 | média | visual | No prato-de-gelo-final, a neve perto da câmera vira quadrados brancos, e os pinheiros tapam a fera da direita no duelo | 54 (471, 424, 379, 374 e fotos do duelo); `neve` em `src/render/arena-3d.js` | Floco redondo e apagado perto da lente. No duelo, esconder o que estiver entre a câmera e as feras | feita (D-217), a conferir: não voltei ao prato-de-gelo-final. Outros cenários ainda tapam o duelo: O-114 |
+| O-112 | média | visual | No prato-de-gelo-final, a neve perto da câmera vira quadrados brancos, e os pinheiros tapam a fera da direita no duelo | 54 (471, 424, 379, 374 e fotos do duelo); `neve` em `src/render/arena-3d.js` | Floco redondo e apagado perto da lente. No duelo, esconder o que estiver entre a câmera e as feras | **feita** (D-217) e conferida na 62: nenhum pinheiro tapou os dois duelos no prato-de-gelo-final |
 
 ### Para exagerar
 
@@ -1000,11 +1000,11 @@ Uma simulação de 30 rodadas, com o código das 7h53: 27 duelos; faltou em 2 da
 
 | Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| O-113 | alta | visual | Os galhos pretos e rosa do golpe principal do Galeon passam na frente da câmera e tapam a tela toda | 58 (348 e 390); `galho` em `src/render/assinatura-3d.js` | Usar a mesma regra da pedra: o que chega perto da lente encolhe ou some. Só o lado de trás da arena fica com galhos altos | feita (D-222), conferida em folha de quadros |
-| O-114 | alta | visual | O duelo fica tapado: borda alta, coluna do ambiente no meio das feras, braço do blader na frente | 58 (perto de 346: a borda rosa esconde da cintura para baixo); 57 (perto de 391: coluna roxa entre as duas); 60 (forçado: antebraço no canto) | No duelo, abaixar a coluna e as peças do ambiente, subir a câmera conforme a altura da borda e esconder o blader que estiver do lado da lente | feita (D-222), conferida no bb-shop |
-| O-115 | alta | visual | A fusão enorme nasce logo depois do duelo e engole a vitória dele | 24, 46 e 56 ticks depois do fim do duelo (56 e 57) | Uns 3 s de respiro depois do duelo antes de qualquer fusão enorme, para ler quem venceu e ver o supremo | feita (D-222), com teste |
-| O-116 | média | estratégia | Metade dos duelos não tem nenhum ataque | 4 de 8 (57 e 58); 38% das trocas sem tela | Duas trocas seguidas sem ataque: a última vira ataque × ataque obrigatório. Ou a defesa repetida cansa e perde força no empate | feita (D-222), com teste: 61% das trocas têm ataque |
-| O-117 | média | visual | A fera ferida e o levantar não são notados | 56, 57, 58 e 60: as duas feridas em 7 de 7 rodadas; levantar fora do quadro | Marcar só quem levou o último golpe. Ferida com brilho falhando, além da asa. Na virada, 0,8 s de câmera na fera se levantando | feita (D-222): uma ferida por vez, imagem que falha e plano da fera se levantando |
+| O-113 | alta | visual | Os galhos pretos e rosa do golpe principal do Galeon passam na frente da câmera e tapam a tela toda | 58 (348 e 390); `galho` em `src/render/assinatura-3d.js` | Usar a mesma regra da pedra: o que chega perto da lente encolhe ou some. Só o lado de trás da arena fica com galhos altos | **feita** (D-222) e conferida: 14 fotos do golpe do Galeon (61 e 63), nenhuma com galho tapando a luta |
+| O-114 | alta | visual | O duelo fica tapado: borda alta, coluna do ambiente no meio das feras, braço do blader na frente | 58 (perto de 346: a borda rosa esconde da cintura para baixo); 57 (perto de 391: coluna roxa entre as duas); 60 (forçado: antebraço no canto) | No duelo, abaixar a coluna e as peças do ambiente, subir a câmera conforme a altura da borda e esconder o blader que estiver do lado da lente | **feita** (D-222) e conferida no bb-shop (61): as duas feras inteiras por cima da borda. Nas torres-da-china a lente entra na pedra: O-118 |
+| O-115 | alta | visual | A fusão enorme nasce logo depois do duelo e engole a vitória dele | 24, 46 e 56 ticks depois do fim do duelo (56 e 57) | Uns 3 s de respiro depois do duelo antes de qualquer fusão enorme, para ler quem venceu e ver o supremo | **feita** (D-222) e conferida: nos 7 duelos (61 a 64), nenhuma fusão enorme nos 3 s seguintes; a mais próxima veio 10 s depois |
+| O-116 | média | estratégia | Metade dos duelos não tem nenhum ataque | 4 de 8 (57 e 58); 38% das trocas sem tela | Duas trocas seguidas sem ataque: a última vira ataque × ataque obrigatório. Ou a defesa repetida cansa e perde força no empate | **feita** (D-222) e conferida: 9 de 18 trocas com ataque na tela e 44 de 80 sem tela; eram 6 de 20 e 38% |
+| O-117 | média | visual | A fera ferida e o levantar não são notados | 56, 57, 58 e 60: as duas feridas em 7 de 7 rodadas; levantar fora do quadro | Marcar só quem levou o último golpe. Ferida com brilho falhando, além da asa. Na virada, 0,8 s de câmera na fera se levantando | feita (D-222), conferida em parte: nenhum momento com as duas feridas. O plano da fera se levantando não apareceu: O-122 |
 
 ### Também vi
 
@@ -1021,3 +1021,68 @@ Uma simulação de 30 rodadas, com o código das 7h53: 27 duelos; faltou em 2 da
 - O par ataque × esquiva corrigido e o bloqueio.
 - A chegada do Black Dranzer e do Falborg no mundo deles.
 - O chão rachado, que guarda a história da rodada (58 e 60).
+
+## Rodada de observação 14 (2026-12-27, 9h09 às 9h55)
+
+CPU nível 4 contra CPU nível 4. Nota: **7,5**. Quase tudo o que foi corrigido melhorou de verdade, mas um duelo inteiro foi filmado de dentro de uma pedra.
+
+| Partida | Quem | Arena | Visto |
+| --- | --- | --- | --- |
+| 61 | Bryan (Falborg) × Lee (Galeon) | bb-shop | Lee fez 1 a 0; parei na rodada 2. Dois duelos |
+| 62 | Brooklyn (Zeus) × Ray (Driger) | prato-de-gelo-final | Ray fez 1 a 0; parei na rodada 2, com 851 MB livres. Dois duelos |
+| 63 | Lee (Galeon) × Tala (Wolborg) | torres-da-china | Lee venceu por 2 a 0. Dois duelos |
+| 64 | Robert (Griffolyon) × Daichi (Gaia Dragoon) | estadio-bega | Daichi fez 1 a 0; a página recomeçou sozinha na rodada 2, perto do relógio 406. Um duelo |
+
+O código mudou no meio: a 61 rodou com a D-222, a 62 já com a D-223, a 63 e a 64 com os commits seguintes.
+
+### Visto na tela, natural
+
+- **Galhos do Galeon:** 14 fotos em duas partidas, nenhuma com a luta tapada.
+- **Duelo com a tela limpa:** nos 7 duelos, colunas e poderes estavam escondidos 75 ticks depois do começo e tinham voltado 75 ticks depois do fim.
+- **Lente dentro da pedra:** no primeiro duelo da 63 (tick 7142), as 8 fotos mostram só rocha escura e faíscas. Nenhuma fera aparece. No segundo duelo da mesma partida, visto de outro lado, está tudo certo.
+- **Fusão depois do duelo:** nenhuma enorme nos 3 s seguintes. As mais próximas vieram 10 s (64) e 25 s (62) depois.
+- **Trocas:** 9 de 18 com ataque. Um duelo dos 7 não teve nenhum: o primeiro da 62.
+- **Feridas:** nenhum tick com as duas feridas, até onde li cada partida.
+- **Última chance:** 3 viradas, nenhuma com a fera já em campo. O plano da fera se levantando não apareceu.
+- **Jogador 1 à esquerda:** nas 17 tomadas abertas do golpe principal que medi. No fim da rodada 1 da 63 (tick 8106) ele ficou à direita.
+- **Cortes:** o corte sozinho não incomoda. O que incomoda é sair da tomada aberta e voltar logo (O-119).
+- **Fera grande no golpe principal:** Galeon ficou ótimo. Falborg e Gaia Dragoon quase não se veem (O-121).
+- **Tudo ou nada (D-223):** aconteceu uma vez, no segundo duelo da 63. A lente chega perto e o Galeon sai do quadro (O-120).
+- **Manias:** 132 começaram, 46 terminaram (35%) e 15 foram bem vistas (11%; eram 21%).
+
+### Medido sem tela
+
+- 30 rodadas, 30 duelos, 80 trocas: 44 com ataque (55%; eram 38%). Só 1 esquiva × esquiva. O código da simulação estava sendo mudado por outra sessão nessa hora.
+- Espaço livre para a lente, em 48 direções a partir do meio do prato. Nas torres-da-china, 15 de 48 (31%) têm pedra a uns 2 m ou menos, onde a lente do duelo fica. Nas outras cinco medidas, nenhuma: becos-hong-kong (a mais apertada, 2,1 m), terraco-blade-sharks, parque-lago-cachoeira, prato-de-gelo-final e estadio-bega.
+
+### Forçado por mim
+
+- Um duelo na 64, depois que a página recomeçou: esquiva × esquiva com vencedor chegou a 25 cm e ataque × esquiva a 3 cm. As fotos saíram pretas, então só valem as distâncias.
+- Tentei forçar o plano da fera se levantando na 62 e na 64 e não consegui: não houve momento livre com a fera em campo.
+
+### Demandas
+
+| Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
+| --- | --- | --- | --- | --- | --- | --- |
+| O-118 | Alta | Câmera | Nas torres-da-china, o duelo inteiro pode ser filmado de dentro da pedra: tela marrom, sem feras | 63, tick 7142 a 7354, 8 fotos; 15 de 48 direções com pedra a uns 2 m | O duelo usa a linha das beys e não procura lado livre. `livreAte` nunca devolve menos de 1,9 m, então a lente continua dentro da rocha. Girar a linha do duelo até um lado livre antes de as feras entrarem, com teste para as 48 direções em todas as arenas | aberta |
+| O-119 | Média | Câmera | No golpe principal, a câmera sai da tomada aberta e volta para ela em menos de 1 s, por causa da fusão enorme | 61, ticks 6392, 6553, 6594 e 6721: 4 saltos em 5,5 s; 64, saltos em 5180 e 5338 com fusão em 5176 | Se uma fusão enorme começar durante a tomada aberta ou até 1 s depois, ficar nela até a fusão acabar | aberta |
+| O-120 | Média | Câmera | No tudo ou nada, a lente chega perto e a cabeça do Galeon sai por cima quando ele salta | 63, terceira troca do segundo duelo, 4 de 8 fotos. Um caso só | Aproximar só durante a escolha e abrir de novo no salto, ou olhar mais para cima com feras altas | aberta |
+| O-121 | Média | Visual | Na tomada aberta, a fera clara ou da cor do próprio golpe some, mesmo três vezes maior | Falborg na 61 (ticks 5015 e 7339); Gaia Dragoon na 64 (5972 e 8465), atrás do vulcão | Menos transparência e contorno escuro só nesse plano, e a fera na frente do efeito | aberta |
+| O-122 | Média | Drama | O plano novo da fera se levantando não aparece: na última chance, a fera não está em campo | 3 de 3 viradas: 61 (5930), 63 (19188) e 64 (9803). Na 63 a fera foi chamada 45 ticks depois | Na última chance, chamar a fera junto, ou guardar o plano por 2 s e usá-lo quando ela terminar de nascer | aberta |
+
+### Também vi
+
+- A câmera normal da luta ainda mostra muita parede com as beys na borda do bb-shop: cerca de um terço da imagem (61, relógio 359 e ticks 5955 a 5990). `sobreABorda` não vale para ela.
+- Na 64 (relógio 406), a coluna marrom do Gaia Dragoon tapou a maior parte da tela.
+- Um pedaço do blader ainda aparece no canto do duelo: Lee na 61 e na 63, Ray na 62. Não tapa as feras.
+
+### Para exagerar
+
+**A torre cai.** Nas torres-da-china, a fera que perde a troca decisiva bate numa coluna de pedra. A coluna racha de baixo para cima, tomba devagar atrás do prato e levanta poeira na tela. A pedra que hoje atrapalha a câmera vira o melhor momento da arena, e o toco quebrado fica até o fim da partida.
+
+### O que funcionou
+
+- O duelo limpo: dá para ler quem ataca e quem defende.
+- Zeus × Driger no gelo, com os dois inteiros no quadro (62).
+- Griffolyon sólido no modo supremo (64, relógio 356).
+- Galeon enorme na tomada aberta (63, relógio 394).

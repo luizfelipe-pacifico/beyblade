@@ -18,7 +18,7 @@ import { POSTURA, donaDoCentro, montar, passoDaPostura, pegaBorracha, pelasCosta
 import { comecarDisputa, passoDaDisputa, podeDisputar } from './disputa.js';
 import { comecarDuelo, passoDoDuelo, podeDuelar } from './duelo.js';
 import { passoDaZona, ZONA } from './zona.js';
-import { danoDaFase, passarVirada } from './virada.js';
+import { acordarFeras, danoDaFase, passarVirada } from './virada.js';
 import { passoDaSuprema, prontaParaSuprema, soltarSuprema } from './suprema.js';
 import { LAUNCH, createLaunch, stepChoice } from './launch.js';
 import {
@@ -217,6 +217,7 @@ export function recomecarRodada(state) {
 
 function startRound(state) {
   state.beys = state.source.map((def, slot) => makeBey(def, slot));
+  acordarFeras(state);
   // No treino o P2 é um boneco: não tem quem confirme por ele.
   state.launch = [0, 1].map((slot) => createLaunch({ pronto: state.treino && slot === 1 }));
   state.countdown = null;

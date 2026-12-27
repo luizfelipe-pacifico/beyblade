@@ -11,12 +11,21 @@ export const AVISO_DA_FASE = 1.7; // s sem golpe principal depois da mudança, p
 export const decisiva = ({ partida: p, wins }) => p.alvo > 1 && wins.every((w) => p.alvo - w <= (p.pontos?.ringout ?? 1));
 // O golpe que acabou de encerrar a rodada também encerra a partida? (D-219)
 export const fechaAPartida = ({ partida: p, wins, pending, treino }) => Boolean(!treino && pending?.winner && wins[pending.winner - 1] + (p.pontos ? p.pontos[pending.finish] ?? 1 : 1) >= p.alvo);
+// Cada rodada começa de um ponto diferente (D-227): na primeira, só as beys; depois as feras já acordaram; na que decide, estão
+// prontas para sair. Igual para os dois: muda a história, não quem ganha.
+export const DESPERTA = { barra: [0, 0.4, 0.75], aviso: 1.6 }; // barra da fera no começo; s até o aviso, depois do Go Shoot
+export const historiaDa = (state) => (state.treino || !state.partida.feras || state.round < 2 ? 0 : decisiva(state) ? 2 : 1);
+export function acordarFeras(state) {
+  const barra = DESPERTA.barra[historiaDa(state)];
+  for (const b of state.beys) b.special = Math.max(b.special, barra);
+}
 export const danoDaFase = (state) => FASES.dano[state.fase ?? 0];
 export const respiroDaFase = (state) => FASES.respira[state.fase ?? 0];
 
 // Depois dos choques do tick. `reta`: o relógio também leva à última fase, se a rodada chegar até lá.
 export function passarVirada(state, reta) {
   if (state.treino || state.phase !== 'battle') return;
+  if (state.phaseTicks === Math.round(DESPERTA.aviso / DT) && historiaDa(state)) state.events.push({ type: 'despertar', nivel: historiaDa(state) });
   const menor = Math.min(...state.beys.map((b) => b.spin));
   const quer = reta || menor < FASES.de[2] ? 2 : menor < FASES.de[1] ? 1 : 0;
   // Espera a tela limpa (O-83): no meio de um golpe principal, duelo ou supremo ninguém vê a virada de fase.

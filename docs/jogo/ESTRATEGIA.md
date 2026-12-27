@@ -95,6 +95,16 @@ A firmeza (`src/sim/firmeza.js`) decide quanto cada bey aguenta: peso, giro, est
 
 São CPUs jogando: falta a prova com duas pessoas.
 
+## Cada rodada começa de um ponto diferente (D-227)
+
+A barra da fera começa vazia na 1ª rodada, em 40% nas seguintes e em 75% na que decide para os dois. Medido com seis beys, CPU de nível 4, 240 rodadas por linha (80 por bey, margem de 11 pontos para mais ou para menos):
+
+| Rodada | Primeira fera | Duração | Da bey que menos vence à que mais vence |
+| --- | --- | --- | --- |
+| 1ª | 68 s | 193 s | 31% a 60% |
+| 2ª | 38 s | 183 s | 39% a 63% |
+| Decisiva | 17 s | 179 s | 44% a 55% |
+
 ## Física de beyblade: o que a pesquisa diz e o que virou jogo
 
 - **Precessão:** a velocidade do balanço é ω_p = mgr/(Iω): com menos giro, a bey balança mais depressa ([Precession](https://en.wikipedia.org/wiki/Precession)). O pião passa por três fases: se firma, "dorme" e desaba com o balanço crescendo ([Spinning top](https://en.wikipedia.org/wiki/Spinning_top)). No jogo: a bey firme quase não perde giro sozinha (0,09% por segundo) e, abaixo de 12%, a câmera vai até ela.

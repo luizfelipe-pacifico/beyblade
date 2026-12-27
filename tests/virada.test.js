@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { DT } from '../src/sim/constants.js';
 import { golpesDe, usarGolpe } from '../src/sim/golpes.js';
 import { createMatch, NEUTRAL_INPUT, stepMatch } from '../src/sim/match.js';
-import { AVISO_DA_FASE, danoDaFase, decisiva, FASES, passarVirada, VIRADA } from '../src/sim/virada.js';
+import { AVISO_DA_FASE, danoDaFase, decisiva, DESPERTA, historiaDa, FASES, passarVirada, VIRADA } from '../src/sim/virada.js';
 
 const attrs = { ataque: 6, defesa: 6, stamina: 6, velocidade: 6, peso: 6, equilibrio: 6, resistencia_knockout: 6 };
 const bey = (over = {}) => ({ slug: 't', nome: 'T', tipo: 'balance', rotacao: 'direita', atributos: attrs, medidas: { diametro_mm: 46, peso_g: 38 }, ponta: 'semi-flat', ...over });
@@ -122,4 +122,18 @@ test('who is behind and late to call the beast fills it faster, and only until t
   assert.ok(enche() > 1.8);
   s.beys[0].chamouFera = true;
   assert.ok(enche() < 1.2, 'só até a primeira');
+});
+
+// D-227: toda rodada seguia a mesma ordem, e na terceira cansava.
+test('each round starts from another point, the same for both, and practice keeps its own', () => {
+  const s = luta();
+  assert.equal(historiaDa(s), 0);
+  const rodada = (wins) => { s.wins = wins; s.pending = { winner: 0, finish: 'draw' }; s.phase = 'finishing'; while (s.phase !== 'launch') stepMatch(s); return s.beys.map((b) => b.special); };
+  assert.deepEqual(rodada([1, 0]), [DESPERTA.barra[1], DESPERTA.barra[1]]);
+  assert.deepEqual(rodada([1, 1]), [DESPERTA.barra[2], DESPERTA.barra[2]]);
+  let avisos = 0;
+  while (s.phase === 'launch' || s.phaseTicks * DT < 3) { stepMatch(s); avisos += s.events.filter((e) => e.type === 'despertar' && e.nivel === 2).length; }
+  assert.equal(avisos, 1, 'avisa uma vez');
+  assert.equal(historiaDa({ ...s, treino: true }), 0);
+  assert.equal(historiaDa({ ...s, partida: { ...s.partida, feras: false } }), 0);
 });

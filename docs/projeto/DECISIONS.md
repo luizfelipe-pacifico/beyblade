@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-227: cada rodada começa de um ponto diferente
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário)
+- Contexto: toda rodada seguia a mesma ordem (só as beys, feras perto dos 70 s, golpe principal, fusão, duelo), e na terceira cansava. Em conversa com o ChatGPT, a saída foi mudar os gatilhos, e não as cenas.
+- Decisão: na 1ª rodada a barra da fera começa vazia; nas seguintes, em 40% ("As feras acordaram!"); na rodada que decide para os dois, em 75% ("Rodada decisiva!"). Vale igual para os dois lados. Treino e partida sem feras ficam como eram.
+- Consequências: `DESPERTA`, `historiaDa` e `acordarFeras` em `src/sim/virada.js`, com teste em `virada`. Medições em `docs/jogo/ESTRATEGIA.md`.
+
 ## D-226: tornados-cobra no golpe da Dragoon
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); completa a D-207
