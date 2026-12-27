@@ -27,6 +27,55 @@ const RELOGIO = `uniform float resto;void main(){float r=length(vL.xy),a=atan(vL
 
 const RAIO = 1.35 * E; // m, of the enormous one
 
+// The double helix of Tyson and Kai (GR ep. 30, docs/referencias/ATAQUES_NO_ANIME.md): each element is a thick snake with a body,
+// and the two climb braided from the dish to the sky (D-225). The tube is bent here; `sobe` is how far the head has gone.
+const VOLTAS = 11;
+const COBRA_V = `varying vec2 u;varying vec3 vL;varying float perto;varying float beira;uniform float t,fase,sobe,alto,raio,grosso;
+void main(){u=uv;vL=position;perto=1.;float h=position.y*sobe,a=fase+h*${VOLTAS}.-t*4.2;float R=raio*(.5+.5*h)*(1.+.08*sin(h*9.-t*5.));
+  vec3 n=vec3(cos(a),0.,sin(a));vec3 tg=normalize(vec3(-sin(a)*R*${VOLTAS}.,alto,cos(a)*R*${VOLTAS}.));vec3 b=cross(tg,n);
+  float g=grosso*(.55+.75*h)*smoothstep(1.,.86,position.y)*smoothstep(-.02,.05,position.y);float th=atan(position.z,position.x);g*=1.+.16*sin(position.y*46.-t*13.+th*2.)+.12*sin(position.y*83.-t*21.-th*3.);vec3 lado=n*position.x+b*position.z;
+  vec4 v=modelViewMatrix*vec4(n*R+vec3(0.,h*alto,0.)+lado*g,1.);beira=1.-abs(dot(normalize(mat3(modelViewMatrix)*lado),normalize(-v.xyz)));gl_Position=projectionMatrix*v;}`;
+const COBRA_F = `varying float beira;uniform float sobe;void main(){vec4 m=materia(vec2(u.x*3.+u.y*9.,u.y*26.-t*6.),.55);
+  float aneis=smoothstep(.55,.95,.5+.5*sin(u.y*150.-t*20.+u.x*6.2832+3.*m.a))*(elem<.5?.6:.12);float cabeca=smoothstep(.8,.97,u.y);
+  vec3 c=mix(mix(c1,c2,m.a),m.rgb,.6);c=mix(c,c3,clamp(aneis+.7*beira*beira*beira+.8*cabeca,0.,1.));gl_FragColor=vec4(c,forca*(.78+.22*beira));${FIM}`;
+
+/** The two snakes in time, from the seconds of the enormous fusion: how high the heads are and how strong they show. */
+export const cobras = (t) => ({ sobe: suave((t - 0.9) / 1), forca: suave((t - 0.9) / 0.15) * suave((3 - t) / 0.55) });
+
+class Helice {
+  constructor(pai) {
+    this.bracos = [0, 1].map((i) => {
+      const u = Object.fromEntries(['elem', 't', 'forca', 'sobe', 'fase', 'alto', 'raio', 'grosso'].map((k) => [k, { value: 0 }]));
+      for (const k of ['c1', 'c2', 'c3']) u[k] = { value: new Color() };
+      u.fase.value = i * Math.PI;
+      const m = new Mesh(new CylinderGeometry(1, 1, 1, 14, 120, true).translate(0, 0.5, 0), new ShaderMaterial({ transparent: true, side: DoubleSide, toneMapped: false, uniforms: u, vertexShader: COBRA_V, fragmentShader: MATERIA + COBRA_F }));
+      Object.assign(m, { frustumCulled: false, renderOrder: 5.8, visible: false });
+      pai.add(m);
+      return m;
+    });
+  }
+
+  vestir(des) {
+    this.bracos.forEach((m, i) => {
+      const [e, a, b, c] = TINTAS[des[i]] ?? TINTAS.vento;
+      const { uniforms: q } = m.material;
+      q.elem.value = e; q.c1.value.set(a); q.c2.value.set(b); q.c3.value.set(c);
+    });
+  }
+
+  mover(f, y, lado, t) {
+    const { sobe, forca } = f ? cobras(f.t) : { sobe: 0, forca: 0 };
+    for (const m of this.bracos) {
+      m.visible = forca > 0.02;
+      if (!m.visible) continue;
+      m.position.y = y;
+      m.rotation.y = lado;
+      const q = m.material.uniforms;
+      q.t.value = t; q.sobe.value = sobe; q.forca.value = forca; q.alto.value = 3.6 * E; q.raio.value = 0.5 * RAIO; q.grosso.value = 0.13 * RAIO;
+    }
+  }
+}
+
 class Redemoinho {
   constructor(pai, coluna) {
     this.grupo = new Group();
@@ -70,6 +119,7 @@ export class Mistura3D {
     cena.add(this.grupo);
     this.menores = [0, 1].map(() => new Redemoinho(this.grupo, false));
     this.enorme = new Redemoinho(this.grupo, true);
+    this.helice = new Helice(this.grupo);
     // The floor of the enormous one follows the dish: flat, the curve buried all of it but the middle.
     for (const m of this.enorme.piso) {
       const p = m.geometry.getAttribute('position');
@@ -85,7 +135,7 @@ export class Mistura3D {
   }
 
   // The wide shot when the enormous fusion is born: 0 (camera of the game) to 1.
-  get cena() { return suave(this.filme / 0.35) * suave((2.3 - this.filme) / 0.6); }
+  get cena() { return suave(this.filme / 0.35) * suave((2.8 - this.filme) / 0.6); }
 
   // `lado`: angle that puts the first element beside its blader.
   mover(state, des, dt, lado = 0) {
@@ -102,13 +152,14 @@ export class Mistura3D {
     });
     this.marcar(state.phase === 'battle' ? state.ambiente : null, des);
     const f = state.phase === 'battle' && state.fusao?.enorme ? state.fusao : null;
-    if (f && this.f !== f) { this.filme = 0; this.enorme.vestir(des); }
+    if (f && this.f !== f) { this.filme = 0; this.enorme.vestir(des); this.helice.vestir(des); }
     this.f = f;
+    this.helice.mover(f, this.chao(0, 0), lado, this.t);
     const alvo = f ? suave(f.t / 0.5) * suave((f.dura - f.t) / 1.2) * (f.t < 2.4 ? 1 : 0.45) : 0; // after the birth it opens, so the beys are seen
     const enrola = f ? suave((f.t - 1) / 0.6) : 1;
     if (f) { this.enorme.nascer(suave(f.t / 0.75), enrola); this.enorme.grupo.rotation.y = lado; }
     this.nivel += (alvo - this.nivel) * (1 - Math.exp(-4 * dt));
-    this.enorme.mover(0, this.chao(0, 0), 0, RAIO * (0.3 + 0.7 * Math.min(1, this.nivel * 2)), 3.4 * E * this.nivel, this.nivel, this.t * 0.45, 0.62 + 0.3 * (1 - enrola), 0.62 + 0.24 * (1 - enrola) + 0.12);
+    this.enorme.mover(0, this.chao(0, 0), 0, RAIO * (0.3 + 0.7 * Math.min(1, this.nivel * 2)), 3.4 * E * this.nivel, this.nivel, this.t * 0.45, 0.4 + 0.52 * (1 - enrola), 0.62 + 0.24 * (1 - enrola) + 0.12);
   }
 
   marcar(A, des) {

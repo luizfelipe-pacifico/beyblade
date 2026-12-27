@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-225: a fusão enorme é uma hélice dupla
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); ajusta a D-201
+- Contexto: no choque de Tyson e Kai (GR ep. 30), vento azul e fogo laranja sobem trançados do chão ao teto. A fusão enorme era uma coluna pintada, sem corpo.
+- Decisão: depois que as duas metades se chocam, dois braços grossos, um de cada elemento, sobem trançados do prato até o alto em 1 s e somem aos 3 s. O lugar escurece para eles brilharem, e o plano aberto dura 0,5 s a mais. Vale para todos os pares.
+- Consequências: `Helice` e `cobras` em `src/render/mistura-3d.js`, com teste em `mistura-3d`.
+
 ## D-224: o golpe da Zeus apaga a arena
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); completa a D-207 e a D-220

@@ -510,7 +510,8 @@ export class Batalha3D extends Arena3D {
     // The main attack of Zeus puts the arena out (GR ep. 42), whole in the wide shot and half of it while the arena is its own (D-224).
     const A = state.phase === 'battle' ? state.ambiente : null;
     const noite = A && this.desDe(A.slot) === 'raio-gigante' && !state.duelo ? (A.total - A.t < 3.5 ? 0.85 : 0.5) : 0;
-    const quanto = (tudo ? 1 : noite) * (this.movimentoReduzido ? 0.5 : 1);
+    const helice = state.phase === 'battle' && state.fusao?.enorme ? state.fusao.t : 9; // and the double helix shines in a dim place (D-225)
+    const quanto = (tudo ? 1 : Math.max(noite, helice > 0.6 && helice < 2.6 ? 0.65 : 0)) * (this.movimentoReduzido ? 0.5 : 1);
     this.foco = (this.foco ?? 0) + (quanto - (this.foco ?? 0)) * (1 - Math.exp(-(tudo ? 6 : quanto > (this.foco ?? 0) ? 4 : noite ? 2 : 12) * dt));
     this.noEscuro = (this.noEscuro ?? 0) + (escuro - (this.noEscuro ?? 0)) * (1 - Math.exp(-3 * dt));
     // The falls add up: without a floor, a phase inside the ring made the sun negative (O-99).

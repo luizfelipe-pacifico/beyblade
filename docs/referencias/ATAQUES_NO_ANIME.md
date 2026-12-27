@@ -61,7 +61,7 @@ O nosso **furacão gigante** (D-168) tinha no máximo 1,7 m de altura quando est
 | Blazing Gigs Tempest | GR ep. 23, [17:52](https://youtu.be/fUIzeZF2O6w?t=1072) a [18:15](https://youtu.be/fUIzeZF2O6w?t=1095) | **Penas vermelhas gigantes** caem na diagonal e ficam cravadas em volta da rival; clarão; a bey atravessa a rocha e a rival sobe | Cada pena tem de 2 a 5 beys de comprimento | `#cb0504` sobre `#2c384a` |
 | Penas contra a Zeus | GR ep. 42, [5:48](https://youtu.be/Kl8ePvFjF5g?t=348) a [6:04](https://youtu.be/Kl8ePvFjF5g?t=364) | Kai no ar com chama azul nos punhos; as penas formam um **sol de 9 pontas** em volta da rival | 1 a 2 beys cada | `#b30303` sobre `#0b2a31` |
 | Asas no desfiladeiro | GR ep. 29, [19:52](https://youtu.be/pRisAskagUY?t=1192) | Asas de fogo abrem sobre um anel de energia azul | Da largura das rochas | `#f5f6d5` `#ecd78e` `#90abfc` |
-| Choque com Tyson | GR ep. 30, [2:13](https://youtu.be/KMKIncR_xo0?t=133) a [3:39](https://youtu.be/KMKIncR_xo0?t=219) | Clarão longo, rostos só em ciano, e uma **hélice dupla** de vento azul e fogo laranja | Do chão ao teto | Azul-claro e laranja |
+| Choque com Tyson | GR ep. 30, [2:13](https://youtu.be/KMKIncR_xo0?t=133) a [3:39](https://youtu.be/KMKIncR_xo0?t=219) | Clarão longo, rostos só em ciano, e uma **hélice dupla** de vento azul e fogo laranja | Do chão ao teto | Azul-claro e laranja (no jogo: D-225) |
 | Golpe final na Zeus | GR ep. 48, [15:39](https://youtu.be/USm5uv01yyo?t=939) a [15:47](https://youtu.be/USm5uv01yyo?t=947) | Olhos acesos, asas de luz, a fênix vira só um clarão em X; a Zeus perde pedaços | Preenche a tela | Amarelo-claro e branco |
 
 ### Black Dranzer (Kai): roubo de feras
