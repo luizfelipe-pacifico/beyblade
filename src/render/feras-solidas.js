@@ -16,11 +16,12 @@ const SUPREMO = 1.05; // m: and in the supreme mode
 const AFASTA = 0.5; // m from the middle to each beast
 const LENTE = 2; // m from the middle to the lens in the duel
 const suave = (v) => { const k = Math.min(1, Math.max(0, v)); return k * k * (3 - 2 * k); };
-const piso = (x, z) => alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z)));
 const volta = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export class FerasSolidas {
-  constructor(cena, altura, reduzido) {
+  // `piso(r)`: the floor of the place, with its rock (D-263).
+  constructor(cena, altura, reduzido, piso = alturaDoPiso) {
+    this.piso = (x, z) => piso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z)));
     Object.assign(this, { cenaToda: cena, cena: null, altura, reduzido, duelo: 0, suprema: 0, eixo: 0 });
     this.marca = new Mesh(new BufferGeometry(), new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, depthTest: false, side: DoubleSide }));
     this.marca.geometry.setAttribute('position', new BufferAttribute(new Float32Array(8 * 65 * 3), 3));
@@ -65,7 +66,7 @@ export class FerasSolidas {
     if (lugar === 'ceu') { v.y += this.altura + ALTO; return v; }
     v.x += this.meio.x;
     v.z += this.meio.z;
-    v.y += this.altura + piso(v.x, v.z);
+    v.y += this.altura + this.piso(v.x, v.z);
     return v;
   }
 
@@ -111,7 +112,7 @@ export class FerasSolidas {
       for (let j = 0; j <= 64; j++) {
         const a = (j / 64) * Math.PI * 2;
         const [x, z] = [cx + Math.cos(a) * r, cz + Math.sin(a) * r];
-        p.setXYZ(i * 65 + j, x, this.altura + piso(x, z) + 0.012, z);
+        p.setXYZ(i * 65 + j, x, this.altura + this.piso(x, z) + 0.012, z);
       }
     });
     p.needsUpdate = true;
@@ -153,7 +154,7 @@ export class FerasSolidas {
     const olho = Math.atan2(-s * ux, -s * uz);
     const giro = olho + volta(Math.atan2(ox - x, oz - z) - olho) * segue;
     const treme = this.reduzido ? 0 : (eu?.treme ?? 0) * 0.012 * Math.sin(this.tempo * 71 + i * 2);
-    this.pousar(grupo, x + treme * ux, piso(x, z) + this.altura + pose.sobe + 0.2 * (eu?.cai ?? 0), z + treme * uz, giro + pose.gira, pose.inclina - 1.1 * (eu?.cai ?? 0), dt, 26);
+    this.pousar(grupo, x + treme * ux, this.piso(x, z) + this.altura + pose.sobe + 0.2 * (eu?.cai ?? 0), z + treme * uz, giro + pose.gira, pose.inclina - 1.1 * (eu?.cai ?? 0), dt, 26);
     grupo.scale.setScalar(NO_DUELO / (e.f.porte ?? altura));
     e.guarda = (e.guarda ?? 0) + ((eu ? eu.guarda : d.etapa === 'escolhe' ? 0.35 : 0) - (e.guarda ?? 0)) * (1 - Math.exp(-14 * dt));
     e.apanha = eu?.apanha ?? Math.max(0, (e.apanha ?? 0) - dt * 2.2);
@@ -176,7 +177,7 @@ export class FerasSolidas {
     const pose = poseDoGolpe(tipo, k);
     const salto = S.salta && S.etapa === 'bate' ? 0.3 * Math.sin((Math.PI * S.e) / SUPREMA.bate) : 0;
     e.apanha = S.tonta > 0 ? 0.8 : Math.max(0, (e.apanha ?? 0) - dt * 2.6);
-    this.pousar(grupo, x, this.altura + piso(x, z) + 1.9 * desce + pose.sobe + salto, z, Math.PI / 2 - S.ang + pose.gira, pose.inclina * 0.8, dt);
+    this.pousar(grupo, x, this.altura + this.piso(x, z) + 1.9 * desce + pose.sobe + salto, z, Math.PI / 2 - S.ang + pose.gira, pose.inclina * 0.8, dt);
     grupo.scale.setScalar(SUPREMO / (e.f.porte ?? altura));
     e.corre = (e.corre ?? 0) + (S.corre - (e.corre ?? 0)) * (1 - Math.exp(-7 * dt));
     e.fase = (e.fase ?? 0) + dt * (4 + 7 * e.corre);

@@ -94,7 +94,7 @@ export class Batalha3D extends Arena3D {
     this.monstro = new Monstro3D(this.scene, this.altura + this.piso(0));
     this.mistura = new Mistura3D(this.scene, (x, z) => this.altura + this.piso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
     this.residuos = new Residuos3D(this.scene, (x, z) => this.altura + this.piso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
-    this.solidas = new FerasSolidas(this.scene, this.altura, this.movimentoReduzido);
+    this.solidas = new FerasSolidas(this.scene, this.altura, this.movimentoReduzido, (r) => this.piso(r));
     this.solidas.ceu = new CeuDoDuelo(this.scene); // built with the load: on the first dive its shaders stopped the picture for a second
     await this.montarBeys();
     if (this.fim) return;
@@ -1026,7 +1026,7 @@ export class Batalha3D extends Arena3D {
   }
 
   moverFeras(state, dt) {
-    this.solidas ??= new FerasSolidas(this.scene, this.altura, this.movimentoReduzido);
+    this.solidas ??= new FerasSolidas(this.scene, this.altura, this.movimentoReduzido, (r) => this.piso(r));
     // Who took a main attack with its beast out carries the mark until the round ends or the fight turns (D-216).
     const A = state.phase === 'battle' ? state.ambiente : null;
     if (A && A !== this.ambienteVisto && A.total - A.t > 1.2) {
