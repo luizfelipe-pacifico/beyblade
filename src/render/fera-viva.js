@@ -1,47 +1,22 @@
 // A bit beast that acts (D-136): walks, takes a breath and roars, solid (the video) or as a spirit (over the bey in battle).
-// The sculptures have no skeleton: the legs, the head and the wings move in the vertex shader. The beast looks to +Z, in meters.
+// The skeleton is given here (ossos-da-fera.js) and moved by the gestures (gesto-da-fera.js), D-203. The beast looks to +Z, in meters.
 import { Box3, BufferAttribute, Color, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { gesto } from './gesto-da-fera.js';
+import { MAX_OSSOS, matrizes, ossosDa, pesos } from './ossos-da-fera.js';
 import { criarPelo } from './pelo.js';
 
-// Four legs: `meio` is where the front ones end (z). `quadril`: height where the leg starts, as a part of the beast.
-const PERNAS = {
-  driger: { quadril: 0.36, meio: 0.1 }, galeon: { quadril: 0.36, meio: 0.1 }, wolborg: { quadril: 0.44, meio: 0.05 }, zeus: { quadril: 0.42, meio: -0.05 },
-};
-const DUAS = { quadril: 0.36, meio: null };
-export const pernasDa = (fera) => PERNAS[fera] ?? DUAS;
-
-const DECLARA = 'uniform float t,mexe,passo,fase,folego,rugido,quadril,meio,quatro,alto,punho,perna,patas,abre,mao;uniform vec3 rosto;\n';
+const DECLARA = `uniform float t,mexe,rugido,alto;uniform vec3 rosto;uniform mat4 ossos[${MAX_OSSOS}];attribute vec4 ossoI,ossoW;mat4 osso;\n`;
+const SEGUE = 'osso=ossos[int(ossoI.x)]*ossoW.x+ossos[int(ossoI.y)]*ossoW.y+ossos[int(ossoI.z)]*ossoW.z+ossos[int(ossoI.w)]*ossoW.w;\n';
+// The bones carry the body; on top of them, only what has no bone: hair and feathers in the air, and the shake of the roar.
 const ATUA = `
   { vec3 p0=transformed;
-    // Legs: each side at its time, the front one with the back one of the other side.
-    float lado=smoothstep(-.05,.05,p0.x-rosto.x)*2.-1.;
-    float par=mix(1.,smoothstep(-.15,.15,p0.z-meio)*2.-1.,quatro);
-    float pe=1.-smoothstep(quadril*.45,quadril*1.05,p0.y);
-    float balanca=lado*par*sin(fase), sobe=max(0.,lado*par*cos(fase));
-    transformed.z+=(quadril-p0.y)*balanca*.55*pe*passo;
-    transformed.y+=(sobe*.16*alto*.5*pe+(1.-pe)*.022*alto*.5*abs(sin(fase)))*passo;
-    transformed.x+=sin(fase)*.018*p0.y*passo;
-    // The blow of the beast: mao is the side that hits. The trunk turns with the punch; the leg goes out; the front paws rise.
-    float ladoG=smoothstep(.04*alto,.16*alto,(p0.x-rosto.x)*mao);
-    float braco=ladoG*smoothstep(quadril*.75,quadril*1.25,p0.y)*(1.-smoothstep(rosto.y*.95,rosto.y*1.2,p0.y));
-    float vira=punho*mao*-.55*smoothstep(quadril*.6,quadril*1.4,p0.y);
-    transformed.xz=mat2(cos(vira),-sin(vira),sin(vira),cos(vira))*transformed.xz;
-    transformed+=braco*punho*alto*vec3(-mao*.10,.02,.24);
-    transformed+=pe*ladoG*perna*alto*vec3(0.,.16,.30)*(1.-p0.y/max(.01,quadril)*.4);
-    transformed+=pe*smoothstep(meio-.05,meio+.12,p0.z)*(.35+.65*ladoG)*patas*alto*vec3(0.,.14,.20);
-    // Breathing, larger up and out.
     float h=clamp(p0.y/2.,0.,1.2), longe=length(p0.xz);
-    transformed+=vec3(sin(t*1.1-h*1.6-longe*1.4),sin(t*2.2)*.25,cos(t*.9-h*1.3-longe*1.2))*(.010+.03*h*h+.025*longe*h)*mexe;
-    // Head: back and up with the breath, thrown forward with the roar; the chest follows.
+    transformed+=vec3(sin(t*1.1-h*1.6-longe*1.4),sin(t*2.2)*.25,cos(t*.9-h*1.3-longe*1.2))*(.004+.012*h*h+.014*longe*h)*mexe;
     float cabeca=1.-smoothstep(.12*alto,.42*alto,distance(p0,rosto));
-    float a=(folego*.26-rugido*.10)*cabeca; vec3 eixo=rosto-vec3(0.,.10*alto,.22*alto); vec3 d=transformed-eixo;
-    transformed.y=eixo.y+d.y*cos(a)+d.z*sin(a); transformed.z=eixo.z-d.y*sin(a)+d.z*cos(a);
-    transformed+=cabeca*vec3(0.,-.02,.16)*alto*.5*rugido-cabeca*vec3(0.,0.,.10)*alto*.5*folego;
-    float asa=smoothstep(.22,.75,abs(p0.x-rosto.x))*smoothstep(quadril*.8,quadril*1.5,p0.y);
-    transformed.x+=(p0.x-rosto.x)*asa*(.16*rugido+.22*abre-.12*folego); transformed.y+=asa*(.14*rugido+.05*folego+abre*.35*sin(t*15.))*alto*.5;
-    transformed+=(cabeca+asa*.6)*rugido*.007*vec3(sin(t*71.+p0.y*9.),sin(t*83.+p0.x*7.),sin(t*64.));
+    transformed+=cabeca*rugido*.004*vec3(sin(t*71.+p0.y*9.),sin(t*83.+p0.x*7.),sin(t*64.));
+    transformed=(osso*vec4(transformed,1.)).xyz;
   }`;
 
 const VISTO = `float beira=pow(1.-abs(dot(normal,normalize(vViewPosition))),1.8);
@@ -64,7 +39,9 @@ export class FeraViva {
     this.fera = fera;
     this.espirito = espirito;
     this.grupo = new Group();
-    this.u = Object.fromEntries(Object.entries({ t: 0, mexe: 1, passo: 0, fase: 0, folego: 0, rugido: 0, quadril: 0.7, meio: 0, quatro: 0, alto: 2, punho: 0, perna: 0, patas: 0, abre: 0, mao: 1, espirito: Number(espirito), visivel: 1, nasce: 2 }).map(([k, v]) => [k, { value: v }]));
+    this.u = Object.fromEntries(Object.entries({ t: 0, mexe: 1, rugido: 0, alto: 2, espirito: Number(espirito), visivel: 1, nasce: 2 }).map(([k, v]) => [k, { value: v }]));
+    this.u.ossos = { value: matrizes([], {}) };
+    this.ossos = [];
     this.u.rosto = { value: new Vector3(0, 1.6, 0.4) };
     this.u.aura = { value: new Color(aura) };
   }
@@ -77,18 +54,18 @@ export class FeraViva {
     scene.traverse((o) => { if (o.isMesh) malhas.push(o); if (o.userData.rosto) rosto = new Vector3(...o.userData.rosto); });
     const caixa = new Box3().setFromObject(scene);
     const alto = caixa.max.y - Math.max(0, caixa.min.y);
-    const { quadril, meio } = pernasDa(this.fera);
     this.altura = alto;
     this.rosto = rosto ?? new Vector3(0, alto * 0.85, 0.3);
-    Object.assign(this.u.quadril, { value: quadril * alto });
-    Object.assign(this.u.meio, { value: meio ?? 0 });
-    Object.assign(this.u.quatro, { value: meio === null ? 0 : 1 });
     Object.assign(this.u.alto, { value: alto });
     this.u.rosto.value.copy(this.rosto);
+    this.ossos = ossosDa(this.fera, this.rosto.toArray(), { projeto: !url.includes('feras-local') }) ?? [{ n: 'raiz', pai: -1, a: [0, 0, 0], b: [0, alto, 0], r: 1 }];
     for (const o of malhas) {
       // The parts come packed, each one in its own scale: all of them go to the space of the beast, so they move as one.
       for (const nome of ['position', 'normal']) o.geometry.setAttribute(nome, solto(o.geometry.getAttribute(nome)));
       o.geometry.applyMatrix4(o.matrixWorld);
+      const { i, w } = pesos(this.ossos, { x: o.geometry.getAttribute('position').array, indice: o.geometry.index?.array ?? null, material: o.material.name });
+      o.geometry.setAttribute('ossoI', new BufferAttribute(i, 4));
+      o.geometry.setAttribute('ossoW', new BufferAttribute(w, 4));
       this.preparar(o.material);
       const m = new Mesh(o.geometry, o.material);
       m.frustumCulled = false;
@@ -116,7 +93,8 @@ export class FeraViva {
     m.customProgramCacheKey = () => `fera-viva-${extra ? 'pelo' : soFundo ? 'fundo' : 'pele'}`;
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, this.u);
-      s.vertexShader = s.vertexShader.replace('void main() {', `${DECLARA}varying float vAltura;\nvoid main() {`)
+      s.vertexShader = s.vertexShader.replace('void main() {', `${DECLARA}varying float vAltura;\nvoid main() {${SEGUE}`)
+        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal=mat3(osso)*objectNormal;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>\nvAltura=position.y/alto;${ATUA}`);
       s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float t,espirito,visivel,nasce;uniform vec3 aura;varying float vAltura;\nvoid main() {');
       s.fragmentShader = soFundo
@@ -126,9 +104,16 @@ export class FeraViva {
     };
   }
 
-  // Any of: t, passo, fase, folego, rugido, nasce (0 hidden, 1 whole), visivel.
-  atuar(estado) {
-    for (const [k, v] of Object.entries(estado)) this.u[k].value = v;
+  // The body (see gesto) and the looks: nasce (0 hidden, 1 whole), visivel.
+  atuar({ visivel, nasce, ...estado }) {
+    this.estado = { ...this.estado, ...estado };
+    const { t = 0, mexe = 1, rugido = 0 } = this.estado;
+    Object.assign(this.u.t, { value: t });
+    Object.assign(this.u.mexe, { value: mexe });
+    Object.assign(this.u.rugido, { value: rugido });
+    if (visivel !== undefined) this.u.visivel.value = visivel;
+    if (nasce !== undefined) this.u.nasce.value = nasce;
+    matrizes(this.ossos, gesto(this.fera, this.estado), this.u.ossos.value);
   }
 
   dispose() {

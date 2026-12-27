@@ -58,7 +58,15 @@ O gerador e a prévia preferem a fiel; `--publica` gera a outra. Faça cópia de
 
 ## Na batalha (D-136)
 
-As feras aparecem em espírito em cima da bey e nos 11 vídeos do ataque especial. Como não têm esqueleto, `src/render/fera-viva.js` as move por deformação. Refez uma fera? Grave o vídeo de novo: `npm run art:videos-feras -- <fera>`. Detalhes em [`BATALHA_3D.md`](../jogo/BATALHA_3D.md#fera-em-espírito-e-vídeos).
+As feras aparecem em espírito em cima da bey e nos 11 vídeos do ataque especial. O esqueleto é dado no jogo, não no Blender (D-203). Refez uma fera? Grave o vídeo de novo: `npm run art:videos-feras -- <fera>`. Detalhes em [`BATALHA_3D.md`](../jogo/BATALHA_3D.md#fera-em-espírito-e-vídeos).
+
+## Esqueleto e gestos (D-203)
+
+- `src/render/ossos-da-fera.js`: juntas nas medidas da escultura (x, y para trás, z para cima), por fera. O jogo as leva para o lugar do modelo pelo ponto do rosto (`ROSTO`).
+- Pesos calculados ao carregar: quatro ossos por vértice, pela distância contada em grossuras do osso. Garra, chifre, dente e pena são peças inteiras, presas pela raiz; rabo e vela de asa dobram com os ossos deles.
+- `src/render/gesto-da-fera.js`: gestos puros e testados, por tipo de corpo.
+- Prévia: `/design-system/feras-movimento?fera=driger&gesto=folha&linhas=corre,ruge,bote`. A folha mostra cada gesto quadro a quadro, a forma mais rápida de achar perna torta.
+- Mexeu na pose da escultura? Acerte as juntas dela em `ESQUELETOS`.
 
 ## Pendente: ajuste fino das faces (D-102)
 

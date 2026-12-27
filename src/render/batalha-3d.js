@@ -446,6 +446,7 @@ export class Batalha3D extends Arena3D {
     fora.forEach((sim, i) => { 
       const e = this.feras[i];
       if (!sim || (e.bote && e.bote.t < 0.35)) return; // one blow at a time: hits in a row would freeze it at the start
+      if (fora[1 - i]) this.feras[1 - i].apanha = Math.max(this.feras[1 - i].apanha ?? 0, 0.5 + 0.5 * forca);
       const lista = GOLPES_DA_FERA[feraDaBey(this.personagens[i].bey)] ?? ['bote'];
       e.vez = (e.vez ?? i) + 1; // each hit, another blow
       e.bote = { t: 0, tipo: lista[e.vez % lista.length], mao: e.vez % 2 ? 1 : -1, forca: 0.7 + 0.3 * forca, duas: fora[0] && fora[1] };
@@ -745,6 +746,13 @@ export class Batalha3D extends Arena3D {
         }
       }
       f.grupo.rotation.x = pose.inclina;
+      // The body answers what the bey does (D-203): runs with it, closes on guard, feels the hits, turns the head before the body.
+      const corre = this.movimentoReduzido ? 0 : Math.min(1, Math.max(0, Math.hypot(b.vx, b.vy) - 120) / 1000);
+      e.corre = (e.corre ?? 0) + (corre - (e.corre ?? 0)) * (1 - Math.exp(-5 * dt));
+      e.fase = (e.fase ?? 0) + dt * (5 + 7 * e.corre);
+      e.guarda = (e.guarda ?? 0) + (Number(b.guard) - (e.guarda ?? 0)) * (1 - Math.exp(-10 * dt));
+      e.apanha = Math.max(0, (e.apanha ?? 0) - dt * 2.6);
+      e.olha = Math.max(-0.9, Math.min(0.9, Math.atan2(Math.sin(alvo - e.giro), Math.cos(alvo - e.giro))));
       const furia = b.effects.some((x) => x.fx === 'furia');
       e.furia = (e.furia ?? 0) + (Number(furia) - (e.furia ?? 0)) * (1 - Math.exp(-(furia ? 7 : 3) * dt));
       const chega = this.entradas?.[i]?.ativa && !this.movimentoReduzido ? this.entradas[i].cena : 0; // it comes in larger than it stays (D-196)
@@ -759,7 +767,7 @@ export class Batalha3D extends Arena3D {
       const longe = Math.hypot(this.camera.position.x - p.x, this.camera.position.y - (f.grupo.position.y + alto / 2), this.camera.position.z - p.z);
       const some = 0.15 + 0.85 * suave(Math.min(1, Math.max(0, (longe - 0.45) / 0.6)));
       feixe.material.uniforms.forca.value = (0.16 + 0.44 * this.palco) * some; // in the close, the light over the bey would hide it (D-181)
-      f.atuar({ t: this.relogio, nasce: e.nasce >= 1.12 ? 2 : e.nasce, visivel: 0.92 * some, rugido: Math.max(e.golpe, 0.6 * pose.avanca, 0), punho: pose.punho, perna: pose.perna, patas: pose.patas, abre: pose.abre, mao: e.bote?.mao ?? 1, passo: 0.35 * Math.min(1, Math.hypot(b.vx, b.vy) / 900), fase: this.relogio * 6 });
+      f.atuar({ t: this.relogio, nasce: e.nasce >= 1.12 ? 2 : e.nasce, visivel: 0.92 * some, rugido: Math.max(e.golpe, 0.6 * pose.avanca, 0), golpe: e.bote?.tipo ?? null, k: e.bote ? e.bote.t / DURA[e.bote.tipo] : 0, mao: e.bote?.mao ?? 1, voa: Math.max(pose.abre, e.corre), guarda: e.guarda, apanha: e.apanha, corre: e.corre, passo: e.corre, fase: e.fase, olha: e.olha });
     });
   }
 

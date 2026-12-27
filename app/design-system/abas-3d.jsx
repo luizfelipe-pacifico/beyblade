@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-const ABAS = { 'personagens-3d': 'Personagens', 'beys-3d': 'Beys', 'feras-3d': 'Feras bit', 'feras-video': 'Vídeos das feras', 'arenas-3d': 'Arenas' };
+const ABAS = { 'personagens-3d': 'Personagens', 'beys-3d': 'Beys', 'feras-3d': 'Feras bit', 'feras-movimento': 'Movimento das feras', 'feras-video': 'Vídeos das feras', 'arenas-3d': 'Arenas' };
 
 // As prévias de modelos 3D, uma aba para cada.
 export function Abas3D({ ativa }) {

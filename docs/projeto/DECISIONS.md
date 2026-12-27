@@ -15,6 +15,14 @@ Formato:
 
 ---
 
+## D-203: feras com esqueleto e gestos próprios
+
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário)
+- Contexto: "melhore as ações e movimentações da fera bit, mexer braços, pernas, pescoços, quem tem asa bater asa e voar, tigres e leão pular e rugir".
+- Decisão: cada fera ganha ossos nas juntas da escultura, com os pesos calculados ao carregar o modelo, sem gerar nada de novo no Blender. A pele dobra; garra, chifre e pena são peças inteiras presas pela raiz. Os gestos são funções puras: andar, galopar, rugir, soco, patada, bote, chute, cauda, rasante, guarda e apanhar, por tipo de corpo (quatro patas, de pé, ave).
+- Consequências: `src/render/ossos-da-fera.js`, `gesto-da-fera.js`, prévia em `/design-system/feras-movimento`, testes em `tests/gesto-da-fera.test.js`. Substitui a deformação sem ossos da D-136 e da D-153. Fera nova precisa de uma entrada em `ESQUELETOS`.
+
 ## D-202: noite de melhoria contínua das batalhas
 
 - Data: 2026-12-26

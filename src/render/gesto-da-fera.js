@@ -1,0 +1,203 @@
+// What the body of each bit beast does (D-203): walk, run, jump, roar, strike, flap. Pure: gives how much every bone turns.
+// Angles in radians, on the joint. X+ bends ahead and down, Y+ turns to the right of the picture, Z+ lifts the right side.
+const { sin, cos, max, min, PI } = Math;
+export const CORPO = {
+  driger: 'quatro', galeon: 'quatro', wolborg: 'quatro', zeus: 'quatro',
+  dragoon: 'dois', 'gaia-dragoon': 'dois', draciel: 'dois', griffolyon: 'dois',
+  dranzer: 'ave', 'black-dranzer': 'ave', falborg: 'ave',
+};
+const VOA = new Set(['dranzer', 'black-dranzer', 'falborg', 'griffolyon', 'gaia-dragoon', 'zeus']);
+// How hard each one flaps when it is only watching, and how fast (rad/s): the large sail of the dragon is slow.
+const ASAS = { dranzer: [0.34, 5.2], 'black-dranzer': [0.38, 5.6], falborg: [0.42, 5], griffolyon: [0.26, 4.6], 'gaia-dragoon': [0.22, 3.4], zeus: [0.2, 3.6] };
+const RABO = { dragoon: [0.1, 1.5, 0.75], 'gaia-dragoon': [0.09, 1.4, 0.8], draciel: [0.12, 1.2, 0.7], driger: [0.2, 2.2, 0.8], galeon: [0.2, 1.9, 0.8], wolborg: [0.18, 2.6, 0.7], zeus: [0.16, 2, 0.7], griffolyon: [0.22, 2.1, 0.8], falborg: [0.1, 2, 0.6], dranzer: [0.08, 1.7, 0.9], 'black-dranzer': [0.08, 1.7, 0.9] };
+const suave = (x) => { const k = min(1, max(0, x)); return k * k * (3 - 2 * k); };
+const faixa = (k, a, b, c, d) => suave((k - a) / (b - a)) * (1 - suave((k - c) / (d - c)));
+
+/**
+ * @param {{ t?: number, passo?: number, fase?: number, corre?: number, folego?: number, rugido?: number, golpe?: string | null, k?: number,
+ *   mao?: number, voa?: number, guarda?: number, apanha?: number, olha?: number, mexe?: number }} e
+ * passo: walking (0 to 1); corre: how much of it is a gallop; golpe and k: the blow and how far into it; guarda: closed; apanha: just took a hit
+ */
+export function gesto(fera, e = {}) {
+  const { t = 0, passo = 0, fase = 0, corre = 0, folego = 0, rugido = 0, golpe = null, k = 0, mao = 1, voa = 0, guarda = 0, apanha = 0, olha = 0, mexe = 1 } = e;
+  const p = {};
+  const soma = (osso, x = 0, y = 0, z = 0, tx = 0, ty = 0, tz = 0) => { const q = (p[osso] ??= [0, 0, 0, 0, 0, 0]); q[0] += x; q[1] += y; q[2] += z; q[3] += tx; q[4] += ty; q[5] += tz; };
+  const dois = (osso, x, y = 0, z = 0) => { soma(`${osso}E`, x, -y, -z); soma(`${osso}D`, x, y, z); }; // the same on the two sides, mirrored
+  const corpo = CORPO[fera];
+  const quatro = corpo === 'quatro';
+  const treme = rugido * 0.02 * mexe;
+
+  // Alive even when still: the chest breathes, the weight goes from side to side, the head looks around.
+  const ar = sin(t * 1.9) * mexe;
+  soma('peito', -0.025 * ar);
+  soma('pescoco', 0.035 * ar + 0.03 * sin(t * 0.7) * mexe, 0.5 * olha + 0.07 * sin(t * 0.53) * mexe);
+  soma('cabeca', -0.03 * ar + treme * sin(t * 61), 0.5 * olha + 0.09 * sin(t * 0.53 + 0.6) * mexe, 0.04 * sin(t * 0.41) * mexe + treme * sin(t * 47));
+  soma('mandibula', -0.16 * (1 - rugido) + 0.03 * ar);
+  const [ra, rw, rl] = RABO[fera] ?? [0.1, 2, 0.8];
+  for (let i = 1; i <= 8; i++) {
+    const s = sin(t * rw - i * rl) * mexe;
+    const c = cos(t * rw * 0.7 - i * rl) * mexe;
+    soma(`cauda${i}`, 0.4 * ra * c * (1 + rugido), ra * s * (1 + 0.9 * rugido + 0.8 * passo), 0.5 * ra * s);
+  }
+
+  if (quatro) {
+    // A walk moves the legs one by one, crossed; a gallop throws the front pair and the back pair, and the spine opens and closes.
+    const perna = (nome, f, tras) => {
+      const s = sin(f);
+      const sobe = max(0, cos(f));
+      const a = passo * (0.42 + 0.4 * corre);
+      soma(nome[0], -a * s - (tras ? -0.1 : 0.12) * sobe * passo);
+      soma(nome[1], (0.75 + 0.5 * corre) * sobe * passo);
+      if (tras) soma(nome[2], -(0.7 + 0.3 * corre) * sobe * passo);
+      soma(tras ? nome[3] : nome[2], (tras ? 0.45 : 0.6) * sobe * passo);
+    };
+    const F = (x) => [`braco${x}`, `antebraco${x}`, `mao${x}`];
+    const T = (x) => [`coxa${x}`, `canela${x}`, `tarso${x}`, `pe${x}`];
+    const cruza = PI * (1 - 0.86 * corre);
+    perna(F('E'), fase, false); perna(F('D'), fase + cruza, false);
+    perna(T('E'), fase + PI * (1 - 0.15 * corre), true); perna(T('D'), fase + PI * (1 - 0.15 * corre) + cruza, true);
+    soma('raiz', 0.13 * corre * passo * sin(fase + 0.6), 0, 0.03 * sin(fase) * passo * (1 - corre), 0, 0.05 * corre * passo * cos(fase * 2));
+    soma('peito', -0.2 * corre * passo * sin(fase + 0.6));
+    soma('pescoco', 0.12 * corre * passo * sin(fase));
+    // Roar: sinks on the paws with the breath, opens the chest and throws the head up and ahead.
+    soma('raiz', 0.1 * folego - 0.1 * rugido, 0, 0, 0, -0.05 * folego, -0.1 * folego + 0.06 * rugido);
+    soma('peito', 0.14 * folego - 0.24 * rugido);
+    dois('coxa', -0.1 * folego + 0.1 * rugido);
+    dois('braco', -0.12 * folego + 0.02 * rugido, 0, 0.07 * rugido);
+    dois('antebraco', 0.18 * folego);
+    dois('braco', 0.3 * rugido); // the paws stay on the floor while the chest rises
+    if (fera === 'zeus' || fera === 'wolborg') { // the horse rears, the wolf howls at the sky
+      const empina = (fera === 'zeus' ? 0.5 : 0.12) * rugido;
+      soma('raiz', -empina); dois('coxa', empina * 0.9); dois('braco', -0.7 * empina); dois('antebraco', 1.3 * empina);
+    }
+  } else if (corpo === 'dois') {
+    const s = sin(fase);
+    for (const [x, l] of [['E', -1], ['D', 1]]) {
+      const f = fase + (l < 0 ? 0 : PI);
+      const sobe = max(0, cos(f));
+      soma(`coxa${x}`, -0.6 * sin(f) * passo - 0.45 * sobe * passo);
+      soma(`canela${x}`, 0.7 * sobe * passo);
+      soma(`pe${x}`, -0.2 * sobe * passo);
+      soma(`braco${x}`, 0.4 * sin(f) * passo, 0.05 * l * ar, 0.05 * l * sin(t * 1.3 + l) * mexe);
+      soma(`antebraco${x}`, 0.1 * sin(t * 1.6 + l) * mexe);
+      soma(`mao${x}`, 0.12 * sin(t * 2.1 + l * 2) * mexe);
+    }
+    soma('raiz', 0.14 * corre * passo, 0.18 * s * passo, 0.08 * s * passo, 0, 0.03 * abs(cos(fase)) * passo);
+    soma('peito', 0.02, -0.16 * s * passo);
+    if (fera === 'dragoon' || fera === 'gaia-dragoon') { // a dragon is a snake with arms: a wave goes up the body
+      soma('ventre', 0.04 * sin(t * 1.5) * mexe, 0, 0.05 * sin(t * 1.1) * mexe);
+      soma('pescoco', 0.07 * sin(t * 1.5 - 0.8) * mexe, 0.08 * sin(t * 1.1 - 0.8) * mexe);
+      soma('nuca', 0.09 * sin(t * 1.5 - 1.6) * mexe - 0.25 * folego + 0.15 * rugido, 0.09 * sin(t * 1.1 - 1.6) * mexe);
+    }
+    soma('peito', -0.12 * folego - 0.06 * rugido);
+    dois('braco', 0.15 * folego - 0.25 * rugido, 0.15 * rugido, -0.12 * folego + 0.4 * rugido);
+    dois('antebraco', -0.2 * rugido, 0.2 * rugido);
+  } else {
+    // In the air the legs go back; the talons open only to grab.
+    const solta = 1 - 0.8 * passo;
+    dois('coxa', 0.55 * solta * mexe + 0.06 * sin(t * 2.6) * mexe);
+    dois('canela', 0.35 * solta * mexe);
+    dois('pe', 0.35 * solta * mexe);
+    soma('raiz', 0, 0, 0.05 * sin(t * 1.2) * mexe);
+    soma('peito', -0.1 * folego);
+    const s = sin(fase);
+    soma('coxaE', -0.45 * s * passo); soma('coxaD', 0.45 * s * passo);
+    soma('canelaE', 0.6 * max(0, cos(fase)) * passo); soma('canelaD', 0.6 * max(0, -cos(fase)) * passo);
+  }
+
+  // The head of the roar, the same for all: back and closed with the breath, then ahead with the mouth wide open.
+  soma('pescoco', -0.35 * folego - 0.12 * rugido);
+  soma('cabeca', 0.25 * folego - 0.34 * rugido);
+  soma('mandibula', -0.12 * folego + 0.55 * rugido);
+
+  // Wings: the arm beats, the hand comes late and folds on the way up. With the breath they rise; with the roar they open.
+  if (VOA.has(fera)) {
+    const [a, w] = ASAS[fera];
+    const forca = max(voa, 0.5 * corre);
+    const f = t * w * (1 + 0.9 * forca);
+    const abre = (a + (0.75 - a) * forca) * mexe * (1 - 0.6 * rugido);
+    const bate = sin(f);
+    const volta = max(0, cos(f - 0.5));
+    dois('asa1', 0.1 * forca, -0.16 * cos(f) * abre, abre * bate + 0.3 * folego - 0.14 * rugido);
+    dois('asa2', 0, 0.12 * volta * abre, abre * 0.55 * sin(f - 0.7) - 0.25 * volta * abre - 0.12 * rugido);
+    dois('asa3', 0, 0, abre * 0.7 * sin(f - 1.3) - 0.12 * rugido);
+    soma('raiz', 0, 0, 0, 0, -0.05 * bate * abre * (corpo === 'ave' ? 1.6 : 0.8));
+  }
+
+  if (golpe && k > 0 && k < 1) bater(golpe, k, { soma, dois, fera, corpo, quatro, x: mao < 0 ? 'E' : 'D', l: mao < 0 ? -1 : 1 });
+
+  if (guarda) { // closed: the turtle goes into the shell, the others cover the chest
+    if (fera === 'draciel') { soma('pescoco', 0.1 * guarda, 0, 0, 0, -0.04 * guarda, -0.3 * guarda); dois('braco', -0.3 * guarda, -0.7 * guarda); dois('antebraco', 0, -0.5 * guarda); }
+    else if (quatro) { soma('peito', 0.18 * guarda); dois('braco', -0.2 * guarda); dois('antebraco', 0.3 * guarda); soma('pescoco', 0.2 * guarda); }
+    else { soma('peito', 0.14 * guarda); dois('braco', -0.4 * guarda, -0.6 * guarda); dois('antebraco', 0, -0.4 * guarda); }
+    if (VOA.has(fera)) { dois('asa1', 0, -0.75 * guarda, -0.15 * guarda); dois('asa2', 0, -0.4 * guarda); }
+  }
+  if (apanha) { // the hit throws the head and the chest back
+    soma('raiz', -0.12 * apanha, 0.2 * apanha * mao, 0, 0, 0, -0.08 * apanha);
+    soma('peito', -0.2 * apanha, 0.18 * apanha * mao);
+    soma('pescoco', -0.25 * apanha, 0.3 * apanha * mao);
+    soma('mandibula', 0.25 * apanha);
+    if (VOA.has(fera)) dois('asa1', 0, 0.2 * apanha, 0.35 * apanha);
+    if (!quatro) dois('braco', -0.2 * apanha, 0.3 * apanha, 0.3 * apanha);
+  }
+  return p;
+}
+const abs = Math.abs;
+
+// The blow: gathers, hits near a third of the way and comes back.
+function bater(golpe, k, { soma, dois, fera, corpo, quatro, x, l }) {
+  const arma = faixa(k, 0, 0.16, 0.18, 0.34);
+  const bate = faixa(k, 0.18, 0.34, 0.44, 0.85);
+  const boca = faixa(k, 0.1, 0.3, 0.5, 0.8);
+  soma('mandibula', 0.4 * boca);
+  soma('cabeca', -0.2 * boca);
+  if (golpe === 'bote' && quatro) { // the jump of the tiger: crouches, flies stretched and lands on the front paws
+    const agacha = faixa(k, 0, 0.14, 0.16, 0.28);
+    const voo = faixa(k, 0.16, 0.32, 0.42, 0.6);
+    const pousa = faixa(k, 0.45, 0.6, 0.65, 0.95);
+    soma('raiz', 0.12 * agacha - 0.32 * voo + 0.2 * pousa, 0, 0, 0, -0.16 * agacha + 0.12 * voo - 0.06 * pousa, -0.08 * agacha);
+    soma('peito', 0.1 * agacha - 0.18 * voo + 0.1 * pousa);
+    soma('pescoco', -0.1 * agacha + 0.15 * voo - 0.2 * pousa);
+    dois('coxa', -0.55 * agacha + 1.05 * voo - 0.5 * pousa); dois('canela', 0.7 * agacha - 0.35 * voo + 0.5 * pousa); dois('tarso', -0.6 * agacha + 0.3 * voo - 0.3 * pousa); dois('pe', 0.4 * agacha + 0.5 * voo);
+    dois('braco', -0.45 * agacha - 0.7 * voo - 0.3 * pousa, 0.1 * voo); dois('antebraco', 0.75 * agacha - 0.25 * voo + 0.4 * pousa); dois('mao', -0.4 * voo);
+    if (fera === 'zeus') { dois('ombro', -1.2 * voo + 0.5 * agacha, 0.2 * voo); dois('punho', -0.5 * voo); }
+    dois('asa1', 0, -0.3 * voo, 0.4 * agacha - 0.2 * voo);
+    return;
+  }
+  if (golpe === 'patada' && quatro) { // one paw up and across, the weight on the others
+    soma('raiz', -0.1 * arma - 0.12 * bate, -0.1 * l * bate);
+    soma('peito', -0.22 * arma - 0.1 * bate, l * (0.25 * arma - 0.35 * bate), -0.1 * l * arma);
+    soma(`braco${x}`, -1.25 * arma - 1.35 * bate, l * (0.55 * arma - 0.75 * bate), l * 0.3 * arma);
+    soma(`antebraco${x}`, 0.75 * arma - 0.25 * bate); soma(`mao${x}`, -0.6 * arma + 0.7 * bate);
+    dois('coxa', 0.18 * (arma + bate));
+    soma('pescoco', 0.1 * bate, -l * 0.25 * bate);
+    if (fera === 'zeus') { soma(`ombro${x}`, -1.5 * arma + 0.5 * bate, l * (0.5 * arma - 0.8 * bate)); soma(`punho${x}`, -0.6 * arma + 0.3 * bate); }
+    return;
+  }
+  if (golpe === 'cauda') { // the whole body whips the tail around
+    const chicote = sin(PI * suave(k));
+    for (let i = 1; i <= 8; i++) soma(`cauda${i}`, 0, -l * 0.16 * chicote, 0);
+    soma('peito', 0.2 * chicote, -l * 0.4 * chicote); soma('pescoco', 0, -l * 0.3 * chicote);
+    dois('braco', 0, 0.2 * chicote, 0.35 * chicote); dois('asa1', 0, 0, 0.3 * chicote);
+    return;
+  }
+  if (golpe === 'chute' || golpe === 'rasante') { // birds: brakes with the wings open and grabs with the talons
+    soma('raiz', -0.35 * bate + 0.15 * arma);
+    const pernas = golpe === 'chute' && corpo !== 'ave' ? [[x, 1]] : [['E', 0.9], ['D', 1]];
+    for (const [q, f] of pernas) { soma(`coxa${q}`, f * (0.4 * arma - 1.35 * bate)); soma(`canela${q}`, f * (0.5 * arma - 0.75 * bate)); soma(`pe${q}`, f * (-0.4 * bate)); soma(`tarso${q}`, f * 0.4 * bate); }
+    dois('asa1', 0, -0.35 * bate, 0.55 * arma + 0.35 * bate); dois('asa2', 0, 0, 0.3 * arma);
+    dois('braco', 0.2 * arma - 0.7 * bate, 0.2 * arma); dois('antebraco', -0.3 * bate);
+    soma('pescoco', 0.35 * bate);
+    return;
+  }
+  // The punch or the claw: the trunk turns, the arm goes far back and crosses the body.
+  soma('raiz', 0, l * (0.12 * arma - 0.15 * bate));
+  soma('ventre', 0, l * (0.12 * arma - 0.15 * bate));
+  soma('peito', 0.18 * bate, l * (0.35 * arma - 0.5 * bate));
+  soma(`braco${x}`, -0.6 * arma + 0.55 * bate, l * (0.6 * arma - 0.9 * bate), l * 0.35 * arma);
+  soma(`antebraco${x}`, -0.45 * arma + 0.3 * bate, -l * 0.35 * bate); soma(`mao${x}`, -0.4 * arma + 0.6 * bate);
+  const y = x === 'E' ? 'D' : 'E';
+  soma(`braco${y}`, 0.35 * bate, -l * 0.3 * bate);
+  soma('pescoco', 0.15 * bate, -l * 0.2 * bate);
+  if (golpe === 'bote') { dois('coxa', -0.25 * bate); soma('pescoco', 0.25 * bate); }
+}
