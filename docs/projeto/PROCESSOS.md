@@ -116,6 +116,14 @@ O que deu retrabalho: rugido estourando em branco e emenda no céu. As fotos do 
 
 1. Mudar em `src/sim/`. 2. `npm run playtest` ([`PLAYTEST.md`](../jogo/PLAYTEST.md)) e, se for CPU, `npm run cpu:duelo` ([`IA.md`](../jogo/IA.md)). 3. Travar o resultado medido em teste. 4. Jogar na tela.
 
+## Pesquisa visual em vídeo (D-180)
+
+1. Achar o episódio completo no canal oficial, no YouTube, pelo Chrome.
+2. Abrir as miniaturas da linha do tempo numa folha só (uma a cada 10 s) para achar o minuto do golpe.
+3. Ver o trecho em quadros de 1 a 5 s e medir num plano aberto que mostre um blader ou o prato junto.
+4. Anotar minuto, forma, tamanho relativo e cor. Marcar com ≥ o que sai do quadro e listar o que não foi visto.
+5. Não baixar nem versionar imagem do anime: no documento entra só o link com o minuto.
+
 ## Aprendizados
 
 - Medir antes de opinar: largura do braço, do cotovelo e do pulso saem da referência em razão, e viram teste. O olho deixou passar um pulso mais largo que o antebraço.

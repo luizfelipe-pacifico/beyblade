@@ -15,6 +15,14 @@ Formato:
 
 ---
 
+## D-180: os ataques especiais seguem o que se vê no anime
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: o usuário pediu para ver no YouTube as lutas do anime (por exemplo, o tamanho do tornado da Dragoon), mapear forma e cores de cada ataque, documentar tudo e depois criar esses ataques no jogo.
+- Decisão: tamanho, forma, cor e sequência de cada especial partem de [`ATAQUES_NO_ANIME.md`](../referencias/ATAQUES_NO_ANIME.md), feito vendo os episódios. O que for adaptação nossa fica marcado.
+- Consequências: a pesquisa vem primeiro e os efeitos depois, um por vez. As imagens do anime ficam no YouTube.
+
 ## D-165: título, menu, regras e resultado em 3D, com o ChatGPT como avaliador
 
 - Data: 2026-12-26

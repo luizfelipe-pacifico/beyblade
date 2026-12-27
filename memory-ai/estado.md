@@ -31,6 +31,7 @@ Atualizado em 2026-12-26. Reescreva a cada tarefa; o histórico fica no git.
 
 ## Falta
 
+- **Ataques do anime** (D-180, `docs/referencias/ATAQUES_NO_ANIME.md`): pesquisa visual pronta, com medidas e cores; falta criar os efeitos, começando pela Galaxy Storm.
 - **Só batalhas** (D-160): sem história nem carreira. O usuário vai escolher o que trazer de `docs/referencias/COMPARATIVO_JOGOS.md`.
 
 - Seleção estilo Street Fighter 6 (D-133) pronta: 10 cards 3:4, 11 paisagens 4:3 e as fotos das beys 3D. Bey 3D nova: `npm run art:cards:beys -- <slug> && npm run art:cards`. Falta testar com o DualShock 4.
