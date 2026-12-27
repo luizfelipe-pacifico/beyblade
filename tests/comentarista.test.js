@@ -48,3 +48,11 @@ test('the commentator speaks little and does not repeat himself', () => {
   for (let i = 1; i < quando.length; i++) assert.ok(quando[i] - quando[i - 1] >= RITMO.folga);
   assert.equal(new Set(textos.slice(0, 6)).size, Math.min(6, textos.length));
 });
+
+test('the end of the round cuts any other line: a broken shield was still on the screen after its owner had won', () => {
+  const lutadores = [{ nome: 'Tyson', bey: 'Dragoon G', fera: 'dragoon', tipo: 'attack' }, { nome: 'Max', bey: 'Draciel G', fera: 'draciel', tipo: 'defense' }];
+  const c = criarComentarista({ lutadores, random: () => 0 });
+  const passo = (events) => c.passar({ phase: 'battle', beys: [{ spin: 0.1 }, { spin: 0.1 }], events }, 0.5);
+  assert.ok(passo([{ type: 'shieldBreak', slot: 1 }]));
+  assert.match(passo([{ type: 'finish', winner: 2 }]).texto, /Max/);
+});

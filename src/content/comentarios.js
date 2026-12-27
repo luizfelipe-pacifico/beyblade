@@ -2,7 +2,7 @@
 // jogada, duvidam e se espantam); nenhuma é transcrição. {a} é quem fez, {b} o outro; {beyA} e {beyB}, as beys deles.
 // Regra: nenhum nome de blader, bey ou fera escrito à mão nas falas gerais. As de uma fera só moram em DA_FERA.
 
-// peso: 3 corta a fala que está na tela; 2 espera ela acabar; 1 só entra em momento calmo.
+// peso: 4 é o fim da rodada e corta tudo; 3 corta a fala que está na tela; 2 espera ela acabar; 1 só entra em momento calmo.
 export const MOMENTOS = {
   comeca: { peso: 3, falas: [
     'E começou! As duas beys já estão na arena!',
@@ -60,8 +60,8 @@ export const MOMENTOS = {
     'Uma batalha se vence com a cabeça, não só com a força!',
     'Escutem esse silêncio: a plateia prendeu a respiração!',
   ] },
-  acabou: { peso: 3, falas: ['Acabou! {a} fica com a rodada!', 'Fim da rodada! Que atuação de {a}!', '{beyB} parou! Ponto de {a}!'] },
-  empate: { peso: 3, falas: ['As duas pararam juntas! Ninguém leva essa!', 'Empate! Vamos ter que ver tudo de novo!'] },
+  acabou: { peso: 4, falas: ['Acabou! {a} fica com a rodada!', 'Fim da rodada! Que atuação de {a}!', '{beyB} parou! Ponto de {a}!'] },
+  empate: { peso: 4, falas: ['As duas pararam juntas! Ninguém leva essa!', 'Empate! Vamos ter que ver tudo de novo!'] },
 };
 
 // Só entram com o tipo na arena.

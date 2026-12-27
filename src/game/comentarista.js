@@ -54,6 +54,7 @@ export function criarComentarista({ lutadores, forcaMaxima = 1, random = Math.ra
 
   const pode = (p) => {
     if (relogio >= livreEm + RITMO.folga) return true;
+    if (p === 4) return true;
     if (p === 3) return peso < 3 || relogio >= livreEm;
     return p === 2 && relogio >= livreEm;
   };
