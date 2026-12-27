@@ -3,6 +3,7 @@
 //
 // Trilho: um arco perto da parede. Quem chega nele correndo, no sentido do arco, engata e acelera; sai no fim lançada para dentro,
 // ou antes, apontando para o centro: escolher a hora de sair é a jogada. Pancada ou guarda soltam.
+// Paredão (D-262): quem bate forte nele apontando para dentro ricocheteia para onde aponta, em vez de perder a velocidade.
 // Redemoinho: quem passa por cima é jogada para onde o direcional aponta, leve por um instante. Depois ele descansa, para as duas.
 import { ARENA_RADIUS as R, DT, PHYSICS as P } from './constants.js';
 import { noChao } from './eixo.js';
@@ -16,12 +17,17 @@ export const TRILHO = {
   forca: 1.18, dura: 0.9, folego: 0.05, espera: 5, // quanto a pancada vale depois de sair, por quantos s, o que custa de fôlego e s até engatar de novo
 };
 export const CICLONE = { joga: 1.12, sobe: 260, leve: 0.6, dura: 0.7, descansa: 7 };
+export const PAREDAO = {
+  forte: 0.42, abre: 1.05, // velocidade contra a pedra (× a máxima) e até quanto a saída vira a partir do centro (rad)
+  rapida: 1.05, teto: 1.2, // velocidade mínima e máxima na volta (× a máxima)
+  forca: 1.15, dura: 0.8, folego: 0.05, espera: 3, // quanto a pancada vale depois, por quantos s, fôlego e s até valer de novo
+};
 
 const volta = (a) => ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
 /** O ângulo está no arco? */
 export const noArco = (T, a) => volta(a - T.de) <= volta(T.ate - T.de);
 
-export const extrasNovos = (regras) => ({ ciclones: (regras.ciclones ?? []).map((c) => ({ ...c, falta: 0 })), trilhos: regras.trilhos ?? [] });
+export const extrasNovos = (regras) => ({ ciclones: (regras.ciclones ?? []).map((c) => ({ ...c, falta: 0 })), trilhos: regras.trilhos ?? [], paredao: regras.paredao ?? false });
 const livre = (b) => b.state === 'active' && noChao(b) && !b.castigo && !b.volta && b.invuln <= 0;
 
 function largar(state, b, lancada) {
@@ -58,8 +64,28 @@ export function soltarNoChoque(state) {
   if (state.extras?.trilhos.length && state.events.some((e) => e.type === 'hit')) for (const b of state.beys) if (b.trilho) largar(state, b, false);
 }
 
+/** Depois da batida comum na parede. `(nx, ny)`: para fora. */
+export function ricochete(state, b, vOut, nx, ny) {
+  if (!state.extras?.paredao || !livre(b) || b.guard || b.cansada || b.paredaoEspera > 0 || vOut < PAREDAO.forte * P.maxSpeed) return;
+  const { x, y } = b.aponta ?? { x: 0, y: 0 };
+  if (-(x * nx + y * ny) < 0.3) return; // sem apontar para dentro, é só uma batida na pedra
+  const centro = Math.atan2(-ny, -nx);
+  const desvio = volta(Math.atan2(y, x) - centro + Math.PI) - Math.PI;
+  const a = centro + Math.max(-PAREDAO.abre, Math.min(PAREDAO.abre, desvio));
+  const v = Math.min(PAREDAO.teto, Math.max(PAREDAO.rapida, Math.hypot(b.vx, b.vy) / P.maxSpeed)) * P.maxSpeed;
+  [b.vx, b.vy] = [Math.cos(a) * v, Math.sin(a) * v];
+  b.paredaoEspera = PAREDAO.espera;
+  b.folego = Math.max(0, b.folego - PAREDAO.folego);
+  b.effects.push({ t: PAREDAO.dura, fx: 'ricochete', dmgOut: PAREDAO.forca });
+  state.events.push({ type: 'ricochete', slot: b.slot, x: b.x, y: b.y, a });
+}
+
 export function passoDosExtras(state, inputs) {
   const E = state.extras;
+  if (E?.paredao) for (const b of state.beys) {
+    b.paredaoEspera = Math.max(0, (b.paredaoEspera ?? 0) - DT);
+    b.aponta = inputs[b.slot]?.move;
+  }
   if (!E?.ciclones.length && !E?.trilhos.length) return;
   for (const c of E.ciclones) c.falta = Math.max(0, c.falta - DT);
   for (const b of state.beys) {

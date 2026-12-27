@@ -526,6 +526,40 @@ const PINTORES = {
     }
   },
 
+  // Coliseu do Enrique (temporada 1, ep. 35): piso de pedra em anéis, paredão, degraus e a fileira de arcos em cima.
+  coliseu(g, { w, h, R, s }) {
+    const longe = Math.hypot(w, h) / 2;
+    const anel = (raio, cor) => { g.fillStyle = cor; g.beginPath(); g.arc(0, 0, raio, 0, Math.PI * 2); g.fill(); };
+    anel(longe, '#a8673a');
+    for (let i = 7; i >= 0; i--) anel(R + (110 + i * 34) * s, i % 2 ? '#c98a50' : '#dda566');
+    anel(R + 100 * s, '#7a4526');
+    anel(R + 84 * s, '#e8c080');
+    g.strokeStyle = 'rgba(122, 69, 38, 0.55)';
+    g.lineWidth = Math.max(1, 2 * s);
+    for (const [de, ate, n] of [[R + 10 * s, R + 48 * s, 44], [R + 48 * s, R + 84 * s, 52]]) {
+      g.beginPath();
+      g.arc(0, 0, ate, 0, Math.PI * 2);
+      g.stroke();
+      for (let k = 0; k < n; k++) {
+        const a = (k / n) * Math.PI * 2;
+        g.beginPath();
+        g.moveTo(Math.cos(a) * de, Math.sin(a) * de);
+        g.lineTo(Math.cos(a) * ate, Math.sin(a) * ate);
+        g.stroke();
+      }
+    }
+    g.fillStyle = '#1c120c';
+    for (let k = 0; k < 48; k++) {
+      g.save();
+      g.rotate((k / 48) * Math.PI * 2);
+      g.beginPath();
+      g.arc(R + 400 * s, 0, 13 * s, Math.PI / 2, (3 * Math.PI) / 2);
+      g.fill();
+      g.fillRect(R + 400 * s, -13 * s, 26 * s, 26 * s);
+      g.restore();
+    }
+  },
+
   // Lago Baikal congelado (temporada 1, ep. 45): gelo com rachaduras e partes fundas, margem com neve
   // e pinheiros.
   gelo(g, { w, h, R, s, r }) {

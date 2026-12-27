@@ -112,6 +112,6 @@ test('the arena grew twice and the simulation, the model and the drawing agree o
 
 test('the scenarios are places the game already has', () => {
   const lugares = Object.keys(ARENAS_3D).filter((s) => s !== 'prototipo');
-  assert.equal(lugares.length, 11);
+  assert.equal(lugares.length, 12);
   for (const s of lugares) assert.ok((Array.isArray(CENARIOS) ? CENARIOS.map((c) => c.slug ?? c.id) : Object.keys(CENARIOS)).includes(s), s);
 });

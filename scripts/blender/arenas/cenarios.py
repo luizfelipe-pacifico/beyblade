@@ -630,6 +630,134 @@ def torres_da_china(c):
     c.bladers(pontos=[(6.6, 0), (pe, 0), (P, h), (1.9, h)])
 
 
+def pedra_polar(cores, junta, aneis, bloco, larg, n=1024, seed=0):
+    """Floor of dressed stone seen from above, in rings (episode 35, 13:05). `aneis`: how many rings to the edge; `bloco`: length of
+    one block and `larg` width of the joint, in radii."""
+    y, x = np.mgrid[0:n, 0:n] / n * 2 - 1
+    r, a = np.hypot(x, y), np.arctan2(y, x) / math.tau + .5
+    r2 = r * aneis + (K.ruido(n, 1.5, seed + 1) - .5) * .05
+    i = np.floor(r2)
+    quantos = np.maximum(4, np.round(math.tau * (i + .5) / aneis / bloco))
+    u = a * quantos + (i * .37) % 1
+    k = np.floor(u) % quantos
+    tom = np.abs(np.sin(i * 12.9898 + k * 78.233 + seed) * 43758.5453) % 1
+    img = K.paleta(np.clip(.45 * tom + .55 * K.ruido(n, 1.35, seed), 0, 1), cores, .35)
+    dr = np.minimum(r2 - i, 1 - (r2 - i)) / aneis
+    du = np.minimum(u % 1, 1 - u % 1) / quantos * math.tau * r
+    f = (1 - K.suave(np.minimum(dr, du), larg * .35, larg))[..., None] * .75
+    return np.clip(img * (1 - f) + K.rgb(junta) * f, 0, 1)
+
+
+def tijolos(cores, junta, nx, ny, seed=0, n=512, larg=.05):
+    """Wall of blocks in running bond, with worn faces."""
+    y, x = np.mgrid[0:n, 0:n] / n
+    i = np.floor(y * ny)
+    u = x * nx + (i % 2) * .5
+    k = np.floor(u) % nx
+    tom = np.abs(np.sin(i * 12.9898 + k * 78.233 + seed) * 43758.5453) % 1
+    img = K.paleta(np.clip(.4 * tom + .6 * K.ruido(n, 1.3, seed), 0, 1), cores, .35)
+    d = np.minimum(np.minimum(u % 1, 1 - u % 1) * ny / nx, np.minimum(y * ny % 1, 1 - y * ny % 1))
+    f = (1 - K.suave(d + (K.ruido(n, 1.2, seed + 2) - .5) * larg, larg * .3, larg))[..., None] * .7
+    return np.clip(img * (1 - f) + K.rgb(junta) * f, 0, 1)
+
+
+def coliseu_de_enrique(c):
+    """Enrique's private stadium, a copy of the Colosseum (season 1, episode 35, 12:16 to 18:24): empty stands of warm stone,
+    a tall wall, one storey of arches on top, stairs that cut the stands and dark tunnels."""
+    c.cupula(K.ceu('#2f7fd0', '#62abe4', '#cfe6f2', '#ffffff', '#bcd4e6', cobre=.5, seed=21))
+    quente = ['#8f4f2c', '#b06c3e', '#c98650', '#dda268']
+    c.mat('areia', img=pedra_polar(['#c08a50', '#d8a868', '#e8c080', '#f2d49c'], '#8a5a30', 11, .13, .0045, 2048, 3), rug=.95)
+    c.mat('parede', img=tijolos(quente, '#7a4526', 8, 8, 4, 1024), rug=.95)
+    c.mat('degrau', img=K.pintado('#b87c48', '#d09a60', '#e6ba80', seed=5, p=1.4), metros=2.4, rug=.95)
+    c.mat('espelho', img=K.pintado('#7a4526', '#96592f', '#ad6d3e', seed=12, n=256), metros=1.6, rug=.95)
+    c.mat('degrau_claro', img=K.pintado('#d8a868', '#ecc88e', seed=6, n=256), metros=2, rug=.95)
+    c.mat('cornija', img=K.pintado('#c89058', '#e0b478', '#eecb96', seed=7, n=256), metros=1.5, rug=.9)
+    c.mat('tunel', '#1c120c', rug=1)
+    c.mat('tunel_borda', img=K.pintado('#9a5e34', '#b87a48', seed=8, n=256), metros=1, rug=.95)
+    c.mat('placa', '#6a3f22', rug=.8)
+
+    def volta(mat, r, z0, z1, r1=None, tijolo=3.2, n=96):
+        """Wall around the place looking at the centre, with the image going around it."""
+        r1 = r if r1 is None else r1
+        rep = round(math.tau * r / tijolo)
+        pts, fs, uv = [], [], []
+        for i in range(n + 1):
+            a = i / n * math.tau
+            for q, z, v in ((r, z0, 0), (r1, z1, (z1 - z0) / tijolo)):
+                pts.append((q * math.cos(a), q * math.sin(a), z))
+                uv.append((-i / n * rep, v))
+        c.faces(mat, pts, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(n)], uv)
+
+    def arco(mat, r, graus, larg, z, alto, folga=.02, n=10):
+        """Arched opening painted on the wall of radius r."""
+        a0 = math.radians(graus)
+        q = r - folga
+        perfil = [(-larg / 2, z)] + [(-larg / 2 * math.cos(t), z + alto - larg / 2 + larg / 2 * math.sin(t)) for t in np.linspace(0, math.pi, n)] + [(larg / 2, z)]
+        c.faces(mat, [(q * math.cos(a0 + d / r), q * math.sin(a0 + d / r), h) for d, h in perfil], [tuple(range(len(perfil)))])
+
+    RP, H, FILAS, FUNDO, SOBE = 8.4, 2.6, 7, .95, .5
+    # Floor in rings of blocks: one image over the whole circle.
+    n = 96
+    def laje(mat, r, z, vezes=1):
+        """Round slab with the rings of blocks over it."""
+        borda = [(r * math.cos(i / n * math.tau), r * math.sin(i / n * math.tau), z) for i in range(n)]
+        c.faces(mat, [(0, 0, z)] + borda, [(0, i + 1, (i + 1) % n + 1) for i in range(n)], [(.5, .5)] + [(.5 + x / (2 * r) * vezes, .5 + y / (2 * r) * vezes) for x, y, _ in borda])
+
+    laje('areia', RP + .1, 0)
+    volta('parede', RP, 0, H)
+    c.girado('cornija', [(RP - .12, H - .22), (RP - .12, H + .06), (RP + .3, H + .06)], n=96)
+    for g, l, h in ((0, 1.9, 2.3), (180, 1.9, 2.3), (62, 1.4, 1.9), (118, 1.4, 1.9), (242, 1.4, 1.9), (298, 1.4, 1.9)):
+        arco('tunel_borda', RP, g, l + .5, 0, h + .25, .12)
+        arco('tunel', RP, g, l, 0, h, .16)
+    # Stands of bare stone, cut by stairs.
+    for i in range(FILAS):
+        r, z = RP + .3 + i * FUNDO, H + .06 + i * SOBE
+        if i:
+            c.girado('espelho', [(r, z - SOBE), (r, z - .13)], n=96)
+            c.girado('degrau', [(r, z - .13), (r - .05, z - .13), (r - .05, z), (r, z)], n=96)  # lip: from below the steps read as steps
+        c.girado('degrau', [(r, z), (r + FUNDO, z)], n=96)
+        for k in range(12):
+            g = 15 + 30 * k
+            larg = math.degrees(.5 / r)
+            for j in range(2):
+                c.girado('degrau_claro', [(r - .3 + .3 * j, z - SOBE), (r - .3 + .3 * j, z - SOBE + (j + 1) * SOBE / 2 + .01), (r + .3 * j + .02, z - SOBE + (j + 1) * SOBE / 2 + .01)] if i else [(r, z), (r, z + .02), (r + FUNDO, z + .02)], n=1, a0=g - larg, a1=g + larg)
+    # The top: wall, one storey of arches and the cornice, with a broken stretch.
+    r, z = RP + .3 + FILAS * FUNDO, H + .06 + (FILAS - 1) * SOBE
+    volta('parede', r, z, z + 3.1)
+    c.girado('cornija', [(r - .18, z + .5), (r - .18, z + .68), (r + .1, z + .68)], n=96)
+    c.girado('cornija', [(r - .25, z + 2.85), (r - .25, z + 3.15), (r + .7, z + 3.15)], n=96)
+    for k in range(48):
+        g = 360 * (k + .5) / 48
+        arco('tunel_borda', r, g, 1.25, z + .68, 1.85, .04)
+        arco('tunel', r, g, .9, z + .68, 1.65, .07)
+        a = math.radians(360 * k / 48)
+        c.caixa('cornija', ((r - .1) * math.cos(a), (r - .1) * math.sin(a), z + 1.76), (.22, .26, 2.2), math.degrees(a))
+    for k in range(60):  # battlements, some of them fallen
+        if k % 13 in (4, 5):
+            continue
+        a = math.radians(6 * k + 1)
+        c.caixa('degrau', ((r + .25) * math.cos(a), (r + .25) * math.sin(a), z + 3.4), (.5, .8, .5), math.degrees(a), chanfro=.05)
+    # Fallen blocks on the floor (18:24).
+    for i, (x, y, s, g) in enumerate(((4.6, 4.9, .5, 20), (5.3, 4.5, .36, 60), (4.9, 5.4, .3, 110), (-5.4, 4.6, .42, 35), (-4.9, 5.2, .3, 80), (5.6, -4.4, .4, 10), (-5.6, -4.3, .36, 50))):
+        c.caixa('degrau', (x, y, s * .3), (s * 1.5, s, s * .7), g, tomba=6 * (i % 3), chanfro=.05)
+    # Bronze-coloured board of ours on two stone posts: the anime has none.
+    c.placar((0, 7.2, 3.15), 3.6, 'placa')
+    for x in (-1.45, 1.45):
+        c.bloco('cornija', x - .2, x + .2, 7.3, 7.7, 0, 3.9)
+    # Round podium of blocks, and the bowl carved in the same stone.
+    c.mat('est_piso', img=pedra_polar(['#c48a4e', '#dcaa68', '#ecc588', '#f6dcae'], '#8f5c30', 7, .2, .007, 1024, 9), rug=.9)
+    P, h = 2.75, .32
+    c.girado('degrau', [(P, h), (P + .04, h - .05), (P + .04, 0)], n=72)
+    laje('est_piso', P, h, .98)
+    pe = c.escada('degrau_claro', P, h, 2, .85, .3)
+    c.mat('est_parede', img=K.pintado('#a86a3c', '#c48850', '#d8a468', seed=10, n=256), metros=.6, rug=.9)
+    c.mat('est_borda', img=K.pintado('#c89058', '#e4bc84', seed=11, n=256), metros=.8, rug=.85)
+    c.mat('est_escuro', '#4a2c18', rug=.95)
+    z = h + .08
+    c.estadio(dict(linhas=c.mat('est_linha', '#8c3a24', rug=.7), piso='est_piso', parede='est_parede', borda='est_borda', saidas='est_escuro', base='est_parede'), casco='reto', z=z)
+    c.bladers(pontos=[(7.2, 0), (pe, 0), (P, h), (1.9, h)])
+
+
 def helicoptero(c, x, y, giro):
     a = math.radians(giro)
     p = lambda u, v, z: (x + u * math.cos(a) - v * math.sin(a), y + u * math.sin(a) + v * math.cos(a), z)

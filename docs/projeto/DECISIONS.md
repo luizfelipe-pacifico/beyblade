@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-262: Coliseu do Enrique, com paredão que devolve a bey
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário por lugares novos com coisas para usar). Segue a D-129 e a D-259
+- Contexto: faltavam lugares do anime em 3D além dos que ganharam trilho e redemoinho.
+- Decisão: `coliseu-de-enrique`, feito a partir do episódio 35 da primeira temporada: pedra em blocos, paredão, degraus vazios, fileira de arcos e túneis. Quem bate forte na parede apontando para dentro ricocheteia para onde aponta, com a pancada seguinte 15% mais forte por 0,8 s; custa fôlego e só vale de novo depois de 3 s. Sem apontar, é uma batida comum. Sair dali é 50% mais difícil.
+- Consequências: regra `paredao` em `src/content/cenarios.js`, `PAREDAO` em `src/sim/extras.js`, cenário em `scripts/blender/arenas/cenarios.py` e fotos por `npm run art:arenas3d:fotos`. Em 12 partidas de CPU: 37 ricochetes por partida e 6 vitórias para cada lado.
+
 ## D-261: o golpe que prende dá tempo de reagir a quem está firme
 - Data: 2026-12-27
 - Status: Aceita. Muda a D-253

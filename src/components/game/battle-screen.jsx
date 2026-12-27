@@ -470,6 +470,10 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         case 'trilhoEntra': // trilho e redemoinho do estádio (D-259)
           input.rumble(e.slot, 0.2, 0.6, 140);
           break;
+        case 'ricochete':
+          sons.play('mergulho', 0.45);
+          input.rumble(e.slot, 0.8, 0.5, 200);
+          break;
         case 'trilhoSai':
         case 'ciclone':
           sons.play('mergulho', 0.35);

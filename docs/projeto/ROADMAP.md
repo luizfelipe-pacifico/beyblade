@@ -106,7 +106,8 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ✅ Mecanismo próprio das 46 beys: ponta escolhida, troca no meio da luta, mola e ímã (D-254). Falta conferir em vídeo e com o DualShock 4
 - ✅ Fim do duelo das feras no céu, com defesa no mergulho e voz de cada fera (D-255)
 - ✅ Trilho no Estádio da BEGA e redemoinho nas torres da China (D-259)
-- ⬜ Lugares novos do anime em 3D, com extras próprios (Coliseu do Enrique, Ayers Rock)
+- ✅ Coliseu do Enrique em 3D, com o paredão que devolve a bey (D-262)
+- ⬜ Mais lugares do anime em 3D, com extras próprios (Ayers Rock: subir na rocha central dá vantagem)
 - ✅ Padrão do adversário: a tela mostra o que ele costuma fazer em cada situação, quem lê pune e quem é lido blefa (D-260)
 - ✅ Ler o outro não perdeu valor na tarde de 27/12: com 480 partidas por versão e a mesma bey, quem lê vence 72% antes dos castigos (D-253) e 71% com tudo até a D-261; sem castigo nenhum, 75%, o que ainda cabe no acaso. Os 67% vistos antes eram amostra de 160 partidas. Os 78% da D-215 não foram medidos de novo com 480
 - ✅ Anel do jogador visível em qualquer piso e dica da técnica da fera no painel (D-231)

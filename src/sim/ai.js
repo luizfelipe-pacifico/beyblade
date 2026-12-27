@@ -10,6 +10,7 @@ import { arsenalDe, impedeArsenal } from './arsenal.js';
 import { tecnicaDe } from './tecnicas-fera.js';
 import { ARENA_RADIUS, DT, ESTRATEGIA, FERA, PHYSICS, POCKETS } from './constants.js';
 import { indefesa } from './castigo.js';
+import { PAREDAO } from './extras.js';
 import { frescor } from './estrategia.js';
 import { habito as costuma, situacao } from './habitos.js';
 import { ZONA } from './zona.js';
@@ -667,6 +668,8 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
     // Golpe que prende vem vindo (D-253): quem lê levanta a guarda antes de ele pegar, e a guarda impede o castigo.
     if (ele.golpe !== visto.golpe) Object.assign(visto, { golpe: ele.golpe, guarda: Boolean(ele.golpe?.castigo) && n.leitura > 0 && rnd() < 1.2 * n.leitura });
     if (visto.guarda && !eu.castigo && f?.held && state.phase === 'battle' && !state.duelo && !state.disputa && !state.suprema && eu.shield > 0.3 && ele.golpe.t > n.reacao && ele.golpe.t < n.reacao + 1.4) return frame({ defend: true });
+    // Indo forte para o paredão (D-262): quem lê volta dele em cima do outro.
+    if (state.extras?.paredao && n.leitura >= 0.4 && f?.held && !f.held.defend && !(eu.paredaoEspera > 0) && Math.hypot(eu.x, eu.y) > 0.78 * R && eu.x * eu.vx + eu.y * eu.vy > PAREDAO.forte * PHYSICS.maxSpeed * Math.hypot(eu.x, eu.y)) return { ...f, move: norm(ele.x - eu.x, ele.y - eu.y) };
     // Presa no golpe do outro (D-253): quem lê bem demora menos para puxar o direcional para longe.
     if (eu.castigo?.prende && f?.held) return eu.castigo.t > 0.9 - 0.8 * n.leitura ? frame({}, norm(eu.x - ele.x, eu.y - ele.y)) : frame();
     if (n.leitura < 0.4 || state.phase !== 'battle' || state.duelo || state.disputa || state.suprema || !f?.held || ele.exposta > 0.2) return f;

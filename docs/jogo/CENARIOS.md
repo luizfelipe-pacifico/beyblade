@@ -22,7 +22,7 @@ Quando a fonte não confirma um detalhe, ele aparece como **não confirmado**.
 
 ## No jogo (D-039)
 
-Primeira leva, em `src/content/cenarios.js`: `piscina-publica`, `parque-lago-cachoeira`, `terraco-blade-sharks`, `bb-shop`, `becos-hong-kong`, `torres-da-china`, `lago-baikal`, `prato-de-gelo-final`, `praia-de-treino` e `estadio-bega`. As regras do jogo são parâmetros da simulação (`atrito`, `ringOut`, `saida`, `vento`, `giro`, `trilhos`, `ciclones`); regras que pedem objetos na arena (caixas, árvores, piso que racha, ondas) ficam para quando a simulação tiver obstáculos. Os demais lugares da tabela entram em levas seguintes.
+Primeira leva, em `src/content/cenarios.js`: `piscina-publica`, `parque-lago-cachoeira`, `terraco-blade-sharks`, `bb-shop`, `becos-hong-kong`, `torres-da-china`, `lago-baikal`, `prato-de-gelo-final`, `praia-de-treino` e `estadio-bega`. Depois vieram `arena-champions` e `coliseu-de-enrique` (D-262). As regras do jogo são parâmetros da simulação (`atrito`, `ringOut`, `saida`, `vento`, `giro`, `trilhos`, `ciclones`); regras que pedem objetos na arena (caixas, árvores, piso que racha, ondas) ficam para quando a simulação tiver obstáculos. Os demais lugares da tabela entram em levas seguintes.
 
 ## Resumo
 
@@ -40,7 +40,7 @@ Primeira leva, em `src/content/cenarios.js`: `piscina-publica`, `parque-lago-cac
 | `diamante-de-beisebol` | Diamante de beisebol | T1 ep. 28 | bases dão impulso; a grama freia | sim |
 | `porao-do-navio` | Porão de carga do navio | T1 ep. 30 | o navio balança: o piso inclina de tempos em tempos | sim |
 | `torre-eiffel` | Mirante da Torre Eiffel | T1 ep. 33 | treliça: buracos no chão | sim |
-| `coliseu-de-enrique` | Coliseu do Enrique | T1 ep. 35 | arquibancadas em anel rebatem | sim |
+| `coliseu-de-enrique` | Coliseu do Enrique | T1 ep. 35 | o paredão devolve quem bate forte apontando para dentro (D-262) | sim |
 | `lago-baikal` | Lago Baikal congelado | T1 ep. 45 | atrito baixo; o gelo racha e abre buracos | sim |
 | `black-sea-bowl` | Black Sea Bowl | T1 ep. 48 | água no prato: ondas empurram | sim |
 | `prato-de-gelo-final` | Prato de gelo da final | T1 ep. 50 e 51 | gelo e frio: giro cai mais rápido | sim |
@@ -160,7 +160,7 @@ Primeira leva, em `src/content/cenarios.js`: `piscina-publica`, `parque-lago-cac
 - **Quem batalhou:** Tyson x Enrique (Enrique vence com Amphilyon), no BeyStadium particular do Enrique, construído imitando o Coliseu.
 - **Visual de cima:** arena oval de areia clara cercada por anéis de arquibancada de pedra e arcos. Sol forte de Roma.
 - **Paleta:** `#E6CFA1` `#C4A57A` `#8E7356` `#B33A3A` `#F7EFE0`
-- **Regra sugerida:** o anel de arquibancada rebate os beys (ring-out raro); a areia freia um pouco.
+- **No jogo (D-262):** o paredão devolve quem bate forte apontando para dentro, para onde aponta; sair é mais difícil; a pedra freia um pouco.
 - **Fonte:** https://beyblade.fandom.com/wiki/Beyblade_-_Episode_35
 - **Relacionado:** a final europeia contra os Majestics foi no Olympia Coliseum (ep. 39: Kai vence Johnny e Tyson vence Ralf/Robert), https://beyblade.fandom.com/wiki/Beyblade_-_Episode_39
 

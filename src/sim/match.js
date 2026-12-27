@@ -63,7 +63,7 @@ import {
 } from './constants.js';
 import { passoDosResiduos } from './residuo.js';
 import { habitosNovos } from './habitos.js';
-import { extrasNovos, passoDosExtras, soltarNoChoque } from './extras.js';
+import { extrasNovos, passoDosExtras, ricochete, soltarNoChoque } from './extras.js';
 import { empurraoNaAncora, erguer } from './firmeza.js';
 import { aFavor, forcaDoPadrao, padraoNovo, seguirPadrao } from './padrao.js';
 import { danoDoEmbalo, embaloNovo, excesso, gastarEmbalo, seguirTracado, velocidadeDoEmbalo } from './embalo.js';
@@ -1254,6 +1254,7 @@ function wall(state, b, finishes) {
     b.vy -= (1 + P.wallRestitution) * vOut * ny;
     if (b.state === 'active') b.spin -= vOut * P.wallDamage * (feraAtiva(b) ? FERA.parede : 1);
     if (vOut > P.wallEventSpeed) state.events.push({ type: 'wall', slot: b.slot, impact: vOut, x: b.x + nx * b.r, y: b.y + ny * b.r });
+    ricochete(state, b, vOut, nx, ny);
   }
   const k = (ARENA_RADIUS - b.r) / d;
   b.x *= k;

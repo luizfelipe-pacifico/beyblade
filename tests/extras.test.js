@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { cenario, CENARIOS, regrasDe } from '../src/content/cenarios.js';
 import { ARENA_RADIUS as R, PHYSICS as P } from '../src/sim/constants.js';
-import { CICLONE, noArco, TRILHO } from '../src/sim/extras.js';
+import { CICLONE, noArco, PAREDAO, TRILHO } from '../src/sim/extras.js';
 import { createMatch, NEUTRAL_INPUT, stepMatch } from '../src/sim/match.js';
 
 const attrs = { ataque: 6, defesa: 6, stamina: 6, velocidade: 6, peso: 6, equilibrio: 6, resistencia_knockout: 6 };
@@ -69,5 +69,44 @@ test('the parts of a stadium are fair: the same on both sides, inside the dish; 
     for (const t of regras.trilhos ?? []) assert.ok(t.r + TRILHO.larga < 0.95 && regras.trilhos.some((o) => noArco(o, (t.de + t.ate) / 2 + Math.PI)), slug);
     for (const c of regras.ciclones ?? []) assert.ok(Math.hypot(c.x, c.y) + c.r < 0.9 && regras.ciclones.some((o) => o.x === -c.x && o.y === -c.y), slug);
   }
-  assert.deepEqual(luta('arena-champions').extras, { ciclones: [], trilhos: [] });
+  assert.deepEqual(luta('arena-champions').extras, { ciclones: [], trilhos: [], paredao: false });
+});
+
+// D-262: the tall wall of the Colosseum gives the speed back to who hits it hard and points inwards.
+const naParede = (arena, v, mais = {}) => {
+  const s = luta(arena);
+  Object.assign(s.beys[0], { x: 0.9 * R, y: 0, vx: v * P.maxSpeed, vy: 0, ...mais });
+  Object.assign(s.beys[1], { x: -0.6 * R, y: 0 });
+  return s;
+};
+const maiorVolta = (s, m) => {
+  let v = 0;
+  const ev = [];
+  for (let i = 0; i < 20; i++) { stepMatch(s, [m, NEUTRAL_INPUT]); ev.push(...s.events); v = Math.max(v, -s.beys[0].vx); }
+  return { v: v / P.maxSpeed, n: ev.filter((e) => e.type === 'ricochete').length };
+};
+
+test('the wall throws back who hits it hard pointing inwards, only in the Colosseum and only once in a while (D-262)', () => {
+  const lugar = 'coliseu-de-enrique';
+  const forte = maiorVolta(naParede(lugar, 0.8), move(-1, 0));
+  assert.equal(forte.n, 1);
+  const comum = maiorVolta(naParede('arena-champions', 0.8), move(-1, 0));
+  assert.equal(comum.n, 0);
+  assert.ok(forte.v > 1.25 * comum.v, `${forte.v} x ${comum.v}`);
+  assert.equal(maiorVolta(naParede(lugar, 0.8), move(0, 0)).n, 0, 'sem apontar');
+  assert.equal(maiorVolta(naParede(lugar, 0.8), move(1, 0)).n, 0, 'apontando para a parede');
+  assert.equal(maiorVolta(naParede(lugar, 0.2), move(-1, 0)).n, 0, 'devagar');
+  assert.equal(maiorVolta(naParede(lugar, 0.8, { paredaoEspera: 2 }), move(-1, 0)).n, 0, 'descansando');
+});
+
+test('the stick chooses where the wall throws, within a limit', () => {
+  for (const lado of [-1, 1]) {
+    const s = naParede('coliseu-de-enrique', 0.8);
+    let e = null;
+    for (let i = 0; i < 20 && !e; i++) { stepMatch(s, [move(-0.7, 0.7 * lado), NEUTRAL_INPUT]); e = s.events.find((x) => x.type === 'ricochete'); }
+    assert.ok(e, 'ricocheteou');
+    assert.equal(Math.sign(Math.sin(e.a)), lado);
+    assert.ok(Math.cos(e.a) <= -Math.cos(PAREDAO.abre) + 1e-9, 'nunca rente à parede');
+    assert.ok(s.beys[0].effects.some((x) => x.fx === 'ricochete' && x.dmgOut > 1));
+  }
 });

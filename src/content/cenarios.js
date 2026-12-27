@@ -10,6 +10,7 @@
 //   corre     multiplica a velocidade: no gelo a bey escorrega e corre mais, na areia menos (D-157)
 //   giro      multiplica a perda de giro (frio > 1)
 //   trilhos   arcos que aceleram a bey: { r (× raio), de, ate (rad) } (D-259)
+//   paredao   true: a parede devolve quem bate forte apontando para dentro (D-262)
 //   ciclones  redemoinhos que jogam a bey: { x, y, r } (× raio)
 // tema (lido pelo render): cenário em volta do prato e cores da tigela.
 
@@ -64,6 +65,14 @@ export const CENARIOS = [
     regras: { saida: 0.7, ciclones: [{ x: 0.42, y: -0.42, r: 0.11 }, { x: -0.42, y: 0.42, r: 0.11 }] },
     regra: 'Redemoinhos jogam a bey para onde você aponta. Ring out acontece com menos força.',
     tema: { cenario: 'telhado', tigela: ['#ffe1b0', '#d9473a', '#7d1a18'] },
+  },
+  {
+    slug: 'coliseu-de-enrique',
+    nome: 'Coliseu do Enrique',
+    origem: 'Temporada 1, ep. 35',
+    regras: { saida: 1.5, atrito: 1.08, paredao: true },
+    regra: 'Paredão: bata forte e aponte para dentro para ricochetear.',
+    tema: { cenario: 'coliseu', tigela: ['#f0cf96', '#c98a4a', '#7a4522'] },
   },
   {
     slug: 'lago-baikal',

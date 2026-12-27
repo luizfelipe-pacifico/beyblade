@@ -423,6 +423,11 @@ export class Batalha3D extends Arena3D {
       case 'trilhoEntra': // the parts of the stadium (D-259)
         this.efeitos.brasas(this.lugar(e.x, e.y), 0.05, '#ffd9a0', 14);
         return undefined;
+      case 'ricochete': // stone dust where it hit the wall (D-262)
+        this.efeitos.impacto(this.lugar(e.x, e.y), 1, '#f2d49c');
+        this.efeitos.brasas(this.lugar(e.x, e.y), 0.08, '#e8c080', 26);
+        if (!this.movimentoReduzido) this.abalo = Math.max(this.abalo, 0.45);
+        return undefined;
       case 'trilhoSai':
       case 'ciclone':
         this.efeitos.onda(this.lugar(e.x, e.y), '#cfeeff');
