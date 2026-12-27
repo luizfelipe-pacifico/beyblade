@@ -99,7 +99,8 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ✅ Temas próprios em rock, hall, grave e pancada de metal (D-250)
 - ✅ Telão da arena com os bladers em 3D ao vivo, placar, rodada, tempo e giro (D-251)
 - ⬜ Vídeos das feras com pouso, tremor, poeira e shaders; nota do Gemini acima de 8
-- ⬜ Efeitos da luta mais reais e adultos, sem explosão de gibi; contagem no mesmo tom
+- ✅ Pancada com clarão de metal no lugar da explosão de gibi, e contagem no tom das lutas (D-257)
+- ✅ Resíduo na bey: fogo que o giro apaga, metal quente, água, gelo, faísca e pó, com 15 misturas (D-256)
 - ✅ Estádio 50% maior em todos os cenários, com as beys mais visíveis (D-252)
 - ✅ Cada golpe castiga a rival como no anime: prende, enrola, queima, congela, arrasta (D-253). Falta o DualShock 4
 - ✅ Fim do duelo das feras no céu, com defesa no mergulho e voz de cada fera (D-255)

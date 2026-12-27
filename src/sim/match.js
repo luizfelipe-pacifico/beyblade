@@ -59,6 +59,7 @@ import {
   MOTION,
   SUBSTEPS,
 } from './constants.js';
+import { passoDosResiduos } from './residuo.js';
 import { empurraoNaAncora, erguer } from './firmeza.js';
 import { aFavor, forcaDoPadrao, padraoNovo, seguirPadrao } from './padrao.js';
 import { danoDoEmbalo, embaloNovo, excesso, gastarEmbalo, seguirTracado, velocidadeDoEmbalo } from './embalo.js';
@@ -278,6 +279,7 @@ export function stepMatch(state, inputs = [NEUTRAL_INPUT, NEUTRAL_INPUT]) {
       passoDasReacoes(state); // os dois poderes se encontram (D-157)
       passoDosCastigos(state, inputs); // o que o golpe faz com quem ele pegou (D-253)
       simulate(state, inputs, true);
+      passoDosResiduos(state); // o que a batida deixou em cada bey: fogo, água, gelo (D-256)
       passoDaSuprema(state, inputs); // a fera de corpo inteiro (D-205); depois dos choques, para ver os golpes deste tick
       passoDaZona(state); // o círculo que vale o dobro, antes das feras (D-209)
       passarVirada(state, naReta(state)); // fases da luta e a última chance de quem está atrás (D-206)

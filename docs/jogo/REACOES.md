@@ -68,6 +68,36 @@ As fusões são criação nossa, a partir do que os elementos fariam.
 - **Gelo:** a bey desliza e corre mais (`corre` 1,25 na arena de gelo). **Areia:** corre menos (0,88).
 - **Wolborg em campo:** névoa glacial na arena, que gasta o fôlego do oponente.
 
+## Resíduo na bey (D-256)
+
+Com a fera em campo, a pancada forte (e o rastro de fogo) deixa o elemento na rival. A bey é metal: o giro joga fora.
+
+| Resíduo | Sai com giro cheio | Sai com a bey cansada | Enquanto está nela |
+| --- | --- | --- | --- |
+| Fogo | menos de 1 s | mais de 2 s | gasta um pouco de fôlego e esquenta o metal |
+| Água | cerca de 0,7 s | cerca de 2 s | só molha, e prepara a mistura |
+| Gelo | cerca de 2 s | cerca de 5 s | 7% mais lenta |
+| Raio | cerca de 1 s | cerca de 1 s | só estala, e prepara a mistura |
+| Pó | cerca de 1 s | cerca de 3 s | 5% mais lenta |
+
+Misturas, quando outro elemento chega antes de o primeiro sair (0,9 s entre duas):
+
+| Par | Vira |
+| --- | --- |
+| Fogo ou metal quente + água | vapor; o metal esfria |
+| Fogo + gelo | choque térmico: desequilibra |
+| Fogo + raio, fogo + vento | o fogo aumenta |
+| Fogo + pó | lascas de vidro |
+| Água + gelo | congela |
+| Água + raio | choque: desequilibra |
+| Água + pó | lama |
+| Gelo + pó, gelo + vento | mais gelo |
+| Gelo + raio | estilhaça: desequilibra |
+| Vento em água, pó ou raio | limpa a bey |
+| Raio + pó | fagulhas |
+
+A guarda corta o resíduo pela metade. Os números ficam em `RESIDUO`, em `src/sim/residuo.js`; o desenho, em `src/render/residuos-3d.js`.
+
 ## Arquivos
 
 `src/content/reacoes.js` (pares), `src/sim/reacoes.js` (regras por forma), `src/render/reacoes-3d.js` (desenho), `tests/reacoes.test.js`.

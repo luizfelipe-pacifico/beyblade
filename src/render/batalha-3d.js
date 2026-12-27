@@ -19,6 +19,8 @@ import { Arena3D } from './arena-3d.js';
 import { EfeitosDaBatalha } from './batalha-efeitos.js';
 import { FeraViva } from './fera-viva.js';
 import { FerasSolidas } from './feras-solidas.js';
+import { CeuDoDuelo } from './ceu-do-duelo.js';
+import { Residuos3D } from './residuos-3d.js';
 import { Golpes3D } from './golpes-3d.js';
 import { Poderes3D } from './poderes-3d.js';
 import { bamboleio, girar, vento } from './giro-visual.js';
@@ -87,8 +89,12 @@ export class Batalha3D extends Arena3D {
     this.arsenal = new Arsenal3D(this.scene, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))), FORMA_ARENA.raio, () => this.renderer.domElement.height / (2 * Math.tan((this.camera.fov * Math.PI) / 360)));
     this.monstro = new Monstro3D(this.scene, this.altura + alturaDoPiso(0));
     this.mistura = new Mistura3D(this.scene, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
+    this.residuos = new Residuos3D(this.scene, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
+    this.solidas = new FerasSolidas(this.scene, this.altura, this.movimentoReduzido);
+    this.solidas.ceu = new CeuDoDuelo(this.scene); // built with the load: on the first dive its shaders stopped the picture for a second
     await this.montarBeys();
     if (this.fim) return;
+    await this.preparada();
     // Nothing big moves: the shadow of the place is drawn once. The beys have their own contact shadow.
     this.renderer.shadowMap.autoUpdate = false;
     this.renderer.shadowMap.needsUpdate = true;
@@ -756,6 +762,7 @@ export class Batalha3D extends Arena3D {
     this.golpes.mover(state, this.pes.map((p) => p.pos), state.beys.map((b) => (b.alto ?? 0) * MM), dt, this.camera);
     this.poderes.mover(state, this.pes.map((p) => p.pos), state.beys.map((b) => (b.alto ?? 0) * MM), dt);
     this.reacoes.mover(state, this.camera, dt);
+    this.residuos.mover(state, this.pes.map((p) => p.centro ?? p.pos), this.relogio, this.movimentoReduzido ? dt * 0.5 : dt);
     this.mistura.mover(state, this.arsenal.elementos ?? [this.desDe(0), this.desDe(1)], dt, this.ladoDoP1());
     this.arsenal.palco = this.palco;
     this.arsenal.elementos = [this.desDe(0), this.desDe(1)];
@@ -783,6 +790,7 @@ export class Batalha3D extends Arena3D {
     // The duel is of the beasts: columns, whirls and powers wait outside the picture (O-114).
     const limpo = (this.solidas?.duelo ?? 0) > 0.25 || (this.quedas.caindo[0]?.t < 1.6 && !this.semTomadas); // and while the scenery falls (O-129)
     for (const x of [this.poderes, this.reacoes, this.arsenal, this.mistura, this.golpes]) x.grupo.visible = !limpo;
+    if (this.residuos) this.residuos.malha.visible = !limpo;
     if (limpo) for (const x of [this.monstro, this.monstro.assinatura, ...(this.entradas ?? [])]) if (x) x.grupo.visible = false;
     this.bladers.forEach((b, i) => this.monstro.arrastar(b, i, this.movimentoReduzido));
     this.bladers.forEach((b, i) => {
@@ -1368,6 +1376,7 @@ export class Batalha3D extends Arena3D {
     this.monstro?.dispose();
     this.mistura?.dispose();
     this.solidas?.dispose();
+    this.residuos?.dispose();
     this.porCima?.dispose();
     this.soltarEntradas();
     super.dispose();

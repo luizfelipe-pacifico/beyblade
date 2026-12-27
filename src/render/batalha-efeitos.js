@@ -18,21 +18,25 @@ const COR_FINAL = '\n#include <colorspace_fragment>\n}';
 const RUIDO = 'float h(float n){return fract(sin(n*91.7)*4758.5);}float vn(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(i),h(i+1.),f);}';
 const deitado = (material) => { const m = new Mesh(new PlaneGeometry(2, 2), material); m.rotation.x = -Math.PI / 2; m.frustumCulled = false; return m; };
 
-// Jagged star of the hit, white inside and orange outside.
-function estrela() {
+// Flash of metal on metal (D-257): a white-hot point, a short halo and a few hair-thin rays of uneven length. It was a comic star.
+function clarao() {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
   const g = c.getContext('2d');
   g.translate(128, 128);
-  for (const [cor, k] of [['#ff6a10', 1], ['#ffd23a', 0.72], ['#fffdf0', 0.42]]) {
-    g.fillStyle = cor;
+  const halo = g.createRadialGradient(0, 0, 0, 0, 0, 100);
+  for (const [k, cor] of [[0, 'rgb(255 255 250 / 1)'], [0.13, 'rgb(255 244 214 / 0.95)'], [0.3, 'rgb(255 190 92 / 0.5)'], [0.6, 'rgb(255 130 40 / 0.14)'], [1, 'rgb(255 110 30 / 0)']]) halo.addColorStop(k, cor);
+  g.fillStyle = halo;
+  g.fillRect(-128, -128, 256, 256);
+  g.fillStyle = '#fff3d6';
+  for (let i = 0; i < 17; i++) {
+    const a = i * 2.39996 + 0.5 * Math.sin(i * 7.3);
+    const r = 34 + 92 * Math.abs(Math.sin(i * 12.9898)) ** 1.6;
+    const l = 1.1 + 1.5 * Math.abs(Math.sin(i * 4.7));
     g.beginPath();
-    for (let i = 0; i < 26; i++) {
-      const a = (i / 26) * Math.PI * 2;
-      const r = (i % 2 ? 0.42 + 0.12 * Math.sin(i * 5.1) : 0.78 + 0.22 * Math.sin(i * 3.7)) * 124 * k;
-      g.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-    }
-    g.closePath();
+    g.moveTo(-Math.sin(a) * l, Math.cos(a) * l);
+    g.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    g.lineTo(Math.sin(a) * l, -Math.cos(a) * l);
     g.fill();
   }
   return new CanvasTexture(c);
@@ -246,7 +250,7 @@ export class EfeitosDaBatalha {
     for (const m of [this.riscos, this.vidros]) { m.frustumCulled = false; m.instanceMatrix.setUsage(DynamicDrawUsage); cena.add(m); }
     this.apagar(this.riscos, FAISCAS);
     this.apagar(this.vidros, CACOS);
-    const mapa = estrela();
+    const mapa = clarao();
     this.impactos = Array.from({ length: IMPACTOS }, () => {
       const s = new Sprite(new SpriteMaterial({ map: mapa, transparent: true, depthWrite: false, depthTest: false, toneMapped: false }));
       const anel = deitado(new ShaderMaterial({ ...COR, uniforms: { k: { value: 0 }, peso: { value: 1 }, cor: { value: new Color('#ffb45a') } }, vertexShader: PLANO,
@@ -306,7 +310,7 @@ export class EfeitosDaBatalha {
 
   impacto(pos, forca, cor = '#ffb45a') {
     const i = this.impactos.reduce((a, b) => (b.vida < a.vida ? b : a));
-    i.vida = i.dura = 0.16 + 0.16 * forca;
+    i.vida = i.dura = 0.12 + 0.12 * forca;
     i.tam = (0.05 + 0.17 * forca) * SOBRIO.impacto;
     i.anel.material.uniforms.peso.value = SOBRIO.anel;
     i.semEstrela = false;

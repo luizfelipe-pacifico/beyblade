@@ -15,6 +15,20 @@ Formato:
 
 ---
 
+## D-257: impacto e contagem sóbrios
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário)
+- Contexto: efeitos "mais reais e menos jogos de criança" e contagem "igual nas lutas". A pancada abria uma estrela de gibi e a contagem era um número num disco amarelo.
+- Decisão: a pancada vira clarão de metal, com ponto branco, halo curto e raios finos de tamanhos diferentes, por 0,12 a 0,24 s. O número da contagem é branco e pesado, cai de longe e trava com um risco de luz que corta a tela; os olhos dos dois ficam.
+- Consequências: `clarao()` em `src/render/batalha-efeitos.js` no lugar de `estrela()`; `.contagem-n` em `src/components/game/moldura.css`.
+
+## D-256: a batida deixa resíduo na bey
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário)
+- Contexto: "se a Dranzer põe fogo, por que as outras beys não saem pegando fogo em volta um pouco? Se fosse na vida real, a bey iria pegar fogo por um tempo, porém o giro rápido apagaria o fogo dela; a bey não é álcool, é metal. Reação, mistura, fusão por cada ação."
+- Decisão: com a fera em campo, a pancada forte deixa o elemento na rival (fogo, água, gelo, faísca ou pó). O giro alto apaga o fogo em menos de 1 s, correr ajuda, e a bey cansada arde por mais de 2 s. O metal fica quente depois do fogo, e água nele vira vapor. O elemento que chega se mistura com o que já está nela: 15 pares. O custo é pequeno; quem castiga é o golpe (D-253), e quem está presa num castigo não paga duas vezes.
+- Consequências: regra em `src/sim/residuo.js`, desenho em `src/render/residuos-3d.js` (uma chamada de desenho), tabela em `docs/jogo/REACOES.md`, testes em `tests/residuo.test.js`.
+
 ## D-255: o duelo das feras termina no céu
 - Data: 2026-12-27
 - Status: Aceita (pedido do usuário). Abre exceção à D-241 para as feras de corpo inteiro

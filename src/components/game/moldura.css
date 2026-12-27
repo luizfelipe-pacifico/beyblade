@@ -46,13 +46,16 @@
 .olhar[data-p='1'] .olhar-quadro { transform: scaleX(-1); }
 .olhar img { position: absolute; max-width: none; height: 100%; left: 50%; translate: -50% 0; }
 .olhar img[data-card='true'] { --w: 84cqw; width: var(--w); height: auto; translate: none; left: calc(50% - var(--x) * var(--w)); top: calc(50% - var(--y) * var(--w) * 4 / 3); }
-.contagem-n { position: absolute; left: 50%; top: 50%; translate: -50% -50%; animation: contagem-bate 0.3s var(--ease-out) both; }
-.contagem-n span { display: grid; place-items: center; width: 1.7em; height: 1.7em; padding-bottom: 0.08em; font-size: clamp(5rem, 11cqw, 8.5rem); color: var(--tinta); background: var(--chamada); border-radius: 50%; box-shadow: inset 0 0 0 0.07em var(--chamada), inset 0 0 0 0.13em var(--tinta), 0 0 0 0.07em var(--papel); }
-@keyframes contagem-bate { from { transform: scale(2.2); opacity: 0; } }
+/* O número das lutas (D-257): branco, pesado, cai de longe e trava, com um risco de luz que corta a tela. Era um disco amarelo. */
+.contagem-n { position: absolute; left: 50%; top: 50%; translate: -50% -50%; color: var(--papel); text-shadow: 0 0.03em 0 rgb(8 12 30 / 0.9), 0 0.06em 0.3em rgb(8 12 30 / 0.75); animation: contagem-bate 0.95s both; }
+.contagem-n span { display: block; font-size: clamp(9rem, 24cqw, 19rem); line-height: 0.9; }
+.contagem-n::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: 120cqw; height: 0.35rem; translate: -50% -50%; background: linear-gradient(90deg, transparent, var(--p1), var(--papel) 50%, var(--p2), transparent); animation: contagem-risco 0.42s var(--ease-out) both; }
+@keyframes contagem-bate { 0% { transform: scale(2.6); opacity: 0; } 13% { transform: scale(0.94); opacity: 1; } 20% { transform: scale(1); } 78% { transform: scale(1); opacity: 1; } 100% { transform: scale(0.9); opacity: 0; } }
+@keyframes contagem-risco { from { transform: scaleX(0); opacity: 1; } to { transform: scaleX(1); opacity: 0; } }
 .contagem[data-ja='true'] .olhar { animation: olhar-sai 0.22s ease-in both; }
 @keyframes olhar-sai { to { transform: translateX(var(--de)); } }
 /* Mais embaixo: no meio da tela as beys estão tocando o prato. */
-.contagem[data-ja='true'] .contagem-n { top: 74%; padding: 0.18em 0.5em 0.24em; font-size: clamp(3rem, 8cqw, 6.5rem); white-space: nowrap; color: var(--tinta); background: var(--chamada); clip-path: polygon(0.35em 0, 100% 0, calc(100% - 0.35em) 100%, 0 100%); }
+.contagem[data-ja='true'] .contagem-n { top: 74%; font-size: clamp(3.6rem, 10cqw, 8.5rem); line-height: 1; white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) { .contagem * { animation-duration: 1ms !important; } }
 
