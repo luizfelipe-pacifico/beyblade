@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-231: de quem é a bey e como soltar a técnica da fera
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário)
+- Contexto: o anel vermelho do jogador 1 sumia no piso vermelho (O-18, O-41), e a luta não contava que existe a técnica do acelerador (O-23).
+- Decisão: o anel tem a cor do jogador entre dois fios brancos e uma borda escura. Com a fera em campo, o painel mostra o nome e o gesto da técnica, com a tecla de quem joga, até ela sair pela primeira vez na rodada.
+- Consequências: disco em `batalha-efeitos.js`; `comoSoltar` em `src/content/poderes.js`, com teste.
+
 ## D-230: no próprio golpe, a fera é a figura principal
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); ajusta a D-221 e a D-223

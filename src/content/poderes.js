@@ -29,6 +29,9 @@ export const TECNICA_DA_FERA = {
   griffolyon: { nome: 'Garra do céu', como: 'Bata com R2 no máximo', faz: 'A fera agarra o oponente e o joga para o alto' },
 };
 
+// Como soltar, com a tecla de quem joga no lugar do R2.
+export const comoSoltar = (fera, tecla = 'R2') => (TECNICA_DA_FERA[fera] ? { nome: TECNICA_DA_FERA[fera].nome, como: TECNICA_DA_FERA[fera].como.replace('R2', tecla) } : null);
+
 // A Dragoon tem mais duas (D-168, D-174).
 export const FURACOES_DA_DRAGOON = {
   gigante: { nome: 'Furacão gigante', como: 'Parada no centro, segure R2', faz: 'Um furacão cresce e toma a arena enquanto você segurar. Protege dos golpes, mas gasta giro e fôlego' },

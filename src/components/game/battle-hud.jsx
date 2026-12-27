@@ -8,6 +8,7 @@ import { GIRO_MAXIMO, ROUND_SECONDS, ROUNDS_TO_WIN } from '@/sim/constants';
 import { golpesDaBey } from '@/content/golpes';
 import { useAjustes } from '@/hooks/use-ajustes';
 import { arsenalDaFera } from '@/content/arsenal';
+import { comoSoltar } from '@/content/poderes';
 import { passosFeitos } from '@/sim/comandos';
 import { Girando } from './carregando';
 import { DueloPainel } from './duelo-painel';
@@ -146,6 +147,7 @@ function Fera({ i, p, b, humano, aparelho, semFera }) {
   const suprema = fora && Boolean(b.laco || b.suprema); // o laço abre o modo supremo (D-205)
   const pronto = b?.laco || (fora ? !b.superUsado : (b?.special ?? 0) >= 1);
   const v = b?.suprema ? b.suprema : fora ? b.fera / b.feraTotal : (b?.special ?? 0);
+  const tecnica = humano && fora && !b.suprema && !b.soltouTecnica ? comoSoltar(p.feraSlug, aparelho === 'controle' ? 'R2' : i ? 'U' : 'V') : null; // some depois da primeira vez na rodada (O-23)
   const texto = b?.suprema ? 'Modo supremo!' : b?.laco ? 'Supremo pronto' : fora ? (b.superUsado ? 'Fera em campo' : nomeDoGolpe(p.especial)) : pronto ? 'Fera bit pronta' : semFera ? 'Só técnicas' : 'Fera bit';
   return (
     <div className="hud-fera" data-p={i + 1} data-pronto={pronto} data-fora={fora} data-suprema={suprema}>
@@ -155,6 +157,7 @@ function Fera({ i, p, b, humano, aparelho, semFera }) {
         {fora ? <span className="hud-ponteiro" /> : null}
       </span>
       <span className="hud-fera-texto">
+        {tecnica ? <span className="hud-tecnica"><b>{tecnica.nome}</b>{tecnica.como}</span> : null}
         <b>{texto}</b>
         {humano && pronto ? <ControlHint pad={null} tecla={aparelho === 'controle' ? 'L1 + R1' : i ? 'I + O' : 'R + T'} /> : null}
       </span>

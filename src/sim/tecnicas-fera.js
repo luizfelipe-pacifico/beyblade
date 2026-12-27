@@ -55,7 +55,10 @@ function atingir(state, b, o, G, ux, uy, k = 1) {
   state.events.push({ type: 'tecnicaAcerta', slot: b.slot, alvo: o.slot, forca: s, x: o.x, y: o.y });
   return true;
 }
-const soltar = (state, b, mais) => state.events.push({ type: 'tecnicaFera', slot: b.slot, x: b.x, y: b.y, ...mais });
+const soltar = (state, b, mais) => {
+  b.soltouTecnica = true; // a dica do painel já cumpriu o papel nesta rodada (O-23)
+  state.events.push({ type: 'tecnicaFera', slot: b.slot, x: b.x, y: b.y, ...mais });
+};
 // O furacão gigante protege quem está no olho dele, mas gasta o giro dela (D-175).
 export const olhoDoFuracao = (b) => (b.poder?.furacao?.gigante ? GIGANTE.protege : 1);
 const onda = (b, G) => ({ x: b.x, y: b.y, r: 0, pegou: false, G });

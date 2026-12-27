@@ -91,6 +91,7 @@ function hudSnapshot(state) {
       exposta: b.exposta > 0,
       aberta: b.exposta,
       tecnica: b.comando?.ativo ?? false,
+      soltouTecnica: b.soltouTecnica ?? false,
       fila: b.comando?.fila.map((x) => x.d) ?? [],
       motivos: golpesDe(state, b).map((g) => impedimento(b, g)),
       arsenal: { espera: Math.ceil(b.arsenalEspera), motivo: impedeArsenal(b) },

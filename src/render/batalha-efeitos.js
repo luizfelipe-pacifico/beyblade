@@ -54,7 +54,9 @@ class Aura {
       void main(){float r=length(p)*4.,a=atan(p.y,p.x);if(r>4.)discard;
         // Ring of the player, so nobody loses their bey.
         // With a dark edge: on ice and on the white floor of the BEGA the colour alone was lost (O-98).
-        vec4 c=junta(vec4(vec3(.03,.03,.06),smoothstep(.27,.17,abs(r-1.62))*.75),vec4(cor,smoothstep(.13,.06,abs(r-1.62))+smoothstep(.55,.0,abs(r-1.62))*.3));
+        float aro=abs(r-1.62);
+        vec4 c=junta(vec4(vec3(.03,.03,.06),smoothstep(.37,.27,aro)*.8),vec4(vec3(1.),smoothstep(.24,.2,aro)*.95)); // white between the two: the red of the first player was lost on a red floor (O-41)
+        c=junta(c,vec4(cor,smoothstep(.17,.13,aro)));c=junta(vec4(cor,smoothstep(.6,.0,aro)*.3),c);
         // Three arrowheads run around the bey, to the side it spins (D-189).
         float s=(fract((a+sentido*t*1.4)*.4775)-.5)*sentido;c=junta(c,vec4(mix(cor,vec3(1.),.7),step(-.13,s)*step(s,.13)*smoothstep(.0,.06,(s+.13)*1.5-abs(r-2.08))*.95));
         // Wind of the spin: broken arcs running around.
