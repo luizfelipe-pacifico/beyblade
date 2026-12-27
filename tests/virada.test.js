@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { DT } from '../src/sim/constants.js';
 import { golpesDe, usarGolpe } from '../src/sim/golpes.js';
 import { createMatch, NEUTRAL_INPUT, stepMatch } from '../src/sim/match.js';
-import { AVISO_DA_FASE, danoDaFase, FASES, passarVirada, VIRADA } from '../src/sim/virada.js';
+import { AVISO_DA_FASE, danoDaFase, decisiva, FASES, passarVirada, VIRADA } from '../src/sim/virada.js';
 
 const attrs = { ataque: 6, defesa: 6, stamina: 6, velocidade: 6, peso: 6, equilibrio: 6, resistencia_knockout: 6 };
 const bey = (over = {}) => ({ slug: 't', nome: 'T', tipo: 'balance', rotacao: 'direita', atributos: attrs, medidas: { diametro_mm: 46, peso_g: 38 }, ponta: 'semi-flat', ...over });
@@ -72,4 +72,13 @@ test('the phase waits for a clear screen, and no main attack covers its notice',
   assert.equal(usarGolpe(s, b, o, principal), false);
   for (let t = 0; t < AVISO_DA_FASE + 0.1; t += DT) passo(s);
   assert.equal(s.faseEspera, 0);
+});
+
+test('the deciding round is the one either player can close', () => {
+  const s = createMatch({ beys: [bey(), bey()], partida: { alvo: 2 } });
+  assert.ok(!decisiva(s));
+  s.wins = [1, 0];
+  assert.ok(!decisiva(s));
+  s.wins = [1, 1];
+  assert.ok(decisiva(s));
 });

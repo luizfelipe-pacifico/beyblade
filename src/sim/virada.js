@@ -7,6 +7,8 @@ export const FASES = { de: [1, 0.66, 0.36], respira: [1, 1.1, 1.3], dano: [1, 1.
 export const VIRADA = { giro: 0.28, atras: 0.1, dura: 8, devolve: 0.1, tira: 0.03, barra: 0.35 };
 
 export const AVISO_DA_FASE = 1.7; // s sem golpe principal depois da mudança, para o aviso ser lido
+// Quem vencer esta rodada pode fechar a partida, seja quem for.
+export const decisiva = ({ partida: p, wins }) => p.alvo > 1 && wins.every((w) => p.alvo - w <= (p.pontos?.ringout ?? 1));
 export const danoDaFase = (state) => FASES.dano[state.fase ?? 0];
 export const respiroDaFase = (state) => FASES.respira[state.fase ?? 0];
 

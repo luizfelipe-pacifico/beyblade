@@ -14,4 +14,5 @@ node scripts/synth.js pesquisa-bakuten/sons-batalha/sons.json pesquisa-bakuten/s
 | [`choque-forte.wav`](sons/choque-forte.wav) | 0,9 s | Golpe forte / smash | Estalo saturado + impacto grave + ressonância de plástico |
 | [`ring-out.wav`](sons/ring-out.wav) | 1,6 s | Bey expulsa do estádio | Giro caindo de tom, pancada no chão e sino de pontuação |
 | [`parada.wav`](sons/parada.wav) | 2,2 s | Bey para de girar (sleep out) | Giro perdendo velocidade e oscilando, termina com batidas da bey tombando |
+| [`coracao.wav`](sons/coracao.wav) | 0,6 s | Última chance (D-206), cada vez mais rápido | Dois graves curtos, tum-tum, com a pele do tambor |
 | [`contagem.wav`](sons/contagem.wav) | 3,6 s | "3, 2, 1, Let it rip!" | Três bipes e um acorde de largada |

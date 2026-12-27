@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-210: ler a situação sem texto (dono da arena, última chance e rodada decisiva)
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário)
+- Contexto: o observador apontou que não se sabia de quem era a arena tomada nem quando acabava (O-45), e sugeriu exagerar a última chance e a rodada que decide.
+- Decisão: a borda do prato acende na cor da fera dona do ambiente e se esvazia como um relógio. Na última chance, a música cai e sobra um coração, que acelera e bate também no controle de quem está por um fio. Na rodada que qualquer um pode fechar, o lugar fica na penumbra com a borda em brasa desde o começo.
+- Consequências: `relogioDoAmbiente` em `src/render/batalha-3d.js`, `decisiva` em `src/sim/virada.js`, `abafarMusica` em `src/audio/music.js` e o som próprio `coracao`. Não ouvi o som em jogo: falta a nota do usuário.
+
 ## D-209: zona de choque antes das feras
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário)

@@ -55,6 +55,14 @@
         { "wave": "triangle", "start": 1.45, "freq": [[0, 900], [0.4, 700]], "gain": [[0, 0.5], [0.05, 0.1], [0.12, 0.35], [0.17, 0.05], [0.24, 0.2], [0.6, 0]] }
       ]
     },
+    "coracao": {
+      "duration": 0.6, "reverb": { "mix": 0.12, "decay": 0.4 },
+      "layers": [
+        { "wave": "sine", "freq": [[0, 92], [0.16, 44]], "gain": [[0, 0], [0.008, 1], [0.17, 0]], "drive": 2.4 },
+        { "wave": "sine", "start": 0.21, "freq": [[0, 78], [0.18, 38]], "gain": [[0, 0], [0.01, 0.75], [0.2, 0]], "drive": 2 },
+        { "wave": "pink", "gain": [[0, 0.25], [0.04, 0]], "filter": { "type": "lowpass", "freq": 380, "q": 0.8 } }
+      ]
+    },
     "contagem": {
       "duration": 3.6, "reverb": { "mix": 0.2, "decay": 0.5 },
       "layers": [

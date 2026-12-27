@@ -27,6 +27,7 @@ import { Entrada3D } from './entrada-3d.js';
 import { Mistura3D } from './mistura-3d.js';
 import { Monstro3D } from './monstro-3d.js';
 import { LADO, Zona3D } from './zona-3d.js';
+import { decisiva } from '../sim/virada.js';
 import { Reacoes3D, VISUAL } from './reacoes-3d.js';
 import { DURA, GOLPES_DA_FERA, poseDoGolpe } from './golpe-da-fera.js';
 import { PODERES } from '../content/poderes.js';
@@ -421,20 +422,37 @@ export class Batalha3D extends Arena3D {
     });
   }
 
+  // Whose the arena is and for how long (O-45): the rim in the colour of the beast, that empties like a clock.
+  relogioDoAmbiente(state) {
+    const A = state.phase === 'battle' ? state.ambiente : null;
+    if (!A && !this.aroDoDono) return;
+    this.aroDoDono ??= this.scene.add(new Mesh(new CylinderGeometry(FORMA_ARENA.raio * 1.05, FORMA_ARENA.raio * 1.035, 0.055, 120, 1, true), new MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, side: DoubleSide }))).children.at(-1);
+    const aro = this.aroDoDono;
+    aro.visible = Boolean(A);
+    if (!A) return;
+    aro.position.y = this.altura + FORMA_ARENA.profundidade + 0.03;
+    aro.material.color.copy(this.efeitos.auras[A.slot].u.fera.value);
+    const k = A.t / A.total;
+    aro.material.opacity = k < 0.25 ? 0.55 + 0.45 * Math.sin(this.relogio * 16) : 0.95;
+    aro.geometry.setDrawRange(0, Math.ceil(120 * k) * 6);
+    aro.rotation.y = this.cam?.azimute ?? 0;
+  }
+
   // The place heats up with the fight (D-206): warmer sun, darker sky, embers over the wall. And who has the last chance burns red.
   esquentar(state, dt) {
-    const quer = state.phase === 'battle' || state.phase === 'finishing' ? (state.fase ?? 0) / 2 : 0;
+    const quer = state.phase === 'battle' || state.phase === 'finishing' ? Math.max((state.fase ?? 0) / 2, decisiva(state) ? 0.35 : 0) : 0; // the last round begins with the rim on fire and the place in the dark
+    this.relogioDoAmbiente(state);
     const k = this.quente = (this.quente ?? 0) + (quer - (this.quente ?? 0)) * (1 - Math.exp(-1.2 * dt));
     this.luzFria ??= { cor: this.sol.color.clone(), sol: this.sol.intensity, ceu: this.hemisferio.intensity, tom: this.hemisferio.color.clone(), reflexo: this.scene.environmentIntensity };
     const f = this.luzFria;
     // Each phase opens with a beat (O-77): the light falls for half a second and the rim of the dish catches fire, until the end.
     if ((state.fase ?? 0) !== (this.faseVista ?? 0)) { if ((state.fase ?? 0) > (this.faseVista ?? 0)) this.apagao = 0.7; this.faseVista = state.fase ?? 0; }
     this.apagao = Math.max(0, (this.apagao ?? 0) - dt);
-    const luz = 1 - 0.8 * (this.movimentoReduzido ? 0.4 : 1) * Math.sin(Math.PI * Math.min(1, this.apagao / 0.7)) - 0.5 * (this.zona?.sobe ?? 0); // the ring leaves the rest of the place in the dark
+    const luz = 1 - 0.8 * (this.movimentoReduzido ? 0.4 : 1) * Math.sin(Math.PI * Math.min(1, this.apagao / 0.7)) - 0.5 * (this.zona?.sobe ?? 0) - (decisiva(state) ? 0.3 : 0); // the ring leaves the rest of the place in the dark
     this.aroDeFogo ??= this.scene.add(new Mesh(new TorusGeometry(FORMA_ARENA.raio * 1.012, 0.013, 8, 120).rotateX(Math.PI / 2), new MeshBasicMaterial({ transparent: true, depthWrite: false, blending: AdditiveBlending, toneMapped: false }))).children.at(-1);
     const aro = this.aroDeFogo;
     aro.visible = k > 0.02;
-    aro.position.y = this.altura + FORMA_ARENA.profundidade + 0.012;
+    aro.position.y = this.altura + FORMA_ARENA.profundidade + 0.028; // lower, it crossed the rail and came out as a saw
     aro.material.color.set(k > 0.6 ? '#ff4a1a' : '#ffa030');
     aro.material.opacity = Math.min(1, k * 1.6) * (0.75 + 0.25 * Math.sin(this.relogio * (k > 0.6 ? 9 : 4)));
     aro.scale.set(1, 1 + 2.2 * k, 1);

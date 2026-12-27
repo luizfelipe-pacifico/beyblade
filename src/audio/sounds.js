@@ -35,4 +35,5 @@ export const BATALHA = {
   choqueForte: '/audio/batalha/choque-forte.wav',
   ringOut: '/audio/batalha/ring-out.wav',
   parada: '/audio/batalha/parada.wav',
+  coracao: '/audio/batalha/coracao.wav',
 };

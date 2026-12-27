@@ -1,7 +1,7 @@
 'use client';
 
 import { DUELO } from '@/sim/duelo';
-import { VIRADA } from '@/sim/virada';
+import { decisiva, VIRADA } from '@/sim/virada';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { cn } from 'cn';
@@ -27,7 +27,7 @@ import { ArenaRenderer } from '@/render/arena-renderer';
 import { Batalha3D } from '@/render/batalha-3d';
 import { FIM } from '@/content/palco-menu';
 import { BATALHA, createSounds } from '@/audio/sounds';
-import { tocarMusica } from '@/audio/music';
+import { abafarMusica, tocarMusica } from '@/audio/music';
 import { ajustes, aoMudarAjustes, efeitos } from '@/game/ajustes';
 import { impedeArsenal } from '@/sim/arsenal';
 import { golpesDe, impedimento } from '@/sim/golpes';
@@ -262,6 +262,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     // Deixa os dois vídeos prontos antes de precisar deles.
     for (const p of elenco) if (p.feraSlug) fetch(videoDaFera(p.feraSlug)).catch(() => {});
     let lentoAte = 0;
+    let bateEm = 0; // próxima batida do coração
     let congelaAte = 0;
     let guardados = [null, null]; // apertos à espera do próximo tick da simulação
     const ritmo = (now) => (now < congelaAte ? 0.04 : now < lentoAte ? SLOW_RATE : 1);
@@ -374,7 +375,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           avisado.fill(false);
           renderer.placar?.({ wins: state.wins, total: state.partida.alvo });
           // Qualquer um pode fechar a partida nesta rodada: entra a versão mais tensa do tema de batalha.
-          tocarMusica(state.partida.alvo > 1 && state.wins.every((w) => state.partida.alvo - w <= (state.partida.pontos?.ringout ?? 1)) ? 'decisiva' : 'batalha');
+          tocarMusica(decisiva(state) ? 'decisiva' : 'batalha');
           break;
         case 'countdown':
           if (e.n === 3) sons.play('contagem', 0.8);
@@ -857,6 +858,15 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         }
       }
       const parado = parar();
+      // Última chance: só o coração, mais rápido conforme o tempo acaba, também no controle de quem está por um fio (D-210).
+      const porUmFio = state.phase === 'battle' && !parado ? state.beys.findIndex((b) => b.virada > 0) : -1;
+      abafarMusica(porUmFio >= 0);
+      if (porUmFio >= 0 && now >= bateEm) {
+        const k = state.beys[porUmFio].virada / VIRADA.dura;
+        sons.play('coracao', 1);
+        input.rumble(porUmFio, 0.55, 0.1, 120);
+        bateEm = now + 420 + 480 * k;
+      }
       renderer.draw({ beys: prev }, state, parado ? 1 : acc / DT, parado ? 0 : dtReal * ritmo(now), dtReal);
       // A camada da fera segue a bey: transform direto no elemento, sem passar pelo React.
       feraRefs.forEach((ref, i) => {

@@ -8,7 +8,8 @@ import { FAIXAS, proximaFaixa } from './playlist';
 // public/audio/musica/ (fora do git, D-030); se um faltar, pula para a próxima ou fica em silêncio.
 // Um único <audio> por vez, com troca suave de volume entre as faixas.
 
-const volume = () => 0.35 * (ajustes().musica / 10);
+let abafada = 1;
+const volume = () => 0.35 * (ajustes().musica / 10) * abafada;
 const FADE_MS = 600;
 
 let atual = null;
@@ -59,11 +60,20 @@ export function tocarMusica(contexto) {
   contextoAtual = contexto;
   atual = null;
   falhas = 0;
+  abafada = 1;
   if (contexto) tocarFaixa(contexto, true);
 }
 
 // O volume muda na hora em que o jogador mexe nele.
 aoMudarAjustes(() => { if (atual) atual.volume = volume(); });
+
+// Na última chance o mundo some: a música cai e sobra o coração (D-210).
+export function abafarMusica(sim) {
+  const quer = sim ? 0.22 : 1;
+  if (quer === abafada) return;
+  abafada = quer;
+  if (atual) fade(atual, atual.volume, volume(), 350);
+}
 
 export function pararMusica() {
   tocarMusica(null);
