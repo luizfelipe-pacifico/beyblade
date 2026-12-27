@@ -98,7 +98,7 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ✅ Comentarista em texto, que só fala de quem está lutando (D-248)
 - ✅ Temas próprios em rock, hall, grave e pancada de metal (D-250)
 - ✅ Telão da arena com os bladers em 3D ao vivo, placar, rodada, tempo e giro (D-251)
-- ⬜ Vídeos das feras com pouso, tremor, poeira e shaders; nota do Gemini acima de 8
+- 🟡 Vídeos das feras com pouso, tremor, poeira, pedra e chão com relevo, céu que ilumina e acabamento de filme (D-258). Nota do Gemini: 7,3 (era 4,8). Para passar de 8: separar o alto da cabeça do fogo, do raio e da névoa; conter o brilho no dorso do Driger e nas asas do Griffolyon; pose final menos frontal na Gaia Dragoon e na Black Dranzer
 - ✅ Pancada com clarão de metal no lugar da explosão de gibi, e contagem no tom das lutas (D-257)
 - ✅ Resíduo na bey: fogo que o giro apaga, metal quente, água, gelo, faísca e pó, com 15 misturas (D-256)
 - ✅ Estádio 50% maior em todos os cenários, com as beys mais visíveis (D-252)

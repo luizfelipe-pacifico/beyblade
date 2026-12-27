@@ -106,7 +106,9 @@ Aprendido na primeira vez (2026-12-26): cerca de 50 s por imagem; a conta gratui
 3. Só depois de aprovar as fotos, grave: `npm run art:videos-feras -- <fera>`.
 4. Veja o vídeo dentro de uma luta, não só na prévia.
 
-O que deu retrabalho: rugido estourando em branco e emenda no céu. As fotos do passo 2 mostram os dois antes de gravar.
+Antes de gravar, `npm run art:videos-feras:fotos -- <pasta> <fera>…` tira seis fotos de cada uma em poucos segundos; junte numa folha e peça a nota. O que mais subiu a nota: escurecer o lugar em volta da fera, luz dura de lado e câmera fora do centro.
+
+O que deu retrabalho: rugido estourando em branco, emenda no céu, neve branca demais com sol cheio e poeira com o recorte quadrado do ponto à mostra. As fotos do passo 2 mostram os dois antes de gravar.
 
 ## Correção de bug
 

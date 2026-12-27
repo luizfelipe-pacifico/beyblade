@@ -57,6 +57,7 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - `npm run beys:fila [-- pegar <sessão> | terminar <slug>]`: fila das beys 3D para várias sessões em paralelo (D-093)
 - `npm run art:feras3d [-- <fera>]`: gera as feras bit em 3D, realistas (`scripts/blender/feras/`, D-095, D-099); prévia em `/design-system/feras-3d`
 - `npm run art:videos-feras [-- <fera>]`: grava os 11 vídeos do ataque especial, um por fera (D-136), com o jogo no ar; prévia em `/design-system/feras-video`
+- `npm run art:videos-feras:fotos -- <pasta> <fera>`: seis fotos de cada vídeo, para julgar antes de gravar (D-258)
 - `npm run musicas -- <pasta>`: traz as músicas e os vídeos do usuário para o jogo, fora do git (D-246)
 - `npm run audio:trilhas [-- <nome>]`: compõe os temas em rock, o toque de cada fera e as pancadas de metal (`scripts/trilhas.js`, D-239, D-250); precisa do ffmpeg, e depois `npm run art:sync`
 - `npm run art:arenas3d [-- <arena>]`: gera a base cinza e os cenários do anime em 3D (`scripts/blender/arenas/`, D-127, D-129, D-132); prévia em `/design-system/arenas-3d`

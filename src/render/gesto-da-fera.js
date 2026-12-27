@@ -51,12 +51,12 @@ export function passarMania(m, livre, dt, cena = false) {
 export const semMania = (vez = 0) => ({ vez, q: 0, peso: 0, calma: 0 });
 
 /**
- * @param {{ t?: number, passo?: number, fase?: number, corre?: number, folego?: number, rugido?: number, golpe?: string | null, k?: number,
+ * @param {{ t?: number, passo?: number, fase?: number, corre?: number, folego?: number, rugido?: number, golpe?: string | null, k?: number, agacha?: number,
  *   mao?: number, voa?: number, guarda?: number, apanha?: number, ferida?: number, olha?: number, mexe?: number, mania?: { vez: number, q: number, peso: number } }} e
  * passo: walking (0 to 1); corre: how much of it is a gallop; golpe and k: the blow and how far into it; guarda: closed; apanha: just took a hit; ferida: marked by a main attack
  */
 export function gesto(fera, e = {}) {
-  const { t = 0, passo = 0, fase = 0, corre = 0, folego = 0, rugido = 0, golpe = null, k = 0, mao = 1, voa = 0, guarda = 0, olha = 0, mexe = 1, ferida = 0 } = e;
+  const { t = 0, passo = 0, fase = 0, corre = 0, folego = 0, rugido = 0, golpe = null, k = 0, mao = 1, voa = 0, guarda = 0, olha = 0, mexe = 1, ferida = 0, agacha = 0 } = e;
   const p = {};
   const soma = (osso, x = 0, y = 0, z = 0, tx = 0, ty = 0, tz = 0) => { const q = (p[osso] ??= [0, 0, 0, 0, 0, 0]); q[0] += x; q[1] += y; q[2] += z; q[3] += tx; q[4] += ty; q[5] += tz; };
   const dois = (osso, x, y = 0, z = 0) => { soma(`${osso}E`, x, -y, -z); soma(`${osso}D`, x, y, z); }; // the same on the two sides, mirrored
@@ -72,9 +72,12 @@ export function gesto(fera, e = {}) {
   soma('mandibula', -0.16 * (1 - rugido) + 0.03 * ar);
   const [r0, rw, rl] = RABO[fera] ?? [0.1, 2, 0.8];
   const ra = 1.6 * r0; // it looked stuck (D-243)
+  const solta = fera === 'dranzer' || fera === 'black-dranzer' ? 1 : 0.35; // feathers in the wind never repeat (D-258)
   for (let i = 1; i <= 8; i++) {
-    const s = sin(t * rw - i * rl) * mexe;
-    const c = cos(t * rw * 0.7 - i * rl) * mexe;
+    const vento = (a) => 0.55 * sin(t * rw * 1.73 - i * rl * 1.31 + a) + 0.42 * sin(t * rw * 2.89 - i * rl * 0.7 + 2.1 * a) + 0.3 * sin(t * rw * 0.37 + i * 1.9 + a);
+    const cresce = 1 + solta * 0.16 * (i - 1);
+    const s = (sin(t * rw - i * rl) * (1 - 0.45 * solta) + solta * vento(1.3)) * mexe * cresce;
+    const c = (cos(t * rw * 0.7 - i * rl) * (1 - 0.45 * solta) + solta * vento(4.1)) * mexe * cresce;
     soma(`cauda${i}`, 0.4 * ra * c * (1 + rugido), ra * s * (1 + 0.9 * rugido + 0.8 * passo), 0.5 * ra * s);
   }
 
@@ -110,6 +113,11 @@ export function gesto(fera, e = {}) {
       soma('raiz', -empina); dois('coxa', empina * 0.9); dois('braco', -0.7 * empina); dois('antebraco', 1.3 * empina);
     }
   } else if (corpo === 'dois') {
+    if (agacha) { // the fall taken by the legs, one hand on the ground
+      soma('raiz', 0.34 * agacha, 0, 0, 0, -0.2 * agacha, 0.04 * agacha); soma('ventre', 0.16 * agacha); soma('peito', 0.2 * agacha); soma('nuca', -0.35 * agacha); soma('pescoco', -0.3 * agacha);
+      dois('coxa', -0.75 * agacha); dois('canela', 0.95 * agacha); dois('pe', -0.5 * agacha);
+      dois('braco', -0.35 * agacha, 0, 0.25 * agacha); soma('antebracoD', 0.4 * agacha);
+    }
     const s = sin(fase);
     for (const [x, l] of [['E', -1], ['D', 1]]) {
       const f = fase + (l < 0 ? 0 : PI);

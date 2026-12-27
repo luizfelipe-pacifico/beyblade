@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Matrix4, Vector3 } from 'three';
 import { CENAS_DAS_FERAS, ROTEIRO } from '../src/content/especiais.js';
-import { JEITO, PEDRA, percurso } from '../src/content/percurso-da-fera.js';
+import { JEITO, PEDRA, percurso, POUSO } from '../src/content/percurso-da-fera.js';
 import { JANELA, lenteDaJanela, passarJanela, raioDoAro, tamanhoDaBey } from '../src/render/beys-por-cima.js';
 import { gesto } from '../src/render/gesto-da-fera.js';
 import { matrizes, ossosDa } from '../src/render/ossos-da-fera.js';
@@ -66,4 +66,23 @@ test('from far the bey is larger, its ring never gets too small and the window o
   const { de, para } = lenteDaJanela({ x: -0.5, z: 0.1 }, { x: 0.4, z: -0.2 }, 0, 1.6);
   const longe = Math.hypot(de.x - para.x, de.y, de.z - para.z);
   assert.ok(0.45 / (longe * Math.tan((JANELA.fov * Math.PI) / 360) * 1.6) < 0.85, 'as duas cabem na janela');
+});
+
+// Pedido do usuário (D-258): "a Dragoon pousa no chão tremendo tudo, com poeira"; "a cauda da Dranzer com as penas soltas, aleatórias".
+test('the dragons fall from high on their feet, take the fall with the legs and then stand', () => {
+  for (const fera of ['dragoon', 'gaia-dragoon']) {
+    const [alto, bate, fim] = [percurso(fera, POUSO.cai), percurso(fera, POUSO.bate + 0.1), percurso(fera, ROTEIRO.folego)];
+    assert.ok(alto.y > 3.5 && alto.agacha === 0, fera);
+    assert.ok(bate.y < 0.01 && bate.agacha > 0.8 && bate.deita < 0.05, `${fera} ${JSON.stringify(bate)}`);
+    assert.ok(fim.y === 0 && fim.agacha < 0.05, 'em pé antes do rugido');
+  }
+  const pose = (agacha) => gesto('dragoon', { t: 1, agacha });
+  assert.ok(pose(1).coxaE[0] < pose(0).coxaE[0] - 0.5 && pose(1).canelaE[0] > pose(0).canelaE[0] + 0.5, 'os joelhos dobram');
+});
+
+test('the feathers of the tail never repeat the same swing', () => {
+  const ponta = (fera, t) => gesto(fera, { t }).cauda5[1];
+  const volta = (2 * Math.PI) / 1.7; // one whole swing of the slow wave
+  const difere = (fera) => { let d = 0; for (let t = 0; t < 12; t += 0.1) d = Math.max(d, Math.abs(ponta(fera, t) - ponta(fera, t + volta))); return d; };
+  assert.ok(difere('dranzer') > 0.1, String(difere('dranzer')));
 });

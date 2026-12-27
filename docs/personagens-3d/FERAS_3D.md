@@ -93,4 +93,6 @@ Onde mexer: `Cabeca` e `aguia` em `scripts/blender/feras/bichos.py`, `Fios.olho`
 
 - `voo-do-dragao.js` muda a pose depois do gesto. A cauda é desenrolada osso por osso: cada um gira do rumo que tem na escultura para o rumo da onda, com o eixo da espiral como referência para não torcer a pele.
 - `percurso-da-fera.js` dá posição, giro e passo em cada instante do vídeo; toda fera está parada antes do fôlego, porque o toque de entrada bate com o rugido aos 4,8 s.
+- Os dragões param no alto e caem em pé (`POUSO`, D-258). Pedra, chão, neblina, poeira do impacto e acabamento do filme ficam em `materia-do-video.js`; o que é de cada lugar (musgo, neve, camadas, água) está em `PEDRA_DE`, em `cena-fera.js`.
+- A primeira imagem de cada fera leva de 20 a 30 s (shaders); as outras, cerca de 0,1 s.
 - Para conferir sem gravar: `QUADROS=0.6,1.9,3.3,5.2 PASTA=<pasta> npm run art:videos-feras -- <fera>`.

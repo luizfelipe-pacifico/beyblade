@@ -8,13 +8,15 @@ import { MAX_OSSOS, matrizes, ossosDa, pesos } from './ossos-da-fera.js';
 import { criarPelo } from './pelo.js';
 import { deitarNoAr, quantoDeita } from './voo-do-dragao.js';
 
-const DECLARA = `uniform float t,mexe,rugido,alto;uniform vec3 rosto;uniform mat4 ossos[${MAX_OSSOS}];attribute vec4 ossoI,ossoW;mat4 osso;\n`;
+const DECLARA = `uniform float t,mexe,rugido,alto,pluma;uniform vec3 rosto;uniform mat4 ossos[${MAX_OSSOS}];attribute vec4 ossoI,ossoW;mat4 osso;\n`;
 const SEGUE = 'osso=ossos[int(ossoI.x)]*ossoW.x+ossos[int(ossoI.y)]*ossoW.y+ossos[int(ossoI.z)]*ossoW.z+ossos[int(ossoI.w)]*ossoW.w;\n';
 // The bones carry the body; on top of them, only what has no bone: hair and feathers in the air, and the shake of the roar.
 const ATUA = `
   { vec3 p0=transformed;
     float h=clamp(p0.y/2.,0.,1.2), longe=length(p0.xz);
     transformed+=vec3(sin(t*1.1-h*1.6-longe*1.4),sin(t*2.2)*.25,cos(t*.9-h*1.3-longe*1.2))*(.004+.012*h*h+.014*longe*h)*mexe;
+    float rabo=pluma*smoothstep(.25,1.1,-p0.z+.25*abs(p0.x)); // each feather of the tail on its own (D-258)
+    transformed+=rabo*mexe*vec3(sin(t*2.7+p0.x*6.+p0.y*4.)+.6*sin(t*4.9-p0.y*9.),.8*sin(t*3.3+p0.x*8.-p0.z*3.)+.5*sin(t*5.7+p0.z*7.),.4*sin(t*2.1+p0.y*7.))*.035;
     float cabeca=1.-smoothstep(.12*alto,.42*alto,distance(p0,rosto));
     transformed+=cabeca*rugido*.004*vec3(sin(t*71.+p0.y*9.),sin(t*83.+p0.x*7.),sin(t*64.));
     transformed=(osso*vec4(transformed,1.)).xyz;
@@ -52,7 +54,7 @@ export class FeraViva {
     this.fera = fera;
     this.espirito = espirito;
     this.grupo = new Group();
-    this.u = Object.fromEntries(Object.entries({ t: 0, mexe: 1, rugido: 0, alto: 2, espirito: Number(espirito), visivel: 1, nasce: 2, ferida: 0, corpo: 0, palco: Number(espirito) }).map(([k, v]) => [k, { value: v }]));
+    this.u = Object.fromEntries(Object.entries({ t: 0, mexe: 1, rugido: 0, alto: 2, espirito: Number(espirito), visivel: 1, nasce: 2, ferida: 0, corpo: 0, palco: Number(espirito), pluma: Number(/dranzer$/.test(fera)) }).map(([k, v]) => [k, { value: v }]));
     this.u.ossos = { value: matrizes([], {}) };
     this.ossos = [];
     this.u.rosto = { value: new Vector3(0, 1.6, 0.4) };

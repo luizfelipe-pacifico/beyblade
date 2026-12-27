@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-258: vídeos das feras com lugar de verdade e dragão que cai do céu
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário). Muda a chegada dos dragões da D-243
+- Contexto: "melhore o ambiente, shaders, sombras e texturas; a Dragoon pousa no chão tremendo tudo, com poeira; as penas da cauda da Dranzer soltas, aleatórias"; efeitos mais reais e menos de criança.
+- Decisão: pedra cortada em faces, com rachaduras, camadas e musgo ou neve por cima; chão com relevo, poças e folhas; montanhas ao longe; o céu ilumina e se reflete nas coisas; neblina baixa; sombra de contato, brilho e grão no acabamento. Dragoon e Gaia Dragoon voam, param no alto e caem em pé: o chão racha, sobe poeira, voam pedras e a câmera treme; o som é o da queda no duelo. A cauda da Dranzer mistura ondas que não se repetem, e cada pena tem um balanço próprio.
+- Consequências: `src/render/materia-do-video.js`, `POUSO` em `src/content/percurso-da-fera.js`, `agacha` em `gesto-da-fera.js`. A luz principal é dura e rasante, o lugar fica mais escuro que a fera (`PENUMBRA`), a cor só é viva no que brilha, e a lente termina de lado, baixa e torta. Os corais saíram (pareciam brinquedo) e a onda virou água escura com espuma rasgada. Nota do Gemini por rodada: 4,8, 5,9, 6,8, 7,1 e 7,3 (Galeon 8,2, Driger 6,6); a meta de 8 ainda não foi atingida no conjunto. A cena ficou pesada para tempo real (cerca de 90 ms por quadro no notebook); no jogo entra o vídeo gravado.
+
 ## D-257: impacto e contagem sóbrios
 - Data: 2026-12-27
 - Status: Aceita (pedido do usuário)
