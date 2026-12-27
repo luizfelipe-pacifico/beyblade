@@ -87,6 +87,16 @@ Vale para o elenco do G-Revolution (D-100). O login é do usuário; a sessão us
 
 O que deu retrabalho: o placar da arena aparecia vazio atrás do menu, e a câmera escolhida pelo número escondia o blader atrás do painel. Olhe todas as telas que usam a cena, não só a primeira.
 
+## Cenário 3D novo do anime (D-129, D-262)
+
+1. **Ver o episódio** no canal oficial e anotar os minutos; uma folha de quadros numa página só mostra o lugar inteiro de uma vez. Nada disso entra no projeto.
+2. **Regra:** uma coisa para usar, que pede intenção de quem joga e serve aos dois lados (`src/sim/extras.js`), com teste do efeito e de quando ela **não** vale.
+3. **Modelar** em `cenarios.py`, com entrada em `arenas-3d.js` e `cenarios.js`, e um pintor em `cenario-fundo.js`.
+4. **Olhar** com `npm run art:arenas3d:fotos` e pedir nota ao Gemini com a foto do card, repetindo até subir.
+5. Medir o uso da regra entre CPUs, assistir a uma luta no lugar e só então fazer o card.
+
+O que deu retrabalho: o sol dentro das paredes não faz sombra (ponha-o fora e aumente `alcance`); a mesma pedra em tudo esconde a tigela; degraus vistos de baixo precisam de uma beirada clara; e **um trabalho pesado por vez**: duas lutas gravadas, o Blender e a suíte juntos levaram o computador para o swap.
+
 ## Cards da seleção: blader (3:4), arena (4:3) e bey (1:1)
 
 Começa só com o modelo 3D aprovado, ou quando o usuário pedir (D-133). Com o jogo no ar:

@@ -2,6 +2,7 @@
 // The slugs of the scenarios are the ones of src/content/cenarios.js.
 //
 // luz: `sol` position, colour and strength; `ambiente` sky and ground colours and strength; `reflexo` of the room;
+//      `alcance` half width of the shadow in meters (9), for a place whose walls shade its floor: the sun has to stay outside them;
 //      `nevoa` colour and start/end in meters; `fundo` colour behind everything; `neve` falling flakes.
 import { ESCALA_ARENA } from '../sim/constants.js';
 
@@ -15,7 +16,7 @@ export const ARENAS_3D = {
   'bb-shop': { nome: 'Prato da BB Shop', lugar: { de: [-2.6, 2, 5.5], para: [0.2, 0.95, -0.6] }, luz: { sol: [-2.5, 8, 4], cor: '#fffaf0', forca: 1.4, ambiente: ['#f4faff', '#b9c2c2', 1.3], reflexo: 0.35, nevoa: null, fundo: '#1a2430' } },
   'becos-hong-kong': { nome: 'Becos de Hong Kong', atras: { de: [3.6, 1.9, -2.4], para: [-0.9, 1.1, 0.6], fov: 62 }, lugar: { de: [-3.4, 1.9, 3.7], para: [0.9, 1.25, -0.5] }, luz: { sol: [9, 5.5, 1.2], cor: '#ffab66', forca: 2.6, ambiente: ['#d3c0d4', '#7c6864', 1.7], reflexo: 0.25, nevoa: ['#7a3a34', 14, 70], fundo: '#5a2a30' } },
   'torres-da-china': { nome: 'Topo das torres da China', atras: { de: [3.8, 2.1, -0.7], para: [-0.8, 0.8, 0.5], fov: 62 }, luz: { sol: [-7, 8, 3], cor: '#fff3d6', forca: 2.7, ambiente: ['#cfc4f0', '#6a5a50', 0.75], reflexo: 0.2, nevoa: null, fundo: '#15121f' } },
-  'coliseu-de-enrique': { nome: 'Coliseu do Enrique', luz: { sol: [-8, 9, 5], cor: '#ffedc8', forca: 2.7, ambiente: ['#cfe2f8', '#b5793f', 0.85], reflexo: 0.2, nevoa: ['#e8d6b8', 30, 90], fundo: '#8fc0e6' } },
+  'coliseu-de-enrique': { nome: 'Coliseu do Enrique', luz: { sol: [-19.5, 15.4, 8.3], alcance: 19, cor: '#ffdcaa', forca: 3.3, ambiente: ['#5f82c8', '#565a78', 0.62], reflexo: 0.2, nevoa: ['#e8d6b8', 30, 90], fundo: '#8fc0e6' } },
   'lago-baikal': { nome: 'Lago Baikal congelado', luz: { ...DIA, sol: [-8, 8, 4], cor: '#f2f7ff', forca: 1.9, ambiente: ['#cfe4fa', '#9fc0d6', 1.05], nevoa: ['#cfe4f2', 26, 85] } },
   'prato-de-gelo-final': { nome: 'Prato de gelo da final', atras: { de: [3.6, 2, -1.9], para: [-0.8, 0.9, 0.9], fov: 62 }, luz: { sol: [7, 8, 3], cor: '#dcebff', forca: 2.8, ambiente: ['#a9c6ea', '#2c4a58', 0.8], reflexo: 0.25, nevoa: null, fundo: '#070d14', neve: true } },
   'praia-de-treino': { nome: 'Praia de treino', luz: { ...DIA, forca: 2.3, ambiente: ['#c4e2ff', '#c49a68', 1] } },

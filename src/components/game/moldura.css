@@ -61,5 +61,7 @@
 
 /* Comentarista na luta (D-248) */
 .comentario { position: absolute; z-index: 8; left: 50%; bottom: 4.6rem; translate: -50% 0; display: flex; align-items: center; gap: 0.6rem; width: max-content; max-width: min(46rem, 62vw); padding: 0.35rem 1.4rem 0.4rem 0.9rem; font-size: 1.15rem; font-weight: 700; text-wrap: balance; color: var(--papel); background: rgb(8 12 30 / 0.84); clip-path: polygon(0.6rem 0, 100% 0, calc(100% - 0.6rem) 100%, 0 100%); pointer-events: none; animation: comentario-entra 0.2s var(--ease-out) both; }
+/* Em 1280 de largura os comandos quebram em duas linhas (battle.css): a fala sobe junto. */
+@media (min-width: 75.01rem) and (max-width: 90rem) { .comentario { bottom: 7rem; } }
 .comentario svg { flex: none; width: 1.3rem; height: 1.3rem; fill: var(--chamada); }
 @keyframes comentario-entra { from { opacity: 0; transform: translateY(0.5rem); } }

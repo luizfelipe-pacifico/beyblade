@@ -102,12 +102,12 @@ export class Arena3D {
   }
 
   iluminar(slug) {
-    const { sol, cor, forca, ambiente, reflexo, nevoa, fundo, neve } = ARENAS_3D[slug].luz ?? LUZ_BASE;
-    const alcance = slug === 'prototipo' ? 1.2 : 9;
+    const { sol, cor, forca, ambiente, reflexo, nevoa, fundo, neve, alcance: longe = 9 } = ARENAS_3D[slug].luz ?? LUZ_BASE;
+    const alcance = slug === 'prototipo' ? 1.2 : longe;
     this.sol.position.set(...sol);
     this.sol.color.set(cor);
     this.sol.intensity = forca;
-    Object.assign(this.sol.shadow.camera, { left: -alcance, right: alcance, top: alcance, bottom: -alcance, near: 0.3, far: slug === 'prototipo' ? 6 : 34 });
+    Object.assign(this.sol.shadow.camera, { left: -alcance, right: alcance, top: alcance, bottom: -alcance, near: 0.3, far: slug === 'prototipo' ? 6 : 34 * (longe / 9) });
     this.sol.shadow.bias = slug === 'prototipo' ? -0.0005 : -0.0012;
     this.sol.shadow.normalBias = slug === 'prototipo' ? 0.004 : 0.035;
     this.hemisferio.color.set(ambiente[0]);

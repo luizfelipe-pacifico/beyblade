@@ -641,7 +641,7 @@ def pedra_polar(cores, junta, aneis, bloco, larg, n=1024, seed=0):
     u = a * quantos + (i * .37) % 1
     k = np.floor(u) % quantos
     tom = np.abs(np.sin(i * 12.9898 + k * 78.233 + seed) * 43758.5453) % 1
-    img = K.paleta(np.clip(.45 * tom + .55 * K.ruido(n, 1.35, seed), 0, 1), cores, .35)
+    img = K.paleta(np.clip(.62 * tom + .38 * K.ruido(n, 1.35, seed), 0, 1), cores, .35)
     dr = np.minimum(r2 - i, 1 - (r2 - i)) / aneis
     du = np.minimum(u % 1, 1 - u % 1) / quantos * math.tau * r
     f = (1 - K.suave(np.minimum(dr, du), larg * .35, larg))[..., None] * .75
@@ -666,15 +666,24 @@ def coliseu_de_enrique(c):
     a tall wall, one storey of arches on top, stairs that cut the stands and dark tunnels."""
     c.cupula(K.ceu('#2f7fd0', '#62abe4', '#cfe6f2', '#ffffff', '#bcd4e6', cobre=.5, seed=21))
     quente = ['#8f4f2c', '#b06c3e', '#c98650', '#dda268']
-    c.mat('areia', img=pedra_polar(['#c08a50', '#d8a868', '#e8c080', '#f2d49c'], '#8a5a30', 11, .13, .0045, 2048, 3), rug=.95)
+    # Dirt where the stone meets: at the foot of the wall and of the podium.
+    y, x = np.mgrid[0:2048, 0:2048] / 2048 * 2 - 1
+    q = np.hypot(x, y) * 8.5 + (K.ruido(2048, 1.4, 31) - .5) * .5
+    suja = np.clip(K.suave(q, 7.3, 8.5) * .55 + (1 - K.suave(q, 3.5, 4.3)) * .4, 0, 1)[..., None]
+    chao = pedra_polar(['#9a683e', '#b28352', '#c69c68', '#d6b282'], '#5c3a22', 8, .2, .004, 2048, 3)
+    c.mat('areia', img=chao * (1 - suja) + chao * K.rgb('#6a4630') * suja, rug=.95)
     c.mat('parede', img=tijolos(quente, '#7a4526', 8, 8, 4, 1024), rug=.95)
+    c.mat('muro', img=tijolos(quente, '#7a4526', 8, 8, 4, 1024), rug=.95)  # the render gives no shadow to the name `parede`
     c.mat('degrau', img=K.pintado('#b87c48', '#d09a60', '#e6ba80', seed=5, p=1.4), metros=2.4, rug=.95)
     c.mat('espelho', img=K.pintado('#7a4526', '#96592f', '#ad6d3e', seed=12, n=256), metros=1.6, rug=.95)
     c.mat('degrau_claro', img=K.pintado('#d8a868', '#ecc88e', seed=6, n=256), metros=2, rug=.95)
     c.mat('cornija', img=K.pintado('#c89058', '#e0b478', '#eecb96', seed=7, n=256), metros=1.5, rug=.9)
+    c.mat('mancha', '#5a3a24', rug=1)
     c.mat('tunel', '#1c120c', rug=1)
     c.mat('tunel_borda', img=K.pintado('#9a5e34', '#b87a48', seed=8, n=256), metros=1, rug=.95)
     c.mat('placa', '#6a3f22', rug=.8)
+
+    c.mat('parede_pe', img=tijolos(['#5c3420', '#744428', '#8c5433', '#a0663e'], '#3c2214', 2, 8, 4, 512), rug=1)
 
     def volta(mat, r, z0, z1, r1=None, tijolo=3.2, n=96):
         """Wall around the place looking at the centre, with the image going around it."""
@@ -704,7 +713,9 @@ def coliseu_de_enrique(c):
         c.faces(mat, [(0, 0, z)] + borda, [(0, i + 1, (i + 1) % n + 1) for i in range(n)], [(.5, .5)] + [(.5 + x / (2 * r) * vezes, .5 + y / (2 * r) * vezes) for x, y, _ in borda])
 
     laje('areia', RP + .1, 0)
-    volta('parede', RP, 0, H)
+    volta('parede_pe', RP, 0, .55, tijolo=2.2)
+    c.girado('espelho', [(RP - .06, 0), (RP - .06, .16), (RP, .16)][::1], n=96)
+    volta('parede', RP, .55, H)
     c.girado('cornija', [(RP - .12, H - .22), (RP - .12, H + .06), (RP + .3, H + .06)], n=96)
     for g, l, h in ((0, 1.9, 2.3), (180, 1.9, 2.3), (62, 1.4, 1.9), (118, 1.4, 1.9), (242, 1.4, 1.9), (298, 1.4, 1.9)):
         arco('tunel_borda', RP, g, l + .5, 0, h + .25, .12)
@@ -723,7 +734,7 @@ def coliseu_de_enrique(c):
                 c.girado('degrau_claro', [(r - .3 + .3 * j, z - SOBE), (r - .3 + .3 * j, z - SOBE + (j + 1) * SOBE / 2 + .01), (r + .3 * j + .02, z - SOBE + (j + 1) * SOBE / 2 + .01)] if i else [(r, z), (r, z + .02), (r + FUNDO, z + .02)], n=1, a0=g - larg, a1=g + larg)
     # The top: wall, one storey of arches and the cornice, with a broken stretch.
     r, z = RP + .3 + FILAS * FUNDO, H + .06 + (FILAS - 1) * SOBE
-    volta('parede', r, z, z + 3.1)
+    volta('muro', r, z, z + 3.1)
     c.girado('cornija', [(r - .18, z + .5), (r - .18, z + .68), (r + .1, z + .68)], n=96)
     c.girado('cornija', [(r - .25, z + 2.85), (r - .25, z + 3.15), (r + .7, z + 3.15)], n=96)
     for k in range(48):
@@ -738,23 +749,34 @@ def coliseu_de_enrique(c):
         a = math.radians(6 * k + 1)
         c.caixa('degrau', ((r + .25) * math.cos(a), (r + .25) * math.sin(a), z + 3.4), (.5, .8, .5), math.degrees(a), chanfro=.05)
     # Fallen blocks on the floor (18:24).
-    for i, (x, y, s, g) in enumerate(((4.6, 4.9, .5, 20), (5.3, 4.5, .36, 60), (4.9, 5.4, .3, 110), (-5.4, 4.6, .42, 35), (-4.9, 5.2, .3, 80), (5.6, -4.4, .4, 10), (-5.6, -4.3, .36, 50))):
-        c.caixa('degrau', (x, y, s * .3), (s * 1.5, s, s * .7), g, tomba=6 * (i % 3), chanfro=.05)
+    for i, (x, y, s, g) in enumerate(((4.6, 4.9, .5, 20), (5.3, 4.5, .36, 60), (4.9, 5.4, .3, 110), (-5.4, 4.6, .42, 35), (-4.9, 5.2, .3, 80), (5.6, -4.4, .4, 10), (-5.6, -4.3, .36, 50), (3.7, 6.5, .75, 25), (4.6, 6.2, .5, 70), (-3.6, 6.6, .8, 15), (-4.5, 6.3, .55, 50), (-6.4, 3.7, .7, 65), (6.5, 3.6, .65, 5))):
+        s *= .8
+        c.girado('mancha', [(.001, .006), (s * 1.15, .006)], (x, y, 0), 16)
+        c.caixa('degrau', (x, y, s * .22), (s * 1.5, s, s * .7), g, tomba=6 * (i % 3), chanfro=.05)
     # Bronze-coloured board of ours on two stone posts: the anime has none.
     c.placar((0, 7.2, 3.15), 3.6, 'placa')
     for x in (-1.45, 1.45):
         c.bloco('cornija', x - .2, x + .2, 7.3, 7.7, 0, 3.9)
     # Round podium of blocks, and the bowl carved in the same stone.
-    c.mat('est_piso', img=pedra_polar(['#c48a4e', '#dcaa68', '#ecc588', '#f6dcae'], '#8f5c30', 7, .2, .007, 1024, 9), rug=.9)
+    c.mat('est_piso', img=pedra_polar(['#d6c6a8', '#e2d5ba', '#ece2cc', '#f4eddc'], '#a8957a', 7, .2, .005, 1024, 9), rug=.55)
     P, h = 2.75, .32
     c.girado('degrau', [(P, h), (P + .04, h - .05), (P + .04, 0)], n=72)
-    laje('est_piso', P, h, .98)
+    c.mat('estrado', img=pedra_polar(['#94603a', '#ac7648', '#c08a58', '#cf9e6c'], '#5c3a22', 7, .2, .006, 1024, 9), rug=.95)
+    laje('estrado', P, h, .98)
     pe = c.escada('degrau_claro', P, h, 2, .85, .3)
     c.mat('est_parede', img=K.pintado('#a86a3c', '#c48850', '#d8a468', seed=10, n=256), metros=.6, rug=.9)
-    c.mat('est_borda', img=K.pintado('#c89058', '#e4bc84', seed=11, n=256), metros=.8, rug=.85)
+    c.mat('est_borda', img=K.pintado('#cdb890', '#e6d6b6', seed=11, n=256), metros=.8, rug=.85)
     c.mat('est_escuro', '#4a2c18', rug=.95)
+    c.mat('est_corpo', img=tijolos(['#b88254', '#c69262', '#d2a272'], '#966640', 2, 3, 6, 256), rug=.95)
     z = h + .08
-    c.estadio(dict(linhas=c.mat('est_linha', '#8c3a24', rug=.7), piso='est_piso', parede='est_parede', borda='est_borda', saidas='est_escuro', base='est_parede'), casco='reto', z=z)
+    c.estadio(dict(linhas=c.mat('est_linha', '#8c3a24', rug=.7), piso='est_piso', parede='est_parede', borda='est_borda', saidas='est_escuro', base='est_parede'), casco=None, z=z)
+    pts, uv, k = [], [], 72
+    for i in range(k + 1):
+        a = i / k * math.tau
+        for q, zz, v in ((1.012, z + BEIRA - .012, 1), (1.07, h, 0)):
+            pts.append((q * math.cos(a), q * math.sin(a), zz))
+            uv.append((i / k * 14, v))
+    c.faces('est_corpo', pts, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(k)], uv)
     c.bladers(pontos=[(7.2, 0), (pe, 0), (P, h), (1.9, h)])
 
 

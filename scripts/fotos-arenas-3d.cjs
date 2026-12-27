@@ -18,7 +18,7 @@ app.whenReady().then(async () => {
     for (let i = 0; i < 160 && !pronto; i++) { await espera(250); pronto = await js("/[0-9.]+ triângulos/.test(document.body.innerText)"); }
     if (!pronto) throw new Error(`${arena}: o modelo não abriu na vista ${v}`);
     await js("document.querySelector('aside').style.display='none';document.querySelector('main').style.gridTemplateColumns='1fr';document.querySelectorAll('nextjs-portal').forEach((e)=>e.remove());window.dispatchEvent(new Event('resize'))");
-    await espera(2500);
+    await espera(fotos.length ? 2500 : 6000); // na primeira, os materiais ainda compilam
     const f = path.join(pasta, `${arena}-${v}.jpg`);
     fs.writeFileSync(f, (await w.webContents.capturePage()).toJPEG(88));
     fotos.push(f);
