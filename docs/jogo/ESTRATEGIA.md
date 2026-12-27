@@ -39,6 +39,8 @@ Com as duas feras em campo há mais de 5 s, um choque forte pode prendê-las num
 
 A de equilíbrio leva meia vantagem em qualquer empate. O duelo não começa durante uma fusão enorme, um golpe ou uma disputa de força. A arena de um golpe principal não o impede mais: ela congela até o fim da cena (D-217). Duas defesas ou duas esquivas iguais custam 1,25% de giro às duas (`medo`), e depois do duelo há 3 s sem fusão enorme (D-222). Em 1 a 1, a troca final é o **Tudo ou nada** (D-223): 1,4 s para escolher e sem empate por pouco. Das trocas, 61% têm ataque (eram 38%).
 
+**O fim do duelo é no céu (D-255).** A vencedora leva a outra para cima das nuvens e cai com ela. Quem perdeu aperta **defesa** no mergulho (de 4,45 a 4,95 s da cena, com o tempo mais lento): acertou, perde metade; cedo demais, perde a chance. A CPU acerta de 25% (nível 1) a 77% (nível 5) das vezes. Com 2 a 0 e bem mais força (0,12 em 0,7 × giro + 0,3 × fôlego), a fera vencida volta para o bit, a não ser que defenda. A cena não gasta o tempo de fera de ninguém.
+
 O laço (vencer o duelo, ou sete jogadas boas com a fera em campo) abre o **modo supremo**:
 
 | Tipo | Dura | A versão dele |

@@ -102,6 +102,7 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ⬜ Efeitos da luta mais reais e adultos, sem explosão de gibi; contagem no mesmo tom
 - ✅ Estádio 50% maior em todos os cenários, com as beys mais visíveis (D-252)
 - ✅ Cada golpe castiga a rival como no anime: prende, enrola, queima, congela, arrasta (D-253). Falta o DualShock 4
+- ✅ Fim do duelo das feras no céu, com defesa no mergulho e voz de cada fera (D-255)
 - ⬜ Arenas com trilho e ciclone, no espírito da Burst
 - ⬜ Mais estratégia: ler o adversário e virar o jogo
 - ✅ Anel do jogador visível em qualquer piso e dica da técnica da fera no painel (D-231)

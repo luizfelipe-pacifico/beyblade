@@ -13,6 +13,12 @@ export const DUELO = {
   medo: 0.02, respira: 2, calma: 3, // giro que as duas perdem por repetir a mesma defesa ou esquiva (O-116); s sem fusão enorme depois do fim (O-115)
   tempo: 18, giro: 0.035, empurra: 1150, sobe: 900, tomba: 0.5, empate: 480, alivio: 0.6,
 };
+// O fim do duelo (D-255): quem venceu joga a outra fera para o céu, cerca-a acima das nuvens e desce com ela até o piso. Do segundo
+// da partida em diante a cena já começa na subida. Quem perdeu tem um aperto de defesa no mergulho: cedo demais também gasta a chance.
+export const CEU = {
+  dura: 6.4, curta: 3.4, cerca: 3.2, abre: 4.45, fecha: 4.95, bate: 5, // s: começo da versão curta, golpe no ar, janela da defesa e queda
+  apara: 0.5, forte: 0.12, // quanto da perda sobra ao defender; de quanta força a mais, com 2 a 0, a fera vencida é mandada de volta ao bit
+};
 export const ESCOLHAS = ['ataque', 'defesa', 'esquiva'];
 export const VENCE = { ataque: 'esquiva', defesa: 'ataque', esquiva: 'defesa' };
 export const JEITO = { attack: 'ataque', defense: 'defesa', stamina: 'esquiva', balance: null };
@@ -49,6 +55,8 @@ function apertou(i, d, h) {
   return ESCOLHAS.find((e) => agora[e] && !antes[e]) ?? null;
 }
 
+const folga = (b) => 0.7 * b.spin + 0.3 * b.folego;
+
 // Quem leva a troca: 0, 1 ou null.
 export function julgar(beys, escolhas, decide = false) {
   const usa = escolhas.map((e, i) => e ?? JEITO[beys[i].tipo] ?? 'ataque');
@@ -56,7 +64,7 @@ export function julgar(beys, escolhas, decide = false) {
     if (VENCE[usa[0]] === usa[1] && escolhas[0]) return 0;
     if (VENCE[usa[1]] === usa[0] && escolhas[1]) return 1;
   }
-  const forca = beys.map((b, i) => 0.7 * b.spin + 0.3 * b.folego + (JEITO[b.tipo] === usa[i] ? DUELO.jeito : JEITO[b.tipo] === null ? DUELO.jeito / 2 : 0) - (escolhas[i] ? 0 : DUELO.parado));
+  const forca = beys.map((b, i) => folga(b) + (JEITO[b.tipo] === usa[i] ? DUELO.jeito : JEITO[b.tipo] === null ? DUELO.jeito / 2 : 0) - (escolhas[i] ? 0 : DUELO.parado));
   const dif = forca[0] - forca[1];
   return Math.abs(dif) < (decide ? 1e-6 : DUELO.igual) ? null : dif > 0 ? 0 : 1;
 }
@@ -81,6 +89,7 @@ export function passoDoDuelo(state, inputs) {
     Object.assign(b, { vx: 0, vy: 0, attackCharge: 0, guard: false, bote: null, turbo: 0, corre: 0 });
     Object.assign(b.btn, { attack: false, defend: false, jump: false, dodge: false, comboLR: true, comboAD: true });
   });
+  if (d.etapa === 'ceu') { subir(state, d, inputs); return true; }
   if (d.etapa === 'entra') { if (d.t >= DUELO.entra) trocar(state, d); return true; }
   if (d.etapa === 'escolhe') {
     state.beys.forEach((b, i) => {
@@ -110,7 +119,7 @@ export function passoDoDuelo(state, inputs) {
     state.events.push({ type: 'dueloPancada', slot: d.ponto, fez: [...d.fez], tudo: d.tudo });
   }
   if (d.t < DUELO.mostra) return true;
-  if (d.troca >= DUELO.trocas || Math.max(...d.placar) > DUELO.trocas / 2) acabar(state, d); else trocar(state, d);
+  if (d.troca >= DUELO.trocas || Math.max(...d.placar) > DUELO.trocas / 2) fechar(state, d); else trocar(state, d);
   return true;
 }
 
@@ -121,9 +130,37 @@ function trocar(state, d) {
   if (d.tudo) state.events.push({ type: 'dueloTudo' });
 }
 
+const vencedor = ([p, q]) => (p === q ? null : p > q ? 0 : 1);
+
+function fechar(state, d) {
+  const slot = vencedor(d.placar);
+  if (slot === null) { acabar(state, d); return; } // empate: nenhuma sobe
+  const [eu, ele] = [state.beys[slot], state.beys[1 - slot]];
+  const curto = (state.ceus ?? 0) > 0;
+  state.ceus = (state.ceus ?? 0) + 1;
+  Object.assign(d, { etapa: 'ceu', t: curto ? CEU.curta : 0, vence: slot, curto, tudo: false, escolhas: [null, null], antes: [true, true], defendeu: null,
+    domina: d.placar[1 - slot] === 0 && folga(eu) - folga(ele) > CEU.forte });
+  state.events.push({ type: 'dueloCeu', slot, curto });
+}
+
+function subir(state, d, inputs) {
+  const antes = d.t - DT;
+  const passou = (t) => antes < t && d.t >= t;
+  const perde = 1 - d.vence;
+  for (const b of state.beys) fera(b).t += DT; // a cena não gasta o tempo de fera de ninguém
+  if (apertou(perde, d, inputs[perde]?.held) === 'defesa' && d.defendeu === null && d.t < CEU.bate) {
+    d.defendeu = d.t >= CEU.abre && d.t <= CEU.fecha;
+    if (d.defendeu) { d.domina = false; state.events.push({ type: 'dueloAparou', slot: perde }); }
+  }
+  if (passou(CEU.cerca)) state.events.push({ type: 'dueloCerca', slot: d.vence });
+  if (passou(CEU.abre)) state.events.push({ type: 'dueloMergulha', slot: d.vence });
+  if (passou(CEU.bate)) state.events.push({ type: 'dueloQueda', slot: d.vence, aparou: d.defendeu === true, domina: d.domina });
+  if (d.t >= CEU.dura) acabar(state, d);
+}
+
 function acabar(state, d) {
-  const [p, q] = d.placar;
-  const slot = p === q ? null : p > q ? 0 : 1;
+  const slot = vencedor(d.placar);
+  const perda = d.defendeu ? CEU.apara : 1;
   state.duelo = null;
   state.dueloEspera = DUELO.espera;
   state.calma = DUELO.calma;
@@ -131,15 +168,15 @@ function acabar(state, d) {
   state.beys.forEach((b, i) => {
     const s = i ? 1 : -1;
     const [nx, ny] = [s * Math.cos(d.ang), s * Math.sin(d.ang)];
-    const v = slot === null ? DUELO.empate : slot === i ? 150 : DUELO.empurra;
+    const v = slot === null ? DUELO.empate : slot === i ? 150 : DUELO.empurra * (d.defendeu ? 0.6 : 1);
     Object.assign(b, { vx: nx * v, vy: ny * v });
     if (slot === null) return;
     if (slot === i) { b.laco = true; b.superVolta = Math.min(b.superVolta ?? 0, 1); return; }
-    b.vz = DUELO.sobe;
-    b.spin -= DUELO.giro;
-    inclinar(b, nx, ny, DUELO.tomba);
+    b.vz = DUELO.sobe * perda;
+    b.spin -= DUELO.giro * perda;
+    inclinar(b, nx, ny, DUELO.tomba * perda);
     const f = fera(b);
-    f.t = Math.max(1, f.t - DUELO.tempo);
+    f.t = d.domina ? Math.min(f.t, 0.5) : Math.max(1, f.t - DUELO.tempo * perda); // muito mais forte: a outra volta para o bit
   });
-  state.events.push({ type: 'dueloFim', slot, placar: [...d.placar], x: d.x, y: d.y });
+  state.events.push({ type: 'dueloFim', slot, placar: [...d.placar], x: d.x, y: d.y, aparou: d.defendeu === true, domina: Boolean(d.domina) });
 }

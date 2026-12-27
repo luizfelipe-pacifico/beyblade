@@ -52,7 +52,10 @@ test('one music at a time, and none over the entrance video', () => {
 test('in the fight only the countdown, the clash, the low life and the entrance of the beast make a sound', () => {
   const tela = readFileSync(path.join(import.meta.dirname, '..', 'src', 'components', 'game', 'battle-screen.jsx'), 'utf8');
   const toca = [...tela.matchAll(/sons\.play\(([^,)]+)/g)].map((m) => m[1]);
-  assert.deepEqual([...new Set(toca)].sort(), ["'contagem'", "'coracao'", '`entrada${e.slot}`', 'som.id'].sort());
+  // Só as feras de corpo inteiro têm voz e soco (D-255), sempre dentro dos eventos do duelo e do modo supremo.
+  const corpo = /^('soco'|'queda'|'mergulho'|`(esforco|dor)\$|'esforco[01]'|e\.pegou|e\.aparou)/;
+  assert.ok(toca.some((x) => corpo.test(x)));
+  assert.deepEqual([...new Set(toca.filter((x) => !corpo.test(x)))].sort(), ["'contagem'", "'coracao'", '`entrada${e.slot}`', 'som.id'].sort());
   assert.equal(toca.filter((x) => x === "'contagem'").length, 1, 'a contagem não serve de aviso');
 });
 

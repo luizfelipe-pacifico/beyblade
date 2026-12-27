@@ -5,8 +5,10 @@ import { alturaDoPiso, FORMA_ARENA, MM } from '../content/arenas-3d.js';
 import { ladoComLugar, sobreABorda } from '../game/camera-batalha.js';
 import { DUELO } from '../sim/duelo.js';
 import { SUPREMA } from '../sim/suprema.js';
+import { ALTO, CeuDoDuelo } from './ceu-do-duelo.js';
 import { encenar, lugarNaCena } from './coreografia.js';
 import { GOLPES_DA_FERA, poseDoGolpe } from './golpe-da-fera.js';
+import { NO_CEU, roteiroDoCeu } from './roteiro-do-ceu.js';
 import { DEITADAS } from './voo-do-dragao.js';
 
 const NO_DUELO = 0.84; // m: how tall each one is in the duel
@@ -19,7 +21,7 @@ const volta = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export class FerasSolidas {
   constructor(cena, altura, reduzido) {
-    Object.assign(this, { cena, altura, reduzido, duelo: 0, suprema: 0, eixo: 0 });
+    Object.assign(this, { cenaToda: cena, cena: null, altura, reduzido, duelo: 0, suprema: 0, eixo: 0 });
     this.marca = new Mesh(new BufferGeometry(), new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, depthTest: false, side: DoubleSide }));
     this.marca.geometry.setAttribute('position', new BufferAttribute(new Float32Array(8 * 65 * 3), 3));
     // From the outside in: dark edge, white ring, dark edge, and the red that fills it. One of them shows on any floor (O-66).
@@ -49,6 +51,47 @@ export class FerasSolidas {
     this.soco = Math.max(0, (this.soco ?? 0) - dt * 3.2);
     const S = luta ? state.suprema : null;
     this.marcar(S, dt);
+    this.cena = d?.etapa === 'ceu' && !this.reduzido ? roteiroDoCeu(d.t, { vence: d.vence, feras: this.donos.map((f) => f?.fera), aparou: d.defendeu === true, domina: d.domina }) : null;
+    if (!this.cena) { this.ceu?.apagar(); return; }
+    this.ceu ??= new CeuDoDuelo(this.cenaToda);
+    const fera = this.donos[d.vence];
+    this.ceu.mover(d.t, { vence: d.vence, curto: d.curto, cor: fera?.u.aura.value ?? '#fff', piso: (x, z) => { const p = this.noMundo([x, 0, z], 'arena'); return p.y - this.altura; }, lugar: this.cena.lugar, meio: this.meio, altura: this.altura, eixo: this.eixo }, this.cena.feras.map((f) => f.p));
+  }
+
+  // From the set of the script to the world.
+  noMundo([x, y, z], lugar) {
+    const [c, s] = [Math.cos(this.eixo), Math.sin(this.eixo)];
+    const v = new Vector3(x * c + z * s, y, -x * s + z * c);
+    if (lugar === 'ceu') { v.y += this.altura + ALTO; return v; }
+    v.x += this.meio.x;
+    v.z += this.meio.z;
+    v.y += this.altura + piso(v.x, v.z);
+    return v;
+  }
+
+  // The end of the duel (D-255): the script says everything.
+  noCeu(d, i, e) {
+    const { grupo, altura, porte } = e.f;
+    const f = this.cena?.feras[i] ?? { p: [(i ? 1 : -1) * 0.5, 0, 0], olha: i ? -Math.PI / 2 : Math.PI / 2, inclina: 0, rola: 0, voa: 0, passo: 0, corre: 0, golpe: null, k: 0, deita: 0.55, guarda: d.defendeu ? 1 : 0, rugido: d.vence === i ? 0.8 : 0, apanha: d.vence === i ? 0 : 0.6 }; // less motion: they stay face to face
+    const lugar = this.cena?.lugar ?? 'arena';
+    const alto = lugar === 'ceu' ? NO_CEU : NO_DUELO * (1 + (d.vence === i && d.t > 1 ? 0.25 : 0)) * (1 - (f.some ?? 0));
+    grupo.scale.setScalar(Math.max(0.001, alto / (porte ?? altura)));
+    grupo.rotation.order = 'YXZ';
+    grupo.rotation.set(f.inclina, f.olha + this.eixo, f.rola);
+    grupo.position.copy(this.noMundo(f.p, lugar));
+    if (lugar === 'ceu') grupo.position.sub(new Vector3(0, alto / 2, 0).applyEuler(grupo.rotation));
+    e.guarda = f.guarda;
+    e.apanha = f.apanha;
+    e.fase = d.t * 13;
+    return { deita: lugar === 'ceu' ? 1 : 0.55, rugido: f.rugido, golpe: f.golpe, k: f.k, mao: 1, voa: f.voa, guarda: f.guarda, apanha: f.apanha, corre: f.corre, passo: f.passo, fase: e.fase, olha: 0 };
+  }
+
+  /** The lens of the script, exactly: a cut is a cut. */
+  lente(camera, olhar) {
+    const { de, para, fov } = this.cena.lente;
+    camera.position.copy(this.noMundo(de, this.cena.lugar));
+    olhar.copy(this.noMundo(para, this.cena.lugar));
+    camera.fov = fov;
   }
 
   // The lens jumps ahead on the contact and comes back.
@@ -83,6 +126,8 @@ export class FerasSolidas {
     e.solida = this.reduzido ? quer : Math.max(0, Math.min(1, (e.solida ?? 0) + (quer ? dt / 0.35 : -dt / 0.4)));
     e.f.solidificar?.(e.solida);
     e.luva = Math.max(0, (e.luva ?? 0) - dt * 2);
+    if (d?.etapa === 'ceu') return this.noCeu(d, i, e);
+    if (e.f.grupo.rotation.z) e.f.grupo.rotation.z = 0;
     if (d) return this.noDuelo(d, i, e, dt);
     if (S?.slot === i) return this.naSuprema(S, e, dt);
     e.tipoAgora = null;
@@ -177,6 +222,7 @@ export class FerasSolidas {
   }
 
   dispose() {
+    this.ceu?.dispose();
     this.marca.removeFromParent();
     this.marca.geometry.dispose();
     this.marca.material.dispose();

@@ -29,7 +29,7 @@ import { ArenaRenderer } from '@/render/arena-renderer';
 import { Batalha3D } from '@/render/batalha-3d';
 import { JANELA } from '@/render/beys-por-cima';
 import { FIM } from '@/content/palco-menu';
-import { BATALHA, createSounds } from '@/audio/sounds';
+import { BATALHA, CORPO_A_CORPO, createSounds, vozDaFera } from '@/audio/sounds';
 import { abafarMusica, musicaDasFeras, tocarMusica } from '@/audio/music';
 import { criarComentarista } from '@/game/comentarista';
 import { Comentario } from './comentario';
@@ -103,7 +103,7 @@ function hudSnapshot(state) {
       motivos: golpesDe(state, b).map((g) => impedimento(b, g)),
       arsenal: { espera: Math.ceil(b.arsenalEspera), motivo: impedeArsenal(b) },
     })),
-    duelo: state.duelo ? { etapa: state.duelo.etapa, resta: state.duelo.etapa === 'escolhe' ? Math.max(0, 1 - state.duelo.t / tempoDeEscolher(state.duelo)) : 1, tudo: state.duelo.tudo, placar: [...state.duelo.placar], prontos: state.duelo.escolhas.map(Boolean), fez: state.duelo.fez, ponto: state.duelo.ponto, igual: state.duelo.igual } : null,
+    duelo: state.duelo ? { etapa: state.duelo.etapa, resta: state.duelo.etapa === 'escolhe' ? Math.max(0, 1 - state.duelo.t / tempoDeEscolher(state.duelo)) : 1, tudo: state.duelo.tudo, vence: state.duelo.vence ?? null, t: state.duelo.t, defendeu: state.duelo.defendeu ?? null, placar: [...state.duelo.placar], prontos: state.duelo.escolhas.map(Boolean), fez: state.duelo.fez, ponto: state.duelo.ponto, igual: state.duelo.igual } : null,
     lancamento: launchView(state),
     restante: state.phase === 'battle' ? Math.max(0, Math.ceil(state.partida.segundos - state.phaseTicks * DT)) : state.phase === 'launch' ? state.partida.segundos : null,
   };
@@ -285,9 +285,13 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     setAparelhos(input.aparelhos);
     const montarSons = () => createSounds({
       ...BATALHA,
+      ...CORPO_A_CORPO,
+      ...Object.assign({}, ...elenco.map((p, i) => (p.feraSlug ? vozDaFera(p.feraSlug, i) : {}))),
       ...Object.fromEntries(elenco.map((p, i) => [`entrada${i}`, p.feraSlug ? `/audio/trilha/entrada-${p.feraSlug}.ogg` : BATALHA.choqueForte])), // o toque do vídeo (D-239)
     });
     let sons = montarSons();
+    // Uma fera acerta a outra (D-255): o esforço vem um instante antes, o soco no contato e a dor logo depois.
+    const espancar = (quem, forca = 1) => { sons.play(`esforco${quem}`, 0.55 * forca); sons.play('soco', 0.9 * forca); setTimeout(() => sons.play(`dor${1 - quem}`, 0.7 * forca), 90); };
     tocarMusica('batalha');
     const comentarista = criarComentarista({ lutadores: elenco.map((p) => ({ nome: p.nome, bey: p.bey, fera: p.feraSlug, tipo: p.tipo })), forcaMaxima: PHYSICS.maxImpact });
     let falaTimer = 0;
@@ -478,18 +482,45 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           vibrar(0.5, 200);
           break;
         case 'dueloBloqueio': // o ataque morre no escudo: seco e curto (O-110)
+          sons.play(`esforco${1 - e.slot}`, 0.45);
+          sons.play('soco', 0.45);
           vibrar(0.35, 90);
           break;
         case 'dueloPancada': { // no instante do contato, não quando a escolha aparece (D-215)
           const leve = !e.fez.includes('ataque') && e.slot === null;
           vibrar(leve ? 0.3 : 0.6, 160);
+          if (e.slot !== null) espancar(e.slot, e.tudo ? 1 : 0.85); else if (!leve) { sons.play('soco', 0.8); sons.play('esforco0', 0.5); sons.play('esforco1', 0.5); }
           if (e.tudo) { ritmo({ congela: 130, lento: 620 }); vibrar(1, 420); }
           break;
         }
+        case 'dueloCeu': // quem venceu leva a outra para cima das nuvens (D-255)
+          if (!e.curto) espancar(e.slot);
+          vibrar(0.7, 300);
+          break;
+        case 'dueloCerca':
+          espancar(e.slot);
+          ritmo({ congela: 70 });
+          vibrar(0.7, 200);
+          break;
+        case 'dueloMergulha': // o tempo estica: é a chance de quem perdeu
+          sons.play('mergulho', 0.7);
+          sons.play(`esforco${e.slot}`, 0.6);
+          ritmo({ lento: 420 });
+          input.rumble(1 - e.slot, 0.4, 0.4, 400);
+          break;
+        case 'dueloAparou':
+          input.rumble(e.slot, 0.6, 0.2, 90);
+          break;
+        case 'dueloQueda':
+          sons.play('queda', 1);
+          sons.play(e.aparou ? `esforco${1 - e.slot}` : `dor${1 - e.slot}`, 0.75);
+          ritmo({ congela: 140, lento: 260 });
+          vibrar(1, 450);
+          break;
         case 'dueloFim':
           if (e.slot === null) { mostrar('Empate de feras!', 'Nenhuma cedeu', 1500); break; }
           input.rumble(1 - e.slot, 1, 1, 450);
-          mostrar('Venceu o duelo!', `${elenco[e.slot].nome}: laço completo, o modo supremo está pronto`, 2200);
+          mostrar('Venceu o duelo!', `${elenco[e.slot].nome}: laço completo, o modo supremo está pronto${e.domina ? '. A fera rival voltou para o bit' : e.aparou ? `. ${elenco[1 - e.slot].nome} defendeu a queda` : ''}`, 2200);
           break;
         case 'laco':
           input.rumble(e.slot, 0.5, 0.8, 250);
@@ -503,8 +534,11 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           break;
         case 'supremaBate':
           vibrar(e.pegou ? 1 : 0.5, e.pegou ? 350 : 160);
+          sons.play(`esforco${e.slot}`, 0.6);
+          sons.play(e.pegou ? 'queda' : 'soco', 0.8);
           break;
         case 'supremaSente':
+          sons.play(`dor${e.slot}`, 0.7);
           mostrar('A fera sentiu!', e.patas ? 'Golpe nas patas' : 'Golpe na bey dela', 1000);
           break;
         case 'ambienteAviso': // a arena mudou de dono: o que fazer (D-198, O-44)

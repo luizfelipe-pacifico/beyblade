@@ -39,3 +39,11 @@ export const BATALHA = {
   choqueForte: [1, 2, 3, 4].map((i) => `/audio/batalha/choque-forte-${i}.wav`),
   coracao: '/audio/batalha/coracao.wav',
 };
+
+// As feras de corpo inteiro (D-255): o soco, a queda e a voz de cada uma. Só no duelo e no modo supremo.
+export const CORPO_A_CORPO = {
+  soco: [1, 2, 3].map((i) => `/audio/batalha/fera-soco-${i}.wav`),
+  queda: '/audio/batalha/fera-queda.wav',
+  mergulho: '/audio/batalha/fera-mergulho.wav',
+};
+export const vozDaFera = (slug, i) => Object.fromEntries(['esforco', 'dor'].map((v) => [`${v}${i}`, [1, 2].map((n) => `/audio/batalha/${slug}-${v}-${n}.wav`)]));

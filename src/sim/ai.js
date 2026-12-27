@@ -2,7 +2,7 @@
 // como um jogador com controle. Tem o próprio sorteio com semente (não mexe no da partida).
 // Raciocínio: a cada "olhada" (o tempo de reação do nível) avalia a situação e escolhe uma intenção;
 // entre olhadas, segue o plano. Cada decisão fica em `log` com o motivo, para o relatório CPU × CPU.
-import { contra } from './duelo.js';
+import { CEU, contra } from './duelo.js';
 import { prontaParaSuprema, SUPREMA } from './suprema.js';
 import { AMBIENTE } from './ambiente.js';
 import { seguraNoChao } from './firmeza.js';
@@ -314,6 +314,11 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
     // Duelo das feras (D-204): lê o que o outro costuma escolher e responde; sem leitura, segue o próprio jeito.
     if (state.duelo) {
       const d = state.duelo;
+      if (d.etapa === 'ceu') { // o mergulho (D-255): sorteia uma vez se acerta o tempo; quem é novo aperta cedo ou nem aperta
+        if (d.vence === slot || d.t < CEU.bate - 1) { jogada = null; return frame(); }
+        jogada ??= { em: CEU.abre + (rnd() < 0.12 + 0.13 * nivelNum ? 0.1 + 0.25 * rnd() : -0.3) };
+        return frame({ defend: d.t >= jogada.em && d.t < jogada.em + 0.1 });
+      }
       if (d.etapa !== 'escolhe') { jogada = null; return frame(); }
       jogada ??= { em: 0.12 + rnd() * 0.5 / (1 + 0.4 * nivelNum), faz: escolherNoDuelo(eu, ele, n, rnd, d.mornas) };
       if (d.t < jogada.em) return frame();

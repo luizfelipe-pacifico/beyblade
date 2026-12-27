@@ -6,6 +6,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import * as O from './lib/orquestra.js';
 import * as R from './lib/rock.js';
+import { renderWav } from './lib/synth.js';
+import { sonsDasFeras } from './lib/vozes-das-feras.js';
 
 const FORA = path.join(import.meta.dirname, '..', 'pesquisa-bakuten', 'trilhas');
 const BATE_METAL = path.join(import.meta.dirname, '..', 'pesquisa-bakuten', 'sons-batalha', 'sons');
@@ -169,6 +171,9 @@ if (process.argv[1] === import.meta.filename) {
     if (so && !nome.includes(so)) continue;
     for (let i = 1; i <= CHOQUES; i++) writeFileSync(path.join(BATE_METAL, `${nome}-${i}.wav`), O.wav(R.choque(i + (forte ? 0 : 20), forte)));
     console.log(nome);
+  }
+  for (const [nome, receita] of Object.entries(sonsDasFeras())) { // a luta corpo a corpo (D-255)
+    if (!so || nome.includes(so) || so === 'vozes') writeFileSync(path.join(BATE_METAL, `${nome}.wav`), renderWav(receita));
   }
   for (const [nome, faz] of Object.entries(PECAS)) {
     if (so && !nome.includes(so)) continue;

@@ -358,6 +358,10 @@ body:has(.anuncio-da-luta) .hud-aviso { top: calc(17vh + 5.6rem); } /* dois avis
 .duelo ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
 .duelo li { display: grid; justify-items: center; font-weight: 800; }
 .duelo small { font-size: 0.85rem; font-weight: 600; opacity: 0.85; }
+.duelo-ceu { bottom: 5.5vh; min-width: 0; border-top-color: #cfd8ff; }
+.duelo-ceu p { display: flex; align-items: center; gap: 0.9rem; font-size: 1.2rem; font-weight: 800; }
+.duelo-ceu b { text-transform: uppercase; }
+.duelo-ceu[data-agora='true'] { border-top-color: #ffd83a; background: rgb(58 40 0 / 0.94); scale: 1.12; }
 .duelo-tempo { height: 0.4rem; background: linear-gradient(#ffd83a, #ffd83a) center / calc(var(--v) * 100%) 100% no-repeat rgb(255 255 255 / 0.18); }
 .duelo-prontos, .duelo-fez { display: grid; grid-template-columns: 1fr 1fr; font-weight: 800; }
 .duelo-prontos [data-pronto='true'] { color: #7dffb0; }

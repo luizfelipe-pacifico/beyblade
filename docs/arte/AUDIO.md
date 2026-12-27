@@ -118,3 +118,7 @@ De onde vieram as histórias: wiki de Beyblade no Fandom ([Music](https://beybla
 ### Trilhas originais (a fazer)
 
 O `scripts/synth.js` gera efeitos curtos (máximo de 30 s). As músicas em loop pedem uma extensão: sequência de notas, padrões de bateria e loop sem emenda, no ritmo e na energia de uma abertura de anime de 2001, sem copiar melodia de nenhum tema.
+
+## A luta corpo a corpo das feras (D-255)
+
+`scripts/lib/vozes-das-feras.js` tem as receitas: três socos, a queda, o mergulho e, para cada fera, dois esforços e duas dores. A garganta de cada uma é uma nota, duas ressonâncias da boca e quanto ela raspa (`GARGANTAS`). `npm run audio:trilhas -- vozes` gera só esses arquivos, e depois `npm run art:sync`. Tocam só no duelo e no modo supremo: o esforço e o soco no contato, a dor 90 ms depois.
