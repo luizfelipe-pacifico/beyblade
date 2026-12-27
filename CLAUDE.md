@@ -38,6 +38,7 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - `npm run estrategia [-- <partidas>]`: prova que a adaptação vence (quem lê o outro × quem só repete, bey fraca × forte, tipos com jogadores iguais); rode depois de mexer em regra ou número de combate (`docs/jogo/ESTRATEGIA.md`, D-142)
 - `npm run beys:mecanismos`: leva `src/content/mecanismos.js` para a ficha de cada bey e para `docs/jogo/MECANISMOS.md` (D-254)
 - `npm run beys:equilibrio [-- <partidas> <bey>]`: quanto o mecanismo de cada bey muda as chances dela; rode depois de mexer nele
+- `npm run cenarios:equilibrio [-- <partidas> <cenário>]`: cada cenário é justo? CPU × bey parada e lado × lado; rode depois de mexer nas regras de um lugar (`docs/jogo/PLAYTEST.md`)
 - `npm run assistir -- <p1> <p2> [arena] [nível]`: assiste a uma partida inteira de CPU × CPU na tela de verdade e grava fotos e diário em `temp/assistir/` (D-158); na página, `auto=1` faz o mesmo sem parar
 - `npm run cpu:duelo -- --p1 <bey> --p2 <bey> --n1 <1-5> --n2 <1-5> [--log]`: duas CPUs batalham sem tela, com relatório do comportamento (`docs/jogo/IA.md`)
 - `npm run art:personagens3d [-- <slug>]`: gera os personagens 3D no Blender + MPFB (`scripts/blender/`) e otimiza; precisa do Blender (`$BLENDER`, `PATH` ou `~/Tools/blender-*`) (D-059)

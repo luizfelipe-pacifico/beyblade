@@ -27,13 +27,14 @@ const jogador = (tipo, slot, seed) => {
   return (s) => cpu.pensar(s);
 };
 
-export function confronto([p1, j1], [p2, j2], n = N) {
+// `regras`: as do cenário; `troca: false` mantém os lados, para medir se um deles leva vantagem.
+export function confronto([p1, j1], [p2, j2], n = N, { regras, troca: alterna = true } = {}) {
   const r = { vitorias: [0, 0], rodadas: 0, tempo: 0, fins: {}, conta: [{}, {}] };
   for (let i = 0; i < n; i++) {
-    const troca = i % 2; // metade das partidas de cada lado
+    const troca = alterna ? i % 2 : 0; // metade das partidas de cada lado
     const seed = 3000 + i * 104729;
     const lados = troca ? [[p2, j2], [p1, j1]] : [[p1, j1], [p2, j2]];
-    const s = createMatch({ beys: lados.map(([b]) => beys[b]), seed });
+    const s = createMatch({ beys: lados.map(([b]) => beys[b]), seed, regras });
     const js = lados.map(([, j], slot) => jogador(j, slot, seed + slot));
     while (s.phase !== 'matchOver' && s.tick < 60 * 1800) {
       const batalha = s.phase === 'battle';

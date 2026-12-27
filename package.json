@@ -41,6 +41,7 @@
     "art:cards:feras": "electron scripts/fotos-card-fera.cjs",
     "art:cards:fotos": "electron scripts/fotos-card.cjs",
     "beys:mecanismos": "node scripts/beys-mecanismos.js",
+    "cenarios:equilibrio": "node scripts/cenarios-equilibrio.js",
     "beys:equilibrio": "node scripts/beys-equilibrio.js",
     "art:castigos": "electron scripts/fotos-castigos.cjs",
     "art:prova": "node scripts/gerar-personagens-3d.js --prova",
