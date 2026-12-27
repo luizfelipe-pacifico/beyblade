@@ -151,8 +151,8 @@ export class FerasSolidas {
     if (this.duelo > 0 && this.meio) {
       const w = suave(this.duelo);
       const [nx, nz] = [Math.sin(this.eixo), Math.cos(this.eixo)]; // from this side the beast of the player 1 is always on the left, as its name
-      // All or nothing (D-223): the lens closes in while they choose.
-      this.tudo = (this.tudo ?? 0) + (Number(Boolean(state.duelo?.tudo)) - (this.tudo ?? 0)) * (this.reduzido ? 0 : 0.045);
+      // All or nothing (D-223): the lens closes in while they choose, and opens for the jump (O-120).
+      this.tudo = (this.tudo ?? 0) + (Number(Boolean(state.duelo?.tudo) && state.duelo.etapa === 'escolhe') - (this.tudo ?? 0)) * (this.reduzido ? 0 : 0.045);
       const longe = LENTE - 0.42 * this.tudo;
       camera.position.lerp(new Vector3(this.meio.x + nx * longe, this.altura + 1.02 - 0.2 * this.tudo, this.meio.z + nz * longe), w); // over the tall rim of the shop (O-114)
       olhar.lerp(new Vector3(this.meio.x, this.altura + 0.3, this.meio.z), w); // a little low: the panel of the choice is under them

@@ -42,7 +42,7 @@ const SOBRE_A_BEY = 0.24; // m between the bey and the beast, where the light of
 const ENTRE_FERAS = 0.62; // m: the least room between the two beasts
 const suave = (v) => { const k = Math.min(1, Math.max(0, v)); return k * k * (3 - 2 * k); };
 const SUPERSONICO = 0.7; // m/s on the dish from which the shock wave shows
-const NO_GOLPE = 1.8; // in the wide shot of its main attack the beast is the size of the attack, not of the bey (O-54)
+const NO_GOLPE = 2.4; // in the wide shot of its main attack the beast is the size of the attack, not of the bey (O-54)
 const CRESCE = 0.25; // how much larger the beast gets in the special attack (D-137)
 const DENTRO = FORMA_ARENA.raio - 0.01; // m: how far from the middle the camera goes in the fight; beyond it, the wall of the dish covers the beys
 const BLADER_PERTO = 0.75; // m: a blader this close to the lens would cover the fight
@@ -421,6 +421,7 @@ export class Batalha3D extends Arena3D {
       case 'virada':
         if (this.feras[e.slot]) Object.assign(this.feras[e.slot], { marcada: false, levanta: 1.4 }); // the wounded beast gets up at once and roars (D-216)
         if (this.feras[e.slot]?.nasce >= 1) this.tomar('levanta', { slot: e.slot, x: e.x ?? 0, y: e.y ?? 0 });
+        else if (this.feras[e.slot]) this.feras[e.slot].prometida = 5; // called right after it, the beast arrives roaring (O-122): its entrance already has the shot
         this.efeitos.impacto(pos(e.slot), 1.3, '#ff3b2f');
         this.efeitos.brasas(pos(e.slot), 0.08, '#ffd83a', 24);
         this.torcer(e.slot);
@@ -924,6 +925,7 @@ export class Batalha3D extends Arena3D {
       if (!e) continue;
       if (state.phase === 'launch') e.marcada = false;
       e.levanta = Math.max(0, (e.levanta ?? 0) - dt);
+      if (e.prometida > 0) { e.prometida -= dt; if (e.nasce >= 1) Object.assign(e, { prometida: 0, levanta: 1.8 }); }
       e.ferida = (e.ferida ?? 0) + (Number(Boolean(e.marcada)) - (e.ferida ?? 0)) * (1 - Math.exp(-(e.marcada ? 2.5 : 9) * dt));
     }
     this.solidas.livre = (az) => this.livreAte(az, 3, 0);
@@ -948,7 +950,7 @@ export class Batalha3D extends Arena3D {
         e.giro = f.grupo.rotation.y;
         // Choosing the blow of the duel, face to face, each one provokes the other.
         passarMania(e.mania ??= semMania(i), !solto.golpe && solto.passo < 0.1 && solto.rugido < 0.1 && solto.guarda < 0.5 && solto.apanha < 0.2, dt);
-        f.atuar({ t: this.relogio, nasce: 2, visivel: 1, ...solto, ferida: 0.6 * e.ferida, mania: e.mania });
+        f.atuar({ t: this.relogio, nasce: 2, visivel: 1, ...solto, corpo: 0, ferida: 0.6 * e.ferida, mania: e.mania });
         return;
       }
       const p = this.pes[i].centro;
@@ -996,7 +998,9 @@ export class Batalha3D extends Arena3D {
       const furia = b.effects.some((x) => x.fx === 'furia');
       e.furia = (e.furia ?? 0) + (Number(furia) - (e.furia ?? 0)) * (1 - Math.exp(-(furia ? 7 : 3) * dt));
       const chega = this.entradas?.[i]?.ativa && !this.movimentoReduzido ? this.entradas[i].cena : 0; // it comes in larger than it stays (D-196)
-      const alto = ALTURA_DA_FERA * (1 + CRESCE * Math.max(e.furia, chega) + (triunfa ? 0.9 * suave((this.final.t - 0.6) / 1.1) : 0) + (state.ambiente?.slot === i && !this.movimentoReduzido ? NO_GOLPE * this.monstro.cena : 0));
+      const aberta = state.ambiente?.slot === i && !this.semTomadas && !this.movimentoReduzido ? Math.max(this.monstro.cena, this.mistura.cena, Number(Boolean(this.segura))) : 0; // as long as the shot is wide
+      e.aberta = (e.aberta ?? 0) + (aberta - (e.aberta ?? 0)) * (1 - Math.exp(-9 * dt));
+      const alto = ALTURA_DA_FERA * (1 + CRESCE * Math.max(e.furia, chega) + (triunfa ? 0.9 * suave((this.final.t - 0.6) / 1.1) : 0) + (state.ambiente?.slot === i && !this.movimentoReduzido ? NO_GOLPE * e.aberta : 0));
       f.grupo.scale.setScalar(alto / f.altura);
       // From the bit chip to the shoulders of the beast.
       const luz = Math.min(1, e.nasce);
@@ -1008,7 +1012,7 @@ export class Batalha3D extends Arena3D {
       const some = 0.15 + 0.85 * suave(Math.min(1, Math.max(0, (longe - 0.45) / 0.6)));
       feixe.material.uniforms.forca.value = (0.16 + 0.44 * this.palco) * some; // in the close, the light over the bey would hide it (D-181)
       passarMania(e.mania ??= semMania(i), !e.bote && !furia && e.guarda < 0.2 && e.apanha < 0.2 && e.golpe < 0.2 && e.galopa < 0.4, dt, state.phase !== 'battle' || Boolean(chega));
-      f.atuar({ t: this.relogio, nasce: e.nasce >= 1.12 ? 2 : e.nasce, visivel: 0.92 * some, ferida: e.ferida, rugido: Math.max(e.golpe, 0.6 * pose.avanca, Math.min(1, e.levanta * 1.6), 0), golpe: e.bote?.tipo ?? null, k: e.bote ? e.bote.t / DURA[e.bote.tipo] : 0, mao: e.bote?.mao ?? 1, voa: Math.max(pose.abre, 0.35 * e.corre, e.galopa), guarda: e.guarda, apanha: e.apanha, corre: e.galopa, passo: 0.75 * e.corre, fase: e.fase, olha: e.olha, mania: e.mania });
+      f.atuar({ t: this.relogio, nasce: e.nasce >= 1.12 ? 2 : e.nasce, visivel: 0.92 * some, corpo: e.aberta, ferida: e.ferida, rugido: Math.max(e.golpe, 0.6 * pose.avanca, Math.min(1, e.levanta * 1.6), 0), golpe: e.bote?.tipo ?? null, k: e.bote ? e.bote.t / DURA[e.bote.tipo] : 0, mao: e.bote?.mao ?? 1, voa: Math.max(pose.abre, 0.35 * e.corre, e.galopa), guarda: e.guarda, apanha: e.apanha, corre: e.galopa, passo: 0.75 * e.corre, fase: e.fase, olha: e.olha, mania: e.mania });
     });
   }
 

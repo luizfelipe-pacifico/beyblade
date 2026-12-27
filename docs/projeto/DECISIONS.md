@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-230: no próprio golpe, a fera é a figura principal
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); ajusta a D-221 e a D-223
+- Contexto: na tomada aberta, a Falborg e a Gaia Dragoon sumiam no próprio golpe (O-121).
+- Decisão: só nesse plano, a fera fica quase sólida, nas cores dela e com contorno escuro, e 3,4 vezes maior que na luta (eram 2,8). No tudo ou nada, a lente reabre quando a troca começa. A fera chamada logo depois da última chance chega rugindo.
+- Consequências: uniforme `corpo` em `src/render/fera-viva.js` e `NO_GOLPE = 2.4`.
+
 ## D-229: a câmera procura lugar para o duelo e espera a fusão
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); ajusta a D-188 e a D-204
