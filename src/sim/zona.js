@@ -91,7 +91,7 @@ export function passoDaZona(state) {
     if (state.zonaEspera > 0) return;
     const n = state.zonas = (state.zonas ?? 0) + 1;
     const ang = n * 2.399963 + state.round * 1.3 + (state.seed ?? 0) % 6.28;
-    const d = ZONA.onde[n % ZONA.onde.length] * R;
+    const d = Math.max(ZONA.onde[n % ZONA.onde.length], state.extras?.rocha ? 0.62 : 0) * R; // fora da rocha: em cima dela o círculo não apareceria (D-263)
     state.zona = { x: Math.cos(ang) * d, y: Math.sin(ang) * d, r: ZONA.raio * R * (1 + ZONA.cresce * (state.zonaVale ?? 0)), t: 0, acesa: false, n, vale: 1 + ZONA.cresce * 1.5 * (state.zonaVale ?? 0), ringue: 0 };
     state.events.push({ type: 'zonaAvisa', x: state.zona.x, y: state.zona.y });
     return;

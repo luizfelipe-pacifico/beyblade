@@ -4,6 +4,7 @@ Atualizado em 2026-12-27. Reescreva a cada tarefa; o histórico fica no git.
 
 ## Pronto
 
+- **27/12, noite** (D-263): Estádio Ayers Rock, com relevo no prato (`piso()` e `alturaDaRocha`). Ver o episódio antes de confiar na ficha.
 - **27/12, noite** (D-261, D-262): bey firmada responde ao golpe que prende, Coliseu do Enrique com paredão (Gemini 7,5) e a câmera da vitória de volta (era `NaN` em toda arena). Reproduza o fim da partida depois de mexer em `batalha-3d.js`: ninguém via a tela quebrada porque as lutas gravadas paravam antes.
 - **27/12, tarde** (D-252, D-255 a D-260): arena 50% maior, duelo no céu, resíduo dos elementos, impacto sóbrio, 11 vídeos regravados (Gemini 7,3; a meta é 8), trilho na BEGA e redemoinho na China, padrão do adversário. Falta: pendências dos vídeos no ROADMAP, nota externa das D-255 a D-257, som ouvido por alguém e duas pessoas jogando.
 

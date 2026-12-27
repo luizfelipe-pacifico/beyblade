@@ -69,7 +69,7 @@ test('the parts of a stadium are fair: the same on both sides, inside the dish; 
     for (const t of regras.trilhos ?? []) assert.ok(t.r + TRILHO.larga < 0.95 && regras.trilhos.some((o) => noArco(o, (t.de + t.ate) / 2 + Math.PI)), slug);
     for (const c of regras.ciclones ?? []) assert.ok(Math.hypot(c.x, c.y) + c.r < 0.9 && regras.ciclones.some((o) => o.x === -c.x && o.y === -c.y), slug);
   }
-  assert.deepEqual(luta('arena-champions').extras, { ciclones: [], trilhos: [], paredao: false });
+  assert.deepEqual(luta('arena-champions').extras, { ciclones: [], trilhos: [], paredao: false, rocha: null });
 });
 
 // D-262: the tall wall of the Colosseum gives the speed back to who hits it hard and points inwards.
@@ -108,5 +108,47 @@ test('the stick chooses where the wall throws, within a limit', () => {
     assert.equal(Math.sign(Math.sin(e.a)), lado);
     assert.ok(Math.cos(e.a) <= -Math.cos(PAREDAO.abre) + 1e-9, 'nunca rente à parede');
     assert.ok(s.beys[0].effects.some((x) => x.fx === 'ricochete' && x.dmgOut > 1));
+  }
+});
+
+// Do lado de fora da rocha, indo para o meio a `v` da velocidade máxima.
+function naBeirada(v, mais = {}) {
+  const s = luta('estadio-ayers-rock');
+  const raio = s.extras.rocha.r * R;
+  Object.assign(s.beys[0], { x: raio + 5, y: 0, vx: -v * P.maxSpeed, vy: 0, rocha: false, rochaEspera: 0, ...mais });
+  Object.assign(s.beys[1], { x: 0, y: -0.8 * R, rocha: false });
+  return s;
+}
+
+test('only who comes running and pointing to it climbs the rock; slowly, its foot is a wall (D-263)', () => {
+  const sobe = (s, m) => anda(s, m, 12).some((e) => e.type === 'rochaSobe' && e.slot === 0);
+  assert.ok(sobe(naBeirada(0.8), move(-1, 0)));
+  assert.ok(!sobe(naBeirada(0.8), move(1, 0)), 'sem apontar para ela');
+  assert.ok(!sobe(naBeirada(0.8, { rochaEspera: 2 }), move(-1, 0)), 'acabou de descer');
+  const s = naBeirada(0.25);
+  assert.ok(!sobe(s, move(-1, 0)), 'devagar');
+  assert.ok(Math.hypot(s.beys[0].x, s.beys[0].y) >= s.extras.rocha.r * R - 1, 'fica do lado de fora');
+});
+
+test('the rock sheds who does not steer, without a prize, and pays who comes down on purpose', () => {
+  const topo = () => { const s = naBeirada(0, { x: 20, y: 0, vx: 0, rocha: true, folego: 0.5 }); return s; };
+  const parada = topo();
+  const ev = anda(parada, move(0, 0), 240);
+  assert.ok(!parada.beys[0].rocha || Math.hypot(parada.beys[0].vx, parada.beys[0].vy) > 0, 'não vira um posto para ficar');
+  assert.ok(!ev.some((e) => e.type === 'rochaDesce'));
+  const s = topo();
+  const desce = anda(s, move(1, 0), 90);
+  assert.ok(desce.some((e) => e.type === 'rochaDesce'));
+  assert.ok(s.beys[0].rochaEspera > 0);
+  const g = topo();
+  g.beys[0].guard = true;
+  assert.ok(!anda(g, move(1, 0, { held: { defend: true } }), 90).some((e) => e.type === 'rochaDesce'), 'de guarda, só desce');
+});
+
+test('no zone of shock lights over the rock', () => {
+  const s = luta('estadio-ayers-rock');
+  for (let i = 0; i < 60 * 40; i++) {
+    stepMatch(s);
+    if (s.zona) assert.ok(Math.hypot(s.zona.x, s.zona.y) > (s.extras.rocha.r + 0.2) * R);
   }
 });

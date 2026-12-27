@@ -14,7 +14,7 @@ const RITMO = 12; // s entre as fotos comuns
 // Momentos que valem uma sequência de fotos (segundos depois do evento).
 const SEQUENCIA = {
   roundStart: [0.5, 2, 3.5, 5], tecnicaFera: [0.15, 0.7, 1.4], quedaDeFogo: [0.05], disputaComeca: [0.4, 1.4], disputaFim: [0.1, 0.8],
-  costume: [0.3], padraoLido: [0.2], blefe: [0.2], trilhoSai: [0.3], ciclone: [0.3], montou: [0.2], costas: [0.1], reacao: [0.1, 0.6], special: [0.3], finish: [0.2, 1, 2], roundEnd: [0.8, 2.5], matchEnd: [0.5, 1.5, 3, 5, 8],
+  costume: [0.3], padraoLido: [0.2], blefe: [0.2], trilhoSai: [0.3], ciclone: [0.3], ricochete: [0.2], rochaSobe: [0.3], rochaDesce: [0.3], montou: [0.2], costas: [0.1], reacao: [0.1, 0.6], special: [0.3], finish: [0.2, 1, 2], roundEnd: [0.8, 2.5], matchEnd: [0.5, 1.5, 3, 5, 8],
 };
 const CONTA = {}; // no máximo algumas de cada, para a folha não encher do mesmo
 const MAXIMO = { roundStart: 2, finish: 5, roundEnd: 5, matchEnd: 1 };

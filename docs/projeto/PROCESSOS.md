@@ -95,7 +95,9 @@ O que deu retrabalho: o placar da arena aparecia vazio atrás do menu, e a câme
 4. **Olhar** com `npm run art:arenas3d:fotos` e pedir nota ao Gemini com a foto do card, repetindo até subir.
 5. Medir o uso da regra entre CPUs, assistir a uma luta no lugar e só então fazer o card.
 
-O que deu retrabalho: o sol dentro das paredes não faz sombra (ponha-o fora e aumente `alcance`); a mesma pedra em tudo esconde a tigela; degraus vistos de baixo precisam de uma beirada clara; e **um trabalho pesado por vez**: duas lutas gravadas, o Blender e a suíte juntos levaram o computador para o swap.
+Relevo no prato: a altura fica em `alturaDaRocha`, e o render inteiro pergunta a `piso()`; assim marcas, rastros e efeitos sobem junto.
+
+O que deu retrabalho: confiar na ficha escrita antes de ver o episódio (o Ayers Rock não é ao ar livre); o sol dentro das paredes não faz sombra (ponha-o fora e aumente `alcance`); a mesma pedra em tudo esconde a tigela; degraus vistos de baixo precisam de uma beirada clara; e **um trabalho pesado por vez**: duas lutas gravadas, o Blender e a suíte juntos levaram o computador para o swap.
 
 ## Cards da seleção: blader (3:4), arena (4:3) e bey (1:1)
 

@@ -22,7 +22,7 @@ Quando a fonte não confirma um detalhe, ele aparece como **não confirmado**.
 
 ## No jogo (D-039)
 
-Primeira leva, em `src/content/cenarios.js`: `piscina-publica`, `parque-lago-cachoeira`, `terraco-blade-sharks`, `bb-shop`, `becos-hong-kong`, `torres-da-china`, `lago-baikal`, `prato-de-gelo-final`, `praia-de-treino` e `estadio-bega`. Depois vieram `arena-champions` e `coliseu-de-enrique` (D-262). As regras do jogo são parâmetros da simulação (`atrito`, `ringOut`, `saida`, `vento`, `giro`, `trilhos`, `ciclones`); regras que pedem objetos na arena (caixas, árvores, piso que racha, ondas) ficam para quando a simulação tiver obstáculos. Os demais lugares da tabela entram em levas seguintes.
+Primeira leva, em `src/content/cenarios.js`: `piscina-publica`, `parque-lago-cachoeira`, `terraco-blade-sharks`, `bb-shop`, `becos-hong-kong`, `torres-da-china`, `lago-baikal`, `prato-de-gelo-final`, `praia-de-treino` e `estadio-bega`. Depois vieram `arena-champions`, `coliseu-de-enrique` (D-262) e `estadio-ayers-rock` (D-263). As regras do jogo são parâmetros da simulação (`atrito`, `ringOut`, `saida`, `vento`, `giro`, `trilhos`, `ciclones`, `paredao`, `rocha`); regras que pedem objetos na arena (caixas, árvores, piso que racha, ondas) ficam para quando a simulação tiver obstáculos. Os demais lugares da tabela entram em levas seguintes.
 
 ## Resumo
 
@@ -51,7 +51,7 @@ Primeira leva, em `src/content/cenarios.js`: `piscina-publica`, `parque-lago-cac
 | `torre-de-batalha` | Torre de Batalha | V-Force ep. 21 a 27 | um andar por partida, cada um com piso próprio | sim |
 | `parque-abandonado` | Parque de diversões abandonado | V-Force ep. 37 e 38 | garrafas quebráveis e tábuas soltas | sim |
 | `piscina-publica` | Piscina pública | G-Rev ep. 3 | ring-out cai na água; boia flutuante (inventada) | parcial |
-| `estadio-ayers-rock` | Estádio Ayers Rock | G-Rev ep. 21 e 25 | rocha central: subir nela dá vantagem | sim |
+| `estadio-ayers-rock` | Estádio Ayers Rock | G-Rev ep. 21 e 25 | rocha central: suba correndo, recupere o fôlego e desça em cima do outro (D-263) | sim |
 | `estadio-bega` | Estádio da BEGA | G-Rev ep. 36 | grades sobem: sem ring-out, só por giro; dois trilhos aceleram e lançam para dentro (D-259) | sim |
 | `casa-do-tyson` | Casa e dojo do Tyson | G-Rev ep. 50 (dojo: T1 ep. 1 a 3) | tatame; espadas de kendo como obstáculos | parcial |
 
@@ -255,9 +255,9 @@ Primeira leva, em `src/content/cenarios.js`: `piscina-publica`, `parque-lago-cac
 ### `estadio-ayers-rock`: Estádio Ayers Rock
 - **Temporada / ep.:** G-Rev ep. 25, "Max Attacks!" (contexto no ep. 21, "Under Pressure", com o encontro no topo do Uluru)
 - **Quem batalhou:** Tyson x Max (Tyson vence com Galaxy Storm). O computador sorteia o Ayers Rock Stadium, e Draciel chega a ser derrubado de cima da rocha para o prato. Na mesma etapa australiana, Daichi vence Rick (ep. 24).
-- **Visual de cima:** prato de terra vermelha com uma grande rocha laranja-ferrugem no centro, arbustos secos na borda. Sol do deserto.
-- **Paleta:** `#C1440E` `#E07A3F` `#F2C48D` `#6B8E4E` `#2A1A12`
-- **Regra sugerida:** a rocha central é um planalto: o bey em cima dela ganha vantagem de ataque para baixo, mas sai dela se for atingido.
+- **Visual (visto no episódio, 12:25 a 12:37):** ginásio fechado e lotado, teto lilás com treliças amarelas e fila de refletores; plataforma azul-clara de beirada azul; prato vermelho laqueado, com para-choques e filete dourado, e a rocha sulcada cor de ferrugem no centro. Não é ao ar livre.
+- **Paleta:** `#9C1616` `#7E3822` `#A6C2D6` `#1C3C98` `#ECD860`
+- **No jogo (D-263):** só sobe quem chega correndo; em cima, o fôlego volta mais depressa; descer apontando dá força à pancada.
 - **Fonte:** https://beyblade.fandom.com/wiki/Beyblade:_G-Revolution_-_Episode_25 e https://beyblade.fandom.com/wiki/Beyblade:_G-Revolution_-_Episode_21
 
 ### `estadio-bega`: Estádio da BEGA

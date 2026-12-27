@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-263: Estádio Ayers Rock, com uma rocha no meio para subir
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário por lugares novos com coisas para usar). Segue a D-129 e a D-262
+- Contexto: a ficha do lugar dizia deserto. No episódio 25 do G-Revolution (12:25 a 12:37) ele é um ginásio lotado, com um prato vermelho e uma rocha no centro.
+- Decisão: `estadio-ayers-rock`. A rocha é o primeiro relevo da arena. Só sobe quem chega correndo e apontando para ela, ou cai em cima; devagar, o pé dela é parede e a bey rola em volta. Lá em cima o fôlego volta mais depressa, mas a rocha escorre para fora. Descer apontando deixa a pancada seguinte 20% mais forte por 0,9 s; de guarda ou derrubada, não ganha nada. Depois de descer, 3 s até subir de novo. A zona de choque não nasce em cima dela.
+- Consequências: regra `rocha` em `src/content/cenarios.js`, `ROCHA` e `naRocha` em `src/sim/extras.js`; no render, a altura do piso passa por `piso()` (`src/render/batalha-3d.js`) e `alturaDaRocha` (`src/content/arenas-3d.js`), que tem de bater com o modelo (há teste). Em 24 partidas de CPU, quem ficou mais tempo em cima venceu 12 e perdeu 12: ajuda, mas não decide.
+
 ## D-262: Coliseu do Enrique, com paredão que devolve a bey
 - Data: 2026-12-27
 - Status: Aceita (pedido do usuário por lugares novos com coisas para usar). Segue a D-129 e a D-259

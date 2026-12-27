@@ -4,6 +4,8 @@
 // Trilho: um arco perto da parede. Quem chega nele correndo, no sentido do arco, engata e acelera; sai no fim lançada para dentro,
 // ou antes, apontando para o centro: escolher a hora de sair é a jogada. Pancada ou guarda soltam.
 // Paredão (D-262): quem bate forte nele apontando para dentro ricocheteia para onde aponta, em vez de perder a velocidade.
+// Rocha (D-263): um morro no meio. Só sobe quem chega correndo ou cai em cima; ela escorre para fora, então é preciso guiar para ficar.
+// Lá em cima o fôlego volta mais depressa, e descer apontando dá força à pancada. Quem é derrubado desce sem ganhar nada.
 // Redemoinho: quem passa por cima é jogada para onde o direcional aponta, leve por um instante. Depois ele descansa, para as duas.
 import { ARENA_RADIUS as R, DT, PHYSICS as P } from './constants.js';
 import { noChao } from './eixo.js';
@@ -23,11 +25,18 @@ export const PAREDAO = {
   forca: 1.15, dura: 0.8, folego: 0.05, espera: 3, // quanto a pancada vale depois, por quantos s, fôlego e s até valer de novo
 };
 
+export const ROCHA = {
+  sobe: 0.5, guia: 0.2, perde: 0.92, // velocidade contra o pé dela (× a máxima), quanto precisa apontar para o meio e o que a subida deixa
+  escorre: 1100, folego: 0.05, // mm/s² para fora na beira; fôlego a mais por segundo lá em cima
+  devolve: 0.3, rola: 0.3, // devagar, bate no pé e o giro a faz rolar em volta, até esta velocidade (× a máxima)
+  desce: 0.72, forca: 1.2, dura: 0.9, espera: 3, // velocidade mínima na descida guiada, força da pancada, s que vale e s até subir de novo
+};
+
 const volta = (a) => ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
 /** O ângulo está no arco? */
 export const noArco = (T, a) => volta(a - T.de) <= volta(T.ate - T.de);
 
-export const extrasNovos = (regras) => ({ ciclones: (regras.ciclones ?? []).map((c) => ({ ...c, falta: 0 })), trilhos: regras.trilhos ?? [], paredao: regras.paredao ?? false });
+export const extrasNovos = (regras) => ({ ciclones: (regras.ciclones ?? []).map((c) => ({ ...c, falta: 0 })), trilhos: regras.trilhos ?? [], paredao: regras.paredao ?? false, rocha: regras.rocha ?? null });
 const livre = (b) => b.state === 'active' && noChao(b) && !b.castigo && !b.volta && b.invuln <= 0;
 
 function largar(state, b, lancada) {
@@ -80,8 +89,54 @@ export function ricochete(state, b, vOut, nx, ny) {
   state.events.push({ type: 'ricochete', slot: b.slot, x: b.x, y: b.y, a });
 }
 
+/** Depois do movimento e dos choques de cada subpasso: o pé da rocha é parede para quem vem devagar. */
+export function naRocha(state, b) {
+  const Q = state.extras?.rocha;
+  if (!Q || b.state === 'out') return;
+  const raio = Q.r * R;
+  const d = Math.hypot(b.x, b.y) || 1e-6;
+  if (d >= raio) {
+    if (!b.rocha) return;
+    b.rocha = false;
+    b.rochaEspera = ROCHA.espera;
+    const { x, y } = b.guiaRocha ?? { x: 0, y: 0 };
+    if (!livre(b) || b.guard || (x * b.x + y * b.y) / d < 0.3 || b.folego < 0.08) return;
+    const v = Math.max(ROCHA.desce * P.maxSpeed, Math.hypot(b.vx, b.vy));
+    const n = Math.hypot(x, y);
+    [b.vx, b.vy] = [(x / n) * v, (y / n) * v];
+    b.effects.push({ t: ROCHA.dura, fx: 'rocha', dmgOut: ROCHA.forca });
+    state.events.push({ type: 'rochaDesce', slot: b.slot, x: b.x, y: b.y });
+    return;
+  }
+  if (b.rocha || !noChao(b) && b.state === 'active') return;
+  const [nx, ny] = [b.x / d, b.y / d];
+  const entra = -(b.vx * nx + b.vy * ny);
+  const g = b.guiaRocha ?? { x: 0, y: 0 };
+  const caiu = d < 0.75 * raio; // veio do alto, ou foi levada: já está em cima
+  if (caiu || (livre(b) && !(b.rochaEspera > 0) && entra > ROCHA.sobe * P.maxSpeed && -(g.x * nx + g.y * ny) > ROCHA.guia)) {
+    b.rocha = true;
+    if (!caiu) { b.vx *= ROCHA.perde; b.vy *= ROCHA.perde; }
+    if (b.state === 'active') state.events.push({ type: 'rochaSobe', slot: b.slot, x: b.x, y: b.y });
+    return;
+  }
+  [b.x, b.y] = [nx * raio, ny * raio];
+  if (entra <= 0) return;
+  const lateral = (b.vy * nx - b.vx * ny) * b.dir;
+  const rola = b.state === 'active' ? b.dir * Math.min(Math.max(0, ROCHA.rola * b.spin * P.maxSpeed - lateral), 12) : 0;
+  b.vx += (1 + ROCHA.devolve) * entra * nx - ny * rola;
+  b.vy += (1 + ROCHA.devolve) * entra * ny + nx * rola;
+}
+
 export function passoDosExtras(state, inputs) {
   const E = state.extras;
+  if (E?.rocha) for (const b of state.beys) {
+    b.rochaEspera = Math.max(0, (b.rochaEspera ?? 0) - DT);
+    b.guiaRocha = inputs[b.slot]?.move;
+    if (!b.rocha || !noChao(b)) continue;
+    b.vx += (b.x / (E.rocha.r * R)) * ROCHA.escorre * DT;
+    b.vy += (b.y / (E.rocha.r * R)) * ROCHA.escorre * DT;
+    if (livre(b)) b.folego = Math.min(1, b.folego + ROCHA.folego * DT);
+  }
   if (E?.paredao) for (const b of state.beys) {
     b.paredaoEspera = Math.max(0, (b.paredaoEspera ?? 0) - DT);
     b.aponta = inputs[b.slot]?.move;

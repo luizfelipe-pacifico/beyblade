@@ -560,6 +560,28 @@ const PINTORES = {
     }
   },
 
+  // Estádio Ayers Rock (G-Revolution, ep. 25): plataforma azul-clara de beirada azul e a torcida em volta.
+  rocha(g, { w, h, R, s, r }) {
+    g.fillStyle = '#35586a';
+    g.fillRect(-w / 2, -h / 2, w, h);
+    for (let k = 0; k < 700; k++) {
+      const a = r() * Math.PI * 2;
+      const d = R + (330 + 260 * r()) * s;
+      g.fillStyle = ['#e0b84a', '#4f9a6a', '#c8604a', '#5a86c8', '#d8d0b8', '#8a78b8'][k % 6];
+      g.beginPath();
+      g.arc(Math.cos(a) * d, Math.sin(a) * d, 6 * s, 0, Math.PI * 2);
+      g.fill();
+    }
+    const L = R + 190 * s;
+    g.fillStyle = '#1c3c98';
+    g.fillRect(-L - 16 * s, -L - 16 * s, 2 * L + 32 * s, 2 * L + 32 * s);
+    const luz = g.createRadialGradient(0, 0, R * 0.8, 0, 0, L * 1.35);
+    luz.addColorStop(0, '#e6f4fb');
+    luz.addColorStop(1, '#5f9fd8');
+    g.fillStyle = luz;
+    g.fillRect(-L, -L, 2 * L, 2 * L);
+  },
+
   // Lago Baikal congelado (temporada 1, ep. 45): gelo com rachaduras e partes fundas, margem com neve
   // e pinheiros.
   gelo(g, { w, h, R, s, r }) {

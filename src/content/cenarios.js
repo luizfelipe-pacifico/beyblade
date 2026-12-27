@@ -11,6 +11,7 @@
 //   giro      multiplica a perda de giro (frio > 1)
 //   trilhos   arcos que aceleram a bey: { r (× raio), de, ate (rad) } (D-259)
 //   paredao   true: a parede devolve quem bate forte apontando para dentro (D-262)
+//   rocha     morro no meio: { r (× raio), alto (mm) }; só sobe quem chega correndo (D-263)
 //   ciclones  redemoinhos que jogam a bey: { x, y, r } (× raio)
 // tema (lido pelo render): cenário em volta do prato e cores da tigela.
 
@@ -97,6 +98,14 @@ export const CENARIOS = [
     regras: { atrito: 1.8, corre: 0.88 },
     regra: 'Areia: as beys agarram, freiam muito e correm menos.',
     tema: { cenario: 'praia', tigela: ['#fff3d1', '#e6c47a', '#a8823b'] },
+  },
+  {
+    slug: 'estadio-ayers-rock',
+    nome: 'Estádio Ayers Rock',
+    origem: 'G-Revolution, ep. 25',
+    regras: { rocha: { r: 0.37, alto: 72 } },
+    regra: 'Rocha no meio: suba correndo e desça em cima do outro.',
+    tema: { cenario: 'rocha', tigela: ['#d23a2c', '#9c1c18', '#4c0c0e'] },
   },
   {
     slug: 'estadio-bega',

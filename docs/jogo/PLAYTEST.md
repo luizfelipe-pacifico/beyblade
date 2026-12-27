@@ -68,6 +68,6 @@ O playtest media a D-142 contra um boneco sem comando nenhum. Desde a D-208, que
 
 ## Cada cenário é justo? (27/12/2026)
 
-`npm run cenarios:equilibrio [-- <partidas> <cenário>]` joga, em cada lugar, a CPU nível 4 contra quem só deixa girar e a mesma bey com a mesma CPU dos dois lados. Com 40 partidas por lugar, nos 12 cenários: quem joga venceu de 38 a 40, e o lado esquerdo ficou entre 17 e 25, dentro do acaso para essa amostra.
+`npm run cenarios:equilibrio [-- <partidas> <cenário>]` joga, em cada lugar, a CPU nível 4 contra quem só deixa girar e a mesma bey com a mesma CPU dos dois lados. Com 40 partidas por lugar, nos 12 cenários de então: quem joga venceu de 38 a 40, e o lado esquerdo ficou entre 17 e 25, dentro do acaso para essa amostra.
 
 As linhas "cenário" do `npm run playtest` **não medem equilíbrio**: são um ataque de roteiro, que não mira nem compensa o vento, contra um boneco parado. O 0/20 do terraço e o 1/20 do Baikal vêm daí.

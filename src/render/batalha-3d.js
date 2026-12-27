@@ -4,7 +4,9 @@
 import { ShaderMaterial, BackSide, SphereGeometry, AdditiveBlending, CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, Quaternion, Raycaster, SRGBColorSpace, Sprite, SpriteMaterial, TextureLoader, TorusGeometry, Vector3 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { alturaDoPiso, cenario3d, FORMA_ARENA, inclinacaoDoPiso, MM } from '../content/arenas-3d.js';
+import { alturaQueVe } from './por-cima-da-rocha.js';
+import { cenario } from '../content/cenarios.js';
+import { alturaDaRocha, alturaDoPiso, cenario3d, FORMA_ARENA, inclinacaoDoPiso, MM } from '../content/arenas-3d.js';
 import { ACABAMENTOS_BEY, arteDoChip, INDICE_CHIPS } from '../content/beys-3d.js';
 import { feraDaBey } from '../content/especiais.js';
 import { FERAS_3D, pastasDasFeras } from '../content/feras-3d.js';
@@ -80,17 +82,18 @@ export class Batalha3D extends Arena3D {
 
   async carregar(slug) {
     this.neon = !cenario3d(slug);
+    this.rocha = cenario(slug)?.regras.rocha ?? null;
     await super.carregar(this.neon ? 'prototipo' : slug);
     if (this.fim) return;
     if (this.neon) this.acender();
-    this.efeitos = new EfeitosDaBatalha(this.scene, [colors.p1, colors.p2], this.personagens.map((p) => PODERES[feraDaBey(p.bey)]?.cor ?? '#ffffff'), (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
-    this.golpes = new Golpes3D(this.scene, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))), this.personagens.map((p) => PODERES[feraDaBey(p.bey)]?.cor ?? '#ffffff'), this.personagens.map((p) => feraDaBey(p.bey)));
-    this.poderes = new Poderes3D(this.scene, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))), this.personagens.map((p) => PODERES[feraDaBey(p.bey)] ?? null));
-    this.reacoes = new Reacoes3D(this.scene, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))), () => this.renderer.domElement.height / (2 * Math.tan((this.camera.fov * Math.PI) / 360)));
-    this.arsenal = new Arsenal3D(this.scene, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))), FORMA_ARENA.raio, () => this.renderer.domElement.height / (2 * Math.tan((this.camera.fov * Math.PI) / 360)));
-    this.monstro = new Monstro3D(this.scene, this.altura + alturaDoPiso(0));
-    this.mistura = new Mistura3D(this.scene, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
-    this.residuos = new Residuos3D(this.scene, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
+    this.efeitos = new EfeitosDaBatalha(this.scene, [colors.p1, colors.p2], this.personagens.map((p) => PODERES[feraDaBey(p.bey)]?.cor ?? '#ffffff'), (x, z) => this.altura + this.piso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
+    this.golpes = new Golpes3D(this.scene, (x, z) => this.altura + this.piso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))), this.personagens.map((p) => PODERES[feraDaBey(p.bey)]?.cor ?? '#ffffff'), this.personagens.map((p) => feraDaBey(p.bey)));
+    this.poderes = new Poderes3D(this.scene, (x, z) => this.altura + this.piso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))), this.personagens.map((p) => PODERES[feraDaBey(p.bey)] ?? null));
+    this.reacoes = new Reacoes3D(this.scene, (x, z) => this.altura + this.piso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))), () => this.renderer.domElement.height / (2 * Math.tan((this.camera.fov * Math.PI) / 360)));
+    this.arsenal = new Arsenal3D(this.scene, (x, z) => this.altura + this.piso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))), FORMA_ARENA.raio, () => this.renderer.domElement.height / (2 * Math.tan((this.camera.fov * Math.PI) / 360)));
+    this.monstro = new Monstro3D(this.scene, this.altura + this.piso(0));
+    this.mistura = new Mistura3D(this.scene, (x, z) => this.altura + this.piso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
+    this.residuos = new Residuos3D(this.scene, (x, z) => this.altura + this.piso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
     this.solidas = new FerasSolidas(this.scene, this.altura, this.movimentoReduzido);
     this.solidas.ceu = new CeuDoDuelo(this.scene); // built with the load: on the first dive its shaders stopped the picture for a second
     await this.montarBeys();
@@ -132,7 +135,7 @@ export class Batalha3D extends Arena3D {
     this.corpos = [];
     this.feras = [null, null];
     this.personagens = personagens;
-    const chao = (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z)));
+    const chao = (x, z) => this.altura + this.piso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z)));
     const feras = personagens.map((p) => feraDaBey(p.bey));
     const cores = feras.map((f) => PODERES[f]?.cor ?? '#ffffff');
     this.efeitos.auras.forEach((a, i) => a.u.fera.value.set(cores[i]));
@@ -140,8 +143,8 @@ export class Batalha3D extends Arena3D {
     this.poderes = new Poderes3D(this.scene, chao, feras.map((f) => PODERES[f] ?? null));
     this.reacoes = new Reacoes3D(this.scene, chao, () => this.renderer.domElement.height / (2 * Math.tan((this.camera.fov * Math.PI) / 360)));
     this.arsenal = new Arsenal3D(this.scene, chao, FORMA_ARENA.raio, () => this.renderer.domElement.height / (2 * Math.tan((this.camera.fov * Math.PI) / 360)));
-    this.monstro = new Monstro3D(this.scene, this.altura + alturaDoPiso(0));
-    this.mistura = new Mistura3D(this.scene, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
+    this.monstro = new Monstro3D(this.scene, this.altura + this.piso(0));
+    this.mistura = new Mistura3D(this.scene, (x, z) => this.altura + this.piso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
     await this.montarBeys();
     if (this.fim) return;
     await this.preparada();
@@ -249,7 +252,7 @@ export class Batalha3D extends Arena3D {
   // Same calls of ArenaRenderer: positions in mm, power in mm/s.
   lugar(x, y, sobe = 0.018) {
     const p = new Vector3(x * MM, 0, y * MM);
-    return p.setY(this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(p.x, p.z))) + sobe);
+    return p.setY(this.altura + this.piso(Math.min(FORMA_ARENA.raio, Math.hypot(p.x, p.z))) + sobe);
   }
 
   spawnSparks(x, y, nx, ny, power) {
@@ -315,6 +318,11 @@ export class Batalha3D extends Arena3D {
     this.pes.forEach((p, i) => this.efeitos.lancar(i, p.pos));
     this.abalo = this.movimentoReduzido ? 0 : 0.5;
     if (!this.movimentoReduzido) this.saida = 0;
+  }
+
+  // The floor under a point at `r` from the middle: the curve of the dish, plus the rock of the place (D-263).
+  piso(r) {
+    return alturaDoPiso(r) + alturaDaRocha(r, this.rocha);
   }
 
   // `partida`: this was the last hit of the match (D-219). A held breath in black and white, and then the beast of who won fills the place.
@@ -428,6 +436,11 @@ export class Batalha3D extends Arena3D {
         this.efeitos.impacto(this.lugar(e.x, e.y), 1, '#f2d49c');
         this.efeitos.brasas(this.lugar(e.x, e.y), 0.08, '#e8c080', 26);
         if (!this.movimentoReduzido) this.abalo = Math.max(this.abalo, 0.45);
+        return undefined;
+      case 'rochaSobe':
+      case 'rochaDesce': // red dust of the rock (D-263)
+        this.efeitos.brasas(this.lugar(e.x, e.y), e.type === 'rochaDesce' ? 0.09 : 0.05, '#c4683c', e.type === 'rochaDesce' ? 30 : 12);
+        if (e.type === 'rochaDesce' && !this.movimentoReduzido) this.abalo = Math.max(this.abalo, 0.35);
         return undefined;
       case 'trilhoSai':
       case 'ciclone':
@@ -686,7 +699,7 @@ export class Batalha3D extends Arena3D {
       const r = Math.hypot(de.x, de.z);
       if (r > ate) { de.x *= ate / r; de.z *= ate / r; }
       if (ate > DENTRO) de.y = Math.max(de.y, this.altura + sobreABorda(Math.hypot(de.x, de.z) / FORMA_ARENA.raio));
-      de.y = Math.max(de.y, this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(de.x, de.z))) + 0.035);
+      de.y = Math.max(de.y, this.altura + this.piso(Math.min(FORMA_ARENA.raio, Math.hypot(de.x, de.z))) + 0.035);
       camera.position.lerp(de, w);
       this.olhar.lerp(olha, w);
     };
@@ -779,14 +792,14 @@ export class Batalha3D extends Arena3D {
     this.golpes.mover(state, this.pes.map((p) => p.pos), state.beys.map((b) => (b.alto ?? 0) * MM), dt, this.camera);
     this.poderes.mover(state, this.pes.map((p) => p.pos), state.beys.map((b) => (b.alto ?? 0) * MM), dt);
     this.reacoes.mover(state, this.camera, dt);
-    this.extras ??= new Extras3D(this.scene, state.extras, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
+    this.extras ??= new Extras3D(this.scene, state.extras, (x, z) => this.altura + this.piso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
     this.extras.mover(state, dt);
     this.residuos.mover(state, this.pes.map((p) => p.centro ?? p.pos), this.relogio, this.movimentoReduzido ? dt * 0.5 : dt);
     this.mistura.mover(state, this.arsenal.elementos ?? [this.desDe(0), this.desDe(1)], dt, this.ladoDoP1());
     this.arsenal.palco = this.palco;
     this.arsenal.elementos = [this.desDe(0), this.desDe(1)];
     this.arsenal.mover(state, this.pes.map((p) => p.pos), state.beys.map((b) => (b.alto ?? 0) * MM), this.camera, dt);
-    this.zona ??= new Zona3D(this.scene, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
+    this.zona ??= new Zona3D(this.scene, (x, z) => this.altura + this.piso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
     this.zona.mover(state, dt);
     this.quedas ??= new CenarioQueCai(this.arena);
     for (const p of this.quedas.mover(dt, this.movimentoReduzido)) { // it hits the ground: dust, a shake and the sound of it
@@ -797,7 +810,7 @@ export class Batalha3D extends Arena3D {
       this.livres = undefined; // the lens may have more room now
       this.aoCair?.(p.alto);
     }
-    this.cicatrizes ??= new Cicatrizes3D(this.scene, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
+    this.cicatrizes ??= new Cicatrizes3D(this.scene, (x, z) => this.altura + this.piso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
     if (state.phase === 'launch') this.cicatrizes.limpar();
     this.passarFinal(state);
     if (!this.fogos && this.bladers.length === 2) this.fogos = this.bladers.map((_, i) => new AuraDoBlader(this.scene, this.desDe(i)));
@@ -896,7 +909,7 @@ export class Batalha3D extends Arena3D {
     const incl = inclinacaoDoPiso(dentro);
     const u = r > 1e-6 ? [x / r, z / r] : [1, 0];
     p.normal.set(-u[0] * Math.sin(incl), Math.cos(incl), -u[1] * Math.sin(incl));
-    p.pos.set(x, this.altura + alturaDoPiso(dentro), z);
+    p.pos.set(x, this.altura + this.piso(dentro), z);
     const visivel = emJogo || caindo !== null;
     c.corpo.visible = visivel;
     const ar = b.air > 0 ? 1 - b.air / PHYSICS.jumpTime : 0;
@@ -957,7 +970,7 @@ export class Batalha3D extends Arena3D {
     } else if (vel > 0.05) c.tomba.set(b.vx, 0, b.vy).normalize();
     if (b.state === 'out') { // over the edge: flies and falls outside
       p.fora += dt;
-      sobe += Math.max(0.9 * p.fora - 1.7 * p.fora ** 2, 0.03 - this.altura - alturaDoPiso(dentro)); // over the wall and down to the floor, where it stays
+      sobe += Math.max(0.9 * p.fora - 1.7 * p.fora ** 2, 0.03 - this.altura - this.piso(dentro)); // over the wall and down to the floor, where it stays
       eixo.applyAxisAngle(c.tomba, Math.min(p.fora * 9, 5.1));
     }
     c.corpo.position.copy(p.pos).addScaledVector(CIMA, sobe + 0.019 * p.queda);
@@ -1145,7 +1158,7 @@ export class Batalha3D extends Arena3D {
     } else {
       const fora = state.beys.findIndex((x) => x.state === 'out'); // stays with who is on the dish
       q = moverCamera(this.cam, fora === 0 ? b : a, fora === 1 ? a : b, dt, { perto: Math.max(-0.4, Math.min(1.4, this.zoom + this.humor.perto)), aspecto: camera.aspect, calma: this.solidas?.suprema ?? 0, baixa: Math.max(-1.2, Math.min(1.4, this.pes[0].investe + this.humor.baixa + 0.8 * emCampo * (1 - palco))), fera: Math.max(...this.feras.map((f) => (f?.nasce ? palco * suave(f.nasce) * (1 + CRESCE * (f.furia ?? 0)) : 0))) });
-      q.y = alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(q.para.x, q.para.z))) + 0.02;
+      q.y = this.piso(Math.min(FORMA_ARENA.raio, Math.hypot(q.para.x, q.para.z))) + 0.02;
       q.fov = CAMERA.fov + 6 * Math.max(...this.pes.map((p) => Math.max(p.investe, p.sonico ?? 0))) + this.humor.fov + 48 * Math.max(...state.beys.map(erguida));
     }
     const de = new Vector3(q.de.x, q.de.y + this.altura + (q.y ?? 0), q.de.z);
@@ -1158,7 +1171,7 @@ export class Batalha3D extends Arena3D {
       de.z *= ate / r;
       r = ate;
     }
-    de.y = Math.max(de.y, this.altura + (r < FORMA_ARENA.raio + 0.25 ? alturaDoPiso(Math.min(r, FORMA_ARENA.raio)) + 0.09 : 0.32)); // over the wall, never inside it
+    de.y = Math.max(de.y, this.altura + (r < FORMA_ARENA.raio + 0.25 ? this.piso(Math.min(r, FORMA_ARENA.raio)) + 0.09 : 0.32)); // over the wall, never inside it
     camera.position.copy(de);
     (this.olhar ??= new Vector3()).set(q.para.x, this.altura + q.y, q.para.z);
     const naLuta = state.phase !== 'launch' && state.beys.every((x) => x.state !== 'out');
@@ -1267,6 +1280,12 @@ export class Batalha3D extends Arena3D {
     const fora = Math.hypot(camera.position.x, camera.position.z);
     const ateOnde = fora > BEIRADA ? this.livreAte(Math.atan2(camera.position.x, camera.position.z), fora) : fora;
     if (ateOnde < fora) { camera.position.x *= ateOnde / fora; camera.position.z *= ateOnde / fora; }
+    if (this.rocha) { // over the rock, never through it (D-263)
+      const vistas = naLuta ? this.pes.map((p) => p.pos) : [];
+      const quer = alturaQueVe(camera.position, vistas, (r) => this.altura + this.piso(r), { raio: this.rocha.r * FORMA_ARENA.raio }) - camera.position.y;
+      this.espia = (this.espia ?? 0) + (quer - (this.espia ?? 0)) * (1 - Math.exp(-(quer > (this.espia ?? 0) ? 7 : 2) * dt));
+      camera.position.y += this.espia;
+    }
     camera.lookAt(this.olhar);
     camera.rotateZ(virar + this.rola);
     camera.updateMatrixWorld();
@@ -1351,7 +1370,7 @@ export class Batalha3D extends Arena3D {
     this.vejaZona = Math.max(0, Math.min(1, (this.vejaZona ?? 0) + (Z ? dt / 0.6 : -dt / 0.6)));
     if (Z) {
       const [x, z] = [Z.x * MM, Z.y * MM];
-      (this.lugarZona ??= new Vector3()).set(x, this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))), z);
+      (this.lugarZona ??= new Vector3()).set(x, this.altura + this.piso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))), z);
     }
     return this.vejaZona > 0 ? this.lugarZona : null;
   }

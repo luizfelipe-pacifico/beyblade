@@ -3,6 +3,7 @@ In all of them the bladers stand at the left and the right of the arena, on the 
 import math
 import numpy as np
 import base
+from mathutils import noise
 import kit as K
 
 BEIRA, R = base.BEIRA, base.R
@@ -1174,3 +1175,138 @@ def arena_champions(c):
         a = i / 18 * math.tau
         c.caixa('est_escuro', (1.072 * math.cos(a), 1.072 * math.sin(a), h + .13), (.035, .022, .25), math.degrees(a))
     c.bladers(pontos=[(10.4, 0), (pe, 0), (B, h), (1.9, h)])
+
+
+def estadio_ayers_rock(c):
+    """Ayers Rock Stadium (G-Revolution, episode 25, 12:25 to 12:37): an indoor arena full of people, lilac roof with yellow
+    trusses and a row of blue spotlights, a pale blue platform with a dark blue edge and a lacquered red dish with a rust rock."""
+    camisas = ['#a08a52', '#4a705c', '#8c564c', '#4c6690', '#9a968c', '#665e84', '#4c7478', '#a07452']  # muted: the dish is the only strong colour
+    gente = [c.mat(f'recorte_gente{i}', img=K.plateia(camisas, i + 51)) for i in range(4)]
+    c.mat('piso', img=K.pintado('#2c4a58', '#35586a', '#41697c', seed=1, n=256), metros=6, rug=.6)
+    c.mat('degrau', '#6a6c98')
+    c.mat('parede', img=K.juntas(K.pintado('#4a4a80', '#58588f', '#66669e', seed=2), 1, 10, '#33335c', .02, .8), metros=5, dupla=False)
+    c.mat('teto', img=K.juntas(K.pintado('#3a3468', '#4a427c', '#5a5090', seed=3), 6, 1, '#28244c', .03, .8), metros=4, dupla=False)
+    c.mat('costela', '#ecd860', rug=.5, brilho=.35)  # the render gives no shadow to this name
+    c.mat('luz', '#e4f0ff', brilho=6)
+    c.mat('halo', '#8fb8f0', alfa=.22, brilho=1.5)
+    c.mat('mureta', img=K.juntas(K.pintado('#b4b8d4', '#c4c8e0', seed=4, n=256), 1, 1, '#8488a8', .012, .8), metros=2, rug=.6)
+    c.mat('mureta_topo', '#dfe2f0', rug=.5)
+    c.mat('escuro', '#20243c')
+    # The platform goes from pale blue in the middle to a stronger blue at the edge, as the light of the anime.
+    n = 1024
+    y, x = np.mgrid[0:n, 0:n] / n * 2 - 1
+    q = np.clip(np.hypot(x, y) / 1.25 + (K.ruido(n, 1.8, 8) - .5) * .1, 0, 1)
+    c.mat('palco', img=K.paleta(q, ['#c6d8e2', '#a6c2d6', '#749cbe', '#416a9a'], .1), rug=.35)
+    c.mat('palco_beira', '#1c3c98', rug=.5)
+    c.mat('palco_lado', img=K.juntas(K.pintado('#16306e', '#1e3c86', seed=6, n=256), 2, 1, '#0c1c48', .01, .8), metros=2)
+    c.mat('escada', '#8ea6cc', rug=.6)
+
+    R0 = 10.5
+    fora, alto = ginasio(c, 'piso', 'parede', 'degrau', gente, R0, 10, 'teto', vazio=((84, 96),), lados=8, z0=1.6)
+    c.girado('mureta', [(R0 - .7, 0), (R0 - .7, 1.35)], n=48, lados=8)
+    c.girado('mureta_topo', [(R0 - .78, 1.3), (R0 - .78, 1.5), (R0 + .1, 1.5)], n=48, lados=8)
+
+    def canto(r, k, z):
+        a = math.radians(45 * k - 22.5)
+        return K.Vector((r * math.cos(a), r * math.sin(a), z))
+
+    def trelica(a, b, alt, vaos):
+        """Two rails and the zigzag between them."""
+        cima = K.Vector((0, 0, alt))
+        c.tubo('costela', [a, b], .09, 5)
+        c.tubo('costela', [a + cima, b + cima], .09, 5)
+        pts = [a.lerp(b, i / vaos) + (cima if i % 2 else cima * 0) for i in range(vaos + 1)]
+        for p, q in zip(pts, pts[1:]):
+            c.tubo('costela', [p, q], .05, 4)
+
+    for r, z, vaos in ((10.6, alto + 3.6, 8), (5.2, alto + 5.2, 4)):  # rings of yellow truss under the roof, and the spokes
+        for k in range(8):
+            trelica(canto(r, k, z), canto(r, k + 1, z), .7, vaos)
+    for k in range(8):
+        trelica(canto(10.6, k, alto + 3.6), canto(5.2, k, alto + 5.2), .7, 6)
+    for k in range(8):  # row of spotlights over the last seats
+        a, b = canto(fora - .5, k, alto + 1.7), canto(fora - .5, k + 1, alto + 1.7)
+        for i in range(5):
+            p = a.lerp(b, (i + .5) / 5)
+            d = K.Vector((-p.x, -p.y, -2)).normalized()
+            c.cilindro('escuro', p - d * .3, p, .2, .34, n=10)
+            c.cilindro('luz', p + d * .01, p + d * .03, .31, n=12)
+            c.cilindro('halo', p + d * .04, p + d * .05, .62, n=16)
+    # Gate at the back, with the scoreboard over it.
+    c.bloco('mureta', -1.8, 1.8, R0 + .2, R0 + 8, 0, 4.4)
+    c.bloco('escuro', -1.2, 1.2, R0 + .12, R0 + .2, 0, 3)
+    c.placar((0, R0 + 2.5, 7.4), 7, 'escuro', tomba=8)
+    for x in (-2, 2):
+        c.bloco('mureta', x - .2, x + .2, R0 + 3.1, R0 + 3.5, 1.6, 6)
+
+    P, h = 4.6, .6
+    c.bloco('palco_lado', -P, P, -P, P, 0, h - .06)
+    c.bloco('palco_beira', -P - .06, P + .06, -P - .06, P + .06, h - .06, h)
+    d = P - .3
+    c.faces('palco', [(-d, -d, h + .005), (d, -d, h + .005), (d, d, h + .005), (-d, d, h + .005)], [(0, 1, 2, 3)], [(0, 0), (1, 0), (1, 1), (0, 1)])
+    pe = c.escada('escada', P, h, 4, 1, .28)
+
+    # The dish: dark red lacquer, two thin rings, a golden line on the rim and the raised bumpers of the wall.
+    n = 1024
+    y, x = np.mgrid[0:n, 0:n] / n * 2 - 1
+    a, r = np.arctan2(y, x), np.hypot(x, y)
+    brilho = sum(f * np.exp(-((np.angle(np.exp(1j * (a - math.radians(g)))) / math.radians(w)) ** 2)) for g, w, f in ((120, 38, 1), (-40, 26, .5), (-150, 20, .3)))
+    brilho = brilho * K.suave(r, .2, .9) + (K.ruido(n, 1.7, 9) - .5) * .16
+    c.mat('est_piso', img=K.paleta(np.clip(.22 + brilho * .7, 0, 1), ['#6e0c10', '#9c1616', '#c42a1e', '#e2543a'], 0), rug=.3, metal=.05)
+    c.mat('est_parede', '#94161a', rug=.3, metal=.05)
+    c.mat('est_borda', '#7c1014', rug=.35, metal=.05)
+    c.mat('est_ouro', '#d8a050', rug=.35, metal=.3)
+    c.mat('est_escuro', '#3a080a', rug=.6)
+    z = h + .06
+    c.estadio(dict(linhas=c.mat('est_linha', '#4a0a0c', rug=.6), piso='est_piso', parede='est_parede', borda='est_borda', saidas='est_escuro', base='est_borda'), medidas=dict(parede=.075), casco=None, z=z)
+    c.girado('est_ouro', [(1.0, z + BEIRA - .02), (1.012, z + BEIRA - .02), (1.018, z + BEIRA - .03)], n=96)
+    c.girado('est_borda', [(1.005, z + BEIRA - .015), (1.05, z + BEIRA - .05), (1.09, z + .1), (1.05, h)], n=96)
+
+    for g in base.SAIDAS:  # golden line over each stretch of the wall
+        a0 = math.degrees(g + base.MEIA)
+        c.girado('est_ouro', [(.851, z + .03 + base.FUNDO + .072), (.851, z + .03 + base.FUNDO + .078), (.862, z + .03 + base.FUNDO + .078)], n=40, a0=a0, a1=a0 + 120 - math.degrees(2 * base.MEIA))
+    # The rock: the height the bey stands at is the one of the game (src/content/arenas-3d.js, alturaDaRocha), with the folds under it.
+    E = 1  # app measures: the kit makes them grow with the stadium
+    RR, HR = .37 * .85 * E, .072 * E
+    fundo = z + .03 * E
+    n = 1024
+    t, r = np.arctan2(y, x), np.hypot(x, y)
+    # Plates with a crack between them, pulled down along the slope; three dry tones, as cel paint.
+    rng = np.random.default_rng(5)
+    placas = [(q * math.cos(k * math.tau / m + d), q * math.sin(k * math.tau / m + d), q) for q, m, d in ((.0, 1, 0), (.24, 6, .3), (.47, 11, .1), (.72, 17, .5), (.94, 23, .2)) for k in range(m)]
+    centros = np.array([(px + rng.normal(0, .035), py + rng.normal(0, .035)) for px, py, _ in placas])
+    torto = (K.ruido(n, 1.6, 15) - .5) * .16
+    qx, qy = x + torto, y + (K.ruido(n, 1.6, 16) - .5) * .16
+    d1, d2, dono = np.full((n, n), 9.), np.full((n, n), 9.), np.zeros((n, n), int)
+    for k, (px, py) in enumerate(centros):
+        ang = math.atan2(py, px)
+        u, v = (qx - px) * math.cos(ang) + (qy - py) * math.sin(ang), -(qx - px) * math.sin(ang) + (qy - py) * math.cos(ang)
+        dd = np.hypot(u * (.62 if k else 1), v * 1.25)
+        perto = dd < d1
+        d2 = np.where(perto, d1, np.minimum(d2, dd))
+        dono, d1 = np.where(perto, k, dono), np.where(perto, dd, d1)
+    fresta = 1 - K.suave(d2 - d1, .004, .032)
+    tom = .56 + rng.uniform(-.2, .2, len(centros))[dono] + (K.ruido(n, 1.3, 17) - .5) * .5 + .12 * np.sin(24 * r + 3 * torto * 20) * K.suave(r, .5, .8) - .25 * K.suave(r, .7, 1)
+    c.mat('rocha', img=K.paleta(np.clip(tom - .6 * fresta, 0, 1), ['#24100b', '#542317', '#823c24', '#a85c38', '#c88c60'], .85), rug=.95)
+    aneis, voltas = 18, 120
+    pts, uv = [(0, 0, fundo + HR)], [(.5, .5)]
+    for i in range(1, aneis + 1):
+        q = i / aneis * 1.06
+        for k in range(voltas):
+            a = k / voltas * math.tau
+            irregular = 1 + .16 * noise.noise(K.Vector((math.cos(a) * 1.6, math.sin(a) * 1.6, 4))) * K.suave(q, .5, 1)
+            rr = q * irregular
+            u = min(1, max(0, (1 - q) / .26))
+            alto_ = HR * u * u * (3 - 2 * u)
+            dobra = abs(noise.noise(K.Vector((math.cos(a) * 5, math.sin(a) * 5, q * 1.2)))) + .5 * abs(noise.noise(K.Vector((math.cos(a) * 11, math.sin(a) * 11, q * 2))))
+            alto_ -= HR * .6 * dobra * K.suave(q, .25, .85) * (1 if q < 1 else 0)
+            piso_ = .1785 * E * (rr * .37) ** 2
+            pts.append((rr * RR * math.cos(a), rr * RR * math.sin(a), fundo + piso_ + (max(alto_, .004) if q < 1 else -.01)))
+            uv.append((.5 + .5 * q / 1.06 * math.cos(a), .5 + .5 * q / 1.06 * math.sin(a)))
+    fs = [(0, 1 + k, 1 + (k + 1) % voltas) for k in range(voltas)]
+    for i in range(aneis - 1):
+        for k in range(voltas):
+            m = (k + 1) % voltas
+            fs.append((1 + i * voltas + k, 1 + (i + 1) * voltas + k, 1 + (i + 1) * voltas + m, 1 + i * voltas + m))
+    c.faces('rocha', pts, fs, uv)
+    c.bladers(pontos=[(9.2, 0), (pe, 0), (P, h), (1.9, h)])

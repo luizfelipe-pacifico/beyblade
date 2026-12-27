@@ -21,6 +21,7 @@ export const ARENAS_3D = {
   'prato-de-gelo-final': { nome: 'Prato de gelo da final', atras: { de: [3.6, 2, -1.9], para: [-0.8, 0.9, 0.9], fov: 62 }, luz: { sol: [7, 8, 3], cor: '#dcebff', forca: 2.8, ambiente: ['#a9c6ea', '#2c4a58', 0.8], reflexo: 0.25, nevoa: null, fundo: '#070d14', neve: true } },
   'praia-de-treino': { nome: 'Praia de treino', luz: { ...DIA, forca: 2.3, ambiente: ['#c4e2ff', '#c49a68', 1] } },
   'estadio-bega': { nome: 'Estádio da BEGA', lugar: { de: [-2.6, 1.9, 7.4], para: [0.1, 2.3, -0.6], fov: 62 }, luz: { sol: [-7, 8, -3], cor: '#fffdf2', forca: 2.5, ambiente: ['#eceaff', '#a3b3ae', 0.75], reflexo: 0.35, nevoa: null, fundo: '#2b3336' } },
+  'estadio-ayers-rock': { nome: 'Estádio Ayers Rock', lugar: { de: [-2.2, 2.5, 5.6], para: [0.1, 1.45, -0.6], fov: 60 }, luz: { sol: [-6, 9, 4], cor: '#fff3da', forca: 2.1, ambiente: ['#a8b8ea', '#4a4a80', 0.72], reflexo: 0.4, nevoa: null, fundo: '#1a1c3c' } },
   'arena-champions': { nome: 'Arena Champions', lugar: { de: [-2.6, 2.2, 7.4], para: [0.1, 2.1, -0.6], fov: 60 }, atras: { de: [3.6, 2, -2.2], para: [-0.8, 0.9, 0.9], fov: 62 }, luz: { sol: [-6, 9, 4], cor: '#f4faff', forca: 2.7, ambiente: ['#b4cef4', '#4a6a58', 0.8], reflexo: 0.4, nevoa: null, fundo: '#070b18' } },
 };
 // The place of a match (slug of src/content/cenarios.js) has a 3D scenario?
@@ -32,6 +33,12 @@ export const FORMA_ARENA = { raio: 0.85 * ESCALA_ARENA, profundidade: 0.1785 * E
 export { ESCALA_ARENA };
 export const MM = 0.001 * ESCALA_ARENA; // meters of one unit of the simulation (D-185)
 export const alturaDoPiso = (r) => FORMA_ARENA.profundidade * (r / FORMA_ARENA.raio) ** 2;
+// The rock in the middle of a place (D-263), `rocha` as in the rules: flat on top, a short slope, and the floor from its foot on.
+export function alturaDaRocha(r, rocha) {
+  if (!rocha) return 0;
+  const u = Math.min(1, Math.max(0, (1 - r / (rocha.r * FORMA_ARENA.raio)) / 0.26));
+  return rocha.alto * MM * u * u * (3 - 2 * u);
+}
 export const inclinacaoDoPiso = (r) => Math.atan((2 * FORMA_ARENA.profundidade * r) / FORMA_ARENA.raio ** 2);
 
 // Marks every scenario has in the model: where each blader enters and where each one stands (D-129).

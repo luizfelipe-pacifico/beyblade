@@ -112,6 +112,24 @@ test('the arena grew twice and the simulation, the model and the drawing agree o
 
 test('the scenarios are places the game already has', () => {
   const lugares = Object.keys(ARENAS_3D).filter((s) => s !== 'prototipo');
-  assert.equal(lugares.length, 12);
+  assert.equal(lugares.length, 13);
   for (const s of lugares) assert.ok((Array.isArray(CENARIOS) ? CENARIOS.map((c) => c.slug ?? c.id) : Object.keys(CENARIOS)).includes(s), s);
+});
+
+test('the rock the bey stands on is the one of the model (D-263)', async () => {
+  const { alturaDaRocha } = await import('../src/content/arenas-3d.js');
+  const { regras: { rocha } } = CENARIOS.find((c) => c.slug === 'estadio-ayers-rock');
+  const raio = rocha.r * FORMA_ARENA.raio;
+  assert.equal(alturaDaRocha(raio, rocha), 0);
+  assert.equal(alturaDaRocha(0, rocha), rocha.alto * MM);
+  assert.equal(alturaDaRocha(0.1, null), 0);
+  const doc = await io.read(fileURLToPath(new URL('public/3d/arenas/estadio-ayers-rock.glb', raiz)));
+  const no = doc.getRoot().listNodes().find((n) => n.getName() === 'amb_rocha');
+  const arena = doc.getRoot().listNodes().find((n) => n.getName() === 'arena').getWorldTranslation()[1];
+  const m = no.getWorldMatrix();
+  const p = no.getMesh().listPrimitives()[0].getAttribute('POSITION');
+  let topo = -Infinity;
+  for (let i = 0; i < p.getCount(); i++) { const [x, y, z] = p.getElement(i, []); topo = Math.max(topo, m[1] * x + m[5] * y + m[9] * z + m[13]); }
+  const jogo = Math.max(...Array.from({ length: 50 }, (_, i) => alturaDoPiso((i / 50) * raio) + alturaDaRocha((i / 50) * raio, rocha))); // the curve of the dish goes on under it
+  assert.ok(Math.abs(topo - arena - jogo) < 0.008, `${topo - arena} × ${jogo}`);
 });

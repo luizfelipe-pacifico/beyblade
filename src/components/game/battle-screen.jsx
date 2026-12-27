@@ -474,6 +474,13 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           sons.play('mergulho', 0.45);
           input.rumble(e.slot, 0.8, 0.5, 200);
           break;
+        case 'rochaSobe': // a rocha do meio (D-263)
+          input.rumble(e.slot, 0.2, 0.5, 120);
+          break;
+        case 'rochaDesce':
+          sons.play('mergulho', 0.4);
+          input.rumble(e.slot, 0.6, 0.5, 180);
+          break;
         case 'trilhoSai':
         case 'ciclone':
           sons.play('mergulho', 0.35);

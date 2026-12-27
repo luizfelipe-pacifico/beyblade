@@ -63,7 +63,7 @@ import {
 } from './constants.js';
 import { passoDosResiduos } from './residuo.js';
 import { habitosNovos } from './habitos.js';
-import { extrasNovos, passoDosExtras, ricochete, soltarNoChoque } from './extras.js';
+import { extrasNovos, naRocha, passoDosExtras, ricochete, soltarNoChoque } from './extras.js';
 import { empurraoNaAncora, erguer } from './firmeza.js';
 import { aFavor, forcaDoPadrao, padraoNovo, seguirPadrao } from './padrao.js';
 import { danoDoEmbalo, embaloNovo, excesso, gastarEmbalo, seguirTracado, velocidadeDoEmbalo } from './embalo.js';
@@ -682,7 +682,7 @@ function simulate(state, inputs, control) {
     const [a, b] = state.beys;
     if (isOnStage(a) && isOnStage(b)) collide(state, a, b, finishes);
     igualarGiro(state, h);
-    for (const bey of state.beys) wall(state, bey, finishes);
+    for (const bey of state.beys) { wall(state, bey, finishes); naRocha(state, bey); }
     for (const bey of state.beys) {
       if (bey.state === 'active' && bey.spin <= 0) {
         finishes.push({ loser: bey.slot, finish: 'spin', left: bey.spin });
