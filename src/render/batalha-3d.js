@@ -789,6 +789,8 @@ export class Batalha3D extends Arena3D {
     for (const [mapa, [x, y]] of this.correntes) { mapa.offset.x = (mapa.offset.x + x * dt) % 1; mapa.offset.y = (mapa.offset.y - y * dt) % 1; }
     if (!this.filmarFim(state)) this.filmarLuta(state, dt, falta);
     this.mostrarBeys(state, dt);
+    this.quadroPlacar?.andar({ rodada: state.round, giro: state.beys.map((b) => (state.phase === 'launch' ? 1 : Math.round(b.spin * 50) / 50)), restante: Math.ceil(state.partida.segundos - (state.phase === 'battle' ? state.phaseTicks * DT : 0)) });
+    this.quadroPlacar?.filmar(renderer, this.scene, camera, this.bladers, dtReal);
     renderer.render(this.scene, camera);
     if (this.janela > 0.02) this.abrirJanela();
   }

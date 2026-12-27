@@ -315,7 +315,7 @@ A tigela é a mesma em todos os cenários (`base.py`, com as medidas de `prototi
 
 **Lugar dos bladers:** `c.bladers()` põe `entrada_1`, `blader_1`, `entrada_2` e `blader_2` no modelo (e `caminho_N_i`, se houver degraus). O gerador para com erro se faltar chão ou houver algo no meio do caminho.
 
-**Placar (D-132):** `c.placar(centro, largura, moldura)` põe no modelo a peça `placar`, sempre 2,2 vezes mais larga que alta. O jogo desenha nela (`src/render/placar-3d.js`) com `arena.placar({ bladers, wins })`; ao fim da rodada basta `{ wins }`. Nada pode ficar entre ele e a vista "Cenário".
+**Placar (D-132):** `c.placar(centro, largura, moldura)` põe no modelo a peça `placar`, sempre 2,2 vezes mais larga que alta. O jogo desenha nela (`src/render/placar-3d.js`) com `arena.placar({ bladers, wins })`; ao fim da rodada basta `{ wins }`. Nada pode ficar entre ele e a vista "Cenário". Na luta ele mostra os dois bladers 3D ao vivo, a rodada, o relógio, os pontos e o giro (D-251).
 
 **Entrada (D-134):** `arena.entrar()` leva os dois de `entrada_N` até `blader_N` e termina no clipe `pronto`. Tempos e cortes em `src/game/entrada-3d.js`; `?entrada=<segundos>` congela um instante para conferir. A câmera anda de frente para o blader, dentro do caminho livre.
 

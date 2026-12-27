@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TAMANHO, desenharPlacar } from '../src/render/placar-3d.js';
+import { JANELAS, TAMANHO, desenharPlacar } from '../src/render/placar-3d.js';
 import { colors } from '../src/design/tokens.js';
 
 // A canvas that only writes down what was drawn.
@@ -12,7 +12,7 @@ function desenhar(estado) {
     get: (alvo, nome) => alvo[nome] ?? ((...a) => {
       if (nome === 'fillText') textos.push({ texto: a[0], x: a[1] });
       if (nome === 'arc') arco = a;
-      if (nome === 'fill' && arco[2] === 22) cheios.push({ x: arco[0], cor: alvo.fillStyle });
+      if (nome === 'fill' && arco[2] === 12) cheios.push({ x: arco[0], cor: alvo.fillStyle });
     }),
   });
   desenharPlacar(g, estado);
@@ -43,4 +43,15 @@ test('the scoreboard draws names and points while the portrait is still loading'
   const g = new Proxy({}, { get: (alvo, nome) => alvo[nome] ?? ((...a) => { if (nome === 'drawImage') recusa(a[0]); if (nome === 'fillText') textos.push(a[0]); }) });
   desenharPlacar(g, { bladers: bladers.map((b) => ({ ...b, retrato: '/retrato.svg' })), wins: [0, 1] });
   assert.ok(textos.includes('TYSON') && textos.includes('KAI') && textos.includes('VS'));
+});
+
+// D-251: the user wants the 3D bladers live on the big screen, with the points and the time.
+test('the big screen shows the clock and the round, and leaves a hole for the live picture of each blader', () => {
+  const furos = [];
+  const textos = [];
+  const g = new Proxy({}, { get: (alvo, nome) => alvo[nome] ?? ((...a) => { if (nome === 'clearRect') furos.push(a); if (nome === 'fillText') textos.push(a[0]); }) });
+  desenharPlacar(g, { bladers, wins: [1, 0], restante: 123.2, rodada: 2, aoVivo: true });
+  assert.ok(textos.includes('124') && textos.includes('RODADA 2'));
+  assert.deepEqual(furos, JANELAS.map((j) => [j.x, j.y, j.w, j.h]));
+  assert.ok(JANELAS[0].x + JANELAS[0].w < JANELAS[1].x);
 });

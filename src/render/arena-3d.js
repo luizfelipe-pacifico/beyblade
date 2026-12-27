@@ -9,7 +9,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { alturaDoPiso, ARENAS_3D, inclinacaoDoPiso, LUZ_BASE, vistaDa } from '../content/arenas-3d.js';
-import { retrato, roster } from '../content/roster.js';
+import { cardBlader, retrato, roster } from '../content/roster.js';
 import { indice3d, modelo3d, PASTAS_3D } from '../content/personagens-3d.js';
 import { chegadaDe, andarAte, ENTRADA, percursoDe, planoDaEntrada } from '../game/entrada-3d.js';
 import { rampa } from './anime.js';
@@ -167,7 +167,7 @@ export class Arena3D {
       this.preparar(o, slug === 'prototipo');
     });
     this.scene.add(this.arena);
-    this.placar({ bladers: this.quem.map((b) => ({ nome: roster.find((r) => r.slug === b)?.nome ?? '', retrato: retrato(b) })) });
+    this.placar({ bladers: this.quem.map((b) => ({ nome: roster.find((r) => r.slug === b)?.nome ?? '', retrato: retrato(b), card: cardBlader(b) })) });
     this.arena.updateMatrixWorld(true);
     this.altura = this.arena.getObjectByName('arena')?.getWorldPosition(new Vector3()).y ?? 0;
     beys.forEach((b, i) => {
@@ -353,6 +353,7 @@ export class Arena3D {
       p.needsUpdate = true;
     }
     if (!filmando) this.controles.update();
+    if (!this.semTelao) this.quadroPlacar?.filmar(this.renderer, this.scene, this.camera, this.bladers, dt);
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -367,6 +368,7 @@ export class Arena3D {
       o.geometry?.dispose();
       for (const m of [o.material ?? []].flat()) { for (const v of Object.values(m)) v?.isTexture && v.dispose(); m.dispose(); }
     });
+    this.quadroPlacar?.dispose();
     this.rampa.dispose();
     this.ambiente.dispose();
     this.renderer.dispose();

@@ -42,6 +42,7 @@ export class CenaMenu extends Arena3D {
   // Nobody is playing yet: the big screen of the stadium shows the name of the game.
   placar() {
     const p = this.quadroPlacar;
+    this.semTelao = true;
     if (!p) return;
     const familia = getComputedStyle(document.documentElement).getPropertyValue('--font-display').trim() || 'sans-serif';
     const pintar = () => {

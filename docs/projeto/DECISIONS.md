@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-251: o telão da arena mostra a luta ao vivo
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário)
+- Contexto: "nas arenas o telão com que está lutando não aparece os personagens 3D que criamos [...] ele deve mudar e usar as imagens dos personagens 3D, marcar as contagens de ponto e tempo também".
+- Decisão: os dois bladers 3D da partida são filmados ao vivo para o telão, cada um no seu lado, com rodada, relógio igual ao do painel, pontos e giro que resta. Sem o modelo 3D, entra o card e, sem ele, o retrato.
+- Consequências: `Placar3D.filmar` desenha um blader por vez, 12 vezes por segundo no total e só com o telão no quadro, para caber na GPU integrada. O menu continua com a marca do jogo.
+
 ## D-250: o som do jogo é rock, com hall e grave, e a pancada é de metal
 - Data: 2026-12-27
 - Status: Aceita (pedido do usuário)

@@ -97,7 +97,7 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ✅ Biblioteca de músicas em vídeo, com a história de cada uma (D-249)
 - ✅ Comentarista em texto, que só fala de quem está lutando (D-248)
 - ✅ Temas próprios em rock, hall, grave e pancada de metal (D-250)
-- ⬜ Telão da arena com os bladers em 3D, placar e tempo
+- ✅ Telão da arena com os bladers em 3D ao vivo, placar, rodada, tempo e giro (D-251)
 - ⬜ Vídeos das feras com pouso, tremor, poeira e shaders; nota do Gemini acima de 8
 - ⬜ Efeitos da luta mais reais e adultos, sem explosão de gibi; contagem no mesmo tom
 - ⬜ Arenas maiores e arenas com trilho e ciclone, no espírito da Burst
