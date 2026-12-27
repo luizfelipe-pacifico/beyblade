@@ -48,6 +48,7 @@
     "testar:controles": "electron scripts/testar-controles.cjs",
     "estrategia": "node scripts/estrategia.js",
     "playtest": "node scripts/playtest.js",
+    "assistir": "electron scripts/assistir-batalha.cjs",
     "cpu:duelo": "node scripts/cpu-duelo.js"
   },
   "engines": {
