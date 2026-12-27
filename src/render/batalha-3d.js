@@ -422,26 +422,15 @@ export class Batalha3D extends Arena3D {
     });
   }
 
-  // Whose the arena is and for how long (O-45): the rim in the colour of the beast, that empties like a clock.
-  relogioDoAmbiente(state) {
-    const A = state.phase === 'battle' ? state.ambiente : null;
-    if (!A && !this.aroDoDono) return;
-    this.aroDoDono ??= this.scene.add(new Mesh(new CylinderGeometry(FORMA_ARENA.raio * 1.05, FORMA_ARENA.raio * 1.035, 0.055, 120, 1, true), new MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, side: DoubleSide }))).children.at(-1);
-    const aro = this.aroDoDono;
-    aro.visible = Boolean(A);
-    if (!A) return;
-    aro.position.y = this.altura + FORMA_ARENA.profundidade + 0.03;
-    aro.material.color.copy(this.efeitos.auras[A.slot].u.fera.value);
-    const k = A.t / A.total;
-    aro.material.opacity = k < 0.25 ? 0.55 + 0.45 * Math.sin(this.relogio * 16) : 0.95;
-    aro.geometry.setDrawRange(0, Math.ceil(120 * k) * 6);
-    aro.rotation.y = this.cam?.azimute ?? 0;
+  // The turn that takes the X axis to the side of the first blader.
+  ladoDoP1() {
+    const p = this.bladers[0]?.casa?.p ?? this.bladers[0]?.modelo.position;
+    return p ? Math.atan2(-p.z, p.x) : Math.PI;
   }
 
   // The place heats up with the fight (D-206): warmer sun, darker sky, embers over the wall. And who has the last chance burns red.
   esquentar(state, dt) {
     const quer = state.phase === 'battle' || state.phase === 'finishing' ? Math.max((state.fase ?? 0) / 2, decisiva(state) ? 0.35 : 0) : 0; // the last round begins with the rim on fire and the place in the dark
-    this.relogioDoAmbiente(state);
     const k = this.quente = (this.quente ?? 0) + (quer - (this.quente ?? 0)) * (1 - Math.exp(-1.2 * dt));
     this.luzFria ??= { cor: this.sol.color.clone(), sol: this.sol.intensity, ceu: this.hemisferio.intensity, tom: this.hemisferio.color.clone(), reflexo: this.scene.environmentIntensity };
     const f = this.luzFria;
@@ -647,7 +636,7 @@ export class Batalha3D extends Arena3D {
     this.golpes.mover(state, this.pes.map((p) => p.pos), state.beys.map((b) => (b.alto ?? 0) * MM), dt);
     this.poderes.mover(state, this.pes.map((p) => p.pos), state.beys.map((b) => (b.alto ?? 0) * MM), dt);
     this.reacoes.mover(state, this.camera, dt);
-    this.mistura.mover(state, this.arsenal.elementos ?? [this.desDe(0), this.desDe(1)], dt);
+    this.mistura.mover(state, this.arsenal.elementos ?? [this.desDe(0), this.desDe(1)], dt, this.ladoDoP1());
     this.arsenal.palco = this.palco;
     this.arsenal.elementos = [this.desDe(0), this.desDe(1)];
     this.arsenal.mover(state, this.pes.map((p) => p.pos), state.beys.map((b) => (b.alto ?? 0) * MM), this.camera, dt);
