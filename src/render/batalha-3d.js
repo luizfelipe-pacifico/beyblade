@@ -825,8 +825,9 @@ export class Batalha3D extends Arena3D {
     const luta = state.phase === 'battle';
     const cheio = luta && (this.feras.some((f) => f?.nasce > 0) || state.ambiente || state.fusao || state.beys.some((b) => b.poder || b.golpe));
     const naCarne = (this.solidas?.duelo ?? 0) > 0.2; // in the duel the two in the flesh stand over the beys, which wait
-    this.porCima.ligar(Boolean(cheio) && !naCarne);
-    this.aroDasBeys = (this.aroDasBeys ?? 0) + (Number(Boolean(cheio) && !naCarne) - (this.aroDasBeys ?? 0)) * (1 - Math.exp(-6 * dt));
+    const tapada = (Boolean(cheio) || state.beys.some((b) => b.castigo)) && !naCarne; // inside the tornado, the fire or the water as well (D-253)
+    this.porCima.ligar(tapada);
+    this.aroDasBeys = (this.aroDasBeys ?? 0) + (Number(tapada) - (this.aroDasBeys ?? 0)) * (1 - Math.exp(-6 * dt));
     this.porCima.mover(this.camera, state.beys.map((b, i) => ({ pos: this.pes[i].centro ?? this.pes[i].pos, normal: this.pes[i].normal, r: b.r * MM, ativa: b.state === 'active' })), this.aroDasBeys);
     const longe = Math.min(...this.pes.map((p) => this.camera.position.distanceTo(p.pos)));
     this.corpos.forEach((c) => { c.escala ??= c.giro.scale.x; c.maior = (c.maior ?? 1) + ((luta ? tamanhoDaBey(longe) : 1) - (c.maior ?? 1)) * (1 - Math.exp(-7 * dt)); c.giro.scale.setScalar(c.escala * c.maior); });
@@ -1126,7 +1127,7 @@ export class Batalha3D extends Arena3D {
       const fora = state.beys.findIndex((x) => x.state === 'out'); // stays with who is on the dish
       q = moverCamera(this.cam, fora === 0 ? b : a, fora === 1 ? a : b, dt, { perto: Math.max(-0.4, Math.min(1.4, this.zoom + this.humor.perto)), aspecto: camera.aspect, calma: this.solidas?.suprema ?? 0, baixa: Math.max(-1.2, Math.min(1.4, this.pes[0].investe + this.humor.baixa + 0.8 * emCampo * (1 - palco))), fera: Math.max(...this.feras.map((f) => (f?.nasce ? palco * suave(f.nasce) * (1 + CRESCE * (f.furia ?? 0)) : 0))) });
       q.y = alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(q.para.x, q.para.z))) + 0.02;
-      q.fov = CAMERA.fov + 6 * Math.max(...this.pes.map((p) => Math.max(p.investe, p.sonico ?? 0))) + this.humor.fov + 34 * Math.max(...state.beys.map(erguida));
+      q.fov = CAMERA.fov + 6 * Math.max(...this.pes.map((p) => Math.max(p.investe, p.sonico ?? 0))) + this.humor.fov + 48 * Math.max(...state.beys.map(erguida));
     }
     const de = new Vector3(q.de.x, q.de.y + this.altura + (q.y ?? 0), q.de.z);
     let r = Math.hypot(de.x, de.z);
@@ -1143,7 +1144,7 @@ export class Batalha3D extends Arena3D {
     (this.olhar ??= new Vector3()).set(q.para.x, this.altura + q.y, q.para.z);
     const naLuta = state.phase !== 'launch' && state.beys.every((x) => x.state !== 'out');
     if (naLuta) { // half way between the two as the lens sees them: near the wall, the middle of the floor left the closest one out
-      const meio = this.pes.reduce((m, p, i) => m.add(p.pos.clone().setY(p.pos.y + 0.01 + this.meiaFera(i) + erguida(state.beys[i])).sub(de).normalize()), new Vector3());
+      const meio = this.pes.reduce((m, p, i) => m.add(p.pos.clone().setY(p.pos.y + 0.01 + this.meiaFera(i) + 1.6 * erguida(state.beys[i])).sub(de).normalize()), new Vector3());
       const Z = this.focoDaZona(state, dt);
       if (Z) meio.add(Z.clone().sub(de).normalize().multiplyScalar(this.vejaZona)); // the circle in dispute is a third thing to watch (D-209)
       if (!this.cam.perseguir) meio.x = 0; // two players: up is the same for both, all the time

@@ -3,8 +3,9 @@
 // Meters. `pecasDoCastigo` only does the math, so the test can check it; the class draws.
 import {
   BufferGeometry, Color, CylinderGeometry, DodecahedronGeometry, DoubleSide, Float32BufferAttribute, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial,
-  MeshPhysicalMaterial, MeshStandardMaterial, OctahedronGeometry, Quaternion, ShaderMaterial, Vector3,
+  MeshPhysicalMaterial, MeshStandardMaterial, OctahedronGeometry, Quaternion, RingGeometry, ShaderMaterial, Vector3,
 } from 'three';
+import { MM } from '../content/arenas-3d.js';
 import { ESCALA_ARENA } from '../sim/constants.js';
 import { MATERIA, TINTAS } from './arsenal-3d.js';
 import { Helice } from './mistura-3d.js';
@@ -23,20 +24,43 @@ export const DESENHOS = {
   // Galaxy Turbo Twister: three thin white snakes that coil from the floor up to the victim and tighten.
   cobras: (t, u, alto) => Array.from({ length: 8 }, (_, i) => peca('gota', i * 2.4 - t * 11, (0.1 + 0.05 * sorte(i)) * E, ((i / 8 + t) % 1) * (alto + 0.05 * E), Array(3).fill(0.004 * E), '#ffffff')),
   // On fire: tongues that trail behind and lose strength.
-  queima: (t, u, alto) => Array.from({ length: 10 }, (_, i) => { const v = (t * (1.2 + sorte(i)) + sorte(i, 2)) % 1; return peca('gota', i * 2.4 + t * 2, (0.02 + 0.03 * v) * E, alto + 0.16 * v * E, Array(3).fill(0.0035 * (1 - v) * E * (1 - 0.6 * u)), i % 2 ? '#ffd34a' : '#ff7a1a'); }),
+  queima: (t, u, alto) => [
+    ...Array.from({ length: t < 0.35 ? 12 : 0 }, (_, i) => peca('gota', i * 2.4, (0.03 + 0.5 * t * (0.6 + sorte(i))) * E, alto + (0.02 + 0.4 * t * sorte(i, 5)) * E, Array(3).fill(0.009 * (1 - t / 0.35) * E), i % 3 ? '#ffb03a' : '#fff0b0')),
+    ...Array.from({ length: 10 }, (_, i) => { const v = (t * (1.2 + sorte(i)) + sorte(i, 2)) % 1; return peca('gota', i * 2.4 + t * 2, (0.02 + 0.03 * v) * E, alto + 0.16 * v * E, Array(3).fill(0.0045 * (1 - v) * E * (1 - 0.6 * u)), i % 2 ? '#ffd34a' : '#ff7a1a'); }),
+  ],
   // Tempest: nine red feathers fall one by one and stay stuck around it, tips on the floor, like a sun of nine points.
-  penas: (t) => Array.from({ length: 9 }, (_, i) => { const cai = suave((t - i * 0.05) / 0.22); return peca('pena', (i / 9) * V, 0.118 * E, (1 - cai) * 0.9 * E, [0.04 * E, (0.13 + 0.03 * (i % 2)) * E, 0.04 * E], i % 2 ? '#d40d06' : '#ff3a12', { inclina: 0.42 }); }),
+  penas: (t) => [...Array.from({ length: 22 }, (_, i) => { const v = (t * (0.7 + 0.6 * sorte(i)) + sorte(i, 2)) % 1; return peca('gota', (Math.floor(i * 0.41) / 9) * V + 0.25 * Math.sin(t * 3 + i), (0.118 + 0.03 * v) * E, 0.2 * v * E, Array(3).fill(0.0042 * (1 - v) * suave(t * 4) * E), i % 2 ? '#ffd34a' : '#ff7a1a'); }),
+    ...Array.from({ length: 9 }, (_, i) => { const cai = suave((t - i * 0.05) / 0.22); return peca('pena', (i / 9) * V, 0.118 * E, (1 - cai) * 0.9 * E, [0.04 * E, (0.13 + 0.03 * (i % 2)) * E, 0.04 * E], i % 2 ? '#d40d06' : '#ff3a12', { inclina: 0.42 }); })],
   // The black flame opens under it.
   tombo: (t, u) => Array.from({ length: 12 }, (_, i) => { const v = (t * 1.8 + sorte(i, 2)) % 1; return peca('gota', i * 2.4, (0.05 + 0.05 * v) * E, 0.26 * v * E, Array(3).fill(0.004 * (1 - v) * E), i % 2 ? '#ff4fc3' : '#6d18cf'); }),
   // The foam at the foot of the water; the wall is the shader.
-  prensa: (t) => Array.from({ length: 20 }, (_, i) => peca('gota', (i / 20) * V + 0.4 * Math.sin(t * 2 + i), (0.1 + 0.014 * Math.sin(t * 13 + i * 2)) * E, 0.006 * E, Array(3).fill((0.01 + 0.012 * sorte(i, Math.floor(t * 9))) * E), i % 3 ? '#ffffff' : '#a9e6ff')),
-  coluna: (t, u, alto) => Array.from({ length: 22 }, (_, i) => { const v = (t * 2.2 + i / 22) % 1; return peca('gota', i * 2.4, (0.045 + 0.05 * v) * E, v * (alto + 0.07 * E), Array(3).fill((0.02 - 0.012 * v) * E), i % 3 ? '#ffffff' : '#d57bff'); }),
+  prensa: (t) => Array.from({ length: 40 }, (_, i) => { const v = (t * (1.6 + sorte(i)) + sorte(i, 2)) % 1; return peca('gota', (i / 40) * V, (0.1 + 0.07 * v) * E, (0.004 + 0.07 * v * (1 - v) * 4 * sorte(i, 3)) * E, Array(3).fill((0.0065 - 0.004 * v) * E), i % 3 ? '#ffffff' : '#a9e6ff'); }),
+  coluna: (t, u, alto) => Array.from({ length: 40 }, (_, i) => { const v = (t * 1.9 + i / 40) % 1; return i % 2 ? peca('gota', i * 2.4 + t * 5, (0.06 + 0.012 * sorte(i)) * E, v * (alto + 0.09 * E), Array(3).fill(0.0045 * E), i % 3 ? '#ffffff' : '#ffb0f4') : peca('gota', i * 2.4, (0.06 + 0.07 * v) * E, 0.05 * 4 * v * (1 - v) * sorte(i, 3) * E, Array(3).fill((0.006 - 0.004 * v) * E), '#ffd9fb'); }),
   // Mist and sparks, then the shards of when it breaks (`fim`).
-  cristal: (t, u, alto) => Array.from({ length: 12 }, (_, i) => peca('lasca', i * 2.4 - t * 2.6, (0.1 - 0.035 * suave(t / 0.5) + 0.02 * sorte(i)) * E, alto + (0.01 + 0.07 * sorte(i, 4)) * E, Array(3).fill(0.006 * E * (1 + Math.sin(t * 9 + i))), '#ffffff', { giro: t * 5 + i })),
+  cristal: (t, u, alto) => {
+    const treme = u > 0.72 ? 0.0025 * E * Math.sin(t * 90) : 0;
+    const sobe = (i) => suave((t - 0.32 - 0.02 * i) / 0.14);
+    return [
+      ...Array.from({ length: 7 }, (_, i) => peca('lasca', i * 2.4 - t * 2.6, (0.1 - 0.03 * suave(t / 0.5) + 0.03 * sorte(i)) * E, alto + (0.01 + 0.09 * sorte(i, 4)) * E, Array(3).fill(0.005 * E * (1 + Math.sin(t * 9 + i))), '#ffffff', { giro: t * 5 + i })),
+      ...Array.from({ length: 9 }, (_, i) => { const h = (0.05 + 0.045 * sorte(i, 6)) * E * sobe(i); return peca('lasca', (i / 9) * V + 0.3 * sorte(i, 7), 0.052 * E + treme, 0.3 * h, [0.014 * E * sobe(i), h, 0.014 * E * sobe(i)], i % 2 ? '#d9f6ff' : '#8fd0e6', { inclina: 0.42 }); }),
+      // The cracks, white, that open before it bursts.
+      ...Array.from({ length: u > 0.62 ? 7 : 0 }, (_, i) => peca('galho', i * 2.4, 0.012 * E, alto + 0.005 * E, [0.028 * E, 0.085 * E * suave((u - 0.62) / 0.3), 0.028 * E], '#ffffff', { inclina: 0.3 + 1.1 * sorte(i, 8), giro: i })),
+    ];
+  },
   // Slabs of the floor that rise under it, twice.
-  erupcao: (t) => Array.from({ length: 9 }, (_, i) => { const x = Math.min(t, 0.4) === t ? t : t - 0.4; const s = Math.sin(Math.min(1, x / 0.34) * Math.PI) * (t < 0.4 ? 0.6 : 1); return peca('laje', (i / 9) * V + 0.3 * sorte(i), (0.05 + 0.024 * sorte(i, 2)) * E, -0.01, [0.034 * E, (0.06 + 0.07 * sorte(i, 3)) * s * E, 0.02 * E], ['#7a4a22', '#96602c', '#c8742c'][i % 3], { inclina: 0.5 }); }),
+  erupcao: (t, u, alto, dir) => [...Array.from({ length: 14 }, (_, i) => { // the gravel, thrown at each rise
+    const x = t >= 0.4 ? t - 0.4 : t;
+    const g = (0.006 + 0.007 * sorte(i, 5)) * E;
+    return peca('laje', i * 2.4, (0.05 + (0.18 + 0.2 * sorte(i, 6)) * x) * E, Math.max(0, (1.1 + 0.7 * sorte(i, 7)) * x - 3.6 * x * x) * E, [g, g * 1.3, g], i % 2 ? '#8a5a2c' : '#4a3423', { giro: x * 20 + i, inclina: x * 12 + i });
+  }), ...Array.from({ length: 9 }, (_, i) => {
+    const segunda = t >= 0.4;
+    const x = (segunda ? t - 0.4 : t) - 0.012 * i; // one after the other, around it
+    const s = Math.sin(Math.min(1, Math.max(0, x) / (segunda ? 0.36 : 0.28)) * Math.PI) * (segunda ? 1.25 : 0.55);
+    return peca('laje', dir + (i / 9) * V, (0.055 + 0.012 * (i % 2)) * E, -0.01, [0.03 * E, (0.11 + 0.07 * sorte(i, 3)) * s * E, 0.017 * E], ['#4a3423', '#6b4a2c', '#8a5a2c'][i % 3], { inclina: 0.38 });
+  })],
   // Stroblitz: thin straight cuts that pass by it, along the way it is dragged.
-  arrasta: (t, u, alto, dir) => Array.from({ length: 14 }, (_, i) => { const v = (t * 3.4 + sorte(i)) % 1; return { ...peca('risco', 0, 0, alto + (0.008 + 0.12 * sorte(i, 2)) * E, [0.0045 * E, 0.3 * Math.sin(v * Math.PI) * E, 0.0045 * E], ['#ffffff', '#8fd8f5', '#0b2a40'][i % 3], { deitado: dir }), reto: [(v - 0.65) * 0.6 * E, (sorte(i, 3) - 0.5) * 0.2 * E] }; }),
+  // Two tight lanes of cuts beside it and a few over it, always along the way it is dragged.
+  arrasta: (t, u, alto, dir) => Array.from({ length: 14 }, (_, i) => { const v = (t * 2.8 + i / 14) % 1; const lado = i % 5 ? (i % 2 ? 1 : -1) * (0.045 + 0.03 * sorte(i, 3)) : 0; return { ...peca('risco', 0, 0, alto + (i % 5 ? 0.012 + 0.03 * sorte(i, 2) : 0.075) * E, [0.0055 * E, 0.85 * Math.sin(v * Math.PI) * E, 0.0055 * E], ['#ffffff', '#5fb6dc', '#2a6f94'][i % 3], { deitado: dir }), reto: [(0.35 - v) * 0.7 * E, lado * E] }; }),
   // Spiral Lightning: black roots with a magenta edge wrap it.
   espiral: (t, u, alto) => Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * V + t * 9; const g = Math.floor(t * 14 + i); const base = { inclina: 0.5 + 0.9 * sorte(i, g), giro: g }; return [peca('galho', a, 0.02 * E, alto + 0.01 * E, [0.034 * E, 0.13 * E, 0.034 * E], '#0a0210', base), peca('halo', a, 0.02 * E, alto + 0.01 * E, [0.05 * E, 0.133 * E, 0.05 * E], '#ff2fa8', base)]; }).flat(),
   // Lilac tornado under it, with white rings, that vanishes when it lets go.
@@ -44,6 +68,8 @@ export const DESENHOS = {
   // Zeus: black smoke that goes around it; the flash of each hit is `golpe`.
   trevas: (t, u, alto) => Array.from({ length: 10 }, (_, i) => { const a = i * 2.4 - t * (4 + 2 * sorte(i)); return peca('lasca', a, (0.09 + 0.04 * sorte(i, 2)) * E, alto + 0.09 * sorte(i, 3) * E, Array(3).fill((0.004 + 0.005 * sorte(i, 5)) * E * suave(t * 4)), i % 3 ? '#0a0612' : '#a07bff', { giro: t * 3 + i }); }),
 };
+/** Next to the lens the pieces shrink, or the slabs of the floor covered the whole fight. */
+export const cabeNaLente = (longe) => Math.min(1, Math.max(0.2, longe / 1.15));
 const ESTILHACOS = { cristal: ['lasca', '#cfeefb'], penas: ['pena', '#ff3a12'], erupcao: ['laje', '#96602c'], prensa: ['gota', '#d8f4ff'], coluna: ['gota', '#d57bff'], trevas: ['lasca', '#4a2a86'], tombo: ['gota', '#ff4fc3'] };
 /** When it lets go: the pieces fly away and fall. */
 export const pecasDoFim = (tipo, t) => {
@@ -71,7 +97,7 @@ function raiz() {
   return g;
 }
 // Standing water, cut open at the front (GR ep. 16): blue and clear, white foam at the foot, moving down on the victim.
-const AGUA_V = 'varying vec2 u;varying float perto;void main(){u=uv;vec4 w=modelMatrix*vec4(position,1.);perto=smoothstep(.2,.7,distance(w.xyz,cameraPosition));gl_Position=projectionMatrix*viewMatrix*w;}';
+const AGUA_V = 'varying vec2 u;varying float perto;uniform float t;void main(){u=uv;float o=1.+.06*sin(uv.x*25.+t*9.+uv.y*6.)+.05*sin(uv.x*11.-t*6.)+.3*pow(max(1.-uv.y,0.),6.);vec4 w=modelMatrix*vec4(position.x*o,position.y,position.z*o,1.);perto=smoothstep(.2,.7,distance(w.xyz,cameraPosition));gl_Position=projectionMatrix*viewMatrix*w;}';
 const AGUA_F = `uniform float t,forca;uniform vec3 c1,c2;varying vec2 u;varying float perto;
 float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 void main(){float w=n(vec2(u.x*9.,u.y*5.+t*5.))*.6+n(vec2(u.x*21.,u.y*11.+t*9.))*.4;vec3 c=mix(c1,c2,smoothstep(.3,.7,w));c=mix(c,vec3(1.),smoothstep(.72,.8,w)*.8+smoothstep(.13,.02,u.y+.06*w));
@@ -81,21 +107,33 @@ float lado=smoothstep(0.,.08,u.x)*smoothstep(1.,.92,u.x);gl_FragColor=vec4(c,for
 
 // The skin of wind, fire or dark around the victim, in the matter of the elements. The half near the lens is almost clear.
 export const CAPAS = {
-  orbita: { des: 'vento', base: 0.055, topo: 0.17, alto: 0.2, gira: 9, forca: 0.85, chao: true },
-  ergue: { cor: [0, '#5a3fb0', '#c9b6ff', '#ffffff'], base: 0.035, topo: 0.12, alto: 0.06, gira: 7, forca: 0.85, chao: true },
-  queima: { des: 'fogo', base: 0.034, topo: 0.012, alto: 0.15, gira: 1.6, forca: 1, apaga: 0.5 },
-  tombo: { des: 'fogo-negro', base: 0.07, topo: 0.11, alto: 0.3, gira: 2.2, forca: 1, abre: true },
-  trevas: { des: 'trevas', base: 0.09, topo: 0.15, alto: 0.17, gira: -5, forca: 0.95 },
+  orbita: { des: 'vento', base: 0.055, topo: 0.17, alto: 0.2, gira: 9, forca: 0.95, chao: true },
+  ergue: { cor: [0, '#5a3fb0', '#c9b6ff', '#ffffff'], base: 0.045, topo: 0.15, alto: 0.1, gira: 7, forca: 1, chao: true },
+  queima: { des: 'fogo', base: 0.05, topo: 0.02, alto: 0.25, gira: 1.6, forca: 1, apaga: 0.4 },
+  tombo: { cor: [1, '#a93cff', '#22063a', '#030006'], base: 0.075, topo: 0.12, alto: 0.32, gira: 2.2, forca: 1, abre: true },
+  trevas: { des: 'trevas', base: 0.09, topo: 0.16, alto: 0.17, gira: -5, forca: 0.95 },
+};
+/** The mark on the floor under the victim: what ties the move to the arena. cor: element and colours; raio: m; forca. */
+export const PISOS = {
+  orbita: { des: 'vento', raio: 0.19, forca: 0.8 }, cobras: { des: 'vento', raio: 0.17, forca: 0.8 }, ergue: { cor: CAPAS.ergue.cor, raio: 0.17, forca: 0.8 }, queima: { des: 'fogo', raio: 0.13, forca: 0.85 },
+  penas: { des: 'fogo', raio: 0.17, forca: 0.6 }, tombo: { cor: CAPAS.tombo.cor, raio: 0.2, forca: 0.95 }, prensa: { des: 'agua', raio: 0.2, forca: 0.8, bate: (t) => (t * 1.7) % 1 }, coluna: { cor: [3, '#7a12b0', '#e23ee0', '#ffe0fb'], raio: 0.15, forca: 0.85 },
+  cristal: { des: 'gelo', raio: 0.17, forca: 0.85 }, erupcao: { des: 'terra', raio: 0.22, forca: 0.95, bate: (t) => Math.min(1, (t < 0.4 ? t : t - 0.4) / 0.33) }, espiral: { des: 'raio-negro', raio: 0.17, forca: 0.8 }, trevas: { des: 'trevas', raio: 0.24, forca: 0.9 }, arrasta: { des: 'lamina', raio: 0.09, forca: 1, sulco: true },
 };
 const CAPA_V = `varying vec2 u;varying vec3 vL;varying float perto;uniform float t,base,topo;
-void main(){u=uv;vL=position;float y=position.y,r=mix(base,topo,pow(y,1.4))*(1.+.09*sin(uv.x*12.566+t*7.+y*8.));vec4 w=modelMatrix*vec4(position.x*r,y,position.z*r,1.);
+void main(){u=uv;vL=position;float y=position.y,r=mix(base,topo,pow(max(y,0.),1.4))*(1.+.09*sin(uv.x*12.566+t*7.+y*8.));vec4 w=modelMatrix*vec4(position.x*r,y,position.z*r,1.);
 vec2 v=normalize(cameraPosition.xz-modelMatrix[3].xz);perto=mix(1.,.3,smoothstep(-.1,.75,dot(normalize(position.xz),v)))*smoothstep(.2,.7,distance(w.xyz,cameraPosition));gl_Position=projectionMatrix*viewMatrix*w;}`;
-const CAPA_F = `${MATERIA}uniform float gira;void main(){float a=u.x*6.2832-t*gira-u.y*4.;vec2 q=vec2(cos(a)*1.9+u.y,u.y*2.6-t*(elem>.5&&elem<1.5?4.5:1.8)+sin(a)*1.5);vec4 m=materia(q,1.-u.y*.8);
+const CAPA_F = `${MATERIA}uniform float gira;void main(){float a=u.x*6.2832-t*gira-u.y*4.;vec2 q=vec2(cos(a)*1.9+u.y,u.y*2.6-t*(elem>.5&&elem<1.5?4.5:1.8)+sin(a)*1.5);vec4 m=materia(q,1.-u.y*.8);if(elem<.5){float k=smoothstep(.35,.6,fbm(q*vec2(.6,2.)+3.));m.rgb=mix(m.rgb,c1*.7,k*.55*(1.-smoothstep(.5,.9,m.a)));m.a=max(m.a,k*.7);}
 float topo=smoothstep(1.,.45,u.y+.35*n(q*1.6));gl_FragColor=vec4(m.rgb,m.a*topo*smoothstep(0.,.06,u.y)*forca*perto);
 #include <colorspace_fragment>
 }`;
 
-const TETO = { pena: 16, gota: 22, lasca: 16, laje: 16, risco: 14, galho: 9, halo: 9 };
+const PISO_V = 'varying vec2 u;varying vec3 vL;varying float perto;uniform float piso,curva;void main(){u=uv;vL=position;perto=1.;vec4 w=modelMatrix*vec4(position.x,0.,position.y,1.);w.y=piso+curva*dot(w.xz,w.xz)+.005;gl_Position=projectionMatrix*viewMatrix*w;}';
+const PISO_F = `${MATERIA}uniform float onda;void main(){float r=length(vL.xy),a=atan(vL.y,vL.x),g=a+t*2.2-r*4.;vec4 m=materia(vec2(cos(g),sin(g))*r*2.6,1.-r);float beira=.62+.2*n(vec2(cos(a),sin(a))*3.+t);
+float al=m.a*smoothstep(beira,beira-.28,r)*smoothstep(.0,.2,r);float x=r-onda;float aro=onda>.01?smoothstep(.07,.0,abs(x))*smoothstep(1.,.55,onda):0.;gl_FragColor=vec4(mix(m.rgb,c3,aro),max(al,aro)*forca);
+#include <colorspace_fragment>
+}`;
+
+const TETO = { pena: 16, gota: 44, lasca: 16, laje: 24, risco: 16, galho: 9, halo: 9 };
 
 export class Castigo3D {
   // chao(x, z): height of the floor. One set for each victim.
@@ -105,6 +143,9 @@ export class Castigo3D {
     cena.add(this.grupo);
     const luz = (mais = {}) => new MeshBasicMaterial({ color: '#fff', toneMapped: false, ...mais });
     const solido = (mais = {}) => new MeshStandardMaterial({ color: '#fff', roughness: 0.7, flatShading: true, ...mais });
+    const piso = chao(0, 0);
+    const curva = (chao(0.6, 0) - piso) / 0.36;
+    const materia = (extra) => ({ ...Object.fromEntries(['t', 'forca', 'elem', ...extra].map((k) => [k, { value: 0 }])), c1: { value: new Color() }, c2: { value: new Color() }, c3: { value: new Color() } });
     this.lados = [0, 1].map(() => {
       const g = new Group();
       g.visible = false;
@@ -122,11 +163,14 @@ export class Castigo3D {
       }));
       const cristal = new Mesh(new DodecahedronGeometry(1, 0), new MeshPhysicalMaterial({ color: '#a8e6dc', roughness: 0.08, metalness: 0, transparent: true, opacity: 0.42, flatShading: true, emissive: '#3f9d98', emissiveIntensity: 0.35, clearcoat: 1, depthWrite: false }));
       const agua = new Mesh(new CylinderGeometry(1.35, 1, 1, 40, 8, true, 0.55, V - 1.9).translate(0, 0.5, 0), new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, toneMapped: false, uniforms: { t: { value: 0 }, forca: { value: 0 }, c1: { value: new Color() }, c2: { value: new Color() } }, vertexShader: AGUA_V, fragmentShader: AGUA_F }));
-      const capa = new Mesh(new CylinderGeometry(1, 1, 1, 40, 14, true).translate(0, 0.5, 0), new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, toneMapped: false, uniforms: { ...Object.fromEntries(['t', 'forca', 'elem', 'base', 'topo', 'gira'].map((k) => [k, { value: 0 }])), c1: { value: new Color() }, c2: { value: new Color() }, c3: { value: new Color() } }, vertexShader: CAPA_V, fragmentShader: CAPA_F }));
+      const cano = new CylinderGeometry(1, 1, 1, 40, 14, true).translate(0, 0.5, 0);
+      const capas = [0, 1].map(() => new Mesh(cano, new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, toneMapped: false, uniforms: materia(['base', 'topo', 'gira']), vertexShader: CAPA_V, fragmentShader: CAPA_F })));
+      const marca = new Mesh(new RingGeometry(0.01, 1, 48, 10), new ShaderMaterial({ transparent: true, depthWrite: false, side: DoubleSide, toneMapped: false, uniforms: { ...materia(['onda']), piso: { value: piso }, curva: { value: curva } }, vertexShader: PISO_V, fragmentShader: PISO_F }));
       const cobras = new Helice(g, 3, [0.35, 0.9]);
       cobras.vestir(Array(3).fill('vento'));
-      for (const m of [cristal, agua, capa]) { Object.assign(m, { frustumCulled: false, visible: false, renderOrder: 7.1 }); g.add(m); }
-      return { g, malhas, cristal, agua, capa, cobras, tipo: null, t: 0, fim: 99, pos: new Vector3(), piso: 0, flash: 0, bateu: 0 };
+      for (const m of [cristal, agua, ...capas, marca]) { Object.assign(m, { frustumCulled: false, visible: false, renderOrder: 7.1 }); g.add(m); }
+      marca.renderOrder = 3.4;
+      return { g, malhas, cristal, agua, capas, marca, cobras, tipo: null, t: 0, fim: 99, pos: new Vector3(), piso: 0, flash: 0, bateu: 0 };
     });
     this.a = { m: new Matrix4(), p: new Vector3(), q: new Quaternion(), r: new Quaternion(), s: new Vector3(), c: new Color(), x: new Vector3(1, 0, 0), y: new Vector3(0, 1, 0), z: new Vector3(0, 0, 1) };
   }
@@ -138,39 +182,54 @@ export class Castigo3D {
       const c = b.castigo;
       if (c) {
         if (l.tipo !== c.tipo || c.t < l.t) Object.assign(l, { bateu: 0, flash: 0 });
-        Object.assign(l, { tipo: c.tipo, t: c.t, u: Math.min(1, c.t / c.dura), dir: c.dir, fim: -1, alto: alturas[i] });
+        Object.assign(l, { tipo: c.tipo, t: c.t, u: Math.min(1, c.t / c.dura), dir: c.dir, foi: Math.hypot(b.x - c.x, b.y - c.y) * MM, fim: -1, alto: alturas[i] });
         l.pos.copy(pes[i]);
         if (c.bateu !== l.bateu) { l.bateu = c.bateu; l.flash = 1; }
       } else if (l.fim < 0) l.fim = 0;
       else l.fim += dt;
-      l.flash = Math.max(0, l.flash - 5 * dt);
+      l.flash = Math.max(0, l.flash - 3.5 * dt);
       const pecas = c ? DESENHOS[l.tipo]?.(l.t, l.u, l.alto, l.dir) ?? [] : pecasDoFim(l.tipo, l.fim);
-      l.g.visible = pecas.length > 0;
+      l.g.visible = pecas.length > 0 || Boolean(c) || (l.fim >= 0 && l.fim < 0.6 && Boolean(l.tipo));
       if (!l.g.visible) return;
       l.g.position.set(l.pos.x, l.pos.y, l.pos.z);
-      this.por(l, pecas);
+      this.por(l, pecas, cabeNaLente(camera ? camera.position.distanceTo(l.pos) : 9));
       const d = c && CAPAS[l.tipo];
-      l.capa.visible = Boolean(d);
-      if (d) {
-        const q = l.capa.material.uniforms;
-        const [elem, ...cores] = d.cor ?? TINTAS[d.des];
-        cores.forEach((x, k) => q[`c${k + 1}`].value.set(x));
-        const abre = d.abre ? suave(l.u * 2.5) : 1;
-        q.elem.value = elem; q.t.value = l.t + i * 3; q.gira.value = d.gira; q.base.value = d.base * E * abre; q.topo.value = d.topo * E * abre;
-        q.forca.value = d.forca * suave(l.t / 0.15) * suave((1 - l.u) * 6) * (1 - (d.apaga ?? 0) * l.u);
-        l.capa.position.y = d.chao ? 0 : l.alto;
-        l.capa.scale.y = (d.alto * E + (d.chao ? l.alto : 0)) * (d.abre ? 0.4 + 0.6 * Math.sin(Math.min(1, l.u * 1.2) * Math.PI) : 1);
+      l.capas.forEach((m, k) => {
+        m.visible = Boolean(d);
+        if (!d) return;
+        const q = this.tingir(m, d, l.flash * 0.18);
+        const abre = (d.abre ? suave(l.u * 2.5) : 1) * (k ? 1.45 : 1); // the second one is the loose air around the first
+        q.t.value = l.t + i * 3 + k * 1.7; q.gira.value = d.gira * (k ? 0.6 : 1); q.topo.value = d.topo * E * abre * (1 + 0.45 * l.flash);
+        q.base.value = d.base * E * abre * (1 - 0.35 * l.flash); // each hit squeezes and blows it (Zeus): four pulses, not only a whirl
+        q.forca.value = d.forca * (k ? 0.4 : 1) * suave(l.t / 0.15) * suave((1 - l.u) * 6) * (1 - (d.apaga ?? 0) * l.u);
+        m.position.y = d.chao ? 0 : l.alto;
+        m.scale.y = (d.alto * E + (d.chao ? l.alto : 0)) * (d.abre ? 0.4 + 0.6 * Math.sin(Math.min(1, l.u * 1.2) * Math.PI) : 1) * (k ? 0.8 : 1);
+      });
+      const f = PISOS[l.tipo];
+      l.marca.visible = Boolean(f) && (Boolean(c) || l.fim < 0.6);
+      if (l.marca.visible) {
+        const q = this.tingir(l.marca, f, 0);
+        l.marca.scale.setScalar(f.raio * E * (c ? 0.5 + 0.5 * suave(l.t / 0.25) : 1 + 0.5 * l.fim) * 1.25);
+        l.marca.rotation.y = f.sulco ? -l.dir : 0;
+        l.marca.position.set(0, 0, 0);
+        if (f.sulco) { // the groove, from where it was caught to where it is
+          l.marca.scale.x += l.foi / 2;
+          l.marca.position.set((-Math.cos(l.dir) * l.foi) / 2, 0, (-Math.sin(l.dir) * l.foi) / 2);
+        }
+        q.t.value = l.t + Math.max(0, l.fim); q.forca.value = f.forca * (c ? suave(l.t / 0.15) : 1 - l.fim / 0.6);
+        // The shock ring: when it lets go, and at each hit of the dark one.
+        q.onda.value = c ? f.bate?.(l.t) ?? (l.flash > 0.01 ? 1 - l.flash : 0) : Math.min(1, 0.05 + l.fim / 0.5);
       }
       l.cobras.mover({ sobe: suave(l.t / 0.35), forca: c && l.tipo === 'cobras' ? suave((1 - l.u) * 6) : 0 }, 0, 0, l.t * 1.6, { alto: l.alto + 0.14 * E, raio: 0.13 * E * (1 - 0.35 * (l.u ?? 0)), grosso: 0.026 * E, voltas: 5 });
       const gelo = c && l.tipo === 'cristal' ? suave((l.t - 0.35) / 0.18) : 0;
       l.cristal.visible = gelo > 0.02;
       l.cristal.position.y = l.alto + 0.014 * E;
-      l.cristal.scale.set(0.05 * E * gelo, 0.068 * E * gelo, 0.05 * E * gelo);
+      l.cristal.scale.set(0.055 * E * gelo, 0.082 * E * gelo, 0.055 * E * gelo);
       const molha = c && ['prensa', 'coluna'].includes(l.tipo) ? suave(l.t / 0.25) : 0;
       l.agua.visible = molha > 0.02;
       if (molha) {
         const u = l.agua.material.uniforms;
-        const [r, h] = l.tipo === 'prensa' ? [0.1, 0.62] : [0.06, 0.12 + l.alto / E];
+        const [r, h] = l.tipo === 'prensa' ? [0.115 - 0.04 * l.u - 0.012 * Math.sin(l.t * 1.7 * V), 0.62] : [0.06, 0.12 + l.alto / E];
         l.agua.scale.set(r * E, h * E * molha, r * E);
         // The opening always looks at the lens, or the wall would hide who is inside.
         if (camera) l.agua.rotation.y = Math.atan2(camera.position.x - l.pos.x, camera.position.z - l.pos.z) + 0.4;
@@ -180,7 +239,15 @@ export class Castigo3D {
     });
   }
 
-  por(l, pecas) {
+  tingir(m, d, claro) {
+    const q = m.material.uniforms;
+    const [elem, ...cores] = d.cor ?? TINTAS[d.des];
+    q.elem.value = elem;
+    cores.forEach((x, k) => { q[`c${k + 1}`].value.set(x); if (claro) q[`c${k + 1}`].value.lerp(this.clarao ??= new Color('#b79bff'), claro); });
+    return q;
+  }
+
+  por(l, pecas, cabe = 1) {
     const { a } = this;
     const usou = {};
     for (const p of pecas) {
@@ -196,7 +263,7 @@ export class Castigo3D {
         a.q.setFromAxisAngle(a.y, -p.deitado).multiply(a.r.setFromAxisAngle(a.z, Math.PI / 2));
       } else a.q.multiply(a.r.setFromAxisAngle(a.z, -p.inclina));
       if (p.giro) a.q.multiply(a.r.setFromAxisAngle(a.y, p.giro));
-      a.s.set(Math.max(1e-5, p.tam[0]), Math.max(1e-5, p.tam[1]), Math.max(1e-5, p.tam[2]));
+      a.s.set(Math.max(1e-5, p.tam[0] * cabe), Math.max(1e-5, p.tam[1] * cabe), Math.max(1e-5, p.tam[2] * cabe));
       malha.setMatrixAt(n, a.m.compose(a.p, a.q, a.s));
       a.c.set(p.cor);
       if (l.flash) a.c.lerp(this.branco ??= new Color('#fff'), l.flash * 0.5);

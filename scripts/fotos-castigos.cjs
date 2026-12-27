@@ -16,7 +16,7 @@ app.whenReady().then(async () => {
   w.webContents.on('console-message', (e) => { if (/error|\[3D\]/i.test(`${e.level ?? ''} ${e.message}`)) console.log('CONSOLE', e.message.slice(0, 300)); });
   const js = (c) => w.webContents.executeJavaScript(c);
   const espera = (ms) => new Promise((r) => { setTimeout(r, ms); });
-  await w.loadURL('http://localhost:5000/batalha?p1=takao-kinomiya&p2=kai-hiwatari&modo=cpu&cpu=2&cpuNivel=1&auto=1');
+  await w.loadURL('http://localhost:5000/batalha?p1=takao-kinomiya&p2=kai-hiwatari&modo=cpu&cpu=2&cpuNivel=1&auto=1' + (process.env.ARENA ? `&arena=${process.env.ARENA}` : ''));
   for (let i = 0; i < 300 && !(await js("Boolean(window.__cena?.pronta) && window.__batalha?.phase === 'battle'")); i++) await espera(300);
   await espera(2500);
   await js("document.querySelectorAll('nextjs-portal').forEach((e) => e.remove())");
@@ -24,7 +24,7 @@ app.whenReady().then(async () => {
     await js(`(() => { const s = __batalha; const [b, o] = s.beys; Object.assign(b, { x: -190, y: 60, vx: 0, vy: 0, spin: 0.9 }); Object.assign(o, { x: 60, y: 0, vx: 0, vy: 0, vz: 0, alto: 0, spin: 0.9, castigoFolga: 0,
       castigo: { tipo: '${tipo}', de: 0, t: 0, dura: ${DURA[tipo]}, forca: 1, dir: -0.2, prende: !['queima', 'penas'].includes('${tipo}'), tick: s.tick, x: 60, y: 0, alto: 0, a: -0.2, d: 250, gira: 1, angulo: 0, bateu: 0, lutou: 0 } }); })()`);
     // Quem ataca fica quieto e sem fera: nada além do castigo aparece na foto.
-    await js("clearInterval(window.__quieto); window.__quieto = setInterval(() => { const s = __batalha; if (s.phase !== 'battle') return; const [b, o] = s.beys; Object.assign(b, { x: -190, y: 60, vx: 0, vy: 0 }); s.zona = null; s.beys.forEach((x) => { x.special = 0; x.poder = null; x.golpe = null; x.shield = 1; x.spin = 0.9; }); }, 16)");
+    await js("clearInterval(window.__quieto); window.__quieto = setInterval(() => { const s = __batalha; if (s.phase !== 'battle') return; const [b, o] = s.beys; Object.assign(b, { x: -190, y: 60, vx: 0, vy: 0 }); s.zona = null; s.zonaEspera = 9; o.shield = 1; if (o.castigo) { o.vx = o.vy = 0; if (!o.castigo.prende) o.x = 60, o.y = 0; } s.beys.forEach((x) => { x.special = 0; x.poder = null; x.golpe = null; x.shield = 1; x.spin = 0.9; }); }, 16)");
     const inicio = Date.now();
     const fotos = [];
     for (const [i, k] of [0.18, 0.42, 0.66, 0.9, 1.08, 1.3].entries()) {

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { CASTIGOS } from '../src/content/castigos.js';
 import { golpesDaBey } from '../src/content/golpes.js';
-import { DESENHOS, pecasDoFim } from '../src/render/castigo-3d.js';
+import { cabeNaLente, DESENHOS, pecasDoFim } from '../src/render/castigo-3d.js';
 import { createCpu } from '../src/sim/ai.js';
 import { castigar, CASTIGO } from '../src/sim/castigo.js';
 import { ARENA_RADIUS as R, DT } from '../src/sim/constants.js';
@@ -154,4 +154,10 @@ test('a CPU that reads raises the guard when the move comes, and one that does n
   };
   assert.ok(levanta({}) >= 14, `levantou ${levanta({})} de 20`);
   assert.ok(levanta({ leitura: 0 }) <= 6);
+});
+
+// Regressão: com as duas beys coladas na lente, as lajes tampavam a luta inteira.
+test('no piece takes more of the picture when the lens is close', () => {
+  assert.equal(cabeNaLente(1.5), 1);
+  for (const longe of [0.3, 0.6, 0.9]) assert.ok(cabeNaLente(longe) / longe <= 1.001 / 1.15);
 });

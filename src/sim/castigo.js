@@ -175,7 +175,7 @@ const PASSO = {
     const a = c.dir + c.gira * G.gira * c.t + c.bateu * 1.9; // cada pancada a joga para outro canto do redemoinho
     const [x, y] = [c.x + Math.cos(a) * G.raio * suave(u * 3), c.y + Math.sin(a) * G.raio * suave(u * 3)];
     const k = 1 - Math.exp(-16 * DT);
-    por(o, ligar(o.x, x, k), ligar(o.y, y, k), 40 + 170 * Math.max(0, 1 - (c.t - (c.ultima ?? -9)) / 0.4));
+    por(o, ligar(o.x, x, k), ligar(o.y, y, k), 40 + 100 * Math.max(0, 1 - (c.t - (c.ultima ?? -9)) / 0.4));
     tombar(o, a, 0.8);
     if (c.t < (G.bate[c.bateu] ?? 99) * (c.dura / G.dura)) return;
     c.ultima = c.t;

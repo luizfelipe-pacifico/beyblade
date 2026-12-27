@@ -65,6 +65,8 @@ Todo golpe de ataque faz uma coisa própria com a bey que ele pega (D-253), como
 - Um castigo não emenda no outro: depois dele há 3,5 s de folga.
 - A CPU que lê bem levanta a guarda quando vê o golpe chegando e, presa, puxa para longe. Sem isso o castigo pesava igual para os dois e ler o outro deixava de compensar.
 - **Medido** (nível 4, 11 beys, todas contra todas): a rodada foi de 190 para 185 s só com os castigos, e nenhuma bey variou mais de 7 pontos de vitória. Com a guarda da CPU, 171 s, em amostra menor (330 partidas).
+- **Desenho em camadas:** a pele do elemento em volta da vítima (`CAPAS`), a marca no piso com o anel do impacto (`PISOS`) e as peças soltas (`DESENHOS`). A bey presa é desenhada de novo por cima (`beys-por-cima.js`), e a câmera abre e olha para cima quando ela sobe. Perto da lente as peças encolhem, para não tampar a luta.
+- **Notas (27/12/2026):** ChatGPT 7,8, depois média 8,0, com penas (7,5), prensa (7,5) e erupção (7,0) abaixo de 8; Gemini 5,7, 6,7 e 5,7 de novo, numa arena branca, onde o vento sumia e uma batida estragou a foto das penas. O que mais subiu a nota foi a marca no piso e a vítima desenhada por cima. Penas, prensa e erupção foram corrigidas depois da última nota do ChatGPT.
 - Números em `CASTIGO` (`src/sim/castigo.js`), textos em `src/content/castigos.js`, desenho em `src/render/castigo-3d.js`. Fotos: `npm run art:castigos [-- <castigo>]`, com o jogo no ar.
 
 ## Combos
