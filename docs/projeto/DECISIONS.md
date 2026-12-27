@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-221: a fera do tamanho do golpe
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); ajusta a D-137 e a D-188
+- Contexto: no plano aberto do golpe principal, a fera era menor que o tronco do blader e sumia dentro do efeito (O-54).
+- Decisão: enquanto dura o plano aberto, a fera de quem soltou o golpe cresce até quase o triplo e volta ao tamanho normal quando a câmera volta. Na luta, o tamanho é o de sempre. Não vale com movimento reduzido.
+- Consequências: `NO_GOLPE` em `src/render/batalha-3d.js`.
+
 ## D-220: o blader queima com o golpe principal
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário)

@@ -41,6 +41,7 @@ const SOBRE_A_BEY = 0.24; // m between the bey and the beast, where the light of
 const ENTRE_FERAS = 0.62; // m: the least room between the two beasts
 const suave = (v) => { const k = Math.min(1, Math.max(0, v)); return k * k * (3 - 2 * k); };
 const SUPERSONICO = 0.7; // m/s on the dish from which the shock wave shows
+const NO_GOLPE = 1.8; // in the wide shot of its main attack the beast is the size of the attack, not of the bey (O-54)
 const CRESCE = 0.25; // how much larger the beast gets in the special attack (D-137)
 const DENTRO = FORMA_ARENA.raio - 0.01; // m: how far from the middle the camera goes in the fight; beyond it, the wall of the dish covers the beys
 const BLADER_PERTO = 0.75; // m: a blader this close to the lens would cover the fight
@@ -976,7 +977,7 @@ export class Batalha3D extends Arena3D {
       const furia = b.effects.some((x) => x.fx === 'furia');
       e.furia = (e.furia ?? 0) + (Number(furia) - (e.furia ?? 0)) * (1 - Math.exp(-(furia ? 7 : 3) * dt));
       const chega = this.entradas?.[i]?.ativa && !this.movimentoReduzido ? this.entradas[i].cena : 0; // it comes in larger than it stays (D-196)
-      const alto = ALTURA_DA_FERA * (1 + CRESCE * Math.max(e.furia, chega) + (triunfa ? 0.9 * suave((this.final.t - 0.6) / 1.1) : 0));
+      const alto = ALTURA_DA_FERA * (1 + CRESCE * Math.max(e.furia, chega) + (triunfa ? 0.9 * suave((this.final.t - 0.6) / 1.1) : 0) + (state.ambiente?.slot === i && !this.movimentoReduzido ? NO_GOLPE * this.monstro.cena : 0));
       f.grupo.scale.setScalar(alto / f.altura);
       // From the bit chip to the shoulders of the beast.
       const luz = Math.min(1, e.nasce);
