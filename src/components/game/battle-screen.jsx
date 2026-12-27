@@ -1,6 +1,7 @@
 'use client';
 
 import { DUELO } from '@/sim/duelo';
+import { AMBIENTE } from '@/sim/ambiente';
 import { decisiva, VIRADA } from '@/sim/virada';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -80,6 +81,7 @@ function hudSnapshot(state) {
       superUsado: b.superUsed,
       laco: Boolean(b.laco),
       virada: b.virada > 0 ? b.virada / VIRADA.dura : 0,
+      ambiente: state.ambiente?.slot === b.slot ? { nome: AMBIENTE[state.ambiente.id]?.nome, resta: state.ambiente.t / state.ambiente.total } : null,
       suprema: state.suprema?.slot === b.slot ? state.suprema.t / state.suprema.total : 0,
       escudo: b.shield,
       escudoQuebrado: b.shieldBroken,

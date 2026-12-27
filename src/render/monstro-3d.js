@@ -50,6 +50,8 @@ void main(){vec2 q=vec2((u.x-.5)*2.,u.y);float ab=smoothstep(0.,.1,u.y);float d=
   float cor=smoothstep(.15,.06,d),nu=smoothstep(.06,.02,d);gl_FragColor=vec4(mix(mix(c1,c2,cor),c3,nu),clamp(smoothstep(.42,0.,d)*.6+cor,0.,1.)*forca);${FIM}`;
 
 const DETRITOS = 110;
+/** How much of a piece is left by how large it looks (size over distance): a rock beside the lens covered the beys and the panel (D-214). */
+export const cabeNaLente = (tamanho, longe) => Math.min(1, (0.075 * longe) / Math.max(1e-6, tamanho));
 const ESPINHOS = 26;
 const RAIOS = 8;
 
@@ -73,6 +75,7 @@ export class Monstro3D {
     this.espinhos = new InstancedMesh(new ConeGeometry(1, 1, 5).translate(0, 0.5, 0), new MeshStandardMaterial({ color: '#fff', roughness: 0.35, flatShading: true }), ESPINHOS);
     for (const m of [this.detritos, this.espinhos]) { m.frustumCulled = false; m.castShadow = true; this.grupo.add(m); }
     this.assinatura = new Assinatura3D(cena, altura);
+    this.longe = new Vector3();
     this.sorte = Array.from({ length: DETRITOS }, () => [Math.random(), Math.random(), Math.random(), Math.random()]);
     this.aux = new Object3D();
     this.q = new Quaternion();
@@ -152,9 +155,11 @@ export class Monstro3D {
       const y = (d + this.t * (0.1 + 0.16 * b) * (calmo ? 0.4 : 1)) % 1;
       const r = (base + (topo - base) * y ** 1.55) * (1.02 + 0.35 * c);
       const g = a * 6.283 + this.t * f.gira * 6.283 * (0.5 + 0.35 * b) * (calmo ? 0.3 : 1);
-      const s = (i % 9 ? 0.02 + 0.05 * b : 0.13 + 0.09 * b) * porte * Math.min(1, 8 * y) * Math.min(1, 6 * (1 - y));
+      let s = (i % 9 ? 0.02 + 0.05 * b : 0.13 + 0.09 * b) * porte * Math.min(1, 8 * y) * Math.min(1, 6 * (1 - y));
       this.aux.position.set(Math.cos(g) * r, y * alto, Math.sin(g) * r);
       this.aux.rotation.set(this.t * 3 * b + a * 6, this.t * 2 * c, d * 6);
+      this.longe.copy(this.aux.position).add(this.grupo.position);
+      s *= cabeNaLente(s, this.longe.distanceTo(camera.position));
       this.aux.scale.set(s, s * (0.35 + c), s * (0.6 + b));
       this.aux.updateMatrix();
       this.detritos.setMatrixAt(i, this.aux.matrix);

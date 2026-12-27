@@ -117,6 +117,7 @@ function Jogador({ i, p, b }) {
         <Barra nome={b?.cansada ? 'Sem fôlego: recue e respire' : 'Fôlego'} valor={b?.folego ?? 1} tipo={b?.cansada ? 'cansada' : 'folego'} />
         <Barra nome={(b?.embalo ?? 0) > 1 ? 'Embalo passou do ponto: mergulhe' : 'Embalo'} valor={b?.embalo ?? 0} tipo={(b?.embalo ?? 0) > 1 ? 'excesso' : 'embalo'} />
         {b ? <Estilo b={b} /> : null}
+        {b?.ambiente ? <p className="hud-ambiente"><i style={{ transform: `scaleX(${b.ambiente.resta})` }} /><b>Arena de {p.nome}</b><span>{b.ambiente.nome}</span></p> : null}
         {b?.engineGear ? <p className="hud-extra tabular-nums">Engine Gear {b.egCd > 0 ? `em ${Math.ceil(b.egCd)} s` : 'pronto'}</p> : null}
       </div>
     </div>

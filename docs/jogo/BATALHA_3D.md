@@ -159,7 +159,7 @@ As referências são o trauma ao quadrado e a pausa de 60 a 120 ms ([Godot Camer
 - **Penumbra (O-97):** o céu e os letreiros têm luz própria e não escurecem com as lâmpadas; uma cúpula escura (`penumbra`, raio 3,4 m) entre a arena e o lugar escurece os dois juntos.
 - **Chegada da fera:** `alturaLivre` testa se a grade da arena tapa a bey e sobe a câmera (O-95).
 - **Forma grande sobre ambiente de outra fera (O-96):** a antiga se apaga rápido e a nova ganha a tomada aberta; antes ela nascia sem as duas coisas.
-- O relógio do ambiente já existe no piso, em `mistura-3d.js` (`RELOGIO`): não criar outro na borda.
+- O relógio do ambiente já existe no piso, em `mistura-3d.js` (`RELOGIO`): não criar outro na borda. O tempo dele aparece no painel do dono (D-214), porque a borda quase sempre está fora da tela.
 - **Fusão enorme em três tempos:** cada elemento toma a sua metade, as frentes se chocam no meio com um clarão, e só então os braços se enrolam (O-57).
 - `livreAte` mede, com raios a partir do centro, até onde a lente vai em cada direção. Começando de fora, o raio nascia dentro da pedra e não a via. A mureta e a grade do prato não contam: no BEGA elas colavam a câmera. `ladoLivre` escolhe para a cena aberta o lado com folga dos dois lados.
 

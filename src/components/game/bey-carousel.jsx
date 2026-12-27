@@ -4,6 +4,7 @@ import { cn } from 'cn';
 import { beyImage, beyName } from '@/game/bey-options';
 import { RANDOM_BEY } from '@/game/select-state';
 import { roster } from '@/content/roster';
+import { IconeTipo } from './tipo-bey';
 
 // Arte da bey: foto do modelo 3D (D-133), sprite da ROM ampliado em pixel art ou a arte vetorial da pesquisa.
 export function BeyTop({ id, generated, romData, cards, size = 112, girando = true, className }) {
@@ -77,7 +78,7 @@ export function BeyCarousel({ ids, cursor, generated, romData, cards, jogador, p
       <p key={atual} className="sel-pop cartela text-center text-xl uppercase leading-tight">{beyName(atual, generated, romData)}</p>
       <p className="text-sm font-semibold text-texto-2">
         {trio ? 'Três beys prontas' : emprestada ? `Emprestada de ${emprestada}` : atual === RANDOM_BEY ? `Sorteia uma das ${reais}` : n > 1 ? `${cursor + 1} de ${reais}` : 'Única bey'}
-        {tipo ? ` · ${ROTULO_TIPO[tipo] ?? tipo}` : ''}
+        {tipo ? <> · <span className="inline-block align-[-3px]" aria-hidden="true"><IconeTipo tipo={tipo} /></span> {ROTULO_TIPO[tipo] ?? tipo}</> : null}
       </p>
     </div>
   );

@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-214: o dono da arena aparece no painel
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); completa a D-198
+- Contexto: o relógio do ambiente ficava só na borda da arena, e ninguém o entendia (O-45, O-102). Testado com o rosto do dono na ponta do anel, o motivo apareceu: na câmera de luta a borda quase sempre está fora da tela.
+- Decisão: uma tarja sob os dados do dono diz "Arena de Tala", o nome do ambiente e se esvazia com o tempo. A borda continua acesa, agora sobre um trilho escuro, para as tomadas abertas. O rosto na borda foi descartado. Pedra do ambiente encolhe perto da lente: o raio dela fica perto de 9% da altura da tela, no máximo.
+- Consequências: `hud-ambiente` em `battle-hud.jsx`, `cabeNaLente` em `src/render/monstro-3d.js`. O ícone do tipo (D-189) entrou também na ficha e no carrossel da seleção.
+
 ## D-213: cada fera tem as suas manias
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); completa a D-203

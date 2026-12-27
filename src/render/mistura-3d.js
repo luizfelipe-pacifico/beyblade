@@ -18,9 +18,12 @@ const PISO = `uniform float fase,vem,enrola;void main(){float r=length(vL.xy),a=
 const COLUNA = `uniform float fase,vem,enrola;void main(){float a=u.x*6.2832-1.5708,r=u.y,rr=1.;${BRACO}vec4 m=materia(vec2(cos(a)*2.+sin(a),u.y*5.-t*3.),1.);
   gl_FragColor=vec4(mix(m.rgb,c3,toque*.7),max(m.a,.5)*max(braco*.8,toque)*smoothstep(1.,.5,u.y)*smoothstep(0.,.05,u.y)*forca);${FIM}`;
 
-// The edge of the dish shines with the colour of who owns the arena and goes out around it like a clock (O-45).
+// The edge of the dish shines with the colour of who owns the arena and goes out around it like a clock (O-45). Under it, a dark
+// track shows the whole turn, so what is gone reads as time that passed, on ice as well (O-102). The rim is
+// often out of the picture: the panel of the owner says the same.
 const RELOGIO = `uniform float resto;void main(){float r=length(vL.xy),a=atan(vL.x,vL.y)/6.2832;a=a<0.?a+1.:a;float k=step(a,resto);float ponta=smoothstep(.02,.0,abs(a-resto));float f=fbm(vec2(a*40.,r*9.-t*3.));
-  gl_FragColor=vec4(mix(mix(c2,c3,f),vec3(1.),ponta),(k*(.65+.35*f)+ponta)*smoothstep(.9,.93,r)*smoothstep(1.,.97,r)*forca);${FIM}`;
+  float trilho=smoothstep(.88,.89,r)*smoothstep(1.,.99,r),aceso=max(k,ponta)*smoothstep(.9,.92,r)*smoothstep(.985,.965,r);
+  gl_FragColor=vec4(mix(vec3(.02,.025,.05),mix(mix(c2,c3,f*.6),vec3(1.),ponta),aceso),trilho*mix(.62,1.,aceso)*forca);${FIM}`;
 
 const RAIO = 1.35 * E; // m, of the enormous one
 

@@ -1,6 +1,7 @@
 import { cn } from 'cn';
 import { TrianguloTipos } from './triangulo-tipos';
 import { ROTULO_TIPO } from './bey-carousel';
+import { IconeTipo } from './tipo-bey';
 
 const BARRAS = [['ataque', 'Ataque'], ['defesa', 'Defesa'], ['stamina', 'Resistência'], ['velocidade', 'Velocidade']];
 
@@ -12,7 +13,7 @@ export function FichaBlader({ blader, bey, cor, direita }) {
       <div className="grid min-w-0 gap-2">
       <p key={blader?.slug ?? 'aleatorio'} className="sel-pop cartela text-[clamp(1.5rem,2.6vw,2.25rem)] uppercase leading-none">{blader?.nome ?? 'Aleatório'}</p>
       <p className="text-base font-extrabold leading-tight">
-        {blader ? (bey ? <>{bey.nome} <span className="text-texto-2">· {ROTULO_TIPO[bey.tipo] ?? bey.tipo}</span></> : 'Bey sorteada') : 'O sorteio escolhe o blader'}
+        {blader ? (bey ? <>{bey.nome} <span className="whitespace-nowrap text-texto-2">· <span className="inline-block align-[-3px]" aria-hidden="true"><IconeTipo tipo={bey.tipo} /></span> {ROTULO_TIPO[bey.tipo] ?? bey.tipo}</span></> : 'Bey sorteada') : 'O sorteio escolhe o blader'}
       </p>
       </div>
       <TrianguloTipos atributos={bey?.atributos} cor={cor} />
