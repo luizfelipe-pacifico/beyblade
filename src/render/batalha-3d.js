@@ -11,7 +11,7 @@ import { FERAS_3D, pastasDasFeras } from '../content/feras-3d.js';
 import { cameraDoFim, FIM, planoDoFim } from '../content/palco-menu.js';
 import { CLIPES } from '../content/personagens-3d.js';
 import { colors } from '../design/tokens.js';
-import { CAMERA, criarCamera, moverCamera, passarPalco } from '../game/camera-batalha.js';
+import { CAMERA, criarCamera, moverCamera, passarPalco, tapaALente } from '../game/camera-batalha.js';
 import { criarDiretor, humorDaLente, passarDiretor, pedirPlano, PLANOS, quadroDoPlano } from '../game/planos.js';
 import { DT, PHYSICS } from '../sim/constants.js';
 import { LAUNCH } from '../sim/launch.js';
@@ -942,9 +942,10 @@ export class Batalha3D extends Arena3D {
     if (vem >= 0 && !cena) { // the arrival of the beast, from the floor to the sky (D-196)
       const e = this.entradas[vem];
       const { pos } = this.pes[vem];
-      const az = Math.atan2(de.x - pos.x, de.z - pos.z) + 0.25 * e.t;
-      camera.position.lerp(new Vector3(pos.x + Math.sin(az) * this.livreAte(az, 4.4), this.altura + 0.5, pos.z + Math.cos(az) * this.livreAte(az, 4.4)), e.cena);
-      this.olhar.lerp(new Vector3(pos.x, this.altura + 1.5, pos.z), e.cena);
+      if (this.azEntra === undefined || e.cena < 0.05) this.azEntra = this.ladoLivre(Math.atan2(de.x - pos.x, de.z - pos.z)); // next to a rock the lens came too close and cut the head
+      const az = this.azEntra + 0.12 * e.t;
+      camera.position.lerp(new Vector3(pos.x + Math.sin(az) * this.livreAte(az, 3.3), this.altura + 0.72, pos.z + Math.cos(az) * this.livreAte(az, 3.3)), e.cena);
+      this.olhar.lerp(new Vector3(pos.x, this.altura + 1.15, pos.z), e.cena);
       q.fov += (62 - q.fov) * e.cena;
     }
     if (this.solidas?.ativa) this.tomada = null; // a shot that was going on would stay over the duel
@@ -982,7 +983,7 @@ export class Batalha3D extends Arena3D {
     camera.rotateZ(virar + this.rola);
     camera.updateMatrixWorld();
     const tapa = (this.solidas?.suprema ?? 0) > 0.5 ? 1.9 : BLADER_PERTO; // from far, a blader with the back to the lens would cover the beast
-    for (const b of this.bladers) b.modelo.visible = state.phase === 'launch' || Math.hypot(b.modelo.position.x - camera.position.x, b.modelo.position.z - camera.position.z) > tapa;
+    for (const b of this.bladers) b.modelo.visible = state.phase === 'launch' || !tapaALente(b.modelo.position, camera.position, this.olhar, { perto: tapa, feras: Boolean(this.solidas?.ativa) || this.tomada?.tipo === 'feras' });
     // Held by the rails, the camera may be too close: the lens opens until the two beys are in the picture.
     let abre = 1;
     if (state.phase !== 'launch') {

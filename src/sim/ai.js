@@ -73,6 +73,14 @@ function escolherNoDuelo(eu, ele, n, rnd) {
   return sorteia(HABITO[eu.tipo]);
 }
 
+// Perto da borda, a esquiva não aponta para fora: a CPU saiu sozinha da arena (O-51). No meio, ela escolhe como quiser.
+export function praDentro(eu, d) {
+  const r = Math.hypot(eu.x, eu.y);
+  if (r < 0.62 * R) return d;
+  const [nx, ny] = [eu.x / r, eu.y / r];
+  const fora = d.x * nx + d.y * ny;
+  return fora < -0.2 ? d : norm(d.x - nx * (fora + 0.5), d.y - ny * (fora + 0.5));
+}
 const frame = (held = {}, move = { x: 0, y: 0 }, pressed = {}) => ({ move, held: { ...VAZIO, ...held }, pressed });
 const norm = (x, y) => {
   const m = Math.hypot(x, y) || 1;
@@ -294,9 +302,9 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
     if (state.chocou) ultimoChoque = t;
     if (state.phaseTicks < 2) ultimoChoque = t;
     if (eu.monta) return frame({}, { x: eu.dir, y: 0 }); // em cima: fica
-    if (ele.monta && !plano.length && rnd() < 0.09 * n.leitura) { decidir(t, 'livrar-se', 'a outra está em cima'); plano = [frame({ dodge: true }, { x: 1, y: 0 }), frame()]; }
+    if (ele.monta && !plano.length && rnd() < 0.09 * n.leitura) { decidir(t, 'livrar-se', 'a outra está em cima'); plano = [frame({ dodge: true }, praDentro(eu, { x: 1, y: 0 })), frame()]; }
     if (ele.voo && ele.voo.fase !== 'cai' && ele.voo.t > 0.6 && rnd() < 0.5 + 0.5 * n.leitura) return frame({}, norm(eu.x - ele.voo.x - eu.x * 0.3, eu.y - ele.voo.y - eu.y * 0.3)); // foge da marca
-    if (ele.voo?.fase === 'cai' && ele.voo.t < 0.04 && eu.dodgeCd <= 0 && rnd() < 0.55 * n.leitura) plano = [frame({ dodge: true }, { x: 1, y: 0 }), frame()];
+    if (ele.voo?.fase === 'cai' && ele.voo.t < 0.04 && eu.dodgeCd <= 0 && rnd() < 0.55 * n.leitura) plano = [frame({ dodge: true }, praDentro(eu, { x: 1, y: 0 })), frame()];
     if (state.phaseTicks < 2) jaSoltou = false;
     if (eu.effects.some((e) => e.fx === 'fera')) jaSoltou = true;
 
@@ -344,7 +352,7 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
         plano = [...Array.from({ length: 16 }, () => frame({ defend: true })), frame()];
       } else if (eu.dodgeCd <= 0) {
         decidir(t, 'esquivar', 'deixar a investida passar no vazio');
-        plano = [frame({ dodge: true }, norm(-dy, dx)), frame()];
+        plano = [frame({ dodge: true }, praDentro(eu, norm(-dy, dx))), frame()];
       }
       if (plano.length) return plano.shift();
     }
@@ -470,13 +478,13 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
         decidir(t, 'defender', `investida do oponente a ${Math.round(dist)} mm, escudo em ${Math.round(eu.shield * 100)}%`);
       } else if (ameaca && (eu.shieldBroken || eu.shield <= 0.3) && eu.dodgeCd <= 0 && rnd() < n.defesa) {
         decidir(t, 'esquivar', 'investida chegando e escudo quebrado');
-        plano = [frame({ dodge: true }, norm(-dy, dx)), frame()];
+        plano = [frame({ dodge: true }, praDentro(eu, norm(-dy, dx))), frame()];
         return plano.shift();
       } else if (respirando) {
         decidir(t, 'respirar', `fôlego em ${Math.round(eu.folego * 100)}%`);
       } else if (eu.tipo === 'stamina' && dist < ALCANCE.esquiva && eu.dodgeCd <= 0 && ele.dashCd <= 0 && rnd() < 0.12 * n.defesa) {
         decidir(t, 'esquivar', 'resistência foge do contato');
-        plano = [frame({ dodge: true }, norm(-dy, dx)), frame()];
+        plano = [frame({ dodge: true }, praDentro(eu, norm(-dy, dx))), frame()];
         return plano.shift();
       } else if (eu.tipo === 'attack' && eu.embalo.valor < 1 && (intencao === 'embalar' ? t < embalaAte : t > embalaAte + 5 && rnd() < 0.35 * n.ousadia)) {
         // No máximo 5 s seguidos: correr em volta o tempo todo entrega a luta (D-142).

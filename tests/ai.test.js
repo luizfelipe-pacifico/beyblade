@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createMatch, stepMatch, NEUTRAL_INPUT } from '../src/sim/match.js';
-import { createCpu } from '../src/sim/ai.js';
+import { createCpu, praDentro } from '../src/sim/ai.js';
 import { ESTRATEGIA } from '../src/sim/constants.js';
 
 // IA da CPU (D-051).
@@ -111,4 +111,13 @@ test('a good CPU mixes its attacks instead of repeating a stale one', () => {
     manjados += eventos.filter((e) => e.type === 'manjado' && (e.acao === 'rapida' || e.acao === 'cheia')).length;
   }
   assert.ok(ataques > 60 && manjados / ataques < 0.4, `${manjados} de ${ataques}`);
+});
+
+// Regressão (O-51): na frente no placar, a CPU esquivou para fora da arena sozinha.
+test('near the rim the dodge of the CPU never points outside', () => {
+  for (let a = 0; a < 6.28; a += 0.3) for (let g = 0; g < 6.28; g += 0.3) {
+    const eu = { x: Math.cos(a) * 700, y: Math.sin(a) * 700 };
+    const d = praDentro(eu, { x: Math.cos(g), y: Math.sin(g) });
+    assert.ok(d.x * eu.x + d.y * eu.y < 0);
+  }
 });

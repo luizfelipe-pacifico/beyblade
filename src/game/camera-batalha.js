@@ -73,3 +73,16 @@ export function comandoNaArena(move, azimute) {
   const f = frenteDe(azimute);
   return { x: -f.z * move.x - f.x * move.y, y: f.x * move.x - f.z * move.y };
 }
+
+// Does a blader stand in the way of the shot? Too close, between the lens and what it looks at (O-92), or right behind the two
+// beasts, where the head of one is read against the blader (O-72, O-80).
+export function tapaALente(b, lente, alvo, { perto = 0.75, feras = false } = {}) {
+  const [ux, uz] = [b.x - lente.x, b.z - lente.z];
+  if (Math.hypot(ux, uz) <= perto) return true;
+  const [vx, vz] = [alvo.x - lente.x, alvo.z - lente.z];
+  const longe = Math.hypot(vx, vz) || 1;
+  const frente = (ux * vx + uz * vz) / longe;
+  const lado = Math.abs(ux * vz - uz * vx) / longe;
+  if (frente <= 0) return false;
+  return frente < longe ? lado < 0.5 : feras && lado / frente < 0.14;
+}

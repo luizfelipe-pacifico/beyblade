@@ -152,6 +152,7 @@ As referências são o trauma ao quadrado e a pausa de 60 a 120 ms ([Godot Camer
 - `zona-3d.js` desenha o círculo no piso curvo: linha branca com fundo escuro, para aparecer em qualquer arena; pisca nos 2 s finais e estoura na cor de quem tomou. A câmera inclui a zona no quadro e abre a lente até ela caber.
 - O muro do ringue só mostra a metade de trás: a da frente virava névoa sobre as beys.
 - A luz que cai na virada de fase e no ringue precisa baixar também `scene.environmentIntensity`; só com sol e céu, ninguém via (O-77).
+- `tapaALente` (`src/game/camera-batalha.js`) esconde o blader que está entre a lente e a ação, ou bem atrás das feras no duelo e no plano das duas (O-72, O-80, O-92).
 - `livreAte` mede, com raios a partir do centro, até onde a lente vai em cada direção. Começando de fora, o raio nascia dentro da pedra e não a via. A mureta e a grade do prato não contam: no BEGA elas colavam a câmera. `ladoLivre` escolhe para a cena aberta o lado com folga dos dois lados.
 
 ## Falta

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CAMERA, comandoNaArena, criarCamera, frenteDe, moverCamera, passarPalco } from '../src/game/camera-batalha.js';
+import { CAMERA, comandoNaArena, criarCamera, frenteDe, moverCamera, passarPalco, tapaALente } from '../src/game/camera-batalha.js';
 
 const perto = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) < e, `${a} ≠ ${b}`);
 
@@ -74,4 +74,15 @@ test('with the beast out the camera stays close and only opens for the main spec
   assert.ok(anda(1.5) < 0.05, 'e volta para o close');
   const longe = (fera) => { const c = criarCamera({ perseguir: true }); let q; for (let i = 0; i < 300; i++) q = moverCamera(c, { x: -0.1, z: 0 }, { x: 0.1, z: 0 }, 1 / 60, { fera }); return Math.hypot(q.de.x - q.para.x, q.de.y, q.de.z); };
   assert.ok(longe(0) < 0.55 && longe(1) > 1.2);
+});
+
+// Regressão (O-92, O-80): o blader de costas tapava a arena na chegada da fera, e o do fundo cobria a cabeça dela no duelo.
+test('a blader between the lens and the action, or right behind the beasts, goes out of the shot', () => {
+  const [lente, alvo] = [{ x: 0, z: 4 }, { x: 0, z: 0 }];
+  assert.ok(tapaALente({ x: 0.2, z: 2 }, lente, alvo), 'no meio do caminho');
+  assert.ok(!tapaALente({ x: 1.6, z: 0 }, lente, alvo), 'ao lado, fica');
+  assert.ok(!tapaALente({ x: 0.1, z: -2 }, lente, alvo), 'no fundo, fica');
+  assert.ok(tapaALente({ x: 0.1, z: -2 }, lente, alvo, { feras: true }), 'atrás das feras, sai');
+  assert.ok(!tapaALente({ x: 1.6, z: -2 }, lente, alvo, { feras: true }));
+  assert.ok(!tapaALente({ x: 0, z: 6 }, lente, alvo), 'atrás da câmera não importa');
 });
