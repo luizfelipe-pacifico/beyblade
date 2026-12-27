@@ -184,6 +184,10 @@ body:has(.anuncio-da-luta) .hud-aviso { top: calc(17vh + 5.6rem); } /* dois avis
 .hud-aviso[data-tom='lembrete'] .cartela { color: #ff8a5c; font-size: 1.3rem; }
 @keyframes hud-aviso { from { opacity: 0; scale: 1.35; } }
 @media (prefers-reduced-motion: reduce) { .hud-aviso { animation: none; } }
+/* Última chance de quem está perdendo (D-206): a barra de giro pulsa em vermelho enquanto ela vale. */
+.hud-jogador[data-virada] .hud-dados { animation: hud-virada 0.42s ease-in-out infinite alternate; }
+@keyframes hud-virada { to { filter: drop-shadow(0 0 10px #ff3b2f) brightness(1.35); } }
+@media (prefers-reduced-motion: reduce) { .hud-jogador[data-virada] .hud-dados { animation: none; outline: 3px solid #ff3b2f; } }
 /* Guarda aberta: o retrato avisa quem está para levar a pancada (D-142). */
 .hud-jogador[data-exposta] .hud-retrato { animation: hud-exposta 0.18s steps(2) infinite; }
 @keyframes hud-exposta { 50% { filter: brightness(1.7) saturate(1.6); transform: translateX(3px); } }
@@ -331,6 +335,12 @@ body:has(.anuncio-da-luta) .hud-aviso { top: calc(17vh + 5.6rem); } /* dois avis
 .duelo-placar b { color: #ffd83a; font-weight: inherit; }
 .duelo-placar span:first-child { text-align: right; }
 .duelo-placar span:last-child { text-align: left; }
+.duelo-pontos { display: inline-flex; gap: 0.35rem; margin: 0 0.7rem; }
+.duelo-pontos i { width: 0.85rem; height: 0.85rem; rotate: 45deg; border: 2px solid #fff; }
+.duelo-pontos i[data-cheia='true'] { background: #ffd83a; border-color: #ffd83a; }
+.duelo-fez { position: relative; }
+.duelo-fez small { display: block; font-size: 0.8rem; text-transform: none; }
+.duelo-fez em { position: absolute; inset: 0; margin: auto; width: fit-content; height: fit-content; padding: 0 0.6rem; font-style: normal; font-size: 1.3rem; color: #ffd83a; background: rgb(8 12 30); }
 .duelo ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
 .duelo li { display: grid; justify-items: center; font-weight: 800; }
 .duelo small { font-size: 0.85rem; font-weight: 600; opacity: 0.85; }
@@ -341,7 +351,7 @@ body:has(.anuncio-da-luta) .hud-aviso { top: calc(17vh + 5.6rem); } /* dois avis
 .duelo-fez span { opacity: 0.5; }
 .duelo-fez [data-ganhou='true'] { opacity: 1; color: #ffd83a; }
 /* No duelo, o painel e as faixas do resto saem da frente. */
-.hud:has(.duelo) :is(.hud-comandos, .hud-fera, .combo), body:has(.duelo) :is(.hud-aviso, .anuncio-da-luta) { visibility: hidden; }
+.hud:has(.duelo) :is(.hud-comandos, .hud-fera, .combo), body:has(.duelo) :is(.hud-aviso, .anuncio-da-luta, .golpe) { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .duelo { animation: none; } }
 .hud-fera[data-suprema='true'] .hud-fera-texto b { color: #ffd83a; }
 .hud-fera[data-suprema='true'] .hud-anel { animation: hud-suprema 0.7s ease-in-out infinite alternate; }

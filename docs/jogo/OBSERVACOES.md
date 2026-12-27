@@ -244,11 +244,11 @@ Os números de giro são de um caso cada (dois na Tempestade) e incluem choques 
 | Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
 | O-44 | alta | erro | O aviso do ambiente fica escondido atrás do vídeo: quem joga nunca lê o que mudou nem como responder | 6 de 6 casos: texto some 4,2 a 4,3 s antes de o vídeo acabar | Mostrar ao voltar para a luta, com a resposta (`sai`) para quem sofre: "Não pare de correr!" | **feita**: na partida 17 o aviso aparece ao voltar do vídeo e fica cerca de 2,5 s, com a resposta ("Lee: mudar de lugar antes do trovão") |
-| O-45 | alta | visual | Não há sinal de que o ambiente está ativo, de quem é e quando acaba | partidas 10 a 13 | A borda da arena acende na cor do dono e apaga em volta, como relógio de 9 s. Ícone pequeno no painel de quem sofre | aberta |
+| O-45 | alta | visual | Não há sinal de que o ambiente está ativo, de quem é e quando acaba | partidas 10 a 13 | A borda da arena acende na cor do dono e apaga em volta, como relógio de 9 s. Ícone pequeno no painel de quem sofre | em parte: na rodada 5 o Chão em brasa toma o piso e as paredes, então se vê que está ativo; continua sem dono e sem relógio |
 | O-46 | alta | visual | O nome cobre o melhor quadro: "DRAGOON!" tapa o rasgo no céu, e a faixa do golpe ("GALAXY STORM!", "BLAZING GIGS!", "STROBLITZ ATTACK!") atravessa o funil de lado a lado | 9 (relógio 355 e 350), 11 (389), 12 (388) | Nome embaixo, no terço inferior, menor e por 1 s, ou só depois do primeiro impacto | em parte: o nome do golpe principal foi para o terço de baixo e ficou bom; o nome da fera e o da fusão enorme seguem em cima da cena |
 | O-47 | alta | visual | No ambiente da Dragoon a câmera volta aberta e as beys quase somem | 10 (relógio 387 a 382) | Voltar para perto em até 1 s depois do funil, e baixar o brilho na bey dona | aberta |
 | O-48 | média | estratégia | A Tempestade não acerta ninguém: o raio só pega quem anda devagar, e a CPU nunca para | 9 raios, 0 acertos na partida 13 | Raio marcado no piso onde o outro vai estar, com 0,6 s para mudar de rumo (o código mudou às 23:28: conferir) | sem prova: na rodada 4 houve Tempestade na partida 17, mas a medição não separou o raio dos outros golpes |
-| O-49 | média | visual | A parede de fogo da Dranzer parece madeira ou panqueca: faixas lisas, sem língua de fogo nem brilho | 11 (relógio 389 e 386) | Bordas rasgadas subindo, miolo claro, fumaça escura no topo, e o piso com rachaduras acesas | não vista na rodada 4 (não houve Dranzer) |
+| O-49 | média | visual | A parede de fogo da Dranzer parece madeira ou panqueca: faixas lisas, sem língua de fogo nem brilho | 11 (relógio 389 e 386) | Bordas rasgadas subindo, miolo claro, fumaça escura no topo, e o piso com rachaduras acesas | em parte: a parede baixa de fogo ganhou línguas e ficou boa (partida 20, relógio 365 e 265); o funil do golpe principal ainda tem faixas lisas de madeira envernizada (396) |
 | O-50 | média | estratégia | Todas as 4 rodadas inteiras acabaram fora, e o Ray caiu com 71% de giro aos 69 s, antes de qualquer fera | tabela de medidas, e mais as 2 da partida 14; com a rodada 2, 10 de 11 | Acima de 50% de giro, a borda devolver a bey tonta em vez de deixar sair, salvo golpe principal | aberta: na rodada 4, 3 de 3 rodadas inteiras acabaram fora, e o Daichi caiu na frente, com 0,63 × 0,50 |
 | O-51 | média | estratégia | O Bryan, na frente (0,60 × 0,55), esquivou para fora da arena sozinho durante a Era do gelo | partida 12: esquiva 3 quadros antes da saída | A CPU não esquivar na direção da borda, ainda mais no gelo | aberta |
 | O-52 | baixa | visual | Uma bey fica embaixo do painel ou do relógio quando se afasta | 9 (relógio 472, Dragoon sob o painel do Tyson; 403, sob o relógio) | A câmera tratar a faixa de cima como fora do quadro | aberta |
@@ -322,9 +322,9 @@ Visto na folha de `/design-system/feras-movimento`, em quadros parados e de lado
 
 | Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| O-53 | alta | visual | A fera se mexe, mas a câmera mostra só as pernas: o melhor golpe dela acontece fora do quadro | partida 18: cabeça na tela em 36 a 42% do tempo e em 4 de cada 10 golpes; 17 (relógio 359), 18 (392) | No golpe de fera em choque forte, corte de 0,6 a 0,8 s de lado e baixo, com as duas inteiras. No resto, fera menor e atrás da bey | feita: duelo, supremo e o plano `feras` nos choques fortes |
+| O-53 | alta | visual | A fera se mexe, mas a câmera mostra só as pernas: o melhor golpe dela acontece fora do quadro | partida 18: cabeça na tela em 36 a 42% do tempo e em 4 de cada 10 golpes; 17 (relógio 359), 18 (392) | No golpe de fera em choque forte, corte de 0,6 a 0,8 s de lado e baixo, com as duas inteiras. No resto, fera menor e atrás da bey | feita no duelo (cabeças na tela em 94 a 100% do tempo) e no supremo (93%). Fora deles, nas partidas 19 e 20, a cabeça ficou na tela de 16 a 55% do tempo |
 | O-54 | alta | visual | Quando a câmera abre, a fera é menor que o tronco de um blader e some dentro do funil | 16 (427 e 402), 17 (413), 18 (410, 409 e 399) | Na chegada e no golpe principal, fera com 2 a 3 vezes a altura do blader | aberta |
-| O-55 | alta | visual | As duas feras não brigam entre si: cada uma bate olhando para a frente, e de perto viram duas cores transparentes misturadas | 17 (362 e 359), 18 (392) | Golpe em par: uma ataca e a outra apara, desvia ou cai para trás. Na disputa de força, se agarram. Contorno mais firme em quem ataca | feita (D-204) |
+| O-55 | alta | visual | As duas feras não brigam entre si: cada uma bate olhando para a frente, e de perto viram duas cores transparentes misturadas | 17 (362 e 359), 18 (392) | Golpe em par: uma ataca e a outra apara, desvia ou cai para trás. Na disputa de força, se agarram. Contorno mais firme em quem ataca | **feita** e conferida: três duelos, sem uma fera atravessar a outra. No supremo ainda se atravessam (ver O-65) |
 | O-56 | alta | estratégia | Vídeo, fusão enorme e outro vídeo saem quase juntos | 17: golpe do Ray, fusão 3,4 s depois e golpe do Lee 0,9 s depois dela | Depois de uma fusão enorme, 8 a 10 s sem golpe principal. Quem já viu o vídeo na rodada vê a versão curta | feita: 9 s sem golpe principal depois da fusão enorme; a CPU espera 8 s com a fera |
 | O-57 | média | visual | A fusão enorme tem uma cor só: não se vê o elemento de cada um | 16 (369), 17 (376), 18 (395) | Metade da arena de cada cor por 0,5 s, as duas ondas se chocam no meio e só então nasce a mistura | aberta |
 | O-58 | média | visual | As misturas pequenas não se notam e não dizem o que fizeram | 15 (1ª batida), 16 (472 e 455) | Menos e mais claras: só em choque forte, com contorno e um sinal curto na bey atingida. Em batida fraca, só faísca de duas cores | aberta |
@@ -347,3 +347,71 @@ Visto na folha de `/design-system/feras-movimento`, em quadros parados e de lado
 - O nome do golpe principal no terço de baixo ("KING OF DARKNESS!", "GATLING CLAW!").
 - A chegada do Griffolyon, com o céu rasgado, e o corpo novo das feras.
 - A queda da bey na partida 18.
+
+## Rodada de observação 5 (2026-12-27, 0h26 às 0h48)
+
+Foco: duelo das feras (D-204) e modo supremo (D-205). `auto=1`, nível 4. As partidas 19 a 21 são naturais. Nas 22 a 24 a barra foi enchida pelo console da página; nas 22 e 23 o laço também foi dado, e na 24 a espera entre duelos foi zerada. Elas servem para ver o desenho e contar golpes do supremo, não para medir ritmo nem equilíbrio.
+
+| Partida | Quem | Arena | O que houve |
+| --- | --- | --- | --- |
+| 19 | Kai (Black Dranzer) × Bryan (Falborg 2) | Terraço Blade Sharks | 1 duelo e 1 supremo do Bryan; Kai fora aos 170 s, com 0,17 × 0,66 |
+| 20 | Tala (Wolborg 4) × Kai (Dranzer G) | Arena Champions | Nenhum duelo e nenhum supremo em 240 s; não vista até o fim |
+| 21 | Ray × Max | Torres da China | 1 duelo, laço do Ray sem uso; Ray fora aos 191 s, com 0,37 × 0,34 |
+| 22 (forçada) | Daichi × Brooklyn | Arena Champions | 2 supremos, o segundo visto só no começo |
+| 23 (forçada) | Lee × Max | Lago Baikal | 2 supremos, o segundo quase até o fim |
+| 24 (forçada) | Ray × Lee | Praia de treino | 1 duelo e 1 supremo |
+
+### Medidas
+
+| Medida | Resultado |
+| --- | --- |
+| Duração do duelo | de 4,6 a 4,7 s nos 3, sempre com três trocas |
+| Cabeças na tela no duelo | 94 a 100% do tempo |
+| Menor distância entre as feras no duelo | de 0,77 a 0,95 m; nas fotos, nenhuma atravessou a outra |
+| Trocas em que os dois fizeram o mesmo | 4 de 9; em 2 delas houve ponto mesmo assim, pela força, e em 2 ninguém levou |
+| Duração do supremo | de 9,3 a 11 s nos 4 vistos inteiros |
+| Golpes do supremo que pegaram | 9 de 22 (41%); por supremo, de 1 em 4 a 3 em 4 |
+| Onda da chegada que pegou | 4 de 6 |
+| Giro que a vítima perdeu durante o supremo | de 13 a 21 pontos nos 4 vistos inteiros, somando tudo o que aconteceu junto |
+| Reação de quem foge (tirou tempo da fera) | 5 vezes em 6 supremos |
+| Golpe principal de alguém no meio do supremo | 4 de 6 |
+| Marca no chão dentro do quadro | 100% das medições, mas nem sempre visível |
+
+### Respostas
+
+1. **O duelo se entende?** Sim, é o melhor momento do jogo hoje. As duas aparecem inteiras, de lado, e o painel acende quem ganhou. Falta o porquê: com "Ataque" dos dois lados, um acende sem explicação, e "Defesa" contra "Defesa" apaga os dois sem dizer "Empate" e sem movimento.
+2. **Feras inteiras, sem se atravessar?** No duelo, sim. No supremo, não: o espírito do outro passa por dentro da fera sólida.
+3. **A câmera entra e sai bem?** No duelo, sim. No supremo ela gira depressa demais e põe um blader de costas na frente da luta. Em 2 s de luta, o Max apareceu à esquerda, no meio e à direita (partida 23, relógio 449 a 447).
+4. **O supremo é justo para quem foge?** Pelos números, sim: 6 de cada 10 golpes erram. O problema é a soma: na partida 19 vieram duelo, supremo, golpe principal, ambiente, funil e fusão em 10,9 s de luta. Só durante o supremo, de 11 s, o Kai caiu de 0,54 para 0,33 de giro.
+5. **A marca se vê em toda arena?** Não. Boa no gelo e no verde. Quase invisível no piso vermelho da Champions. Coberta pelo funil na 19, pelo corpo da fera e pelos bladers na 23. Bege e piscina não foram vistas.
+6. **O que cansa?** A câmera girando no supremo, e tudo junto depois do duelo.
+
+### Demandas
+
+| Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
+| --- | --- | --- | --- | --- | --- | --- |
+| O-63 | alta | erro | Com água no piso, a fera perto da câmera vira um buraco: a silhueta mostra o piso bege no lugar da água | 21 (relógio 367, 346, 345 e 316) | Parece ser a malha só de profundidade da fera, em `fera-viva.js`, que continua tapando a água quando a fera some de perto. Desligar essa malha quando a fera está quase transparente | feita |
+| O-64 | alta | estratégia | Golpe principal, com vídeo e funil, sai no meio do supremo e esconde a fera sólida | 4 de 6 supremos; partida 19 (362 a 359), 23 (470) | Durante o supremo, nenhum golpe principal nem fusão enorme, dos dois lados. A O-56 cobre a fusão, não este caso | feita |
+| O-65 | alta | visual | No supremo a câmera gira depressa, um blader tapa a luta e as feras se atravessam | 22 (472), 23 (475 e 449 a 447) | Câmera de um lado só, com giro bem lento; blader na frente some ou sai do quadro; o espírito do outro fica menor e afastado | feita: giro da câmera 85% mais lento e blader perto da lente some |
+| O-66 | alta | visual | A marca do golpe some no piso vermelho e atrás da fera, dos bladers e do funil | 22 (475), 19 (362), 23 (475) | Aro branco com contorno escuro, miolo da cor da fera, desenhado por cima de tudo | feita |
+| O-67 | alta | estratégia | Quem ganhou o laço pode não usar: o Ray venceu o duelo e perdeu a rodada 45 s depois, sem soltar o supremo | 21: laço no relógio 337, saída no 293, com "Supremo pronto" aceso no 316 | A CPU soltar em até 5 s, ou guardar para virar o jogo. O laço não sumir junto com a fera | feita |
+| O-68 | média | visual | O nome do poder cobre o painel do duelo, justo na hora de escolher | 19 (relógio 370 a 368: "EXPLOSÃO NEGRA!" e "FUMAÇA FRIA!") | Nenhum nome de poder durante o duelo, e poder já solto congela até acabar | feita |
+| O-69 | média | visual | O zero do placar parece a letra O: lê-se "KAIO" e "O BRYAN" | 19 (370 a 368), 24 (470 a 468) | Três marcas que acendem no lugar do número | feita |
+| O-70 | média | visual | O empate do duelo não acontece: as feras ficam paradas e os dois nomes apagam | 24 (469 e 468) | Mostrar "Empate!" e um gesto: cabeçada, garras travadas ou as duas rondando. Quando a força decide, escrever "Mais giro" ou "Mais fôlego" | feita |
+| O-71 | baixa | estratégia | O duelo pode não vir nunca, mesmo com partida longa | 20: nenhum em 240 s | Se as duas feras já lutam há 15 s sem duelo, aceitar um choque mais fraco | feita: depois de 15 s, choque mais fraco |
+| O-72 | baixa | visual | O dono do duelo no fundo é um blader só, bem no meio das duas feras | 24 (470 a 468) | Um blader de cada lado, atrás da sua fera, como na partida 19 | aberta |
+
+### Para exagerar
+
+1. **Trocas com consequência no corpo.** A defesa segura a pata da outra e a derruba. A esquiva passa por baixo e morde por trás. O ataque joga a outra contra a borda, que racha.
+2. **Terceira troca decisiva.** Com 1 a 1, a luz apaga, só as feras ficam acesas, e o último golpe sai em câmera lenta.
+3. **Chegada do supremo.** A sombra da fera cresce no piso por 1 s antes de ela cair, e a arena afunda e volta.
+4. **Fuga heroica.** Quem escapa de três golpes seguidos do supremo ganha um contra-ataque: a bey sobe pela pata e acerta a cabeça da fera.
+5. **Fim do supremo.** A fera olha para o seu blader, ruge e se desfaz em luz para dentro da bey.
+
+### O que funcionou
+
+- O duelo do tigre com o leão (partida 24) e o das duas aves (19): tamanho, pose, cor e leitura.
+- A fera sólida na arena: Galeon e Driger impressionam.
+- A esquiva que vence a defesa: o Falborg passa para o outro lado, e se entende sem texto.
+- A parede baixa de fogo da Dranzer.

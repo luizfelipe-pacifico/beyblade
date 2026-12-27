@@ -416,9 +416,9 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
 
       // Fera bit: barra cheia, no melhor momento do tipo; com ela fora, o ataque especial na primeira chance.
       const fera = eu.effects.find((e) => e.fx === 'fera');
-      if (fera && prontaParaSuprema(state, eu) ? dist < 700 || rnd() < 0.02 : fera ? !eu.superUsed && fera.t < FERA.seconds - 8 : eu.special >= 1) {
+      if (prontaParaSuprema(state, eu) ? dist < 900 || rnd() < 0.05 : state.suprema ? false : fera ? !eu.superUsed && fera.t < FERA.seconds - 8 : eu.special >= 1) {
         const bom = eu.tipo === 'attack' ? dist < ALCANCE.fera : eu.tipo === 'stamina' ? eu.spin < 0.55 : eu.tipo === 'defense' ? ameaca || eu.spin < 0.5 : dist < ALCANCE.ameaca;
-        if (bom || rnd() < 0.06 || (fera && fera.t < 2)) {
+        if (bom || rnd() < 0.06 || prontaParaSuprema(state, eu) || (fera && fera.t < 2)) {
           if (fera) decidir(t, 'super', 'fera fora: hora do ataque especial');
           else decidir(t, 'fera', eu.tipo === 'attack' ? 'barra cheia e o oponente perto' : 'barra cheia no momento do tipo');
           plano = [frame({ jump: true, dodge: true }), frame({ jump: true, dodge: true }), frame()];

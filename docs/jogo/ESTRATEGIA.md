@@ -20,6 +20,8 @@ Quem perde a leitura fica **com a guarda aberta** (anéis amarelos, a bey cambal
 - **Golpe manjado:** o jogo guarda as 5 últimas ações por 14 s. Cada repetição tira 16% da força (11% na de equilíbrio), até o mínimo de 40%.
 - **Garra:** quem está bem atrás no giro respira 25% mais.
 - **Firmeza no prato:** com o giro acima de 85%, sair da arena pede 40% mais velocidade; abaixo de 50%, cada vez menos. Primeiro se cansa a bey, depois se joga para fora.
+- **Fases da luta (D-206):** quando a mais cansada passa de 66% e de 36% de giro, o fôlego volta mais rápido e as pancadas pesam mais (até 25%).
+- **Última chance (D-206):** abaixo de 28% de giro e dez pontos atrás, 8 s para acertar uma leitura, punição ou crítico e recuperar 10% de giro. Entre CPUs de nível 4, dá certo em 11 de 31 vezes.
 - **Último minuto:** pancadas 1,5 vez mais fortes e fôlego mais rápido.
 - **Tipos:** a de defesa apara com mais folga, se recompõe antes e bate mais forte no contragolpe; a de ataque pune um pouco mais. Os atributos pesam menos do que antes, para a bey fraca bem jogada vencer.
 
@@ -46,7 +48,7 @@ O laço (vencer o duelo, ou sete jogadas boas com a fera em campo) abre o **modo
 
 A mira segue a curva da bey e se prende 0,24 s depois de a marca aparecer: quem continua no mesmo círculo apanha, quem muda de rumo escapa.
 
-**Medição (12 partidas de CPU nível 4, 29 rodadas):** 15 duelos, 17 supremos, 40% dos golpes acertam e a dona venceu 12 das 17 rodadas. Equilíbrio entre as 11 beys, depois dos ajustes da mesma noite: de 40% a 59% de vitórias.
+**Medição (12 partidas de CPU nível 4, 33 rodadas):** 22 duelos, 25 supremos, 37% dos golpes acertam e a dona venceu 13 das 21 rodadas em que usou. Equilíbrio entre as 11 beys: de 34% a 65% de vitórias, com 80 partidas de cada.
 
 ## O que o golpe principal muda na arena (D-198)
 

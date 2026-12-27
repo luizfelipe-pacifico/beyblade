@@ -17,6 +17,7 @@ import { QUEDA, custoDaQueda } from './tecnicas-fera.js';
 import { POSTURA, donaDoCentro, montar, passoDaPostura, pegaBorracha, pelasCostas, quicar, tropecar } from './postura.js';
 import { comecarDisputa, passoDaDisputa, podeDisputar } from './disputa.js';
 import { comecarDuelo, passoDoDuelo, podeDuelar } from './duelo.js';
+import { danoDaFase, passarVirada } from './virada.js';
 import { passoDaSuprema, prontaParaSuprema, soltarSuprema } from './suprema.js';
 import { LAUNCH, createLaunch, stepChoice } from './launch.js';
 import {
@@ -217,7 +218,7 @@ function startRound(state) {
   state.launch = [0, 1].map((slot) => createLaunch({ pronto: state.treino && slot === 1 }));
   state.countdown = null;
   Object.assign(state, { fusao: null, fusaoEspera: 0, tocando: 0, nevoa: [], pecas: [], elo: null, ambiente: null, misturas: [], misturaEspera: 0 });
-  Object.assign(state, { duelo: null, dueloEspera: 0, suprema: null });
+  Object.assign(state, { fase: 0, duelo: null, dueloEspera: 0, suprema: null });
   state.disputa = null;
   state.disputaEspera = 8; // a rodada precisa esquentar antes da primeira disputa (D-154)
   state.phase = 'launch';
@@ -269,6 +270,7 @@ export function stepMatch(state, inputs = [NEUTRAL_INPUT, NEUTRAL_INPUT]) {
       passoDasReacoes(state); // os dois poderes se encontram (D-157)
       simulate(state, inputs, true);
       passoDaSuprema(state, inputs); // a fera de corpo inteiro (D-205); depois dos choques, para ver os golpes deste tick
+      passarVirada(state, naReta(state)); // fases da luta e a última chance de quem está atrás (D-206)
       aplicarPartida(state, giro);
       if (state.treino) treinar(state);
       else if (state.phase === 'battle' && state.phaseTicks >= ticksOf(state.partida.segundos)) decide(state);
@@ -392,9 +394,10 @@ function handleCommands(state, inputs) {
     const lr = Boolean(h.jump && h.dodge);
     if (lr && !prev.comboLR) {
       prev.comboLR = true;
-      if (!feraAtiva(b)) {
+      if (prontaParaSuprema(state, b)) soltarSuprema(state, b);
+      else if (!feraAtiva(b)) {
         if (b.special >= 1 && state.partida.feras) summonFera(state, b);
-      } else if (prontaParaSuprema(state, b)) soltarSuprema(state, b);
+      }
       else if (!b.superUsed) usarGolpe(state, b, other(state, b), 0);
     }
     if (prev.jump && !h.jump && !prev.comboLR) jump(state, b, inp.move);
@@ -1044,7 +1047,9 @@ function collide(state, a, b, finishes) {
   const [golpeA, golpeB] = [resolverChoque(state, a, b, impact), resolverChoque(state, b, a, impact)];
   dmgB *= golpeA.dano * golpeB.volta;
   dmgA *= golpeB.dano * golpeA.volta;
-  if (naReta(state)) { dmgA *= ESTRATEGIA.danoReta; dmgB *= ESTRATEGIA.danoReta; }
+  const quente = Math.max(danoDaFase(state), naReta(state) ? ESTRATEGIA.danoReta : 1);
+  dmgA *= quente;
+  dmgB *= quente;
   dmgA *= olhoDoFuracao(a);
   dmgB *= olhoDoFuracao(b);
   if (critB) dmgA *= CRITICAL.damage;

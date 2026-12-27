@@ -9,6 +9,9 @@ const ESCOLHAS = [
 ];
 const NOME = Object.fromEntries(ESCOLHAS.map((e) => [e.id, e.nome]));
 
+// Duas marcas que acendem: o zero em número parecia a letra O (O-69).
+const Pontos = ({ n }) => <span className="duelo-pontos" role="img" aria-label={`${n} de 2`}>{[0, 1].map((k) => <i key={k} data-cheia={n > k} />)}</span>;
+
 // Duelo das feras (D-204): o que cada botão vence, quanto falta para escolher e, na hora da pancada, o que cada um fez.
 export function DueloPainel({ d, personagens, sozinho, aparelhos }) {
   if (!d) return null;
@@ -16,13 +19,14 @@ export function DueloPainel({ d, personagens, sozinho, aparelhos }) {
   return (
     <section className="duelo" aria-label="Duelo das feras">
       <p className="duelo-placar cartela">
-        <span data-p="1">{personagens[0].nome} {d.placar[0]}</span>
+        <span data-p="1">{personagens[0].nome}<Pontos n={d.placar[0]} /></span>
         <b>Duelo das feras</b>
-        <span data-p="2">{d.placar[1]} {personagens[1].nome}</span>
+        <span data-p="2"><Pontos n={d.placar[1]} />{personagens[1].nome}</span>
       </p>
       {mostra ? (
         <p className="duelo-fez" role="status">
-          {[0, 1].map((i) => <span key={i} data-p={i + 1} data-ganhou={d.ponto === i}>{NOME[d.fez[i]]}</span>)}
+          {[0, 1].map((i) => <span key={i} data-p={i + 1} data-ganhou={d.ponto === i}>{NOME[d.fez[i]]}{d.igual && d.ponto === i ? <small>mais força</small> : null}</span>)}
+          {d.ponto === null ? <em>Empate!</em> : null}
         </p>
       ) : (
         <>

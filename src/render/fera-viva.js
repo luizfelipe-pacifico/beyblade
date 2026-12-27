@@ -1,6 +1,6 @@
 // A bit beast that acts (D-136): walks, takes a breath and roars, solid (the video) or as a spirit (over the bey in battle).
 // The skeleton is given here (ossos-da-fera.js) and moved by the gestures (gesto-da-fera.js), D-203. The beast looks to +Z, in meters.
-import { Box3, BufferAttribute, Color, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
+import { Box3, BufferAttribute, Color, Group, Matrix4, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { gesto } from './gesto-da-fera.js';
@@ -75,8 +75,8 @@ export class FeraViva {
       m.castShadow = m.receiveShadow = !this.espirito;
       if (this.espirito) {
         Object.assign(m.material, { transparent: true, depthWrite: false });
-        m.renderOrder = 11;
-        const fundo = new MeshBasicMaterial({ colorWrite: false }); // only depth first: the spirit never shows its own inside
+        m.renderOrder = 11; // after the water and the floor effects
+        const fundo = new MeshBasicMaterial({ colorWrite: false, transparent: true }); // in the list of the transparent ones, or it was drawn before the water and left a hole in it (O-63); only depth first: the spirit never shows its own inside
         this.preparar(fundo, null, true);
         const f = new Mesh(o.geometry, fundo);
         f.frustumCulled = false;
@@ -117,6 +117,13 @@ export class FeraViva {
     if (visivel !== undefined) this.u.visivel.value = visivel;
     if (nasce !== undefined) this.u.nasce.value = nasce;
     matrizes(this.ossos, gesto(this.fera, this.estado), this.u.ossos.value);
+  }
+
+  // Where the face is now, with the body moving, in the space of the beast.
+  ondeEstaORosto(v = new Vector3()) {
+    const i = this.ossos.findIndex((o) => o.n === 'cabeca');
+    v.copy(this.rosto);
+    return i < 0 ? v : v.applyMatrix4(new Matrix4().fromArray(this.u.ossos.value, i * 16));
   }
 
   // From spirit (0) to flesh (1): the duel and the supreme mode. The fragment shader changes sides at half way.

@@ -40,6 +40,7 @@ test('all 110 powers do something to the other bey, end by themselves and never 
     for (const corre of [true, false, 'perto']) {
     const sem = comFera(id);
     const s = comFera(id);
+    s.dueloEspera = sem.dueloEspera = 99; // o duelo das feras leva as duas para o meio e esconderia o que o poder fez
     if (corre === 'perto') for (const st of [s, sem]) Object.assign(st.beys[1], { x: st.beys[0].x + 180, y: st.beys[0].y, vx: 0, vy: 0 });
     assert.equal(usarArsenal(s, s.beys[0], s.beys[1], i), true, `${fera} ${i}`);
     for (let k = 0; k < 14 / DT; k++) {
@@ -53,7 +54,7 @@ test('all 110 powers do something to the other bey, end by themselves and never 
       if (s.phase !== 'battle') { fez = true; break; }
       const [b, c] = [s.beys[1], sem.beys[1]];
       assert.ok(s.beys.every((x) => Number.isFinite(x.x + x.y + x.vx + x.spin + x.alto)), `${fera} ${i} quebrou a conta`);
-      if (Math.hypot(b.x - c.x, b.y - c.y) > 30 || s.events.some((e) => e.type === 'arsenalAcerta')) fez = true;
+      if (Math.hypot(b.x - c.x, b.y - c.y) > 30 || c.spin - b.spin > 0.01 || s.events.some((e) => e.type === 'arsenalAcerta')) fez = true;
     }
     if (s.phase === 'battle') assert.ok(!s.pecas.some((p) => p.m.des !== 'raio-gigante'), `${fera} ${i} ficou na arena`);
     }

@@ -108,7 +108,7 @@ function Estilo({ b }) {
 function Jogador({ i, p, b }) {
   const giro = b?.spin ?? 1;
   return (
-    <div className="hud-jogador" data-p={i + 1} data-exposta={b?.exposta || undefined}>
+    <div className="hud-jogador" data-p={i + 1} data-exposta={b?.exposta || undefined} data-virada={b?.virada > 0 || undefined}>
       <span className="hud-retrato"><Imagem src={cardBlader(p.slug)} reserva={retrato(p.slug)} /></span>
       <div className="hud-dados">
         <p className="hud-nome"><b>{p.nome}</b><span>{p.bey}</span><em className="hud-giro tabular-nums" aria-hidden="true"><small>Giro</small>{Math.round(Math.max(0, Math.min(1, giro)) * GIRO_MAXIMO)}</em></p>

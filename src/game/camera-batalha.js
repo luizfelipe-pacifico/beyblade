@@ -29,13 +29,13 @@ export function criarCamera({ perseguir = false } = {}) {
 export const frenteDe = (azimute) => ({ x: Math.sin(azimute), z: -Math.cos(azimute) });
 
 // p1 e p2: { x, z }. `perto` (0 a 1) aproxima no golpe forte. `ja` corta para o lugar, sem suavizar.
-export function moverCamera(c, p1, p2, dt, { perto = 0, aspecto = 16 / 9, fera = 0, ja = false, baixa = 0 } = {}) {
+export function moverCamera(c, p1, p2, dt, { perto = 0, aspecto = 16 / 9, fera = 0, ja = false, baixa = 0, calma = 0 } = {}) {
   const m = c.perseguir ? CAMERA.perseguir : CAMERA.dividida;
   const [dx, dz] = [p2.x - p1.x, p2.z - p1.z];
   const sep = Math.hypot(dx, dz);
   if (c.perseguir && sep > CAMERA.semGirar) {
     const falta = curta(Math.atan2(dx, -dz) - c.azimute);
-    const teto = m.giro * dt;
+    const teto = m.giro * dt * (1 - 0.85 * calma); // com a fera de corpo inteiro na arena, quase não gira (O-65)
     c.azimute = curta(c.azimute + (ja ? falta : limite(falta * 7 * dt, -teto, teto)));
   }
   const k = ja || !c.pronta ? 1 : 1 - Math.exp(-CAMERA.suave * dt);

@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { DT } from '../src/sim/constants.js';
+import { createMatch, NEUTRAL_INPUT, stepMatch } from '../src/sim/match.js';
+import { danoDaFase, FASES, passarVirada, VIRADA } from '../src/sim/virada.js';
+
+const attrs = { ataque: 6, defesa: 6, stamina: 6, velocidade: 6, peso: 6, equilibrio: 6, resistencia_knockout: 6 };
+const bey = (over = {}) => ({ slug: 't', nome: 'T', tipo: 'balance', rotacao: 'direita', atributos: attrs, medidas: { diametro_mm: 46, peso_g: 38 }, ponta: 'semi-flat', ...over });
+function luta(a = 1, b = 1) {
+  const s = createMatch({ beys: [bey(), bey()], seed: 5 });
+  while (s.phase === 'launch') stepMatch(s);
+  s.beys.forEach((x, i) => Object.assign(x, { x: i ? 400 : -400, y: 0, vx: 0, vy: 0, spin: i ? b : a }));
+  return s;
+}
+const passo = (s, eventos = []) => { s.events = eventos; passarVirada(s, false); return s.events; };
+
+// Regressão: a reta final era só pelo relógio, aos 7 min, e a rodada acaba perto dos 4: o clímax quase nunca vinha.
+test('the fight heats up by the spin, step by step, and never cools down (D-206)', () => {
+  const s = luta();
+  passo(s);
+  assert.equal(s.fase, 0);
+  s.beys[0].spin = 0.6;
+  assert.ok(passo(s).some((e) => e.type === 'esquentou'));
+  s.beys[1].spin = 0.3;
+  assert.ok(passo(s).some((e) => e.type === 'retaFinal'));
+  s.beys.forEach((b) => { b.spin = 0.9; });
+  assert.deepEqual(passo(s), []);
+  assert.equal(danoDaFase(s), FASES.dano[2]);
+});
+
+test('who is about to lose gets one chance a round, and one good read turns the fight', () => {
+  const s = luta(0.25, 0.6);
+  assert.ok(passo(s).some((e) => e.type === 'viradaAbre' && e.slot === 0));
+  const fim = passo(s, [{ type: 'leitura', tipo: 'aparo', slot: 0 }]);
+  assert.ok(fim.some((e) => e.type === 'virada'));
+  assert.ok(Math.abs(s.beys[0].spin - 0.25 - VIRADA.devolve) < 1e-9 && s.beys[0].folego === 1);
+  s.beys[0].spin = 0.2;
+  assert.ok(!passo(s).some((e) => e.type === 'viradaAbre'), 'uma vez só');
+});
+
+test('the chance runs out, and it is not given to who is level with the other', () => {
+  const s = luta(0.25, 0.6);
+  passo(s);
+  let fechou = false;
+  for (let t = 0; t < VIRADA.dura + 1; t += DT) fechou ||= passo(s).some((e) => e.type === 'viradaFecha');
+  assert.ok(fechou && s.beys[0].spin <= 0.25);
+  assert.ok(!passo(luta(0.25, 0.28)).some((e) => e.type === 'viradaAbre'));
+});
+
+test('each round starts cold again', () => {
+  const s = luta(0.2, 0.9);
+  for (let i = 0; i < 60 * 400 && s.phase !== 'roundOver'; i++) { s.beys[0].spin -= 0.002; stepMatch(s); }
+  while (s.round === 1) stepMatch(s);
+  assert.equal(s.round, 2);
+  assert.equal(s.fase, 0);
+  assert.ok(!s.beys[0].virou);
+});

@@ -93,7 +93,7 @@ As referências são o trauma ao quadrado e a pausa de 60 a 120 ms ([Godot Camer
 - Com as duas em campo, os corpos guardam pelo menos 0,62 m entre si, mesmo com as beys encostadas: antes viravam um borrão de duas cores (O-55). A cada 11 s, no máximo, um choque forte abre o plano `feras`: quase um segundo de lado, com as duas inteiras e o tempo mais lento (O-53).
 - **De corpo inteiro** só no duelo e no modo supremo (`feras-solidas.js`, D-204 e D-205): o espírito vira sólido, pisa na arena e a câmera abre. No duelo ela fica de lado, a 2 m, com a fera do jogador 1 à esquerda; no supremo, atrás e no alto, sem mudar a direção do controle.
 - **São 11 vídeos, um por fera, não por bey.** O nome do golpe muda conforme a bey e é escrito pelo jogo.
-- Roteiro de 6,7 s: o lugar (0 s), os passos (1,5 s), a fera chega (2,7 s), para (4,1 s), ruge (4,85 s) e o clarão devolve à luta (6,35 s).
+- Roteiro de 6,95 s: o lugar (0 s), os passos (1,5 s), a fera chega (2,7 s), para (4,1 s), ruge (4,85 s), salta na lente com o golpe dela (5,65 s) e o clarão devolve à luta (6,55 s). A lente segue o rosto pelos ossos: no rugido a cabeça sobe e saía do quadro.
 - O vídeo passa inteiro, sempre. Nenhum botão pula (D-147). Sem o vídeo no computador, ou com movimento reduzido, entra a arte da fera por 1,3 s.
 - **Gravar:** `npm run art:videos-feras [-- <fera>]`, com o jogo no ar e o ffmpeg instalado. `QUADROS="0.5,3,5" PASTA=<pasta>` tira só fotos, para conferir antes. Prévia em `/design-system/feras-video`.
 - Os vídeos ficam em `public/video/especiais/`, **fora do git**, porque mostram as feras fiéis ao anime (D-095).
@@ -124,6 +124,7 @@ As referências são o trauma ao quadrado e a pausa de 60 a 120 ms ([Godot Camer
 
 ## O que deu errado e não deve voltar
 
+- Malha só de profundidade sem `transparent: true` é desenhada antes de toda a água, qualquer que seja o `renderOrder`: a fera virava um buraco no piso (O-63).
 - **Vídeo do especial parado na imagem:** o Chrome recusa som antes de um clique ou tecla de verdade, e botão de controle não conta. `VideoEspecial` chama `play()`, tenta de novo mudo e só mostra a arte se o vídeo não andar. No Electron o som é liberado (`autoplayPolicy`).
 
 - **Efeito somado à luz some em piso claro:** no BEGA, o anel e o rastro viravam branco puro. Os efeitos usam cor normal com transparência.

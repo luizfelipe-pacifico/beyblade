@@ -15,13 +15,21 @@ Formato:
 
 ---
 
+## D-206: a luta esquenta pelo giro, e quem está perdendo tem uma última chance
+
+- Data: 2026-12-27
+- Status: Aceita (escolhida pela IA na noite da D-202, com ideias discutidas no ChatGPT)
+- Contexto: os quatro minutos da rodada pareciam iguais do começo ao fim. A reta final só vinha aos sete minutos, e quase nenhuma rodada chegava lá.
+- Decisão: três fases, abertas pelo giro da bey mais cansada (66% e 36%), que nunca voltam atrás. O sol esquenta, o céu escurece, brasas sobem da borda, o fôlego volta mais rápido e as pancadas pesam até 25% mais; a última fase troca a música para a decisiva. Quem cai abaixo de 28% de giro, dez pontos atrás do outro, tem 8 s para acertar uma leitura, uma punição ou um crítico: recupera 10% de giro, todo o fôlego e um terço da barra. Uma vez por rodada. Nos vídeos do especial, a fera agora salta na lente depois do rugido.
+- Consequências: `src/sim/virada.js` e `tests/virada.test.js`. O relógio continua levando à reta final nas rodadas longas (D-162).
+
 ## D-205: modo supremo, a fera de corpo inteiro
 
 - Data: 2026-12-27
 - Status: Aceita (pedido do usuário; regras escolhidas pela IA na noite da D-202)
 - Contexto: "dar utilidade de uso para as feras bits aparecer sem a opção de espírito, como se fosse um ultimate mode".
 - Decisão: quem domina completa o laço com a fera, vencendo o duelo ou com sete jogadas boas (leitura, punição, crítico, contra-ataque) enquanto ela está em campo. Com o laço, L1 + R1 traz a fera sólida e enorme para dentro da arena, por 10 a 13 s, uma vez por rodada. Ela caça sozinha, com marca no chão antes de cada golpe; o jogador segue na bey e dá as ordens (atacar: o golpe sai com o dobro da força; defender: ela vem para perto). Cada tipo tem a sua versão. O outro responde saindo da marca, pulando, ou batendo na dona e nas patas, o que tira 1,6 s dela.
-- Consequências: `src/sim/suprema.js`, `src/render/feras-solidas.js`, testes em `tests/duelo.test.js`. Não gasta o golpe principal, que continua no mesmo botão sem o laço.
+- Consequências: `src/sim/suprema.js`, `src/render/feras-solidas.js`, testes em `tests/duelo.test.js`. Não gasta o golpe principal, que continua no mesmo botão sem o laço. O laço espera o jogador, mesmo se a fera voltar para o bit; durante o supremo, ninguém solta golpe principal (O-64, O-67).
 
 ## D-204: duelo das feras
 

@@ -1,13 +1,14 @@
 // Modo supremo (D-205): quem domina ganha o laço com a fera, e o próximo L1 + R1 a traz de corpo inteiro. Sólida e enorme, ela
 // desce para a arena e caça o oponente por conta própria, enquanto o jogador segue na bey e dá as ordens: atacar a manda dar o
 // bote, defender a chama para perto. O golpe dela tem marca no chão, e bater na bey dona ou nas patas dela a enfraquece.
-// Uma vez por rodada. Determinístico, sem DOM; o desenho lê `state.suprema`.
+// O laço fica guardado até ser usado, mesmo se a fera voltar para o bit (O-67); e, enquanto ela luta, ninguém solta golpe
+// principal, que a esconderia (O-64). Uma vez por rodada. Determinístico, sem DOM; o desenho lê `state.suprema`.
 import { ARENA_RADIUS as R, DT, PHYSICS as P } from './constants.js';
 import { noChao, inclinar } from './eixo.js';
 import { erguer, firmeza } from './firmeza.js';
 
 export const SUPREMA = {
-  laco: 7, // jogadas boas com a fera em campo que valem um laço; vencer o duelo dá inteiro
+  respiro: 6, laco: 7, // jogadas boas com a fera em campo que valem um laço; vencer o duelo dá inteiro
   desce: 1.1, onda: 480, // s até tocar o chão; raio da onda da chegada (mm)
   anda: 680, vira: 3.4, alcance: 330, bote: 900, // mm/s, rad/s, mm: de onde bate e de onde salta por ordem
   arma: 0.62, trava: 0.24, bate: 0.26, volta: 0.6, pausa: 0.4, cansa: 1, raio: 235, // s; raio do golpe (mm)
@@ -25,14 +26,15 @@ export const TIPO_SUPREMO = {
 };
 
 const fera = (b) => b.effects.find((e) => e.fx === 'fera');
-export const prontaParaSuprema = (state, b) => Boolean(b.laco && !b.supremaUsada && fera(b) && !state.suprema && !state.duelo && !state.ambiente);
+export const prontaParaSuprema = (state, b) => Boolean(b.laco && !b.supremaUsada && !state.suprema && !state.duelo && !state.ambiente);
 
 export function soltarSuprema(state, b) {
   const T = TIPO_SUPREMO[b.tipo] ?? TIPO_SUPREMO.balance;
   const o = state.beys[1 - b.slot];
   b.laco = false;
   b.supremaUsada = true;
-  const f = fera(b);
+  let f = fera(b);
+  if (!f) b.effects.push(f = { t: 0, fx: 'fera', saiu: 0 }); // vem direto, sem passar pelo espírito
   f.t = Math.max(f.t, SUPREMA.desce + T.dura + 1);
   state.suprema = { slot: b.slot, t: T.dura, total: T.dura, etapa: 'desce', e: 0, x: b.x * 0.4, y: b.y * 0.4, ang: Math.atan2(o.y - b.y, o.x - b.x), alvo: null, espera: 0, corre: 0, golpes: 0 };
   if (T.dono) b.effects.push({ t: T.dura + SUPREMA.desce, fx: 'suprema', ...T.dono });
@@ -81,7 +83,7 @@ function contarLaco(state) {
     if (b.jogadas >= SUPREMA.laco) b.laco = true;
   }
   for (const b of state.beys) {
-    if (!fera(b)) { b.laco = false; b.jogadas = 0; }
+    if (!fera(b) && !b.laco) b.jogadas = 0;
     if (b.laco && !b.lacoVisto) state.events.push({ type: 'laco', slot: b.slot });
     b.lacoVisto = Boolean(b.laco);
   }
@@ -98,6 +100,7 @@ export function passoDaSuprema(state, inputs) {
   if (S.t <= 0 || b.state !== 'active' || o.state !== 'active') {
     state.suprema = null;
     b.effects = b.effects.filter((e) => e.fx !== 'suprema');
+    for (const x of state.beys) { x.superUsed = true; x.superVolta = Math.max(x.superVolta ?? 0, SUPREMA.respiro); } // um clímax de cada vez
     state.events.push({ type: 'supremaFim', slot: S.slot, x: S.x, y: S.y });
     return;
   }

@@ -1,0 +1,44 @@
+// A luta esquenta e pode virar (D-206). As fases seguem o giro, e não o relógio: a rodada costuma acabar aos quatro minutos, e
+// a reta final dos sete quase nunca chegava. Quem está para perder ganha uma chance, uma vez por rodada: ler o outro uma vez
+// em poucos segundos devolve giro e fôlego. Só regras; quem mostra é o render e a tela.
+import { DT } from './constants.js';
+
+export const FASES = { de: [1, 0.66, 0.36], respira: [1, 1.1, 1.3], dano: [1, 1.08, 1.25] }; // de: o giro da mais cansada que abre cada fase
+export const VIRADA = { giro: 0.28, atras: 0.1, dura: 8, devolve: 0.1, tira: 0.03, barra: 0.35 };
+
+export const danoDaFase = (state) => FASES.dano[state.fase ?? 0];
+export const respiroDaFase = (state) => FASES.respira[state.fase ?? 0];
+
+// Depois dos choques do tick. `reta`: o relógio também leva à última fase, se a rodada chegar até lá.
+export function passarVirada(state, reta) {
+  if (state.treino || state.phase !== 'battle') return;
+  const menor = Math.min(...state.beys.map((b) => b.spin));
+  const quer = reta || menor < FASES.de[2] ? 2 : menor < FASES.de[1] ? 1 : 0;
+  if (quer > (state.fase ?? 0)) { // nunca volta: recuperar giro não esfria a luta
+    state.fase = quer;
+    state.events.push(quer === 2 ? { type: 'retaFinal' } : { type: 'esquentou' });
+  }
+  state.beys.forEach((b, i) => {
+    const o = state.beys[1 - i];
+    if (b.state !== 'active' || o.state !== 'active') return;
+    if (!b.virou && b.spin < VIRADA.giro && o.spin - b.spin > VIRADA.atras) {
+      b.virou = true;
+      b.virada = VIRADA.dura;
+      state.events.push({ type: 'viradaAbre', slot: i, segundos: VIRADA.dura });
+      return;
+    }
+    if (!(b.virada > 0)) return;
+    if (state.events.some((e) => (e.type === 'leitura' || e.type === 'punicao' || e.type === 'critical') && e.slot === i)) {
+      b.virada = 0;
+      b.spin = Math.min(1, b.spin + VIRADA.devolve);
+      o.spin -= VIRADA.tira;
+      b.folego = 1;
+      b.cansada = false;
+      b.special = Math.min(1, b.special + VIRADA.barra);
+      state.events.push({ type: 'virada', slot: i, x: b.x, y: b.y });
+    } else if ((b.virada -= DT) <= 0) {
+      b.virada = 0;
+      state.events.push({ type: 'viradaFecha', slot: i });
+    }
+  });
+}

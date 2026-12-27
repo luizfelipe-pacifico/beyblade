@@ -6,7 +6,7 @@ import { DT, FERA, PHYSICS as P } from './constants.js';
 import { inclinar } from './eixo.js';
 
 export const DUELO = {
-  impacto: 0.45, espera: 38, primeira: 5, entra: 0.7, escolhe: 0.95, mostra: 0.85, trocas: 3, // s; a partir de quanto choque, e de quanto em quanto
+  impacto: 0.45, tarde: 15, impactoTarde: 0.15, espera: 38, primeira: 5, entra: 0.7, escolhe: 0.95, mostra: 0.85, trocas: 3, // s; a partir de quanto choque, e de quanto em quanto
   roda: 210, gira: 1.1, junta: 5, // as beys giram uma em volta da outra no meio, longe das patas: mm, rad/s, 1/s
   jeito: 0.3, parado: 0.45, igual: 0.05, // vantagem do tipo no empate; o que perde quem não escolheu; diferença que ainda é empate
   tempo: 18, giro: 0.035, empurra: 1150, sobe: 900, tomba: 0.5, empate: 480, alivio: 0.6,
@@ -19,7 +19,7 @@ const fera = (b) => b.effects.find((e) => e.fx === 'fera');
 export const contra = (escolha) => ESCOLHAS.find((e) => VENCE[e] === escolha);
 
 export const podeDuelar = (state, impacto) => !state.treino && state.phase === 'battle' && !state.duelo && !state.disputa && !state.ambiente && !state.fusao && !state.suprema
-  && !(state.dueloEspera > 0) && impacto > P.strongImpact * DUELO.impacto
+  && !(state.dueloEspera > 0) && impacto > P.strongImpact * (state.beys.every((b) => (fera(b)?.saiu ?? 0) > DUELO.tarde) ? DUELO.impactoTarde : DUELO.impacto) // já faz tempo que se encaram (O-71)
   && state.beys.every((b) => b.state === 'active' && (fera(b)?.t ?? 0) > 6 && (fera(b)?.saiu ?? 99) > DUELO.primeira && !b.golpe && !b.voo && !b.monta && b.alto <= 0);
 
 export function comecarDuelo(state) {
@@ -85,6 +85,7 @@ export function passoDoDuelo(state, inputs) {
     d.escolhas.forEach((e, i) => { if (e) ((state.beys[i].duelou ??= {})[e] = (state.beys[i].duelou[e] ?? 0) + 1); });
     d.fez = d.escolhas.map((e, i) => e ?? JEITO[state.beys[i].tipo] ?? 'ataque');
     Object.assign(d, { etapa: 'mostra', t: 0, troca: d.troca + 1 });
+    d.igual = d.fez[0] === d.fez[1];
     state.events.push({ type: 'dueloTroca', slot: d.ponto, fez: [...d.fez], placar: [...d.placar] });
     return true;
   }

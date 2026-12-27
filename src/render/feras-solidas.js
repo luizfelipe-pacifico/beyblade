@@ -16,12 +16,17 @@ const volta = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 export class FerasSolidas {
   constructor(cena, altura, reduzido) {
     Object.assign(this, { cena, altura, reduzido, duelo: 0, suprema: 0, eixo: 0 });
-    this.marca = new Mesh(new BufferGeometry(), new MeshBasicMaterial({ color: '#ff3b2f', transparent: true, opacity: 0.6, depthWrite: false, side: DoubleSide }));
-    this.marca.geometry.setAttribute('position', new BufferAttribute(new Float32Array(4 * 65 * 3), 3));
+    this.marca = new Mesh(new BufferGeometry(), new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, depthTest: false, side: DoubleSide }));
+    this.marca.geometry.setAttribute('position', new BufferAttribute(new Float32Array(8 * 65 * 3), 3));
+    // From the outside in: dark edge, white ring, dark edge, and the red that fills it. One of them shows on any floor (O-66).
+    const cores = [['#14060a', 0.85], ['#ffffff', 0.95], ['#14060a', 0.6], ['#ff2a1f', 0.5]];
+    const tinta = new Float32Array(8 * 65 * 4);
+    cores.forEach(([c, a], anel) => { const { r, g, b } = new Color(c); for (let j = 0; j < 130; j++) tinta.set([r, g, b, a], (anel * 130 + j) * 4); });
+    this.marca.geometry.setAttribute('color', new BufferAttribute(tinta, 4));
     const indice = [];
-    for (const anel of [0, 2]) for (let k = 0; k < 64; k++) { const a = anel * 65 + k; indice.push(a, a + 1, a + 65, a + 1, a + 66, a + 65); }
+    for (const anel of [0, 2, 4, 6]) for (let k = 0; k < 64; k++) { const a = anel * 65 + k; indice.push(a, a + 1, a + 65, a + 1, a + 66, a + 65); }
     this.marca.geometry.setIndex(indice);
-    Object.assign(this.marca, { visible: false, frustumCulled: false, renderOrder: 6 });
+    Object.assign(this.marca, { visible: false, frustumCulled: false, renderOrder: 9.5 });
     cena.add(this.marca);
   }
 
@@ -50,7 +55,7 @@ export class FerasSolidas {
     const R = (desce ? SUPREMA.onda : SUPREMA.raio) * MM;
     const k = desce ? S.e / SUPREMA.desce : S.etapa === 'bate' ? 1 : S.e / SUPREMA.arma;
     const p = m.geometry.getAttribute('position');
-    [R * 0.93, R, 0, R * 0.93 * Math.min(1, k)].forEach((r, i) => {
+    [R * 1.0, R * 1.05, R * 0.9, R, R * 0.86, R * 0.9, 0, R * 0.86 * Math.min(1, k)].forEach((r, i) => {
       for (let j = 0; j <= 64; j++) {
         const a = (j / 64) * Math.PI * 2;
         const [x, z] = [cx + Math.cos(a) * r, cz + Math.sin(a) * r];
@@ -58,7 +63,7 @@ export class FerasSolidas {
       }
     });
     p.needsUpdate = true;
-    m.material.opacity = 0.3 + 0.35 * k;
+    m.material.opacity = 0.7 + 0.3 * k;
   }
 
   // Puts one beast where it belongs. Returns the gesture, or null when it goes on as a spirit over its bey.
@@ -163,8 +168,6 @@ export class FerasSolidas {
     }
     return Math.max(this.duelo, this.suprema);
   }
-
-  cor(cor) { this.marca.material.color = new Color(cor); }
 
   dispose() {
     this.marca.removeFromParent();

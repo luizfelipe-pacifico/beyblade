@@ -373,6 +373,17 @@ export class Batalha3D extends Arena3D {
       case 'disputa':
         this.efeitos.impacto(no, 1.1, '#ffffff');
         return this.tomar('disputa', { x: e.x, y: e.y });
+      case 'esquentou':
+      case 'retaFinal':
+        this.efeitos.onda(this.lugar(0, 0), e.type === 'retaFinal' ? '#ff5a2a' : '#ffb04a');
+        this.torcer(0);
+        this.torcer(1);
+        return e.type === 'retaFinal' ? this.tomar('reta', {}) : undefined;
+      case 'virada':
+        this.efeitos.impacto(pos(e.slot), 1.3, '#ff3b2f');
+        this.efeitos.brasas(pos(e.slot), 0.08, '#ffd83a', 24);
+        this.torcer(e.slot);
+        return undefined;
       case 'dueloTroca':
       case 'dueloFim':
       case 'supremaBate': {
@@ -387,8 +398,6 @@ export class Batalha3D extends Arena3D {
       case 'supremaSente':
         this.efeitos.impacto(e.patas ? no : pos(e.slot), 0.9, '#ffffff');
         return undefined;
-      case 'retaFinal':
-        return this.tomar('reta', {});
       default:
         return undefined;
     }
@@ -401,6 +410,35 @@ export class Batalha3D extends Arena3D {
       if (b.state !== 'active' || b.spin >= 0.12 || (this.agonizou ??= [false, false])[i]) return;
       this.agonizou[i] = true;
       this.tomar('agonia', { slot: i, x: b.x, y: b.y });
+    });
+  }
+
+  // The place heats up with the fight (D-206): warmer sun, darker sky, embers over the wall. And who has the last chance burns red.
+  esquentar(state, dt) {
+    const quer = state.phase === 'battle' || state.phase === 'finishing' ? (state.fase ?? 0) / 2 : 0;
+    const k = this.quente = (this.quente ?? 0) + (quer - (this.quente ?? 0)) * (1 - Math.exp(-1.2 * dt));
+    this.luzFria ??= { cor: this.sol.color.clone(), sol: this.sol.intensity, ceu: this.hemisferio.intensity, tom: this.hemisferio.color.clone() };
+    const f = this.luzFria;
+    this.sol.color.copy(f.cor).lerp(new Color('#ff9a4a'), 0.5 * k);
+    this.sol.intensity = f.sol * (1 + 0.2 * k);
+    this.hemisferio.color.copy(f.tom).lerp(new Color('#7a5cff'), 0.3 * k);
+    this.hemisferio.intensity = f.ceu * (1 - 0.35 * k);
+    if (this.movimentoReduzido || !dt) return;
+    this.brasaDaFase = (this.brasaDaFase ?? 0) - dt;
+    if (k > 0.1 && this.brasaDaFase <= 0) {
+      this.brasaDaFase = 0.16 - 0.1 * k;
+      const a = Math.random() * Math.PI * 2;
+      const r = FORMA_ARENA.raio * 1.02;
+      this.efeitos.brasas(new Vector3(Math.cos(a) * r, this.altura + FORMA_ARENA.profundidade, Math.sin(a) * r), 0.05, k > 0.6 ? '#ff5a2a' : '#ffb04a', 2);
+    }
+    state.beys.forEach((b, i) => {
+      if (!(b.virada > 0)) return;
+      const c = (this.chance ??= [0, 0]);
+      c[i] -= dt;
+      if (c[i] > 0) return;
+      c[i] = 0.42;
+      this.efeitos.onda(this.pes[i].pos, '#ff3b2f');
+      this.efeitos.brasas(this.pes[i].pos, b.r * MM, '#ff3b2f', 6);
     });
   }
 
@@ -566,6 +604,7 @@ export class Batalha3D extends Arena3D {
     this.beyNaMao(!emJogo && caindo === null);
     state.beys.forEach((b, i) => this.moverBey(b, antes.beys[i], i, alfa, dt, state, caindo, emJogo));
     this.olharAgonia(state);
+    this.esquentar(state, dt);
     this.moverFeras(state, dt);
     this.golpes.mover(state, this.pes.map((p) => p.pos), state.beys.map((b) => (b.alto ?? 0) * MM), dt);
     this.poderes.mover(state, this.pes.map((p) => p.pos), state.beys.map((b) => (b.alto ?? 0) * MM), dt);
@@ -840,7 +879,7 @@ export class Batalha3D extends Arena3D {
       q = { de: { x: Math.sin(g) * 2.5, y: (this.bladers.length ? 1.55 : 1.15) - 0.45 * this.conta, z: Math.cos(g) * (2.5 - 0.35 * this.conta) }, para: { x: 0, z: 0 }, y: this.bladers.length ? 0.42 : 0.05, fov: 46 };
     } else {
       const fora = state.beys.findIndex((x) => x.state === 'out'); // stays with who is on the dish
-      q = moverCamera(this.cam, fora === 0 ? b : a, fora === 1 ? a : b, dt, { perto: Math.max(-0.4, Math.min(1.4, this.zoom + this.humor.perto)), aspecto: camera.aspect, baixa: Math.max(-1.2, Math.min(1.4, this.pes[0].investe + this.humor.baixa + 0.8 * emCampo * (1 - palco))), fera: Math.max(...this.feras.map((f) => (f?.nasce ? palco * suave(f.nasce) * (1 + CRESCE * (f.furia ?? 0)) : 0))) });
+      q = moverCamera(this.cam, fora === 0 ? b : a, fora === 1 ? a : b, dt, { perto: Math.max(-0.4, Math.min(1.4, this.zoom + this.humor.perto)), aspecto: camera.aspect, calma: this.solidas?.suprema ?? 0, baixa: Math.max(-1.2, Math.min(1.4, this.pes[0].investe + this.humor.baixa + 0.8 * emCampo * (1 - palco))), fera: Math.max(...this.feras.map((f) => (f?.nasce ? palco * suave(f.nasce) * (1 + CRESCE * (f.furia ?? 0)) : 0))) });
       q.y = alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(q.para.x, q.para.z))) + 0.02;
       q.fov = CAMERA.fov + 6 * Math.max(...this.pes.map((p) => Math.max(p.investe, p.sonico ?? 0))) + this.humor.fov;
     }
@@ -912,7 +951,8 @@ export class Batalha3D extends Arena3D {
     camera.lookAt(this.olhar);
     camera.rotateZ(virar + this.rola);
     camera.updateMatrixWorld();
-    for (const b of this.bladers) b.modelo.visible = state.phase === 'launch' || Math.hypot(b.modelo.position.x - camera.position.x, b.modelo.position.z - camera.position.z) > BLADER_PERTO;
+    const tapa = (this.solidas?.suprema ?? 0) > 0.5 ? 1.9 : BLADER_PERTO; // from far, a blader with the back to the lens would cover the beast
+    for (const b of this.bladers) b.modelo.visible = state.phase === 'launch' || Math.hypot(b.modelo.position.x - camera.position.x, b.modelo.position.z - camera.position.z) > tapa;
     // Held by the rails, the camera may be too close: the lens opens until the two beys are in the picture.
     let abre = 1;
     if (state.phase !== 'launch') {

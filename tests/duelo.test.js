@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createCpu } from '../src/sim/ai.js';
-import { DT, FERA } from '../src/sim/constants.js';
+import { DT, FERA, PHYSICS } from '../src/sim/constants.js';
 import { comecarDuelo, contra, DUELO, ESCOLHAS, julgar, podeDuelar, VENCE } from '../src/sim/duelo.js';
 import { createMatch, NEUTRAL_INPUT, stepMatch } from '../src/sim/match.js';
 import { SUPREMA, TIPO_SUPREMO } from '../src/sim/suprema.js';
@@ -137,4 +137,35 @@ test('the good plays of the clashes count for the bond, not only the duel', () =
     contou = Math.max(...s.beys.map((b) => b.jogadas ?? 0));
   }
   assert.ok(contou > 0);
+});
+
+// Regressões da rodada de observação 5.
+test('the bond waits for the player, even after the beast is gone (O-67)', () => {
+  const s = luta();
+  s.beys[0].laco = true;
+  s.beys[0].effects = [];
+  stepMatch(s);
+  assert.ok(s.beys[0].laco, 'o laço sumia junto com a fera');
+  stepMatch(s, [aperta({ jump: true, dodge: true }), NEUTRAL_INPUT]);
+  assert.equal(s.suprema?.slot, 0);
+  assert.ok(s.beys[0].effects.some((e) => e.fx === 'fera'));
+});
+
+test('nobody gives the main attack over the supreme beast (O-64)', () => {
+  const s = luta();
+  s.beys[0].laco = true;
+  stepMatch(s, [aperta({ jump: true, dodge: true }), NEUTRAL_INPUT]);
+  for (let i = 0; i < 30; i++) stepMatch(s);
+  const tipos = [];
+  for (let i = 0; i < 4; i++) { stepMatch(s, [NEUTRAL_INPUT, i % 2 ? NEUTRAL_INPUT : aperta({ jump: true, dodge: true })]); tipos.push(...s.events.map((e) => e.type)); }
+  assert.ok(s.suprema && !tipos.includes('special'));
+});
+
+test('after a long time face to face a lighter clash already opens the duel (O-71)', () => {
+  const leve = PHYSICS.strongImpact * 0.3;
+  const s = luta();
+  s.beys.forEach((b) => { b.effects[0].saiu = 10; });
+  assert.equal(podeDuelar(s, leve), false);
+  s.beys.forEach((b) => { b.effects[0].saiu = DUELO.tarde + 1; });
+  assert.equal(podeDuelar(s, leve), true);
 });

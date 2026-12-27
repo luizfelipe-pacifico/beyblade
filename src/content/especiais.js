@@ -17,7 +17,7 @@ export const nomeDoGolpe = (especial) => String(especial ?? '').replace(/\s*\([^
 export const videoDaFera = (fera) => `/video/especiais/${fera}.mp4`;
 
 // Roteiro, em segundos: o lugar aparece, a fera vem andando de longe, os passos de perto, ela para, puxa o ar e ruge.
-export const ROTEIRO = { lugar: 0, passos: 1.5, chega: 2.7, para: 4.1, folego: 4.35, ruge: 4.85, clarao: 6.35, fim: 6.7 };
+export const ROTEIRO = { lugar: 0, passos: 1.5, chega: 2.7, para: 4.1, folego: 4.35, ruge: 4.85, golpe: 5.65, clarao: 6.55, fim: 6.95 };
 export const QUADROS_POR_SEGUNDO = 30;
 const PASSADA = 1.15; // m/s da caminhada
 
@@ -40,10 +40,17 @@ export function atuacao(t) {
     andou: tempo * PASSADA,
     passo: 1 - suave(rampa(t, freia, R.para)),
     folego: suave(rampa(t, R.folego, R.ruge)) * (1 - rampa(t, R.ruge, R.ruge + 0.12)),
-    rugido: suave(rampa(t, R.ruge, R.ruge + 0.16)) * (1 - 0.5 * suave(rampa(t, R.clarao, R.fim))),
+    rugido: suave(rampa(t, R.ruge, R.ruge + 0.16)) * (1 - 0.6 * suave(rampa(t, R.golpe, R.golpe + 0.2))),
+    golpe: rampa(t, R.golpe, R.fim) * 0.36, // o golpe acerta a lente junto com o clarão (0,34 é o ponto da pancada)
     clarao: suave(rampa(t, R.clarao, R.fim)),
   };
 }
+
+// Com que golpe cada uma pula em cima da câmera no fim: tigre, leão, lobo e cavalo no bote, as aves no rasante.
+export const GOLPE_DO_VIDEO = {
+  driger: 'bote', galeon: 'bote', wolborg: 'bote', zeus: 'bote', dragoon: 'soco', 'gaia-dragoon': 'soco', draciel: 'soco',
+  dranzer: 'rasante', 'black-dranzer': 'rasante', falborg: 'rasante', griffolyon: 'patada',
+};
 
 // Cenário de cada vídeo: o elemento da fera no anime. Cores em sRGB.
 // ceu: [alto, meio, horizonte]; chao: [baixo, alto]; objetos: { tipo, cor, n, alto }; no ar: 'brasa', 'neve', 'chuva', 'folha' ou 'po'.

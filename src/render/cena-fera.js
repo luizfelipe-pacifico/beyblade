@@ -5,9 +5,10 @@ import {
   HemisphereLight, InstancedMesh, Mesh, MeshStandardMaterial, Object3D, PCFShadowMap, PerspectiveCamera, PlaneGeometry,
   PointLight, Points, Scene, ShaderMaterial, SphereGeometry, Vector3, WebGLRenderer,
 } from 'three';
-import { atuacao, CENAS_DAS_FERAS, planoDoVideo, ROTEIRO } from '../content/especiais.js';
+import { atuacao, CENAS_DAS_FERAS, GOLPE_DO_VIDEO, planoDoVideo, ROTEIRO } from '../content/especiais.js';
 import { FERAS_3D } from '../content/feras-3d.js';
 import { FeraViva } from './fera-viva.js';
+import { poseDoGolpe } from './golpe-da-fera.js';
 
 const acaso = (i, k = 0) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
 const mistura = (a, b, k) => a + (b - a) * k;
@@ -262,9 +263,15 @@ export class CenaFera {
     this.t.value = t;
     const z = -a.falta;
     const y = this.chao(0, z) + (this.sobe ?? 0);
-    viva.grupo.position.set(0, y, z);
-    viva.atuar({ t, passo: a.passo, fase: (a.andou / 0.62) * Math.PI, folego: a.folego, rugido: a.rugido, mexe: 1 });
-    const rosto = viva.rosto.clone().multiplyScalar(escala).add(viva.grupo.position);
+    const tipo = GOLPE_DO_VIDEO[this.fera];
+    const pose = poseDoGolpe(tipo, a.golpe);
+    viva.grupo.position.set(0, y + 1.6 * pose.sobe, z + 2 * pose.avanca); // jumps at the lens (D-206)
+    viva.grupo.rotation.x = 0.6 * pose.inclina;
+    viva.atuar({ t, passo: a.passo, fase: (a.andou / 0.62) * Math.PI, folego: a.folego, rugido: a.rugido, golpe: a.golpe > 0 ? tipo : null, k: a.golpe, voa: pose.abre, mexe: 1 });
+    viva.grupo.updateMatrixWorld(true);
+    // The face where the gesture put it: the roar throws the head up, and the lens looked at an empty place.
+    const rosto = viva.grupo.localToWorld(viva.ondeEstaORosto());
+    if (!a.golpe) (this.parado ??= new Vector3()).copy(rosto); // the lens stays; it is the beast that comes
     this.sol.target.position.set(0, y + 0.8, z);
     this.sol.position.set(-5, y + 8, z + 6);
     this.contra.target.position.copy(this.sol.target.position);
@@ -300,10 +307,11 @@ export class CenaFera {
       olha.set(0, y + 1.05, z);
     } else { // in front of the face
       const k = Math.min(1, (t - ROTEIRO.folego) / (ROTEIRO.fim - ROTEIRO.folego));
-      camera.fov = mistura(40, 47, a.rugido);
-      const d = mistura(1.75, 1.25, k);
-      camera.position.set(rosto.x + 0.42 + sx, rosto.y - 0.2 + sy, rosto.z + d);
-      olha.copy(rosto).add(new Vector3(sx, sy - 0.02, 0));
+      camera.fov = mistura(42, 50, a.rugido);
+      const d = mistura(2.5, 2.15, k);
+      const foco = this.parado ?? rosto;
+      camera.position.set(foco.x + 0.6 + sx, Math.min(foco.y - 0.25, y + 1.5) + sy, foco.z + d);
+      olha.copy(foco).lerp(rosto, 0.35).add(new Vector3(sx, sy - 0.22, 0));
     }
     camera.position.y = Math.max(camera.position.y, this.chao(camera.position.x, camera.position.z) + (this.sobe ?? 0) + 0.12);
     camera.lookAt(olha);

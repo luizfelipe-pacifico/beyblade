@@ -1,6 +1,7 @@
 'use client';
 
 import { DUELO } from '@/sim/duelo';
+import { VIRADA } from '@/sim/virada';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { cn } from 'cn';
@@ -78,6 +79,7 @@ function hudSnapshot(state) {
       feraTotal: FERA.seconds,
       superUsado: b.superUsed,
       laco: Boolean(b.laco),
+      virada: b.virada > 0 ? b.virada / VIRADA.dura : 0,
       suprema: state.suprema?.slot === b.slot ? state.suprema.t / state.suprema.total : 0,
       escudo: b.shield,
       escudoQuebrado: b.shieldBroken,
@@ -90,7 +92,7 @@ function hudSnapshot(state) {
       motivos: golpesDe(state, b).map((g) => impedimento(b, g)),
       arsenal: { espera: Math.ceil(b.arsenalEspera), motivo: impedeArsenal(b) },
     })),
-    duelo: state.duelo ? { etapa: state.duelo.etapa, resta: state.duelo.etapa === 'escolhe' ? Math.max(0, 1 - state.duelo.t / DUELO.escolhe) : 1, placar: [...state.duelo.placar], prontos: state.duelo.escolhas.map(Boolean), fez: state.duelo.fez, ponto: state.duelo.ponto } : null,
+    duelo: state.duelo ? { etapa: state.duelo.etapa, resta: state.duelo.etapa === 'escolhe' ? Math.max(0, 1 - state.duelo.t / DUELO.escolhe) : 1, placar: [...state.duelo.placar], prontos: state.duelo.escolhas.map(Boolean), fez: state.duelo.fez, ponto: state.duelo.ponto, igual: state.duelo.igual } : null,
     lancamento: launchView(state),
     restante: state.phase === 'battle' ? Math.max(0, Math.ceil(state.partida.segundos - state.phaseTicks * DT)) : state.phase === 'launch' ? state.partida.segundos : null,
   };
@@ -420,6 +422,26 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           sons.play('lancamento', 0.7);
           input.rumble(e.slot, 0.7, 0.7, 250);
           mostrar('Engine Gear!', `${elenco[e.slot].bey} inverte o sentido`, 1100);
+          break;
+        case 'esquentou':
+          sons.play('lancamento', 0.5);
+          vibrar(0.4, 200);
+          break;
+        case 'retaFinal': // o clímax tem a música dele, em qualquer rodada
+          tocarMusica('decisiva');
+          sons.play('contagem', 1);
+          vibrar(0.7, 350);
+          break;
+        case 'viradaAbre':
+          sons.play('contagem', 0.8);
+          input.rumble(e.slot, 0.8, 0.2, 500);
+          break;
+        case 'virada':
+          sons.play(`invocacao${e.slot}`, 0.8);
+          sons.play('choqueForte', 0.8);
+          if (!reduzMovimento) lentoAte = performance.now() + 450;
+          input.rumble(e.slot, 1, 1, 500);
+          renderer.tomar?.('critico', { slot: 1 - e.slot, x: e.x, y: e.y });
           break;
         case 'dueloComeca': // as feras se pegam no meio da arena (D-204)
           sons.play('choqueForte', 1);

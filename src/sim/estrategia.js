@@ -7,6 +7,7 @@
 //   pisão (pulo)      quebra a guarda                  perde da esquiva
 //   guarda na hora    apara a investida                perde do pisão
 //   esquiva na hora   deixa a cheia e o pisão no vazio não rende contra a rápida
+import { respiroDaFase } from './virada.js';
 import { ARENA_RADIUS, DT, ESTRATEGIA as E, PHYSICS as P, TURBO } from './constants.js';
 
 export const estrategiaNova = () => ({ folego: 1, cansada: false, exposta: 0, pressa: 0, bote: null, acoes: [], guardaHa: Infinity, semGuarda: Infinity });
@@ -148,7 +149,6 @@ export const naReta = (state) => !state.treino && state.phaseTicks * DT >= comec
 
 // Um tick da estratégia: fôlego, abertura, investida que errou e esquiva no tempo.
 export function passarEstrategia(state) {
-  if (!state.treino && state.phaseTicks === Math.round(comecoDaReta(state) / DT)) state.events.push({ type: 'retaFinal' });
   for (const b of state.beys) {
     if (b.state !== 'active') continue;
     const o = outra(state, b);
@@ -173,7 +173,7 @@ export function passarEstrategia(state) {
     if (parada) k *= b.tipo === 'stamina' ? E.respiraMeio * 1.2 : E.respiraMeio;
     if (b.tipo === 'attack' && b.embalo.valor >= 0.5) k *= E.respiraEmbalo;
     if (o.spin - b.spin > E.garraDe) k *= E.garra; // quem está atrás se esforça mais
-    if (naReta(state)) k *= E.respiraReta;
+    k *= Math.max(respiroDaFase(state), naReta(state) ? E.respiraReta : 1);
     b.folego = limitar(b.folego + E.respira * k * DT);
     if (b.cansada && b.folego >= E.descansada) b.cansada = false;
   }
