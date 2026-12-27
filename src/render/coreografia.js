@@ -1,6 +1,6 @@
 // The exchange of the duel as one scene of two animals, not two blows side by side (D-215): attack on attack locks and pushes, the
 // guard holds and answers, the dodge goes around. Pure: from what each one did and who won, where each one is and what it does.
-import { quandoPega } from '../sim/duelo.js';
+import { BLOQUEIO, quandoPega } from '../sim/duelo.js';
 
 const suave = (x) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
 const faixa = (k, a, b, c, d) => suave((k - a) / (b - a)) * (1 - suave((k - c) / (d - c)));
@@ -14,14 +14,14 @@ export function golpeNoTempo(q, em, segura = 0) {
   return 1;
 }
 
-const PARADA = () => ({ perto: 0, arco: 0, golpe: 0, guarda: 0, cai: 0, apanha: 0, treme: 0, segue: 1 });
+const PARADA = () => ({ perto: 0, arco: 0, golpe: 0, guarda: 0, cai: 0, apanha: 0, treme: 0, segue: 1, busca: 0 });
 const bate = (x, q, em, ate, segura) => { x.golpe = golpeNoTempo(q, em, segura); x.perto = -0.1 * faixa(q, em - 0.34, em - 0.12, em - 0.1, em - 0.02) + ate * faixa(q, em - 0.1, em, em + 0.12 + (segura ?? 0), Math.min(1, em + 0.4 + (segura ?? 0))); };
 const leva = (x, q, em, forca = 0.28) => { x.cai = forca * faixa(q, em, em + 0.1, em + 0.3, 1); x.apanha = faixa(q, em - 0.01, em + 0.03, em + 0.1, em + 0.4); };
 
 /**
  * @param {string[]} fez what each one did; @param {number | null} ponto who won; @param {number} q 0 to 1 along the exchange
  * @returns {{ perto, arco, golpe, guarda, cai, apanha, treme, segue }[]} perto: metres ahead; arco: how far it goes around the other
- *   (rad); golpe: the instant of its blow; cai: thrown back; segue: how much it keeps looking at the other
+ *   (rad); golpe: the instant of its blow; cai: thrown back; segue: how much it keeps looking at the other; busca: metres towards where the other one really is
  */
 export function encenar(fez, ponto, q) {
   const r = [PARADA(), PARADA()];
@@ -60,8 +60,9 @@ export function encenar(fez, ponto, q) {
         o.segue = 1 - 0.95 * faixa(q, 0.12, 0.24, 0.5, 0.75);
         if (ponto === i) { bate(foge, q, em, 0.12); leva(o, q, em, 0.18); }
       } else { // read: the attack turns with it and catches it on the way
-        foge.arco = 0.75 * faixa(q, 0.06, em, 0.75, 1);
-        bate(o, q, em, 0.26);
+        foge.arco = 0.6 * faixa(q, 0.06, em, 0.75, 1);
+        bate(o, q, em, 0.12);
+        o.busca = 0.22 * faixa(q, em - 0.12, em, em + 0.14, Math.min(1, em + 0.4)); // turns with it: before, the other fell untouched (O-109)
         leva(foge, q, em, 0.24);
       }
     } else { // goes around the shield while it turns, always late
@@ -74,7 +75,8 @@ export function encenar(fez, ponto, q) {
   const [a, d] = [r[quem('ataque')], r[quem('defesa')]];
   d.guarda = faixa(q, 0, 0.14, 0.5, 0.62);
   if (ponto === quem('ataque')) { bate(a, q, em, 0.34); leva(d, q, em, 0.3); return r; } // broke the guard
-  bate(a, q, 0.32, 0.26, 0.08); // stops on the shield
+  bate(a, q, BLOQUEIO, 0.33, 0.08); // stops on the shield, touching it (O-110), and is pushed off before the answer
+  a.perto *= 1 - 0.7 * suave((q - 0.48) / 0.14);
   d.cai = 0.08 * faixa(q, 0.32, 0.4, 0.5, 0.62);
   [a, d].forEach((x) => { x.treme = 0.8 * faixa(q, 0.32, 0.35, 0.42, 0.5); });
   if (ponto !== null) { bate(d, q, em, 0.34); leva(a, q, em, 0.3); }
@@ -87,6 +89,15 @@ export function encenar(fez, ponto, q) {
  * @param {ReturnType<typeof encenar> | null} cena @param {number[]} corpos how far from the middle this one and the other stand
  */
 export function lugarNaCena(cena, j, [meu, dele], eixo) {
+  const l = noEixo(cena, j, [meu, dele], eixo);
+  const busca = cena?.[j].busca ?? 0;
+  if (!busca) return l;
+  const o = noEixo(cena, 1 - j, [dele, meu], eixo);
+  const d = Math.hypot(o[0] - l[0], o[1] - l[1]) || 1;
+  return l.map((v, n) => v + ((o[n] - v) / d) * busca);
+}
+
+function noEixo(cena, j, [meu, dele], eixo) {
   const c = cena?.[j];
   const z = j ? 1 : -1;
   const longe = meu - (c ? c.perto - c.cai : 0);

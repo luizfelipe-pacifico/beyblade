@@ -475,6 +475,10 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         case 'dueloPronto':
           input.rumble(e.slot, 0.3, 0.3, 60);
           break;
+        case 'dueloBloqueio': // o ataque morre no escudo: seco e curto (O-110)
+          sons.play('choqueLeve', 1);
+          vibrar(0.35, 90);
+          break;
         case 'dueloPancada': { // no instante do contato, não quando a escolha aparece (D-215)
           const leve = !e.fez.includes('ataque') && e.slot === null;
           sons.play('choqueForte', leve ? 0.5 : 1);

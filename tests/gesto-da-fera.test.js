@@ -135,4 +135,18 @@ test('in the fight the habit shows even while walking, leaves the legs alone and
   for (let i = 1; i < tudo.length; i++) for (const [o, r] of Object.entries(tudo[i].p)) for (let k = 0; k < 3; k++) assert.ok(Math.abs(r[k] - (tudo[i - 1].p[o]?.[k] ?? 0)) < 0.12, `tranco em ${o}, quadro ${i}`);
   assert.equal(tudo.at(-1).q, 0);
   assert.equal(m.vez, 1);
+  const cedo = semMania(); // O-111: 7 de 58 terminavam, e cada corte pulava para outra
+  for (let i = 0; i < 60 * 1.2; i++) passarMania(cedo, i < 48, 1 / 60);
+  assert.equal(cedo.vez, 0, 'cortada no começo, a mesma recomeça');
+});
+
+// O-107: aves, dragões e tartaruga rugiam com o corpo parado, e o Zeus só mexia as asas.
+test('the roar throws the head ahead, Zeus shifts its weight, and a wounded beast hangs its head', () => {
+  for (const f of FERAS) {
+    const cab = (e) => lugar(f, { t: 0, mexe: 0, ...e }, 'cabeca');
+    assert.ok(longe(cab({ folego: 1 }), cab({ rugido: 1 })) > 0.25, `${f}: rugido anda ${longe(cab({ folego: 1 }), cab({ rugido: 1 })).toFixed(2)}`);
+    assert.ok(cab({ ferida: 1 })[1] < cab({})[1] - 0.04, `${f}: cabeça ferida`);
+  }
+  const pe = (t) => lugar('zeus', { t }, 'peD');
+  assert.ok(longe(pe(2.5), pe(7.6)) > 0.05, longe(pe(2.5), pe(7.6)).toFixed(3));
 });

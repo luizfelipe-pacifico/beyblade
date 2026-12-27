@@ -15,6 +15,32 @@ Formato:
 
 ---
 
+## D-217: o duelo das feras em quase toda rodada
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); ajusta a D-204, a D-213 e a D-215
+- Contexto: relatório do observador (O-108 a O-112). O duelo, a melhor cena nova, faltava em 11 de 29 rodadas com as duas feras juntas: a arena aberta por um golpe principal o bloqueava.
+- Decisão:
+  - A arena de um golpe principal e a mistura comum não impedem mais o duelo. Só a fusão enorme e o modo supremo. Durante o duelo, a arena congela.
+  - O choque que abre o duelo não chama a fusão; ela fica para o próximo. Uma cena por vez.
+  - A CPU que lê aposta no que o outro mais faz em 70% das vezes, em vez de sortear pelo hábito. Repetir e trocar na hora certa a engana.
+  - Ataque que pega a esquiva segue a outra e a toca; esquiva com esquiva empatada não tem pancada; o ataque morre no escudo com faísca, som e tremor próprios.
+  - Manias de 1,2 s no meio da luta; as longas, na chegada da fera e fora da batalha. Cortada no começo, a mesma recomeça.
+  - Neve redonda, que some perto da lente.
+- Consequências: faltou duelo em 2 de 29 rodadas. Quem lê o outro vence 77% (71% antes da mudança na CPU). Testes em `duelo`, `coreografia` e `gesto-da-fera`.
+
+## D-216: fera ferida, e fera para quem está perdendo
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); ajusta a D-201 e a D-206
+- Contexto: relatório do observador (O-103 a O-107). Nove golpes principais seguidos viraram a mesma fusão, no mesmo instante. A última chance, de 8 s, ficou aberta por 52 s. E em 12% das rodadas alguém não chamava a fera, quase sempre quem perdia.
+- Decisão:
+  - **Fusão enorme:** a primeira da rodada nasce sozinha. As outras, só se as beys se baterem com o ambiente aberto: quem joga chama a fusão ou foge dela.
+  - **Última chance:** no máximo 15 s aberta, com ou sem tela limpa.
+  - **Barra da fera:** aos 90 s de rodada, quem ainda não chamou nenhuma fera e está atrás no giro enche até duas vezes mais rápido, só até a primeira. Com três vezes, quem lê o outro vencia 73% em vez de 79%; com duas, 77%. A CPU não guarda a barra cheia por mais de 8 s.
+  - **Zeus:** o poder dela não esvazia mais a barra do outro na arena toda. Esse dreno impedia a fera adversária de aparecer; com a ajuda acima, a Zeus ia a 66%. Sem o dreno, fica em 49%.
+  - **Fera ferida:** quem leva um golpe principal com a fera em campo fica com ela marcada até o fim da rodada (asa caída, pata recolhida, cabeça baixa). Na virada, ela se levanta de uma vez e ruge. É só visual.
+  - **Rugido e Zeus:** aves, dragões e tartaruga recolhem e lançam o peito no rugido; o Zeus troca o peso entre as patas e a cauda chicoteia.
+- Consequências: rodadas de alguém sem fera caíram de 12% para 6% na amostra; a barra cheia parada, de até 25 s para 9 s. Testes em `virada`, `ambiente` e `gesto-da-fera`. Os 11 vídeos do especial foram gravados com o rugido antigo.
+
 ## D-215: o duelo das feras é uma cena de duas, não dois golpes
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); completa a D-204

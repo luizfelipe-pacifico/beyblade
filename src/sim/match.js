@@ -132,6 +132,7 @@ function makeBey(def, slot) {
     spin: 0,
     special: 0,
     superUsed: false,
+    chamouFera: false, // nesta rodada: a ajuda de quem perde vale até a primeira (O-105)
     embalo: embaloNovo(), // voltas e pétalas (D-138)
     padrao: padraoNovo(), // o traçado do tipo (D-190)
     ...estrategiaNova(), // fôlego, abertura e golpes já vistos (D-142)
@@ -219,7 +220,7 @@ function startRound(state) {
   // No treino o P2 é um boneco: não tem quem confirme por ele.
   state.launch = [0, 1].map((slot) => createLaunch({ pronto: state.treino && slot === 1 }));
   state.countdown = null;
-  Object.assign(state, { fusao: null, fusaoEspera: 0, tocando: 0, nevoa: [], pecas: [], elo: null, ambiente: null, misturas: [], misturaEspera: 0 });
+  Object.assign(state, { fusao: null, fusaoEspera: 0, enormes: 0, tocando: 0, nevoa: [], pecas: [], elo: null, ambiente: null, misturas: [], misturaEspera: 0 });
   Object.assign(state, { fase: 0, faseEspera: 0, zona: null, zonaEspera: ZONA.primeira, zonas: 0, zonaVale: 0, duelo: null, dueloEspera: 0, suprema: null });
   state.disputa = null;
   state.disputaEspera = 8; // a rodada precisa esquentar antes da primeira disputa (D-154)
@@ -254,9 +255,11 @@ export function stepMatch(state, inputs = [NEUTRAL_INPUT, NEUTRAL_INPUT]) {
       const giro = state.beys.map((b) => b.spin);
       if (passoDaDisputa(state, inputs) || passoDoDuelo(state, inputs)) { // presas uma na outra: só o toque no ataque conta (D-154)
         passoDosPoderes(state, [NEUTRAL_INPUT, NEUTRAL_INPUT]);
-        passoDasReacoes(state);
-        passoDoArsenal(state);
-        passoDoAmbiente(state);
+        if (!state.duelo) { // no duelo a arena espera: ninguém perde giro sem poder reagir, nem a arena gasta o tempo dela (O-108)
+          passoDasReacoes(state);
+          passoDoArsenal(state);
+          passoDoAmbiente(state);
+        }
         simulate(state, [NEUTRAL_INPUT, NEUTRAL_INPUT], true);
         aplicarPartida(state, giro);
         break;
@@ -603,6 +606,7 @@ function summonFera(state, b) {
   const k = FERA.boost;
   b.special = 0;
   b.superUsed = false;
+  b.chamouFera = true;
   b.effects.push({ t: FERA.seconds, fx: 'fera', mass: k, dmgOut: k, dmgIn: 1 / k, knockIn: 1 / k, speed: FERA.velocidade, sta: FERA.stamina, giro: FERA.giro });
   state.events.push({ type: 'fera', slot: b.slot, segundos: FERA.seconds });
 }
@@ -855,7 +859,8 @@ function moveBey(state, b, h, inp) {
     b.spin = Math.min(1, b.spin + b.effects.reduce((g, e) => g + (e.giro ?? 0), 0) * h);
     const queima = b.turbo > 0 ? TURBO.gasto[0] + (TURBO.gasto[1] - TURBO.gasto[0]) * b.turbo : 1;
     b.spin -= ((P.spinDecay * queima * correndo * (1.4 - 0.55 * b.sta) * desgaste * state.regras.giro) / m.sta + (b.guard ? P.guardDrain : 0)) * h;
-    b.special = Math.min(1, b.special + P.specialPassive * h);
+    const atras = b.chamouFera || state.phaseTicks * DT < FERA.atras[2] ? 0 : Math.min(1, Math.max(0, (state.beys[1 - b.slot].spin - b.spin) / FERA.atras[1]));
+    b.special = Math.min(1, b.special + P.specialPassive * (1 + FERA.atras[0] * atras) * h);
     b.dashCd = Math.max(0, b.dashCd - h);
     b.jumpCd = Math.max(0, b.jumpCd - h);
     b.dodgeCd = Math.max(0, b.dodgeCd - h);

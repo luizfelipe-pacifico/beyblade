@@ -18,7 +18,7 @@ export const PODER = {
   nevasca: { cada: 1.7, vel: 900, raio: 34, vive: 1.5, dano: 0.0115, empurra: 240, balanca: 0.14 },
   'raio-negro': { dano: 0.02, espera: 0.9, empurra: 720, balanca: 0.26, trava: 0.3 },
   laminas: { cada: 2.3, quantas: 5, aviso: 0.6, entre: 0.09, abre: 150, raio: 74, dano: 0.017, empurra: 200, exposta: 0.25 },
-  trevas: { raio: 520, puxa: 800, folego: 0.04, barra: 0.01, dreno: 0.001, dmgOut: 0.9 },
+  trevas: { raio: 520, puxa: 800, folego: 0.04, dreno: 0.001, dmgOut: 0.9 },
 };
 
 const doChao = (b) => b.state === 'active' && b.air <= 0 && b.alto <= 0;
@@ -226,12 +226,12 @@ const AGE = {
     }
     p.coisas = p.coisas.filter((c) => c.t > 0);
   },
-  // Um vórtice que anda com a Zeus: de perto puxa; a escuridão pesa na arena toda.
+  // Um vórtice que anda com a Zeus: de perto puxa; a escuridão pesa na arena toda. Não mexe na barra do outro: isso o deixava
+  // sem a fera, e a Zeus vencia 66% (D-216).
   trevas(state, b, o, p, G) {
     if (o.state !== 'active') return;
     const s = segura(o) * DT;
     o.folego = Math.max(0, o.folego - G.folego * s);
-    o.special = Math.max(0, o.special - G.barra * s);
     o.spin -= G.dreno * s;
     if (s) o.sofre = { dmgOut: G.dmgOut };
     const [dx, dy] = [b.x - o.x, b.y - o.y];

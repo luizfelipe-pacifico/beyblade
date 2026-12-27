@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createCpu } from '../src/sim/ai.js';
+import { createCpu, escolherNoDuelo } from '../src/sim/ai.js';
 import { DT, FERA, PHYSICS } from '../src/sim/constants.js';
 import { comecarDuelo, contra, DUELO, ESCOLHAS, julgar, podeDuelar, VENCE } from '../src/sim/duelo.js';
 import { createMatch, NEUTRAL_INPUT, stepMatch } from '../src/sim/match.js';
@@ -178,4 +178,26 @@ test('there is a real fight between two main attacks, from any side (O-73)', () 
   let t = 0;
   for (; t < 60 * 20 && s.beys[1].superUsed; t++) stepMatch(s);
   assert.ok(t / 60 > 7, `${(t / 60).toFixed(1)} s`);
+});
+
+// Regressão (O-108): em 14 de 30 rodadas o duelo não acontecia, porque a arena de um golpe principal o bloqueava.
+test('the arena of a main attack does not stop the duel, and waits while it goes on', () => {
+  const s = luta();
+  s.ambiente = { slot: 0, t: 5, total: 9, fera: 'dranzer' };
+  assert.equal(podeDuelar(s, PHYSICS.strongImpact * 2), true);
+  s.fusao = { enorme: true };
+  assert.equal(podeDuelar(s, PHYSICS.strongImpact * 2), false, 'a fusão enorme é a cena da vez');
+  s.fusao = null;
+  comecarDuelo(s);
+  const antes = s.ambiente.t;
+  for (let i = 0; i < 60; i++) stepMatch(s);
+  assert.equal(s.ambiente.t, antes);
+});
+
+test('who reads bets on what the other does most, and can be fooled', () => {
+  let n = 0;
+  let x = 7;
+  const rnd = () => (x = (x * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 400; i++) n += escolherNoDuelo({ tipo: 'balance' }, { tipo: 'balance', duelou: { ataque: 3 } }, { leitura: 1 }, rnd) === contra('ataque');
+  assert.ok(n > 300 && n < 390, `${n} de 400`);
 });

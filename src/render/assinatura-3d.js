@@ -14,6 +14,9 @@ const suave = (x) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 
 const sorte = (i, s = 1) => { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); };
 
 // A piece that stands at the angle `a`, `r` from the middle, leaning `inclina` to the outside; `torce` turns it around itself.
+/** The colour of a stolen beast at a height of its climb (0 to 1): its own at the floor, the violet of the black fire above. */
+export const engolida = (cor, y) => `#${new Color(cor).lerp(new Color('#6d18cf'), suave((y - 0.1) / 0.35)).lerp(new Color('#1a0528'), suave((y - 0.6) / 0.4)).getHexString()}`;
+const ROUBADAS = ['#7cff4a', '#ff8a1e', '#ffe14a', '#ff6ad0'].map((cor) => Array.from({ length: 11 }, (_, i) => engolida(cor, i / 11)));
 const raia = (forma, a, r, y, inclina, tam, cor, mais = {}) => ({ forma, x: Math.cos(a) * r, y, z: Math.sin(a) * r, a, inclina, torce: 0, tam, cor, ...mais });
 
 // k: how grown it is (0 to 1); t: seconds since it began; az: where the camera is, seen from the middle.
@@ -32,15 +35,16 @@ const LAYOUTS = {
     }
     return p;
   },
-  // A black column with a pink edge, and the stolen beasts climbing around it as ribbons of light.
+  // A black column with a pink edge, and the stolen beasts climbing around it as ribbons of light: each one starts in its own colour
+  // and is swallowed on the way up. With one colour from end to end they looked like confetti.
   'fogo-negro'(t, k) {
     const p = [];
-    ['#7cff4a', '#ff8a1e', '#ffe14a', '#ff6ad0'].forEach((cor, f) => {
+    ROUBADAS.forEach((cores, f) => {
       const topo = (f / 4) * V + 5.5 + t * 2.6;
-      p.push(raia('brasa', topo, 1.14, 0.15 + 5 * suave(t / 0.9), 0, Array(3).fill(0.17 * k), cor)); // the head of the ribbon
+      p.push(raia('brasa', topo, 1.14, 0.15 + 5 * suave(t / 0.9), 0, Array(3).fill(0.17 * k), '#2a0b4e')); // the head of the ribbon
       for (let i = 0; i < 11; i++) {
         const y = i / 11;
-        p.push(raia('luz', (f / 4) * V + y * 5.5 + t * 2.6, 0.62 + 0.5 * y * y, 0.15 + y * 5 * suave(t / 0.9), 0.15, [0.075, 0.5 * k * (1 - 0.4 * y), 0.075], cor, { torce: 0, tomba: 1.05 }));
+        p.push(raia('luz', (f / 4) * V + y * 5.5 + t * 2.6, 0.62 + 0.5 * y * y, 0.15 + y * 5 * suave(t / 0.9), 0.15, [0.075, 0.5 * k * (1 - 0.4 * y), 0.075], cores[i], { torce: 0, tomba: 1.05 }));
       }
     });
     for (let i = 0; i < 4; i++) { const y = (t * 0.45 + i / 4) % 1; p.push(raia('anel', 0, 0, y * 5, 0, [0.62 * k, 0.62 * k, 1.6], '#ff4fc3', { deitado: true, some: y })); }

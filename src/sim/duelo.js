@@ -18,10 +18,15 @@ export const JEITO = { attack: 'ataque', defense: 'defesa', stamina: 'esquiva', 
 // Em que ponto da cena (0 a 1) a pancada que decide pega (D-215). Quem segura ou contorna primeiro sofre ou foge, e só depois responde.
 export const quandoPega = (fez, ponto) => (ponto !== null && fez[0] !== fez[1] && fez[ponto] !== 'ataque' ? 0.66 : fez[0] === 'esquiva' && fez[1] === 'esquiva' ? 0.62 : fez.includes('esquiva') && fez.includes('ataque') ? 0.44 : 0.36);
 
+export const BLOQUEIO = 0.32; // em que ponto o ataque para no escudo que o segurou (O-110)
+export const semPancada = (fez, ponto) => ponto === null && fez[0] === 'esquiva' && fez[1] === 'esquiva'; // uma procura as costas da outra e ninguém bate (O-109)
+export const segurou = (fez, ponto) => fez.includes('ataque') && fez.includes('defesa') && ponto !== fez.indexOf('ataque');
+
 const fera = (b) => b.effects.find((e) => e.fx === 'fera');
 export const contra = (escolha) => ESCOLHAS.find((e) => VENCE[e] === escolha);
 
-export const podeDuelar = (state, impacto) => !state.treino && state.phase === 'battle' && !state.duelo && !state.disputa && !state.ambiente && !state.fusao && !state.suprema
+// Uma arena de golpe principal ou uma mistura comum não impedem mais: bloqueavam 80% do tempo das duas feras juntas (O-108).
+export const podeDuelar = (state, impacto) => !state.treino && state.phase === 'battle' && !state.duelo && !state.disputa && !(state.fusao?.enorme) && !state.suprema
   && !(state.dueloEspera > 0) && impacto > P.strongImpact * (state.beys.every((b) => (fera(b)?.saiu ?? 0) > DUELO.tarde) ? DUELO.impactoTarde : DUELO.impacto) // já faz tempo que se encaram (O-71)
   && state.beys.every((b) => b.state === 'active' && (fera(b)?.t ?? 0) > 6 && (fera(b)?.saiu ?? 99) > DUELO.primeira && !b.golpe && !b.voo && !b.monta && b.alto <= 0);
 
@@ -92,7 +97,11 @@ export function passoDoDuelo(state, inputs) {
     state.events.push({ type: 'dueloTroca', slot: d.ponto, fez: [...d.fez], placar: [...d.placar] });
     return true;
   }
-  if (!d.pegou && d.t >= quandoPega(d.fez, d.ponto) * DUELO.mostra) {
+  if (!d.travou && segurou(d.fez, d.ponto) && d.t >= BLOQUEIO * DUELO.mostra) {
+    d.travou = true;
+    state.events.push({ type: 'dueloBloqueio', slot: d.fez.indexOf('defesa') });
+  }
+  if (!d.pegou && !semPancada(d.fez, d.ponto) && !(d.ponto === null && segurou(d.fez, d.ponto)) && d.t >= quandoPega(d.fez, d.ponto) * DUELO.mostra) {
     d.pegou = true;
     state.events.push({ type: 'dueloPancada', slot: d.ponto, fez: [...d.fez] });
   }
@@ -101,7 +110,7 @@ export function passoDoDuelo(state, inputs) {
   return true;
 }
 
-function trocar(d) { Object.assign(d, { etapa: 'escolhe', t: 0, escolhas: [null, null], antes: [true, true], ponto: null, pegou: false }); }
+function trocar(d) { Object.assign(d, { etapa: 'escolhe', t: 0, escolhas: [null, null], antes: [true, true], ponto: null, pegou: false, travou: false }); }
 
 function acabar(state, d) {
   const [p, q] = d.placar;

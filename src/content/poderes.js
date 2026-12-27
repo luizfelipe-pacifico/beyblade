@@ -11,7 +11,7 @@ export const PODERES = {
   falborg: { nome: 'Vento cortante', elemento: 'nevasca', cor: '#dff6ff', faz: 'Lâminas de vento gelado cruzam a arena e cortam de longe' },
   galeon: { nome: 'Relâmpago negro', elemento: 'raio-negro', cor: '#a066ff', faz: 'Uma casca elétrica: quem encosta é repelido e fica tonto' },
   griffolyon: { nome: 'Chuva de penas', elemento: 'laminas', cor: '#ff9df5', faz: 'Penas afiadas caem em volta do oponente. As marcas no chão avisam onde' },
-  zeus: { nome: 'Rei das trevas', elemento: 'trevas', cor: '#4a3cff', faz: 'A arena escurece e um vórtice puxa o oponente, tira giro, fôlego e a barra da fera' },
+  zeus: { nome: 'Rei das trevas', elemento: 'trevas', cor: '#4a3cff', faz: 'A arena escurece e um vórtice puxa o oponente, tira giro e fôlego' },
 };
 
 // Técnica do acelerador (D-156): com a fera em campo, segurar R2 e fazer o gesto dela. Regras em src/sim/tecnicas-fera.js.

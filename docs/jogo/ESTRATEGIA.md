@@ -37,7 +37,7 @@ Com as duas feras em campo há mais de 5 s, um choque forte pode prendê-las num
 | Defesa | ○ | ataque | defesa |
 | Esquiva | R1 ou L1 | defesa | resistência |
 
-A de equilíbrio leva meia vantagem em qualquer empate. O duelo não começa durante um ambiente, uma fusão enorme, um golpe ou uma disputa de força.
+A de equilíbrio leva meia vantagem em qualquer empate. O duelo não começa durante uma fusão enorme, um golpe ou uma disputa de força. A arena de um golpe principal não o impede mais: ela congela até o fim da cena (D-217).
 
 O laço (vencer o duelo, ou sete jogadas boas com a fera em campo) abre o **modo supremo**:
 
@@ -59,7 +59,7 @@ Com a fera em campo, o golpe principal abre um ambiente por 9 s (`src/sim/ambien
 - O dono ganha com ele: a Draciel fica mais firme no centro e devolve longe quem bate nela.
 - O outro perde: fica lento, é puxado, derrapa ou é perseguido por pulsos, conforme a fera.
 - **Sempre há resposta**, e o aviso na tela diz qual: correr em círculo pela borda, pular o pulso, não parar.
-- Com as duas feras em campo, o ambiente vira uma fusão enorme, que atinge também quem a fez. Depois dela, os dois ficam 9 s sem golpe principal (O-56).
+- Com as duas feras em campo, o ambiente vira uma fusão enorme, que atinge também quem a fez. A primeira da rodada nasce sozinha; as outras, só se as beys se baterem com o ambiente aberto (D-216). Depois dela, os dois ficam 9 s sem golpe principal (O-56).
 
 A firmeza (`src/sim/firmeza.js`) decide quanto cada bey aguenta: peso, giro, estar no centro e guarda. Cada pancada também mistura os elementos das duas (`REACOES.md`).
 

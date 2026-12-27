@@ -135,3 +135,27 @@ test('the main attack charges again while the beast stays on the field (D-201)',
   correr(s, 0.4);
   assert.equal(s.beys[0].superUsed, false);
 });
+
+// Regressão (O-103): nove golpes principais seguidos viraram a mesma fusão, sempre 203 ticks depois.
+test('after the first enormous fusion of the round, only a clash of the beys calls another one', () => {
+  const s = luta('dragoon-g', 'draciel-g');
+  const enorme = (bate) => {
+    for (const b of s.beys) { b.effects = [{ t: 60, fx: 'fera' }]; Object.assign(b, { spin: 0.9, state: 'active' }); }
+    Object.assign(s, { fusao: null, ambiente: null, dueloEspera: 99 }); // o choque também abre o duelo (O-108): aqui, só a fusão
+    correr(s, 0.1);
+    abrirAmbiente(s, s.beys[0], s.beys[1], 'dragoon');
+    let em = null; let t = 0;
+    correr(s, 8.5, (x) => {
+      t += DT;
+      if (em === null && x.events.some((e) => e.type === 'reacao' && e.enorme)) em = t;
+      Object.assign(x.beys[0], { x: -500, y: 0, vx: 0, vy: 0 });
+      const vai = bate && t > 6 && em === null;
+      if (!vai) Object.assign(x.beys[1], { x: -300, y: 0, vx: 0, vy: 0 });
+      else Object.assign(x.beys[1], { y: 0, vx: -1300, vy: 0 });
+    });
+    return em;
+  };
+  assert.ok(Math.abs(enorme(false) - 3.4) < 0.2, 'a primeira nasce sozinha');
+  assert.equal(enorme(false), null, 'sem choque, o golpe vive até o fim');
+  assert.ok(enorme(true) > 5.9, 'o choque é que chama');
+});

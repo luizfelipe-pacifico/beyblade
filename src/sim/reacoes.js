@@ -217,8 +217,11 @@ export function passoDasReacoes(state) {
   misturar(state);
   const [a, b] = state.beys;
   const A = state.ambiente;
-  if (A && !A.fundiu && A.total - A.t > ENORME.quando && a.poder && b.poder) {
+  // A primeira da rodada nasce sozinha. As outras, só se as beys se baterem com o ambiente aberto (O-103): eram todas iguais,
+  // 203 ticks depois do golpe, e agora quem joga decide se chama a fusão ou foge dela.
+  if (A && !A.fundiu && A.total - A.t > ENORME.quando && a.poder && b.poder && (!state.enormes || state.chocou)) {
     A.fundiu = true;
+    state.enormes = (state.enormes ?? 0) + 1;
     const r = reacaoDe(a.poder.elemento, b.poder.elemento);
     // Vídeo, fusão enorme e outro vídeo em 4 s ninguém acompanha (O-56): os dois golpes principais voltam a carregar um pouco.
     if (r) for (const x of [a, b]) { x.superUsed = true; x.superVolta = Math.max(x.superVolta ?? 0, ENORME.respiro); }

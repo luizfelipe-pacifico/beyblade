@@ -14,7 +14,7 @@ Enquanto a fera está em campo (90 s, D-201), o elemento dela toma a arena ([D-1
 | Falborg | Vento cortante | Lâminas retas que cortam de longe | Andar de lado |
 | Galeon | Relâmpago negro | Casca elétrica: quem encosta é repelido e fica tonto | Bater com a guarda pronta, sem insistir |
 | Griffolyon | Chuva de penas | Penas caem em volta do oponente | Sair das marcas no chão |
-| Zeus | Rei das trevas | Arena escura; vórtice que puxa e tira giro, fôlego e barra | Ficar longe do vórtice |
+| Zeus | Rei das trevas | Arena escura; vórtice que puxa e tira giro e fôlego (a barra do outro ele não toca, D-216) | Ficar longe do vórtice |
 
 ## Regras comuns
 

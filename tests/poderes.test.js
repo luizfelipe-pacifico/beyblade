@@ -94,3 +94,11 @@ test('a dodge goes through a power', () => {
 test('drawing a power never writes to the simulation', () => {
   assert.doesNotMatch(readFileSync(new URL('../src/render/poderes-3d.js', import.meta.url), 'utf8'), /\bc\.\w+ (\?\?)?= |\bp\.\w+ (\?\?)?= |\bb\.\w+ (\?\?)?= /);
 });
+
+// Regressão (D-216): a escuridão esvaziava a barra do outro na arena toda, e a fera dele quase não aparecia.
+test('the darkness of Zeus does not empty the beast bar of the other', () => {
+  const s = luta('zeus');
+  s.beys[1].special = 0.5;
+  passar(s, 3);
+  assert.ok(s.beys[1].special >= 0.5, `${s.beys[1].special}`);
+});

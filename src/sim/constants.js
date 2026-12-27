@@ -183,6 +183,7 @@ export const CORRIDA = {
 export const FERA = {
   seconds: 90, // três vezes mais (D-201); eram 30 (D-183)
   barra: 0.5, // até onde a barra enche com ela em campo
+  atras: [1, 0.2, 90], // aos 90 s sem ter chamado nenhuma, quem perde enche até o dobro, com 0,2 de giro de diferença (O-105). Com o triplo, saber ler o outro valia menos (79% → 73%)
   principal: 30, // s até o golpe principal poder sair de novo com ela em campo
   boost: 1.15, // era 1,25 por 30 s: em 90 s, a mesma vantagem somada desequilibrava
   velocidade: 1.55, // corre como um supersônico

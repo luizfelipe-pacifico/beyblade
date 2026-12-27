@@ -390,10 +390,19 @@ export class Batalha3D extends Arena3D {
         this.torcer(1);
         return e.type === 'retaFinal' ? this.tomar('reta', {}) : undefined;
       case 'virada':
+        if (this.feras[e.slot]) Object.assign(this.feras[e.slot], { marcada: false, levanta: 1.4 }); // the wounded beast gets up at once and roars (D-216)
         this.efeitos.impacto(pos(e.slot), 1.3, '#ff3b2f');
         this.efeitos.brasas(pos(e.slot), 0.08, '#ffd83a', 24);
         this.torcer(e.slot);
         return undefined;
+      case 'dueloBloqueio': { // the blow dies on the shield (O-110): sparks and a short shake, in the colour of who holds
+        const p = this.pes[0].pos.clone().add(this.pes[1].pos).multiplyScalar(0.5).setY(this.altura + 0.45);
+        this.efeitos.impacto(p, 0.6, PODERES[feraDaBey(this.personagens[e.slot].bey)]?.cor ?? '#ffffff');
+        this.efeitos.brasas(p, 0.05, '#ffe9a8', 14);
+        if (!this.movimentoReduzido) this.abalo = Math.max(this.abalo, 0.35);
+        this.solidas?.socar(0.4);
+        return undefined;
+      }
       case 'dueloPancada':
       case 'dueloFim':
       case 'supremaBate': {
@@ -843,6 +852,19 @@ export class Batalha3D extends Arena3D {
 
   moverFeras(state, dt) {
     this.solidas ??= new FerasSolidas(this.scene, this.altura, this.movimentoReduzido);
+    // Who took a main attack with its beast out carries the mark until the round ends or the fight turns (D-216).
+    const A = state.phase === 'battle' ? state.ambiente : null;
+    if (A && A !== this.ambienteVisto && A.total - A.t > 1.2) {
+      this.ambienteVisto = A;
+      const alvo = this.feras[1 - A.slot];
+      if (alvo?.nasce >= 1) alvo.marcada = true;
+    }
+    for (const e of this.feras) {
+      if (!e) continue;
+      if (state.phase === 'launch') e.marcada = false;
+      e.levanta = Math.max(0, (e.levanta ?? 0) - dt);
+      e.ferida = (e.ferida ?? 0) + (Number(Boolean(e.marcada)) - (e.ferida ?? 0)) * (1 - Math.exp(-(e.marcada ? 2.5 : 9) * dt));
+    }
     this.solidas.donos = this.feras.map((e) => e?.f);
     this.solidas.passar(state, dt);
     state.beys.forEach((b, i) => {
@@ -862,7 +884,7 @@ export class Batalha3D extends Arena3D {
         e.giro = f.grupo.rotation.y;
         // Choosing the blow of the duel, face to face, each one provokes the other.
         passarMania(e.mania ??= semMania(i), !solto.golpe && solto.passo < 0.1 && solto.rugido < 0.1 && solto.guarda < 0.5 && solto.apanha < 0.2, dt);
-        f.atuar({ t: this.relogio, nasce: 2, visivel: 1, ...solto, mania: e.mania });
+        f.atuar({ t: this.relogio, nasce: 2, visivel: 1, ...solto, ferida: 0.6 * e.ferida, mania: e.mania });
         return;
       }
       const p = this.pes[i].centro;
@@ -921,8 +943,8 @@ export class Batalha3D extends Arena3D {
       const longe = Math.hypot(this.camera.position.x - p.x, this.camera.position.y - (f.grupo.position.y + alto / 2), this.camera.position.z - p.z);
       const some = 0.15 + 0.85 * suave(Math.min(1, Math.max(0, (longe - 0.45) / 0.6)));
       feixe.material.uniforms.forca.value = (0.16 + 0.44 * this.palco) * some; // in the close, the light over the bey would hide it (D-181)
-      passarMania(e.mania ??= semMania(i), !e.bote && !furia && e.guarda < 0.2 && e.apanha < 0.2 && e.golpe < 0.2 && e.galopa < 0.4, dt);
-      f.atuar({ t: this.relogio, nasce: e.nasce >= 1.12 ? 2 : e.nasce, visivel: 0.92 * some, rugido: Math.max(e.golpe, 0.6 * pose.avanca, 0), golpe: e.bote?.tipo ?? null, k: e.bote ? e.bote.t / DURA[e.bote.tipo] : 0, mao: e.bote?.mao ?? 1, voa: Math.max(pose.abre, 0.35 * e.corre, e.galopa), guarda: e.guarda, apanha: e.apanha, corre: e.galopa, passo: 0.75 * e.corre, fase: e.fase, olha: e.olha, mania: e.mania });
+      passarMania(e.mania ??= semMania(i), !e.bote && !furia && e.guarda < 0.2 && e.apanha < 0.2 && e.golpe < 0.2 && e.galopa < 0.4, dt, state.phase !== 'battle' || Boolean(chega));
+      f.atuar({ t: this.relogio, nasce: e.nasce >= 1.12 ? 2 : e.nasce, visivel: 0.92 * some, ferida: e.ferida, rugido: Math.max(e.golpe, 0.6 * pose.avanca, Math.min(1, e.levanta * 1.6), 0), golpe: e.bote?.tipo ?? null, k: e.bote ? e.bote.t / DURA[e.bote.tipo] : 0, mao: e.bote?.mao ?? 1, voa: Math.max(pose.abre, 0.35 * e.corre, e.galopa), guarda: e.guarda, apanha: e.apanha, corre: e.galopa, passo: 0.75 * e.corre, fase: e.fase, olha: e.olha, mania: e.mania });
     });
   }
 

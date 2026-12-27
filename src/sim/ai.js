@@ -69,9 +69,13 @@ export function encontro(eu, ele, rapidez = Math.max(700, Math.hypot(eu.vx, eu.v
 
 const VAZIO = { attack: false, defend: false, jump: false, dodge: false };
 const HABITO = { attack: { ataque: 3, defesa: 1.4, esquiva: 1.6 }, defense: { ataque: 1.4, defesa: 3, esquiva: 1.6 }, stamina: { ataque: 1.5, defesa: 1.5, esquiva: 3 }, balance: { ataque: 2, defesa: 2, esquiva: 2 } };
-function escolherNoDuelo(eu, ele, n, rnd) {
+export function escolherNoDuelo(eu, ele, n, rnd) {
   const sorteia = (pesos) => { let x = rnd() * Object.values(pesos).reduce((a, b) => a + b, 0); for (const [k, v] of Object.entries(pesos)) if ((x -= v) <= 0) return k; return 'ataque'; };
-  if (rnd() < n.leitura) return contra(sorteia(Object.fromEntries(Object.entries(HABITO[ele.tipo]).map(([k, v]) => [k, v + 3 * (ele.duelou?.[k] ?? 0)]))));
+  if (rnd() < n.leitura) {
+    const visto = Object.fromEntries(Object.entries(HABITO[ele.tipo]).map(([k, v]) => [k, v + 3 * (ele.duelou?.[k] ?? 0)]));
+    // Quem lê aposta no que o outro mais faz; de vez em quando varia. Só sorteando, saber o hábito quase não valia (O-108). E dá para blefar.
+    return contra(rnd() < 0.7 ? Object.keys(visto).reduce((a, k) => (visto[k] > visto[a] ? k : a)) : sorteia(visto));
+  }
   return sorteia(HABITO[eu.tipo]);
 }
 
@@ -98,6 +102,7 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
   let proximaOlhada = 0;
   let intencao = 'orbitar';
   let plano = [];
+  let cheiaDesde = null;
   let esperaSuprema = 0; // olhadas com o supremo pronto: o laço não fica guardado para sempre (O-67)
   let soltarNoEstalo = false;
   let cargaSemEstalo = 0.8;
@@ -484,7 +489,10 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
       const fera = eu.effects.find((e) => e.fx === 'fera');
       if (prontaParaSuprema(state, eu) ? dist < 900 || rnd() < 0.05 || (esperaSuprema += 1) > 12 : state.suprema ? false : fera ? !eu.superUsed && fera.t < FERA.seconds - 8 : eu.special >= 1) {
         const bom = eu.tipo === 'attack' ? dist < ALCANCE.fera : eu.tipo === 'stamina' ? eu.spin < 0.55 : eu.tipo === 'defense' ? ameaca || eu.spin < 0.5 : dist < ALCANCE.ameaca;
-        if (bom || rnd() < 0.06 || prontaParaSuprema(state, eu) || (fera && fera.t < 2)) {
+        cheiaDesde ??= t;
+        if (bom || rnd() < 0.06 || (!fera && t - cheiaDesde > 8) || // guardar para sempre é perder a fera (O-105)
+           prontaParaSuprema(state, eu) || (fera && fera.t < 2)) {
+          cheiaDesde = null;
           if (fera) decidir(t, 'super', 'fera fora: hora do ataque especial');
           else decidir(t, 'fera', eu.tipo === 'attack' ? 'barra cheia e o oponente perto' : 'barra cheia no momento do tipo');
           plano = [frame({ jump: true, dodge: true }), frame({ jump: true, dodge: true }), frame()];

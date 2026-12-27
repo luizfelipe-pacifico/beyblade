@@ -4,7 +4,7 @@
 import { DT } from './constants.js';
 
 export const FASES = { de: [1, 0.66, 0.36], respira: [1, 1.1, 1.3], dano: [1, 1.08, 1.25] }; // de: o giro da mais cansada que abre cada fase
-export const VIRADA = { jaera: 0.12, giro: 0.28, atras: 0.1, dura: 8, devolve: 0.1, tira: 0.03, barra: 0.35 };
+export const VIRADA = { jaera: 0.12, giro: 0.28, atras: 0.1, dura: 8, teto: 15, devolve: 0.1, tira: 0.03, barra: 0.35 };
 
 export const AVISO_DA_FASE = 1.7; // s sem golpe principal depois da mudança, para o aviso ser lido
 // Quem vencer esta rodada pode fechar a partida, seja quem for.
@@ -32,6 +32,7 @@ export function passarVirada(state, reta) {
     if (!b.virou && b.spin < VIRADA.giro && o.spin - b.spin > VIRADA.atras && (limpa || b.spin < VIRADA.jaera)) {
       b.virou = true;
       b.virada = VIRADA.dura;
+      b.viradaAberta = 0;
       state.events.push({ type: 'viradaAbre', slot: i, segundos: VIRADA.dura });
       return;
     }
@@ -44,7 +45,7 @@ export function passarVirada(state, reta) {
       b.cansada = false;
       b.special = Math.min(1, b.special + VIRADA.barra);
       state.events.push({ type: 'virada', slot: i, x: b.x, y: b.y });
-    } else if (limpa && (b.virada -= DT) <= 0) { // o relógio para no meio de um golpe principal: não dá para responder nele
+    } else if ((b.viradaAberta = (b.viradaAberta ?? 0) + DT) > VIRADA.teto || (limpa && (b.virada -= DT) <= 0)) { // o relógio para no meio de um golpe principal, mas não para sempre: já ficou 52 s aberta (O-104)
       b.virada = 0;
       state.events.push({ type: 'viradaFecha', slot: i });
     }

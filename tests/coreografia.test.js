@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ESCOLHAS, DUELO, quandoPega } from '../src/sim/duelo.js';
+import { BLOQUEIO, ESCOLHAS, DUELO, quandoPega, semPancada } from '../src/sim/duelo.js';
 import { encenar, golpeNoTempo, lugarNaCena } from '../src/render/coreografia.js';
 
 // D-215: no duelo, cada fera tocava o seu golpe sozinha e a outra recuava. Cada par de escolhas é uma cena.
@@ -48,4 +48,14 @@ test('the blow threatens slowly, hits fast and stops on the contact', () => {
   const v = (a, b) => (golpeNoTempo(b, 0.4) - golpeNoTempo(a, 0.4)) / (b - a);
   assert.ok(v(0.3, 0.4) > 2.5 * v(0.06, 0.3));
   assert.ok(v(0.4, 0.53) < 0.25 * v(0.3, 0.4));
+});
+
+// O-109 e O-110: a esquiva caía sem ser tocada (22 a 27 cm), e o ataque parava longe do escudo (16 a 49 cm).
+test('the attack that reads the dodge and the one that dies on the shield arrive as close as one that lands', () => {
+  const parado = 1.2;
+  for (const [fez, ponto, q] of [[['ataque', 'esquiva'], 0, quandoPega(['ataque', 'esquiva'], 0)], [['ataque', 'defesa'], 1, BLOQUEIO], [['ataque', 'defesa'], 0, quandoPega(['ataque', 'defesa'], 0)]]) {
+    const v = vao(cenaEm(fez, ponto, q));
+    assert.ok(v < parado - 0.3, `${fez} → ${ponto}: ${v.toFixed(2)} m`);
+  }
+  assert.ok(semPancada(['esquiva', 'esquiva'], null) && !semPancada(['esquiva', 'esquiva'], 0));
 });

@@ -119,6 +119,10 @@ export class Arena3D {
     if (neve) {
       const p = Float32Array.from({ length: FLOCOS * 3 }, (_, i) => (i % 3 === 1 ? Math.random() * 6 : (Math.random() - 0.5) * 12));
       this.neve = new Points(new BufferGeometry().setAttribute('position', new BufferAttribute(p, 3)), new PointsMaterial({ color: '#fff', size: 0.035, transparent: true, opacity: 0.85 }));
+      this.neve.material.onBeforeCompile = (m) => { // next to the lens a flake was a white square (O-112): round, and it fades as it comes
+        m.vertexShader = `varying float vPerto;\n${m.vertexShader}`.replace('#include <fog_vertex>', '#include <fog_vertex>\nvPerto = smoothstep(0.35, 1.3, -mvPosition.z);\ngl_PointSize = min(gl_PointSize, 16.0);');
+        m.fragmentShader = `varying float vPerto;\n${m.fragmentShader}`.replace('#include <map_particle_fragment>', 'diffuseColor.a *= vPerto * smoothstep(0.5, 0.2, length(gl_PointCoord - 0.5));');
+      };
       this.scene.add(this.neve);
     }
   }

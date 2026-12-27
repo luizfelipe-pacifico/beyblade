@@ -97,3 +97,29 @@ test('the last chance waits for a clear screen and its clock stops during a main
   passo(s);
   assert.ok(s.beys[0].virada < antes);
 });
+
+// Regressão (O-104): golpe principal atrás de golpe principal parava o relógio, e a chance de 8 s ficou aberta por 52 s.
+test('the last chance closes after a while even when the screen never clears', () => {
+  const s = luta(0.25, 0.6);
+  passo(s);
+  assert.ok(s.beys[0].virada > 0);
+  s.beys[1].effects.push({ t: 99, fx: 'furia' });
+  let t = 0;
+  while (s.beys[0].virada > 0 && t < 60) { passo(s); t += DT; }
+  assert.ok(Math.abs(t - VIRADA.teto) < 0.1, `${t.toFixed(1)} s`);
+});
+
+// Regressão (O-105): em 12% das rodadas alguém ficava sem a fera, quase sempre quem estava perdendo.
+test('who is behind and late to call the beast fills it faster, and only until the first one', () => {
+  const s = luta(0.4, 0.8);
+  const enche = () => {
+    s.beys.forEach((b, k) => Object.assign(b, { special: 0, spin: k ? 0.8 : 0.4 }));
+    for (let i = 0; i < 120; i++) { stepMatch(s); s.beys.forEach((b, k) => Object.assign(b, { x: k ? 400 : -400, y: 0, vx: 0, vy: 0 })); }
+    return s.beys[0].special / s.beys[1].special;
+  };
+  assert.ok(enche() < 1.2, 'no começo da rodada, não: desequilibrava as beys lentas');
+  s.phaseTicks = 91 / DT;
+  assert.ok(enche() > 1.8);
+  s.beys[0].chamouFera = true;
+  assert.ok(enche() < 1.2, 'só até a primeira');
+});

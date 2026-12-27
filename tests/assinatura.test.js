@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { FORMA_ARENA } from '../src/content/arenas-3d.js';
 import { DO_ELEMENTO } from '../src/render/arsenal-3d.js';
-import { COM_FORMA, crista, pecasDa } from '../src/render/assinatura-3d.js';
+import { COM_FORMA, crista, engolida, pecasDa } from '../src/render/assinatura-3d.js';
 
 // Regressão (D-207): os onze golpes principais eram o mesmo funil com outra cor.
 test('every main attack but the hurricane has a shape of its own', () => {
@@ -29,4 +29,11 @@ test('the griffin whirls feathers, the volcano towers and the wave has a low and
   assert.ok(pecasDa('terra', 2, 1).find((p) => p.forma === 'monte').tam[1] > 3);
   const alturas = Array.from({ length: 21 }, (_, i) => crista(i / 20));
   assert.ok(alturas.every((y) => y > 0) && Math.min(...alturas) < 0.3 * Math.max(...alturas));
+});
+
+// As fitas da Black Dranzer tinham uma cor só de ponta a ponta e pareciam confete (D-216).
+test('the stolen beasts start in their own colour and are swallowed by the black fire', () => {
+  assert.equal(engolida('#7cff4a', 0), '#7cff4a');
+  const topo = parseInt(engolida('#7cff4a', 1).slice(1), 16);
+  assert.ok((topo >> 16) < 60 && ((topo >> 8) & 255) < 40, engolida('#7cff4a', 1));
 });

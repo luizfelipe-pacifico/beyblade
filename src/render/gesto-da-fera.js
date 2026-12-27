@@ -9,7 +9,7 @@ export const CORPO = {
 const VOA = new Set(['dranzer', 'black-dranzer', 'falborg', 'griffolyon', 'gaia-dragoon', 'zeus', 'driger', 'wolborg']);
 // How hard each one flaps when it is only watching, and how fast (rad/s): the large sail of the dragon is slow.
 const ASAS = { dranzer: [0.34, 5.2], 'black-dranzer': [0.38, 5.6], falborg: [0.42, 5], griffolyon: [0.26, 4.6], 'gaia-dragoon': [0.22, 3.4], zeus: [0.2, 3.6], driger: [0.05, 2.4, 0.2], wolborg: [0.09, 3, 0.34] }; // the third: how far at most, for wings that do not fly
-const RABO = { dragoon: [0.1, 1.5, 0.75], 'gaia-dragoon': [0.09, 1.4, 0.8], draciel: [0.12, 1.2, 0.7], driger: [0.2, 2.2, 0.8], galeon: [0.2, 1.9, 0.8], wolborg: [0.18, 2.6, 0.7], zeus: [0.16, 2, 0.7], griffolyon: [0.22, 2.1, 0.8], falborg: [0.1, 2, 0.6], dranzer: [0.08, 1.7, 0.9], 'black-dranzer': [0.08, 1.7, 0.9] };
+const RABO = { dragoon: [0.1, 1.5, 0.75], 'gaia-dragoon': [0.09, 1.4, 0.8], draciel: [0.12, 1.2, 0.7], driger: [0.2, 2.2, 0.8], galeon: [0.2, 1.9, 0.8], wolborg: [0.18, 2.6, 0.7], zeus: [0.3, 2.4, 0.6], griffolyon: [0.22, 2.1, 0.8], falborg: [0.1, 2, 0.6], dranzer: [0.08, 1.7, 0.9], 'black-dranzer': [0.08, 1.7, 0.9] };
 const suave = (x) => { const k = min(1, max(0, x)); return k * k * (3 - 2 * k); };
 const faixa = (k, a, b, c, d) => suave((k - a) / (b - a)) * (1 - suave((k - c) / (d - c)));
 
@@ -36,27 +36,27 @@ export const MANIAS = {
   dragoon: ['serpenteia', 'desafia'], 'gaia-dragoon': ['desafia', 'estica', 'serpenteia'], draciel: ['bate', 'recolhe', 'desafia'], griffolyon: ['estica', 'inclina', 'alisa'],
   dranzer: ['alisa', 'estica', 'inclina'], 'black-dranzer': ['estica', 'inclina', 'alisa'], falborg: ['inclina', 'estica', 'alisa'],
 };
-export const MANIA = { cada: 5.6, dura: 2.6, espera: 0.5 }; // s
+export const MANIA = { cada: 5.6, dura: 2.6, curta: 1.2, espera: 0.5 }; // s; curta: in the middle of the fight (O-111)
 const PERNAS = /^(coxa|canela|tarso|pe)[ED]?$/;
 const PATAS = /^(coxa|canela|tarso|pe|braco|antebraco|mao)[ED]?$/;
 
-/** In the fight the habit starts when the beast has a moment of peace, and gives way softly to any order. */
-export function passarMania(m, livre, dt) {
+/** In the fight the habit starts when the beast has a moment of peace, and gives way softly to any order. `cena`: the lens is on it, and it may take its time. */
+export function passarMania(m, livre, dt, cena = false) {
   m.peso += (Number(livre) - m.peso) * (1 - Math.exp(-(livre ? 8 : 16) * dt));
   m.calma = livre ? m.calma + dt : 0;
-  if (m.q >= 1 || (!livre && m.peso < 0.05 && m.q > 0)) Object.assign(m, { q: 0, vez: m.vez + 1, calma: -1 }); // done or interrupted: the next one, after a breath
-  if (m.q > 0 || m.calma > MANIA.espera) m.q += dt / MANIA.dura;
+  if (m.q >= 1 || (!livre && m.peso < 0.05 && m.q > 0)) Object.assign(m, { q: 0, vez: m.vez + Number(m.q >= 0.6), calma: m.q >= 1 ? -1 : 0 }); // cut in the middle, the same one starts again
+  if (m.q > 0 || m.calma > MANIA.espera) m.q += dt / (cena ? MANIA.dura : MANIA.curta);
   return m;
 }
 export const semMania = (vez = 0) => ({ vez, q: 0, peso: 0, calma: 0 });
 
 /**
  * @param {{ t?: number, passo?: number, fase?: number, corre?: number, folego?: number, rugido?: number, golpe?: string | null, k?: number,
- *   mao?: number, voa?: number, guarda?: number, apanha?: number, olha?: number, mexe?: number, mania?: { vez: number, q: number, peso: number } }} e
- * passo: walking (0 to 1); corre: how much of it is a gallop; golpe and k: the blow and how far into it; guarda: closed; apanha: just took a hit
+ *   mao?: number, voa?: number, guarda?: number, apanha?: number, ferida?: number, olha?: number, mexe?: number, mania?: { vez: number, q: number, peso: number } }} e
+ * passo: walking (0 to 1); corre: how much of it is a gallop; golpe and k: the blow and how far into it; guarda: closed; apanha: just took a hit; ferida: marked by a main attack
  */
 export function gesto(fera, e = {}) {
-  const { t = 0, passo = 0, fase = 0, corre = 0, folego = 0, rugido = 0, golpe = null, k = 0, mao = 1, voa = 0, guarda = 0, olha = 0, mexe = 1 } = e;
+  const { t = 0, passo = 0, fase = 0, corre = 0, folego = 0, rugido = 0, golpe = null, k = 0, mao = 1, voa = 0, guarda = 0, olha = 0, mexe = 1, ferida = 0 } = e;
   const p = {};
   const soma = (osso, x = 0, y = 0, z = 0, tx = 0, ty = 0, tz = 0) => { const q = (p[osso] ??= [0, 0, 0, 0, 0, 0]); q[0] += x; q[1] += y; q[2] += z; q[3] += tx; q[4] += ty; q[5] += tz; };
   const dois = (osso, x, y = 0, z = 0) => { soma(`${osso}E`, x, -y, -z); soma(`${osso}D`, x, y, z); }; // the same on the two sides, mirrored
@@ -147,6 +147,32 @@ export function gesto(fera, e = {}) {
   soma('pescoco', -0.35 * folego - 0.12 * rugido);
   soma('cabeca', 0.25 * folego - 0.34 * rugido);
   soma('mandibula', -0.12 * folego + 0.55 * rugido);
+
+  if (!quatro) { // the ones on two legs and the birds roared with the neck still (O-107): pull back, then throw the whole chest ahead
+    soma('raiz', 0.12 * rugido - 0.1 * folego, 0, 0, 0, 0, 0.12 * rugido - 0.08 * folego);
+    soma('peito', 0.24 * rugido - 0.08 * folego);
+    soma('pescoco', 0.34 * rugido - 0.15 * folego);
+    soma('nuca', 0.12 * rugido - 0.12 * folego);
+    soma('cabeca', -0.42 * rugido);
+  }
+  if (fera === 'zeus') { // a horse standing never rests on the four legs at once, and the man over it keeps an eye on the other
+    const peso = sin(t * 0.62) * mexe * (1 - passo);
+    const descansa = (l) => max(0, l * peso) ** 2;
+    soma('raiz', 0, 0.05 * peso, 0.05 * peso, 0.03 * peso);
+    soma('garupa', 0, -0.07 * peso, -0.03 * peso);
+    for (const [x, l] of [['E', -1], ['D', 1]]) { const d = descansa(l); soma(`coxa${x}`, -0.3 * d); soma(`canela${x}`, 0.5 * d); soma(`tarso${x}`, -0.35 * d); soma(`pe${x}`, 0.5 * d); soma(`braco${x}`, -0.22 * descansa(-l)); soma(`antebraco${x}`, 0.4 * descansa(-l)); }
+    soma('peito', 0, 0.35 * olha + 0.08 * sin(t * 0.8) * mexe);
+    dois('ombro', 0.08 * ar, 0, 0.06 * ar);
+  }
+  if (ferida) { // it goes on fighting, but one side hangs, the head is low and the breath is heavy
+    const arfa = 0.05 * sin(t * 4.6) * mexe;
+    soma('peito', ferida * (0.12 + arfa)); soma('pescoco', ferida * (0.24 - arfa)); soma('mandibula', ferida * (0.14 + 2 * arfa));
+    soma('raiz', 0, 0, ferida * (0.07 + 0.05 * passo * sin(fase)), 0, -0.03 * ferida);
+    if (quatro) { soma('bracoD', -0.28 * ferida); soma('antebracoD', 0.5 * ferida); soma('maoD', 0.25 * ferida); } // one paw does not hold the weight
+    else if (corpo === 'dois') { soma('bracoE', 0.3 * ferida, 0, 0.12 * ferida); soma('antebracoE', 0.35 * ferida); }
+    if (VOA.has(fera)) { soma('asa1E', 0, 0, 0.42 * ferida); soma('asa2E', 0, 0, 0.3 * ferida); soma('asa3E', 0, 0, 0.2 * ferida); }
+    for (let i = 1; i <= 5; i++) soma(`cauda${i}`, 0.07 * ferida);
+  }
 
   // Wings: the arm beats, the hand comes late and folds on the way up. With the breath they rise; with the roar they open.
   if (VOA.has(fera)) {

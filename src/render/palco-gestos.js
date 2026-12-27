@@ -14,6 +14,7 @@ export const GESTOS = {
   corre: { nome: 'Corre', dura: 0.7, em: (k) => ({ passo: 1, corre: 1, voa: 0.6, fase: k * Math.PI * 2 }) },
   ruge: { nome: 'Ruge', dura: 3, em: (k) => ({ folego: k < 0.3 ? sino(k / 0.6) : Math.max(0, 1 - (k - 0.3) / 0.06), rugido: k < 0.3 ? 0 : Math.min(1, (k - 0.3) / 0.08) * Math.min(1, (1 - k) / 0.2) }) },
   soco: golpe('soco'), patada: golpe('patada'), bote: golpe('bote'), chute: golpe('chute'), cauda: golpe('cauda'), rasante: golpe('rasante'),
+  ferida: { nome: 'Ferida', dura: 4, em: () => ({ ferida: 1 }) },
   guarda: { nome: 'Guarda', dura: 2, em: (k) => ({ guarda: Math.min(1, sino(k) * 1.6) }) },
   apanha: { nome: 'Apanha', dura: 0.9, em: (k) => ({ apanha: k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85 }) },
 };
