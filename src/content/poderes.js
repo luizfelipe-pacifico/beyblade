@@ -34,6 +34,6 @@ export const comoSoltar = (fera, tecla = 'R2') => (TECNICA_DA_FERA[fera] ? { nom
 
 // A Dragoon tem mais duas (D-168, D-174).
 export const FURACOES_DA_DRAGOON = {
-  gigante: { nome: 'Furacão gigante', como: 'Parada no centro, segure R2', faz: 'Um furacão cresce e toma a arena enquanto você segurar. Protege dos golpes, mas gasta giro e fôlego' },
+  gigante: { nome: 'Furacão gigante', como: 'Perto do centro, solte o direcional e segure R2', faz: 'Um furacão cresce e toma a arena enquanto você segurar. Protege dos golpes, mas gasta giro e fôlego' },
   invertido: { nome: 'Furacão invertido', como: 'Corra com R2 e pule na mureta', faz: 'Sobe ao céu de ponta-cabeça e puxa tudo. Quem é levado cai tonto: aperte ataque e mergulhe nele' },
 };

@@ -10,7 +10,8 @@ import { empurraoNaAncora, erguer, firmeza, seguraNoChao } from './firmeza.js';
 // ou salto (cair de um pulo com o acelerador cheio).
 // Furacão gigante (D-168, D-176): a Dragoon parada no centro com R2. Nasce logo, cresce e dura enquanto segurar; gasta
 // giro e fôlego dela. Um choque só interrompe antes de nascer.
-export const GIGANTE = { centro: 0.22, nasce: 0.9, cresce: 2.2, raio: 850, puxa: [3000, 6000], pega: 165, leva: 1.2, alto: 1150, joga: 1350, giro: 0.035, descanso: 1.6, protege: 0.35, gasta: 0.034, folego: 0.14, espera: 7 };
+// centro: metade da arena (D-237). Com 22%, o próprio acelerador a tirava do círculo antes de o gesto pegar.
+export const GIGANTE = { centro: 0.5, nasce: 0.9, cresce: 2.2, raio: 850, puxa: [3000, 6000], pega: 165, leva: 1.2, alto: 1150, joga: 1350, giro: 0.035, descanso: 1.6, protege: 0.35, gasta: 0.034, folego: 0.14, espera: 7 };
 
 // Furacão invertido (D-174): a Dragoon pula na mureta com R2, sobe ao céu, vira de ponta-cabeça e faz o furacão para baixo.
 // Quem é levado cai tonto no centro dele, e ela mergulha de ponta. O golpe mais forte dela; no vazio, fica aberta.

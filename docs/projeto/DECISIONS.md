@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-237: o furacão gigante pega na metade de dentro da arena
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário; ajusta a D-176)
+- Contexto: com o direcional solto e o acelerador apertado, a Dragoon ia para a borda e o furacão não carregava (O-24). O gesto só valia a 22% do raio, e o acelerador a tirava dali.
+- Decisão: o gesto vale até 50% do raio. Quem segura o acelerador com o direcional solto é puxado para o meio enquanto carrega.
+- Consequências: `GIGANTE.centro`, com teste em `postura`. A Dragoon continuou vencendo entre 40% e 55% (100 lutas por rodada, antes e depois).
+
 ## D-236: um toque a mais já vence a disputa de força
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário; completa a D-154)

@@ -358,3 +358,14 @@ test('one more press is enough to win the struggle', () => {
   for (let i = 0; i < 3 && s.disputa; i++) { stepMatch(s, []); ev.push(...s.events); }
   assert.equal(ev.find((e) => e.type === 'disputaFim').slot, 1);
 });
+
+// Regressão (O-24): parada perto do meio, com o acelerador apertado, a Dragoon fugia para a borda e o furacão não carregava.
+test('holding the accelerator with the stick released charges the giant hurricane in the inner half of the dish', () => {
+  for (const [x, vy] of [[150, 0], [300, 400]]) {
+    const s = comFera('dragoon-g');
+    const [a, o] = s.beys;
+    parar(a, x, 0); a.vy = vy;
+    const ev = passar(s, 3, [entrada({ acelera: true }), NEUTRAL_INPUT], () => { parar(o, -900, 0); a.spin = 0.8; });
+    assert.ok(ev.some((e) => e.type === 'tecnicaFera' && e.gigante), `de ${x} mm`);
+  }
+});
