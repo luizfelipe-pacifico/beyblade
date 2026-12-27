@@ -213,6 +213,15 @@ def ceu(cima, meio, baixo, nuvem=None, sombra=None, cobre=.55, silhuetas=(), pre
 
 
 # ---------- scene ----------
+# Room for the larger stadium (D-252): the places were drawn around one 35% larger than the app, and everything moves away from it.
+# What crosses the middle gets longer; the rest keeps its size.
+ABRE, MIOLO = .85 * 1.01 * (base.ESCALA - 1.35) + .06, 1.3
+
+
+def longe(v):
+    return v + ABRE * max(-1, min(1, v / MIOLO))
+
+
 class Cena:
     def __init__(self, slug):
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -220,6 +229,7 @@ class Cena:
         self.raiz = bpy.data.objects.new(slug, None)
         bpy.context.collection.objects.link(self.raiz)
         self.caminhos = {}
+        self.solto = False  # True: the points are already in their place
         self.prato = None  # height of the stadium while its own parts are made: they grow with it (D-185)
 
     def mat(self, nome, cor='#ffffff', img=None, metros=1, rug=.9, metal=0, alfa=1, brilho=0, dupla=True):
@@ -264,6 +274,8 @@ class Cena:
         if self.prato is not None:
             e, z0 = base.ESCALA, self.prato
             pontos = [(x * e, y * e, z0 + (z - z0) * e) for x, y, z in pontos]
+        elif not self.solto:
+            pontos = [(longe(x), longe(y), z) for x, y, z in pontos]
         v = [bm.verts.new(p) for p in pontos]
         uv, feito = bm.loops.layers.uv['UVMap'], bm.faces.layers.int['feito']
         for f in faces:
@@ -432,6 +444,8 @@ class Cena:
         `moldura`: material of the frame. `pes`: height of the ground, for the one that stands on legs. `tomba`: leans over, in degrees."""
         self.prato = None
         alt = larg / 2.2
+        centro = (longe(centro[0]), longe(centro[1]), centro[2])
+        self.solto = True
         if 'tela_placar' not in bpy.data.materials:
             y = np.arange(64)[:, None, None]
             self.mat('tela_placar', img=np.broadcast_to(np.where(y % 8 < 2, .75, 1) * rgb('#161d38'), (64, 128, 3)).copy(), brilho=1)
@@ -456,6 +470,7 @@ class Cena:
                 x, y, z = centro[0] + s * larg * .4, centro[1] + .06, centro[2] - alt / 2
                 self.cilindro(moldura, (x, y, pes), (x, y, z + .1), .035, n=8)
                 self.bloco(moldura, x - .05, x + .05, y - .35, y + .35, pes, pes + .05)
+        self.solto = False
 
     # ---------- bladers ----------
     def bladers(self, entrada=6, x=1.9, piso=0, pontos=None):
@@ -463,7 +478,7 @@ class Cena:
         self.prato = None
         pontos = pontos or [(entrada, piso), (x, piso)]
         for k, lado in ((1, -1), (2, 1)):
-            self.caminhos[k] = [Vector((lado * d, 0, z)) for d, z in pontos]
+            self.caminhos[k] = [Vector((lado * longe(d), 0, z)) for d, z in pontos]
             for i, p in enumerate(self.caminhos[k]):
                 nome = f'entrada_{k}' if i == 0 else f'blader_{k}' if i == len(pontos) - 1 else f'caminho_{k}_{i}'
                 o = bpy.data.objects.new(nome, None)

@@ -202,7 +202,7 @@ O usuário pediu a arena com a coloração da Beyblade Burst. O estádio da Burs
 
 ## Medidas da arena do app Burst (D-126)
 
-No jogo a arena é 35% maior que a do app (D-185): 2,30 m, ou 50 beys de diâmetro, com os mesmos ângulos. A simulação guarda as medidas do app, e 1 unidade vale 1,35 mm de verdade.
+No jogo a arena é o dobro da do app (D-185, D-252): 3,44 m, com os mesmos ângulos, e a bey é 1,4 vez a de verdade. A simulação guarda as medidas do app, e 1 unidade vale 2,025 mm.
 
 Em uso no jogo desde a D-135: raio de 850 mm, `depth: 0.21 * ARENA_RADIUS` e `rim: 0`. Não há medida publicada. Estas saem de dois quadros (0:35 e 2:05) de um [vídeo do app](https://www.youtube.com/watch?v=DUrl7GeR37w): a câmera e a tigela foram ajustadas às linhas do piso, com erro médio de 1 pixel. Supõe que as duas linhas vermelhas são diâmetros perpendiculares.
 

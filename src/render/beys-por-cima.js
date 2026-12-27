@@ -6,7 +6,7 @@ import { AlwaysDepth, Color, DoubleSide, EqualStencilFunc, LessEqualDepth, Mesh,
 export const POR_CIMA = {
   aro: 1.75, // times the radius of the bey
   minimo: 0.034, // of the half height of the picture: the smallest ring
-  cresce: 0.4, de: 1.3, ate: 2.8, // the bey itself is drawn up to 40% larger, from 1.3 to 2.8 m of the lens
+  cresce: 0.5, de: 1.1, ate: 2.8, // the bey itself is drawn up to 50% larger, from 1.1 to 2.8 m of the lens
 };
 export const CORES_DOS_JOGADORES = ['#ff5a4f', '#4fa8ff']; // the same of the bars of life
 const suave = (v) => { const k = Math.min(1, Math.max(0, v)); return k * k * (3 - 2 * k); };

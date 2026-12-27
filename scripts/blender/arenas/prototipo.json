@@ -1,6 +1,6 @@
 {
   "nome": "Protótipo",
-  "escala": 1.35,
+  "escala": 2.025,
   "medidas_mm": {
     "raio": 850, "profundidade": 178.5, "circulos": [225, 520], "linha": 9,
     "parede": 60, "espessura": 40, "saida": 135, "fundo_saida": 60, "aba": 160

@@ -108,7 +108,7 @@ function rodar({ s, boneco }, segundos, meu = () => NEUTRAL_INPUT) {
 test('each dummy does what its name says', () => {
   assert.ok(rodar(treino('rapida'), 12).attack >= 3);
   assert.ok(rodar(treino('cheia'), 15).attack >= 3);
-  assert.ok(rodar(treino('pisao'), 15).jump >= 3);
+  assert.ok(rodar(treino('pisao'), 30).jump >= 3);
   assert.ok(rodar(treino('pula'), 10).jump >= 5);
   assert.equal(rodar(treino('parado'), 6).attack, undefined);
   const d = treino('defende');

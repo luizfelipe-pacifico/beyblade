@@ -13,7 +13,7 @@ import { CLIPES } from '../content/personagens-3d.js';
 import { colors } from '../design/tokens.js';
 import { CAMERA, criarCamera, moverCamera, passarPalco, sobreABorda, tapaALente } from '../game/camera-batalha.js';
 import { criarDiretor, criarRespiro, humorDaLente, passarDiretor, passarRespiro, pedirPlano, PLANOS, quadroDoPlano } from '../game/planos.js';
-import { DT, PHYSICS } from '../sim/constants.js';
+import { DT, PHYSICS, TAMANHO_BEY } from '../sim/constants.js';
 import { LAUNCH } from '../sim/launch.js';
 import { Arena3D } from './arena-3d.js';
 import { EfeitosDaBatalha } from './batalha-efeitos.js';
@@ -47,6 +47,7 @@ const SUPERSONICO = 0.7; // m/s on the dish from which the shock wave shows
 const NO_GOLPE = 2.4; // in the wide shot of its main attack the beast is the size of the attack, not of the bey (O-54)
 const CRESCE = 0.25; // how much larger the beast gets in the special attack (D-137)
 const DENTRO = FORMA_ARENA.raio - 0.01; // m: how far from the middle the camera goes in the fight; beyond it, the wall of the dish covers the beys
+const BEIRADA = FORMA_ARENA.raio + 0.8; // m: from here out the lens may meet a rock or a wall of the place
 const BLADER_PERTO = 0.75; // m: a blader this close to the lens would cover the fight
 const CIMA = new Vector3(0, 1, 0);
 const QUEDA = CLIPES.lancar.chao - CLIPES.lancar.largada;
@@ -144,7 +145,7 @@ export class Batalha3D extends Arena3D {
     const slug = p.bey.split('@')[0];
     const giro = new Group();
     const corpo = new Group();
-    if (!this.cam.perseguir) giro.scale.setScalar(1.25); // the camera of two players stays farther away
+    giro.scale.setScalar(TAMANHO_BEY * (this.cam.perseguir ? 1 : 1.15)); // the camera of two players stays farther away
     corpo.add(giro);
     corpo.visible = false;
     this.scene.add(corpo);
@@ -806,7 +807,7 @@ export class Batalha3D extends Arena3D {
     this.porCima.mover(this.camera, state.beys.map((b, i) => ({ pos: this.pes[i].centro ?? this.pes[i].pos, normal: this.pes[i].normal, r: b.r * MM, ativa: b.state === 'active' })), this.aroDasBeys);
     const longe = Math.min(...this.pes.map((p) => this.camera.position.distanceTo(p.pos)));
     this.corpos.forEach((c) => { c.escala ??= c.giro.scale.x; c.maior = (c.maior ?? 1) + ((luta ? tamanhoDaBey(longe) : 1) - (c.maior ?? 1)) * (1 - Math.exp(-7 * dt)); c.giro.scale.setScalar(c.escala * c.maior); });
-    this.janela = passarJanela(this.janela, luta && !naCarne && !this.movimentoReduzido && state.beys.every((b) => b.state === 'active') ? longe : 0, dt);
+    this.janela = passarJanela(this.janela, luta && naCarne && !this.movimentoReduzido && state.beys.every((b) => b.state === 'active') ? 9 : 0, dt); // only while the two fight in the flesh: with the spirits the large picture belongs to the beys (D-252)
   }
 
   // The second picture: only the dish and the two, without the beasts. `aoAbrirJanela` draws the frame around it.
@@ -1097,7 +1098,7 @@ export class Batalha3D extends Arena3D {
     if (state.phase === 'launch' && (falta === null || falta > QUEDA * 0.8)) { // the two on their marks; in the count the camera comes down and closer
       this.conta = falta === null ? 0 : Math.min(1, (this.conta ?? 0) + dt / 2.4);
       const g = this.movimentoReduzido ? 0 : Math.sin(this.relogio * 0.25) * 0.3 * (1 - this.conta);
-      q = { de: { x: Math.sin(g) * 2.5, y: (this.bladers.length ? 1.55 : 1.15) - 0.45 * this.conta, z: Math.cos(g) * (2.5 - 0.35 * this.conta) }, para: { x: 0, z: 0 }, y: this.bladers.length ? 0.42 : 0.05, fov: 46 };
+      q = { de: { x: Math.sin(g) * 3.35, y: (this.bladers.length ? 1.75 : 1.3) - 0.45 * this.conta, z: Math.cos(g) * (3.35 - 0.5 * this.conta) }, para: { x: 0, z: 0 }, y: this.bladers.length ? 0.42 : 0.05, fov: 46 };
     } else {
       const fora = state.beys.findIndex((x) => x.state === 'out'); // stays with who is on the dish
       q = moverCamera(this.cam, fora === 0 ? b : a, fora === 1 ? a : b, dt, { perto: Math.max(-0.4, Math.min(1.4, this.zoom + this.humor.perto)), aspecto: camera.aspect, calma: this.solidas?.suprema ?? 0, baixa: Math.max(-1.2, Math.min(1.4, this.pes[0].investe + this.humor.baixa + 0.8 * emCampo * (1 - palco))), fera: Math.max(...this.feras.map((f) => (f?.nasce ? palco * suave(f.nasce) * (1 + CRESCE * (f.furia ?? 0)) : 0))) });
@@ -1132,7 +1133,7 @@ export class Batalha3D extends Arena3D {
       const [p, o] = this.pes.map((x) => x.pos);
       const m = p.clone().lerp(o, 0.5);
       const la = new Vector3(de.x - m.x, 0, de.z - m.z).normalize().multiplyScalar(1 + 0.5 * p.distanceTo(o)).add(m).setY(0);
-      if (la.length() > 1.25) la.setLength(1.25); // farther than this the beys were two dots (D-244), and the rim and the grass took half of the picture
+      if (la.length() > 1.6) la.setLength(1.6); // farther than this the beys were two dots (D-244), and the rim and the grass took half of the picture
       camera.position.lerp(la.setY(this.altura + 0.8), respira);
       this.olhar.lerp(new Vector3(m.x, this.altura + 0.4, m.z), respira);
       q.fov += (54 - q.fov) * respira;
@@ -1209,7 +1210,7 @@ export class Batalha3D extends Arena3D {
     this.rola = (this.rola ?? 0) + (Math.max(-0.05, Math.min(0.05, lateral * 0.03)) - (this.rola ?? 0)) * (1 - Math.exp(-4 * dt));
     // Far from the dish the lens may be inside a rock or a tower: it stops before it (O-76, O-81).
     const fora = Math.hypot(camera.position.x, camera.position.z);
-    const ateOnde = fora > 1.9 ? this.livreAte(Math.atan2(camera.position.x, camera.position.z), fora) : fora;
+    const ateOnde = fora > BEIRADA ? this.livreAte(Math.atan2(camera.position.x, camera.position.z), fora) : fora;
     if (ateOnde < fora) { camera.position.x *= ateOnde / fora; camera.position.z *= ateOnde / fora; }
     camera.lookAt(this.olhar);
     camera.rotateZ(virar + this.rola);
@@ -1238,12 +1239,12 @@ export class Batalha3D extends Arena3D {
   lenteDaQueda(p, dir) {
     const centro = p.centro.clone().addScaledVector(dir, 0.35 * p.alto); // room for the fall
     const az = Math.atan2(-centro.x, -centro.z);
-    const longe = this.livreAte(az, 2.1);
+    const longe = this.livreAte(az, BEIRADA + 0.2);
     return [new Vector3(Math.sin(az) * longe, this.altura + 1.25, Math.cos(az) * longe), new Vector3(centro.x * 0.55, this.altura + 0.1 + 0.18 * p.alto, centro.z * 0.55)];
   }
 
   // How far the lens can go from the middle in this direction before it enters a rock or a tower (O-81). One ray for each slice, kept.
-  livreAte(az, quer, menor = 1.9) {
+  livreAte(az, quer, menor = BEIRADA) {
     const fatia = Math.round((az / (Math.PI * 2)) * 48);
     this.livres ??= new Map();
     if (!this.livres.has(fatia)) {

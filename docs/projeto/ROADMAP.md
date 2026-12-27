@@ -100,7 +100,8 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ✅ Telão da arena com os bladers em 3D ao vivo, placar, rodada, tempo e giro (D-251)
 - ⬜ Vídeos das feras com pouso, tremor, poeira e shaders; nota do Gemini acima de 8
 - ⬜ Efeitos da luta mais reais e adultos, sem explosão de gibi; contagem no mesmo tom
-- ⬜ Arenas maiores e arenas com trilho e ciclone, no espírito da Burst
+- ✅ Estádio 50% maior em todos os cenários, com as beys mais visíveis (D-252)
+- ⬜ Arenas com trilho e ciclone, no espírito da Burst
 - ⬜ Mais estratégia: ler o adversário e virar o jogo
 - ✅ Anel do jogador visível em qualquer piso e dica da técnica da fera no painel (D-231)
 - ✅ Fera quase sólida e maior no próprio golpe principal (D-230)

@@ -300,7 +300,7 @@ Locais confirmados nas fontes que podem virar cenário depois:
 
 | Parte | O que é | Medida |
 | --- | --- | --- |
-| `piso` | tigela parabólica | 2295 mm de diâmetro, 241 mm de fundo, 23° na borda (D-126, 35% maior na D-185) |
+| `piso` | tigela parabólica | 3443 mm de diâmetro, 361 mm de fundo, 23° na borda (D-126; aumentada na D-185 e na D-252) |
 | `circulo_1`, `circulo_2` | marcas do piso | raios de 225 e 520 mm |
 | `linha_1`, `linha_2` | cruz do piso | 9 mm de largura |
 | `parede` | três trechos | 60 mm de altura (estimativa: não foi medida no app) |

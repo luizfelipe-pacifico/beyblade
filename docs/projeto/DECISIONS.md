@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-252: estádio 50% maior, bey 1,4 vez a de verdade e janelinha só para as feras de corpo inteiro
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário). Substitui os números da D-185
+- Contexto: "aumenta mais o tamanho das arenas" e "aumenta o tamanho padrão dos beystadium também, uns 50%"; depois, "a batalha é o foco": as beys não podem ficar pequenas na tela, e o quadro delas é para quando as feras lutam de corpo inteiro, não em espírito.
+- Decisão: o prato vai de 2,30 m para 3,44 m (`ESCALA_ARENA` 2,025). O cenário não estica: abre 65 cm em volta do prato, com cada coisa no tamanho real. As beys são desenhadas e simuladas 1,4 vez maiores que a de verdade (`TAMANHO_BEY`): em 46 mm, quem atacava bem vencia metade das vezes de uma bey largada, porque quase não acertava. A janelinha das beys só abre no duelo e no modo supremo.
+- Consequências: a física continua nas medidas do app (`ARENA_RADIUS` 850). `longe()` em `scripts/blender/arenas/kit.py` afasta o cenário; os testes conferem modelo, simulação e desenho.
+
 ## D-251: o telão da arena mostra a luta ao vivo
 - Data: 2026-12-27
 - Status: Aceita (pedido do usuário)

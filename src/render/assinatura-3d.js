@@ -136,7 +136,7 @@ const LAYOUTS = {
     for (let i = 0; i < 40; i++) {
       const v = (i / 40 + t * 0.16) % 1;
       const vida = Math.min(1, v * 7) * Math.min(1, (1 - v) * 5);
-      p.push(raia('pena', i * 2.4 + t * 2.4, (1.05 + 1.9 * v ** 1.4) * k, 0.05 + 4.3 * v, 0.25 + 0.5 * v, [(0.38 + 0.3 * v) * k * vida, (1.7 + 1.2 * v) * k * vida, 0.4], ['#ff5ed2', '#ffd9fb', '#c86bff'][i % 3], { torce: Math.PI / 2, tomba: 0.55, rente: true, inteira: true }));
+      p.push(raia('pena', i * 2.4 + t * 2.4, R * (0.915 + 1.65 * v ** 1.4) * k, 0.05 + 4.3 * v, 0.25 + 0.5 * v, [(0.38 + 0.3 * v) * k * vida, (1.7 + 1.2 * v) * k * vida, 0.4], ['#ff5ed2', '#ffd9fb', '#c86bff'][i % 3], { torce: Math.PI / 2, tomba: 0.55, rente: true, inteira: true }));
     }
     return p;
   },

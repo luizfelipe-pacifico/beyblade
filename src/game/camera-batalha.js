@@ -3,8 +3,8 @@
 // Contra a CPU ela persegue o P1, olhando para o adversário; com dois jogadores fica do mesmo lado e enquadra os dois.
 export const CAMERA = {
   fov: 40,
-  perseguir: { altura: 19, perto: 0.5, longe: 2.7, giro: 2.6, foco: 0.42 },
-  dividida: { altura: 33, perto: 0.62, longe: 2.8 },
+  perseguir: { altura: 19, perto: 0.52, longe: 3.6, giro: 2.6, foco: 0.42 },
+  dividida: { altura: 33, perto: 0.64, longe: 3.8 },
   semGirar: 0.16, // m: com as beys mais perto que isso, a câmera não troca de lado
   folga: 0.74, // parte da tela, do centro para o lado, que as beys podem ocupar
   frente: 0.34, // m entre a lente e a bey mais próxima
