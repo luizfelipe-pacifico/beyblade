@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-224: o golpe da Zeus apaga a arena
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); completa a D-207 e a D-220
+- Contexto: no King of Darkness do anime (GR ep. 42), a arena apaga e asas negras abrem atrás de Brooklyn. Aqui, o buraco negro nascia num ginásio claro.
+- Decisão: no plano aberto do golpe da Zeus, o lugar some no escuro e fica só o prato aceso; enquanto a arena é dela, metade disso. Brooklyn ganha asas negras de borda violeta. Com movimento reduzido, o escuro é a metade.
+- Consequências: `noite` em `batalha-3d.js` e `aura-blader.js`. A cúpula da penumbra cresce com a câmera: de fora, ela aparecia como uma tigela preta sobre a arena.
+
 ## D-223: tudo ou nada no duelo das feras
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); ajusta a D-204

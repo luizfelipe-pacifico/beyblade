@@ -12,7 +12,7 @@ const CHAMA = `void main(){float a=u.x*6.2832;float g=elem<.5||elem>6.5?t*3.:0.;
 const ASA = `void main(){vec2 w=u;float an=atan(w.y-.12,w.x+.001),r=length(w-vec2(0.,.12));float pena=abs(fract(an*4.6)-.5)*2.;float borda=(.62+.36*smoothstep(-.1,1.1,an))*(1.-.24*pena*pena)*forca;
   vec4 m=materia(vec2(an*3.2,r*3.4-t*2.2),1.-r/max(borda,.01));float den=smoothstep(borda,borda-.09,r)*smoothstep(-.22,-.05,an)*smoothstep(1.5,1.25,an);
   gl_FragColor=vec4(mix(m.rgb,c3,.45*smoothstep(.55,1.,1.-pena)*smoothstep(.2,.7,r)),max(m.a,.4)*den*forca*.92);${FIM}`;
-const COM_ASAS = new Set(['fogo', 'fogo-negro']);
+const COM_ASAS = new Set(['fogo', 'fogo-negro', 'raio-gigante']);
 
 /** How strong the fire of this blader is: whole when the main attack comes out, lower while the arena is theirs, and in the last chance. */
 export function forcaDaAura(state, i, final = null) {
@@ -25,7 +25,7 @@ export function forcaDaAura(state, i, final = null) {
 
 export class AuraDoBlader {
   constructor(cena, des) {
-    const [e, ...cores] = TINTAS[des] ?? TINTAS.vento;
+    const [e, ...cores] = TINTAS[des === 'raio-gigante' ? 'trevas' : des] ?? TINTAS.vento; // Brooklyn: black wings with a violet edge (GR ep. 42)
     this.u = { t: { value: 0 }, elem: { value: e }, c1: { value: new Color(cores[0]) }, c2: { value: new Color(cores[1]) }, c3: { value: new Color(cores[2]) } };
     this.grupo = new Group();
     this.grupo.visible = false;

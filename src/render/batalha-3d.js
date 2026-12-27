@@ -507,7 +507,11 @@ export class Batalha3D extends Arena3D {
     const escuro = !decisiva(state) || state.phase === 'matchOver' ? 0 : state.phase === 'battle' || state.phase === 'finishing' ? 0.3 : 0.62;
     // All or nothing in the duel (D-223): the place goes out until the blow lands, and the light comes back with it.
     const tudo = state.phase === 'battle' && Boolean(state.duelo?.tudo) && !state.duelo.pegou && !state.duelo.travou;
-    this.foco = (this.foco ?? 0) + ((tudo ? (this.movimentoReduzido ? 0.5 : 1) : 0) - (this.foco ?? 0)) * (1 - Math.exp(-(tudo ? 6 : 12) * dt));
+    // The main attack of Zeus puts the arena out (GR ep. 42), whole in the wide shot and half of it while the arena is its own (D-224).
+    const A = state.phase === 'battle' ? state.ambiente : null;
+    const noite = A && this.desDe(A.slot) === 'raio-gigante' && !state.duelo ? (A.total - A.t < 3.5 ? 0.85 : 0.5) : 0;
+    const quanto = (tudo ? 1 : noite) * (this.movimentoReduzido ? 0.5 : 1);
+    this.foco = (this.foco ?? 0) + (quanto - (this.foco ?? 0)) * (1 - Math.exp(-(tudo ? 6 : quanto > (this.foco ?? 0) ? 4 : noite ? 2 : 12) * dt));
     this.noEscuro = (this.noEscuro ?? 0) + (escuro - (this.noEscuro ?? 0)) * (1 - Math.exp(-3 * dt));
     // The falls add up: without a floor, a phase inside the ring made the sun negative (O-99).
     const luz = Math.max(0.14, 1 - 0.8 * (this.movimentoReduzido ? 0.4 : 1) * Math.sin(Math.PI * Math.min(1, this.apagao / 0.7)) - 0.6 * (this.zona?.sobe ?? 0) - this.noEscuro); // the ring leaves the rest of the place in the dark
@@ -515,6 +519,8 @@ export class Batalha3D extends Arena3D {
     this.penumbra ??= this.scene.add(new Mesh(new SphereGeometry(3.4, 32, 16), new MeshBasicMaterial({ color: '#05060f', transparent: true, depthWrite: false, side: BackSide, toneMapped: false }))).children.at(-1);
     this.penumbra.renderOrder = 1;
     this.penumbra.position.y = this.altura;
+    // The lens always inside, also in the very frame of a cut: from out of it the dome was a black bowl over the arena.
+    this.penumbra.onBeforeRender = (_, __, lente) => { this.penumbra.scale.setScalar(Math.max(1, (lente.position.length() + 0.5) / 3.4)); this.penumbra.updateMatrixWorld(); };
     this.penumbra.material.opacity = Math.max(Math.min(0.8, (1 - luz) * 0.9), 0.93 * this.foco); // the sun stays on the dish, like a lamp over a ring
     this.penumbra.visible = luz < 0.98 || this.foco > 0.02;
     this.aroDeFogo ??= this.scene.add(new Mesh(new TorusGeometry(FORMA_ARENA.raio * 1.012, 0.013, 8, 120).rotateX(Math.PI / 2), new MeshBasicMaterial({ transparent: true, depthWrite: false, blending: AdditiveBlending, toneMapped: false }))).children.at(-1);
