@@ -1,7 +1,7 @@
 // The battle in 3D (D-135): the arena and the bladers of src/render/arena-3d.js, the real beys moved by the simulation, the
 // camera of src/game/camera-batalha.js and the bit beasts as spirits (D-136). It has no loop: the screen calls draw() each frame
 // with the same data of the 2D renderer, and the simulation knows nothing about it.
-import { BackSide, SphereGeometry, AdditiveBlending, CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Quaternion, Raycaster, SRGBColorSpace, Sprite, SpriteMaterial, TextureLoader, TorusGeometry, Vector3 } from 'three';
+import { ShaderMaterial, BackSide, SphereGeometry, AdditiveBlending, CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Quaternion, Raycaster, SRGBColorSpace, Sprite, SpriteMaterial, TextureLoader, TorusGeometry, Vector3 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { alturaDoPiso, cenario3d, FORMA_ARENA, inclinacaoDoPiso, MM } from '../content/arenas-3d.js';
@@ -27,7 +27,7 @@ import { Entrada3D } from './entrada-3d.js';
 import { Mistura3D } from './mistura-3d.js';
 import { Monstro3D } from './monstro-3d.js';
 import { LADO, Zona3D } from './zona-3d.js';
-import { decisiva } from '../sim/virada.js';
+import { decisiva, VIRADA } from '../sim/virada.js';
 import { Reacoes3D, VISUAL } from './reacoes-3d.js';
 import { DURA, GOLPES_DA_FERA, poseDoGolpe } from './golpe-da-fera.js';
 import { PODERES } from '../content/poderes.js';
@@ -428,17 +428,45 @@ export class Batalha3D extends Arena3D {
     return p ? Math.atan2(-p.z, p.x) : Math.PI;
   }
 
+  // The last chance (O-101): a beam of gold stuck to the bey, that shrinks with the seconds left.
+  sinalDaChance(state) {
+    this.chances ??= [0, 1].map(() => {
+      const m = new Mesh(new CylinderGeometry(1, 1, 1, 32, 1, true).translate(0, 0.5, 0), new ShaderMaterial({
+        transparent: true, depthWrite: false, side: DoubleSide, toneMapped: false, uniforms: { t: { value: 0 }, k: { value: 0 } },
+        vertexShader: 'varying vec2 w;void main(){w=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+        fragmentShader: 'uniform float t,k;varying vec2 w;void main(){float topo=smoothstep(.06,.0,abs(w.y-.97));float riscos=.35+.65*pow(.5+.5*sin(w.x*50.3+t*4.),3.);float pulsa=.75+.25*sin(t*(18.-10.*k));gl_FragColor=vec4(mix(vec3(1.,.72,.1),vec3(1.,.97,.75),topo+riscos*.4),clamp((pow(1.-w.y,1.4)*riscos*.6+topo)*pulsa,0.,.9));\n#include <colorspace_fragment>\n}',
+      }));
+      m.renderOrder = 9.5;
+      m.visible = false;
+      this.scene.add(m);
+      return m;
+    });
+    this.chances.forEach((m, i) => {
+      const b = state.beys[i];
+      const k = state.phase === 'battle' ? (b.virada ?? 0) / VIRADA.dura : 0;
+      m.visible = k > 0;
+      if (!m.visible) return;
+      m.position.copy(this.pes[i].pos);
+      m.scale.set(b.r * MM * 1.9, 0.08 + 0.75 * k, b.r * MM * 1.9);
+      m.material.uniforms.t.value = this.relogio;
+      m.material.uniforms.k.value = k;
+    });
+  }
+
   // The place heats up with the fight (D-206): warmer sun, darker sky, embers over the wall. And who has the last chance burns red.
   esquentar(state, dt) {
-    const quer = state.phase === 'battle' || state.phase === 'finishing' ? Math.max((state.fase ?? 0) / 2, decisiva(state) ? 0.35 : 0) : 0; // the last round begins with the rim on fire and the place in the dark
+    const quer = state.phase === 'battle' || state.phase === 'finishing' ? Math.max((state.fase ?? 0) / 2, decisiva(state) ? 0.35 : 0) : decisiva(state) && state.phase !== 'matchOver' ? 0.35 : 0; // the last round begins with the rim on fire and the place in the dark
     const k = this.quente = (this.quente ?? 0) + (quer - (this.quente ?? 0)) * (1 - Math.exp(-1.2 * dt));
     this.luzFria ??= { cor: this.sol.color.clone(), sol: this.sol.intensity, ceu: this.hemisferio.intensity, tom: this.hemisferio.color.clone(), reflexo: this.scene.environmentIntensity };
     const f = this.luzFria;
     // Each phase opens with a beat (O-77): the light falls for half a second and the rim of the dish catches fire, until the end.
     if ((state.fase ?? 0) !== (this.faseVista ?? 0)) { if ((state.fase ?? 0) > (this.faseVista ?? 0)) this.apagao = 0.7; this.faseVista = state.fase ?? 0; }
     this.apagao = Math.max(0, (this.apagao ?? 0) - dt);
+    // The deciding round opens with the lights out and only the arena lit (O-102); in the fight, half of it.
+    const escuro = !decisiva(state) || state.phase === 'matchOver' ? 0 : state.phase === 'battle' || state.phase === 'finishing' ? 0.3 : 0.62;
+    this.noEscuro = (this.noEscuro ?? 0) + (escuro - (this.noEscuro ?? 0)) * (1 - Math.exp(-3 * dt));
     // The falls add up: without a floor, a phase inside the ring made the sun negative (O-99).
-    const luz = Math.max(0.14, 1 - 0.8 * (this.movimentoReduzido ? 0.4 : 1) * Math.sin(Math.PI * Math.min(1, this.apagao / 0.7)) - 0.6 * (this.zona?.sobe ?? 0) - (decisiva(state) ? 0.3 : 0)); // the ring leaves the rest of the place in the dark
+    const luz = Math.max(0.14, 1 - 0.8 * (this.movimentoReduzido ? 0.4 : 1) * Math.sin(Math.PI * Math.min(1, this.apagao / 0.7)) - 0.6 * (this.zona?.sobe ?? 0) - this.noEscuro); // the ring leaves the rest of the place in the dark
     // Sky and signs give their own light, so the lamps do not darken them (O-97): a dark dome between the arena and the place does.
     this.penumbra ??= this.scene.add(new Mesh(new SphereGeometry(3.4, 32, 16), new MeshBasicMaterial({ color: '#05060f', transparent: true, depthWrite: false, side: BackSide, toneMapped: false }))).children.at(-1);
     this.penumbra.renderOrder = 1;
@@ -457,6 +485,7 @@ export class Batalha3D extends Arena3D {
     this.hemisferio.color.copy(f.tom).lerp(new Color('#7a5cff'), 0.3 * k);
     this.hemisferio.intensity = f.ceu * (1 - 0.35 * k) * luz;
     this.scene.environmentIntensity = f.reflexo * luz; // most of the light of the place: without it, the fall was not seen (O-77)
+    this.sinalDaChance(state);
     if (this.movimentoReduzido || !dt) return;
     this.brasaDaFase = (this.brasaDaFase ?? 0) - dt;
     if (k > 0.1 && this.brasaDaFase <= 0) {
@@ -801,6 +830,7 @@ export class Batalha3D extends Arena3D {
       p.brasa = (p.brasa ?? 0) - dt;
       if (p.brasa <= 0) { p.brasa = 0.07; this.efeitos.faiscar(p.pos, new Vector3(-b.vx, 0, -b.vy).normalize(), 0.05 + 0.1 * b.turbo); }
     }
+    this.efeitos.auras[i].disco.renderOrder = state.beys.some((x) => x.poder) || state.fusao || state.ambiente ? 9 : 3; // over the fog and the columns of the powers (O-98)
     this.efeitos.auras[i].mover(this.relogio, dt, p.pos, p.normal, {
       sonico: this.movimentoReduzido ? 0 : Math.max(p.sonico, 0.65 * (emJogo && !b.voo ? b.turbo ?? 0 : 0)), vx: b.vx, vz: b.vy,
       r: b.r * MM, spin: vento(giro), sentido: b.dir, carga: b.attackCharge, escudo: b.shield, guarda: b.guard, fera: b.effects.some((e) => e.fx === 'fera'), furia: Number(emJogo && b.effects.some((e) => e.fx === 'furia')), brilho: c.brilho ?? 0, vel, investe: Math.max(p.investe, p.sonico, b.turbo ?? 0, 0.8 * Math.min(1, b.embalo?.valor ?? 0)), altura: sobe,

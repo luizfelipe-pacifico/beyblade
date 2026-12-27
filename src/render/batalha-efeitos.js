@@ -53,7 +53,8 @@ class Aura {
       vec4 junta(vec4 b,vec4 f){f.a=clamp(f.a,0.,1.);b.a=clamp(b.a,0.,1.);float a=f.a+b.a*(1.-f.a);return vec4((f.rgb*f.a+b.rgb*b.a*(1.-f.a))/max(a,1e-4),a);}
       void main(){float r=length(p)*4.,a=atan(p.y,p.x);if(r>4.)discard;
         // Ring of the player, so nobody loses their bey.
-        vec4 c=vec4(cor,smoothstep(.13,.06,abs(r-1.62))+smoothstep(.55,.0,abs(r-1.62))*.3);
+        // With a dark edge: on ice and on the white floor of the BEGA the colour alone was lost (O-98).
+        vec4 c=junta(vec4(vec3(.03,.03,.06),smoothstep(.27,.17,abs(r-1.62))*.75),vec4(cor,smoothstep(.13,.06,abs(r-1.62))+smoothstep(.55,.0,abs(r-1.62))*.3));
         // Three arrowheads run around the bey, to the side it spins (D-189).
         float s=(fract((a+sentido*t*1.4)*.4775)-.5)*sentido;c=junta(c,vec4(mix(cor,vec3(1.),.7),step(-.13,s)*step(s,.13)*smoothstep(.0,.06,(s+.13)*1.5-abs(r-2.08))*.95));
         // Wind of the spin: broken arcs running around.

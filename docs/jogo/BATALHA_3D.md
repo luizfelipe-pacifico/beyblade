@@ -153,6 +153,9 @@ As referências são o trauma ao quadrado e a pausa de 60 a 120 ms ([Godot Camer
 - O muro do ringue só mostra a metade de trás: a da frente virava névoa sobre as beys.
 - A luz que cai na virada de fase e no ringue precisa baixar também `scene.environmentIntensity`; só com sol e céu, ninguém via (O-77).
 - `tapaALente` (`src/game/camera-batalha.js`) esconde o blader que está entre a lente e a ação, ou bem atrás das feras no duelo e no plano das duas (O-72, O-80, O-92).
+- **Bey na névoa (O-98):** o ar abre um furo em volta de cada bey no espaço da **tela** (`furos` em `reacoes-3d.js`); no espaço do chão, as camadas da frente tapavam o furo. O anel do jogador tem contorno escuro e, com fera em campo, é desenhado por cima de tudo.
+- **Piso da luz (O-99):** as quedas de luz se somam; `luz` nunca passa de 0,14 para baixo, senão o sol fica negativo.
+- **Última chance (O-101):** `sinalDaChance`, feixe dourado que encolhe.
 - **Penumbra (O-97):** o céu e os letreiros têm luz própria e não escurecem com as lâmpadas; uma cúpula escura (`penumbra`, raio 3,4 m) entre a arena e o lugar escurece os dois juntos.
 - **Chegada da fera:** `alturaLivre` testa se a grade da arena tapa a bey e sobe a câmera (O-95).
 - **Forma grande sobre ambiente de outra fera (O-96):** a antiga se apaga rápido e a nova ganha a tomada aberta; antes ela nascia sem as duas coisas.

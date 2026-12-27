@@ -34,6 +34,7 @@ Formato:
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário)
 - Contexto: o observador sugeriu exagerar a última chance e a rodada que decide.
 - Decisão: na última chance, a música cai e sobra um coração, que acelera e bate também no controle de quem está por um fio. Na rodada que qualquer um pode fechar, o lugar fica na penumbra com a borda em brasa desde o começo.
+- Complemento (mesma noite, O-101 e O-102): a última chance espera a tela limpa, o relógio dela para durante um golpe principal e um feixe dourado preso à bey encolhe com o tempo que resta. A rodada decisiva já abre com as luzes apagadas, desde o lançamento.
 - Consequências: `decisiva` em `src/sim/virada.js`, `abafarMusica` em `src/audio/music.js` e o som próprio `coracao`. Não ouvi o som em jogo: falta a nota do usuário.
 
 ## D-209: zona de choque antes das feras

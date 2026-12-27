@@ -1,6 +1,6 @@
 // What is born when the powers of the two beasts meet (D-157): fog, waterspout, storm, lava, mud, live water, dark.
 // Reads state.fusao, state.nevoa and bey.poder; never changes them. Meters.
-import { BufferAttribute, BufferGeometry, Color, CylinderGeometry, DynamicDrawUsage, Group, Mesh, NormalBlending, PlaneGeometry, Points, RingGeometry, ShaderMaterial, SphereGeometry } from 'three';
+import { BufferAttribute, BufferGeometry, Color, CylinderGeometry, DynamicDrawUsage, Group, Mesh, NormalBlending, PlaneGeometry, Points, RingGeometry, ShaderMaterial, SphereGeometry, Vector3 } from 'three';
 import { NO_PISO, SOLTO, TORNADO, material } from './golpes-3d.js';
 import { MM } from '../content/arenas-3d.js';
 import { ESCALA_ARENA as E } from '../sim/constants.js';
@@ -22,10 +22,13 @@ export const VISUAL = {
 };
 const PISOS = { agua: 0, brasa: 1, gelo: 2, choque: 3, lama: 4, breu: 5 };
 const CAMADAS = 5;
-const NEVOA_V = 'uniform float frente;void main(){u=uv;vL=position;vec4 w=modelMatrix*vec4(position.x,0.,position.y,1.);w.y=piso+curva*dot(w.xz,w.xz)+.012+frente*.034;gl_Position=projectionMatrix*viewMatrix*w;}';
+const NEVOA_V = 'uniform float frente;varying vec4 tela;void main(){u=uv;vL=position;vec4 w=modelMatrix*vec4(position.x,0.,position.y,1.);w.y=piso+curva*dot(w.xz,w.xz)+.012+frente*.034;gl_Position=tela=projectionMatrix*viewMatrix*w;}';
 // Billows that roll slowly; each layer sees another slice of the noise, so it has depth.
 const NEVOA = `float r=length(vL.xy);vec2 p=vL.xy*3.1+vec2(t*.10,-t*.07)+frente*vec2(1.7,2.3);float g=fbm(p+fbm(p*1.7-t*.12)*1.3);
-  float al=smoothstep(.30,.78,g)*smoothstep(1.,.72,r)*forca*(.62-.07*frente);gl_FragColor=vec4(cor*(.82+.3*g),al);`;
+  float al=smoothstep(.30,.78,g)*smoothstep(1.,.72,r)*forca*(.62-.07*frente);
+  // The air opens around each bey, as the lens sees it (O-98): a hole in the floor was covered by the layers in front.
+  vec2 q=tela.xy/tela.w*vec2(aspecto,1.);for(int i=0;i<2;i++)al*=mix(.06,1.,smoothstep(.55,1.25,length(q-furo[i].xy)/furo[i].z));
+  gl_FragColor=vec4(cor*(.82+.3*g),al);`;
 const PISO = `float r=length(vL.xy),a=atan(vL.y,vL.x);vec3 c=cor;float al=0.;float f=fbm(vL.xy*6.+t*.25);
   if(elem<.5){float w=sin(a*3.+log(r+.05)*8.+t*7.);al=.5+.3*w;c=mix(cor*.5,vec3(.9,.97,1.),smoothstep(.6,1.,w));}
   else if(elem<1.5){al=smoothstep(.45,.7,fbm(vec2(a*2.,r*5.-t*2.)))*(1.-r);c=mix(cor,vec3(1.,.85,.4),1.-r);}
@@ -62,7 +65,8 @@ export class Reacoes3D {
     };
     const normal = { blending: NormalBlending };
     const disco = new RingGeometry(0.002, 1, 72, 16);
-    this.camadas = Array.from({ length: CAMADAS }, (_, i) => { const m = nova(disco, material(NEVOA_V, NEVOA, normal), 7 + i * 0.1); m.material.uniforms.frente.value = i; m.scale.setScalar(0.86 * E); return m; });
+    this.furos = { aspecto: { value: 1 }, furo: { value: [new Vector3(9, 9, 1), new Vector3(9, 9, 1)] } };
+    this.camadas = Array.from({ length: CAMADAS }, (_, i) => { const m = nova(disco, material(NEVOA_V, NEVOA, normal), 7 + i * 0.1); m.material.fragmentShader = `varying vec4 tela;uniform float aspecto;uniform vec3 furo[2];${m.material.fragmentShader}`; Object.assign(m.material.uniforms, this.furos, { frente: { value: i } }); m.scale.setScalar(0.86 * E); return m; });
     this.piso = nova(disco, material(NO_PISO, PISO, normal), 2.5);
     const tubo = new CylinderGeometry(1, 0.2, 1, 44, 18, true).translate(0, 0.5, 0);
     this.funil = [nova(tubo, material(SOLTO, TORNADO, normal), 4), nova(tubo, material(SOLTO, TORNADO), 4.1)];
@@ -117,6 +121,16 @@ export class Reacoes3D {
     this.ar += (denso * (V?.nevoa ? entra : 1) - this.ar) * (1 - Math.exp(-2.4 * dt));
     this.corDoAr ??= new Color('#d9f3ff');
     if (cor) this.corDoAr.lerp(new Color(cor), 1 - Math.exp(-5 * dt));
+    if (this.ar > 0.01) {
+      this.furos.aspecto.value = camera.aspect;
+      state.beys.forEach((b, i) => {
+        const [x, z] = [b.x * MM, b.y * MM];
+        const p = this.furos.furo.value[i].set(x, this.chao(x, z) + 0.03, z).applyMatrix4(camera.matrixWorldInverse);
+        const fundo = Math.max(0.05, -p.z);
+        p.applyMatrix4(camera.projectionMatrix);
+        p.set(p.x * camera.aspect, p.y, (0.14 * camera.projectionMatrix.elements[5]) / fundo); // 14 cm around it
+      });
+    }
     this.camadas.forEach((m) => { m.material.uniforms.cor.value.copy(this.corDoAr); this.ligar(m, this.ar); });
     if (V?.piso) {
       const [desenho, raio, tinta] = V.piso;

@@ -82,3 +82,18 @@ test('the deciding round is the one either player can close', () => {
   s.wins = [1, 1];
   assert.ok(decisiva(s));
 });
+
+// Regressão (O-101): a última chance abria no meio de um golpe principal e gastava os 8 s dela ali, sem ninguém ver.
+test('the last chance waits for a clear screen and its clock stops during a main attack', () => {
+  const s = luta(0.25, 0.6);
+  s.beys[1].effects = [{ t: 5, fx: 'furia' }];
+  assert.ok(!passo(s).some((e) => e.type === 'viradaAbre'));
+  s.beys[0].spin = VIRADA.jaera - 0.01;
+  assert.ok(passo(s).some((e) => e.type === 'viradaAbre'), 'no fim do giro abre de qualquer jeito');
+  const antes = s.beys[0].virada;
+  passo(s);
+  assert.equal(s.beys[0].virada, antes);
+  s.beys[1].effects = [];
+  passo(s);
+  assert.ok(s.beys[0].virada < antes);
+});
