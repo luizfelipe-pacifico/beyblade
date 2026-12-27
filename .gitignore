@@ -4,7 +4,7 @@ data/
 .next/
 out/
 
-/src/generated/prisma
+/src/generated/
 
 # ROM e assets extraídos (D-007): nunca versionar
 *.gba
@@ -54,3 +54,6 @@ __pycache__/
 
 # Instruções e estado dos terminais do elenco 3D: só no PC do usuário (D-103)
 /temp
+
+# Instalador e a cópia limpa de onde ele sai (D-266)
+/dist

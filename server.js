@@ -10,7 +10,7 @@ const HOST = '127.0.0.1';
 
 // A interface do jogo é o app Next.js (app/). O Express responde /api e repassa o resto ao Next,
 // para tudo ficar numa porta só até a API migrar para route handlers (D-013).
-const nextApp = next({ dev: process.env.NODE_ENV !== 'production', hostname: HOST, port: PORT });
+const nextApp = next({ dev: process.env.NODE_ENV !== 'production', dir: import.meta.dirname, hostname: HOST, port: PORT });
 const handleNext = nextApp.getRequestHandler();
 
 const app = express();
@@ -101,6 +101,7 @@ server.on('upgrade', (req, socket, head) => handleUpgrade(req, socket, head));
 server.on('error', (err) => {
   if (err.code === 'EADDRINUSE') {
     console.error(`A porta ${PORT} já está em uso. Feche o processo que está usando a porta e tente de novo.`);
+    process.parentPort?.postMessage({ erro: 'porta' });
     process.exit(1);
   }
   throw err;
@@ -108,6 +109,7 @@ server.on('error', (err) => {
 
 // Só na interface local: o jogo não fica acessível por outros dispositivos da rede.
 server.listen(PORT, HOST, () => {
+  process.parentPort?.postMessage({ pronto: true }); // no jogo instalado, avisa a janela (electron/main.js)
   console.log(`Beyblade Arena rodando em http://localhost:${PORT}`);
   console.log(`Banco de dados: ${store.DB_LABEL}`);
 });

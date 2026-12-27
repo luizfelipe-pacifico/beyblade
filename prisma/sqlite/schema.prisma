@@ -1,0 +1,67 @@
+// Gerado por scripts/schema-sqlite.js a partir de prisma/schema.prisma. Não edite à mão.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../../src/generated/prisma-sqlite"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum FinishType {
+  spin
+  ringout
+  xtreme
+  burst
+  decision
+  draw
+}
+
+// Configuração de controle por jogador (slot 1 ou 2). `config` segue o formato validado em src/validate.js.
+model ControllerConfig {
+  slot      Int      @id
+  config    Json
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("controller_configs")
+}
+
+// Preferências simples em chave/valor (ex.: "lastSetup").
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("settings")
+}
+
+model Match {
+  id           Int          @id @default(autoincrement())
+  p1Name       String       @map("p1_name")
+  p1Bey        String       @map("p1_bey")
+  p1Score      Int          @map("p1_score")
+  p2Name       String       @map("p2_name")
+  p2Bey        String       @map("p2_bey")
+  p2Score      Int          @map("p2_score")
+  winner       Int         
+  targetPoints Int          @map("target_points")
+  durationMs   Int          @map("duration_ms")
+  playedAt     DateTime     @default(now()) @map("played_at")
+  rounds       MatchRound[]
+
+  @@index([playedAt(sort: Desc)])
+  @@map("matches")
+}
+
+model MatchRound {
+  matchId Int        @map("match_id")
+  number  Int       
+  winner  Int       
+  finish  FinishType
+  points  Int       
+  match   Match      @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@id([matchId, number])
+  @@map("match_rounds")
+}

@@ -1,0 +1,21 @@
+{
+  "appId": "com.beyblade.arena",
+  "productName": "Beyblade Arena",
+  "copyright": "Projeto de fã, sem fins lucrativos",
+  "directories": { "app": "dist/app", "output": "dist", "buildResources": "build" },
+  "files": ["**/*"],
+  "asar": false,
+  "npmRebuild": false,
+  "electronLanguages": ["pt-BR", "en-US"],
+  "win": { "icon": "build/icon.ico", "target": "nsis" },
+  "nsis": {
+    "artifactName": "BeybladeArena-Setup.exe",
+    "oneClick": false,
+    "perMachine": false,
+    "allowToChangeInstallationDirectory": true,
+    "installerLanguages": ["pt_BR"],
+    "language": "1046",
+    "shortcutName": "Beyblade Arena",
+    "deleteAppDataOnUninstall": false
+  }
+}

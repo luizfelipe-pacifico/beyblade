@@ -1,24 +1,13 @@
-import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from './generated/prisma/client.ts';
+// Dois bancos, um código (D-014): o jogo instalado usa SQLite (BEYBLADE_SQLITE, posto pelo Electron); o resto, PostgreSQL.
+// Cada um só carrega o próprio client: o instalador não leva o driver do PostgreSQL.
+const { prisma, rotulo } = process.env.BEYBLADE_SQLITE
+  ? await import('./db-sqlite.js').then((m) => m.abrir(process.env.BEYBLADE_SQLITE))
+  : await import('./db-postgres.js').then((m) => m.abrir());
 
-// Sem arquivo .env, usa as variáveis já definidas no ambiente.
-try {
-  process.loadEnvFile();
-} catch {}
-
-if (!process.env.DATABASE_URL) {
-  throw new Error('DATABASE_URL não definida. Copie .env.example para .env e rode `npm run db:up`.');
-}
-
-export const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
-});
+export { prisma };
 
 // Endereço do banco para log, sem usuário e senha.
-export const DB_LABEL = (() => {
-  const url = new URL(process.env.DATABASE_URL);
-  return `${url.hostname}:${url.port}${url.pathname}`;
-})();
+export const DB_LABEL = rotulo;
 
 export async function getConfigs() {
   const out = { 1: null, 2: null };
