@@ -77,6 +77,16 @@ Vale para o elenco do G-Revolution (D-100). O login é do usuário; a sessão us
 
 **Em paralelo:** um personagem por sessão, cada uma com sua ficha e sua conversa no ChatGPT. Quem mexe em `scripts/blender/*.py` avisa as outras e roda `npm run art:prova`. O comando de gerar entra sozinho numa fila entre os terminais (D-100). Enquanto espera, adiantar documento, teste ou a próxima pergunta.
 
+## Tela do jogo revisada pelo ChatGPT (D-165)
+
+1. Print da tela e um print da batalha, que é a referência de estilo. Pedir os problemas, do mais grave ao mais leve, a nota e uma imagem 16:9 com as melhorias. Dizer o que não muda (itens, ordem, amarelo só no foco) e que tem de caber em 3D em tempo real e CSS.
+2. Usar a imagem como direção de composição e de luz. Os modelos são os nossos: a fera e o personagem que ele desenha são inventados.
+3. Montar com o que já existe (`Arena3D`, `FeraViva`, `Blader3D`), com reserva para quando faltar arquivo e com movimento reduzido.
+4. Medir o tempo por quadro e olhar no Chrome.
+5. Mandar o print novo, pedir nota rigorosa e o que falta em valores concretos. Aplicar o que não contraria uma decisão nossa e repetir até passar de 8.
+
+O que deu retrabalho: o placar da arena aparecia vazio atrás do menu, e a câmera escolhida pelo número escondia o blader atrás do painel. Olhe todas as telas que usam a cena, não só a primeira.
+
 ## Cards da seleção: blader (3:4), arena (4:3) e bey (1:1)
 
 Começa só com o modelo 3D aprovado, ou quando o usuário pedir (D-133). Com o jogo no ar:

@@ -1,12 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { feraArte } from '@/content/roster';
 import { girarRegra, guardarRegras, lerRegras, OPCOES, PADRAO } from '@/game/regras';
 import { FaixaTitulo } from './faixa-titulo';
-import { FeraField } from './fera-field';
 import { Emblema } from './emblema';
 import { MenuLista } from './menu-lista';
+import { PalcoMenu } from './palco-menu';
 import { ControlHint } from './pad-glyph';
 
 const ROTULOS = { nivel: 'Nível da CPU', vence: 'Vence com', beys: 'Beys por jogador', tempo: 'Tempo da rodada', feras: 'Feras bit', ajuda: 'Vantagem para' };
@@ -31,9 +30,7 @@ export function RegrasDaPartida({ modo, onPronto, onSair }) {
     mudou ? { id: 'padrao', grupo: 'Equilíbrio', rotulo: 'Voltar ao padrão', dica: 'Melhor de 3, uma bey, 5 minutos, com feras e sem vantagem', onEscolher: () => mudar(PADRAO) } : null,
   ].filter(Boolean);
   return (
-    <FeraField fera="dragoon" movendo className="varredura h-dvh">
-      <Emblema className="titulo-emblema" />
-      <img src={feraArte('dragoon')} alt="" className="pointer-events-none absolute -right-16 bottom-0 h-[92%] max-h-[820px] w-auto" />
+    <PalcoMenu tela="regras">
       <div className="menu-painel menu-junto">
         <span className="menu-fundo"><Emblema className="menu-emblema" /></span>
         <FaixaTitulo as="h2" sobre={modo === 'cpu' ? '1 vs CPU' : '1 vs 1'}>Regras da partida</FaixaTitulo>
@@ -44,6 +41,6 @@ export function RegrasDaPartida({ modo, onPronto, onSair }) {
           <ControlHint pad="circle" tecla="G / Backspace">Voltar</ControlHint>
         </div>
       </div>
-    </FeraField>
+    </PalcoMenu>
   );
 }

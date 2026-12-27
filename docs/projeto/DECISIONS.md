@@ -15,6 +15,19 @@ Formato:
 
 ---
 
+## D-165: título, menu, regras e resultado em 3D, com o ChatGPT como avaliador
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "possui telas que têm os flat design antigos, ao invés do 3D que criamos; envie print da tela para o ChatGPT, peça para identificar problemas e melhorias, gerar a imagem com as melhorias e se ajuste a partir disso".
+- Decisão:
+  - título, menu e regras têm atrás a mesma cena da batalha: Arena Champions com torcida, Dragoon viva e Tyson, com uma câmera por tela; o telão mostra o nome do jogo e a Dragoon ruge ao entrar no menu;
+  - no fim da partida a câmera mostra quem perdeu, sujo e de joelhos, depois quem venceu comemorando; só então o painel abre à esquerda, com placar e uma linha por rodada;
+  - o painel dos menus corta a tela na diagonal; o amarelo continua só no foco;
+  - o desenho chapado fica só como reserva, quando o modelo ou o WebGL faltam;
+  - a faixa da rodada diz sempre quem venceu, com o rosto e a cor desse jogador, também contra a CPU.
+- Consequências: `src/content/palco-menu.js`, `src/render/cena-menu.js`, `palco-menu.jsx`, `resultado.jsx`. A tela de carregamento continua com a bey desenhada, como pedido na D-150. Notas em [`DESIGN_SYSTEM.md`](../arte/DESIGN_SYSTEM.md#telas-em-3d-d-165).
+
 ## D-164: treino com boneco que age, grava e mede
 
 - Data: 2026-12-26

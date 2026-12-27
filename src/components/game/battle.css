@@ -205,8 +205,8 @@
 .hud-rodadas i { width: 0.95rem; height: 0.95rem; background: rgb(8 12 30 / 0.8); border: 2px solid #fff; transform: rotate(45deg); }
 .hud-rodadas i[data-cheia='true'] { background: var(--cor); }
 
-.hud-fera { position: absolute; bottom: 1.25rem; left: 1.25rem; display: flex; align-items: center; gap: 0.9rem; text-shadow: 0 1px 4px #000c; }
-.hud-fera[data-p='2'] { left: auto; right: 1.25rem; flex-direction: row-reverse; text-align: right; }
+.hud-fera { position: absolute; bottom: 1.25rem; left: 1.25rem; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 0.5rem; text-shadow: 0 1px 4px #000c; }
+.hud-fera[data-p='2'] { left: auto; right: 1.25rem; align-items: flex-end; text-align: right; }
 .hud-anel {
   display: grid;
   place-items: center;
@@ -255,7 +255,7 @@
 @keyframes golpe-entra { from { transform: scaleY(0.1) skewX(-20deg); opacity: 0; } }
 
 .faixa { width: 100vw; padding: 1.8rem 2rem; text-align: center; color: #fff; --tom: 20 90 230; background: linear-gradient(transparent, rgb(var(--tom) / 0.9) 18% 82%, transparent); animation: golpe-entra 0.35s cubic-bezier(0.23, 1, 0.32, 1) both; box-shadow: 0 0 0 100vmax rgb(4 6 18 / 0.45); }
-.faixa[data-tom='perdeu'] { --tom: 190 24 34; }
+.faixa[data-tom='p1'] { --tom: 190 24 34; }
 .faixa[data-tom='empate'] { --tom: 60 66 96; }
 .faixa .cartela { font-size: clamp(3rem, 8vw, 6rem); line-height: 1.05; }
 .faixa-sub { font-size: 1.4rem; font-weight: 800; }

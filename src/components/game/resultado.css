@@ -1,0 +1,17 @@
+/* Fim da partida (D-165): painel à esquerda e quem venceu à direita. */
+.resultado { position: absolute; inset: 0; z-index: 10; overflow: hidden; }
+.resultado[data-cena='false'] { background: rgb(13 18 38 / 0.7); }
+.resultado-card { position: absolute; right: 6vw; bottom: 0; height: 92%; aspect-ratio: 3 / 4; object-fit: cover; object-position: top; }
+.resultado-meio { display: grid; align-content: start; padding-top: 1.5rem; gap: 1rem; }
+.resultado-placar { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.resultado-placar > span { --cor: var(--p1); display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0.9rem 0.3rem 0.4rem; background: rgb(35 43 77 / 0.92); border-bottom: 0.3rem solid var(--cor); }
+.resultado-placar > span[data-p='2'] { --cor: var(--p2); }
+.resultado-placar > span[data-venceu='false'] { opacity: 0.6; }
+.resultado-placar img { width: 3.4rem; height: 3.4rem; object-fit: contain; }
+.resultado-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.15rem; font-weight: 800; }
+.resultado-placar b { font-size: 2.8rem; }
+.resultado-placar > span[data-venceu='true'] img { width: 5rem; height: 5rem; margin-block: -0.8rem; }
+.resultado-rodadas { display: grid; gap: 0.25rem; }
+.resultado-rodadas li { display: grid; grid-template-columns: 5.6rem 5.5rem 1fr auto; align-items: center; gap: 0.7rem; min-height: 2.6rem; padding: 0.15rem 0.9rem 0.15rem 0.7rem; font-size: 1.15rem; font-weight: 700; background: rgb(22 29 56 / 0.92); border-left: 0.35rem solid var(--texto-3); }
+.resultado-rodadas li[data-p='1'] { border-color: var(--p1); }
+.resultado-rodadas li[data-p='2'] { border-color: var(--p2); }

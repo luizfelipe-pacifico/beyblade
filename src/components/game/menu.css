@@ -31,7 +31,7 @@ li:first-child > .menu-grupo { padding-top: 0; }
 .menu-chip { flex: none; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: radial-gradient(circle, currentColor 0 17%, transparent 19% 31%, currentColor 33% 40%, transparent 42%), conic-gradient(currentColor 0 25%, transparent 0 33.3%, currentColor 0 58.3%, transparent 0 66.6%, currentColor 0 91.6%, transparent 0); mask: radial-gradient(circle, #000 42%, transparent 43% 52%, #000 53%); opacity: 0.55; }
 .menu-item[data-foco='true'] .menu-chip { opacity: 1; animation: girar 0.7s linear infinite; }
 
-.menu-painel { position: absolute; inset: 0 auto 0 0; width: min(40rem, 92vw); padding: 2.5rem 2.5rem 1.5rem; display: grid; grid-template: auto 1fr auto / minmax(0, 1fr); overflow-x: hidden; gap: 1.5rem; background: rgb(13 18 38 / 0.94); overflow-y: auto; animation: menu-entra 0.18s var(--ease-out) both; }
+.menu-painel { position: absolute; inset: 0 auto 0 0; width: min(40rem, 92vw); padding: 2.5rem 2.5rem 1.5rem; display: grid; grid-template: auto 1fr auto / minmax(0, 1fr); overflow-x: hidden; gap: 1.5rem; overflow-y: auto; animation: menu-entra 0.18s var(--ease-out) both; }
 /* O painel nunca rola de lado: a lista encolhe junto. */
 .menu-painel > * { min-width: 0; }
 .menu-painel[data-largo='true'] { width: min(76rem, 100vw); }
@@ -89,3 +89,13 @@ li:first-child > .menu-grupo { padding-top: 0; }
 .menu-junto .menu-lista { gap: 0.25rem; }
 .menu-junto .menu-grupo { padding: 0.5rem 0 0.15rem; }
 .menu-junto .menu-item { padding-block: 0.4rem; min-height: 0; }
+
+/* Palco 3D (D-165): a cena entra quando está inteira, e o painel azul-marinho corta a tela na diagonal. */
+.palco-cena { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.5s var(--ease-out); }
+.palco-cena[data-pronto='true'] { opacity: 1; }
+.menu-painel { --corte: 4.5rem; padding-right: calc(var(--corte) + 1rem); }
+.menu-painel > .menu-fundo { background: linear-gradient(90deg, rgb(13 18 38 / 0.97), rgb(18 28 66 / 0.9)); clip-path: polygon(0 0, 100% 0, calc(100% - var(--corte)) 100%, 0 100%); }
+.menu-painel[data-largo='true'] { --corte: 0rem; }
+/* O título fica sobre a cena: a sombra vem do lado dele, sem cobrir a fera. */
+.titulo-entrada { background: linear-gradient(90deg, rgb(13 18 38 / 0.86), rgb(13 18 38 / 0.5) 42%, transparent 68%); }
+@media (prefers-reduced-motion: reduce) { .palco-cena { transition: none; } }

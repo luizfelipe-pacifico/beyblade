@@ -2,13 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { feraArte } from '@/content/roster';
 import { uiSounds } from '@/audio/ui-sounds';
 import { Configuracoes } from './configuracoes';
 import { Emblema } from './emblema';
 import { FaixaTitulo } from './faixa-titulo';
-import { FeraField } from './fera-field';
 import { MenuLista } from './menu-lista';
+import { PalcoMenu } from './palco-menu';
 import { TitleCard } from './title-card';
 import { ControlHint } from './pad-glyph';
 
@@ -26,14 +25,11 @@ export function StartScreen() {
     setTela('menu');
   };
   return (
-    <FeraField fera="dragoon" movendo className="varredura h-dvh">
-      <Emblema className="titulo-emblema" />
-      <img src={feraArte('dragoon')} alt="" className="pointer-events-none absolute -right-16 bottom-0 h-[92%] max-h-[820px] w-auto" />
-      {tela === 'titulo' ? <Titulo onAbrir={abrir} /> : <TitleCard nome="Beyblade Arena" size="md" as="h1" align="right" className="absolute right-8 top-6" />}
-      {tela === 'titulo' ? null : (
+    <PalcoMenu tela={tela === 'titulo' ? 'titulo' : 'menu'}>
+      {tela === 'titulo' ? <Titulo onAbrir={abrir} /> : (
         <div key={tela} className="menu-painel">
           <span className="menu-fundo"><Emblema className="menu-emblema" /></span>
-          <FaixaTitulo>{tela === 'menu' ? 'Menu' : 'Configurações'}</FaixaTitulo>
+          <FaixaTitulo as="h1">{tela === 'menu' ? 'Menu' : 'Configurações'}</FaixaTitulo>
           {tela === 'menu' ? <Menu inicial={onde} onAjustes={(i) => { setOnde(i); setTela('ajustes'); }} onVoltar={() => setTela('titulo')} /> : <Configuracoes onVoltar={() => setTela('menu')} />}
           <div className="flex flex-wrap gap-x-6 gap-y-2">
             <ControlHint pad="cross" tecla="F / Enter">Escolher</ControlHint>
@@ -41,7 +37,7 @@ export function StartScreen() {
           </div>
         </div>
       )}
-    </FeraField>
+    </PalcoMenu>
   );
 }
 
@@ -61,7 +57,7 @@ function Titulo({ onAbrir }) {
     return () => { cancelAnimationFrame(raf); window.removeEventListener('keydown', tecla); };
   }, []);
   return (
-    <button type="button" className="absolute inset-0 grid content-center px-8 text-left md:px-16" onClick={onAbrir}>
+    <button type="button" className="titulo-entrada absolute inset-0 grid content-center px-8 text-left md:px-16" onClick={onAbrir}>
       <span className="grid max-w-3xl gap-10">
         <TitleCard nome="Beyblade Arena" sub="A batalha de Bakuten Shoot, para dois jogadores lado a lado" size="xl" as="h1" />
         <span className="titulo-pisca cartela text-4xl uppercase">Aperte qualquer botão</span>

@@ -1,5 +1,6 @@
 // O que dá para buscar antes de precisar (D-150): a espera que não acontece é a melhor de todas.
-import { feraArte, cardBlader, roster } from '@/content/roster';
+import { cardBlader, roster } from '@/content/roster';
+import { PALCO } from '@/content/palco-menu';
 import { indice3d, PASTAS_3D } from '@/content/personagens-3d';
 
 const pedidos = new Set();
@@ -21,7 +22,7 @@ const LIMITE = 8000;
 export async function prepararJogo(aoAvancar) {
   const passos = [
     ['Abrindo a arena', () => document.fonts.ready],
-    ['Acordando a Dragoon', () => imagem(feraArte('dragoon'))],
+    ['Acordando a Dragoon', () => fetch(`/3d/arenas/${PALCO.arena}.glb`).then((r) => r.arrayBuffer())],
     ...PASTAS_3D.map((p) => ['Chamando os bladers', () => fetch(indice3d(p))]),
     ...roster.map((c) => ['Chamando os bladers', () => imagem(cardBlader(c.slug))]),
   ];

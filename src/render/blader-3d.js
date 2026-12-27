@@ -6,6 +6,7 @@ import { Balanco } from './balanco.js';
 import { Expressao } from './expressao.js';
 import { guardarBey, semBolsa, tirarBeyDaMao } from './bey-guardada.js';
 import { contorno } from './personagem-3d.js';
+import { sujar } from './surrado.js';
 import { CLIPES } from '../content/personagens-3d.js';
 import { medirPassada, pontoNoCaminho } from '../game/entrada-3d.js';
 
@@ -19,6 +20,7 @@ export class Blader3D {
   constructor(gltf, { caminho, virada, rampa, ponto }) {
     this.caminho = caminho; // [[x, y, z], …], from the way in to the mark
     this.cabeca = { value: new Vector4(0, 0, 0, 0.0001) };
+    this.surrado = { value: 0 }; // 1 after losing: dust and tears on the clothes
     this.modelo = gltf.scene;
     const cascas = [];
     this.modelo.traverse((o) => {
@@ -27,7 +29,7 @@ export class Blader3D {
       const base = { name: m.name, color: m.color, map: m.map, normalMap: m.normalMap, normalScale: m.normalScale, vertexColors: m.vertexColors };
       if (m.map) m.map.anisotropy = 4;
       const duro = DURO[m.name];
-      o.material = duro ? new MeshStandardMaterial({ ...base, roughness: duro[0], metalness: duro[1] }) : anime(new MeshToonMaterial({ ...base, gradientMap: rampa, emissive: m.color, emissiveMap: m.map, emissiveIntensity: CLAREIA }), this.cabeca);
+      o.material = duro ? new MeshStandardMaterial({ ...base, roughness: duro[0], metalness: duro[1] }) : anime(sujar(new MeshToonMaterial({ ...base, gradientMap: rampa, emissive: m.color, emissiveMap: m.map, emissiveIntensity: CLAREIA }), this.surrado), this.cabeca);
       m.dispose();
       o.castShadow = !COLADO.test(m.name);
       o.receiveShadow = true;
@@ -115,7 +117,13 @@ export class Blader3D {
     else this.tocar('pronto', this.nome === 'preparo' ? 0.2 : 0);
   }
 
+  // More light of its own, for the shots where the face is the subject.
+  clarear(forca) {
+    this.modelo.traverse((o) => { if (o.material?.isMeshToonMaterial) o.material.emissiveIntensity = forca; });
+  }
+
   mover(dt, camera, parado, vento = 0) {
+    this.surrado.value += ((CLIPES[this.nome]?.surrado ?? 0) - this.surrado.value) * (parado ? 1 : 1 - Math.exp(-4 * dt));
     this.mixer.update(parado ? 0 : dt);
     if (this.semBolsa) guardarBey(this.modelo);
     else if (this.maoVazia === false) this.modelo.getObjectByName('bey')?.scale.setScalar(1);

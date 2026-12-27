@@ -85,11 +85,23 @@ Direção "Abertura do Anime" ([D-022](../projeto/DECISIONS.md#d-022-direção-v
 | Triângulo de tipos | `triangulo-tipos.jsx` | A forma mostra para onde a bey puxa; as barras continuam ao lado, porque cor e forma não bastam |
 | Card do elenco | `character-select.jsx` | 3:4, moldura na cor do jogador e rótulo P1, P2 ou CPU; os dois no mesmo card dividem a moldura na diagonal; travado escurece e mantém o rótulo |
 | Placa do blader | `ficha-blader.jsx` | Nome, bey, tipo, triângulo de tipos e quatro atributos em barras, com borda na cor do jogador |
+| Palco 3D | `palco-menu.jsx` | Fundo do título, do menu e das regras: a cena da batalha, com uma câmera por tela (`src/content/palco-menu.js`) |
+| Resultado | `resultado.jsx` | Painel à esquerda e quem venceu à direita, na própria arena |
 | Seleção versus | `versus-select.jsx` | Cada metade no campo da fera do jogador; navega por controle e teclado (`src/hooks/use-menu-nav.js`) |
 
 Esperas usam `TelaCarregando`, `CarregandoCena`, `Girando` e `Arte` (`carregando.jsx`); qual usar em cada caso está em [`CARREGAMENTO.md`](CARREGAMENTO.md) (D-150).
 
 Os cinco do bloco da moldura vêm da pesquisa em [`JOGOS_BAKUTEN.md`](../referencias/JOGOS_BAKUTEN.md) (D-146) e usam `moldura.css`.
+
+### Telas em 3D (D-165)
+
+- **A cena fica à direita:** o painel ocupa a esquerda e a câmera desloca a imagem 20% da largura (`setViewOffset`), sem mudar a perspectiva.
+- **Um título só:** o telão da arena fica em claro sobre escuro, para não competir com a placa branca do painel. No título, que já traz o nome do jogo, ele diz "Go Shoot!".
+- **A torcida recua:** névoa azul do meio para trás separa a fera e o blader do fundo. Luz própria do personagem mais alta que na luta, porque ali o rosto é o assunto.
+- **Custo:** na GPU integrada Intel, 18 ms por quadro a 1456×812. A sombra se redesenha a cada 3 quadros e a resolução cai sozinha se o quadro passar de 21 ms.
+- **Reserva:** sem o modelo da fera, sem WebGL ou depois de 20 s, entra o desenho. Com movimento reduzido, a cena fica parada.
+
+Notas do ChatGPT: menu 5,8 → 8,1 → 8,7; resultado 7,7 → 8,5. Ficaram de fora reflexo no piso e mais sombra nos pés, que são acabamento.
 
 Cuidados descobertos:
 

@@ -23,29 +23,25 @@ import { avisoDaEstrategia } from '@/content/leituras';
 import { comandoNaArena } from '@/game/camera-batalha';
 import { ArenaRenderer } from '@/render/arena-renderer';
 import { Batalha3D } from '@/render/batalha-3d';
+import { FIM } from '@/content/palco-menu';
 import { BATALHA, createSounds } from '@/audio/sounds';
 import { tocarMusica } from '@/audio/music';
 import { ajustes, aoMudarAjustes, efeitos } from '@/game/ajustes';
 import { golpesDe, impedimento } from '@/sim/golpes';
 import { vidroQuebrando } from '@/audio/sfx';
-import { Button } from '@/components/ui/button';
 import { Announcement } from './announcement';
 import { FERAS_3D } from '@/content/feras-3d';
 import { PODERES, TECNICA_DA_FERA } from '@/content/poderes';
-import { FeraField } from './fera-field';
 import { seguraMais } from '@/game/carregamento';
-import { CarregandoCena, Girando } from './carregando';
+import { CarregandoCena } from './carregando';
 import { Contagem } from './contagem';
 import { EscolhaDoTrio } from './escolha-trio';
 import { AvisoDaJogada, FaixaDaRodada, NomeDoGolpe, PainelDaBatalha, VideoEspecial } from './battle-hud';
 import { Pausa } from './pausa';
-import { RoundRow } from './round-row';
-import { TitleCard } from './title-card';
-import { ControlHint } from './pad-glyph';
+import { Resultado } from './resultado';
 
 const MAX_FRAME = 0.25;
 const HUD_INTERVAL = 0.1;
-const RESULT_LOCK_MS = 900;
 // Câmera lenta curta quando a fera sai (só no tempo do loop; a simulação continua determinística).
 const SLOW_MS = 900;
 const SLOW_RATE = 0.35;
@@ -138,6 +134,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
   const [anuncio, setAnuncio] = useState(null);
   const [pausado, setPausado] = useState(false);
   const [fim, setFim] = useState(null);
+  const [acabando, setAcabando] = useState(false); // a câmera está nos bladers, antes do painel
   const [salvo, setSalvo] = useState(null);
   const [feraFase, setFeraFase] = useState([null, null]);
   const [sem3d, setSem3d] = useState(false);
@@ -241,7 +238,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       input.soltarAntes();
       setEspecial(null);
       clearTimeout(anuncioTimer);
-      setAnuncio({ golpe: nome, slot, id: performance.now() });
+      setAnuncio({ golpe: nome, slot, id: ++avisos });
       anuncioTimer = setTimeout(() => setAnuncio(null), 1500);
       sons.play(`especial${slot}`);
       input.rumble(slot, 1, 1, 500);
@@ -271,15 +268,18 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     let hudTimer = HUD_INTERVAL;
     let raf = 0;
     pausaRef.current = false;
-    let fimEm = 0;
     let anuncioTimer = 0;
+    let fimEm = 0;
+    let fimTimer = 0;
+    let abrirFim = null;
     let comboTimer = 0;
     let leituraTimer = 0;
     let lembreteAte = 0;
 
+    let avisos = 0; // dois avisos no mesmo quadro tinham a mesma chave com a hora do relógio
     const mostrar = (titulo, sub, ms = 1200) => {
       clearTimeout(anuncioTimer);
-      setAnuncio({ titulo, sub, id: performance.now() });
+      setAnuncio({ titulo, sub, id: ++avisos });
       anuncioTimer = setTimeout(() => setAnuncio(null), ms);
     };
     const contar = (contagem, ms) => {
@@ -331,10 +331,10 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       const aviso = avisoDaEstrategia(e, { nomes: elenco.map((p) => p.nome), humano: (i) => i === 0 || !p2Maquina, sozinho: p2Maquina });
       // Fora do meio da tela, para não cobrir a jogada; os lembretes não se repetem a cada golpe.
       const lembrete = e.type === 'manjado' || e.type === 'cansou';
-      if (aviso && !(lembrete && performance.now() < lembreteAte)) {
+      if (aviso && state.phase === 'battle' && !(lembrete && performance.now() < lembreteAte)) {
         if (lembrete) lembreteAte = performance.now() + 12000;
         clearTimeout(leituraTimer);
-        setLeitura({ ...aviso, tom: lembrete ? 'lembrete' : 'jogada', id: performance.now() });
+        setLeitura({ ...aviso, tom: lembrete ? 'lembrete' : 'jogada', id: ++avisos });
         leituraTimer = setTimeout(() => setLeitura(null), aviso.ms + (aviso.sub ? 700 : 0));
       }
       if (e.type === 'leitura' || e.type === 'punicao') {
@@ -463,11 +463,11 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           cena = { slot: e.slot, nome: nomeDoGolpe(e.nome), desde: performance.now() };
           clearTimeout(anuncioTimer);
           setAnuncio(null);
-          setEspecial({ fera: elenco[e.slot].feraSlug, parado: reduzMovimento, id: performance.now() });
+          setEspecial({ fera: elenco[e.slot].feraSlug, parado: reduzMovimento, id: ++avisos });
           break;
         case 'golpe': // segundo golpe ou técnica do tipo: sai na hora, sem vídeo (D-143)
           clearTimeout(anuncioTimer);
-          setAnuncio({ golpe: e.nome, slot: e.slot, menor: true, id: performance.now() });
+          setAnuncio({ golpe: e.nome, slot: e.slot, menor: true, id: ++avisos });
           anuncioTimer = setTimeout(() => setAnuncio(null), 900);
           sons.play('lancamento', 0.7);
           input.rumble(e.slot, 0.6, 0.6, 180);
@@ -536,7 +536,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           sons.play(`especial${e.slot}`, 0.6);
           input.rumble(e.slot, 0.8, 0.8, 300);
           clearTimeout(anuncioTimer);
-          setAnuncio({ golpe: TECNICA_DA_FERA[elenco[e.slot].feraSlug].nome, slot: e.slot, menor: true, id: performance.now() }); // pequeno: quem voa precisa ver a mira
+          setAnuncio({ golpe: TECNICA_DA_FERA[elenco[e.slot].feraSlug].nome, slot: e.slot, menor: true, id: ++avisos }); // pequeno: quem voa precisa ver a mira
           anuncioTimer = setTimeout(() => setAnuncio(null), 900);
           break;
         case 'tecnicaAcerta':
@@ -559,7 +559,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           break;
         case 'combo':
           clearTimeout(comboTimer);
-          setCombo({ slot: e.slot, n: e.n, id: performance.now() });
+          setCombo({ slot: e.slot, n: e.n, id: ++avisos });
           comboTimer = setTimeout(() => setCombo(null), 1300);
           break;
         case 'feraEnd':
@@ -582,11 +582,11 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           // A faixa espera a queda: primeiro se vê a bey que perdeu parar ou voar para fora.
           anuncioTimer = setTimeout(() => {
             setAnuncio({
-              faixa: !e.winner ? 'Empate' : p2Maquina ? (e.winner === 1 ? 'Rodada vencida!' : 'Rodada perdida') : `${nome(e.winner)} vence!`,
-              tom: !e.winner ? 'empate' : p2Maquina && e.winner === 2 ? 'perdeu' : 'venceu',
+              faixa: e.winner ? `${nome(e.winner)} vence!` : 'Empate', // com o rosto e a cor de quem venceu, também contra a CPU
+              tom: e.winner ? `p${e.winner}` : 'empate',
               sub: `${FINISHES[e.finish]}${(state.partida.pontos?.[e.finish] ?? 1) > 1 ? ` · ${state.partida.pontos[e.finish]} pontos` : ''}`,
               vencedor: e.winner ? elenco[e.winner - 1] : null,
-              id: performance.now(),
+              id: ++avisos,
             });
             anuncioTimer = setTimeout(() => setAnuncio(null), 2000);
           }, reduzMovimento || sem3d ? 0 : 1000);
@@ -595,8 +595,18 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           setEscolhendo({ wins: [...state.wins], rodada: state.round + 1 });
           break;
         case 'matchEnd':
+          // Quem perdeu, quem venceu e só então o painel (D-165).
           fimEm = performance.now();
-          setFim({ winner: e.winner, wins: e.wins, rounds: [...state.rounds] });
+          abrirFim = () => {
+            abrirFim = null;
+            clearTimeout(fimTimer);
+            renderer.abrirPainel?.();
+            setFim({ winner: e.winner, wins: e.wins, rounds: [...state.rounds], cena: renderer.bladers?.length === 2 });
+          };
+          semAvisos();
+          setAcabando(true);
+          if (renderer.bladers?.length === 2 && !reduzMovimento) fimTimer = setTimeout(() => abrirFim?.(), FIM.painel * 1000);
+          else abrirFim();
           salvar(state, performance.now() - inicio);
           break;
         default:
@@ -633,13 +643,8 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       if (cena) {
         // O vídeo do ataque especial passa inteiro: nenhum botão o encerra (D-147).
       } else if (state.phase === 'matchOver') {
-        if (now - fimEm > RESULT_LOCK_MS) {
-          // Arcade: o resultado volta para a escada, que decide a próxima luta.
-          if (arcade) {
-            if (any('confirm')) paraArcade(state.winner);
-          } else if (any('confirm')) novaPartida();
-          else if (any('back')) sair();
-        }
+        // A tela do resultado lê os botões sozinha; antes dela, um aperto pula a cena do fim.
+        if (abrirFim && now - fimEm > 800 && (any('confirm') || any('pause'))) abrirFim();
       } else if (pausaRef.current) {
         // A pausa lê o controle e o teclado sozinha (pausa.jsx); aqui só se esvazia o que foi apertado nela.
       } else if (state.phase === 'troca' || !pronto) {
@@ -700,11 +705,13 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     window.addEventListener('blur', onBlur);
     window.addEventListener('gamepaddisconnected', onBlur); // o controle caiu: ninguém perde a rodada por isso
     setFim(null);
+    setAcabando(false);
     setSalvo(null);
     setPausado(false);
     raf = requestAnimationFrame(frame);
     return () => {
       vivo = false;
+      clearTimeout(fimTimer);
       controleRef.current = null;
       setGravando(null);
       clearTimeout(limite3d);
@@ -752,7 +759,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
             ) : null,
           )
         : null}
-      {carregando || escolhendo ? null : <PainelDaBatalha personagens={personagens} hud={hud} modo={modo} etapa={etapa} aparelhos={aparelhos} sozinho={p2Maquina} fixo={fixo} combo={combo} treino={treino ? { boneco: BONECO[opcoesTreino.boneco].nome, mostrar: opcoesTreino.dados, gravando } : null} />}
+      {carregando || escolhendo || acabando ? null : <PainelDaBatalha personagens={personagens} hud={hud} modo={modo} etapa={etapa} aparelhos={aparelhos} sozinho={p2Maquina} fixo={fixo} combo={combo} treino={treino ? { boneco: BONECO[opcoesTreino.boneco].nome, mostrar: opcoesTreino.dados, gravando } : null} />}
       <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center">
         {anuncio?.golpe ? <NomeDoGolpe key={anuncio.id} golpe={anuncio.golpe} slot={anuncio.slot} menor={anuncio.menor} de={personagens[anuncio.slot].bey} /> : null}
         {anuncio?.faixa ? <FaixaDaRodada key={anuncio.id} titulo={anuncio.faixa} sub={anuncio.sub} tom={anuncio.tom} vencedor={anuncio.vencedor} /> : null}
@@ -781,6 +788,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
             personagens={personagens}
             fim={fim}
             salvo={salvo}
+            salvando={salvo === GUARDANDO}
             arcade={arcade}
             onArcade={() => paraArcade(fim.winner)}
             onRevanche={novaPartida}
@@ -788,51 +796,6 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           />
         ) : null}
       </div>
-    </div>
-  );
-}
-
-function Resultado({ personagens, fim, salvo, arcade, onArcade, onRevanche, onTrocar }) {
-  const vencedor = personagens[fim.winner - 1];
-  return (
-    <div className="absolute inset-0 z-10 grid place-items-center bg-tinta/85">
-      <FeraField fera={vencedor.fera ?? undefined} className="varredura grid w-[min(44rem,92vw)] gap-6 p-10">
-        <span className={cn('w-fit px-2 py-0.5 text-lg font-extrabold text-tinta', fim.winner === 1 ? 'bg-p1' : 'bg-p2')}>P{fim.winner}</span>
-        <TitleCard nome={`${vencedor.nome} vence!`} sub={`${vencedor.bey} · ${fim.wins[0]} × ${fim.wins[1]}`} size="lg" as="h2" />
-        <div className="grid gap-4 bg-tinta p-5 text-papel">
-          <RoundRow rounds={fim.rounds} encerrada feraP1={personagens[0].fera ?? undefined} feraP2={personagens[1].fera ?? undefined} />
-          {arcade ? (
-            <>
-              <Button size="lg" onClick={onArcade} autoFocus className="w-fit">
-                Continuar
-              </Button>
-              <ControlHint pad="cross" tecla="F / K">
-                Continuar
-              </ControlHint>
-            </>
-          ) : (
-            <>
-              <div className="flex flex-wrap gap-4">
-                <Button size="lg" onClick={onRevanche} autoFocus>
-                  Revanche
-                </Button>
-                <Button size="lg" variant="secondary" onClick={onTrocar}>
-                  Trocar personagens
-                </Button>
-              </div>
-              <div className="flex flex-wrap gap-x-6 gap-y-2">
-                <ControlHint pad="cross" tecla="F / K">
-                  Revanche
-                </ControlHint>
-                <ControlHint pad="circle" tecla="G / L">
-                  Trocar personagens
-                </ControlHint>
-              </div>
-            </>
-          )}
-          {salvo === GUARDANDO ? <Girando>{salvo}</Girando> : salvo ? <p className="text-sm text-texto-2">{salvo}</p> : null}
-        </div>
-      </FeraField>
     </div>
   );
 }

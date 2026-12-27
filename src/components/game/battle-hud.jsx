@@ -257,7 +257,7 @@ export function NomeDoGolpe({ golpe, de, slot, menor }) {
   );
 }
 
-// Faixa de luz do fim da rodada: azul para quem venceu, vermelha para quem perdeu.
+// Faixa de luz do fim da rodada, com a cor do jogador que venceu.
 // Aviso da jogada (D-142): embaixo do relógio, porque a pancada acontece no meio da tela.
 export function AvisoDaJogada({ titulo, sub, tom }) {
   return (

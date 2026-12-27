@@ -8,6 +8,7 @@ import { alturaDoPiso, cenario3d, FORMA_ARENA, inclinacaoDoPiso } from '../conte
 import { ACABAMENTOS_BEY, arteDoChip, INDICE_CHIPS } from '../content/beys-3d.js';
 import { feraDaBey } from '../content/especiais.js';
 import { FERAS_3D, pastasDasFeras } from '../content/feras-3d.js';
+import { cameraDoFim, FIM, planoDoFim } from '../content/palco-menu.js';
 import { CLIPES } from '../content/personagens-3d.js';
 import { colors } from '../design/tokens.js';
 import { CAMERA, criarCamera, moverCamera } from '../game/camera-batalha.js';
@@ -478,7 +479,7 @@ export class Batalha3D extends Arena3D {
     }
     this.efeitos.avancar(this.relogio, dt);
     for (const [mapa, [x, y]] of this.correntes) { mapa.offset.x = (mapa.offset.x + x * dt) % 1; mapa.offset.y = (mapa.offset.y - y * dt) % 1; }
-    this.filmarLuta(state, dt, falta);
+    if (!this.filmarFim(state)) this.filmarLuta(state, dt, falta);
     renderer.render(this.scene, camera);
   }
 
@@ -729,6 +730,38 @@ export class Batalha3D extends Arena3D {
     }
     camera.fov += (q.fov - camera.fov) * (1 - Math.exp(-(q.fov > camera.fov ? 12 : 3) * dt));
     camera.updateProjectionMatrix();
+  }
+
+  // The match is over (D-165): who lost, then who won, each one acting from the start, and the panel on the left when it opens.
+  filmarFim(state) {
+    if (state.phase !== 'matchOver' || this.bladers.length !== 2) return false;
+    const { camera } = this;
+    const v = (this.final ??= { t: 0, painel: 0 });
+    v.t += this.dtReal;
+    const plano = planoDoFim(v.t, this.movimentoReduzido);
+    const b = this.bladers[plano === 'perdedor' ? 2 - state.winner : state.winner - 1];
+    if (v.plano !== plano) {
+      v.plano = plano;
+      v.desde = v.t;
+      b.nome = null; // plays again: the lens was on the dish the first time
+      b.tocar(plano === 'perdedor' ? 'derrota' : 'comemorando');
+      b.clarear(FIM.luz);
+      b.modelo.position.fromArray(b.caminho.at(-1));
+    }
+    if (this.painelAberto) v.painel = this.movimentoReduzido ? 1 : Math.min(1, v.painel + this.dtReal / FIM.abre);
+    const { de, para } = cameraDoFim(b.modelo.position, b.altura, plano);
+    const vai = this.movimentoReduzido ? 0 : 0.1 - 0.05 * Math.min(4, v.t - v.desde);
+    camera.position.set(de[0], de[1], de[2] + vai);
+    camera.fov = FIM.fov;
+    camera.lookAt(...para);
+    if (this.w && this.h) camera.setViewOffset(this.w, this.h, -this.w * FIM.desvio * suave(v.painel), 0, this.w, this.h);
+    camera.updateMatrixWorld();
+    for (const x of this.bladers) x.modelo.visible = true;
+    return true;
+  }
+
+  abrirPainel() {
+    this.painelAberto = true;
   }
 
   dispose() {
