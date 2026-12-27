@@ -7,7 +7,7 @@ from hms import QUARTOS, VOLTA, fazer_chip, fazer_disco, fazer_nucleo as nucleo_
 from pecas import Peca, arco, circulo, girar, retangulo
 
 MEIO_ANEL = 23.0
-PINO = (1.6, 2.9)  # radius of the thin tip and how far up it goes, in mm
+PINO = (1.4, 1.8, 3.8)  # thin tip: radius, height of the flat ring around it and how far up it goes, in mm
 
 
 def fazer_cubo(p, a, z, zn):
@@ -70,10 +70,10 @@ def fazer_nucleo(F, M):
     mat, p = M['corpo'], Peca('nucleo')
     # Thin tip on its own: in the attack mode it goes into the flat ring around it.
     corpo = [tuple(q) for q in F['nucleo']['corpo']]
-    rp, zp = PINO
-    fim = corpo.index((rp, 1.0)) + 1
+    rp, za, zp = PINO
+    fim = corpo.index((rp, za)) + 1
     p.movel('pino', p.torno(corpo[:fim] + [(rp, zp), (0, zp)], mat, 72))
-    F = {**F, 'nucleo': {**F['nucleo'], 'corpo': [(0, 3.0), (rp + 0.06, 3.0), (rp + 0.06, 1.05)] + corpo[fim:]}}
+    F = {**F, 'nucleo': {**F['nucleo'], 'corpo': [(0, zp + 0.1), (rp + 0.06, zp + 0.1), (rp + 0.06, za + 0.05)] + corpo[fim:]}}
     # Cage below the drum: two wide columns with a slanted foot, two windows and the lever of the tip.
     for g in VOLTA:
         ob = p.placa(horario(girar(setor(4.7, r, -58, 58, 4), g)), z0, z1, mat, (), 0.3, 2)

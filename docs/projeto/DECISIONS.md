@@ -21,6 +21,7 @@ Formato:
 - Contexto: a troca de ponta só mudava o comportamento. E, na luta, a ponta fica embaixo da bey, onde a câmera não alcança.
 - Decisão: em dez modelos as peças que se mexem são objetos próprios e andam de um modo ao outro. Um quadro mostra a bey de baixo: na tela "Como vai lançar?", junto da escolha, e por 2,8 s na luta, quando a ponta muda sozinha. A troca tem estalo, faísca e onda no piso. Com movimento reduzido, a peça vai direto para o lugar.
 - Consequências: posições em `src/content/pontas-3d.js`, animação e quadro em `src/render/ponta-3d.js`, `Peca.movel` em `scripts/blender/beys/pecas.py`, fotos por `npm run art:pontas`. Ponta nova que muda precisa entrar na tabela: o teste cobra, e confere se ela toca o piso em cada modo. É adaptação nossa: os pesos da Driger F se recolhem quando o eixo solta, e o caminho das esferas da Draciel Metal Ball Defenser.
+- Ajuste (27/12, pedido do usuário: "aumenta a diferença da ponta da Dranzer MS"): a ponta fina sai 1,8 mm do anel, e não mais 0,75 mm, e o quadro a mostra quase de lado. É exagero de propósito: na foto do brinquedo ela sai menos.
 
 ## D-263: Estádio Ayers Rock, com uma rocha no meio para subir
 - Data: 2026-12-27

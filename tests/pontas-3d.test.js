@@ -125,3 +125,15 @@ test('a model without the pieces still plays', () => {
   q.andar(1, 1);
   assert.ok(readdirSync(new URL('../public/3d/beys/', import.meta.url)).length > 40);
 });
+
+// Bug: the two tips of the Dranzer MS were 0.75 mm apart and looked the same in the picture.
+test('the two tips of the Dranzer MS look different: a thin point well out of the ring, or only the flat ring', async () => {
+  const doc = await ler('dranzer-ms');
+  const [ataque, resistencia] = [0, 1].map((i) => {
+    const { pecas } = pontos(doc, PONTAS_3D['dranzer-ms'], i);
+    const baixo = (n) => Math.min(...pecas[n].map((v) => v.y));
+    return baixo('nucleo') - baixo('nucleo_pino'); // how far the point sticks out
+  });
+  assert.ok(resistencia > 1.5, `${resistencia}`);
+  assert.ok(ataque <= 0, `${ataque}`);
+});

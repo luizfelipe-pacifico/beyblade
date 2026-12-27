@@ -86,7 +86,7 @@ A ponta que muda é um objeto próprio no `.glb`, com o nome `<peça>_<parte>` (
 | Dranzer F, Black Dranzer | a roda das três pontas gira 120° | fotos do trocador |
 | Dranzer V2 | a ponta fina recolhe 3,1 mm no colar, e a bey desce | texto da wiki; a medida é a que deixa a ponta rente |
 | Dranzer S | a capa gira e sobe, e o metal aparece | duas fotos da edição dourada, uma em cada modo |
-| Dranzer MS | o miolo entra no anel, e a alavanca anda | duas fotos do núcleo |
+| Dranzer MS | a ponta fina sai 1,8 mm do anel plano ou some nele, e a alavanca anda | duas fotos do núcleo; a saída foi aumentada a pedido do usuário |
 | Dranzer V | o eixo sai, vira e volta | texto da wiki |
 | Dragoon V2 | a bey abre e o disco vira | texto da wiki |
 | Draciel V2 | os suportes das esferas deitam para fora | fotos dos dois modos |

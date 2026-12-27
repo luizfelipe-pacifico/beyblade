@@ -12,14 +12,15 @@ const TRES_PONTAS = {
   modos: [{}, { nucleo_roda: { gz: 120 } }, { nucleo_roda: { gz: 240 } }],
 };
 const MIUDA = { el: -38, perto: 0.034, olha: 3.5 }; // a troca é de menos de 1 mm
-const COLADA = { nucleo_pino: { y: 0.8 }, nucleo_alavanca: { gy: -22 }, desce: 0.75 };
+const COLADA = { nucleo_pino: { y: 1.85 }, nucleo_alavanca: { gy: -26 }, desce: 1.8 };
 
 export const PONTAS_3D = {
   'dranzer-f': TRES_PONTAS,
   'black-dranzer': TRES_PONTAS,
   'dranzer-v2': { dura: 0.38, salta: true, modos: [{}, { base_ponta: { y: 3.1 }, desce: 3 }] },
   'dranzer-s': { dura: 0.55, vista: MIUDA, passa: { base_capa: { y: 1.4 } }, modos: [{}, { base_capa: { y: 1.3, gy: 26 }, desce: 0.6 }] },
-  'dranzer-ms': { dura: 0.4, vista: MIUDA, salta: true, modos: [COLADA, {}, COLADA, {}] },
+  'dranzer-ms': { dura: 0.45, vista: { el: -20, perto: 0.036, olha: 3.6 }, // quase de lado: o que muda é a altura
+    salta: true, modos: [COLADA, {}, COLADA, {}] },
   'dranzer-v': { dura: 0.9, longe: 0.6, pivo: { ponta: [0, 6.25, 0] }, passa: { ponta: { y: -17 } }, modos: [{}, { ponta: { gx: 180 } }] },
   'dragoon-v2': {
     dura: 1.1, longe: 1.5, sobe: 17, vista: { el: 14, perto: 0.105, olha: 15 }, pivo: { disco: [0, 15.5, 0] },
