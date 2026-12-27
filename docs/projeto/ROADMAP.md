@@ -86,6 +86,7 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ✅ Fases da luta, última chance e vídeos do especial com salto (D-206)
 - ✅ Cada golpe principal com a forma do anime (D-207)
 - ✅ Zona de choque nos primeiros 80 s, antes das feras (D-209)
+- ✅ Investida que mira na curva e CPU que vai buscar a luta no silêncio (D-212)
 - ✅ Ringue que encolhe e joga uma bey contra a outra (D-211)
 - ✅ Coração na última chance e penumbra na rodada decisiva (D-210)
 - 🔜 Ataques especiais como no anime, na ordem de `docs/referencias/ATAQUES_NO_ANIME.md` (D-180); a pesquisa está pronta

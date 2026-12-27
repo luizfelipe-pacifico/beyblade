@@ -47,7 +47,7 @@ function prender(state, Z) {
   if (muro < ZONA.muro) { // encolhendo: uma vai para cima da outra
     const [a, b] = state.beys;
     const d = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-    const puxa = d > (a.r + b.r) * 1.15 ? ZONA.puxa * DT : 0; // encostadas, a força só espremia
+    const puxa = d > (a.r + b.r) * 1.15 && state.beys.every((m) => Math.hypot(m.vx, m.vy) < P.maxSpeed) ? ZONA.puxa * DT : 0; // encostadas, a força só espremia; rápidas, passava do teto
     const [nx, ny] = [((b.x - a.x) / d) * puxa, ((b.y - a.y) / d) * puxa];
     a.vx += nx; a.vy += ny; b.vx -= nx; b.vy -= ny;
   }

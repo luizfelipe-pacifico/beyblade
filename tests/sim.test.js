@@ -379,3 +379,22 @@ test('holding accelerate soon beats the speed of a bey with a full lap build-up,
   const vezes = turbo.gasto / normal.gasto;
   assert.ok(vezes > 1.9 && vezes < 4.6, `${vezes.toFixed(1)}x o giro`);
 });
+
+// Regressão (D-212): a investida mirava em linha reta e toda bey corre em curva: três de cada quatro passavam ao lado, mesmo de perto.
+test('the dash leads a target that orbits the dish, not one that goes straight', () => {
+  const s = createMatch({ beys: [bey(), bey()], seed: 3 });
+  const [a, b] = s.beys;
+  Object.assign(a, { x: 0, y: -330, vx: 0, vy: 0 });
+  const [r, v] = [500, 1300];
+  Object.assign(b, { x: 0, y: -r, vx: v, vy: 0, state: 'active' });
+  a.state = 'active';
+  const rapidez = 1500;
+  const d = aimAt(s, a, { x: 0, y: 0 }, rapidez);
+  let perto = Infinity;
+  for (let t = 0; t < 0.5; t += 1 / 240) { // o alvo dá a volta de verdade
+    const ang = -Math.PI / 2 + (v / r) * t;
+    const anda = rapidez * 0.85 * t;
+    perto = Math.min(perto, Math.hypot(Math.cos(ang) * r - (a.x + d.x * anda), Math.sin(ang) * r - (a.y + d.y * anda)));
+  }
+  assert.ok(perto < a.r + b.r, `passou a ${perto.toFixed(0)} mm`);
+});

@@ -244,7 +244,7 @@ Os números de giro são de um caso cada (dois na Tempestade) e incluem choques 
 | Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
 | O-44 | alta | erro | O aviso do ambiente fica escondido atrás do vídeo: quem joga nunca lê o que mudou nem como responder | 6 de 6 casos: texto some 4,2 a 4,3 s antes de o vídeo acabar | Mostrar ao voltar para a luta, com a resposta (`sai`) para quem sofre: "Não pare de correr!" | **feita**: na partida 17 o aviso aparece ao voltar do vídeo e fica cerca de 2,5 s, com a resposta ("Lee: mudar de lugar antes do trovão") |
-| O-45 | alta | visual | Não há sinal de que o ambiente está ativo, de quem é e quando acaba | partidas 10 a 13 | A borda da arena acende na cor do dono e apaga em volta, como relógio de 9 s. Ícone pequeno no painel de quem sofre | feita: relógio no piso, na cor da fera dona (`mistura-3d.js`), a conferir |
+| O-45 | alta | visual | Não há sinal de que o ambiente está ativo, de quem é e quando acaba | partidas 10 a 13 | A borda da arena acende na cor do dono e apaga em volta, como relógio de 9 s. Ícone pequeno no painel de quem sofre | feita, mas não se entende: o anel some no gelo e ninguém liga ele ao dono. Continua na O-102 |
 | O-46 | alta | visual | O nome cobre o melhor quadro: "DRAGOON!" tapa o rasgo no céu, e a faixa do golpe ("GALAXY STORM!", "BLAZING GIGS!", "STROBLITZ ATTACK!") atravessa o funil de lado a lado | 9 (relógio 355 e 350), 11 (389), 12 (388) | Nome embaixo, no terço inferior, menor e por 1 s, ou só depois do primeiro impacto | em parte: o nome do golpe principal foi para o terço de baixo e ficou bom; o nome da fera e o da fusão enorme seguem em cima da cena |
 | O-47 | alta | visual | No ambiente da Dragoon a câmera volta aberta e as beys quase somem | 10 (relógio 387 a 382) | Voltar para perto em até 1 s depois do funil, e baixar o brilho na bey dona | aberta |
 | O-48 | média | estratégia | A Tempestade não acerta ninguém: o raio só pega quem anda devagar, e a CPU nunca para | 9 raios, 0 acertos na partida 13 | Raio marcado no piso onde o outro vai estar, com 0,6 s para mudar de rumo (o código mudou às 23:28: conferir) | sem prova: na rodada 4 houve Tempestade na partida 17, mas a medição não separou o raio dos outros golpes |
@@ -326,7 +326,7 @@ Visto na folha de `/design-system/feras-movimento`, em quadros parados e de lado
 | O-54 | alta | visual | Quando a câmera abre, a fera é menor que o tronco de um blader e some dentro do funil | 16 (427 e 402), 17 (413), 18 (410, 409 e 399) | Na chegada e no golpe principal, fera com 2 a 3 vezes a altura do blader | aberta |
 | O-55 | alta | visual | As duas feras não brigam entre si: cada uma bate olhando para a frente, e de perto viram duas cores transparentes misturadas | 17 (362 e 359), 18 (392) | Golpe em par: uma ataca e a outra apara, desvia ou cai para trás. Na disputa de força, se agarram. Contorno mais firme em quem ataca | **feita** e conferida: três duelos, sem uma fera atravessar a outra. No supremo ainda se atravessam (ver O-65) |
 | O-56 | alta | estratégia | Vídeo, fusão enorme e outro vídeo saem quase juntos | 17: golpe do Ray, fusão 3,4 s depois e golpe do Lee 0,9 s depois dela | Depois de uma fusão enorme, 8 a 10 s sem golpe principal. Quem já viu o vídeo na rodada vê a versão curta | em parte: a fusão enorme já espera, mas na partida 27 os dois golpes principais saíram com 0,6 s entre eles (ver O-73) |
-| O-57 | média | visual | A fusão enorme tem uma cor só: não se vê o elemento de cada um | 16 (369), 17 (376), 18 (395) | Metade da arena de cada cor por 0,5 s, as duas ondas se chocam no meio e só então nasce a mistura | feita, a conferir |
+| O-57 | média | visual | A fusão enorme tem uma cor só: não se vê o elemento de cada um | 16 (369), 17 (376), 18 (395) | Metade da arena de cada cor por 0,5 s, as duas ondas se chocam no meio e só então nasce a mistura | **feita** e conferida: metade de cada cor, do lado certo (43, 44 e 45) |
 | O-58 | média | visual | As misturas pequenas não se notam e não dizem o que fizeram | 15 (1ª batida), 16 (472 e 455) | Menos e mais claras: só em choque forte, com contorno e um sinal curto na bey atingida. Em batida fraca, só faísca de duas cores | em parte: menores sem fera e maiores com as duas. Em toda batida, porque o usuário pediu (D-201) |
 | O-59 | média | visual | A fera corre o tempo todo, então correr não quer dizer nada | partida 18: 96 e 97% do tempo | Correr só na investida e na aceleração. Fora disso, andar baixo, rondar e encarar | feita |
 | O-60 | média | visual | Apanhar quase não se nota em nenhuma fera | folha de movimento, linha "Apanha" | Corpo inteiro para trás, cabeça virada pelo golpe, 0,3 s de pausa e volta. Mais forte em choque forte | feita: o dobro do movimento; conferir |
@@ -743,11 +743,11 @@ Total: 26 investidas e 9 manjadas. Eram 32 e 16 na rodada 7, e 30 e 17 na rodada
 
 | Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| O-93 | alta | estratégia | O ringue ou acaba no instante em que fecha, ou dura 3 s sem ninguém acertar | 14 ringues: 6 decididos em menos de 0,5 s, 7 sem dono | A pancada que fecha o muro não decide. Dar 0,5 s para as duas se armarem, e as CPUs se atacarem enquanto ele estiver de pé | feita (D-211), a conferir |
-| O-94 | alta | estratégia | Continuam os vazios: cerca de 50 a 60 s dos primeiros 80 s sem lance forte | 40 (63 s), 42 (58 s, um deles de 8,4 s) | Depois de 5 s sem lance forte, uma CPU ataca e a outra responde, fora da zona também. Continua a O-89 | aberta |
-| O-95 | alta | visual | Na chegada da fera, a parede da arena enche a tela e ninguém vê beys nem fera | 39 (relógio 412): 2,5 s, no estadio-bega | A câmera da chegada precisa testar a parede da arena, como faz com a pedra, e subir se ela tapar | feita, a conferir: a câmera sobe se a grade tapar a bey |
-| O-96 | média | visual | O vulcão da Gaia Dragoon não apareceu; só pó e colunas marrons quase transparentes | 39 (392 e 391), estadio-bega; na 41 (383) está perfeito | Ver se ele nasce fora do quadro conforme o lado de quem golpeia. Pôr sempre do lado oposto à câmera aberta | feita, a conferir: a causa provável era o ambiente da outra fera ainda no ar |
-| O-97 | média | visual | A faixa "RINGUE!" aparece com o círculo fora do quadro ou apagado, e a arena quase não escurece | 41 (438); brilho caiu 2% e 6% na 42, 4% na 41 | Câmera com o círculo inteiro no quadro no primeiro meio segundo. Escurecer só o lado de fora do muro, com força | feita, a conferir: cúpula escura fora da arena |
+| O-93 | alta | estratégia | O ringue ou acaba no instante em que fecha, ou dura 3 s sem ninguém acertar | 14 ringues: 6 decididos em menos de 0,5 s, 7 sem dono | A pancada que fecha o muro não decide. Dar 0,5 s para as duas se armarem, e as CPUs se atacarem enquanto ele estiver de pé | **feita** (D-211) e conferida: 22 de 23 ringues com dono, nenhum em menos de meio segundo |
+| O-94 | alta | estratégia | Continuam os vazios: cerca de 50 a 60 s dos primeiros 80 s sem lance forte | 40 (63 s), 42 (58 s, um deles de 8,4 s) | Depois de 5 s sem lance forte, uma CPU ataca e a outra responde, fora da zona também. Continua a O-89 | feita (D-212), a conferir |
+| O-95 | alta | visual | Na chegada da fera, a parede da arena enche a tela e ninguém vê beys nem fera | 39 (relógio 412): 2,5 s, no estadio-bega | A câmera da chegada precisa testar a parede da arena, como faz com a pedra, e subir se ela tapar | **feita** e conferida: na 47, a chegada no estadio-bega mostra arena, fera e bladers |
+| O-96 | média | visual | O vulcão da Gaia Dragoon não apareceu; só pó e colunas marrons quase transparentes | 39 (392 e 391), estadio-bega; na 41 (383) está perfeito | Ver se ele nasce fora do quadro conforme o lado de quem golpeia. Pôr sempre do lado oposto à câmera aberta | aberta de novo: na 47 (391), mesma arena, o vulcão não apareceu. Nas duas vezes as duas feras estavam em campo; na 41, onde apareceu, só uma |
+| O-97 | média | visual | A faixa "RINGUE!" aparece com o círculo fora do quadro ou apagado, e a arena quase não escurece | 41 (438); brilho caiu 2% e 6% na 42, 4% na 41 | Câmera com o círculo inteiro no quadro no primeiro meio segundo. Escurecer só o lado de fora do muro, com força | **feita** e conferida: o brilho cai 31% em média ao fechar o ringue, contra 17% |
 
 ### Para exagerar
 
@@ -761,3 +761,75 @@ Total: 26 investidas e 9 manjadas. Eram 32 e 16 na rodada 7, e 30 e 17 na rodada
 - A estrela no meio do círculo.
 
 Detalhe pequeno: em volta da coluna preta da Black Dranzer voam losangos verdes, amarelos e rosas que parecem confete (40, relógio 382). Em preto e roxo ficaria mais ameaçador.
+
+## Rodada de observação 10 (2026-12-27, 4h40 às 5h08)
+
+Foco: consertos da D-211 e da D-210. `auto=1`, nível 4.
+
+| Partida | Quem | Arena | Visto |
+| --- | --- | --- | --- |
+| 43 | Brooklyn × Lee | becos-hong-kong | Partida inteira, 2 a 0 para o Brooklyn. A rodada 2 acabou com 2% de giro contra 0 |
+| 44 | Kai × Tala | lago-baikal | 197 s da rodada 1 |
+| 45 | Ray × Bryan | prato-de-gelo-final | Rodada decisiva inteira; Ray vence jogando o Bryan para fora |
+| 46 | Tyson × Bryan | piscina-publica | Rodada 1 (Tyson, aos 56 s) e parte da 2 |
+| 47 | Robert × Daichi | estadio-bega | 90 s, para conferir a O-95 e a O-96 |
+
+Dois cuidados ao ler:
+
+- **A rodada decisiva da 45 foi forçada.** A 43 acabou em 2 a 0, então comecei a 45 em 1 a 1, mudando o placar só na memória da minha aba. A luta foi natural. O placar da arena mostrou 0 a 0 por causa disso, e não é defeito.
+- **O conserto da O-94 estava sendo escrito.** `src/sim/ai.js` mudou por volta das 4h40 e de novo às 4h50, sem commit. As partidas da tela já misturam esse código. Por isso medi os vazios também sem tela, com o código do último commit e com o que estava na pasta às 5h04.
+
+### Respostas
+
+1. **O ringue emociona do começo ao fim?** Quase: nota 8. Foram 23 ringues acompanhados até o desfecho, e 22 tiveram dono (eram 7 de 14). Duraram de 0,6 a 4,2 s, 2,2 s em média, e 12 passaram de 1,8 s, quando o muro começa a encolher. O fim é ótimo: explosão e círculo cheio na cor de quem venceu. O meio ainda é fraco: na foto da 47 (464), já encolhendo, ele só passou de dourado para laranja. Não consegui foto dele vermelho.
+2. **Vazios:** ver abaixo.
+3. **Última chance e rodada decisiva:** o fim da 45 foi o melhor momento da noite. Ray abriu a última chance, veio a reta final 4 s depois, com a tela quase preta, e 2 s mais tarde ele jogou o Bryan para fora. Mas a última chance se perde quando cai no meio de fera ou golpe principal (43 e 44). O começo da rodada decisiva parece uma rodada comum. O som eu não ouço, então o coração fica sem nota.
+4. **A fusão enorme se lê?** Sim, nota 9. Fogo do lado do Kai e gelo do lado do Tala (44, 403), roxo e rosa na 43 (361), verde e branco na 45 (363).
+5. **O que mais incomoda hoje?** Com as duas feras em campo, as beys somem numa névoa clara (O-98).
+
+**O-45, o relógio do ambiente:** não se entende. No gelo o anel é claro sobre claro, e nada liga o anel ao dono.
+
+### Os vazios dos primeiros 80 s
+
+Na tela: 63 s (43), 57 s (44), 57 s (45) e 59 s (47); na 46, 35 s em 56 s de rodada. O maior foi de 10,6 s (47). "Manjado!" ficou em 16% (41 de 254).
+
+Sem tela, 24 partidas de nível 4 em 6 duplas e arenas:
+
+| O que | Último commit | Conserto em andamento |
+| --- | --- | --- |
+| Soma dos vazios, por partida | 55 s | 54 s |
+| Vazios por partida, e tamanho médio | 9,8 de 5,7 s | 11,2 de 4,8 s |
+| Maior | 13,1 s | 12,8 s |
+| Investidas com pancada forte | 52% | 58% |
+| Investidas que erram | 28% | 24% |
+| Investidas que passam sem tocar | 19% | 17% |
+
+O que as CPUs faziam nos vazios, no último commit:
+
+- **Quase metade do tempo (47%) nenhuma das duas ia atrás da outra.** Eram pares de andar, respirar e embalar. Os maiores: andar com andar (14%), andar com respirar (14%), respirar com respirar (8%).
+- **Não é cansaço.** O fôlego médio era 65%, e só em 6% do tempo alguma estava cansada.
+- **Elas atacam e não acontece nada.** Mais da metade das investidas da partida (30 de 52) cai dentro dos vazios, junto com uns 25 toques fracos.
+- **A distância média era 50 cm**, mais da metade do raio da arena.
+
+O conserto encurta cada vazio, mas cria mais deles e a soma não muda. Uma causa provável: a busca só começa depois de 2,6 s de silêncio (`SILENCIO.espera`), e ainda falta chegar lá. Assim quase todo vazio passa de 3 s.
+
+### Demandas
+
+| Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
+| --- | --- | --- | --- | --- | --- | --- |
+| O-98 | alta | visual | Com as duas feras e o ambiente no ar, as beys somem numa névoa clara | 44 (381), 46 (351), 43 (331) | Névoa e feras quase transparentes em volta das duas beys, e contorno na cor do jogador sempre por cima | aberta |
+| O-99 | alta | erro | A luz do sol fica negativa quando as quedas se somam: chega a -0,3 | 45 (troca de fase e reta final), 46 (relógio perto de 402); `luz` em `src/render/batalha-3d.js` | Não deixar `luz` descer de uns 0,12. O escuro da reta final é bonito; só não pode passar de zero | feita: a luz tem piso de 0,14 |
+| O-100 | alta | estratégia | Os vazios ficam mais curtos, mas a soma não cai | 55 s contra 54 s em 24 partidas | Baixar a espera para 1,2 a 1,5 s; não deixar as duas respirarem ou andarem ao mesmo tempo; e o toque fraco virar disputa ou faísca forte em vez de nada. Continua a O-94 | feita em parte (D-212): espera de 1,5 s, com a régua do vazio em 5 s; o toque fraco não vira disputa |
+| O-101 | média | visual | A última chance abre no meio de fera ou golpe principal, e ninguém percebe | 43 (331), 44 (339) | Esperar a tela limpa, como a troca de fase já faz, e pôr um sinal grande preso à bey: feixe dourado que encolhe em 8 s | aberta |
+| O-102 | média | visual | O começo da rodada decisiva parece uma rodada comum, e o relógio do ambiente não se lê | 45 (479); 44 (354 e 337) | Rodada decisiva: apagar as luzes antes do lançamento e acender só a arena. Relógio: anel escuro por baixo, e o rosto do dono em miniatura na ponta | aberta |
+
+### Para exagerar
+
+**A última pancada em silêncio.** Na rodada decisiva, com as duas abaixo de 10% de giro, some toda a luz menos um foco em cada bey, a câmera desce ao piso e o tempo cai pela metade. Quem parar primeiro tomba devagar, e só então a plateia explode. A 43 acabou com 2% contra 0 e passou como um choque qualquer.
+
+### O que funcionou
+
+- A fusão em duas metades.
+- O fim do ringue, cheio na cor de quem venceu.
+- A chegada da fera no estadio-bega.
+- A reta final quase preta da 45.

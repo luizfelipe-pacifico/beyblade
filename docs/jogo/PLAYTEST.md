@@ -61,3 +61,7 @@ Para o que só se vê jogando (animação, HUD, som, sensação), a batalha roda
 | 2026-10-25 | Bola de neve: quem perde giro primeiro perde sempre | Dano dependia demais do giro de quem bate | Peso do giro na força do golpe reduzido a 25% (D-053) |
 | 2026-10-25 | Golpe de frente doendo como pelas costas | O lado do golpe era medido com a velocidade depois do empurrão | Medido antes do empurrão; regressão em `tests/fisica-giro.test.js` |
 | 2026-10-25 | Espelho empatando para sempre | Roteiro do teste perfeitamente simétrico (não é do jogo) | P2 defasado no roteiro |
+
+## Golpe repetido se mede contra quem joga
+
+O playtest media a D-142 contra um boneco sem comando nenhum. Desde a D-208, quem larga o controle não lê golpe repetido e deve perder, então a medida passou a usar o `distraido`, que anda mas não responde (repetir vence 0%). Contra o boneco parado vale o contrário: quem ataca bem tem de vencer.

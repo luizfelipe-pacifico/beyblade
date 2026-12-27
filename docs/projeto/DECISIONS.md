@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-212: a investida mira na curva, e o silêncio chama a luta
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); completa a D-199 e a D-142
+- Contexto: metade dos primeiros 80 s não tinha lance forte (O-89, O-94, O-100). Medindo, não faltava ataque: de cada quatro investidas a 200 mm, três passavam ao lado, porque a mira previa linha reta e toda bey corre em curva na tigela. E as CPUs descansavam ao mesmo tempo.
+- Decisão: a mira da investida (de todos, também no controle) procura o ponto da curva que dá para alcançar; o ímã suave usa a mesma conta, com a força de antes. Na CPU: de longe, encosta antes de soltar; com 1,5 s sem lance forte, quem tem mais fôlego vai buscar, já carregando se tiver precisão.
+- Consequências: `ondeVai` e `pontoDeEncontro` em `src/sim/ima.js`, `SILENCIO` em `src/sim/ai.js`. Investidas de 120 a 300 mm que pegam: de 29% para 38%. Vazios acima de 5 s: de 40,6 para 27,9 s por partida. Vitórias entre 42% e 60%. A desviada continua valendo: quem muda de rumo sai da conta.
+
 ## D-211: o muro do ringue encolhe
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); completa a D-209

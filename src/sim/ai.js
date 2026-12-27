@@ -17,7 +17,9 @@ import { cpuLaunchTilt } from './launch.js';
 const R = ARENA_RADIUS;
 const TICKS_DA_CHEIA = Math.ceil(ESTRATEGIA.cargaCheia * 60) + 1; // a carga enche em 1 s
 // Alcances em fração da arena, para a CPU enxergar igual em qualquer tamanho (D-135).
-const ALCANCE = { esquiva: 0.27 * R, fera: 0.49 * R, ameaca: 0.58 * R, investida: 0.73 * R, desiste: 0.93 * R, pune: 0.95 * R, pisa: 0.5 * R };
+const ALCANCE = { esquiva: 0.27 * R, fera: 0.49 * R, ameaca: 0.58 * R, investida: 0.73 * R, desiste: 0.93 * R, pune: 0.95 * R, pisa: 0.5 * R, certeiro: 0.34 * R };
+const SILENCIO = { espera: 1.5, dura: 2.4, bote: 0.32 }; // s sem lance forte; s de busca; distância do bote, em raios da arena
+const FORTES = new Set(['leitura', 'critical', 'arsenalAcerta', 'stomp', 'upper', 'smash', 'punicao', 'derrubou', 'disputaComeca', 'zonaTomada']);
 // Quando cada forma de golpe vale a pena.
 const perto = (d) => ({ dist }) => dist < d * R;
 const SERVE = {
@@ -211,6 +213,11 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
   }
   // A zona de choque (D-209): com o círculo no chão, ele é o alvo. Quem mora no centro toma o lugar; quem corre entra batendo
   // quando a outra está lá. Quem lê pouco ignora mais.
+  // O silêncio (O-94): sem lance forte há um tempo, quem tem mais fôlego vai buscar, em vez de as duas passearem.
+  let ultimoForte = 0;
+  let buscaAte = 0;
+  let buscaCheia = false; // chega já carregando e solta no estalo: quem tem precisão
+  let cargaLonge = 0;
   let zonaVista = 0;
   let querZona = false;
   function irParaZona(eu, ele, Z) {
@@ -307,7 +314,8 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
     }
     observar(state, ele);
     if (state.chocou) ultimoChoque = t;
-    if (state.phaseTicks < 2) ultimoChoque = t;
+    if (state.phaseTicks < 2) ultimoChoque = ultimoForte = t;
+    if (state.events.some((e) => (e.type === 'hit' ? e.impact > PHYSICS.strongImpact * 0.8 : FORTES.has(e.type)))) ultimoForte = t;
     if (eu.monta) return frame({}, { x: eu.dir, y: 0 }); // em cima: fica
     if (ele.monta && !plano.length && rnd() < 0.09 * n.leitura) { decidir(t, 'livrar-se', 'a outra está em cima'); plano = [frame({ dodge: true }, praDentro(eu, { x: 1, y: 0 })), frame()]; }
     if (ele.voo && ele.voo.fase !== 'cai' && ele.voo.t > 0.6 && rnd() < 0.5 + 0.5 * n.leitura) return frame({}, norm(eu.x - ele.voo.x - eu.x * 0.3, eu.y - ele.voo.y - eu.y * 0.3)); // foge da marca
@@ -403,7 +411,11 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
           ['pisao', ele.exposta > 0.45 && dist < ALCANCE.pisa && eu.jumpCd <= 0 && eu.folego > ESTRATEGIA.custo.pulo ? 0.95 * frescor(eu, 'pisao') : 0],
           ['cheia', ele.exposta > 0.8 && eu.folego > ESTRATEGIA.custo.cheia ? 0.9 * frescor(eu, 'cheia') : 0],
         ].sort((x, y) => y[1] - x[1])[0];
-        if (vale > 0.7 || rnd() < 0.12) {
+        if (dist > ALCANCE.certeiro && usa !== 'cheia' && ele.exposta > 0.35 && vale > 0.7) { // de longe quatro em cinco erravam: primeiro encosta
+          buscaAte = t + Math.min(1.2, ele.exposta + 0.3);
+          buscaCheia = false;
+          if (intencao !== 'buscar') decidir(t, 'buscar', `oponente exposto a ${Math.round(dist)} mm: chegar perto antes`);
+        } else if (vale > 0.7 || rnd() < 0.12) {
           decidir(t, 'punir', `oponente exposto por ${ele.exposta.toFixed(1)} s: ${usa}`);
           if (usa !== 'pisao') return investida(usa === 'cheia' ? TICKS_DA_CHEIA : 4);
           plano = [frame({ jump: true }, ate), ...Array.from({ length: 16 }, () => frame({}, ate))];
@@ -433,9 +445,16 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
           return { ...frame({}, ate), golpe: i };
         }
       }
-      // Fôlego no fim: atacar cansado só abre a própria guarda.
+      // Fôlego no fim: atacar cansado só abre a própria guarda. No silêncio, com a outra também cansada, basta metade.
+      const calado = t - ultimoForte > SILENCIO.espera && !ameaca;
       if (eu.folego < 0.22) respirando = true;
-      else if (eu.folego > 0.55) respirando = false;
+      else if (eu.folego > (calado && ele.folego < 0.6 ? 0.36 : 0.55)) respirando = false;
+      const minhaVez = eu.folego > ele.folego + 0.02 || (Math.abs(eu.folego - ele.folego) <= 0.02 && slot === Math.floor(t / 3) % 2);
+      if (calado && minhaVez && !respirando && eu.exposta <= 0 && ele.state === 'active' && !eu.guard && eu.attackCharge <= 0 && intencao !== 'buscar' && rnd() < 0.4 + 0.6 * n.ousadia) {
+        buscaCheia = n.leitura >= 0.4 && eu.folego > ESTRATEGIA.custo.cheia + 0.1 && frescor(eu, 'cheia') > ESTRATEGIA.avisaManjado && rnd() < n.precisao;
+        buscaAte = t + SILENCIO.dura + (buscaCheia ? 0.6 : 0);
+        decidir(t, 'buscar', `${(t - ultimoForte).toFixed(0)} s sem pancada: ir atrás`);
+      }
       // Ler o que o outro está fazendo agora e o que ele costuma fazer.
       if (!respirando && eu.exposta <= 0 && ele.state === 'active' && rnd() < n.leitura) {
         if (ele.guard && dist < ALCANCE.pisa && eu.jumpCd <= 0) {
@@ -489,6 +508,7 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
         return plano.shift();
       } else if (respirando) {
         decidir(t, 'respirar', `fôlego em ${Math.round(eu.folego * 100)}%`);
+      } else if (intencao === 'buscar') { // já decidiu: vai até o fim
       } else if (eu.tipo === 'stamina' && dist < ALCANCE.esquiva && eu.dodgeCd <= 0 && ele.dashCd <= 0 && rnd() < 0.12 * n.defesa) {
         decidir(t, 'esquivar', 'resistência foge do contato');
         plano = [frame({ dodge: true }, praDentro(eu, norm(-dy, dx))), frame()];
@@ -505,6 +525,7 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
         // Investida: carrega; solta no estalo se a precisão do nível deixar, e de preferência para fora.
         // Sorteia uma vez por carga: sorteando a cada olhada, quem olha mais (nível alto) desistia mais do estalo.
         if (intencao !== 'carregar') {
+          cargaLonge = 0;
           soltarNoEstalo = rnd() < n.precisao && paraFora > (frescor(eu, 'cheia') > 0.7 ? -0.3 : 0.5) - 0.6 * n.leitura; // manjada, a carga inteira só entrega o golpe
           cargaSemEstalo = 0.55 + 0.4 * rnd();
         }
@@ -518,6 +539,19 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
     const acelerar = nivelNum > 1 && eu.spin > 0.3 && !eu.cansada && dist > 0.2 * R;
 
     // Execução da intenção atual.
+    if (intencao === 'buscar') {
+      if (t > buscaAte || t - ultimoForte < 0.3 || eu.exposta > 0 || eu.cansada) intencao = 'andar';
+      else {
+        const p = encontro(eu, ele);
+        const m = norm(p.x - eu.x, p.y - eu.y);
+        if (buscaCheia && eu.dashCd <= 0) {
+          const estalo = eu.attackCharge >= 1 && (eu.perfectWindow <= 0.06 || dist < ALCANCE.certeiro);
+          if (estalo) buscaCheia = false;
+          return frame({ acelera: acelerar, attack: !estalo }, m);
+        }
+        return frame({ acelera: acelerar, attack: dist < SILENCIO.bote * R && eu.dashCd <= 0 && eu.attackCharge < 0.2 }, m);
+      }
+    }
     if (intencao === 'defender') {
       // Não deixa o escudo quebrar: abaixa antes (quebrado, ele demora a voltar).
       if (eu.shield < 0.35 || eu.shieldBroken) {
@@ -529,7 +563,7 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
     if (intencao === 'carregar') {
       const cheia = eu.attackCharge >= 1;
       // Sem mirar o crítico, solta antes de encher (como quem não espera o estalo); mirando, no estalo.
-      const solta = soltarNoEstalo ? cheia && eu.perfectWindow > 0 && eu.perfectWindow < 0.06 : eu.attackCharge >= cargaSemEstalo;
+      const solta = soltarNoEstalo ? cheia && eu.perfectWindow > 0 && eu.perfectWindow < 0.06 : eu.attackCharge >= cargaSemEstalo && (dist < ALCANCE.certeiro * 1.3 || (cargaLonge += DT) > 1.2); // carregada, ainda chega mais perto
       // Desiste se o oponente foi para longe antes de a carga encher.
       if (!cheia && dist > ALCANCE.desiste && eu.embalo.valor < 0.9) {
         decidir(t, 'orbitar', 'oponente fugiu antes da carga');

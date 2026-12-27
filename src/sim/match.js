@@ -10,7 +10,7 @@ import { inclinar } from './eixo.js';
 import { olhoDoFuracao } from './tecnicas-fera.js';
 import { passoDoArsenal } from './arsenal.js';
 import { contraAtacar, passoDoAmbiente } from './ambiente.js';
-import { comIma } from './ima.js';
+import { comIma, pontoDeEncontro } from './ima.js';
 import { passoDasReacoes } from './reacoes.js';
 import { feraDaBey } from '../content/especiais.js';
 import { QUEDA, custoDaQueda } from './tecnicas-fera.js';
@@ -448,7 +448,7 @@ function handleCommands(state, inputs) {
   }
 }
 
-// A investida sempre vai na outra bey, mirando onde ela vai estar (antecipa até 0,35 s). O direcional
+// A investida sempre vai na outra bey, mirando onde ela vai estar (antecipa até 0,5 s, pela curva da tigela). O direcional
 // só corrige a mira em até ±25° para o lado que o jogador aponta; antes ele trocava o alvo
 // e o ataque saía para qualquer lugar.
 const AIM_BEND = (25 * Math.PI) / 180;
@@ -456,12 +456,8 @@ const AIM_BEND = (25 * Math.PI) / 180;
 export function aimAt(state, b, move, speed) {
   const opp = other(state, b);
   move = comIma(b, opp, move);
-  let dx = opp.x - b.x;
-  let dy = opp.y - b.y;
-  const t = Math.min(0.35, Math.hypot(dx, dy) / Math.max(1, speed));
-  dx += opp.vx * t;
-  dy += opp.vy * t;
-  const alvo = Math.atan2(dy, dx);
+  const p = pontoDeEncontro(b, opp, speed);
+  const alvo = Math.atan2(p.y - b.y, p.x - b.x);
   const forca = Math.min(1, Math.hypot(move.x, move.y));
   if (forca < 0.25) return { x: Math.cos(alvo), y: Math.sin(alvo) };
   let desvio = Math.atan2(move.y, move.x) - alvo;

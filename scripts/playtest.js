@@ -20,6 +20,9 @@ const input = (o = {}) => ({ move: { x: 0, y: 0 }, held: {}, pressed: {}, ...o }
 // "preciso": solta ✕ no estalo da carga cheia e só com o alvo perto (o melhor que dá para jogar).
 const JOGADORES = {
   nada: () => NEUTRAL_INPUT,
+  // "distraido": está com o controle na mão e volta para o meio, mas nunca responde. Contra quem largou o controle o golpe
+  // repetido não perde força (D-208), então é contra este que se mede a D-142.
+  distraido: (s, eu) => { const b = s.beys[eu]; const r = Math.hypot(b.x, b.y) || 1; return input({ move: { x: (-b.x / r) * 0.4, y: (-b.y / r) * 0.4 } }); },
   // Um dos dois fica meio ciclo defasado (dois roteiros idênticos no mesmo tick empatam para sempre).
   // Quem fica defasado alterna a cada partida: senão o resultado mede só quem investe por último.
   afobado: (s, eu, ciclo, defasado) => input({ held: { attack: (ciclo + (eu === defasado ? 45 : 0)) % 90 < 36 } }),
@@ -106,6 +109,7 @@ const espera = (nome, ok, detalhe) => resultados.push({ nome, ok, detalhe });
 
 console.log(`Playtest: ${N} partidas por confronto\n`);
 const atkDefPreciso = confronto('ataque (preciso) × defesa (nada)', { p1: 'dragoon-g', p2: 'draciel-g', j1: 'preciso', j2: 'nada' });
+const atkDefDistraido = confronto('ataque (preciso) × defesa (distraido)', { p1: 'dragoon-g', p2: 'draciel-g', j1: 'preciso', j2: 'distraido' });
 const atkDefAfobado = confronto('ataque (afobado) × defesa (nada)', { p1: 'dragoon-g', p2: 'draciel-g', j1: 'afobado', j2: 'nada' });
 const atkDefParado = confronto('ataque (nada) × defesa (nada)', { p1: 'dragoon-g', p2: 'draciel-g', j1: 'nada', j2: 'nada' });
 const espelho = confronto('equilíbrio × equilíbrio (afobado × afobado)', { p1: 'dranzer-g', p2: 'dranzer-g', j1: 'afobado', j2: 'afobado' });
@@ -116,7 +120,8 @@ const porCenario = CENARIOS.map((c) =>
 // Expectativas de jogo e de física. Faixas largas: o objetivo é achar o que fugiu muito do esperado.
 const taxa = (r) => r.vitorias[0] / N;
 espera('ataque precisa jogar muito bem para vencer a defesa', taxa(atkDefAfobado) <= 0.15, `afobado vence ${(taxa(atkDefAfobado) * 100).toFixed(0)}%`);
-espera('repetir o mesmo golpe, mesmo no estalo, não garante a vitória (D-142)', taxa(atkDefPreciso) <= 0.8, `preciso vence ${(taxa(atkDefPreciso) * 100).toFixed(0)}%`);
+espera('repetir o mesmo golpe, mesmo no estalo, não garante a vitória (D-142)', taxa(atkDefDistraido) <= 0.8, `preciso vence ${(taxa(atkDefDistraido) * 100).toFixed(0)}%`);
+espera('quem larga o controle perde para quem ataca bem (D-208)', taxa(atkDefPreciso) >= 0.6, `preciso vence ${(taxa(atkDefPreciso) * 100).toFixed(0)}%`);
 espera('parada, a defesa dura mais que a ataque', taxa(atkDefParado) <= 0.1, `ataque parada vence ${(taxa(atkDefParado) * 100).toFixed(0)}%`);
 espera('espelho fica perto de 50%', Math.abs(taxa(espelho) - 0.5) <= 0.3, `P1 vence ${(taxa(espelho) * 100).toFixed(0)}%`);
 // Mede com os dois investindo: contra um boneco, quem não mira quase não acerta e a rodada vai ao relógio (D-208).

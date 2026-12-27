@@ -71,3 +71,10 @@ Estão em [`ESTRATEGIA.md`](ESTRATEGIA.md) (`npm run estrategia`); as tabelas ac
 - Espera a hora do golpe principal, em vez de soltar assim que pode.
 - No ambiente do outro, corre em círculo longe do centro e pula os pulsos.
 - Não usa furacão contra quem está preso ao chão.
+
+## Silêncio e pontaria (D-212)
+
+- **Buscar:** com 1,5 s sem lance forte (`FORTES`), quem tem mais fôlego vai atrás por até 2,4 s; empatadas, revezam a cada 3 s. Com precisão e a cheia fresca, chega carregando e solta no estalo.
+- **Encostar antes:** a mais de `ALCANCE.certeiro` (0,34 da arena), quatro em cinco investidas erravam. Punir de longe virou "chegar perto antes".
+- **Descanso:** com a outra também cansada, volta com 36% de fôlego, e não 55%.
+- **Régua do vazio:** acima de 5 s. A 3 s contava como vazio o ritmo normal, que é um lance forte a cada 3 s.

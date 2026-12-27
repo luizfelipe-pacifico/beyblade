@@ -437,7 +437,8 @@ export class Batalha3D extends Arena3D {
     // Each phase opens with a beat (O-77): the light falls for half a second and the rim of the dish catches fire, until the end.
     if ((state.fase ?? 0) !== (this.faseVista ?? 0)) { if ((state.fase ?? 0) > (this.faseVista ?? 0)) this.apagao = 0.7; this.faseVista = state.fase ?? 0; }
     this.apagao = Math.max(0, (this.apagao ?? 0) - dt);
-    const luz = 1 - 0.8 * (this.movimentoReduzido ? 0.4 : 1) * Math.sin(Math.PI * Math.min(1, this.apagao / 0.7)) - 0.6 * (this.zona?.sobe ?? 0) - (decisiva(state) ? 0.3 : 0); // the ring leaves the rest of the place in the dark
+    // The falls add up: without a floor, a phase inside the ring made the sun negative (O-99).
+    const luz = Math.max(0.14, 1 - 0.8 * (this.movimentoReduzido ? 0.4 : 1) * Math.sin(Math.PI * Math.min(1, this.apagao / 0.7)) - 0.6 * (this.zona?.sobe ?? 0) - (decisiva(state) ? 0.3 : 0)); // the ring leaves the rest of the place in the dark
     // Sky and signs give their own light, so the lamps do not darken them (O-97): a dark dome between the arena and the place does.
     this.penumbra ??= this.scene.add(new Mesh(new SphereGeometry(3.4, 32, 16), new MeshBasicMaterial({ color: '#05060f', transparent: true, depthWrite: false, side: BackSide, toneMapped: false }))).children.at(-1);
     this.penumbra.renderOrder = 1;

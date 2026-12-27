@@ -12,13 +12,38 @@ export const IMA = {
   preve: 0.3, // s: mira onde ela vai estar
 };
 
+// Onde a outra vai estar daqui a `t` s. Na tigela toda bey corre em curva: prevendo em linha reta, a investida passava ao lado
+// (de cada quatro a 200 mm, três erravam, D-212). Quem vai reto ou está perto do meio continua em linha reta.
+export function ondeVai(o, t) {
+  const r = Math.hypot(o.x, o.y);
+  if (r < 0.2 * R) return { x: o.x + o.vx * t, y: o.y + o.vy * t };
+  const w = (o.x * o.vy - o.y * o.vx) / (r * r);
+  const sai = (o.x * o.vx + o.y * o.vy) / r;
+  const novo = Math.min(0.95 * R, Math.max(0.1 * R, r + sai * Math.min(t, 0.3)));
+  const a = Math.atan2(o.y, o.x) + w * t;
+  return { x: Math.cos(a) * novo, y: Math.sin(a) * novo };
+}
+
+// O primeiro ponto do caminho dela que dá para alcançar com esta velocidade (a tigela come uns 15% dela); sem nenhum, o mais perto disso.
+export function pontoDeEncontro(b, o, rapidez) {
+  let melhor = [Infinity, o];
+  for (let t = 0; t <= 0.5; t += 0.025) {
+    const p = ondeVai(o, t);
+    const falta = Math.hypot(p.x - b.x, p.y - b.y) - b.r - o.r - rapidez * 0.85 * t;
+    if (falta <= 0) return p;
+    if (falta < melhor[0]) melhor = [falta, p];
+  }
+  return melhor[1];
+}
+
 export function comIma(b, o, move) {
   const m = Math.hypot(move.x, move.y);
   if (m < 0.3 || b.guard || o.state !== 'active' || o.invuln > 0 || o.air > 0 || o.alto > 40) return move;
   const d = Math.hypot(o.x - b.x, o.y - b.y);
   if (d < 1 || d > IMA.longe * R) return move;
   const t = Math.min(IMA.preve, d / Math.max(400, Math.hypot(b.vx, b.vy)));
-  let erro = Math.atan2(o.y + o.vy * t - b.y, o.x + o.vx * t - b.x) - Math.atan2(move.y, move.x);
+  const p = ondeVai(o, t);
+  let erro = Math.atan2(p.y - b.y, p.x - b.x) - Math.atan2(move.y, move.x);
   erro = Math.atan2(Math.sin(erro), Math.cos(erro));
   const fora = Math.abs(erro) / IMA.cone;
   if (fora >= 1) return move;
