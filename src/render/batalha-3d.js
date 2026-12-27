@@ -33,6 +33,7 @@ import { PODERES } from '../content/poderes.js';
 const PULO = 0.11; // m
 const ALTURA_DA_FERA = 0.63; // m: 3x a da D-136 (D-147)
 const SOBRE_A_BEY = 0.24; // m between the bey and the beast, where the light of the hologram shows
+const ENTRE_FERAS = 0.62; // m: the least room between the two beasts
 const suave = (v) => { const k = Math.min(1, Math.max(0, v)); return k * k * (3 - 2 * k); };
 const SUPERSONICO = 0.7; // m/s on the dish from which the shock wave shows
 const CRESCE = 0.25; // how much larger the beast gets in the special attack (D-137)
@@ -466,18 +467,23 @@ export class Batalha3D extends Arena3D {
       e.vez = (e.vez ?? i) + 1; // each hit, another blow
       e.bote = { t: 0, tipo: lista[e.vez % lista.length], mao: e.vez % 2 ? 1 : -1, forca: 0.7 + 0.3 * forca, duas: fora[0] && fora[1] };
     });
-    if (!fora[0] && !fora[1]) return;
+    if (!fora[0] && !fora[1]) return undefined;
     const cor = (i) => PODERES[feraDaBey(this.personagens[i].bey)]?.cor ?? '#ffffff';
     const p = this.lugar(x, y, fora[0] && fora[1] ? SOBRE_A_BEY + ALTURA_DA_FERA * 0.5 : 0.06);
     this.batida = { p, t: 0.13, cores: fora.flatMap((sim, i) => (sim ? [cor(i)] : [])) };
+    // Now and then a strong clash of the two beasts is seen from the side, with both whole (O-53).
+    if (!fora[0] || !fora[1] || forca < 0.7 || this.relogio - (this.viuFeras ?? -99) < 11) return undefined;
+    const plano = this.tomar('feras', { x, y });
+    if (this.tomada?.tipo === 'feras' && !this.tomada.t) this.viuFeras = this.relogio;
+    return plano;
   }
 
   // Mixes the shot in and out. Returns the roll of the lens.
   dirigir(state, dt) {
     const { camera } = this;
-    const mistura = (de, olha, w) => {
+    const mistura = (de, olha, w, ate = DENTRO) => {
       const r = Math.hypot(de.x, de.z);
-      if (r > DENTRO) { de.x *= DENTRO / r; de.z *= DENTRO / r; }
+      if (r > ate) { de.x *= ate / r; de.z *= ate / r; }
       de.y = Math.max(de.y, this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(de.x, de.z))) + 0.035);
       camera.position.lerp(de, w);
       this.olhar.lerp(olha, w);
@@ -520,13 +526,18 @@ export class Batalha3D extends Arena3D {
     const { alvo } = PLANOS[c.tipo];
     const q = quadroDoPlano(c.tipo, c.t, c.lado);
     // The angle is held from the start of the shot, or the picture would turn with the camera of the game underneath.
+    if (c.tipo === 'feras' && c.az === undefined) { // across the line between the two, from the side the camera already is, or one would hide the other
+      const [p, o] = this.pes.map((x) => x.pos);
+      const eixo = Math.atan2(o.x - p.x, o.z - p.z) + Math.PI / 2;
+      c.az = eixo + (Math.cos(az - eixo) < 0 ? Math.PI : 0) - c.lado * 1.47;
+    }
     c.az ??= az;
     const foco = alvo === 'meio' ? this.pes[0].pos.clone().lerp(this.pes[1].pos, 0.5) : this.pes[alvo === 'quem' ? c.slot : 1 - c.slot].pos;
     c.ponto.lerp(foco, c.t <= dt && alvo !== 'outro' ? 1 : 1 - Math.exp(-9 * dt)); // goes after who the shot is about
     // Between the two, it opens until both fit.
     const d = alvo === 'meio' ? Math.max(q.dist, 0.9 * this.pes[0].pos.distanceTo(this.pes[1].pos)) : q.dist;
     const a = c.az + q.gira;
-    mistura(new Vector3(c.ponto.x + Math.sin(a) * d, c.ponto.y + q.alto, c.ponto.z + Math.cos(a) * d), c.ponto.clone().setY(c.ponto.y + q.olha), w * (c.tipo === 'fera' ? 1 : 0.94));
+    mistura(new Vector3(c.ponto.x + Math.sin(a) * d, c.ponto.y + q.alto, c.ponto.z + Math.cos(a) * d), c.ponto.clone().setY(c.ponto.y + q.olha), w * (c.tipo === 'fera' ? 1 : 0.94), c.tipo === 'feras' ? 2.2 : DENTRO); // two whole beasts only fit from over the wall
     return rola + q.rola * w;
   }
 
@@ -752,6 +763,12 @@ export class Batalha3D extends Arena3D {
       const alvo = Math.atan2((o.x - b.x) * MM, (o.y - b.y) * MM);
       e.giro += Math.atan2(Math.sin(alvo - e.giro), Math.cos(alvo - e.giro)) * (1 - Math.exp(-6 * dt));
       f.grupo.position.set(p.x, p.y + SOBRE_A_BEY * (0.5 + 0.5 * this.palco) * (1 - 2.2 * Math.min(1, (b.voo ? b.alto * MM : 0) / 0.5)) + (this.movimentoReduzido ? 0 : 0.006 * Math.sin(this.relogio * 2.4)) + (this.movimentoReduzido ? 0 : this.entradas?.[i]?.deslocamento ?? 0), p.z);
+      // Two large bodies over two beys that touch were one blur of two colours (O-55): each one gives way to its side.
+      const dx = (b.x - o.x) * MM;
+      const dz = (b.y - o.y) * MM;
+      const entre = Math.hypot(dx, dz);
+      e.cede = (e.cede ?? 0) + ((this.feras[1 - i]?.nasce ? Math.max(0, ENTRE_FERAS - entre) / 2 : 0) - (e.cede ?? 0)) * (1 - Math.exp(-7 * dt));
+      if (entre > 0.01) { f.grupo.position.x += (dx / entre) * e.cede; f.grupo.position.z += (dz / entre) * e.cede; }
       f.grupo.rotation.order = 'YXZ';
       f.grupo.rotation.y = e.giro;
       // The strike: pulls back, lunges over the other and returns.

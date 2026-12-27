@@ -32,7 +32,7 @@ export const MENOR = {
   explosao: { empurra: 260, giro: 0.001 }, escuridao: { barra: 0.003, folego: 0.008 },
 };
 // O golpe principal contra outra fera em campo: a mesma fusão, enorme, e quase ninguém é poupado (D-201).
-export const ENORME = { quando: 3.4, dura: 1.7, raio: 1.7, forca: 1.35, dona: 0.85 };
+export const ENORME = { quando: 3.4, dura: 1.7, raio: 1.7, forca: 1.35, dona: 0.85, respiro: 9 };
 const cresce = (G) => ({
   ...G, dura: Math.max(6, G.dura * ENORME.dura), ...(G.meio ? { meio: R } : {}),
   estouro: { raio: 760, empurra: 1100, giro: 0.012, bambo: 0.7, ...(G.estouro ? { raio: Math.min(R, G.estouro.raio * ENORME.raio), empurra: G.estouro.empurra * ENORME.forca } : {}) },
@@ -220,6 +220,8 @@ export function passoDasReacoes(state) {
   if (A && !A.fundiu && A.total - A.t > ENORME.quando && a.poder && b.poder) {
     A.fundiu = true;
     const r = reacaoDe(a.poder.elemento, b.poder.elemento);
+    // Vídeo, fusão enorme e outro vídeo em 4 s ninguém acompanha (O-56): os dois golpes principais voltam a carregar um pouco.
+    if (r) for (const x of [a, b]) { x.superUsed = true; x.superVolta = Math.max(x.superVolta ?? 0, ENORME.respiro); }
     if (r) fundir(state, r, [a.poder.elemento, b.poder.elemento], (a.x + b.x) / 2, (a.y + b.y) / 2, true);
   }
   const fora = a.poder?.t > 1.2 && b.poder?.t > 1.2 && a.state === 'active' && b.state === 'active';

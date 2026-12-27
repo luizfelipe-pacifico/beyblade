@@ -46,7 +46,7 @@ O laço (vencer o duelo, ou sete jogadas boas com a fera em campo) abre o **modo
 
 A mira segue a curva da bey e se prende 0,24 s depois de a marca aparecer: quem continua no mesmo círculo apanha, quem muda de rumo escapa.
 
-**Medição (12 partidas de CPU nível 4, 29 rodadas):** 15 duelos, 17 supremos, 40% dos golpes acertam e a dona venceu 12 das 17 rodadas. Equilíbrio entre as 11 beys: de 41% a 60% de vitórias. Galeon bem jogada contra Zeus mal jogada, em 120 partidas: 64% (antes, 70%, dentro da margem de erro).
+**Medição (12 partidas de CPU nível 4, 29 rodadas):** 15 duelos, 17 supremos, 40% dos golpes acertam e a dona venceu 12 das 17 rodadas. Equilíbrio entre as 11 beys, depois dos ajustes da mesma noite: de 40% a 59% de vitórias.
 
 ## O que o golpe principal muda na arena (D-198)
 
@@ -55,7 +55,7 @@ Com a fera em campo, o golpe principal abre um ambiente por 9 s (`src/sim/ambien
 - O dono ganha com ele: a Draciel fica mais firme no centro e devolve longe quem bate nela.
 - O outro perde: fica lento, é puxado, derrapa ou é perseguido por pulsos, conforme a fera.
 - **Sempre há resposta**, e o aviso na tela diz qual: correr em círculo pela borda, pular o pulso, não parar.
-- Com as duas feras em campo, o ambiente vira uma fusão enorme, que atinge também quem a fez.
+- Com as duas feras em campo, o ambiente vira uma fusão enorme, que atinge também quem a fez. Depois dela, os dois ficam 9 s sem golpe principal (O-56).
 
 A firmeza (`src/sim/firmeza.js`) decide quanto cada bey aguenta: peso, giro, estar no centro e guarda. Cada pancada também mistura os elementos das duas (`REACOES.md`).
 
@@ -86,6 +86,8 @@ São CPUs jogando: falta a prova com duas pessoas.
 - **Imersão sensorial, de desafio e imaginativa** ([Ermi e Mäyrä](https://dl.digra.org/index.php/dl/article/view/119), lido só o resumo) e "juice" que dá corpo, amplia ou apoia ([Pichlmair e Johansen](https://arxiv.org/abs/2011.09201), lido só o resumo).
 
 ## Armadilhas da calibração
+
+- **Um recurso que custa mais do que rende premia quem não o usa.** Com a fera de 90 s, cada poder gastava 4 s dela. Quem usava os poderes ficava com metade do tempo de fera e soltava menos golpes principais do que quem jogava mal. A 1,5 s, a Galeon bem jogada contra a Zeus mal jogada foi de 49 × 31 para 62 × 18. Com jogadores iguais, a mesma Galeon vence 14%.
 
 - Com a fera por 90 s, a barra enchia de novo antes de ela sair, e uma fera emendava na outra. Quem gastava a barra em golpes perdia sempre. Com a própria fera fora, a barra só vai até a metade.
 - A bey de ataque perdia só por correr: o gasto de correr agora depende do tipo.

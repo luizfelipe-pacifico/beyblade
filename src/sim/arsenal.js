@@ -14,7 +14,7 @@ export const REGRA = {
   folego: 0.13,
   espera: 6, // s entre um poder e outro
   // Cada poder custa (D-186): sem a fera, parte da barra que a chamaria; com ela, segundos dela em campo. Poupar é uma escolha.
-  custo: { barra: 0.12, fera: 4 },
+  custo: { barra: 0.12, fera: 1.5 },
   brecha: 1.6, // no oponente aberto ou cambaleando o poder tira mais: usar na hora certa é o que compensa
   repete: 1, // s até a mesma peça machucar de novo a mesma bey
   // Peso do arsenal por fera, medido em 10 rodadas de todas contra todas (docs/jogo/ESTRATEGIA.md).

@@ -123,6 +123,8 @@ test('the main attack against a beast makes an enormous fusion that hits both be
   });
   assert.ok(f, 'a fusão enorme não saiu');
   assert.ok(s.beys.every((b, i) => b.spin < antes[i] - 0.004));
+  // Regressão (O-56): outro golpe principal saía 0,9 s depois da fusão, um vídeo em cima do outro.
+  assert.ok(s.beys.every((b) => b.superUsed && b.superVolta > 5), 'os dois esperam depois da fusão');
 });
 
 test('the main attack charges again while the beast stays on the field (D-201)', () => {

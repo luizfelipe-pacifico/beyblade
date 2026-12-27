@@ -337,11 +337,12 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     function onEvent(e) {
       const nome = (w) => elenco[w - 1].nome;
       // Leitura, punição, fôlego e golpe manjado (D-142): plano de câmera, ritmo e aviso.
-      const plano = renderer.evento?.(e, state);
-      if (plano && !reduzMovimento) {
+      const ritmo = (plano) => {
+        if (!plano || reduzMovimento) return;
         lentoAte = Math.max(lentoAte, performance.now() + (plano.congela ?? 0) + (plano.lento ?? 0));
         congelaAte = Math.max(congelaAte, performance.now() + (plano.congela ?? 0));
-      }
+      };
+      ritmo(renderer.evento?.(e, state));
       const aviso = avisoDaEstrategia(e, { nomes: elenco.map((p) => p.nome), humano: (i) => i === 0 || !p2Maquina, sozinho: p2Maquina });
       // Fora do meio da tela, para não cobrir a jogada; os lembretes não se repetem a cada golpe.
       const lembrete = e.type === 'manjado' || e.type === 'cansou';
@@ -494,7 +495,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           // Pancada forte congela a luta por um instante: o golpe pesa mais.
           if (forca > 0.55 && !reduzMovimento) congelaAte = Math.max(congelaAte, performance.now() + 40 + 50 * forca);
           renderer.spawnSparks(e.x, e.y, e.nx, e.ny, e.impact);
-          renderer.feraBate?.(state, forca, e.x, e.y);
+          ritmo(renderer.feraBate?.(state, forca, e.x, e.y));
           state.beys.forEach((b, i) => { if (b.guard) renderer.bateuNoEscudo?.(i, i ? -e.nx : e.nx, i ? -e.ny : e.ny); });
           sons.play(e.impact > PHYSICS.strongImpact ? 'choqueForte' : 'choqueLeve', 0.4 + 0.6 * forca);
           vibrar(forca, 60 + 120 * forca);

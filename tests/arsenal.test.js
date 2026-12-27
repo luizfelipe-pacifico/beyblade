@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { ARSENAL, arsenalDaFera } from '../src/content/arsenal.js';
 import { PODERES } from '../src/content/poderes.js';
-import { usarArsenal } from '../src/sim/arsenal.js';
-import { DT } from '../src/sim/constants.js';
+import { REGRA, usarArsenal } from '../src/sim/arsenal.js';
+import { DT, FERA } from '../src/sim/constants.js';
 import { NEUTRAL_INPUT, createMatch, stepMatch } from '../src/sim/match.js';
 
 const beys = JSON.parse(readFileSync(new URL('../src/content/beys.generated.json', import.meta.url)));
@@ -88,7 +88,7 @@ test('Zeus, the final boss, hits harder than any other beast and brings his own 
 
 // D-186: soltar poder sem parar não pode ser de graça.
 test('a power spends the bar that would call the beast, or the time of the beast on the field, and pays off on an open rival', async () => {
-  const { impedeArsenal, usarArsenal, REGRA } = await import('../src/sim/arsenal.js');
+  const { impedeArsenal } = await import('../src/sim/arsenal.js');
   const s = comFera('driger-g');
   const [a, b] = s.beys;
   const fera = a.effects.find((e) => e.fx === 'fera');
@@ -123,4 +123,9 @@ test('the CPUs use their powers now and then: neither gone nor spammed', async (
   }
   const porMinuto = poderes / (segundos / 60) / 2;
   assert.ok(porMinuto > 1.8 && porMinuto < 5.5, `${porMinuto.toFixed(1)} poderes por minuto de cada bey`);
+});
+
+// Regressão: a 4 s cada um, quem usava os poderes perdia metade da fera e soltava menos golpes principais do que quem não usava nada.
+test('using the powers with the beast out does not throw the beast away', () => {
+  assert.ok(12 * REGRA.custo.fera < FERA.seconds / 4, 'doze poderes levam menos de um quarto da fera');
 });
