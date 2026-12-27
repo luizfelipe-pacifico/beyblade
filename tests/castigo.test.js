@@ -1,0 +1,157 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { CASTIGOS } from '../src/content/castigos.js';
+import { golpesDaBey } from '../src/content/golpes.js';
+import { DESENHOS, pecasDoFim } from '../src/render/castigo-3d.js';
+import { createCpu } from '../src/sim/ai.js';
+import { castigar, CASTIGO } from '../src/sim/castigo.js';
+import { ARENA_RADIUS as R, DT } from '../src/sim/constants.js';
+import { createMatch, NEUTRAL_INPUT, stepMatch } from '../src/sim/match.js';
+
+const beys = JSON.parse(readFileSync(new URL('../src/content/beys.generated.json', import.meta.url), 'utf8'));
+const longe = { ...NEUTRAL_INPUT, move: { x: 1, y: 0 } };
+
+// The victim is at the right of who attacks; what the move does to it, tick by tick.
+function pegar(tipo, { alvo = 'dranzer-g', move = NEUTRAL_INPUT, antes = () => {}, durante = () => {}, segundos = 4 } = {}) {
+  const s = createMatch({ beys: [beys['dragoon-g'], beys[alvo]], seed: 5 });
+  s.launch.forEach((l) => { l.pronto = true; });
+  while (s.phase === 'launch') stepMatch(s);
+  const [b, o] = s.beys;
+  Object.assign(b, { x: -260, y: 0, vx: 0, vy: 0, spin: 0.9 });
+  Object.assign(o, { x: 0, y: 0, vx: 0, vy: 0, spin: 0.9, special: 0.5, shield: 1, tx: 0, ty: 0, bank: 0, invuln: 0, air: 0, alto: 0 });
+  antes(b, o, s);
+  const comecou = castigar(s, b, o, { castigo: tipo, poder: 1.2, forma: tipo === 'cerco' ? 'garras' : 'campo', n: 4, feitos: 1 }, 0);
+  const r = { comecou, alto: 0, dura: 0, eventos: [], caminho: [], giro: o.spin, b, o, s };
+  for (let t = 0; t < segundos / DT; t++) {
+    Object.assign(b, { x: -260, y: 0, vx: 0, vy: 0 }); // only the punishment moves the victim
+    durante(s, b, o, t);
+    stepMatch(s, [NEUTRAL_INPUT, move]);
+    r.eventos.push(...s.events);
+    if (o.castigo) { r.dura += DT; r.caminho.push([o.x, o.y, o.alto]); }
+    if (o.castigo || t < 12) r.alto = Math.max(r.alto, o.alto);
+    if (!o.castigo && t > 12) break;
+  }
+  r.perdeu = r.giro - o.spin;
+  return r;
+}
+
+test('every move that has a victim says what it does to it and how to escape', () => {
+  for (const [id, b] of Object.entries(beys)) for (const g of golpesDaBey(id, b.tipo)) {
+    if (g.papel === 'tecnica') continue;
+    const defende = g.forma === 'muralha';
+    if (!defende && !['Lançamento com corrida', 'Upper', 'Wave Attack'].includes(g.nome)) assert.ok(CASTIGOS[g.castigo], `${id}: ${g.nome} não faz nada próprio`);
+    if (g.castigo) assert.ok(CASTIGO[g.castigo] && g.faz.includes('Para escapar'), g.nome);
+  }
+});
+
+// D-253: antes, todo golpe era o mesmo empurrão com outra cor.
+test('the tornado carries the victim up around its wall and the thin ones swing it in zigzag', () => {
+  const orbita = pegar('orbita');
+  assert.ok(orbita.alto > 150, `subiu ${orbita.alto.toFixed(0)}`);
+  const angulos = orbita.caminho.map(([x, y]) => Math.atan2(y, x + 260));
+  const voltas = angulos.slice(1).reduce((n, a, i) => n + Math.abs(Math.atan2(Math.sin(a - angulos[i]), Math.cos(a - angulos[i]))), 0) / (Math.PI * 2);
+  assert.ok(voltas > 1.3, `${voltas.toFixed(1)} voltas`);
+  const lados = pegar('cobras').caminho.map(([, y]) => Math.sign(Math.round(y / 20))).filter(Boolean);
+  assert.ok(lados.filter((x, i) => i && x !== lados[i - 1]).length >= 4, 'não ziguezagueou');
+});
+
+test('the water presses the victim on the spot, the crystal holds it and the wind drags it away', () => {
+  const agua = pegar('prensa');
+  assert.ok(agua.alto < 5 && agua.caminho.every(([x, y]) => Math.hypot(x, y) < 12));
+  assert.ok(agua.o.bambo > 0.2 && agua.perdeu > 0.012);
+  const gelo = pegar('cristal');
+  assert.ok(gelo.caminho.every(([x, y]) => Math.hypot(x, y) < 12) && gelo.dura > 1.2);
+  const vento = pegar('arrasta');
+  assert.ok(vento.caminho.at(-1)[0] > 350 && Math.abs(vento.caminho.at(-1)[1]) < 60, `foi a ${vento.caminho.at(-1)}`);
+});
+
+test('a hit on the caged victim launches it and breaks the crystal before its time', () => {
+  const bate = (tipo) => { let n = 0; return pegar(tipo, { durante: (s, b, o) => { if (o.castigo?.t > 0.8 && !n++) s.events.push({ type: 'hit', slot: 0 }); } }); };
+  const penas = bate('penas');
+  assert.ok(penas.eventos.some((e) => e.type === 'castigoFim' && e.lancou) && penas.o.vz > 500, `vz ${penas.o.vz}`);
+  assert.ok(bate('cristal').dura < pegar('cristal').dura - 0.4);
+});
+
+test('the fire keeps burning after the hit, and a dodge puts it out', () => {
+  const fogo = pegar('queima');
+  assert.ok(fogo.dura > 2 && fogo.perdeu > 0.012, `${fogo.dura.toFixed(1)} s, ${fogo.perdeu.toFixed(3)}`);
+  assert.ok(pegar('queima', { durante: (s, b, o, t) => { if (t === 30) o.invuln = 0.2; } }).dura < 0.8);
+});
+
+test('the claws come from both sides and only the last one sends the victim to the sky', () => {
+  const s = pegar('cerco').s;
+  const [b, o] = s.beys;
+  const lados = [1, 2, 3, 4].map((feitos, i, _, e = (s.golpeTeste ??= { castigo: 'cerco', forma: 'garras', n: 4, poder: 1 })) => {
+    Object.assign(o, { vx: 0, vy: 0, vz: 0, alto: 0 });
+    e.feitos = feitos;
+    castigar(s, b, o, e, 0);
+    return [Math.sign(Math.round(o.vy)), o.vz];
+  });
+  assert.equal(lados[0][0], -lados[1][0]);
+  assert.equal(lados[1][0], -lados[2][0]);
+  assert.ok(lados[3][1] > 2 * lados[2][1]);
+});
+
+test('Zeus hits four times inside the dark, the ground rises twice and the black flame steals the bar', () => {
+  const n = (r) => r.eventos.filter((e) => e.type === 'castigoPancada').length;
+  assert.equal(n(pegar('trevas')), 4);
+  const terra = pegar('erupcao');
+  assert.equal(n(terra), 2);
+  assert.ok(terra.o.shield < 0.8);
+  const negro = pegar('tombo', { segundos: 0.1 });
+  assert.ok(negro.o.special < 0.4 && negro.b.special > 0.1);
+});
+
+test('steering away frees the victim sooner, and the Dragoon surfs out of the water', () => {
+  for (const tipo of ['orbita', 'cobras', 'prensa', 'cristal', 'trevas']) assert.ok(pegar(tipo, { move: longe }).dura < pegar(tipo).dura - 0.1, tipo);
+  const surfa = pegar('prensa', { alvo: 'dragoon-g', move: longe });
+  assert.ok(surfa.eventos.some((e) => e.type === 'surfou') && surfa.o.bambo < 0.1);
+  assert.ok(!pegar('prensa', { move: longe }).eventos.some((e) => e.type === 'surfou'));
+});
+
+test('guard and dodge avoid it, and one never follows right after another', () => {
+  for (const mais of [{ guard: true }, { invuln: 1 }, { air: 0.3 }]) assert.equal(pegar('orbita', { antes: (b, o) => Object.assign(o, mais), segundos: 0.1 }).comecou, false);
+  const r = pegar('prensa');
+  assert.equal(castigar(r.s, r.b, r.o, { castigo: 'cristal', poder: 1, forma: 'campo' }), false);
+});
+
+test('no punishment breaks the physics, costs a whole round or leaves the arena', () => {
+  for (const tipo of Object.keys(CASTIGO).filter((k) => CASTIGO[k].dura)) for (const [x, y] of [[0, 0], [600, 300]]) {
+    const r = pegar(tipo, { antes: (b, o) => Object.assign(o, { x, y }), segundos: 6 });
+    assert.ok(r.comecou, tipo);
+    assert.ok(r.caminho.every((p) => p.every(Number.isFinite) && Math.hypot(p[0], p[1]) < R), tipo);
+    assert.equal(r.o.castigo, null, tipo);
+    assert.ok(r.perdeu > 0 && r.perdeu < 0.07, `${tipo} tirou ${r.perdeu.toFixed(3)}`);
+  }
+});
+
+test('each punishment is drawn in its own way, finite and around the victim', () => {
+  const nomes = Object.keys(CASTIGO).filter((k) => CASTIGO[k].dura);
+  assert.deepEqual(Object.keys(DESENHOS).sort(), nomes.sort());
+  const retratos = nomes.map((n) => {
+    for (const t of [0, 0.3, 1, 2.2]) for (const p of [...DESENHOS[n](t, Math.min(1, t / 2), 0.4, 0.7), ...pecasDoFim(n, t)]) {
+      assert.ok([p.a, p.r, p.y, p.inclina, p.giro, ...p.tam].every(Number.isFinite), n);
+      assert.ok(p.r < 1.2, `${n}: longe demais da vítima`);
+    }
+    return DESENHOS[n](1, 0.5, 0.4, 0).map((p) => p.forma + p.cor).join();
+  });
+  assert.equal(new Set(retratos).size, nomes.length);
+});
+
+// Regressão: o castigo pesava igual para os dois, e ler o outro deixou de valer (5 e 9 vitórias em 12).
+test('a CPU that reads raises the guard when the move comes, and one that does not is caught', () => {
+  const levanta = (ajuste) => {
+    let n = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const { s } = pegar('orbita', { antes: (b, o) => Object.assign(o, { invuln: 1 }), segundos: 0.05 });
+      const cpu = createCpu({ slot: 1, seed, nivel: 5, ajuste });
+      Object.assign(s.beys[1], { invuln: 0, attackCharge: 0 });
+      s.beys[0].golpe = { castigo: 'orbita', t: 0.3 };
+      if (cpu.pensar(s).held.defend) n++;
+    }
+    return n;
+  };
+  assert.ok(levanta({}) >= 14, `levantou ${levanta({})} de 20`);
+  assert.ok(levanta({ leitura: 0 }) <= 6);
+});

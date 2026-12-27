@@ -48,6 +48,7 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - `npm run art:fotos -- <pasta> <slug>=<rosto|cabeca|corpo|tronco|roupa|quadril|geral>`: fotografa os modelos sem abrir o Chrome, com o jogo no ar; `ETAPA=corpo` fotografa a prévia (D-128)
 - `npm run art:cards`: cards da seleção em WebP sem perdas; as fotos de partida saem de `art:cards:fotos` (bladers), `art:cards:arenas` e `art:cards:beys` (D-133, esteira em `docs/projeto/PROCESSOS.md`)
 - `npm run art:cards:feras [-- <fera>]`: foto de perto da fera 3D para o círculo do painel da batalha (D-137); depois, `art:cards`
+- `npm run art:castigos [-- <castigo>]`: fotografa o que cada golpe faz com a rival, numa batalha de verdade (D-253)
 - `npm run testar:controles`: aperta todos os comandos na batalha, com o jogo no ar; para acompanhar, `/design-system/testar-controles` (`docs/tecnico/CONTROLLERS.md`)
 - `npm run art:prova`: gera três bonecos de corpos diferentes (e quatro corpos sem roupa, D-119) e roda neles os testes do modelo; rode sempre que mexer em `scripts/blender/` (o CI não confere modelo, D-109)
 - `npm run art:beys3d [-- <slug>]`: gera as beys reais em 3D, peça por peça (`scripts/blender/beys/`, D-088); prévia em `/design-system/beys-3d`

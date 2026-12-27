@@ -19,6 +19,8 @@ Atualizado em 2026-12-27. Reescreva a cada tarefa; o histórico fica no git.
 
 ## Em andamento
 
+- **Castigos dos golpes** (D-253, `docs/jogo/GOLPES.md`): 14 efeitos na rival, vistos em vídeo, com regra, desenho, câmera e CPU. Falta: DualShock 4, e ver no anime Thunder Slash, Spike Saw e Evolution Storm na bey rival.
+
 - **27/12, pedidos do usuário acordado, nesta ordem:** músicas, Biblioteca, comentarista e som em rock (prontos, D-246 a D-250); telão com bladers 3D, placar e tempo; efeitos adultos no lugar dos de gibi; vídeos das feras com nota do Gemini acima de 8; arenas maiores, com trilho e ciclone; mais estratégia e virada. O jogo é para adultos: sóbrio, e quem joga melhor vira.
 
 - **Elenco do G-Revolution em paralelo** (D-100): cinco terminais por vez, um personagem cada, comparando com foto da web para ficar **fiel ao anime**. Ordem: Tyson, Kai, Ray, Max, Daichi; depois Lee, Tala, Bryan, Brooklyn, Robert.

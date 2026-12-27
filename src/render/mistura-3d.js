@@ -1,6 +1,6 @@
 // The two elements mixing (D-201): a small two-coloured whirl at every clash, and an enormous one, from edge to edge and up
 // into the sky, when the main attack of a beast meets the other beast. Reads the simulation, never changes it. Meters.
-import { Color, CylinderGeometry, DoubleSide, Group, Mesh, RingGeometry, ShaderMaterial } from 'three';
+import { Color, CylinderGeometry, DoubleSide, Group, Mesh, RingGeometry, ShaderMaterial, Vector2 } from 'three';
 import { MM } from '../content/arenas-3d.js';
 import { ESCALA_ARENA as E } from '../sim/constants.js';
 import { MATERIA, TINTAS } from './arsenal-3d.js';
@@ -35,18 +35,20 @@ void main(){u=uv;vL=position;perto=1.;float h=position.y*sobe,solta=step(voltas,
   float g=grosso*mix(.55+.75*h,.22+1.25*h,solta)*smoothstep(1.,.86,position.y)*smoothstep(-.02,.05,position.y);float th=atan(position.z,position.x);g*=1.+.16*sin(position.y*46.-t*13.+th*2.)+.12*sin(position.y*83.-t*21.-th*3.);vec3 lado=n*position.x+b*position.z;
   vec4 v=modelViewMatrix*vec4(n*R+vec3(0.,h*alto,0.)+lado*g,1.);longe=-v.z;beira=1.-abs(dot(normalize(mat3(modelViewMatrix)*lado),normalize(-v.xyz)));gl_Position=projectionMatrix*v;}`;
 // Next to the lens it goes away: with the camera back in the fight, an arm covered the picture (O-126).
-const COBRA_F = `varying float beira;varying float longe;uniform float sobe;void main(){vec4 m=materia(vec2(u.x*3.+u.y*9.,u.y*26.-t*6.),.55);
+const COBRA_F = `varying float beira;varying float longe;uniform float sobe;uniform vec2 lente;void main(){vec4 m=materia(vec2(u.x*3.+u.y*9.,u.y*26.-t*6.),.55);
   float aneis=smoothstep(.55,.95,.5+.5*sin(u.y*150.-t*20.+u.x*6.2832+3.*m.a))*(elem<.5?.6:.12);float cabeca=smoothstep(.8,.97,u.y);
-  vec3 c=mix(mix(c1,c2,m.a),m.rgb,.6);c=mix(c,c3,clamp(aneis+.7*beira*beira*beira+.8*cabeca,0.,1.));gl_FragColor=vec4(c,forca*(.78+.22*beira)*smoothstep(1.1,2.3,longe));${FIM}`;
+  vec3 c=mix(mix(c1,c2,m.a),m.rgb,.6);c=mix(c,c3,clamp(aneis+.7*beira*beira*beira+.8*cabeca,0.,1.));gl_FragColor=vec4(c,forca*(.78+.22*beira)*smoothstep(lente.x,lente.y,longe));${FIM}`;
 
 /** The two snakes in time, from the seconds of the enormous fusion: how high the heads are and how strong they show. */
 export const cobras = (t) => ({ sobe: suave((t - 0.9) / 1), forca: suave((t - 0.9) / 0.15) * suave((3 - t) / 0.55) });
 
 export class Helice {
-  constructor(pai, quantos = 2) {
+  // lente: from which distance to the camera, in meters, an arm shows.
+  constructor(pai, quantos = 2, lente = [1.1, 2.3]) {
     this.bracos = Array.from({ length: quantos }, (_, i) => {
       const u = Object.fromEntries(['elem', 't', 'forca', 'sobe', 'fase', 'alto', 'raio', 'grosso', 'voltas'].map((k) => [k, { value: 0 }]));
       for (const k of ['c1', 'c2', 'c3']) u[k] = { value: new Color() };
+      u.lente = { value: new Vector2(...lente) };
       u.fase.value = (i / quantos) * Math.PI * 2;
       const m = new Mesh(new CylinderGeometry(1, 1, 1, 14, 120, true).translate(0, 0.5, 0), new ShaderMaterial({ transparent: true, side: DoubleSide, toneMapped: false, uniforms: u, vertexShader: COBRA_V, fragmentShader: MATERIA + COBRA_F }));
       Object.assign(m, { frustumCulled: false, renderOrder: 5.8, visible: false });

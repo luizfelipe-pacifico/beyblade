@@ -202,6 +202,33 @@ Esses alvos são proposta nossa. Um efeito desse tamanho cobre as beys, então v
 - Aqua Shield: no ep. 45 não deu para separar do ataque de Mystel.
 - Animação quadro a quadro e som de cada golpe.
 
+## 8. O que cada ataque faz com a outra bey (D-253)
+
+Visto em quadros parados em sequência, sem som, em 2026-12-27. O tipo da última coluna é o castigo que o golpe virou no jogo ([`GOLPES.md`](../jogo/GOLPES.md#castigos)).
+
+| Golpe | Onde | O que acontece com a rival | No jogo |
+| --- | --- | --- | --- |
+| Storm Attack | [T1 ep. 6, 17:01](https://youtu.be/d-2R7ab32ZM?t=1021) | A Driger resiste dentro do tornado, há o choque, e ela é cuspida girando para fora do prato | `orbita` |
+| Galaxy Storm | [GR ep. 5, 18:06](https://youtu.be/cdGBsrSO8B8?t=1086), [GR ep. 25, 9:12](https://youtu.be/ihB5yJuKm8I?t=552) | O funil prende a rival, que roda e aparece no alto do vórtice. A Draciel, mais pesada, é arrastada de lado sem subir | `orbita` |
+| Hyper Victory Tornado | [VF ep. 39, 18:35](https://youtu.be/TDoltxInajs?t=1115) | Uma bey sobe no redemoinho; no fim as duas estão paradas no chão | `orbita` |
+| Galaxy Turbo Twister | [GR ep. 27, 17:51](https://youtu.be/kJ2SFwyh6Io?t=1071) | Com as rivais já no ar, tornados finos e curvos, em anéis, as enrolam | `cobras` |
+| Fire Arrow | [T1 ep. 7, 10:26](https://youtu.be/zAz8ab0jQ4k?t=626) | O cone de fogo desce sobre a Dragoon, engole o vento e a lança para fora | `queima` |
+| Volcano Emission | [VF ep. 35, 19:23](https://youtu.be/UZeDx32fRIs?t=1163) | Batida em chamas e clarão; a rival tomba, para e se parte | `queima` |
+| Blazing Gigs Tempest | [GR ep. 23, 17:52](https://youtu.be/fUIzeZF2O6w?t=1072) | Penas vermelhas cravam em volta da Driger; a Dranzer dispara e a joga para o alto | `penas` |
+| Fogo da Black Dranzer | [T1 ep. 43, 16:48](https://youtu.be/jDvt4_ObKMQ?t=1008) | Derruba uma por vez: cada rival é virada e jogada para o alto | `tombo` |
+| Gatling Claw | [GR ep. 7, 18:10](https://youtu.be/gGMaTWwb5oA?t=1090) | Raios e cópias da bey em volta, clarão, e a rival voa para o céu | `cerco` |
+| Gravity Control | [GR ep. 16, 12:04](https://youtu.be/WJUiz71OoKw?t=724), [GR ep. 25, 15:42](https://youtu.be/ihB5yJuKm8I?t=942) | A parede de água prende a rival no lugar, com faíscas no piso. A Dragoon sobe na onda e escapa | `prensa` |
+| Heavy Viper Wall | [VF ep. 29, 17:22](https://youtu.be/xbirZwtXY7M?t=1042) | A coluna magenta tomba a rival e a joga longe, aos pés do dono | `coluna` |
+| Novae Rog | [GR ep. 14, 5:00](https://youtu.be/ldIDr7ffzYg?t=300), [GR ep. 35, 15:26](https://youtu.be/yF_X8yeADJU?t=926) | Névoa, a rival inclina, fica dentro do cristal, que estoura; sai danificada | `cristal` |
+| Golpe da Gaia Dragoon | [GR ep. 14, 15:36](https://youtu.be/ldIDr7ffzYg?t=936) | Clarão dourado, a Wolborg vai para fora e a torre é cortada e desaba | `erupcao` |
+| Stroblitz | [T1 ep. 49, 7:34](https://youtu.be/Lf80ceEicck?t=454) | O vento arrasta a Driger deitada de lado até fora | `arrasta` |
+| Spiral Lightning | [GR ep. 10, 18:57](https://youtu.be/0qH0JmNQqVA?t=1137) | Galhos negros, clarão, a Dragoon vai ao teto com arcos magenta e cai rodopiando | `espiral` |
+| Black Thunder | [T1 ep. 17, 14:10](https://youtu.be/h5WuxRV6hLk?t=850) | Casca de raios; a outra bey é repelida para o alto | `espiral` |
+| Penas da Griffolyon | [T1 ep. 30, 17:18](https://youtu.be/QzCMd2F1o5g?t=1038) | O tornado ergue até o Tyson e o solta; a Dragoon cai ao lado dele | `ergue` |
+| King of Darkness | [GR ep. 42, 6:07](https://youtu.be/Kl8ePvFjF5g?t=367) | Redemoinho escuro: a Dranzer é arrastada e apanha várias vezes em clarões | `trevas` |
+
+**Adaptação nossa, porque o efeito na bey rival não foi visto:** Thunder Slash (GR ep. 44), Spike Saw (GR ep. 43), Evolution Storm (GR ep. 49), Tiger Claw, Phantom Hurricane e Spin Fire. Eles usam o castigo do golpe mais parecido da mesma fera. As duas subidas da `erupcao` e o roubo de barra do `tombo` também são regra nossa. Os sumiços de Zeus foram vistos como clarões; as quatro pancadas são o número do jogo.
+
 ## Vídeos
 
 [T1 ep. 6](https://youtu.be/d-2R7ab32ZM), [T1 ep. 7](https://youtu.be/zAz8ab0jQ4k), [T1 ep. 17](https://youtu.be/h5WuxRV6hLk), [T1 ep. 30](https://youtu.be/QzCMd2F1o5g), [T1 ep. 43](https://youtu.be/jDvt4_ObKMQ), [T1 ep. 45](https://youtu.be/AosBigpMOl4), [T1 ep. 49](https://youtu.be/Lf80ceEicck), [T1 ep. 50](https://youtu.be/m286CGPchaM), [T1 ep. 51](https://youtu.be/hr_fcjjmXww), [VF ep. 29](https://youtu.be/xbirZwtXY7M), [VF ep. 35](https://youtu.be/UZeDx32fRIs), [VF ep. 39](https://youtu.be/TDoltxInajs), [GR ep. 1](https://youtu.be/T5buNkXwy1Q), [GR ep. 5](https://youtu.be/cdGBsrSO8B8), [GR ep. 7](https://youtu.be/gGMaTWwb5oA), [GR ep. 10](https://youtu.be/0qH0JmNQqVA), [GR ep. 12](https://youtu.be/CTCaQMM4T1w), [GR ep. 14](https://youtu.be/ldIDr7ffzYg), [GR ep. 16](https://youtu.be/WJUiz71OoKw), [GR ep. 17](https://youtu.be/j5hcNaWZAf4), [GR ep. 18](https://youtu.be/P3471ZXqim8), [GR ep. 23](https://youtu.be/fUIzeZF2O6w), [GR ep. 25](https://youtu.be/ihB5yJuKm8I), [GR ep. 27](https://youtu.be/kJ2SFwyh6Io), [GR ep. 29](https://youtu.be/pRisAskagUY), [GR ep. 30](https://youtu.be/KMKIncR_xo0), [GR ep. 35](https://youtu.be/yF_X8yeADJU), [GR ep. 42](https://youtu.be/Kl8ePvFjF5g), [GR ep. 43](https://youtu.be/2456g-qxIoc), [GR ep. 44](https://youtu.be/_mVhFcMxZck), [GR ep. 45](https://youtu.be/4zvF12ThV4I), [GR ep. 47](https://youtu.be/1rKbFIoq2DU), [GR ep. 48](https://youtu.be/USm5uv01yyo), [GR ep. 49](https://youtu.be/jvdRn6sHP44), [GR ep. 51](https://youtu.be/NbRdDARz03g), [GR ep. 52](https://youtu.be/soQjUiSQef4).

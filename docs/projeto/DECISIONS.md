@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-253: cada golpe faz com a rival o que faz no anime
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário)
+- Contexto: "veja quais efeitos esses ataques causam na outra bey: puxa ela, empurra, joga pro alto, desacelera... se tiver, lapide para ficar mais próximo ao do anime". Cada golpe já tinha forma própria (D-207), mas a vítima levava sempre o mesmo empurrão.
+- Decisão: 14 castigos, vistos em vídeo golpe a golpe: órbita na parede do tornado, tornados finos em zigue-zague, fogo que continua, penas que cercam, prensa de água, cristal que estoura, e outros. Todos têm resposta: guarda e esquiva impedem, o direcional para longe encurta, e há 3,5 s de folga entre um e outro.
+- Consequências: regra em `src/sim/castigo.js`, textos em `src/content/castigos.js` (aparecem na lista de golpes da pausa), desenho em `src/render/castigo-3d.js`, câmera que acompanha quem está no alto, e CPU que defende e luta. O que o vídeo não mostrou está marcado como adaptação em `docs/referencias/ATAQUES_NO_ANIME.md`.
+
 ## D-252: estádio 50% maior, bey 1,4 vez a de verdade e janelinha só para as feras de corpo inteiro
 - Data: 2026-12-27
 - Status: Aceita (pedido do usuário). Substitui os números da D-185

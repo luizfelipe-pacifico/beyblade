@@ -123,6 +123,10 @@ O que deu retrabalho: rugido estourando em branco e emenda no céu. As fotos do 
 3. Ver o trecho em quadros de 1 a 5 s e medir num plano aberto que mostre um blader ou o prato junto.
 4. Anotar minuto, forma, tamanho relativo e cor. Marcar com ≥ o que sai do quadro e listar o que não foi visto.
 5. Não baixar nem versionar imagem do anime: no documento entra só o link com o minuto.
+6. Para ver movimento e efeito na rival, monte uma folha de quadros na própria página: por JavaScript, mude `video.currentTime`, espere o `seeked` e desenhe 30 quadros num `canvas`. Um print mostra a cena inteira. Os primeiros quadros podem sair pretos ou de anúncio.
+7. Separe o que foi visto do que é adaptação nossa, e escreva os dois.
+
+**Efeito de golpe:** simular, testar, medir contra uma cópia limpa do `main` (`git worktree`), fotografar com `npm run art:castigos`, corrigir. O que deu retrabalho: cones e argolas pareciam brinquedo, e reaproveitar o material dos elementos (`MATERIA`) resolveu; a vítima no alto saía do quadro; e medir só a taxa de vitória por bey escondeu que ler o outro tinha deixado de compensar.
 
 ## Aprendizados
 

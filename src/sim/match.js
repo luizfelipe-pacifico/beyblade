@@ -5,6 +5,7 @@
 import { nextRandom } from './rng.js';
 import { modoTecnica, passoDosGolpes, usarGolpe, verAcertos } from './golpes.js';
 import { passoDosPoderes } from './poderes.js';
+import { passoDosCastigos, presa } from './castigo.js';
 import { comandoQueSobra, desequilibrar, guiaDaVolta, jogadaParaOCanto, pancadaNoBambo, passoDaVolta, passoDoDesequilibrio } from './desequilibrio.js';
 import { inclinar } from './eixo.js';
 import { olhoDoFuracao } from './tecnicas-fera.js';
@@ -118,6 +119,7 @@ function makeBey(def, slot) {
     voo: null, // no alto, no tornado de fogo da Dranzer (D-152)
     levada: false, // presa no furacão da Dragoon (D-156)
     congelada: 0,
+    castigo: null, castigoFolga: 0, // o que o golpe do anime faz com ela (D-253)
     leme: 1,
     bambo: 0, // desequilíbrio, de 0 a 1 (D-167)
     bamboT: 0,
@@ -274,6 +276,7 @@ export function stepMatch(state, inputs = [NEUTRAL_INPUT, NEUTRAL_INPUT]) {
       passoDoArsenal(state); // os dez poderes de cada fera (D-177)
       passoDoAmbiente(state); // a arena de quem soltou o golpe principal (D-198)
       passoDasReacoes(state); // os dois poderes se encontram (D-157)
+      passoDosCastigos(state, inputs); // o que o golpe faz com quem ele pegou (D-253)
       simulate(state, inputs, true);
       passoDaSuprema(state, inputs); // a fera de corpo inteiro (D-205); depois dos choques, para ver os golpes deste tick
       passoDaZona(state); // o círculo que vale o dobro, antes das feras (D-209)
@@ -385,7 +388,7 @@ function other(state, b) {
 function handleCommands(state, inputs) {
   for (const b of state.beys) {
     if (b.state !== 'active') continue;
-    if (b.voo || b.levada || b.congelada > 0) { // nada responde; o que estava apertado não vira golpe na volta
+    if (b.voo || b.levada || b.congelada > 0 || presa(b)) { // nada responde; o que estava apertado não vira golpe na volta
       Object.assign(b.btn, { attack: false, defend: false, jump: false, dodge: false, comboLR: true, comboAD: true });
       Object.assign(b, { attackCharge: 0, guard: false });
       continue;
@@ -769,7 +772,7 @@ function moveBey(state, b, h, inp) {
     }
     // 4) Jogador guia a bey: uma parte empurra (com teto na tração da ponta) e o resto curva a
     // trajetória para o lado do comando, sem ganhar velocidade: arco, não zigue-zague (D-032).
-    if (inp && !noAr(b) && !b.congelada) {
+    if (inp && !noAr(b) && !b.congelada && !presa(b)) {
       const manda = b.solta > 0 ? PADRAO.solta.manda : 1; // jogada para longe, demora a obedecer
       const f = Math.max(CORRIDA.arranca * GRAVITY, tracao * agarra * (0.6 + 0.6 * b.vel)) * (0.4 + 0.6 * spin) * (b.guard ? 0.4 : 1) * m.speed * manda;
       ax += inp.move.x * f * MOTION.steerPush;

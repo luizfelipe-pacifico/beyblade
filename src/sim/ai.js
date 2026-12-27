@@ -639,10 +639,16 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
     return frame();
   }
 
+  const visto = { golpe: null, guarda: false }; // o golpe do outro que está vindo (D-253)
   // Golpe gasto não sai de novo (O-89): com a rápida manjada, segura até a cheia; com as duas, guarda para depois.
   function agir(state) {
     const f = pensar(state);
     const [eu, ele] = [state.beys[slot], state.beys[1 - slot]];
+    // Golpe que prende vem vindo (D-253): quem lê levanta a guarda antes de ele pegar, e a guarda impede o castigo.
+    if (ele.golpe !== visto.golpe) Object.assign(visto, { golpe: ele.golpe, guarda: Boolean(ele.golpe?.castigo) && n.leitura > 0 && rnd() < 1.2 * n.leitura });
+    if (visto.guarda && !eu.castigo && f?.held && state.phase === 'battle' && !state.duelo && !state.disputa && !state.suprema && eu.shield > 0.3 && ele.golpe.t > n.reacao && ele.golpe.t < n.reacao + 1.4) return frame({ defend: true });
+    // Presa no golpe do outro (D-253): quem lê bem demora menos para puxar o direcional para longe.
+    if (eu.castigo?.prende && f?.held) return eu.castigo.t > 0.9 - 0.8 * n.leitura ? frame({}, norm(eu.x - ele.x, eu.y - ele.y)) : frame();
     if (n.leitura < 0.4 || state.phase !== 'battle' || state.duelo || state.disputa || state.suprema || !f?.held || ele.exposta > 0.2) return f;
     const velha = (tipo) => frescor(eu, tipo) <= ESTRATEGIA.avisaManjado;
     if (f.held.attack && eu.attackCharge <= 0 && velha('rapida') && velha('cheia')) return { ...f, held: { ...f.held, attack: false } };

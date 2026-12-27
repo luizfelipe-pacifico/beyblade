@@ -1,5 +1,7 @@
 // Golpes por comando (D-143): o que cada bey sabe fazer, com a sequência. Os nomes são os do anime (fichas em
 // pesquisa-bakuten); a forma diz como a pancada acontece na arena e é executada em src/sim/golpes.js.
+import { CASTIGOS, castigoDoGolpe } from './castigos.js';
+
 // Direções do ponto de vista da tela. O botão que encerra: attack (R2 ou ✕), jump (L1), defend (R1 ou ○).
 const C = 'cima';
 const B = 'baixo';
@@ -95,7 +97,10 @@ const DO_TIPO = {
 
 const montar = (g, papel) => {
   const f = FORMAS[g.forma] ?? {};
-  return { ...f, ...g, papel, custo: papel === 'principal' ? 0 : CUSTO[papel] };
+  const castigo = castigoDoGolpe(g.nome); // o que ele faz com a rival (D-253)
+  const c = CASTIGOS[castigo];
+  const faz = c ? `${g.faz ?? f.faz}. ${c.faz}. Para escapar: ${c.foge.charAt(0).toLowerCase()}${c.foge.slice(1)}` : g.faz ?? f.faz;
+  return { ...f, ...g, castigo, faz, papel, custo: papel === 'principal' ? 0 : CUSTO[papel] };
 };
 
 export function golpesDaBey(id, tipo = 'balance') {

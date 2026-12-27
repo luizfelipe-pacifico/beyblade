@@ -3,6 +3,7 @@ import { empurraoNaAncora, erguer, firmeza } from './firmeza.js';
 import { golpesDaBey, tecnicaDoTipo } from '../content/golpes.js';
 import { feraDaBey } from '../content/especiais.js';
 import { abrirAmbiente } from './ambiente.js';
+import { castigar } from './castigo.js';
 import { arsenalDe, usarArsenal } from './arsenal.js';
 import { acharGolpe, comandoNovo, lerGesto } from './comandos.js';
 import { DT, ESPECIAL, ESTRATEGIA, FERA, PHYSICS as P, TILT } from './constants.js';
@@ -20,11 +21,11 @@ export const GOLPES = {
   unidade: 0.015,
   choque: { investida: 1.7, garras: 0.55, aura: 0.7, cada: 0.2 }, // além do que o choque comum já tira
   mergulho: { altura: 130, sobe: 0.42, cai: 0.16, alcance: 1.7, dano: 2.4, empurra: 1000, levanta: 900, erro: 0.6 },
-  tornado: { dura: 2.6, raio: 340, puxa: 5200, roda: 3200, dreno: 0.9, arremesso: 1100, levanta: 1000,
+  tornado: { dura: 2.6, raio: 340, puxa: 5200, roda: 3200, dreno: 0.9, arremesso: 1100, levanta: 1000, pega: 0.45,
     caca: { raio: 1.35, dura: 1.6, vel: 780, acelera: 1500, gasta: 0.04 } },
   onda: { espera: 0.22, raio: 480, empurra: 1250, dano: 0.8 },
   projetil: { vel: 1700, vive: 0.75, cada: 0.11, raio: 24, dano: 0.9, empurra: 300 },
-  campo: { dura: 4, raio: 340, freia: 1.6, dreno: 0.4, balanca: 1.1 },
+  campo: { dura: 4, raio: 340, freia: 1.6, dreno: 0.4, balanca: 1.1, pega: 0.45 },
   garras: { cada: 0.34, vel: 0.72 },
 };
 
@@ -240,7 +241,11 @@ function acertar(state, b, o, { dano = 0, empurra = 0, sobe = 0, dir, fura = fal
   if (sobe && !segura) erguer(o, sobe * firme);
   return true;
 }
-const avisar = (state, b, o, forma, forca) => state.events.push({ type: 'golpeAcerta', slot: b.slot, alvo: o.slot, forma, forca, x: o.x, y: o.y });
+// Quem acerta também castiga: cada golpe do anime faz uma coisa com a vítima (D-253).
+const avisar = (state, b, o, forma, forca, dir) => {
+  state.events.push({ type: 'golpeAcerta', slot: b.slot, alvo: o.slot, forma, forca, x: o.x, y: o.y });
+  if (b.golpe) castigar(state, b, o, b.golpe, dir);
+};
 
 // Investida, garras e aura acertam pelo choque dos corpos: a guarda e a esquiva valem como sempre.
 function feriuNoChoque(state, b, o, e) {
@@ -267,7 +272,7 @@ const PASSO = {
     if (state.golpeBateu && e.foi && !e.bateu) {
       e.bateu = true;
       feriuNoChoque(state, b, o, e);
-      if (e.levanta && !o.guard) erguer(o, 1100 * Math.sqrt(e.poder));
+      if (e.levanta && !o.guard && !o.castigo) erguer(o, 1100 * Math.sqrt(e.poder));
     }
   },
   garras(state, b, o, e) {
@@ -325,12 +330,13 @@ const PASSO = {
       c.x += c.vx * DT;
       c.y += c.vy * DT;
     }
-    if (!vivo(o) || o.air > 0) return;
+    if (!vivo(o) || o.air > 0 || o.castigo) return; // presa na parede dele, quem a leva é o castigo
     const dx = c.x - o.x;
     const dy = c.y - o.y;
     const d = Math.hypot(dx, dy) || 1;
     const fora = e.dura - e.t <= DT;
     if (d > e.raio) return;
+    if (d < GOLPES.tornado.pega * e.raio && castigar(state, b, o, e)) return;
     const forte = ((o.guard ? 0.45 : 1) / Math.max(1, firmeza(o))) * Math.min(1.3, 1 / Math.sqrt(o.kind.mass)) * e.poder;
     if (fora) {
       if (acertar(state, b, o, { dano: 1, empurra: G.arremesso * e.poder, sobe: G.levanta, dir: Math.atan2(-dy, -dx) })) avisar(state, b, o, 'tornado', 1);
@@ -358,7 +364,7 @@ const PASSO = {
       if (Math.hypot(o.x - q.x, o.y - q.y) > o.r + e.raio || o.alto > 40) continue;
       if (!acertar(state, b, o, { dano: G.dano * e.poder, empurra: G.empurra * e.poder, dir: q.a })) continue;
       q.vive = 0;
-      avisar(state, b, o, 'projetil', Math.min(1, 0.4 * e.poder));
+      avisar(state, b, o, 'projetil', Math.min(1, 0.4 * e.poder), q.a);
     }
   },
   onda(state, b, o, e) {
@@ -375,6 +381,8 @@ const PASSO = {
     const G = GOLPES.campo;
     if (!vivo(o) || o.air > 0) return;
     if (e.alvo !== 'arena' && e.alvo !== 'oponente' && Math.hypot(o.x - b.x, o.y - b.y) > e.raio) return;
+    if (e.t > G.pega) castigar(state, b, o, e); // o campo avisa antes: dá tempo de defender ou pular
+    if (o.castigo?.prende) return;
     const forte = e.poder * (o.guard ? 0.5 : 1) * (e.alvo === 'arena' ? 0.75 : 1);
     const f = Math.exp(-(e.freia ?? G.freia) * forte * DT);
     o.vx *= f;

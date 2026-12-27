@@ -50,6 +50,7 @@ const DENTRO = FORMA_ARENA.raio - 0.01; // m: how far from the middle the camera
 const BEIRADA = FORMA_ARENA.raio + 0.8; // m: from here out the lens may meet a rock or a wall of the place
 const BLADER_PERTO = 0.75; // m: a blader this close to the lens would cover the fight
 const CIMA = new Vector3(0, 1, 0);
+const erguida = (b) => (b.castigo?.prende || b.castigoFolga > 0 ? Math.min(0.6, b.alto * MM) : 0); // m: held high by a move of the other, the lens looks up and opens (D-253)
 const QUEDA = CLIPES.lancar.chao - CLIPES.lancar.largada;
 const json = (url) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
@@ -738,7 +739,7 @@ export class Batalha3D extends Arena3D {
     this.olharAgonia(state);
     this.esquentar(state, dt);
     this.moverFeras(state, dt);
-    this.golpes.mover(state, this.pes.map((p) => p.pos), state.beys.map((b) => (b.alto ?? 0) * MM), dt);
+    this.golpes.mover(state, this.pes.map((p) => p.pos), state.beys.map((b) => (b.alto ?? 0) * MM), dt, this.camera);
     this.poderes.mover(state, this.pes.map((p) => p.pos), state.beys.map((b) => (b.alto ?? 0) * MM), dt);
     this.reacoes.mover(state, this.camera, dt);
     this.mistura.mover(state, this.arsenal.elementos ?? [this.desDe(0), this.desDe(1)], dt, this.ladoDoP1());
@@ -1103,7 +1104,7 @@ export class Batalha3D extends Arena3D {
       const fora = state.beys.findIndex((x) => x.state === 'out'); // stays with who is on the dish
       q = moverCamera(this.cam, fora === 0 ? b : a, fora === 1 ? a : b, dt, { perto: Math.max(-0.4, Math.min(1.4, this.zoom + this.humor.perto)), aspecto: camera.aspect, calma: this.solidas?.suprema ?? 0, baixa: Math.max(-1.2, Math.min(1.4, this.pes[0].investe + this.humor.baixa + 0.8 * emCampo * (1 - palco))), fera: Math.max(...this.feras.map((f) => (f?.nasce ? palco * suave(f.nasce) * (1 + CRESCE * (f.furia ?? 0)) : 0))) });
       q.y = alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(q.para.x, q.para.z))) + 0.02;
-      q.fov = CAMERA.fov + 6 * Math.max(...this.pes.map((p) => Math.max(p.investe, p.sonico ?? 0))) + this.humor.fov;
+      q.fov = CAMERA.fov + 6 * Math.max(...this.pes.map((p) => Math.max(p.investe, p.sonico ?? 0))) + this.humor.fov + 34 * Math.max(...state.beys.map(erguida));
     }
     const de = new Vector3(q.de.x, q.de.y + this.altura + (q.y ?? 0), q.de.z);
     let r = Math.hypot(de.x, de.z);
@@ -1120,7 +1121,7 @@ export class Batalha3D extends Arena3D {
     (this.olhar ??= new Vector3()).set(q.para.x, this.altura + q.y, q.para.z);
     const naLuta = state.phase !== 'launch' && state.beys.every((x) => x.state !== 'out');
     if (naLuta) { // half way between the two as the lens sees them: near the wall, the middle of the floor left the closest one out
-      const meio = this.pes.reduce((m, p, i) => m.add(p.pos.clone().setY(p.pos.y + 0.01 + this.meiaFera(i)).sub(de).normalize()), new Vector3());
+      const meio = this.pes.reduce((m, p, i) => m.add(p.pos.clone().setY(p.pos.y + 0.01 + this.meiaFera(i) + erguida(state.beys[i])).sub(de).normalize()), new Vector3());
       const Z = this.focoDaZona(state, dt);
       if (Z) meio.add(Z.clone().sub(de).normalize().multiplyScalar(this.vejaZona)); // the circle in dispute is a third thing to watch (D-209)
       if (!this.cam.perseguir) meio.x = 0; // two players: up is the same for both, all the time

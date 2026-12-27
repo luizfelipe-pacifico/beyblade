@@ -3,6 +3,7 @@
 import { AdditiveBlending, Color, ConeGeometry, CylinderGeometry, DoubleSide, Group, InstancedMesh, Mesh, NormalBlending, Object3D, PlaneGeometry, RingGeometry, ShaderMaterial, SphereGeometry, Vector3 } from 'three';
 import { MM } from '../content/arenas-3d.js';
 import { ESCALA_ARENA as E } from '../sim/constants.js';
+import { Castigo3D } from './castigo-3d.js';
 
 // Element of each beast: 0 wind, 1 fire, 2 lightning, 3 water, 4 ice, 5 earth, 6 darkness.
 export const ELEMENTO = { dragoon: 0, falborg: 0, griffolyon: 0, dranzer: 1, 'black-dranzer': 6, driger: 2, galeon: 2, draciel: 3, wolborg: 4, 'gaia-dragoon': 5, zeus: 6 };
@@ -88,6 +89,7 @@ export class Golpes3D {
         nivel: {},
       };
     });
+    this.castigos = new Castigo3D(this.grupo, chao); // what holds the victim (D-253)
     this.aux = new Object3D();
     this.v = new Vector3();
   }
@@ -113,8 +115,9 @@ export class Golpes3D {
   }
 
   // pes: position on the floor of each bey; altura of each one off the floor (m).
-  mover(state, pes, alturas, dt) {
+  mover(state, pes, alturas, dt, camera) {
     this.t += dt;
+    this.castigos.mover(state, pes, alturas, dt, camera);
     state.beys.forEach((b, i) => {
       const l = this.lados[i];
       const e = state.phase === 'battle' && b.state === 'active' ? b.golpe : null;

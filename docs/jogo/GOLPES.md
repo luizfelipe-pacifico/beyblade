@@ -40,6 +40,33 @@ O gesto lembra o golpe: quem voa termina no pulo, quem gira faz a volta inteira,
 | centro | ↑ ↑ + R2 ou ✕ | Toma o centro e obriga o oponente a vir |
 | respiro | ↑ ↑ + R2 ou ✕ | Recupera giro aos poucos. Levar pancada interrompe |
 
+## Castigos
+
+Todo golpe de ataque faz uma coisa própria com a bey que ele pega (D-253), como no anime ([`ATAQUES_NO_ANIME.md`](../referencias/ATAQUES_NO_ANIME.md), seção 8). Antes era o mesmo empurrão com outra cor.
+
+| Castigo | De quem | O que faz com a rival | Como sair |
+| --- | --- | --- | --- |
+| `orbita` | Tornados da Dragoon | Prende na parede do tornado, sobe em voltas e arremessa | Direcional para longe |
+| `cobras` | Galaxy Turbo Twister | Três tornados finos a enrolam no ar, em zigue-zague | Direcional para longe |
+| `queima` | Fogos da Dranzer | Pega fogo: perde giro e fôlego, mas continua no comando | Esquiva apaga |
+| `penas` | Tempest | Nove penas a cercam; uma batida ali a joga para o alto | Pular a cerca |
+| `tombo` | Black Dranzer | Vira no ar e perde parte da barra da fera | Guarda ou esquiva antes |
+| `cerco` | Garras da Driger | Cada garra joga para um lado e a última manda para o céu | Guarda entre as garras |
+| `prensa` | Gravity Control | Presa no lugar pela água, a ponta raspa | Direcional para longe; a Dragoon surfa e escapa |
+| `coluna` | Viper Wall | Erguida e levada para a borda | Direcional para longe |
+| `cristal` | Wolborg | Névoa, cristal, e ele estoura | Direcional para longe; batida quebra antes |
+| `erupcao` | Gaia Dragoon | O chão sobe duas vezes e racha o escudo | Esquiva antes |
+| `arrasta` | Falborg | Deitada e arrastada em linha reta | Ter o meio da arena nas costas |
+| `espiral` | Galeon | Solta em espiral, tonta | Largar o direcional depois |
+| `ergue` | Griffolyon | Erguida no lugar e largada do alto | Direcional para longe |
+| `trevas` | Zeus | Arrastada em círculo, com quatro pancadas | Direcional para longe |
+
+- **Guarda e esquiva impedem o começo.** Presa, segurar o direcional para longe encurta o castigo e o arremesso. A bey plantada sobe menos tempo.
+- Um castigo não emenda no outro: depois dele há 3,5 s de folga.
+- A CPU que lê bem levanta a guarda quando vê o golpe chegando e, presa, puxa para longe. Sem isso o castigo pesava igual para os dois e ler o outro deixava de compensar.
+- **Medido** (nível 4, 11 beys, todas contra todas): a rodada foi de 190 para 185 s só com os castigos, e nenhuma bey variou mais de 7 pontos de vitória. Com a guarda da CPU, 171 s, em amostra menor (330 partidas).
+- Números em `CASTIGO` (`src/sim/castigo.js`), textos em `src/content/castigos.js`, desenho em `src/render/castigo-3d.js`. Fotos: `npm run art:castigos [-- <castigo>]`, com o jogo no ar.
+
 ## Combos
 
 Acertar uma pancada (investida, pisão, crítico, punição ou outro golpe) abre uma janela de **0,9 s**. O golpe por comando que sair dentro dela encaixa: 15% mais forte por acerto encadeado (até 45%) e metade do fôlego. A tela conta os golpes. Três combos prontos aparecem na lista de cada bey:
