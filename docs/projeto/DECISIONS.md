@@ -15,6 +15,16 @@ Formato:
 
 ---
 
+## D-219: a luta deixa cicatriz, e a partida tem um último golpe
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário)
+- Contexto: o observador pedia surpresa e um fim que marcasse. Das cinco ideias discutidas com o ChatGPT, duas eram novas e baratas; a "colisão de espíritos" já é o nosso duelo (D-204).
+- Decisão:
+  - **Cicatrizes:** cada golpe principal e cada fusão enorme racham o piso, na cor de quem fez. A racha esfria em uns 7 s e volta a brilhar na última fase da luta. No máximo quatro; somem na rodada seguinte.
+  - **Último golpe:** só quando a rodada fecha a partida. A imagem congela 0,4 s em negativo, estoura na cor de quem venceu, e a fera do vencedor surge com quase o dobro do tamanho sobre a bey, rugindo, com o blader comemorando. Vale também para quem não estava com a fera em campo.
+  - Os dois são só visuais. O último golpe não acontece com movimento reduzido.
+- Consequências: `src/render/cicatriz-3d.js`, `passarFinal` em `batalha-3d.js` e `fechaAPartida` em `src/sim/virada.js`, com testes em `cicatriz`.
+
 ## D-218: a câmera respira com as duas feras em campo
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário)

@@ -27,6 +27,7 @@ import { Entrada3D } from './entrada-3d.js';
 import { Mistura3D } from './mistura-3d.js';
 import { Monstro3D } from './monstro-3d.js';
 import { LADO, Zona3D } from './zona-3d.js';
+import { Cicatrizes3D, CICATRIZ } from './cicatriz-3d.js';
 import { decisiva, VIRADA } from '../sim/virada.js';
 import { Reacoes3D, VISUAL } from './reacoes-3d.js';
 import { passarMania, semMania } from './gesto-da-fera.js';
@@ -106,6 +107,7 @@ export class Batalha3D extends Arena3D {
     this.arsenal.dispose();
     this.monstro.dispose();
     this.zona?.dispose();
+    this.cicatrizes?.dispose();
     this.mistura.dispose();
     this.soltarEntradas();
     this.corpos = [];
@@ -277,6 +279,9 @@ export class Batalha3D extends Arena3D {
     for (const e of this.feras) if (e) e.nasce = 0;
     for (const p of this.pes) Object.assign(p, { queda: 0, fora: 0, investe: 0, vy: 0 });
     this.fimDaRodada = null;
+    this.final = null;
+    this.azFinal = undefined;
+    this.canvas.style.filter = '';
     this.tomada = null;
     this.diretor = criarDiretor();
     this.agonizou = [false, false];
@@ -292,9 +297,27 @@ export class Batalha3D extends Arena3D {
     if (!this.movimentoReduzido) this.saida = 0;
   }
 
-  acabou(vencedor) {
+  // `partida`: this was the last hit of the match (D-219). A held breath in black and white, and then the beast of who won fills the place.
+  acabou(vencedor, partida = false) {
     this.fimDaRodada = vencedor;
+    this.final = partida && vencedor && !this.movimentoReduzido ? { t: 0, slot: vencedor - 1, estourou: false } : null;
     this.bladers.forEach((b, i) => { if (vencedor) b.tocar(vencedor === i + 1 ? 'comemorando' : 'derrota', 0.25); });
+  }
+
+  passarFinal(state) {
+    const F = this.final;
+    if (!F) return;
+    F.t += this.dtReal;
+    this.canvas.style.filter = F.t < 0.42 ? 'grayscale(1) invert(1) contrast(1.5)' : ''; // a negative: on a light floor plain black and white was a blank picture
+    if (F.t < 0.42 || F.estourou) return;
+    F.estourou = true;
+    const cor = PODERES[feraDaBey(this.personagens[F.slot].bey)]?.cor ?? '#ffffff';
+    const no = this.pes[1 - F.slot].pos.clone();
+    if (state.beys[1 - F.slot].state === 'out') no.multiplyScalar(0.8);
+    this.efeitos.impacto(no, 1.6, cor);
+    this.efeitos.onda(this.pes[F.slot].pos.clone(), cor);
+    this.efeitos.brasas(this.pes[F.slot].pos.clone(), 0.12, cor, 40);
+    this.abalo = 1;
   }
 
   // A short shot over the camera of the game (D-140, D-142): each one is in src/game/planos.js. `slot` is who acted. The controls keep
@@ -344,6 +367,7 @@ export class Batalha3D extends Arena3D {
         return undefined;
       case 'reacao': { // the two powers meet (D-157)
         const cor = this.reacoes.estourar(e.forma, no.x, no.z);
+        if (e.enorme) this.cicatrizes?.abrir(no.x, no.z, cor, CICATRIZ.enorme);
         this.efeitos.onda(no, cor);
         this.efeitos.brasas(no, 0.06, cor, 26);
         if (!this.movimentoReduzido) { this.abalo = 1; this.zoom = Math.max(this.zoom, 0.6); }
@@ -607,7 +631,7 @@ export class Batalha3D extends Arena3D {
       this.girando = (this.girando ?? 0) + dt;
       // First, who lost: it stops and falls on its side, or flies over the edge. Then the winner.
       const perdeu = state.beys[2 - vence];
-      if (this.girando < 1.25 && perdeu.state === 'stopped') {
+      if (!this.final && this.girando < 1.25 && perdeu.state === 'stopped') {
         const p = this.corpos[2 - vence].corpo.position.clone();
         const w = suave(this.girando / 0.2) * suave((1.25 - this.girando) / 0.25);
         const a = az + 0.6;
@@ -618,6 +642,12 @@ export class Batalha3D extends Arena3D {
       const p = this.pes[vence - 1].pos;
       const a = az + 0.5 + this.girando * 0.55;
       const w = suave((this.girando - 1.2) / 0.7) * 0.9;
+      if (this.final && this.feras[vence - 1]) { // the whole beast over its bey, seen from the floor (D-219)
+        this.azFinal ??= Math.hypot(p.x, p.z) > 0.25 ? Math.atan2(-p.x, -p.z) + 0.35 : az; // from across the dish: next to the wall there was no room for it
+        const g = this.azFinal + this.girando * 0.1;
+        mistura(new Vector3(p.x + Math.sin(g) * 1.8, p.y + 0.4, p.z + Math.cos(g) * 1.8), p.clone().setY(p.y + 0.66), suave((this.girando - 0.5) / 0.6), 2.1);
+        return 0;
+      }
       mistura(new Vector3(p.x + Math.sin(a) * 0.36, p.y + 0.13, p.z + Math.cos(a) * 0.36), p.clone().setY(p.y + 0.1), w); // below the banner of the round
       return 0.07 * w;
     }
@@ -689,6 +719,10 @@ export class Batalha3D extends Arena3D {
     this.arsenal.mover(state, this.pes.map((p) => p.pos), state.beys.map((b) => (b.alto ?? 0) * MM), this.camera, dt);
     this.zona ??= new Zona3D(this.scene, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
     this.zona.mover(state, dt);
+    this.cicatrizes ??= new Cicatrizes3D(this.scene, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
+    if (state.phase === 'launch') this.cicatrizes.limpar();
+    this.passarFinal(state);
+    this.cicatrizes.mover(dt, state.fase ?? 0, this.final?.estourou ? 1 : 0);
     this.monstro.mover(state, this.arsenal.elementos, this.camera, dt, this.movimentoReduzido);
     this.entradas?.forEach((e, i) => e?.mover(this.pes[i].pos, this.camera, dt));
     if (this.monstro.forca > 0.3 && !this.movimentoReduzido) this.abalo = Math.max(this.abalo, 0.45 * this.monstro.forca);
@@ -858,6 +892,9 @@ export class Batalha3D extends Arena3D {
       this.ambienteVisto = A;
       const alvo = this.feras[1 - A.slot];
       if (alvo?.nasce >= 1) alvo.marcada = true;
+      const { pos } = this.pes[1 - A.slot];
+      const perto = Math.min(1, 0.72 / Math.max(0.01, Math.hypot(pos.x, pos.z)));
+      this.cicatrizes?.abrir(pos.x * perto, pos.z * perto, PODERES[feraDaBey(this.personagens[A.slot].bey)]?.cor ?? '#ffffff');
     }
     for (const e of this.feras) {
       if (!e) continue;
@@ -870,7 +907,9 @@ export class Batalha3D extends Arena3D {
     state.beys.forEach((b, i) => {
       const e = this.feras[i];
       if (!e) return;
-      const fora = state.phase === 'battle' && b.effects.some((x) => x.fx === 'fera'); // the round is over: it goes back into the bit chip
+      const triunfa = this.final?.estourou && this.final.slot === i;
+      if (triunfa) e.levanta = Math.max(e.levanta, this.final.t < 2.4 ? 0.7 : 0);
+      const fora = triunfa || state.phase === 'battle' && b.effects.some((x) => x.fx === 'fera'); // the round is over: it goes back into the bit chip
       e.nasce = fora ? Math.min(1.12, e.nasce + dt / 0.9) : Math.max(0, e.nasce - dt / 0.5);
       const { f } = e;
       f.grupo.visible = e.nasce > 0;
@@ -932,7 +971,7 @@ export class Batalha3D extends Arena3D {
       const furia = b.effects.some((x) => x.fx === 'furia');
       e.furia = (e.furia ?? 0) + (Number(furia) - (e.furia ?? 0)) * (1 - Math.exp(-(furia ? 7 : 3) * dt));
       const chega = this.entradas?.[i]?.ativa && !this.movimentoReduzido ? this.entradas[i].cena : 0; // it comes in larger than it stays (D-196)
-      const alto = ALTURA_DA_FERA * (1 + CRESCE * Math.max(e.furia, chega));
+      const alto = ALTURA_DA_FERA * (1 + CRESCE * Math.max(e.furia, chega) + (triunfa ? 0.9 * suave((this.final.t - 0.6) / 1.1) : 0));
       f.grupo.scale.setScalar(alto / f.altura);
       // From the bit chip to the shoulders of the beast.
       const luz = Math.min(1, e.nasce);

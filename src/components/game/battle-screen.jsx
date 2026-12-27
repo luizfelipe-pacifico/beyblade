@@ -2,7 +2,7 @@
 
 import { DUELO } from '@/sim/duelo';
 import { AMBIENTE } from '@/sim/ambiente';
-import { decisiva, VIRADA } from '@/sim/virada';
+import { decisiva, fechaAPartida, VIRADA } from '@/sim/virada';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { cn } from 'cn';
@@ -745,7 +745,8 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         case 'finish':
           if (e.finish === 'spin') sons.play('parada');
           if (e.winner) input.rumble(e.winner === 1 ? 1 : 0, 1, 1, 450);
-          renderer.acabou?.(e.winner);
+          renderer.acabou?.(e.winner, fechaAPartida(state));
+          if (fechaAPartida(state) && !reduzMovimento) { congelaAte = performance.now() + 420; lentoAte = performance.now() + 1100; } // o último golpe da partida (D-219)
           clearTimeout(anuncioTimer);
           clearTimeout(leituraTimer);
           setLeitura(null);

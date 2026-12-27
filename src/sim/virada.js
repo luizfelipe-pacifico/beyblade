@@ -9,6 +9,8 @@ export const VIRADA = { jaera: 0.12, giro: 0.28, atras: 0.1, dura: 8, teto: 15, 
 export const AVISO_DA_FASE = 1.7; // s sem golpe principal depois da mudança, para o aviso ser lido
 // Quem vencer esta rodada pode fechar a partida, seja quem for.
 export const decisiva = ({ partida: p, wins }) => p.alvo > 1 && wins.every((w) => p.alvo - w <= (p.pontos?.ringout ?? 1));
+// O golpe que acabou de encerrar a rodada também encerra a partida? (D-219)
+export const fechaAPartida = ({ partida: p, wins, pending, treino }) => Boolean(!treino && pending?.winner && wins[pending.winner - 1] + (p.pontos ? p.pontos[pending.finish] ?? 1 : 1) >= p.alvo);
 export const danoDaFase = (state) => FASES.dano[state.fase ?? 0];
 export const respiroDaFase = (state) => FASES.respira[state.fase ?? 0];
 
