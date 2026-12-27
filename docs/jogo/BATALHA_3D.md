@@ -55,6 +55,7 @@ A simulação continua em milímetros e a 60 Hz. O render só lê: x da simulaç
 - **Perseguição (contra a CPU):** atrás da bey do P1, a 19° de altura. "Para cima" no direcional é sempre para longe da câmera: `comandoNaArena` converte antes de a simulação receber.
 - **Compartilhada (dois jogadores):** não gira, para o comando dos dois valer igual; 33° de altura e beys 25% maiores na tela.
 - As duas beys ficam sempre no quadro: primeiro a câmera se afasta, depois a lente abre.
+- Quem solta o golpe principal queima no elemento da fera; com fera de fogo, abre asas (`aura-blader.js`, D-220).
 - No golpe que fecha a partida: 0,4 s em negativo, estouro na cor do vencedor e a fera dele gigante sobre a bey (`passarFinal`, D-219).
 - Com as duas feras em campo, a câmera recua a cada 9 s, por 2,8 s, sem girar, até caberem as duas inteiras (`passarRespiro`, D-218).
 - **Com a fera em campo, continua perto** (D-181). Só o golpe principal abre a imagem para a fera inteira (`passarPalco`), e depois volta. Barras de grade entre a lente e a luta não são desenhadas.

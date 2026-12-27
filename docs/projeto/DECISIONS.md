@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-220: o blader queima com o golpe principal
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário)
+- Contexto: no anime, o blader arde no elemento da fera ao soltar o golpe: raios verdes sobem em volta de Ray (GR ep. 23) e asas de fogo abrem atrás de Kai (GR ep. 16). Aqui, ele só fazia o gesto.
+- Decisão: uma coluna do elemento em volta de quem soltou o golpe principal, cheia por 3,5 s e baixa enquanto a arena é dele. Também na última chance e em quem vence a partida. A metade na frente do corpo é quase transparente, para o rosto aparecer. Quem usa fera de fogo ganha as asas. Só visual; não aparece com movimento reduzido.
+- Consequências: `src/render/aura-blader.js`, com teste em `aura-blader`.
+
 ## D-219: a luta deixa cicatriz, e a partida tem um último golpe
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário)

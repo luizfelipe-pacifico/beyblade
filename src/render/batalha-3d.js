@@ -27,6 +27,7 @@ import { Entrada3D } from './entrada-3d.js';
 import { Mistura3D } from './mistura-3d.js';
 import { Monstro3D } from './monstro-3d.js';
 import { LADO, Zona3D } from './zona-3d.js';
+import { AuraDoBlader, forcaDaAura } from './aura-blader.js';
 import { Cicatrizes3D, CICATRIZ } from './cicatriz-3d.js';
 import { decisiva, VIRADA } from '../sim/virada.js';
 import { Reacoes3D, VISUAL } from './reacoes-3d.js';
@@ -108,6 +109,8 @@ export class Batalha3D extends Arena3D {
     this.monstro.dispose();
     this.zona?.dispose();
     this.cicatrizes?.dispose();
+    this.fogos?.forEach((a) => a.dispose());
+    this.fogos = null;
     this.mistura.dispose();
     this.soltarEntradas();
     this.corpos = [];
@@ -722,6 +725,8 @@ export class Batalha3D extends Arena3D {
     this.cicatrizes ??= new Cicatrizes3D(this.scene, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
     if (state.phase === 'launch') this.cicatrizes.limpar();
     this.passarFinal(state);
+    if (!this.fogos && this.bladers.length === 2) this.fogos = this.bladers.map((_, i) => new AuraDoBlader(this.scene, this.desDe(i)));
+    this.bladers.forEach((b, i) => this.fogos?.[i].mover(b, this.movimentoReduzido ? 0 : forcaDaAura(state, i, this.final), dt));
     this.cicatrizes.mover(dt, state.fase ?? 0, this.final?.estourou ? 1 : 0);
     this.monstro.mover(state, this.arsenal.elementos, this.camera, dt, this.movimentoReduzido);
     this.entradas?.forEach((e, i) => e?.mover(this.pes[i].pos, this.camera, dt));
