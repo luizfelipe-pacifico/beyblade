@@ -62,7 +62,8 @@ Estão em [`ESTRATEGIA.md`](ESTRATEGIA.md) (`npm run estrategia`); as tabelas ac
 ## Punir sem repetir e disputar a zona (D-209)
 
 - Na abertura do outro, escolhe a jogada menos repetida que cabe no tempo: rápida, pisão ou cheia. Com tudo manjado, quase sempre guarda. Interromper também depende de a rápida estar fresca.
-- Zona de choque: as que vivem no centro vão até o círculo e rondam nele; as que correm só entram quando a volta passa perto, para não perder o embalo.
+- Zona de choque: com o círculo no chão, ele é o alvo. A CPU chega na hora de acender, ronda dentro e, com a outra lá, entra batendo.
+- Do nível 3 para cima, não solta golpe gasto: com a rápida manjada, segura até a cheia; com as duas, guarda.
 
 ## Com a fera em campo (D-198, D-201)
 

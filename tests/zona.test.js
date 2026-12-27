@@ -56,3 +56,42 @@ test('with a beast out the floor belongs to it', () => {
 test('the distance to the zone counts the border', () => {
   assert.ok(naZona({ x: 0, y: 0, r: 10 }, 6, 8) && !naZona({ x: 0, y: 0, r: 10 }, 7, 8) && naZona({ x: 0, y: 0, r: 10 }, 7, 8, 1));
 });
+
+// Regressão (O-88, O-91): só 2% do tempo as duas estavam juntas no círculo, e a zona perdida sumia sem consequência.
+test('with both inside a ring closes, nobody leaves it, and the play there is worth more', () => {
+  const s = acesa();
+  const { x, y, r } = s.zona;
+  Object.assign(s.beys[0], { x: x - 60, y, special: 0 });
+  Object.assign(s.beys[1], { x: x + 60, y, vx: 1500 });
+  assert.ok(passa(s).some((e) => e.type === 'ringue'));
+  for (let i = 0; i < 60; i++) { s.beys[1].x += s.beys[1].vx * DT; passa(s); }
+  assert.ok(Math.hypot(s.beys[1].x - x, s.beys[1].y - y) < r * ZONA.muro + 40, 'o muro segura');
+  s.zona.antes = [900, 0];
+  passa(s, [{ type: 'hit', impact: PHYSICS.strongImpact, empurrao: [10, 90], x, y }]);
+  assert.ok(s.beys[0].special > ZONA.barra * 1.3);
+});
+
+test('the ring opens by itself, and a zone nobody takes comes back bigger', () => {
+  const s = acesa();
+  const r = s.zona.r;
+  s.beys.forEach((b, i) => Object.assign(b, { x: s.zona.x + (i ? 60 : -60), y: s.zona.y, vx: 0, vy: 0 }));
+  assert.ok(Math.abs(ate(s, (e) => e.some((x) => x.type === 'ringueAbre')) - ZONA.ringue) < 0.1);
+  ate(s, (e) => e.some((x) => x.type === 'zonaApaga'));
+  ate(s, () => s.zona);
+  assert.ok(s.zona.r > r * 1.1 && s.zona.vale > 1);
+});
+
+// Regressão: repetir a mesma investida na zona vencia 100% das rodadas, e o empurrão passava do teto de velocidade.
+test('a stale attack does not take the zone, and the push respects the speed cap', () => {
+  const s = acesa();
+  const { x, y } = s.zona;
+  const forte = { type: 'hit', impact: PHYSICS.strongImpact * 2, empurrao: [10, 90], x, y };
+  s.zona.antes = [900, 0];
+  s.beys[0].acoes = Array.from({ length: 3 }, () => ({ tipo: 'cheia', t: 9 }));
+  assert.ok(!passa(s, [forte]).some((e) => e.type === 'zonaTomada'));
+  s.beys[0].acoes = [{ tipo: 'cheia', t: 9 }];
+  s.zona.antes = [900, 0];
+  s.beys[1].vx = PHYSICS.maxSpeed * 2.4;
+  assert.ok(passa(s, [forte]).some((e) => e.type === 'zonaTomada'));
+  assert.ok(Math.hypot(s.beys[1].vx, s.beys[1].vy) <= PHYSICS.maxSpeed * 2.4 + 1);
+});

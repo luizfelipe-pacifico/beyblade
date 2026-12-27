@@ -26,7 +26,7 @@ import { Arsenal3D, DO_ELEMENTO } from './arsenal-3d.js';
 import { Entrada3D } from './entrada-3d.js';
 import { Mistura3D } from './mistura-3d.js';
 import { Monstro3D } from './monstro-3d.js';
-import { Zona3D } from './zona-3d.js';
+import { LADO, Zona3D } from './zona-3d.js';
 import { Reacoes3D, VISUAL } from './reacoes-3d.js';
 import { DURA, GOLPES_DA_FERA, poseDoGolpe } from './golpe-da-fera.js';
 import { PODERES } from '../content/poderes.js';
@@ -378,6 +378,7 @@ export class Batalha3D extends Arena3D {
       case 'zonaTomada':
         this.zona?.tomada(e.slot);
         this.efeitos.impacto(this.lugar(e.x, e.y), 1, '#ffd83a');
+        if (e.ringue) { this.abalo = 1; this.efeitos.brasas(this.lugar(e.x, e.y), 0.5, LADO[e.slot], 40); }
         this.torcer(e.slot);
         return undefined;
       case 'esquentou':
@@ -424,12 +425,12 @@ export class Batalha3D extends Arena3D {
   esquentar(state, dt) {
     const quer = state.phase === 'battle' || state.phase === 'finishing' ? (state.fase ?? 0) / 2 : 0;
     const k = this.quente = (this.quente ?? 0) + (quer - (this.quente ?? 0)) * (1 - Math.exp(-1.2 * dt));
-    this.luzFria ??= { cor: this.sol.color.clone(), sol: this.sol.intensity, ceu: this.hemisferio.intensity, tom: this.hemisferio.color.clone() };
+    this.luzFria ??= { cor: this.sol.color.clone(), sol: this.sol.intensity, ceu: this.hemisferio.intensity, tom: this.hemisferio.color.clone(), reflexo: this.scene.environmentIntensity };
     const f = this.luzFria;
     // Each phase opens with a beat (O-77): the light falls for half a second and the rim of the dish catches fire, until the end.
     if ((state.fase ?? 0) !== (this.faseVista ?? 0)) { if ((state.fase ?? 0) > (this.faseVista ?? 0)) this.apagao = 0.7; this.faseVista = state.fase ?? 0; }
     this.apagao = Math.max(0, (this.apagao ?? 0) - dt);
-    const luz = 1 - 0.8 * (this.movimentoReduzido ? 0.4 : 1) * Math.sin(Math.PI * Math.min(1, this.apagao / 0.7));
+    const luz = 1 - 0.8 * (this.movimentoReduzido ? 0.4 : 1) * Math.sin(Math.PI * Math.min(1, this.apagao / 0.7)) - 0.5 * (this.zona?.sobe ?? 0); // the ring leaves the rest of the place in the dark
     this.aroDeFogo ??= this.scene.add(new Mesh(new TorusGeometry(FORMA_ARENA.raio * 1.012, 0.013, 8, 120).rotateX(Math.PI / 2), new MeshBasicMaterial({ transparent: true, depthWrite: false, blending: AdditiveBlending, toneMapped: false }))).children.at(-1);
     const aro = this.aroDeFogo;
     aro.visible = k > 0.02;
@@ -441,6 +442,7 @@ export class Batalha3D extends Arena3D {
     this.sol.intensity = f.sol * (1 + 0.2 * k) * luz;
     this.hemisferio.color.copy(f.tom).lerp(new Color('#7a5cff'), 0.3 * k);
     this.hemisferio.intensity = f.ceu * (1 - 0.35 * k) * luz;
+    this.scene.environmentIntensity = f.reflexo * luz; // most of the light of the place: without it, the fall was not seen (O-77)
     if (this.movimentoReduzido || !dt) return;
     this.brasaDaFase = (this.brasaDaFase ?? 0) - dt;
     if (k > 0.1 && this.brasaDaFase <= 0) {

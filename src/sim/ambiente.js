@@ -10,16 +10,16 @@ import { erguer, firmeza } from './firmeza.js';
 // está devagar; pulso: de tempos em tempos; rouba: o dreno vai para o dono; contra: quem bate no dono é lançado.
 export const AMBIENTE = {
   dura: 9,
-  draciel: { nome: 'Mar revolto', faz: 'Draciel presa no centro; o outro fica lento e é puxado para ela', sai: 'Correr em volta e não bater nela de frente', dono: { dmgIn: 0.74, mass: 1.25 }, outro: { speed: 0.7 }, ancora: true, puxa: 1500, vira: 0.8, contra: 1150 },
-  dragoon: { nome: 'Olho do tornado', faz: 'Dragoon corre no vento; o outro perde peso e é levado em volta', sai: 'Ficar baixo e de guarda, ou girar a favor do vento', dono: { speed: 1.2, dmgOut: 1.38, dmgIn: 0.78 }, outro: { dmgIn: 1.15 }, dreno: 0.009, roda: 1500, puxa: 500, firme: 0.6, vira: 0.75 },
+  draciel: { nome: 'Mar revolto', faz: 'Draciel presa no centro; o outro fica lento e é puxado para ela', sai: 'Correr em volta e não bater nela de frente', dono: { dmgIn: 0.66, mass: 1.25 }, outro: { speed: 0.7 }, ancora: true, puxa: 1500, vira: 0.8, contra: 1300 },
+  dragoon: { nome: 'Olho do tornado', faz: 'Dragoon corre no vento; o outro perde peso e é levado em volta', sai: 'Ficar baixo e de guarda, ou girar a favor do vento', dono: { speed: 1.2, dmgOut: 1.45, dmgIn: 0.72 }, outro: { dmgIn: 1.15 }, dreno: 0.009, roda: 1500, puxa: 500, firme: 0.6, vira: 0.75 },
   dranzer: { nome: 'Chão em brasa', faz: 'Dranzer bate mais forte; quem para queima', sai: 'Não parar de correr', dono: { dmgOut: 1.15, speed: 1.08 }, outro: { dmgIn: 1.1 }, dreno: 0.005, parado: 0.35 },
   driger: { nome: 'Tempestade', faz: 'Driger acelera; raios caem em quem anda devagar', sai: 'Mudar de lugar antes do trovão', dono: { speed: 1.25, dmgOut: 1.18 }, outro: {}, pulso: { cada: 1.5, giro: 0.011, bambo: 0.6, foge: 0.55 } },
   wolborg: { nome: 'Era do gelo', faz: 'Wolborg agarra; o outro escorrega e quase não vira', sai: 'Ir reto e usar a parede para voltar', dono: { speed: 1.1, dmgIn: 0.85 }, outro: { knockIn: 1.35 }, vira: 0.4 },
-  falborg: { nome: 'Vento cortante', faz: 'Falborg fica leve e rápida; correr contra o vento custa giro', sai: 'Correr no sentido do vento', dono: { speed: 1.22, knockIn: 0.8 }, outro: { speed: 0.88 }, roda: 900, dreno: 0.006, contraVento: true },
-  'gaia-dragoon': { nome: 'Terremoto', faz: 'Gaia Dragoon pesa mais; o chão levanta quem está nele', sai: 'Pular no tremor', dono: { mass: 1.2, dmgOut: 1.05 }, outro: {}, pulso: { cada: 1.6, giro: 0.004, bambo: 0.45, sobe: 900 } },
+  falborg: { nome: 'Vento cortante', faz: 'Falborg fica leve e rápida; correr contra o vento custa giro', sai: 'Correr no sentido do vento', dono: { speed: 1.16, knockIn: 0.9 }, outro: { speed: 0.88 }, roda: 900, dreno: 0.0045, contraVento: true },
+  'gaia-dragoon': { nome: 'Terremoto', faz: 'Gaia Dragoon pesa mais; o chão levanta quem está nele', sai: 'Pular no tremor', dono: { mass: 1.1, dmgOut: 0.96 }, outro: {}, pulso: { cada: 1.6, giro: 0.003, bambo: 0.45, sobe: 900 } },
   galeon: { nome: 'Céu negro', faz: 'Galeon arma o contra-ataque; raios negros prendem quem chega', sai: 'Esperar longe', dono: { dmgIn: 0.8, dmgOut: 1.05, speed: 1.1 }, outro: { speed: 0.85 }, pulso: { cada: 1.8, giro: 0.008, bambo: 0.5, foge: 0.5 }, contra: 800 },
   griffolyon: { nome: 'Ninho de plumas', faz: 'Griffolyon plana; o ar levanta o outro', sai: 'Levantar a guarda no sopro', dono: { speed: 1.2, dmgIn: 0.8 }, outro: { knockIn: 1.15 }, firme: 0.65, roda: 700, pulso: { cada: 2.1, giro: 0.004, sobe: 700 } },
-  'black-dranzer': { nome: 'Chama negra', faz: 'O fogo negro passa o giro do outro para ela', sai: 'Manter velocidade', dono: { dmgOut: 1.35, dmgIn: 0.82, knockIn: 0.6, mass: 1.15, speed: 1.12 }, outro: {}, dreno: 0.005, parado: 0.45, rouba: true },
+  'black-dranzer': { nome: 'Chama negra', faz: 'O fogo negro passa o giro do outro para ela', sai: 'Manter velocidade', dono: { dmgOut: 1.35, dmgIn: 0.76, knockIn: 0.6, mass: 1.15, speed: 1.12 }, outro: {}, dreno: 0.007, parado: 0.45, rouba: true },
   zeus: { nome: 'Escuridão', faz: 'Zeus fica quase intocável; o outro perde fôlego e é sugado', sai: 'Aguentar na borda e respirar', dono: { dmgIn: 0.95, knockIn: 0.75 }, outro: { speed: 0.93 }, puxa: 750, folego: 0.025 },
 };
 

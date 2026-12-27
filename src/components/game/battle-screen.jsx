@@ -436,6 +436,10 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         case 'zonaAcende':
           sons.play('lancamento', 0.4);
           break;
+        case 'ringue':
+          sons.play('contagem', 1);
+          sons.play('choqueForte', 0.5);
+          break;
         case 'zonaTomada':
           sons.play('choqueForte', 1);
           input.rumble(e.slot, 0.9, 0.6, 260);

@@ -1,12 +1,12 @@
 // The clash zone on the floor (D-209): a circle that charges as a warning, burns while it counts and bursts in the colour of
 // who took it. White line with a dark edge, so it shows on any floor. Reads the simulation; meters.
-import { BufferAttribute, Color, CylinderGeometry, DoubleSide, Group, Mesh, RingGeometry, ShaderMaterial } from 'three';
+import { BackSide, BufferAttribute, Color, CylinderGeometry, DoubleSide, Group, Mesh, RingGeometry, ShaderMaterial } from 'three';
 import { MM } from '../content/arenas-3d.js';
 import { ARENA_RADIUS } from '../sim/constants.js';
 import { ZONA } from '../sim/zona.js';
 
 const OURO = '#ffd83a';
-const LADO = ['#ff3b2f', '#2f8bff'];
+export const LADO = ['#ff3b2f', '#2f8bff'];
 const FIM = '\n#include <colorspace_fragment>\n}';
 const PISO_V = 'attribute vec2 plano;varying vec2 p;void main(){p=plano;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 const PISO_F = `uniform float t,carga,acesa,forca,some;uniform vec3 cor;varying vec2 p;
@@ -15,13 +15,16 @@ void main(){float r=length(p),a=atan(p.y,p.x);
   float dentes=step(.5,fract(a*1.9099+t*.35))*smoothstep(.05,.03,abs(r-.8));
   float enche=smoothstep(.05,.0,abs(r-carga))*(1.-acesa);
   float raios=pow(max(0.,sin(a*6.+t*2.2-r*5.)),5.)*acesa*smoothstep(.1,.5,r)*step(r,.76);
-  float bate=acesa*(.2+.14*sin(t*7.))*step(r,.94);
-  float claro=clamp(linha+dentes+enche+raios+some,0.,1.);
-  vec3 c=mix(vec3(.05,.03,.02),mix(cor,vec3(1.),max(linha,enche)*.8),max(claro,bate*2.));
+  // A crash star in the middle, and four arrows that close on it: hit the other one here (O-90).
+  float pontas=abs(fract(a*1.2732+.125)-.5)*2.;float estrela=acesa*smoothstep(.02,0.,r-(.13+.17*pow(pontas,2.2))*(1.+.1*sin(t*7.)));
+  float ao=abs(fract(a*.63662+.5)-.5)*1.5708,rr=r-(.62-.1*fract(t*1.3));float seta=acesa*step(abs(rr),.075)*step(ao*r,.5*(rr+.075))*(1.-fract(t*1.3)*.6);
+  raios*=1.-seta;float bate=acesa*(.2+.14*sin(t*7.))*step(r,.94);
+  float claro=clamp(linha+dentes+enche+raios*.35+some+estrela+seta,0.,1.);
+  vec3 c=mix(vec3(.05,.03,.02),mix(cor,vec3(1.),max(max(linha,estrela),enche)*.85),max(claro,bate*2.));
   gl_FragColor=vec4(c,clamp(max(fundo*.8,max(claro,bate)),0.,1.)*forca);${FIM}`;
 const PAREDE_V = 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 const PAREDE_F = `uniform float t,forca,acesa;uniform vec3 cor;varying vec2 u;
-void main(){float l=.5+.5*sin(u.x*75.4+t*3.);gl_FragColor=vec4(mix(cor,vec3(1.),.35),pow(1.-u.y,1.6)*(.3+.5*l)*forca*(.35+.65*acesa));${FIM}`;
+void main(){float l=pow(.5+.5*sin(u.x*75.4+t*3.),4.);float sobe=smoothstep(.06,.0,abs(fract(u.y*2.-t*.9)-.5)*(1.-u.y+.3));gl_FragColor=vec4(mix(cor,vec3(1.),.3+.5*l),(pow(1.-u.y,2.)*(.12+.5*l)+.35*sobe*(1.-u.y))*forca*(.35+.65*acesa));${FIM}`;
 
 export class Zona3D {
   constructor(cena, chao) {
@@ -36,13 +39,15 @@ export class Zona3D {
     for (let i = 0; i < p.count; i++) plano.set([p.getX(i), p.getY(i)], i * 2);
     g.setAttribute('plano', new BufferAttribute(plano, 2));
     this.piso = new Mesh(g, mat(PISO_V, PISO_F));
-    this.parede = new Mesh(new CylinderGeometry(1, 1, 1, 72, 1, true).translate(0, 0.5, 0), mat(PAREDE_V, PAREDE_F));
+    this.parede = new Mesh(new CylinderGeometry(1, 1, 1, 72, 1, true).translate(0, 0.5, 0), Object.assign(mat(PAREDE_V, PAREDE_F), { side: BackSide }));
+    // Only the far half of the wall: the near one was a fog over the beys.
     this.piso.renderOrder = 2.5;
     this.parede.renderOrder = 6;
     this.grupo = new Group();
     this.grupo.visible = false;
     for (const m of [this.piso, this.parede]) { m.frustumCulled = false; this.grupo.add(m); }
     cena.add(this.grupo);
+    this.sobe = 0; // how tall the wall of the ring is
     this.fim = 0; // s left of the burst after someone took it
   }
 
@@ -56,7 +61,7 @@ export class Zona3D {
     }
     p.needsUpdate = true;
     this.parede.position.set(x, this.chao(x, z) - 0.02, z);
-    this.parede.scale.set(this.raio * 0.95 * k, 0.3, this.raio * 0.95 * k);
+    this.parede.scale.set(this.raio * 0.95 * k, 0.3 + 0.75 * this.sobe, this.raio * 0.95 * k);
   }
 
   tomada(slot) {
@@ -68,8 +73,11 @@ export class Zona3D {
     const Z = state.phase === 'battle' ? state.zona : null;
     const { u } = this;
     u.t.value += dt;
+    this.sobe += ((Z?.ringue > 0 ? 1 : 0) - this.sobe) * (1 - Math.exp(-dt * 9));
     if (Z) {
-      if (this.n !== Z.n) { this.n = Z.n; this.onde = [Z.x * MM, Z.y * MM]; this.cor.set(OURO); this.assentar(...this.onde); }
+      this.raio = Z.r * MM * (1 + (ZONA.muro - 1) * this.sobe);
+      if (this.n !== Z.n) { this.n = Z.n; this.onde = [Z.x * MM, Z.y * MM]; this.cor.set(OURO); this.sobe = 0; this.alta = -1; }
+      if (Math.abs(this.sobe - this.alta) > 0.01) { this.alta = this.sobe; this.assentar(...this.onde); } // only when it changes: 600 points
       this.fim = 0;
       u.some.value = 0;
       u.acesa.value = Number(Z.acesa);

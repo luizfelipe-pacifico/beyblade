@@ -10,6 +10,7 @@ import { arsenalDe, impedeArsenal } from './arsenal.js';
 import { tecnicaDe } from './tecnicas-fera.js';
 import { ARENA_RADIUS, DT, ESTRATEGIA, FERA, PHYSICS, POCKETS } from './constants.js';
 import { frescor } from './estrategia.js';
+import { ZONA } from './zona.js';
 import { golpesDe, impedimento } from './golpes.js';
 import { cpuLaunchTilt } from './launch.js';
 
@@ -200,19 +201,22 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
     decidir(t, `andar-${jeito}`, rendeu[jeito] === undefined ? 'mudar de movimento' : `rendeu ${(100 * rendeu[jeito]).toFixed(1)}% de giro`);
     intencao = 'andar';
   }
-  // A zona de choque (D-209): vai se tem fôlego para bater; se a outra já está dentro, chega batendo. Quem lê pouco ignora mais.
+  // A zona de choque (D-209): com o círculo no chão, ele é o alvo. Quem mora no centro toma o lugar; quem corre entra batendo
+  // quando a outra está lá. Quem lê pouco ignora mais.
   let zonaVista = 0;
   let querZona = false;
   function irParaZona(eu, ele, Z) {
-    if (zonaVista !== Z.n) { zonaVista = Z.n; querZona = rnd() < 0.5 + 0.5 * n.leitura; }
-    if (!querZona || eu.cansada || eu.folego < 0.22 || eu.exposta > 0) return null;
+    if (zonaVista !== Z.n) { zonaVista = Z.n; querZona = rnd() < 0.55 + 0.45 * n.leitura; }
+    if (!querZona || eu.cansada || eu.exposta > 0) return null;
     const d = Math.hypot(Z.x - eu.x, Z.y - eu.y);
-    const outraDentro = Math.hypot(Z.x - ele.x, Z.y - ele.y) < Z.r * 1.2;
-    if (outraDentro && Z.acesa) { const p = encontro(eu, ele); return frame({ attack: eu.dashCd <= 0 && eu.attackCharge < 0.3 }, norm(p.x - eu.x, p.y - eu.y)); }
-    // Quem vive de correr não larga a volta para plantar no círculo: perderia o embalo. Só o atravessa.
-    if (CASA[eu.tipo] !== 'centro' && d > Z.r * 1.7) return null;
-    if (d > Z.r * 0.6) return frame({}, norm(Z.x - eu.x - eu.vx * 0.15, Z.y - eu.y - eu.vy * 0.15));
-    return CASA[eu.tipo] === 'centro' ? frame({}, norm(-(Z.y - eu.y) * eu.dir, (Z.x - eu.x) * eu.dir)) : null; // dentro, ronda por ela: parada seria alvo
+    const falta = Z.acesa ? 0 : ZONA.avisa - Z.t;
+    if (Z.acesa && Math.hypot(Z.x - ele.x, Z.y - ele.y) < Z.r * 1.2) {
+      const p = encontro(eu, ele);
+      return frame({ attack: eu.dashCd <= 0 && eu.attackCharge < 0.3 && eu.folego > ESTRATEGIA.custo.rapida }, norm(p.x - eu.x, p.y - eu.y));
+    }
+    if (d > Z.r * 0.6 && falta < d / 500 + 0.4) return frame({}, norm(Z.x - eu.x - eu.vx * 0.15, Z.y - eu.y - eu.vy * 0.15)); // chega na hora de acender
+    if (d > Z.r * 0.6) return null;
+    return frame({}, norm(-(Z.y - eu.y) * eu.dir, (Z.x - eu.x) * eu.dir)); // dentro, ronda por ela: parada seria alvo
   }
   function andar(eu, ele, dist, acelerar, Z = null) {
     const vai = Z && irParaZona(eu, ele, Z);
@@ -543,7 +547,7 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
       const solta = eu.attackCharge >= 1 && dist < ALCANCE.ameaca && (soltarNoEstalo ? eu.perfectWindow > 0 : eu.perfectWindow <= 0); // quem não mira o estalo solta depois dele
       return frame({ attack: eu.dashCd <= 0 && !solta, acelera: acelerar }, m);
     }
-    if (state.zona && (intencao === 'embalar' || intencao === 'orbitar' || intencao === 'rondar' || intencao === 'respirar')) {
+    if (state.zona && ['embalar', 'orbitar', 'rondar', 'respirar', 'investir'].includes(intencao)) {
       const vai = irParaZona(eu, ele, state.zona);
       if (vai) return vai;
     }
@@ -576,7 +580,18 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
     return frame();
   }
 
-  return { slot, nivel, pensar, log, get intencao() { return intencao; }, get jeito() { return jeito; } };
+  // Golpe gasto não sai de novo (O-89): com a rápida manjada, segura até a cheia; com as duas, guarda para depois.
+  function agir(state) {
+    const f = pensar(state);
+    const [eu, ele] = [state.beys[slot], state.beys[1 - slot]];
+    if (n.leitura < 0.4 || state.phase !== 'battle' || state.duelo || state.disputa || state.suprema || !f?.held || ele.exposta > 0.2) return f;
+    const velha = (tipo) => frescor(eu, tipo) <= ESTRATEGIA.avisaManjado;
+    if (f.held.attack && eu.attackCharge <= 0 && velha('rapida') && velha('cheia')) return { ...f, held: { ...f.held, attack: false } };
+    if (!f.held.attack && eu.attackCharge > 0 && eu.attackCharge < ESTRATEGIA.cargaCheia && velha('rapida') && !velha('cheia')) return { ...f, held: { ...f.held, attack: true } };
+    return f;
+  }
+
+  return { slot, nivel, pensar: agir, log, get intencao() { return intencao; }, get jeito() { return jeito; } };
 }
 
 export const NIVEL_PADRAO = 3;

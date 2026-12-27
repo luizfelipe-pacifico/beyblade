@@ -55,6 +55,7 @@ Para o que só se vê jogando (animação, HUD, som, sensação), a batalha roda
 | 2026-10-25 | Ataque com 0% contra a defesa | Sem forma de o ataque vencer a massa e o pouco recuo da defesa | Golpe crítico difícil (D-041); `tests/critico.test.js` |
 | 2026-10-25 | Defesa jogada a ~3,5 m/s por um crítico | O crítico multiplicava o empurrão inteiro, criando energia | Empurrão limitado pelo momento (D-043); regressão em `tests/critico.test.js` |
 | 2026-12-27 | 15 falhas: beys atravessadas, 6 m/s e ataque que não vence um boneco | Sobreposição de um tick só, que a parede desfaz; empurrões somados sem teto; golpe manjado sem quem o leia | A conferência exige 3 ticks seguidos, teto depois do choque e a regra da D-208 |
+| 2026-12-27 | 6 falhas: repetir a investida vencia 100% e beys a 5,9 m/s | A zona de choque premiava o golpe manjado, e o empurrão dela somava por cima do teto | Golpe manjado não toma a zona, e o empurrão respeita o teto (D-209) |
 | 2026-10-25 | Nenhum ring out em 48 rodadas | Ao baixar o ritmo, a velocidade de saída da arena ficou acima do teto de velocidade | Saída escalada com o ritmo (D-045) |
 | 2026-10-25 | Espelho com um lado vencendo sempre | O roteiro deixava sempre o mesmo lado investir por último (contra-ataque pelas costas) | Quem fica defasado alterna a cada partida |
 | 2026-10-25 | Bola de neve: quem perde giro primeiro perde sempre | Dano dependia demais do giro de quem bate | Peso do giro na força do golpe reduzido a 25% (D-053) |

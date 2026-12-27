@@ -16,8 +16,9 @@ export function avisoDaEstrategia(e, { nomes, humano, sozinho }) {
   if (e.type === 'punicao') return { titulo: 'Em cheio!', sub: nomes[e.slot], ms: 800 };
   if (e.type === 'disputa') return { titulo: 'Choque!', sub: null, ms: 600 };
   if (e.type === 'retaFinal') return { titulo: 'Reta final!', sub: 'Pancadas mais fortes e fôlego mais rápido', ms: 1500, antes: true };
-  if (e.type === 'zonaAvisa') return { titulo: 'Zona de choque!', sub: 'Acerte dentro do círculo: vale o dobro', ms: 1300 };
+  if (e.type === 'zonaAvisa') return { titulo: 'Zona de choque!', sub: 'Acerte a outra bey dentro do círculo', ms: 1300 };
   if (e.type === 'zonaTomada') return { titulo: 'Tomou a zona!', sub: `${nomes[e.slot]} ganha fôlego e barra da fera`, ms: 1000 };
+  if (e.type === 'ringue') return { titulo: 'Ringue!', sub: 'As duas presas: quem acertar leva tudo', ms: 1100, antes: true };
   if (e.type === 'virada') return { titulo: 'Virada!', sub: `${nomes[e.slot]} recupera giro e fôlego`, ms: 1500, antes: true };
   if (e.type === 'viradaAbre') return { titulo: 'Última chance!', sub: humano(e.slot) ? 'Apare, esquive ou acerte em cheio para virar' : `${nomes[e.slot]} pode virar: não erre agora`, ms: 1700, antes: true };
   if (!('slot' in e) || !humano(e.slot)) return null;

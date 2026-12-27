@@ -102,7 +102,7 @@ test('the CPU fights with everything: technique of every bit beast, accelerator 
 });
 
 // Regressão (O-82): a CPU punia e interrompia sempre com a rápida, e metade das investidas saía "Manjado!".
-// Neste par, eram 70% e ficou em 51%.
+// Neste par, eram 70%.
 test('a good CPU mixes its attacks instead of repeating a stale one', () => {
   let [ataques, manjados] = [0, 0];
   for (const seed of [3, 11, 29, 47]) {
@@ -110,5 +110,5 @@ test('a good CPU mixes its attacks instead of repeating a stale one', () => {
     ataques += eventos.filter((e) => e.type === 'attack').length;
     manjados += eventos.filter((e) => e.type === 'manjado' && (e.acao === 'rapida' || e.acao === 'cheia')).length;
   }
-  assert.ok(ataques > 60 && manjados / ataques < 0.6, `${manjados} de ${ataques}`);
+  assert.ok(ataques > 60 && manjados / ataques < 0.4, `${manjados} de ${ataques}`);
 });
