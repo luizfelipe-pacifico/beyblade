@@ -87,6 +87,7 @@ Os textos de dica do próprio jogo (`TIP: ...`, ROM `0x08382924`–`0x08383676`)
 | Esquivar | R (toque) | R1 |
 | Fera bit, em espírito (D-136) | L + R segurados | L1 + R1 com a barra cheia |
 | Ataque especial, com o vídeo da fera | — | L1 + R1 de novo, com a fera em campo |
+| Modo supremo (D-205) | — | L1 + R1 com o laço completo |
 | Engine Gear | A + B segurados | ✕ + ○ segurados |
 | Combo forte, depois de um "HIT!" | ↑, ↓, A | ↑, ↓, ✕ |
 | Combo médio | ←, →, A | ←, →, ✕ |

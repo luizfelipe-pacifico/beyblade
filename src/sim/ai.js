@@ -2,6 +2,8 @@
 // como um jogador com controle. Tem o próprio sorteio com semente (não mexe no da partida).
 // Raciocínio: a cada "olhada" (o tempo de reação do nível) avalia a situação e escolhe uma intenção;
 // entre olhadas, segue o plano. Cada decisão fica em `log` com o motivo, para o relatório CPU × CPU.
+import { contra } from './duelo.js';
+import { prontaParaSuprema, SUPREMA } from './suprema.js';
 import { AMBIENTE } from './ambiente.js';
 import { seguraNoChao } from './firmeza.js';
 import { arsenalDe, impedeArsenal } from './arsenal.js';
@@ -62,6 +64,13 @@ export function encontro(eu, ele, rapidez = Math.max(700, Math.hypot(eu.vx, eu.v
 }
 
 const VAZIO = { attack: false, defend: false, jump: false, dodge: false };
+const HABITO = { attack: { ataque: 3, defesa: 1.4, esquiva: 1.6 }, defense: { ataque: 1.4, defesa: 3, esquiva: 1.6 }, stamina: { ataque: 1.5, defesa: 1.5, esquiva: 3 }, balance: { ataque: 2, defesa: 2, esquiva: 2 } };
+function escolherNoDuelo(eu, ele, n, rnd) {
+  const sorteia = (pesos) => { let x = rnd() * Object.values(pesos).reduce((a, b) => a + b, 0); for (const [k, v] of Object.entries(pesos)) if ((x -= v) <= 0) return k; return 'ataque'; };
+  if (rnd() < n.leitura) return contra(sorteia(Object.fromEntries(Object.entries(HABITO[ele.tipo]).map(([k, v]) => [k, v + 3 * (ele.duelou?.[k] ?? 0)]))));
+  return sorteia(HABITO[eu.tipo]);
+}
+
 const frame = (held = {}, move = { x: 0, y: 0 }, pressed = {}) => ({ move, held: { ...VAZIO, ...held }, pressed });
 const norm = (x, y) => {
   const m = Math.hypot(x, y) || 1;
@@ -209,6 +218,8 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
 
   let toque = false;
   let garra = 1;
+  let jogada = null; // a escolha desta troca do duelo
+  let sai = null; // como foge do golpe da fera de corpo inteiro
   let usados = [];
   let poupa = rnd() < 0.85;
   let ultimoPoder = 0;
@@ -248,6 +259,14 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
       const ritmo = (2.6 + 0.95 * nivelNum) * garra;
       toque = state.disputa.t > 1.1 - 0.17 * nivelNum && rnd() < 2 * ritmo * DT ? !toque : toque;
       return frame({ attack: toque });
+    }
+    // Duelo das feras (D-204): lê o que o outro costuma escolher e responde; sem leitura, segue o próprio jeito.
+    if (state.duelo) {
+      const d = state.duelo;
+      if (d.etapa !== 'escolhe') { jogada = null; return frame(); }
+      jogada ??= { em: 0.12 + rnd() * 0.5 / (1 + 0.4 * nivelNum), faz: escolherNoDuelo(eu, ele, n, rnd) };
+      if (d.t < jogada.em) return frame();
+      return frame({ [{ ataque: 'attack', defesa: 'defend', esquiva: 'dodge' }[jogada.faz]]: true });
     }
     observar(state, ele);
     if (state.chocou) ultimoChoque = t;
@@ -307,6 +326,20 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
       }
       if (plano.length) return plano.shift();
     }
+
+    // A fera do outro está solta na arena (D-205): sai da marca, ou pula na hora; quem não lê, toma.
+    const sup = state.suprema && state.suprema.slot !== slot ? state.suprema : null;
+    if (sup && (sup.etapa === 'arma' || sup.etapa === 'bate')) {
+      sai ??= rnd() < n.leitura ? (rnd() < 0.6 ? 'corre' : 'pula') : 'nada';
+      const [ax, ay] = [eu.x - sup.alvo.x, eu.y - sup.alvo.y];
+      if (sai !== 'nada') {
+        decidir(t, 'fugir-da-fera', 'a marca do golpe está no chão');
+        if (sai === 'pula' && sup.etapa === 'arma' && sup.e > SUPREMA.arma - 0.12 && eu.jumpCd <= 0) return frame({ jump: true });
+        const d = Math.hypot(ax, ay) || 1;
+        return frame({}, norm(ax / d - (eu.x / R) * 0.5, ay / d - (eu.y / R) * 0.5));
+      }
+    } else sai = null;
+    if (state.suprema?.slot === slot && state.suprema.etapa === 'caca' && state.suprema.espera <= 0 && Math.hypot(ele.x - state.suprema.x, ele.y - state.suprema.y) < SUPREMA.bote && rnd() < n.leitura * 0.25) return frame({ attack: true });
 
     // A arena é da fera do outro (D-198): quem lê bem corre em volta, a favor do vento, e responde ao tremor na hora.
     const amb = state.ambiente && state.ambiente.slot !== slot ? state.ambiente : null;
@@ -383,7 +416,7 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
 
       // Fera bit: barra cheia, no melhor momento do tipo; com ela fora, o ataque especial na primeira chance.
       const fera = eu.effects.find((e) => e.fx === 'fera');
-      if (fera ? !eu.superUsed && fera.t < FERA.seconds - 1 : eu.special >= 1) {
+      if (fera && prontaParaSuprema(state, eu) ? dist < 700 || rnd() < 0.02 : fera ? !eu.superUsed && fera.t < FERA.seconds - 8 : eu.special >= 1) {
         const bom = eu.tipo === 'attack' ? dist < ALCANCE.fera : eu.tipo === 'stamina' ? eu.spin < 0.55 : eu.tipo === 'defense' ? ameaca || eu.spin < 0.5 : dist < ALCANCE.ameaca;
         if (bom || rnd() < 0.06 || (fera && fera.t < 2)) {
           if (fera) decidir(t, 'super', 'fera fora: hora do ataque especial');

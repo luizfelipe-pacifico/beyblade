@@ -19,7 +19,7 @@ const faixa = (k, a, b, c, d) => suave((k - a) / (b - a)) * (1 - suave((k - c) /
  * passo: walking (0 to 1); corre: how much of it is a gallop; golpe and k: the blow and how far into it; guarda: closed; apanha: just took a hit
  */
 export function gesto(fera, e = {}) {
-  const { t = 0, passo = 0, fase = 0, corre = 0, folego = 0, rugido = 0, golpe = null, k = 0, mao = 1, voa = 0, guarda = 0, apanha = 0, olha = 0, mexe = 1 } = e;
+  const { t = 0, passo = 0, fase = 0, corre = 0, folego = 0, rugido = 0, golpe = null, k = 0, mao = 1, voa = 0, guarda = 0, olha = 0, mexe = 1 } = e;
   const p = {};
   const soma = (osso, x = 0, y = 0, z = 0, tx = 0, ty = 0, tz = 0) => { const q = (p[osso] ??= [0, 0, 0, 0, 0, 0]); q[0] += x; q[1] += y; q[2] += z; q[3] += tx; q[4] += ty; q[5] += tz; };
   const dois = (osso, x, y = 0, z = 0) => { soma(`${osso}E`, x, -y, -z); soma(`${osso}D`, x, y, z); }; // the same on the two sides, mirrored
@@ -132,7 +132,8 @@ export function gesto(fera, e = {}) {
     else { soma('peito', 0.14 * guarda); dois('braco', -0.4 * guarda, -0.6 * guarda); dois('antebraco', 0, -0.4 * guarda); }
     if (VOA.has(fera)) { dois('asa1', 0, -0.75 * guarda, -0.15 * guarda); dois('asa2', 0, -0.4 * guarda); }
   }
-  if (apanha) { // the hit throws the head and the chest back
+  if (e.apanha) { // twice what it was: nobody saw it (O-60). The hit throws the head and the chest back
+    const apanha = 2 * e.apanha;
     soma('raiz', -0.12 * apanha, 0.2 * apanha * mao, 0, 0, 0, -0.08 * apanha);
     soma('peito', -0.2 * apanha, 0.18 * apanha * mao);
     soma('pescoco', -0.25 * apanha, 0.3 * apanha * mao);

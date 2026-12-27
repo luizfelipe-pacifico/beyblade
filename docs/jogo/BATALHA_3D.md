@@ -89,7 +89,8 @@ As referências são o trauma ao quadrado e a pausa de 60 a 120 ms ([Godot Camer
 
 ## Fera em espírito e vídeos
 
-- As feras não têm esqueleto. Andar, respirar e rugir são deformações no shader (`FeraViva`), com a altura do quadril e do focinho medidas no modelo.
+- As feras têm esqueleto dado no jogo (D-203). Andam com a bey e só galopam na investida, na aceleração ou com o embalo cheio: correndo o tempo todo, correr não dizia nada (O-59).
+- **De corpo inteiro** só no duelo e no modo supremo (`feras-solidas.js`, D-204 e D-205): o espírito vira sólido, pisa na arena e a câmera abre. No duelo ela fica de lado, a 2 m, com a fera do jogador 1 à esquerda; no supremo, atrás e no alto, sem mudar a direção do controle.
 - **São 11 vídeos, um por fera, não por bey.** O nome do golpe muda conforme a bey e é escrito pelo jogo.
 - Roteiro de 6,7 s: o lugar (0 s), os passos (1,5 s), a fera chega (2,7 s), para (4,1 s), ruge (4,85 s) e o clarão devolve à luta (6,35 s).
 - O vídeo passa inteiro, sempre. Nenhum botão pula (D-147). Sem o vídeo no computador, ou com movimento reduzido, entra a arte da fera por 1,3 s.

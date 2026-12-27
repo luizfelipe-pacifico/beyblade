@@ -21,6 +21,7 @@ const ATUA = `
 
 const VISTO = `float beira=pow(1.-abs(dot(normal,normalize(vViewPosition))),1.8);
   outgoingLight=mix(outgoingLight,outgoingLight*.55+aura*(.22+1.6*beira),espirito);
+  if(palco>.5) outgoingLight=mix(diffuseColor.rgb*.55+outgoingLight*.85+aura*.5*beira*beira,outgoingLight,espirito); // in the flesh it never gets lost in a dark arena
   #include <opaque_fragment>
   if(espirito>.5){
     // A hologram: thin lines that climb, a brighter band now and then, and a light that is never quite still.
@@ -32,14 +33,14 @@ const VISTO = `float beira=pow(1.-abs(dot(normal,normalize(vViewPosition))),1.8)
     float corte=vAltura*1.05+.05*sin(vAltura*60.+t*9.);
     if(corte>nasce) discard;
     gl_FragColor.rgb+=aura*smoothstep(.10,.0,nasce-corte)*2.*step(nasce,1.04);
-  }`;
+  } else gl_FragColor.a=1.;`;
 
 export class FeraViva {
   constructor(fera, aura, { espirito = false } = {}) {
     this.fera = fera;
     this.espirito = espirito;
     this.grupo = new Group();
-    this.u = Object.fromEntries(Object.entries({ t: 0, mexe: 1, rugido: 0, alto: 2, espirito: Number(espirito), visivel: 1, nasce: 2 }).map(([k, v]) => [k, { value: v }]));
+    this.u = Object.fromEntries(Object.entries({ t: 0, mexe: 1, rugido: 0, alto: 2, espirito: Number(espirito), visivel: 1, nasce: 2, palco: Number(espirito) }).map(([k, v]) => [k, { value: v }]));
     this.u.ossos = { value: matrizes([], {}) };
     this.ossos = [];
     this.u.rosto = { value: new Vector3(0, 1.6, 0.4) };
@@ -55,6 +56,8 @@ export class FeraViva {
     const caixa = new Box3().setFromObject(scene);
     const alto = caixa.max.y - Math.max(0, caixa.min.y);
     this.altura = alto;
+    this.focinho = caixa.max.z;
+    this.porte = Math.max(alto, 0.72 * (caixa.max.z - caixa.min.z)); // the four-legged ones are longer than they are tall
     this.rosto = rosto ?? new Vector3(0, alto * 0.85, 0.3);
     Object.assign(this.u.alto, { value: alto });
     this.u.rosto.value.copy(this.rosto);
@@ -96,7 +99,7 @@ export class FeraViva {
       s.vertexShader = s.vertexShader.replace('void main() {', `${DECLARA}varying float vAltura;\nvoid main() {${SEGUE}`)
         .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal=mat3(osso)*objectNormal;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>\nvAltura=position.y/alto;${ATUA}`);
-      s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float t,espirito,visivel,nasce;uniform vec3 aura;varying float vAltura;\nvoid main() {');
+      s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float t,espirito,visivel,nasce,palco;uniform vec3 aura;varying float vAltura;\nvoid main() {');
       s.fragmentShader = soFundo
         ? s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\nif(vAltura*1.05+.05*sin(vAltura*60.+t*9.)>nasce) discard;')
         : s.fragmentShader.replace('#include <opaque_fragment>', VISTO);
@@ -114,6 +117,14 @@ export class FeraViva {
     if (visivel !== undefined) this.u.visivel.value = visivel;
     if (nasce !== undefined) this.u.nasce.value = nasce;
     matrizes(this.ossos, gesto(this.fera, this.estado), this.u.ossos.value);
+  }
+
+  // From spirit (0) to flesh (1): the duel and the supreme mode. The fragment shader changes sides at half way.
+  solidificar(k) {
+    if (!this.espirito || k === this.solida) return;
+    this.solida = k;
+    this.u.espirito.value = 1 - k;
+    this.grupo.traverse((o) => { if (o.isMesh && o.renderOrder === 11) o.material.depthWrite = k > 0.5; });
   }
 
   dispose() {

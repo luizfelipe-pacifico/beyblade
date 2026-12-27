@@ -1,0 +1,140 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createCpu } from '../src/sim/ai.js';
+import { DT, FERA } from '../src/sim/constants.js';
+import { comecarDuelo, contra, DUELO, ESCOLHAS, julgar, podeDuelar, VENCE } from '../src/sim/duelo.js';
+import { createMatch, NEUTRAL_INPUT, stepMatch } from '../src/sim/match.js';
+import { SUPREMA, TIPO_SUPREMO } from '../src/sim/suprema.js';
+
+const attrs = { ataque: 6, defesa: 6, stamina: 6, velocidade: 6, peso: 6, equilibrio: 6, resistencia_knockout: 6 };
+const bey = (over = {}) => ({ slug: 't', id: 'driger-g', nome: 'T', tipo: 'balance', rotacao: 'direita', atributos: attrs, medidas: { diametro_mm: 46, peso_g: 38 }, ponta: 'semi-flat', ...over });
+const aperta = (held) => ({ ...NEUTRAL_INPUT, held: { ...NEUTRAL_INPUT.held, ...held } });
+const BOTAO = { ataque: 'attack', defesa: 'defend', esquiva: 'dodge' };
+
+function luta(tipos = ['balance', 'balance']) {
+  const s = createMatch({ beys: tipos.map((tipo) => bey({ tipo })), seed: 7 });
+  while (s.phase === 'launch') stepMatch(s);
+  s.beys.forEach((b, i) => {
+    Object.assign(b, { x: i ? 200 : -200, y: 0, vx: 0, vy: 0, spin: 0.9, folego: 1 });
+    b.effects.push({ t: FERA.seconds, fx: 'fera', saiu: 20 });
+  });
+  return s;
+}
+// Joga o duelo inteiro com as escolhas de cada troca.
+function duelar(s, a, b) {
+  comecarDuelo(s);
+  const eventos = [];
+  for (let t = 0; t < 10 / DT && s.duelo; t++) {
+    const d = s.duelo;
+    const agora = d.etapa === 'escolhe' && d.t > 0.2;
+    stepMatch(s, [a, b].map((l) => (agora && l[d.troca] ? aperta({ [BOTAO[l[d.troca]]]: true }) : NEUTRAL_INPUT)));
+    eventos.push(...s.events);
+  }
+  return { fim: eventos.find((e) => e.type === 'dueloFim'), trocas: eventos.filter((e) => e.type === 'dueloTroca'), eventos };
+}
+
+test('each choice beats one and loses to another (D-204)', () => {
+  for (const e of ESCOLHAS) {
+    assert.equal(julgar(luta().beys, [e, VENCE[e]]), 0);
+    assert.equal(julgar(luta().beys, [VENCE[e], e]), 1);
+    assert.equal(VENCE[contra(e)], e);
+  }
+});
+
+test('who reads the other wins the duel: throws it away, shortens its beast and earns the bond', () => {
+  const s = luta();
+  const { fim, trocas } = duelar(s, ['defesa', 'esquiva', 'ataque'], ['ataque', 'defesa', 'esquiva']);
+  assert.equal(trocas.length, 2, 'dois pontos bastam');
+  assert.equal(fim.slot, 0);
+  const [a, b] = s.beys;
+  assert.ok(a.laco && !b.laco);
+  const tempo = (x) => x.effects.find((e) => e.fx === 'fera').t;
+  assert.ok(tempo(a) - tempo(b) > DUELO.tempo - 1);
+  assert.ok(Math.hypot(b.vx, b.vy) > 3 * Math.hypot(a.vx, a.vy));
+});
+
+test('nobody loses control for long, and the duel does not start again at once', () => {
+  const s = luta();
+  const antes = s.tick;
+  duelar(s, ['ataque', 'ataque', 'ataque'], ['ataque', 'ataque', 'ataque']);
+  assert.ok((s.tick - antes) * DT < 6.5, `${((s.tick - antes) * DT).toFixed(1)} s`);
+  assert.equal(podeDuelar(s, 1e9), false);
+});
+
+test('in a tie the way of the type decides, and who does not choose loses to who does', () => {
+  assert.equal(julgar(luta(['attack', 'defense']).beys, ['ataque', 'ataque']), 0);
+  assert.equal(julgar(luta(['attack', 'defense']).beys, ['defesa', 'defesa']), 1);
+  assert.equal(julgar(luta().beys, [null, 'ataque']), 1);
+});
+
+test('the same button held since the clash is not a choice', () => {
+  const s = luta();
+  comecarDuelo(s);
+  while (s.duelo.etapa !== 'escolhe') stepMatch(s, [aperta({ attack: true }), NEUTRAL_INPUT]);
+  for (let i = 0; i < 20; i++) stepMatch(s, [aperta({ attack: true }), NEUTRAL_INPUT]);
+  assert.equal(s.duelo.escolhas[0], null);
+});
+
+// Modo supremo (D-205)
+function suprema(tipos, piloto = () => NEUTRAL_INPUT, dono = () => NEUTRAL_INPUT) {
+  const s = luta(tipos);
+  s.beys[0].laco = true;
+  const eventos = [];
+  stepMatch(s, [aperta({ jump: true, dodge: true }), NEUTRAL_INPUT]);
+  eventos.push(...s.events);
+  for (let t = 0; t < 20 / DT && s.suprema && s.phase === 'battle'; t++) {
+    s.beys[1].spin = Math.max(s.beys[1].spin, 0.7);
+    stepMatch(s, [dono(s), piloto(s)]);
+    eventos.push(...s.events);
+  }
+  return { s, eventos, n: (tipo) => eventos.filter((e) => e.type === tipo).length };
+}
+
+test('the bond turns L1 + R1 into the supreme beast, once a round (D-205)', () => {
+  const { s, n } = suprema();
+  assert.equal(n('suprema'), 1);
+  assert.equal(n('special'), 0, 'não gasta o golpe principal');
+  assert.equal(n('supremaFim'), 1);
+  assert.ok(s.beys[0].supremaUsada && !s.beys[0].laco);
+});
+
+test('without the bond the same buttons keep giving the main attack', () => {
+  const s = luta();
+  stepMatch(s, [aperta({ jump: true, dodge: true }), NEUTRAL_INPUT]);
+  assert.equal(s.suprema, null);
+});
+
+test('the supreme beast hits who stands still, and misses who leaves the mark', () => {
+  const parado = suprema();
+  const foge = suprema(undefined, (s) => {
+    const S = s.suprema;
+    if (S?.etapa !== 'arma') return NEUTRAL_INPUT;
+    const o = s.beys[1];
+    const d = Math.hypot(o.x - S.alvo.x, o.y - S.alvo.y) || 1;
+    return { ...NEUTRAL_INPUT, move: { x: (o.x - S.alvo.x) / d || 1, y: (o.y - S.alvo.y) / d } };
+  });
+  const taxa = ({ eventos }) => { const g = eventos.filter((e) => e.type === 'supremaBate' && !e.chegada); return g.filter((e) => e.pegou).length / g.length; };
+  assert.ok(parado.n('supremaBate') >= 4, `${parado.n('supremaBate')} golpes`);
+  assert.ok(taxa(parado) > 0.6, `parado: ${taxa(parado)}`);
+  assert.ok(taxa(foge) < taxa(parado) - 0.3, `fugindo: ${taxa(foge)}`);
+});
+
+test('every type has its own supreme, and good plays with the beast out build the bond', () => {
+  assert.deepEqual(Object.keys(TIPO_SUPREMO).sort(), ['attack', 'balance', 'defense', 'stamina']);
+  const { s, n } = suprema(['stamina', 'balance']);
+  assert.ok(n('supremaFim') && s.beys[0].spin > 0.85, 'a de resistência recupera giro');
+  assert.ok(SUPREMA.laco > 1);
+});
+
+test('the good plays of the clashes count for the bond, not only the duel', () => {
+  const s = createMatch({ beys: ['attack', 'stamina'].map((tipo) => bey({ tipo })), seed: 11 });
+  const cpus = [0, 1].map((slot) => createCpu({ slot, nivel: 5, seed: slot + 3 }));
+  let contou = 0;
+  for (let t = 0; t < 120 / DT && !contou; t++) {
+    for (const b of s.beys) if (s.phase === 'battle') { b.spin = 0.9; if (!b.effects.some((e) => e.fx === 'fera')) b.effects.push({ t: FERA.seconds, fx: 'fera' }); }
+    stepMatch(s, cpus.map((c) => c.pensar(s)));
+    s.dueloEspera = 99; // sem duelo
+    contou = Math.max(...s.beys.map((b) => b.jogadas ?? 0));
+  }
+  assert.ok(contou > 0);
+});

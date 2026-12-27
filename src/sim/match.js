@@ -16,6 +16,8 @@ import { feraDaBey } from '../content/especiais.js';
 import { QUEDA, custoDaQueda } from './tecnicas-fera.js';
 import { POSTURA, donaDoCentro, montar, passoDaPostura, pegaBorracha, pelasCostas, quicar, tropecar } from './postura.js';
 import { comecarDisputa, passoDaDisputa, podeDisputar } from './disputa.js';
+import { comecarDuelo, passoDoDuelo, podeDuelar } from './duelo.js';
+import { passoDaSuprema, prontaParaSuprema, soltarSuprema } from './suprema.js';
 import { LAUNCH, createLaunch, stepChoice } from './launch.js';
 import {
   ARENA_RADIUS, ESCALA_ARENA,
@@ -215,6 +217,7 @@ function startRound(state) {
   state.launch = [0, 1].map((slot) => createLaunch({ pronto: state.treino && slot === 1 }));
   state.countdown = null;
   Object.assign(state, { fusao: null, fusaoEspera: 0, tocando: 0, nevoa: [], pecas: [], elo: null, ambiente: null, misturas: [], misturaEspera: 0 });
+  Object.assign(state, { duelo: null, dueloEspera: 0, suprema: null });
   state.disputa = null;
   state.disputaEspera = 8; // a rodada precisa esquentar antes da primeira disputa (D-154)
   state.phase = 'launch';
@@ -246,7 +249,7 @@ export function stepMatch(state, inputs = [NEUTRAL_INPUT, NEUTRAL_INPUT]) {
       break;
     case 'battle': {
       const giro = state.beys.map((b) => b.spin);
-      if (passoDaDisputa(state, inputs)) { // presas uma na outra: só o toque no ataque conta (D-154)
+      if (passoDaDisputa(state, inputs) || passoDoDuelo(state, inputs)) { // presas uma na outra: só o toque no ataque conta (D-154)
         passoDosPoderes(state, [NEUTRAL_INPUT, NEUTRAL_INPUT]);
         passoDasReacoes(state);
         passoDoArsenal(state);
@@ -265,6 +268,7 @@ export function stepMatch(state, inputs = [NEUTRAL_INPUT, NEUTRAL_INPUT]) {
       passoDoAmbiente(state); // a arena de quem soltou o golpe principal (D-198)
       passoDasReacoes(state); // os dois poderes se encontram (D-157)
       simulate(state, inputs, true);
+      passoDaSuprema(state, inputs); // a fera de corpo inteiro (D-205); depois dos choques, para ver os golpes deste tick
       aplicarPartida(state, giro);
       if (state.treino) treinar(state);
       else if (state.phase === 'battle' && state.phaseTicks >= ticksOf(state.partida.segundos)) decide(state);
@@ -390,7 +394,8 @@ function handleCommands(state, inputs) {
       prev.comboLR = true;
       if (!feraAtiva(b)) {
         if (b.special >= 1 && state.partida.feras) summonFera(state, b);
-      } else if (!b.superUsed) usarGolpe(state, b, other(state, b), 0);
+      } else if (prontaParaSuprema(state, b)) soltarSuprema(state, b);
+      else if (!b.superUsed) usarGolpe(state, b, other(state, b), 0);
     }
     if (prev.jump && !h.jump && !prev.comboLR) jump(state, b, inp.move);
     if (prev.dodge && !h.dodge && !prev.comboLR) dodge(state, b, inp.move);
@@ -1082,7 +1087,8 @@ function collide(state, a, b, finishes) {
     const embalo = [gastarEmbalo(a), gastarEmbalo(b)];
     for (const x of [a, b]) x.bank *= BANK.hit;
     state.events.push({ type: 'hit', impact, x: a.x + nx * a.r, y: a.y + ny * a.r, nx, ny, empurrao: [pushA, pushB], embalo, ponta: Math.max(pA, pB) });
-    if (travam && a.state === 'active' && b.state === 'active') comecarDisputa(state, nx, ny);
+    if (podeDuelar(state, impact)) comecarDuelo(state);
+    else if (travam && a.state === 'active' && b.state === 'active') comecarDisputa(state, nx, ny);
   } else if (impact <= P.hitEventImpact && state.rubCd <= 0) {
     // Toque leve: sem estrondo, mas solta faísca (D-048).
     state.rubCd = P.rubSparkCooldown;

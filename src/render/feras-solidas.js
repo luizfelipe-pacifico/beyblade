@@ -1,0 +1,174 @@
+// The bit beasts in the flesh: the duel (D-204) and the supreme mode (D-205). In both the spirit turns solid, stands on the dish and
+// is as large as the picture allows. Only reads state.duelo and state.suprema of the simulation.
+import { BufferAttribute, BufferGeometry, Color, DoubleSide, Mesh, MeshBasicMaterial, Vector3 } from 'three';
+import { alturaDoPiso, FORMA_ARENA, MM } from '../content/arenas-3d.js';
+import { DUELO } from '../sim/duelo.js';
+import { SUPREMA } from '../sim/suprema.js';
+import { GOLPES_DA_FERA, poseDoGolpe } from './golpe-da-fera.js';
+
+const NO_DUELO = 0.84; // m: how tall each one is in the duel
+const SUPREMO = 1.05; // m: and in the supreme mode
+const AFASTA = 0.5; // m from the middle to each beast
+const suave = (v) => { const k = Math.min(1, Math.max(0, v)); return k * k * (3 - 2 * k); };
+const piso = (x, z) => alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z)));
+const volta = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+
+export class FerasSolidas {
+  constructor(cena, altura, reduzido) {
+    Object.assign(this, { cena, altura, reduzido, duelo: 0, suprema: 0, eixo: 0 });
+    this.marca = new Mesh(new BufferGeometry(), new MeshBasicMaterial({ color: '#ff3b2f', transparent: true, opacity: 0.6, depthWrite: false, side: DoubleSide }));
+    this.marca.geometry.setAttribute('position', new BufferAttribute(new Float32Array(4 * 65 * 3), 3));
+    const indice = [];
+    for (const anel of [0, 2]) for (let k = 0; k < 64; k++) { const a = anel * 65 + k; indice.push(a, a + 1, a + 65, a + 1, a + 66, a + 65); }
+    this.marca.geometry.setIndex(indice);
+    Object.assign(this.marca, { visible: false, frustumCulled: false, renderOrder: 6 });
+    cena.add(this.marca);
+  }
+
+  get ativa() { return this.duelo > 0.02 || this.suprema > 0.02; }
+
+  passar(state, dt) {
+    const luta = state.phase === 'battle';
+    const d = luta ? state.duelo : null;
+    if (d && !this.havia) this.eixo = -d.ang; // the beasts face each other on one line, and the camera sees it from the side
+    this.havia = Boolean(d);
+    const vai = (de, liga) => (this.reduzido ? Number(liga) : liga ? Math.min(1, de + dt / 0.45) : Math.max(0, de - dt / 0.6));
+    this.duelo = vai(this.duelo, d);
+    this.suprema = vai(this.suprema, luta && state.suprema);
+    if (d) this.meio = { x: d.x * MM, z: d.y * MM };
+    const S = luta ? state.suprema : null;
+    this.marcar(S, dt);
+  }
+
+  // Where the blow will fall: a ring of the size of the hit, and another one that closes on it until the moment.
+  marcar(S) {
+    const m = this.marca;
+    m.visible = Boolean(S && (S.etapa === 'arma' || S.etapa === 'bate' || S.etapa === 'desce'));
+    if (!m.visible) return;
+    const desce = S.etapa === 'desce';
+    const [cx, cz] = desce ? [S.x * MM, S.y * MM] : [S.alvo.x * MM, S.alvo.y * MM];
+    const R = (desce ? SUPREMA.onda : SUPREMA.raio) * MM;
+    const k = desce ? S.e / SUPREMA.desce : S.etapa === 'bate' ? 1 : S.e / SUPREMA.arma;
+    const p = m.geometry.getAttribute('position');
+    [R * 0.93, R, 0, R * 0.93 * Math.min(1, k)].forEach((r, i) => {
+      for (let j = 0; j <= 64; j++) {
+        const a = (j / 64) * Math.PI * 2;
+        const [x, z] = [cx + Math.cos(a) * r, cz + Math.sin(a) * r];
+        p.setXYZ(i * 65 + j, x, this.altura + piso(x, z) + 0.012, z);
+      }
+    });
+    p.needsUpdate = true;
+    m.material.opacity = 0.3 + 0.35 * k;
+  }
+
+  // Puts one beast where it belongs. Returns the gesture, or null when it goes on as a spirit over its bey.
+  mover(state, i, e, dt) {
+    const S = state.phase === 'battle' ? state.suprema : null;
+    const d = state.phase === 'battle' ? state.duelo : null;
+    const quer = Number(Boolean(d) || S?.slot === i);
+    e.solida = this.reduzido ? quer : Math.max(0, Math.min(1, (e.solida ?? 0) + (quer ? dt / 0.35 : -dt / 0.4)));
+    e.f.solidificar?.(e.solida);
+    e.luva = Math.max(0, (e.luva ?? 0) - dt * 2);
+    if (d) return this.noDuelo(d, i, e, dt);
+    if (S?.slot === i) return this.naSuprema(S, e, dt);
+    e.tipoAgora = null;
+    return null;
+  }
+
+  noDuelo(d, i, e, dt) {
+    const { grupo, altura, fera } = e.f;
+    const s = i ? 1 : -1;
+    const [ux, uz] = [Math.cos(this.eixo), -Math.sin(this.eixo)]; // from the middle to the second one
+    const lista = GOLPES_DA_FERA[e.nome ?? fera] ?? ['bote'];
+    const faz = d.etapa === 'mostra' ? d.fez[i] : null;
+    const perde = d.etapa === 'mostra' && d.ponto === 1 - i;
+    const k = d.etapa === 'mostra' ? Math.min(1, d.t / DUELO.mostra) : 0;
+    let perto = 0;
+    let lado = 0;
+    let pose = poseDoGolpe('soco', 0);
+    let tipo = null;
+    if (faz === 'ataque' || (faz === 'defesa' && d.ponto === i)) { // the defence holds, then answers
+      const kk = faz === 'ataque' ? k : suave((k - 0.25) / 0.75);
+      if (d.troca !== e.trocaVista) { e.trocaVista = d.troca; e.vez = (e.vez ?? i) + 1; }
+      tipo = lista[e.vez % lista.length];
+      pose = poseDoGolpe(tipo, kk);
+      perto = Math.max(-0.1, pose.avanca) * 0.42;
+      e.kDuelo = kk;
+    }
+    if (faz === 'esquiva') { lado = Math.sin(Math.PI * k) * 0.42; perto = 0.4 * Math.sin(Math.PI * k) * Number(d.ponto === i); }
+    const leva = perde ? suave((k - 0.32) / 0.12) * (1 - suave((k - 0.7) / 0.3)) : 0;
+    if (perde && k > 0.32 && k < 0.45) e.apanha = 1;
+    const entra = d.etapa === 'entra' ? 1 - suave(d.t / DUELO.entra) : 0;
+    const corpo = Math.max(AFASTA, Math.min(0.72, 0.16 + ((e.f.focinho ?? 0) * NO_DUELO) / (e.f.porte ?? altura))); // the muzzles meet, and do not cross
+    const longe = corpo + 0.35 * entra - perto + 0.28 * leva;
+    const x = this.meio.x + s * ux * longe + uz * lado * s;
+    const z = this.meio.z + s * uz * longe - ux * lado * s;
+    this.pousar(grupo, x, piso(x, z) + this.altura + pose.sobe + 0.06 * leva, z, Math.atan2(-s * ux, -s * uz) + pose.gira, pose.inclina - 0.3 * leva, dt);
+    grupo.scale.setScalar(NO_DUELO / (e.f.porte ?? altura));
+    e.guarda = (e.guarda ?? 0) + (Number(faz === 'defesa' || d.etapa === 'escolhe') * (faz ? 1 : 0.35) - (e.guarda ?? 0)) * (1 - Math.exp(-12 * dt));
+    e.apanha = Math.max(0, (e.apanha ?? 0) - dt * 2.2);
+    e.fase = (e.fase ?? 0) + dt * (4 + 6 * Math.max(entra, Math.abs(lado)));
+    const anda = Math.max(entra > 0.05 ? 0.8 : 0, faz === 'esquiva' ? 0.9 : 0);
+    return { rugido: d.etapa === 'entra' ? suave(d.t / 0.3) : Math.max(0, 0.7 * pose.avanca), golpe: tipo, k: tipo ? e.kDuelo : 0, mao: e.vez % 2 ? 1 : -1, voa: pose.abre, guarda: e.guarda, apanha: e.apanha, corre: anda * 0.6, passo: anda, fase: e.fase, olha: 0 };
+  }
+
+  naSuprema(S, e, dt) {
+    const { grupo, altura, fera } = e.f;
+    const lista = GOLPES_DA_FERA[e.nome ?? fera] ?? ['bote'];
+    const [x, z] = [S.x * MM, S.y * MM];
+    const desce = S.etapa === 'desce' ? 1 - suave(S.e / SUPREMA.desce) : 0;
+    if (S.golpes !== e.golpesVistos && S.etapa === 'arma') { e.golpesVistos = S.golpes; e.vez = (e.vez ?? 0) + 1; }
+    const tipo = S.salta ? (lista.includes('bote') ? 'bote' : lista.includes('rasante') ? 'rasante' : lista[0]) : lista[(e.vez ?? 0) % lista.length];
+    // The blow lands exactly when the simulation says: the pose is at 0.34 on the hit.
+    const k = S.etapa === 'arma' ? 0.16 * (S.e / SUPREMA.arma) : S.etapa === 'bate' ? 0.16 + 0.18 * (S.e / SUPREMA.bate) : S.etapa === 'volta' ? 0.34 + 0.66 * Math.min(1, S.e / SUPREMA.volta) : 0;
+    const pose = poseDoGolpe(tipo, k);
+    const salto = S.salta && S.etapa === 'bate' ? 0.3 * Math.sin((Math.PI * S.e) / SUPREMA.bate) : 0;
+    e.apanha = S.tonta > 0 ? 0.8 : Math.max(0, (e.apanha ?? 0) - dt * 2.6);
+    this.pousar(grupo, x, this.altura + piso(x, z) + 1.9 * desce + pose.sobe + salto, z, Math.PI / 2 - S.ang + pose.gira, pose.inclina * 0.8, dt);
+    grupo.scale.setScalar(SUPREMO / (e.f.porte ?? altura));
+    e.corre = (e.corre ?? 0) + (S.corre - (e.corre ?? 0)) * (1 - Math.exp(-7 * dt));
+    e.fase = (e.fase ?? 0) + dt * (4 + 7 * e.corre);
+    const ruge = S.etapa === 'desce' ? suave((S.e - 0.5) / 0.3) : S.etapa === 'caca' && S.t > S.total - 0.6 ? 1 : 0;
+    return { rugido: Math.max(ruge, 0.8 * pose.avanca, 0), golpe: k ? tipo : null, k, mao: (e.vez ?? 0) % 2 ? 1 : -1, voa: Math.max(desce, salto * 3, pose.abre), guarda: 0, apanha: e.apanha, corre: e.corre, passo: e.corre, fase: e.fase, olha: 0 };
+  }
+
+  pousar(grupo, x, y, z, giro, inclina, dt) {
+    const k = this.reduzido ? 1 : 1 - Math.exp(-16 * dt);
+    grupo.rotation.order = 'YXZ';
+    grupo.position.lerp(new Vector3(x, y, z), k);
+    grupo.rotation.y += volta(giro - grupo.rotation.y) * k;
+    grupo.rotation.x += (inclina - grupo.rotation.x) * k;
+  }
+
+  // The lens: from the side in the duel, with both whole; behind and above in the supreme mode, where the player goes on driving.
+  filmar(camera, olhar, q, state) {
+    if (this.duelo > 0 && this.meio) {
+      const w = suave(this.duelo);
+      const [nx, nz] = [Math.sin(this.eixo), Math.cos(this.eixo)]; // from this side the beast of the player 1 is always on the left, as its name
+      camera.position.lerp(new Vector3(this.meio.x + nx * 2, this.altura + 0.66, this.meio.z + nz * 2), w);
+      olhar.lerp(new Vector3(this.meio.x, this.altura + 0.3, this.meio.z), w); // a little low: the panel of the choice is under them
+      q.fov += (45 - q.fov) * w;
+    }
+    const S = state.suprema;
+    if (S) this.alvo = { x: S.x * MM, z: S.y * MM };
+    if (this.suprema > 0 && this.alvo && !this.duelo) {
+      const w = suave(this.suprema);
+      const dir = new Vector3(camera.position.x - olhar.x, 0, camera.position.z - olhar.z).normalize();
+      const o = state.beys[S ? 1 - S.slot : 0];
+      this.centro ??= new Vector3();
+      this.centro.lerp(new Vector3((this.alvo.x + o.x * MM) * 0.4, 0, (this.alvo.z + o.y * MM) * 0.4), 0.06);
+      camera.position.lerp(new Vector3(this.centro.x * 0.5 + dir.x * 2.5, this.altura + 1.55, this.centro.z * 0.5 + dir.z * 2.5), w);
+      olhar.lerp(new Vector3(this.centro.x, this.altura + 0.3, this.centro.z), w);
+      q.fov += (50 - q.fov) * w;
+    }
+    return Math.max(this.duelo, this.suprema);
+  }
+
+  cor(cor) { this.marca.material.color = new Color(cor); }
+
+  dispose() {
+    this.marca.removeFromParent();
+    this.marca.geometry.dispose();
+    this.marca.material.dispose();
+  }
+}

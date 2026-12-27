@@ -23,6 +23,31 @@ Quem perde a leitura fica **com a guarda aberta** (anéis amarelos, a bey cambal
 - **Último minuto:** pancadas 1,5 vez mais fortes e fôlego mais rápido.
 - **Tipos:** a de defesa apara com mais folga, se recompõe antes e bate mais forte no contragolpe; a de ataque pune um pouco mais. Os atributos pesam menos do que antes, para a bey fraca bem jogada vencer.
 
+## Duelo das feras e modo supremo (D-204, D-205)
+
+Com as duas feras em campo há mais de 5 s, um choque forte pode prendê-las num duelo, melhor de três, de no máximo 6,5 s. Quem não escolhe joga com o jeito do tipo e perde quase todo empate.
+
+| Escolha | Botão | Vence | Jeito de |
+| --- | --- | --- | --- |
+| Ataque | ✕ | esquiva | ataque |
+| Defesa | ○ | ataque | defesa |
+| Esquiva | R1 ou L1 | defesa | resistência |
+
+A de equilíbrio leva meia vantagem em qualquer empate. O duelo não começa durante um ambiente, uma fusão enorme, um golpe ou uma disputa de força.
+
+O laço (vencer o duelo, ou sete jogadas boas com a fera em campo) abre o **modo supremo**:
+
+| Tipo | Dura | A versão dele |
+| --- | --- | --- |
+| Ataque | 10 s | bate 30% mais forte e quase atravessa a guarda |
+| Defesa | 13 s | a dona sente cerca de metade dos choques |
+| Resistência | 13 s | devolve giro à dona |
+| Equilíbrio | 11,5 s | anda e se refaz mais depressa |
+
+A mira segue a curva da bey e se prende 0,24 s depois de a marca aparecer: quem continua no mesmo círculo apanha, quem muda de rumo escapa.
+
+**Medição (12 partidas de CPU nível 4, 29 rodadas):** 15 duelos, 17 supremos, 40% dos golpes acertam e a dona venceu 12 das 17 rodadas. Equilíbrio entre as 11 beys: de 41% a 60% de vitórias. Galeon bem jogada contra Zeus mal jogada, em 120 partidas: 64% (antes, 70%, dentro da margem de erro).
+
 ## O que o golpe principal muda na arena (D-198)
 
 Com a fera em campo, o golpe principal abre um ambiente por 9 s (`src/sim/ambiente.js`). A borda da arena acende na cor do dono e apaga como relógio.

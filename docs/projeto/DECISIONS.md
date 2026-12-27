@@ -15,6 +15,22 @@ Formato:
 
 ---
 
+## D-205: modo supremo, a fera de corpo inteiro
+
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário; regras escolhidas pela IA na noite da D-202)
+- Contexto: "dar utilidade de uso para as feras bits aparecer sem a opção de espírito, como se fosse um ultimate mode".
+- Decisão: quem domina completa o laço com a fera, vencendo o duelo ou com sete jogadas boas (leitura, punição, crítico, contra-ataque) enquanto ela está em campo. Com o laço, L1 + R1 traz a fera sólida e enorme para dentro da arena, por 10 a 13 s, uma vez por rodada. Ela caça sozinha, com marca no chão antes de cada golpe; o jogador segue na bey e dá as ordens (atacar: o golpe sai com o dobro da força; defender: ela vem para perto). Cada tipo tem a sua versão. O outro responde saindo da marca, pulando, ou batendo na dona e nas patas, o que tira 1,6 s dela.
+- Consequências: `src/sim/suprema.js`, `src/render/feras-solidas.js`, testes em `tests/duelo.test.js`. Não gasta o golpe principal, que continua no mesmo botão sem o laço.
+
+## D-204: duelo das feras
+
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário; regras escolhidas pela IA na noite da D-202)
+- Contexto: "melhorar as feras bits brigando entre si". Em espírito, as duas se sobrepunham e a cabeça saía do quadro (O-53, O-55).
+- Decisão: com as duas feras em campo, um choque forte pode abrir um duelo de até três trocas, com no mínimo 38 s entre um e outro. As feras ficam sólidas, de lado para a câmera, a do jogador 1 sempre à esquerda. Em cada troca, cada um escolhe em segredo: a defesa segura o ataque, a esquiva contorna a defesa e o ataque pega a esquiva. No empate decide a força (giro, fôlego e o jeito do tipo). Quem perde é jogado longe, com 3,5% menos giro e 18 s menos de fera; quem vence completa o laço (D-205).
+- Consequências: `src/sim/duelo.js`, `duelo-painel.jsx`, e a CPU lê o que o outro costuma escolher, conforme o nível.
+
 ## D-203: feras com esqueleto e gestos próprios
 
 - Data: 2026-12-27

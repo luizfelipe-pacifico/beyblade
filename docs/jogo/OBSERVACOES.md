@@ -127,7 +127,7 @@ Teclado, P1. Fotos `j-80` a `j-95`. Quem jogou foi um roteiro simples, então o 
 | O-29 | baixa | visual | Na cena da derrota, a cabeça dos bladers altos fica cortada até eles se abaixarem | `t2-43`, `t3-77` | Enquadrar pela altura do blader | aberta: visto de novo com o Kai |
 | O-30 | baixa | visual | O anel do vencedor aparece, mas a oval do resultado cobre metade da bey dele | `t2-36`, `t3-71`, `t3-73` | Baixar a mira da câmera ou subir a oval | aberta |
 | O-31 | baixa | visual | "VENCEU NA FORÇA!" aparece grande quando quem venceu foi o oponente | `j-82` | Pôr o nome no título: "Max venceu na força!" | aberta |
-| O-32 | média | visual | "GAIA DRAGOON (STRATA DRAGOON)!" ocupa duas linhas e a largura toda da tela, bem na entrada da fera | `t4-99` | Só "GAIA DRAGOON!" na faixa | aberta |
+| O-32 | média | visual | "GAIA DRAGOON (STRATA DRAGOON)!" ocupa duas linhas e a largura toda da tela, bem na entrada da fera | `t4-99` | Só "GAIA DRAGOON!" na faixa | aberta: igual nas partidas 15 e 18, já com o código das 23:52 |
 | O-33 | média | estratégia | Quando as duas feras entram juntas, os especiais saem logo depois (1,4 s em um caso) e viram dois vídeos seguidos | `t4-99` a `t4-102` | Pedir alguns segundos de fera em campo antes do especial | aberta: nas 8 vezes medidas na rodada 2 o especial saiu de 1 a 6 s depois da fera (ver O-39) |
 | O-34 | baixa | visual | No placar da arena o Bryan tem cabelo lilás; o modelo 3D e o retrato têm cabelo cinza | `t4-98`, `t4-116` | Usar o mesmo retrato nos dois | aberta |
 
@@ -170,11 +170,11 @@ Os desenhos por segundo tiveram mediana de 60 nas partidas 5 e 6 (58 na 2ª roda
 
 | Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| O-35 | alta | erro | Na saída da arena a bey é um ponto no começo e logo some: sobra chão ou borda vazia até o "VENCE!" | 4 de 4 saídas: partida 5 (relógio 295), 6 (166), 7 (196), 8 (237) | Seguir a bey de perto por 1 s, em câmera lenta, e só então abrir até ela cair do lado de fora | **aberta depois da correção**: repetiu nas 4 saídas fotografadas da rodada 3; na última, já com o código das 23:27 (Ray × Kai, Arena Champions, relógio 357), a borda ocupa a tela e a bey é um ponto ao longe |
+| O-35 | alta | erro | Na saída da arena a bey é um ponto no começo e logo some: sobra chão ou borda vazia até o "VENCE!" | 4 de 4 saídas: partida 5 (relógio 295), 6 (166), 7 (196), 8 (237) | Seguir a bey de perto por 1 s, em câmera lenta, e só então abrir até ela cair do lado de fora | em parte: na partida 18 a câmera pega a bey caindo e o aro dela no chão; nas 15 e 16 só apareceram borda, neve e a perna do blader |
 | O-36 | alta | estratégia | O domínio devolveu parte do excesso: enche a barra tão rápido que a fera do Ray entrou aos 46 s e o primeiro poder saiu aos 5 s | partidas 7 e 8 na tabela acima, contra 149 e 156 s na 6 | O domínio dar fôlego e força, e pouca barra. Meta: 1ª fera depois de 90 s e 2 a 3 poderes por minuto somando os dois | em parte: na rodada 3 a 1ª fera veio de 84 a 98 s (59 s na primeira página), mas os poderes ainda somam de 5 a 8 por minuto |
 | O-37 | alta | estratégia | O excesso mudou de lugar: agora é a investida que sai sem parar, uma a cada 2,5 s de cada lado, e com mais avisos de manjado do que a metade das investidas em seis dos dez casos | linhas de investida e de manjado acima | Investida manjada custar mais fôlego, e a CPU, ao ser lida, trocar por guarda, volta ou espera de 3 a 4 s | aberta: igual na rodada 3, de 22 a 31 investidas por minuto de cada lado |
 | O-38 | média | visual | Ainda há dois avisos no mesmo lugar: a caixa escura (Em cheio, No vazio, Aparou, Choque) cobre a faixa amarela (Escudo quebrou, Pelas costas, Embalo cheio, nome da fera) | partida 6 (relógio 205), 7 (396), 5 (365: tapa "DRANZER!") | Uma fila só, com prioridade: fera, escudo, costas, embalo, choque. Aviso menor não entra com um maior na tela | quase feita: nas 4 últimas partidas da rodada 3 a medição não achou texto grande sobreposto; sobra a faixa da fera (ver O-46) |
-| O-39 | alta | estratégia | Quem chama a fera solta o especial logo em seguida, sempre: são dois vídeos ou cortes quase colados e nenhuma espera | de 1 a 6 s nas 8 vezes medidas | A CPU guardar o especial para a brecha ou para o fim da fera; ou o especial ficar mais forte quanto mais a fera luta antes | em parte: na rodada 3 o especial veio de 2 a 19 s depois da fera, com mediana de 6 s |
+| O-39 | alta | estratégia | Quem chama a fera solta o especial logo em seguida, sempre: são dois vídeos ou cortes quase colados e nenhuma espera | de 1 a 6 s nas 8 vezes medidas | A CPU guardar o especial para a brecha ou para o fim da fera; ou o especial ficar mais forte quanto mais a fera luta antes | aberta: na rodada 4 o golpe principal veio de 1 a 8 s depois da fera, em 10 casos, com mediana de 4,5 s |
 | O-40 | média | estratégia | Sem fera e com 1 poder por minuto, os primeiros 150 s da partida 6 ficaram parecidos: volta, choque, "Em cheio", volta | 1 poder em 150 s, dos dois lados juntos | Não voltar aos poderes: variar o choque comum (ver "Para exagerar"). O ponto certo está entre a partida 6 e a 7 | aberta |
 | O-41 | média | visual | Na arena vermelha o fogo da Dranzer e o anel vermelho do P1 quase somem no piso; na verde, a Draciel verde também | partida 6 (relógio 418 e 322), 7 (460) | Escurecer o piso em volta do poder e dar contorno claro ao anel e à bey | aberta: de novo na Arena Champions, com o anel do P1 |
 | O-42 | média | visual | A entrada da fera não mostra a fera: só um brilho sobre a bey, as pernas transparentes ao fundo e a faixa amarela | partida 6 (relógio 331), 5 (365) | Um corte curto de baixo para cima, da bey até a cabeça da fera, e depois voltar para perto | em parte: agora a câmera abre e o céu rasga ou a água sobe (D-196); falta o rosto da fera (ver O-46) |
@@ -243,13 +243,13 @@ Os números de giro são de um caso cada (dois na Tempestade) e incluem choques 
 
 | Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| O-44 | alta | erro | O aviso do ambiente fica escondido atrás do vídeo: quem joga nunca lê o que mudou nem como responder | 6 de 6 casos: texto some 4,2 a 4,3 s antes de o vídeo acabar | Mostrar ao voltar para a luta, com a resposta (`sai`) para quem sofre: "Não pare de correr!" | aberta |
+| O-44 | alta | erro | O aviso do ambiente fica escondido atrás do vídeo: quem joga nunca lê o que mudou nem como responder | 6 de 6 casos: texto some 4,2 a 4,3 s antes de o vídeo acabar | Mostrar ao voltar para a luta, com a resposta (`sai`) para quem sofre: "Não pare de correr!" | **feita**: na partida 17 o aviso aparece ao voltar do vídeo e fica cerca de 2,5 s, com a resposta ("Lee: mudar de lugar antes do trovão") |
 | O-45 | alta | visual | Não há sinal de que o ambiente está ativo, de quem é e quando acaba | partidas 10 a 13 | A borda da arena acende na cor do dono e apaga em volta, como relógio de 9 s. Ícone pequeno no painel de quem sofre | aberta |
-| O-46 | alta | visual | O nome cobre o melhor quadro: "DRAGOON!" tapa o rasgo no céu, e a faixa do golpe ("GALAXY STORM!", "BLAZING GIGS!", "STROBLITZ ATTACK!") atravessa o funil de lado a lado | 9 (relógio 355 e 350), 11 (389), 12 (388) | Nome embaixo, no terço inferior, menor e por 1 s, ou só depois do primeiro impacto | aberta |
+| O-46 | alta | visual | O nome cobre o melhor quadro: "DRAGOON!" tapa o rasgo no céu, e a faixa do golpe ("GALAXY STORM!", "BLAZING GIGS!", "STROBLITZ ATTACK!") atravessa o funil de lado a lado | 9 (relógio 355 e 350), 11 (389), 12 (388) | Nome embaixo, no terço inferior, menor e por 1 s, ou só depois do primeiro impacto | em parte: o nome do golpe principal foi para o terço de baixo e ficou bom; o nome da fera e o da fusão enorme seguem em cima da cena |
 | O-47 | alta | visual | No ambiente da Dragoon a câmera volta aberta e as beys quase somem | 10 (relógio 387 a 382) | Voltar para perto em até 1 s depois do funil, e baixar o brilho na bey dona | aberta |
-| O-48 | média | estratégia | A Tempestade não acerta ninguém: o raio só pega quem anda devagar, e a CPU nunca para | 9 raios, 0 acertos na partida 13 | Raio marcado no piso onde o outro vai estar, com 0,6 s para mudar de rumo (o código mudou às 23:28: conferir) | aberta |
-| O-49 | média | visual | A parede de fogo da Dranzer parece madeira ou panqueca: faixas lisas, sem língua de fogo nem brilho | 11 (relógio 389 e 386) | Bordas rasgadas subindo, miolo claro, fumaça escura no topo, e o piso com rachaduras acesas | aberta |
-| O-50 | média | estratégia | Todas as 4 rodadas inteiras acabaram fora, e o Ray caiu com 71% de giro aos 69 s, antes de qualquer fera | tabela de medidas, e mais as 2 da partida 14; com a rodada 2, 10 de 11 | Acima de 50% de giro, a borda devolver a bey tonta em vez de deixar sair, salvo golpe principal | aberta |
+| O-48 | média | estratégia | A Tempestade não acerta ninguém: o raio só pega quem anda devagar, e a CPU nunca para | 9 raios, 0 acertos na partida 13 | Raio marcado no piso onde o outro vai estar, com 0,6 s para mudar de rumo (o código mudou às 23:28: conferir) | sem prova: na rodada 4 houve Tempestade na partida 17, mas a medição não separou o raio dos outros golpes |
+| O-49 | média | visual | A parede de fogo da Dranzer parece madeira ou panqueca: faixas lisas, sem língua de fogo nem brilho | 11 (relógio 389 e 386) | Bordas rasgadas subindo, miolo claro, fumaça escura no topo, e o piso com rachaduras acesas | não vista na rodada 4 (não houve Dranzer) |
+| O-50 | média | estratégia | Todas as 4 rodadas inteiras acabaram fora, e o Ray caiu com 71% de giro aos 69 s, antes de qualquer fera | tabela de medidas, e mais as 2 da partida 14; com a rodada 2, 10 de 11 | Acima de 50% de giro, a borda devolver a bey tonta em vez de deixar sair, salvo golpe principal | aberta: na rodada 4, 3 de 3 rodadas inteiras acabaram fora, e o Daichi caiu na frente, com 0,63 × 0,50 |
 | O-51 | média | estratégia | O Bryan, na frente (0,60 × 0,55), esquivou para fora da arena sozinho durante a Era do gelo | partida 12: esquiva 3 quadros antes da saída | A CPU não esquivar na direção da borda, ainda mais no gelo | aberta |
 | O-52 | baixa | visual | Uma bey fica embaixo do painel ou do relógio quando se afasta | 9 (relógio 472, Dragoon sob o painel do Tyson; 403, sob o relógio) | A câmera tratar a faixa de cima como fora do quadro | aberta |
 
@@ -261,3 +261,89 @@ Os números de giro são de um caso cada (dois na Tempestade) e incluem choques 
 4. **Fim do ambiente com estouro.** Aos 9 s o céu fecha, a água escoa pela borda ou o gelo se quebra de uma vez, com 1 s de silêncio antes de a luta voltar.
 5. **O outro blader reage.** Tyson segura o boné no vento, Kai cobre o rosto do raio, Bryan escorrega no gelo.
 6. **Ambiente contra ambiente.** Quando um engole o outro (a regra já existe), as duas paredes se chocam no meio antes de uma vencer.
+
+## Rodada de observação 4 (2026-12-26, 23h39, a 2026-12-27, 0h03)
+
+Mesmo jeito de medir, `auto=1`, nível 4. Foco: fera longa, misturas e fusão enorme (D-201) e o corpo das feras. O corpo com ossos (D-203) entrou às 23:52: as partidas 15 a 17 são de antes, a 18 é de depois. Entre partidas a aba fica em `/icon-512.png`, porque a extensão do Chrome não aceita `about:blank`.
+
+| Partida | Quem | Arena | Fim |
+| --- | --- | --- | --- |
+| 15 | Daichi × Brooklyn | Torres da China | 1ª rodada: Daichi fora aos 142 s, com 0,63 × 0,50 |
+| 16 | Lee × Robert | Lago Baikal | 1ª rodada: Lee fora aos 124 s, com 0,22 × 0,64; 2ª não assistida até o fim |
+| 17 | Ray × Lee | Praia de treino | 1ª rodada passou de 216 s, não assistida até o fim |
+| 18 | Daichi × Robert | Arena Champions | 1ª rodada: Robert fora aos 151 s, com 0,47 × 0,16 |
+
+### Medidas
+
+| Medida | Resultado |
+| --- | --- |
+| 1ª fera da rodada | de 52 a 78 s, em 5 rodadas (a meta da O-36 é depois de 90 s) |
+| Tempo da fera em campo | de 62 a 70 s nas 6 que terminaram, e não 90 s: cada poder gasta 4 s dela |
+| Rodada com alguma fera em campo | de 57 a 62% nas partidas medidas |
+| Da fera ao golpe principal | de 1 a 8 s, mediana de 4,5 s, em 10 casos |
+| Poderes por minuto, cada lado | de 1,9 a 4,4 |
+| Misturas pequenas | de 10 a 13 por minuto |
+| Fusões enormes | 9, em 4 partidas |
+| Giro perdido nos 9 s depois da fusão enorme | os dois lados perderam nas 9; média de 8 pontos no P1 e 5 no P2 |
+| Saídas da arena | 1 por rodada: 3 de 3 rodadas acabaram assim |
+
+O giro perdido depois da fusão inclui as batidas comuns do mesmo intervalo. Mostra que ninguém sai ileso, não quanto a fusão tira sozinha.
+
+### Respostas às quatro perguntas
+
+1. **Misturas pequenas:** não poluem, mas quase não se veem. A "Fenda" é uma mancha marrom em piso bege; no gelo, "Penas negras" é um risco lilás claro. Somem em menos de 1 s e não têm nome, então não ensinam nada.
+2. **Fusão enorme:** entende-se que algo grande aconteceu, e a frase ajuda. Não se entende que é a soma dos dois: a tela fica de uma cor só (roxa na 16 e no começo da 18, verde na 17). Na 17 vieram vídeo, fusão e outro vídeo em 4,3 s de luta.
+3. **Fera longa:** cansa quando as duas estão em campo. De perto, vira um véu de cor com pernas transparentes em cima das beys. Com uma só, funciona.
+4. **Saídas:** uma por rodada, sempre a que decide.
+
+### O corpo das feras
+
+Antes dos ossos, nas partidas 16 e 17, Driger e Galeon ficaram de 75 a 86% do tempo sem golpe nem rugido, só flutuando. Asas só batiam no rasante, e a tomada de fôlego antes do rugido nunca era usada na luta. Depois, na partida 18, só 2 a 3% parado. Sobrou o contrário: correm em 96% do tempo, então o movimento não tem pausa nem contraste.
+
+O maior problema agora é a câmera. Na partida 18 a cabeça da fera esteve no quadro em 42% do tempo (Gaia Dragoon) e 36% (Griffolyon), e só 4 de cada 10 golpes tiveram a cabeça na tela. E, quando a câmera abre, a fera é menor que o tronco de um blader.
+
+Visto na folha de `/design-system/feras-movimento`, em quadros parados e de lado; falta ver cada uma em luta, menos Gaia Dragoon e Griffolyon.
+
+| Fera | O que já se mexe bem | O que ainda parece duro | Melhor momento de cada movimento |
+| --- | --- | --- | --- |
+| Driger | Galope, bote com salto, cauda | As asas douradas não mexem em nada; guarda e apanhar quase não se notam | Galope na investida; bote no Smash; rugido ao entrar e ao vencer uma disputa |
+| Galeon | Galope, bote alto | A juba vai em bloco; guarda e apanhar somem | Agacha enquanto carrega; bote no choque forte; rugido com a juba aberta ao encher o embalo |
+| Wolborg | Uivo para o céu, bote longo, patas | Asas de cristal paradas; guarda pequena | Uivo ao criar o gelo; bote no contra-ataque; anda baixo enquanto espera |
+| Zeus | Empina, abre as asas, galopa: o mais vivo | Apanhar é fraco | Empina na chegada; patas da frente no Smash; asas fechadas na guarda |
+| Dragoon | Cauda em volta do corpo, soco aberto | Pernas plantadas no chão; o rugido quase só mexe os braços | Cauda quando bate pelas costas; soco no choque; corpo em onda ao correr |
+| Gaia Dragoon | Asas abertas no soco, giro de cauda | Pernas penduradas; o rugido fecha o corpo em vez de abrir | Cauda na borda; pisão ao criar o Terremoto; asas à frente na guarda |
+| Draciel | Soco e bote com o braço | Tronco e casco em bloco; na guarda não se vê a cabeça entrar no casco | Entrar no casco na guarda; sair com soco no contra-ataque; pisão no centro |
+| Dranzer | Rasante com garras, chute no ar, asas | Apanhar é fraco; rugido parecido com a parada | Rasante na investida; asas batendo forte ao acelerar; mergulho no golpe principal |
+| Black Dranzer | O mesmo da Dranzer | Os gestos são iguais aos da Dranzer: falta personalidade | Plana sem bater asas e ataca de repente, só com as garras |
+| Falborg | Rasante, chute, asas que envolvem o corpo | Apanhar é fraco | Rasante cruzando a arena na investida; asas fechadas na guarda |
+| Griffolyon | Rasante, patada com asas abertas, casulo de asas | Apanhar é fraco | Casulo no Escudo de plumas; patada no choque; rasante ao fugir da borda |
+
+### Demandas
+
+| Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
+| --- | --- | --- | --- | --- | --- | --- |
+| O-53 | alta | visual | A fera se mexe, mas a câmera mostra só as pernas: o melhor golpe dela acontece fora do quadro | partida 18: cabeça na tela em 36 a 42% do tempo e em 4 de cada 10 golpes; 17 (relógio 359), 18 (392) | No golpe de fera em choque forte, corte de 0,6 a 0,8 s de lado e baixo, com as duas inteiras. No resto, fera menor e atrás da bey | feita no duelo e no supremo (D-204, D-205); no resto da luta, aberta |
+| O-54 | alta | visual | Quando a câmera abre, a fera é menor que o tronco de um blader e some dentro do funil | 16 (427 e 402), 17 (413), 18 (410, 409 e 399) | Na chegada e no golpe principal, fera com 2 a 3 vezes a altura do blader | aberta |
+| O-55 | alta | visual | As duas feras não brigam entre si: cada uma bate olhando para a frente, e de perto viram duas cores transparentes misturadas | 17 (362 e 359), 18 (392) | Golpe em par: uma ataca e a outra apara, desvia ou cai para trás. Na disputa de força, se agarram. Contorno mais firme em quem ataca | feita (D-204) |
+| O-56 | alta | estratégia | Vídeo, fusão enorme e outro vídeo saem quase juntos | 17: golpe do Ray, fusão 3,4 s depois e golpe do Lee 0,9 s depois dela | Depois de uma fusão enorme, 8 a 10 s sem golpe principal. Quem já viu o vídeo na rodada vê a versão curta | em parte: a CPU espera 8 s com a fera; falta o intervalo depois da fusão |
+| O-57 | média | visual | A fusão enorme tem uma cor só: não se vê o elemento de cada um | 16 (369), 17 (376), 18 (395) | Metade da arena de cada cor por 0,5 s, as duas ondas se chocam no meio e só então nasce a mistura | aberta |
+| O-58 | média | visual | As misturas pequenas não se notam e não dizem o que fizeram | 15 (1ª batida), 16 (472 e 455) | Menos e mais claras: só em choque forte, com contorno e um sinal curto na bey atingida. Em batida fraca, só faísca de duas cores | aberta |
+| O-59 | média | visual | A fera corre o tempo todo, então correr não quer dizer nada | partida 18: 96 e 97% do tempo | Correr só na investida e na aceleração. Fora disso, andar baixo, rondar e encarar | feita |
+| O-60 | média | visual | Apanhar quase não se nota em nenhuma fera | folha de movimento, linha "Apanha" | Corpo inteiro para trás, cabeça virada pelo golpe, 0,3 s de pausa e volta. Mais forte em choque forte | feita: o dobro do movimento; conferir |
+| O-61 | média | estratégia | A fera fica cerca de 65 s, e não 90 s, porque cada poder gasta 4 s dela | 6 de 6 feras, de 62 a 70 s | Decidir: ou é a regra e a tela avisa o gasto, ou o poder com fera custa outra coisa. Pela vista cansada, eu manteria perto de 60 s | aberta |
+| O-62 | baixa | visual | Asas do Driger e do Wolborg paradas em todos os gestos | folha de movimento | Tremer com a corrida e abrir no rugido | aberta |
+
+### Para exagerar
+
+1. **Duelo das feras na disputa de força.** As beys travam, a câmera sobe, e as duas feras se agarram acima delas. Quem vence joga a outra no chão, e a arena treme.
+2. **Rugido que empurra o ar.** No embalo cheio, Driger ou Galeon ruge, e uma onda joga poeira, água ou neve para fora, balançando o cabelo do outro blader.
+3. **Bote por cima da arena.** No Smash, a fera salta de um lado ao outro, enorme, com meio segundo em câmera lenta, e cai em cima da rival.
+4. **Fusão com as duas bocas abertas.** As feras soltam o elemento uma na outra, os jatos se encontram no meio, e do encontro nasce a fusão.
+5. **A fera sente a derrota.** Na saída da arena, ela tenta segurar a bey com a pata ou a garra, não alcança e se desfaz em luz.
+
+### O que funcionou
+
+- O aviso do ambiente com a resposta certa, depois do vídeo.
+- O nome do golpe principal no terço de baixo ("KING OF DARKNESS!", "GATLING CLAW!").
+- A chegada do Griffolyon, com o céu rasgado, e o corpo novo das feras.
+- A queda da bey na partida 18.

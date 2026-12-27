@@ -10,6 +10,7 @@ import { useAjustes } from '@/hooks/use-ajustes';
 import { arsenalDaFera } from '@/content/arsenal';
 import { passosFeitos } from '@/sim/comandos';
 import { Girando } from './carregando';
+import { DueloPainel } from './duelo-painel';
 import { Sequencia } from './lista-golpes';
 import { ControlHint } from './pad-glyph';
 import { IconeGiro, IconeTipo, NOME_DO_TIPO } from './tipo-bey';
@@ -35,6 +36,7 @@ export function PainelDaBatalha({ personagens, hud, modo, etapa, aparelhos, sozi
       {personagens.map((p, i) => <Fera key={i} i={i} p={p} b={hud?.beys[i]} semFera={hud?.feras === false} humano={i === 0 || !sozinho} aparelho={aparelhos?.[i]} />)}
       {lancando?.etapa === 'escolha' ? <Escolha l={lancando} personagens={personagens} sozinho={sozinho} /> : null}
       {hud?.phase === 'battle' ? personagens.map((p, i) => (i && sozinho ? null : <Folha key={i} i={i} p={p} b={hud.beys[i]} teclado={aparelhos?.[i] !== 'controle' && !comControle(i)} fixo={fixo?.slot === i ? fixo.nome : null} />)) : null}
+      <DueloPainel d={hud?.duelo} personagens={personagens} sozinho={sozinho} aparelhos={aparelhos} />
       {treino ? <DadosDoTreino {...treino} aberta={hud?.beys[1].aberta ?? 0} d={hud?.treinando} /> : null}
       {combo ? <p key={combo.id} className="combo" data-p={combo.slot + 1} role="status">{combo.n}<small>golpes no combo</small></p> : null}
       {hud?.phase === 'battle' && dicas ? <Comandos aparelho={sozinho ? aparelhos?.[0] : null} sozinho={sozinho} /> : null}
@@ -139,11 +141,12 @@ function Barra({ nome, valor, tipo }) {
 // Botão redondo da fera: enche até ela poder sair; com ela fora, vira o ataque especial.
 function Fera({ i, p, b, humano, aparelho, semFera }) {
   const fora = b?.fera > 0;
-  const pronto = fora ? !b.superUsado : (b?.special ?? 0) >= 1;
-  const v = fora ? b.fera / b.feraTotal : (b?.special ?? 0);
-  const texto = fora ? (b.superUsado ? 'Fera em campo' : nomeDoGolpe(p.especial)) : pronto ? 'Fera bit pronta' : semFera ? 'Só técnicas' : 'Fera bit';
+  const suprema = fora && Boolean(b.laco || b.suprema); // o laço abre o modo supremo (D-205)
+  const pronto = b?.laco || (fora ? !b.superUsado : (b?.special ?? 0) >= 1);
+  const v = b?.suprema ? b.suprema : fora ? b.fera / b.feraTotal : (b?.special ?? 0);
+  const texto = b?.suprema ? 'Modo supremo!' : b?.laco ? 'Supremo pronto' : fora ? (b.superUsado ? 'Fera em campo' : nomeDoGolpe(p.especial)) : pronto ? 'Fera bit pronta' : semFera ? 'Só técnicas' : 'Fera bit';
   return (
-    <div className="hud-fera" data-p={i + 1} data-pronto={pronto} data-fora={fora}>
+    <div className="hud-fera" data-p={i + 1} data-pronto={pronto} data-fora={fora} data-suprema={suprema}>
       <span className="hud-anel" style={{ '--v': v }}>
         {fora ? <Chamas /> : null}
         {p.feraSlug ? <Imagem src={cardFera(p.feraSlug)} reserva={feraArte(p.feraSlug, 'emblema')} /> : null}

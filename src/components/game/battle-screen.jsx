@@ -1,5 +1,6 @@
 'use client';
 
+import { DUELO } from '@/sim/duelo';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { cn } from 'cn';
@@ -76,6 +77,8 @@ function hudSnapshot(state) {
       fera: b.effects.find((e) => e.fx === 'fera')?.t ?? 0,
       feraTotal: FERA.seconds,
       superUsado: b.superUsed,
+      laco: Boolean(b.laco),
+      suprema: state.suprema?.slot === b.slot ? state.suprema.t / state.suprema.total : 0,
       escudo: b.shield,
       escudoQuebrado: b.shieldBroken,
       folego: b.folego,
@@ -87,6 +90,7 @@ function hudSnapshot(state) {
       motivos: golpesDe(state, b).map((g) => impedimento(b, g)),
       arsenal: { espera: Math.ceil(b.arsenalEspera), motivo: impedeArsenal(b) },
     })),
+    duelo: state.duelo ? { etapa: state.duelo.etapa, resta: state.duelo.etapa === 'escolhe' ? Math.max(0, 1 - state.duelo.t / DUELO.escolhe) : 1, placar: [...state.duelo.placar], prontos: state.duelo.escolhas.map(Boolean), fez: state.duelo.fez, ponto: state.duelo.ponto } : null,
     lancamento: launchView(state),
     restante: state.phase === 'battle' ? Math.max(0, Math.ceil(state.partida.segundos - state.phaseTicks * DT)) : state.phase === 'launch' ? state.partida.segundos : null,
   };
@@ -415,6 +419,45 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           sons.play('lancamento', 0.7);
           input.rumble(e.slot, 0.7, 0.7, 250);
           mostrar('Engine Gear!', `${elenco[e.slot].bey} inverte o sentido`, 1100);
+          break;
+        case 'dueloComeca': // as feras se pegam no meio da arena (D-204)
+          sons.play('choqueForte', 1);
+          sons.play('invocacao0', 0.7);
+          vibrar(0.8, 350);
+          break;
+        case 'dueloPronto':
+          input.rumble(e.slot, 0.3, 0.3, 60);
+          break;
+        case 'dueloTroca':
+          sons.play('choqueForte', 1);
+          vibrar(0.6, 160);
+          break;
+        case 'dueloFim':
+          sons.play('choqueForte', 1);
+          if (e.slot === null) { mostrar('Empate de feras!', 'Nenhuma cedeu', 1500); break; }
+          input.rumble(1 - e.slot, 1, 1, 450);
+          mostrar('Venceu o duelo!', `${elenco[e.slot].nome}: laço completo, o modo supremo está pronto`, 2200);
+          break;
+        case 'laco':
+          sons.play(`invocacao${e.slot}`, 0.6);
+          input.rumble(e.slot, 0.5, 0.8, 250);
+          break;
+        case 'suprema': // a fera de corpo inteiro (D-205)
+          sons.play(`invocacao${e.slot}`);
+          sons.play(`especial${e.slot}`);
+          vibrar(1, 500);
+          mostrar(`${FERAS_3D[elenco[e.slot].feraSlug]?.nome ?? 'Fera'} suprema!`, `${e.faz}. ${elenco[1 - e.slot].nome}: saia da marca ou bata na bey`, 2800);
+          break;
+        case 'supremaArma':
+          input.rumble(1 - e.slot, 0.5, 0.2, 200);
+          break;
+        case 'supremaBate':
+          sons.play('choqueForte', 1);
+          vibrar(e.pegou ? 1 : 0.5, e.pegou ? 350 : 160);
+          break;
+        case 'supremaSente':
+          sons.play('choqueForte', 0.7);
+          mostrar('A fera sentiu!', e.patas ? 'Golpe nas patas' : 'Golpe na bey dela', 1000);
           break;
         case 'ambienteAviso': // a arena mudou de dono: o que fazer (D-198, O-44)
           mostrar(`${e.nome}!`, `${elenco[1 - e.slot].nome}: ${e.sai.charAt(0).toLowerCase()}${e.sai.slice(1)}`, 2300);
