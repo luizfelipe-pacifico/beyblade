@@ -80,6 +80,7 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ✅ Inclinação, golpe por trás, montar na outra e borracha (D-151); voo de fogo da Dranzer (D-152); feras que batem junto (D-153); disputa de força (D-154); traçado livre do lançamento (D-155); técnica do acelerador das 11 feras e dano de queda (D-156)
 - ✅ Regras da partida antes da luta (D-162), três beys por jogador (D-163) e treino com boneco que age, grava e mede (D-164)
 - ✅ Título, menu, regras e resultado em 3D, com a cena do fim da partida (D-165)
+- ✅ Arenas 35% maiores, com as beys e os personagens no tamanho real (D-185)
 - 🔜 Ataques especiais como no anime, na ordem de `docs/referencias/ATAQUES_NO_ANIME.md` (D-180); a pesquisa está pronta
 - ⏳ Elementos que reagem entre si e com as beys (D-157)
 - ✅ Telas com os elementos padrão dos jogos de Bakuten: olhos na contagem, anel, placa de título, locutor, triângulo de tipos e vencedor na oval (D-146)

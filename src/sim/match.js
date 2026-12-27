@@ -16,7 +16,7 @@ import { POSTURA, donaDoCentro, montar, passoDaPostura, pegaBorracha, pelasCosta
 import { comecarDisputa, passoDaDisputa, podeDisputar } from './disputa.js';
 import { LAUNCH, createLaunch, stepChoice } from './launch.js';
 import {
-  ARENA_RADIUS,
+  ARENA_RADIUS, ESCALA_ARENA,
   BANK, CORRIDA, RECUPERA,
   ESCOLA,
   TURBO,
@@ -72,7 +72,7 @@ function makeBey(def, slot) {
     vx: 0,
     vy: 0,
     angle: 0,
-    r: (def.medidas?.diametro_mm ?? 46) / 2,
+    r: (def.medidas?.diametro_mm ?? 46) / 2 / ESCALA_ARENA,
     mass: def.medidas?.peso_g ?? 38,
     // A ficha pode trazer uma observação depois do sentido: vale a primeira palavra.
     dir: /^esquerda/.test(def.rotacao ?? '') ? -1 : 1,

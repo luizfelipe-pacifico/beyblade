@@ -1,8 +1,9 @@
 // The special moves drawn in the arena (D-143): tornado, wave, field, shots, dome, claws, comet and the mark of the dive.
 // Reads bey.golpe of the simulation and never changes it. Meters; what lies on the floor follows the curve of the dish.
 import { AdditiveBlending, Color, ConeGeometry, CylinderGeometry, DoubleSide, Group, InstancedMesh, Mesh, NormalBlending, Object3D, PlaneGeometry, RingGeometry, ShaderMaterial, SphereGeometry, Vector3 } from 'three';
+import { MM } from '../content/arenas-3d.js';
+import { ESCALA_ARENA as E } from '../sim/constants.js';
 
-const MM = 0.001;
 // Element of each beast: 0 wind, 1 fire, 2 lightning, 3 water, 4 ice, 5 earth, 6 darkness.
 export const ELEMENTO = { dragoon: 0, falborg: 0, griffolyon: 0, dranzer: 1, 'black-dranzer': 6, driger: 2, galeon: 2, draciel: 3, wolborg: 4, 'gaia-dragoon': 5, zeus: 6 };
 
@@ -126,11 +127,11 @@ export class Golpes3D {
       const tornado = this.nivel(l, 'tornado', gira ? 1 : 0, dt, 6);
       const nucleo = this.nivel(l, 'nucleo', gira ? 0.6 : 0, dt, 8);
       if (gira) l.raioTornado = e.raio * MM;
-      const R = (l.raioTornado ?? 0.3) * (0.35 + 0.65 * (l.nivel.tornado ?? 0));
+      const R = (l.raioTornado ?? 0.3 * E) * (0.35 + 0.65 * (l.nivel.tornado ?? 0));
       tornado.position.copy(pos);
-      tornado.scale.set(R * 0.82, 0.46 * k, R * 0.82);
+      tornado.scale.set(R * 0.82, 0.46 * E * k, R * 0.82);
       nucleo.position.copy(pos);
-      nucleo.scale.set(R * 0.4, 0.38 * k, R * 0.4);
+      nucleo.scale.set(R * 0.4, 0.38 * E * k, R * 0.4);
 
       const onda = forma === 'onda' && e.foi;
       const campo = forma === 'campo' || gira;
@@ -138,14 +139,14 @@ export class Golpes3D {
       if (onda || campo) {
         const centro = forma === 'campo' && e.alvo !== 'si' ? (e.alvo === 'arena' ? this.v.set(0, 0, 0) : pes[o]) : pos;
         disco.position.set(centro.x, 0, centro.z);
-        disco.scale.setScalar(forma === 'campo' && e.alvo === 'arena' ? 0.8 : e.raio * MM * (forma === 'campo' && e.alvo === 'oponente' ? 0.5 : 1));
+        disco.scale.setScalar(forma === 'campo' && e.alvo === 'arena' ? 0.8 * E : e.raio * MM * (forma === 'campo' && e.alvo === 'oponente' ? 0.5 : 1));
       } else if (e) { disco.position.set(pos.x, 0, pos.z); disco.scale.setScalar(0.13); }
       disco.material.uniforms.frente.value = onda ? Math.min(1, (e.t - 0.22) / 0.4) : -1;
 
       const alvo = this.nivel(l, 'alvo', forma === 'mergulho' ? 1 : 0, dt, 14);
       if (forma === 'mergulho') {
         alvo.position.set(pes[o].x, 0, pes[o].z);
-        alvo.scale.setScalar(0.07 + 0.09 * Math.max(0, 1 - e.t / e.dura));
+        alvo.scale.setScalar(E * (0.07 + 0.09 * Math.max(0, 1 - e.t / e.dura)));
       }
 
       const redoma = this.nivel(l, 'redoma', forma === 'muralha' ? 1 : forma === 'aura' ? 0.9 : 0, dt);

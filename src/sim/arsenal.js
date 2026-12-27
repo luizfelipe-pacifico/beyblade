@@ -14,7 +14,7 @@ export const REGRA = {
   espera: 4.5, // s entre um poder e outro
   repete: 1, // s até a mesma peça machucar de novo a mesma bey
   // Peso do arsenal por fera, medido em 10 rodadas de todas contra todas (docs/jogo/ESTRATEGIA.md).
-  peso: { draciel: 1.9, dranzer: 2, griffolyon: 2.7, dragoon: 3.2, galeon: 1.9, wolborg: 0.6, falborg: 0.8, driger: 0.5, 'gaia-dragoon': 0.6, 'black-dranzer': 0.55 },
+  peso: { draciel: 2, dranzer: 2, griffolyon: 2.7, dragoon: 3.2, galeon: 1.9, wolborg: 0.6, falborg: 0.8, driger: 0.5, 'gaia-dragoon': 0.6, 'black-dranzer': 0.55 },
   // Sem a fera o poder sai, menor, mais fraco e mais raro; ela é que o deixa enorme (D-182).
   semFera: { dano: 0.6, tamanho: 0.7, espera: 7 },
   chefe: { dano: 0.62, espera: 8, folego: 0.2 }, // Zeus: maior e mais caro (D-178)

@@ -2,8 +2,8 @@
 // arena, a wall of it on the rim and a burst at each hit. Reads the simulation and never changes it. Meters.
 // Everything uses normal blending with a dark edge: on the pale dishes, added light disappears.
 import { BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, DodecahedronGeometry, DoubleSide, Group, InstancedMesh, Mesh, MeshStandardMaterial, NormalBlending, Object3D, PlaneGeometry, Points, RingGeometry, ShaderMaterial, SphereGeometry, Vector3 } from 'three';
+import { MM } from '../content/arenas-3d.js';
 
-const MM = 0.001;
 // code of the drawing, dark, middle and light colours.
 export const TINTAS = {
   vento: [0, '#2b86b8', '#a5e2fa', '#ffffff'], tornado: [0, '#2b86b8', '#a5e2fa', '#ffffff'], fogo: [1, '#b30d00', '#ff6412', '#ffe680'],
@@ -175,7 +175,7 @@ export class Arsenal3D {
   evento(e) {
     const [x, z] = [e.x * MM, e.y * MM];
     if (e.type === 'arsenalAcerta') this.explodir(e.des ?? 'vento', x, z, 0.5 + e.forca, 0.11);
-    else if (e.type === 'pecaNasce' && e.tipo === 'golpe') this.explodir(e.des, x, z, Math.min(1.6, 0.5 + e.r / 260), Math.min(0.34, e.r * MM));
+    else if (e.type === 'pecaNasce' && e.tipo === 'golpe') this.explodir(e.des, x, z, Math.min(1.6, 0.5 + e.r / 260), Math.min(0.46, e.r * MM));
     else if (e.type === 'quebrou' || e.type === 'sumiu' || e.type === 'surgiu') this.explodir(e.des ?? e.dono ?? 'vento', x, z, 0.8, 0.08);
   }
 
@@ -200,7 +200,7 @@ export class Arsenal3D {
       const falta = -c.t;
       if (falta > c.prep) return;
       const a = this.usar('alvo', tinta, 1 - falta / c.prep);
-      if (a) { a.position.set(x, 0, z); a.scale.setScalar(m.anel ? 0.13 : Math.min(r, m.dentro ? r : 0.6)); }
+      if (a) { a.position.set(x, 0, z); a.scale.setScalar(m.anel ? 0.13 : Math.min(r, m.dentro ? r : 0.8)); }
       if (m.des === 'raio-gigante' && falta < 0.3) this.raio3d(m.des, x, z, 1.6, 0.16, camera, 0.4);
       return;
     }

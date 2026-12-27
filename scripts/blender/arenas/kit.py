@@ -4,6 +4,7 @@ import math
 import bmesh
 import bpy
 import numpy as np
+import base
 from mathutils import Matrix, Vector, noise
 
 
@@ -219,6 +220,7 @@ class Cena:
         self.raiz = bpy.data.objects.new(slug, None)
         bpy.context.collection.objects.link(self.raiz)
         self.caminhos = {}
+        self.prato = None  # height of the stadium while its own parts are made: they grow with it (D-185)
 
     def mat(self, nome, cor='#ffffff', img=None, metros=1, rug=.9, metal=0, alfa=1, brilho=0, dupla=True):
         """`metros`: size of one repeat of the image. `brilho` lights by itself. The names ceu*, tela* and recorte* tell the render what to do."""
@@ -259,6 +261,9 @@ class Cena:
 
     def faces(self, mat, pontos, faces, uvs=None):
         bm = self.malha(mat)
+        if self.prato is not None:
+            e, z0 = base.ESCALA, self.prato
+            pontos = [(x * e, y * e, z0 + (z - z0) * e) for x, y, z in pontos]
         v = [bm.verts.new(p) for p in pontos]
         uv, feito = bm.loops.layers.uv['UVMap'], bm.faces.layers.int['feito']
         for f in faces:
@@ -417,9 +422,15 @@ class Cena:
                 self.bloco(mat, min(a, b), max(a, b), -larg, larg, 0, h * (n - i) / (n + 1))
         return x + passo * (n + .5)
 
+    def estadio(self, mats, z=0, **k):
+        """The stadium. What comes after it, until the scoreboard or the bladers, is written in the measures of the app and grows with it."""
+        base.montar(self.raiz, mats, z=z, **k)
+        self.prato = z
+
     def placar(self, centro, larg, moldura=None, pes=None, tomba=0):
         """The scoreboard (D-132): its own object, facing the camera, always 2.2 wide to 1 high; the game draws names and points on it.
         `moldura`: material of the frame. `pes`: height of the ground, for the one that stands on legs. `tomba`: leans over, in degrees."""
+        self.prato = None
         alt = larg / 2.2
         if 'tela_placar' not in bpy.data.materials:
             y = np.arange(64)[:, None, None]
@@ -447,8 +458,9 @@ class Cena:
                 self.bloco(moldura, x - .05, x + .05, y - .35, y + .35, pes, pes + .05)
 
     # ---------- bladers ----------
-    def bladers(self, entrada=6, x=1.6, piso=0, pontos=None):
+    def bladers(self, entrada=6, x=1.9, piso=0, pontos=None):
         """Marks of each blader and the way in, from outside to the stadium. `pontos`: [(distance, height)] if the floor is not flat."""
+        self.prato = None
         pontos = pontos or [(entrada, piso), (x, piso)]
         for k, lado in ((1, -1), (2, 1)):
             self.caminhos[k] = [Vector((lado * d, 0, z)) for d, z in pontos]

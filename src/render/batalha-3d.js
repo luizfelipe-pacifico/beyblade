@@ -4,7 +4,7 @@
 import { CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, Mesh, MeshStandardMaterial, Quaternion, SRGBColorSpace, Sprite, SpriteMaterial, TextureLoader, Vector3 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { alturaDoPiso, cenario3d, FORMA_ARENA, inclinacaoDoPiso } from '../content/arenas-3d.js';
+import { alturaDoPiso, cenario3d, FORMA_ARENA, inclinacaoDoPiso, MM } from '../content/arenas-3d.js';
 import { ACABAMENTOS_BEY, arteDoChip, INDICE_CHIPS } from '../content/beys-3d.js';
 import { feraDaBey } from '../content/especiais.js';
 import { FERAS_3D, pastasDasFeras } from '../content/feras-3d.js';
@@ -26,14 +26,13 @@ import { Reacoes3D, VISUAL } from './reacoes-3d.js';
 import { DURA, GOLPES_DA_FERA, poseDoGolpe } from './golpe-da-fera.js';
 import { PODERES } from '../content/poderes.js';
 
-const MM = 0.001;
 const PULO = 0.11; // m
 const ALTURA_DA_FERA = 0.63; // m: 3x a da D-136 (D-147)
 const SOBRE_A_BEY = 0.24; // m between the bey and the beast, where the light of the hologram shows
 const suave = (v) => { const k = Math.min(1, Math.max(0, v)); return k * k * (3 - 2 * k); };
 const SUPERSONICO = 0.7; // m/s on the dish from which the shock wave shows
 const CRESCE = 0.25; // how much larger the beast gets in the special attack (D-137)
-const DENTRO = 0.84; // m: how far from the middle the camera goes in the fight; beyond it, the wall of the dish covers the beys
+const DENTRO = FORMA_ARENA.raio - 0.01; // m: how far from the middle the camera goes in the fight; beyond it, the wall of the dish covers the beys
 const BLADER_PERTO = 0.75; // m: a blader this close to the lens would cover the fight
 const CIMA = new Vector3(0, 1, 0);
 const QUEDA = CLIPES.lancar.chao - CLIPES.lancar.largada;
@@ -763,7 +762,7 @@ export class Batalha3D extends Arena3D {
       de.z *= ate / r;
       r = ate;
     }
-    de.y = Math.max(de.y, this.altura + (r < 1.1 ? alturaDoPiso(Math.min(r, FORMA_ARENA.raio)) + 0.09 : 0.32)); // over the wall, never inside it
+    de.y = Math.max(de.y, this.altura + (r < FORMA_ARENA.raio + 0.25 ? alturaDoPiso(Math.min(r, FORMA_ARENA.raio)) + 0.09 : 0.32)); // over the wall, never inside it
     camera.position.copy(de);
     (this.olhar ??= new Vector3()).set(q.para.x, this.altura + q.y, q.para.z);
     const naLuta = state.phase !== 'launch' && state.beys.every((x) => x.state !== 'out');

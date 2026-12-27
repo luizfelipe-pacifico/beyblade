@@ -4,8 +4,11 @@
 export const DT = 1 / 60;
 export const SUBSTEPS = 2;
 
-// Arena do app Beyblade Burst, a mesma dos modelos 3D: 37 beys de diâmetro (D-126, D-135).
-// As beys mantêm o tamanho real. Distâncias, velocidades e limiares de impacto foram desenhados para
+// Arena do app Beyblade Burst (37 beys de diâmetro, D-126), aumentada em 35% a pedido do usuário (D-185): 50 beys.
+// A simulação continua nas medidas do app, então golpes, poderes e ritmo crescem junto com a arena, e quem fica
+// menor nela é o raio da bey. 1 unidade = ESCALA_ARENA mm de verdade; o desenho usa MM de src/content/arenas-3d.js.
+export const ESCALA_ARENA = 1.35;
+// Distâncias, velocidades e limiares de impacto foram desenhados para
 // uma arena de 200 mm e escalam por S, então o ritmo da luta em segundos não muda com o tamanho;
 // o dano por mm/s de impacto escala por 1/S.
 export const ARENA_RADIUS = 850;

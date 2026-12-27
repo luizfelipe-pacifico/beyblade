@@ -3,6 +3,8 @@
 //
 // luz: `sol` position, colour and strength; `ambiente` sky and ground colours and strength; `reflexo` of the room;
 //      `nevoa` colour and start/end in meters; `fundo` colour behind everything; `neve` falling flakes.
+import { ESCALA_ARENA } from '../sim/constants.js';
+
 const DIA = { sol: [-7, 11, 7], cor: '#fff4de', forca: 2.2, ambiente: ['#cfe6ff', '#9a927f', 1.05], reflexo: 0.3, nevoa: ['#cfe6f5', 40, 110], fundo: '#a9d6f2' };
 
 export const ARENAS_3D = {
@@ -24,7 +26,9 @@ export const cenario3d = (slug) => typeof slug === 'string' && slug !== 'prototi
 export const LUZ_BASE = { sol: [-1.6, 2.2, 1.1], cor: '#ffffff', forca: 2.2, ambiente: ['#ffffff', '#77797d', 0.5], reflexo: 0.45, nevoa: null, fundo: null };
 
 // Shape in meters, the same as scripts/blender/arenas/prototipo.json (checked by the test).
-export const FORMA_ARENA = { raio: 0.85, profundidade: 0.1785 };
+export const FORMA_ARENA = { raio: 0.85 * ESCALA_ARENA, profundidade: 0.1785 * ESCALA_ARENA };
+export { ESCALA_ARENA };
+export const MM = 0.001 * ESCALA_ARENA; // meters of one unit of the simulation (D-185)
 export const alturaDoPiso = (r) => FORMA_ARENA.profundidade * (r / FORMA_ARENA.raio) ** 2;
 export const inclinacaoDoPiso = (r) => Math.atan((2 * FORMA_ARENA.profundidade * r) / FORMA_ARENA.raio ** 2);
 
@@ -36,13 +40,13 @@ export const MARCAS = ['entrada_1', 'blader_1', 'entrada_2', 'blader_2'];
 // `so`: 'base' or 'cenario' when the view only makes sense in one of them.
 export const VISTAS_ARENA = {
   lugar: { nome: 'Cenário', de: [-2.4, 2.1, 6.4], para: [0.1, 1.05, -0.6], fov: 52, so: 'cenario' },
-  geral: { nome: 'Arena', de: [0, 1.75, 2.6], para: [0, 0.03, 0.05] },
-  blader1: { nome: 'Do blader 1', de: [-3.3, 1.75, 0.75], para: [0.6, 0.35, -0.1], so: 'cenario' },
-  blader2: { nome: 'Do blader 2', de: [3.3, 1.75, 0.75], para: [-0.6, 0.35, -0.1], so: 'cenario' },
-  batalha: { nome: 'Batalha (câmera do app)', de: [0.1, 0.32, 0.98], para: [0, 0.03, 0.05] },
+  geral: { nome: 'Arena', de: [0, 2.36, 3.5], para: [0, 0.03, 0.05] },
+  blader1: { nome: 'Do blader 1', de: [-3.6, 1.8, 0.8], para: [0.6, 0.35, -0.1], so: 'cenario' },
+  blader2: { nome: 'Do blader 2', de: [3.6, 1.8, 0.8], para: [-0.6, 0.35, -0.1], so: 'cenario' },
+  batalha: { nome: 'Batalha (câmera do app)', de: [0.13, 0.43, 1.32], para: [0, 0.03, 0.05] },
   atras: { nome: 'Lado da câmera', de: [2.6, 2.1, -6], para: [-0.1, 1.05, 0.6], fov: 52, so: 'cenario' },
-  cima: { nome: 'De cima', de: [0, 4, 0.001], para: [0, 0, 0] },
-  corte: { nome: 'Corte', de: [0, 0.35, 3.4], para: [0, 0.08, 0], corte: true, so: 'base' },
+  cima: { nome: 'De cima', de: [0, 5.2, 0.001], para: [0, 0, 0] },
+  corte: { nome: 'Corte', de: [0, 0.47, 4.6], para: [0, 0.08, 0], corte: true, so: 'base' },
 };
 export const vistaDa = (arena, id) => ({ ...VISTAS_ARENA[id], ...(['lugar', 'atras'].includes(id) ? ARENAS_3D[arena][id] : null) });
 export const vistasDa = (arena) => Object.entries(VISTAS_ARENA).filter(([, v]) => !v.so || (v.so === 'base') === (arena === 'prototipo')).map(([id]) => id);

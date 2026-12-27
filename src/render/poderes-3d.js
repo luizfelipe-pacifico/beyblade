@@ -2,10 +2,11 @@
 // Reads bey.poder of the simulation and never changes it. Meters; what lies on the floor follows the curve of the dish.
 import { BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, Mesh, NormalBlending, Object3D, RingGeometry, SphereGeometry, Vector3, Group } from 'three';
 import { NO_PISO, RUIDO, SOLTO, TORNADO, material } from './golpes-3d.js';
+import { MM } from '../content/arenas-3d.js';
+import { ESCALA_ARENA as E } from '../sim/constants.js';
 
-const MM = 0.001;
 export const DESENHO = { vento: 0, fogo: 1, raio: 2, agua: 3, gelo: 4, terra: 5, trevas: 6, 'fogo-negro': 7, nevasca: 8, 'raio-negro': 9, laminas: 10 };
-// Radius of the field on the floor (m), and whether it lies in the middle of the dish or goes with the bey.
+// Radius of the field on the floor (m, in the arena of the app: E makes it follow the size of ours), and whether it lies in the middle of the dish or goes with the bey.
 const CAMPO = { vento: 0.2, fogo: 0.2, raio: 0.17, agua: 0.66, gelo: 0.8, terra: 0.36, trevas: 0.6, 'fogo-negro': 0.33, nevasca: 0.2, 'raio-negro': 0.15, laminas: 0.17 };
 const NO_MEIO = new Set(['agua', 'gelo']);
 const COISAS = 40;
@@ -161,20 +162,20 @@ export class Poderes3D {
     const forte = p?.furacao || p?.eclipse || b.voo ? 1 : 0.75 * (p?.carga ?? 0) * Number(!p?.espera);
     l.forte = (l.forte ?? 0) + (forte - (l.forte ?? 0)) * (1 - Math.exp(-6 * dt));
     this.ligar(l.coluna, l.forte > 0.03 ? Math.min(1, l.forte * 1.3) * 2.2 : 0, this.t * 1.5);
-    const largo = (p?.furacao?.gigante ? 0.2 + 0.46 * p.furacao.gigante : p?.furacao ? 0.26 : p?.eclipse ? 0.3 : 0.11) * (0.4 + 0.6 * l.forte);
+    const largo = (p?.furacao?.gigante ? 0.2 + 0.46 * p.furacao.gigante : p?.furacao ? 0.26 : p?.eclipse ? 0.3 : 0.11) * E * (0.4 + 0.6 * l.forte);
     l.larga = (l.larga ?? largo) + (largo - (l.larga ?? largo)) * (1 - Math.exp(-5 * dt));
     l.coluna.position.copy(pes[i]);
-    l.coluna.scale.set(l.larga * b.dir, Math.max(alto + 0.12, (p?.furacao?.gigante ? 0.8 + 3.4 * p.furacao.gigante : p?.furacao ? 0.85 : 0.34) * l.forte), l.larga);
+    l.coluna.scale.set(l.larga * b.dir, Math.max(alto + 0.12, (p?.furacao?.gigante ? 0.8 + 3.4 * p.furacao.gigante : p?.furacao ? 0.85 : 0.34) * E * l.forte), l.larga);
     if (b.voo?.invertido && b.voo.fase !== 'cai') { // hangs from the sky: narrow at the bey, wide on the floor
       const k = b.voo.fase === 'sobe' ? 0.3 : 1;
       l.coluna.position.y = pes[i].y + alto;
       l.coluna.scale.set(l.larga * b.dir * (0.4 + 2 * k), -Math.max(0.05, alto), l.larga * (0.4 + 2 * k));
     }
     const w = p?.onda?.G ? p.onda : null;
-    this.ligar(l.anelao, w ? Math.max(0, 1.3 - w.r * MM) : 0);
+    this.ligar(l.anelao, w ? Math.max(0, 1.3 * E - w.r * MM) : 0);
     if (w) { l.anelao.position.set(w.x * MM, 0, w.y * MM); l.anelao.scale.setScalar(Math.max(0.01, w.r * MM * 1.03)); }
     this.ligar(l.mira, b.voo ? 1 : 0);
-    if (b.voo?.x !== undefined) { l.mira.position.set(b.voo.x * MM, 0, b.voo.y * MM); l.mira.scale.setScalar(0.165); }
+    if (b.voo?.x !== undefined) { l.mira.position.set(b.voo.x * MM, 0, b.voo.y * MM); l.mira.scale.setScalar(0.165 * E); }
   }
 
   // pes: position on the floor of each bey; alturas: of each one off the floor (m).
@@ -190,7 +191,7 @@ export class Poderes3D {
       if (p) l.pos.copy(NO_MEIO.has(el) ? this.v.set(0, 0, 0) : pes[i]);
       this.ligar(l.campo, n);
       l.campo.position.set(l.pos.x, 0, l.pos.z);
-      l.campo.scale.setScalar(CAMPO[el] * (0.3 + 0.7 * n));
+      l.campo.scale.setScalar(E * CAMPO[el] * (0.3 + 0.7 * n));
       l.campo.material.uniforms.frente.value = b.dir;
       this.tecnica(l, b, p, i, pes, alturas, dt);
       const coisas = p?.coisas ?? [];
@@ -202,7 +203,7 @@ export class Poderes3D {
         if (!c) return;
         const k = 1 + 0.35 * Math.min(1, (c.preso ?? 0) * 2);
         m.position.set(c.x * MM, this.chao(c.x * MM, c.y * MM), c.y * MM);
-        m.scale.set(0.14 * k * c.lado, 0.42 * k, 0.14 * k);
+        m.scale.set(0.14 * E * k * c.lado, 0.42 * E * k, 0.14 * E * k);
         m.rotation.z = 0.12 * Math.sin(this.t * 2 + j * 2);
       });
       if (l.cortina) {
@@ -218,7 +219,7 @@ export class Poderes3D {
         this.espalhar(l.laminas, coisas, (c, a) => {
           perto(c, 0.004);
           a.rotation.set(0, Math.atan2(c.vx, c.vy), 0);
-          a.scale.setScalar(0.062);
+          a.scale.setScalar(0.062 * E);
           return [Math.min(1, c.t * 5), 0];
         });
       }
@@ -233,13 +234,13 @@ export class Poderes3D {
         });
         this.espalhar(l.marcas, coisas, (c, a) => {
           perto(c);
-          a.scale.setScalar(0.066);
+          a.scale.setScalar(0.066 * E);
           return [Math.min(1, c.t / 0.6), 0];
         });
       }
       if (l.onda) {
         const o = p?.onda?.G ? null : p?.onda;
-        this.ligar(l.onda, o ? n * Math.max(0, 1.2 - o.r * MM) : 0);
+        this.ligar(l.onda, o ? n * Math.max(0, 1.2 * E - o.r * MM) : 0);
         if (o) { l.onda.position.set(o.x * MM, 0, o.y * MM); l.onda.scale.setScalar(Math.max(0.01, o.r * MM * 1.03)); }
       }
       if (l.casca) {
@@ -263,8 +264,8 @@ export class Poderes3D {
       }
       if (l.parede) {
         this.ligar(l.parede, n * 0.75, this.t * 0.35 * b.dir);
-        l.parede.position.set(0, this.chao(CAMPO.agua, 0) - 0.01, 0);
-        l.parede.scale.set(CAMPO.agua * (0.4 + 0.6 * n), 0.1, CAMPO.agua * (0.4 + 0.6 * n));
+        l.parede.position.set(0, this.chao(E * CAMPO.agua, 0) - 0.01, 0);
+        l.parede.scale.set(E * CAMPO.agua * (0.4 + 0.6 * n), 0.1 * E, E * CAMPO.agua * (0.4 + 0.6 * n));
       }
     });
   }

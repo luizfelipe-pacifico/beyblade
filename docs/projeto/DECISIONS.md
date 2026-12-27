@@ -15,6 +15,17 @@ Formato:
 
 ---
 
+## D-185: arenas 35% maiores
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "as arenas/beystadium podiam ser maiores, crescer uns 30-40% de tamanho".
+- Decisão: o prato e as peças dele crescem 35% em todas as arenas (de 1,70 m para 2,30 m, 50 beys de diâmetro). Beys, personagens e cenário em volta mantêm o tamanho; os personagens recuam de 1,6 m para 1,9 m do centro (2,08 m na piscina).
+- Consequências:
+  - `ESCALA_ARENA` em `src/sim/constants.js` e `escala` em `scripts/blender/arenas/prototipo.json`; o teste exige que sejam iguais;
+  - a simulação continua nas medidas do app (`ARENA_RADIUS` 850), então golpes, poderes e velocidades crescem junto; quem encolhe nela é o raio da bey. O desenho usa `MM` de `src/content/arenas-3d.js`;
+  - as rodadas ficaram de 10 a 15% mais longas, e o peso da Draciel no arsenal foi de 1,9 para 2.
+
 ## D-184: giro até 16 mil e batalha mais longa
 
 - Data: 2026-12-26

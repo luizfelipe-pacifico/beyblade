@@ -32,6 +32,7 @@ Atualizado em 2026-12-26. Reescreva a cada tarefa; o histórico fica no git.
 ## Falta
 
 - **26/12, poderes e câmera** (D-173 a D-184): dez poderes por fera com ou sem a fera, fusões, elementos grandes, câmera perto, giro de 16 mil e rodada de 8 min. Prontos na simulação e na tela. Falta testar com o DualShock 4, medir na GPU integrada e recriar os melhores feitos do anime (D-170).
+- **Arena 35% maior** (D-185): `ESCALA_ARENA`. Raios e velocidades da simulação continuam nas medidas do app; no desenho use `MM` de `src/content/arenas-3d.js`, nunca 0,001.
 - **Ataques do anime** (D-180, `docs/referencias/ATAQUES_NO_ANIME.md`): pesquisa visual pronta, com medidas e cores; falta criar os efeitos, começando pela Galaxy Storm.
 - **Só batalhas** (D-160): sem história nem carreira. O usuário vai escolher o que trazer de `docs/referencias/COMPARATIVO_JOGOS.md`.
 

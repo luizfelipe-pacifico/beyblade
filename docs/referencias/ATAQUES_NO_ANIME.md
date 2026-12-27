@@ -20,7 +20,7 @@ Pesquisa do D-180: **como cada golpe aparece na tela** (tamanho, forma, cor, seq
 | Galaxy Storm, GR ep. 5, [18:10](https://youtu.be/cdGBsrSO8B8?t=1090) | **≥ 4,5×**, sai do quadro | 1,3× embaixo, **6× em cima** | Funil que abre no alto, branco-azulado |
 | Final contra a Zeus, GR ep. 52, [4:58](https://youtu.be/soQjUiSQef4?t=298) | ≥ 7× | 7× no topo | Funil torto no céu, com pedras em volta |
 
-O nosso **furacão gigante** (D-168) tem no máximo 1,7 m de altura (`poderes-3d.js`), cerca de **1×** o blader. Para parecer o do anime, ele precisa sair pelo alto da tela.
+O nosso **furacão gigante** (D-168) tinha no máximo 1,7 m de altura quando esta pesquisa foi feita, cerca de **1×** o blader. Hoje chega a 5,7 m (`poderes-3d.js`), cerca de 3,4×. Para parecer o do anime, ele precisa sair pelo alto da tela.
 
 ## 2. O que se repete em todos os golpes
 
@@ -154,17 +154,17 @@ Pela sequência, o tornado é da Griffolyon: a bey segue girando no prato enquan
 
 ## 4. Medidas para usar no jogo
 
-Referência atual: blader com cerca de 1,67 m e prato com 1,7 m de diâmetro (`ARENA_RADIUS` 850). No anime o prato mede de 1,6 a 2,5× o blader; o nosso é menor, então a **altura segue o blader** e a **largura segue o prato**.
+Referência atual: blader com cerca de 1,67 m e prato com 2,30 m de diâmetro (D-185), 1,4× o blader. No anime o prato mede de 1,6 a 2,5× o blader; o nosso ainda é menor, então a **altura segue o blader** e a **largura segue o prato**.
 
 | Efeito | Anime | Alvo no jogo |
 | --- | --- | --- |
 | Tornado no auge | ≥ 4,5× o blader | 6 a 7,5 m de altura, saindo do quadro |
-| Tornado, base e topo | 0,8 prato; 3,7 pratos | 1,4 m; 4 a 6 m |
+| Tornado, base e topo | 0,8 prato; 3,7 pratos | 1,8 m; 5 a 8 m |
 | Tornado, primeiro segundo | 1,5× | 2,5 m em 1 s |
 | Fera no especial | 6× (Griffolyon) | até 8 m, só no especial |
 | Feixe da Driger | ≥ 3×, 1× de largura | 5 m ou mais, 1,7 m de largura |
 | Domo de luz da Driger | 1,6× | 2,7 m |
-| Parede de água | 1/4 do prato na base | 0,45 m embaixo, 0,9 m em cima |
+| Parede de água | 1/4 do prato na base | 0,6 m embaixo, 1,2 m em cima |
 | Penas do Tempest | 2 a 5 beys | 2 a 5 beys, 9 em volta |
 | Cristal da Novae Rog | 1,7× a bey | 1,7× a bey |
 

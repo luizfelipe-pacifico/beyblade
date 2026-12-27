@@ -2,8 +2,9 @@
 // Reads state.fusao, state.nevoa and bey.poder; never changes them. Meters.
 import { BufferAttribute, BufferGeometry, Color, CylinderGeometry, DynamicDrawUsage, Group, Mesh, NormalBlending, PlaneGeometry, Points, RingGeometry, ShaderMaterial, SphereGeometry } from 'three';
 import { NO_PISO, SOLTO, TORNADO, material } from './golpes-3d.js';
+import { MM } from '../content/arenas-3d.js';
+import { ESCALA_ARENA as E } from '../sim/constants.js';
 
-const MM = 0.001;
 // nevoa: colour and density of the air. piso: [drawing, radius, colour]. funil: colours of the two walls, radius, height.
 export const VISUAL = {
   'nevoa-glacial': { nevoa: ['#d9f3ff', 1], clarao: '#dff6ff' },
@@ -61,7 +62,7 @@ export class Reacoes3D {
     };
     const normal = { blending: NormalBlending };
     const disco = new RingGeometry(0.002, 1, 72, 16);
-    this.camadas = Array.from({ length: CAMADAS }, (_, i) => { const m = nova(disco, material(NEVOA_V, NEVOA, normal), 7 + i * 0.1); m.material.uniforms.frente.value = i; m.scale.setScalar(0.86); return m; });
+    this.camadas = Array.from({ length: CAMADAS }, (_, i) => { const m = nova(disco, material(NEVOA_V, NEVOA, normal), 7 + i * 0.1); m.material.uniforms.frente.value = i; m.scale.setScalar(0.86 * E); return m; });
     this.piso = nova(disco, material(NO_PISO, PISO, normal), 2.5);
     const tubo = new CylinderGeometry(1, 0.2, 1, 44, 18, true).translate(0, 0.5, 0);
     this.funil = [nova(tubo, material(SOLTO, TORNADO, normal), 4), nova(tubo, material(SOLTO, TORNADO), 4.1)];
@@ -121,7 +122,7 @@ export class Reacoes3D {
       const [desenho, raio, tinta] = V.piso;
       Object.assign(this.piso.material.uniforms.elem, { value: PISOS[desenho] });
       this.piso.material.uniforms.cor.value.set(tinta);
-      this.piso.scale.setScalar(raio * (0.4 + 0.6 * this.nivel));
+      this.piso.scale.setScalar(E * raio * (0.4 + 0.6 * this.nivel));
       const segue = V.funil ? 1 : 0;
       this.piso.position.set(f.x * MM * segue, 0, f.y * MM * segue);
     }
@@ -132,16 +133,16 @@ export class Reacoes3D {
         m.material.uniforms.cor.value.set(i ? b : a);
         const x = f.x * MM; const z = f.y * MM;
         m.position.set(x, this.chao(x, z), z);
-        const k = this.nivel * (i ? 0.62 : 1);
-        m.scale.set(raio * k + 0.001, alto * this.nivel * (i ? 1.12 : 1) + 0.001, raio * k + 0.001);
+        const k = E * this.nivel * (i ? 0.62 : 1);
+        m.scale.set(raio * k + 0.001, E * alto * this.nivel * (i ? 1.12 : 1) + 0.001, raio * k + 0.001);
         m.rotation.z = 0.1 * Math.sin(this.t * 1.7 + i);
       }
       this.ligar(m, V?.funil ? this.nivel * (i ? 1.6 : 2.6) : 0);
     });
     const pocas = f?.forma === 'lava' ? f.coisas : [];
-    this.pocas.forEach((m, i) => { const c = pocas[i]; if (c) { m.position.set(c.x * MM, 0, c.y * MM); m.scale.setScalar(0.1 * (0.3 + 0.7 * this.nivel)); } this.ligar(m, c ? this.nivel : 0); });
+    this.pocas.forEach((m, i) => { const c = pocas[i]; if (c) { m.position.set(c.x * MM, 0, c.y * MM); m.scale.setScalar(0.1 * E * (0.3 + 0.7 * this.nivel)); } this.ligar(m, c ? this.nivel : 0); });
     const alvos = f?.forma === 'tempestade' ? f.coisas : [];
-    this.marcas.forEach((m, i) => { const c = alvos[i]; if (c) { m.position.set(c.x * MM, 0, c.y * MM); m.scale.setScalar(0.085); } this.ligar(m, c ? Math.max(0.05, c.t / 0.6) : 0); });
+    this.marcas.forEach((m, i) => { const c = alvos[i]; if (c) { m.position.set(c.x * MM, 0, c.y * MM); m.scale.setScalar(0.085 * E); } this.ligar(m, c ? Math.max(0.05, c.t / 0.6) : 0); });
     for (const m of this.raios) {
       m.userData.vida = Math.max(0, m.userData.vida - dt / 0.28);
       if (m.userData.vida) m.rotation.y = Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z);

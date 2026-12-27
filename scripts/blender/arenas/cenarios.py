@@ -51,7 +51,7 @@ def estadio_cinza(c, z):
     c.mat('est_claro', '#d3d7dc', rug=.6)
     c.mat('est_medio', '#9aa1ab', rug=.65)
     c.mat('est_escuro', '#5a616c', rug=.7)
-    base.montar(c.raiz, dict(linhas=c.mat('est_linha', '#3f6fb8', rug=.5), piso='est_piso', parede='est_claro', borda='est_medio', saidas='est_escuro', base='est_medio'), lados=8, casco='reto', z=z)
+    c.estadio(dict(linhas=c.mat('est_linha', '#3f6fb8', rug=.5), piso='est_piso', parede='est_claro', borda='est_medio', saidas='est_escuro', base='est_medio'), lados=8, casco='reto', z=z)
 
 
 def piscina_publica(c):
@@ -74,18 +74,18 @@ def piscina_publica(c):
     c.mat('boia_escura', '#1f8f34', rug=.3)
     # Deck around a recess of the pool, where the float is moored.
     X, Y0, Y1, F = 12, -8, 14, 5
-    for x0, x1, y0, y1 in ((-X, -1.3, -1.5, 2.4), (1.3, X, -1.5, 2.4), (-X, X, Y0, -1.5), (-X, -10, 2.4, 11), (10, X, 2.4, 11), (-X, X, 11, Y1)):
+    for x0, x1, y0, y1 in ((-X, -1.66, -1.75, 2.4), (1.66, X, -1.75, 2.4), (-X, X, Y0, -1.75), (-X, -10, 2.4, 11), (10, X, 2.4, 11), (-X, X, 11, Y1)):
         c.bloco('piso_barro', x0, x1, y0, y1, -.02, 0)
     fundo = -1.4
     c.faces('azulejo', [(-10, 2.4, fundo), (10, 2.4, fundo), (10, 11, fundo), (-10, 11, fundo)], [(0, 1, 2, 3)])
-    c.faces('azulejo', [(-1.3, -1.5, fundo), (1.3, -1.5, fundo), (1.3, 2.4, fundo), (-1.3, 2.4, fundo)], [(0, 1, 2, 3)])
-    borda = [(-1.3, 2.4), (-10, 2.4), (-10, 11), (10, 11), (10, 2.4), (1.3, 2.4), (1.3, -1.5), (-1.3, -1.5)]
+    c.faces('azulejo', [(-1.66, -1.75, fundo), (1.66, -1.75, fundo), (1.66, 2.4, fundo), (-1.66, 2.4, fundo)], [(0, 1, 2, 3)])
+    borda = [(-1.66, 2.4), (-10, 2.4), (-10, 11), (10, 11), (10, 2.4), (1.66, 2.4), (1.66, -1.75), (-1.66, -1.75)]
     for (ax, ay), (bx, by) in zip(borda, borda[1:] + borda[:1]):
         c.faces('azulejo', [(ax, ay, fundo), (bx, by, fundo), (bx, by, 0), (ax, ay, 0)], [(0, 1, 2, 3)])
         dx, dy = (.09, 0) if ax == bx else (0, .09)
         c.bloco('beira', min(ax, bx) - dx - .001, max(ax, bx) + dx + .001, min(ay, by) - dy, max(ay, by) + dy, -.05, .012)
     c.faces('agua', [(-10, 2.4, -.12), (10, 2.4, -.12), (10, 11, -.12), (-10, 11, -.12)], [(0, 1, 2, 3)])
-    c.faces('agua', [(-1.3, -1.5, -.12), (1.3, -1.5, -.12), (1.3, 2.4, -.12), (-1.3, 2.4, -.12)], [(0, 1, 2, 3)])
+    c.faces('agua', [(-1.66, -1.75, -.12), (1.66, -1.75, -.12), (1.66, 2.4, -.12), (-1.66, 2.4, -.12)], [(0, 1, 2, 3)])
     for i, y in enumerate((4.6, 6.8, 9)):
         for k in range(40):
             c.cilindro(('beira', 'azul_banco')[k % 2], (-10 + k * .5, y, -.1), (-9.55 + k * .5, y, -.1), .05, n=6)
@@ -166,12 +166,12 @@ def piscina_publica(c):
     # The stadium: a green float with two rings and a cushioned rim.
     c.mat('boia_piso', img=disco('#49c851', '#8fe67e', manchas=.06), rug=.25)
     z = -.1
-    base.montar(c.raiz, dict(linhas=c.mat('est_linha', '#0f6b2c', rug=.5), piso='boia_piso', parede='boia_escura', borda='boia', saidas='boia_escura', base='boia_escura'), z=z)
+    c.estadio(dict(linhas=c.mat('est_linha', '#0f6b2c', rug=.5), piso='boia_piso', parede='boia_escura', borda='boia', saidas='boia_escura', base='boia_escura'), z=z)
     for zz, r in ((z + .05, 1.06), (z + .17, 1.05)):
         c.girado('boia', [(r + .11 * math.cos(t), zz + .085 * math.sin(t)) for t in np.linspace(0, -math.tau, 11)], n=60)
     c.mat('placar_pe', '#2f6fb0', rug=.6)
     c.placar((0, 12.45, 3.5), 5.2, 'placar_pe')
-    c.bladers()
+    c.bladers(x=2.08)  # the front foot stays on the deck
 
 
 def parque_lago_cachoeira(c):
@@ -243,8 +243,8 @@ def parque_lago_cachoeira(c):
     c.girado('espuma', [(.34, 0), (.6, .01)], (-3.4, 8.2, -.74), 14)
     c.bloco('concreto', -26, -13, 14, 15.4, -1.5, .7)
     c.mat('madeira', img=K.tabuas('#8a6236', '#a87c48', '#bd9159', k=5, seed=8), metros=.9)
-    caixote(c, 'madeira', -.42, 0, 0, (.8, 1.2, .3), 4)
-    caixote(c, 'madeira', .42, .02, 0, (.8, 1.1, .3), -3)
+    caixote(c, 'madeira', -.57, 0, 0, (1.08, 1.6, .3), 4)
+    caixote(c, 'madeira', .57, .02, 0, (1.08, 1.5, .3), -3)
     estadio_cinza(c, .3)
     c.mat('placar_pe', '#4a5a66', rug=.6)
     c.placar((-3.4, 3.1, 1.95), 2.5, 'placar_pe', pes=chao(-3.4, 3.1) - .05)
@@ -341,8 +341,8 @@ def terraco_blade_sharks(c):
     for i in range(5):
         x = 3.4 + i * .9
         c.bloco(('pano', 'pano_2')[i % 2], x, x + .75, -4.61, -4.59, .8 + .15 * (i % 2), 1.95)
-    caixote(c, 'madeira', -.42, 0, 0, (.8, 1.2, .3), 4)
-    caixote(c, 'madeira', .42, .02, 0, (.8, 1.1, .3), -3)
+    caixote(c, 'madeira', -.57, 0, 0, (1.08, 1.6, .3), 4)
+    caixote(c, 'madeira', .57, .02, 0, (1.08, 1.5, .3), -3)
     estadio_cinza(c, .3)
     c.mat('placar_pe', '#2c7a5c', rug=.6)
     c.placar((1.2, 6.05, 2.35), 3.2, 'placar_pe')
@@ -432,7 +432,7 @@ def bb_shop(c):
     c.mat('est_cinza', '#b6bfc4', rug=.5)
     c.mat('est_rosa', '#c0608e', rug=.4)
     z = .28
-    base.montar(c.raiz, dict(linhas=c.mat('est_linha', '#c0608e', rug=.5), piso='est_piso', parede='est_branco', borda='est_branco', base='est_cinza'), medidas=dict(parede=.13), aberta=False, lados=12, z=z)
+    c.estadio(dict(linhas=c.mat('est_linha', '#c0608e', rug=.5), piso='est_piso', parede='est_branco', borda='est_branco', base='est_cinza'), medidas=dict(parede=.13), aberta=False, lados=12, z=z)
     topo = z + .03 + base.FUNDO
     for a0, a1 in ((18, 74), (106, 162), (198, 254), (286, 342)):
         c.girado('est_rosa', [(.846, topo + .05), (.842, topo + .19), (.9, topo + .19), (.93, topo + .1), (.93, topo + .02)], n=20, a0=a0, a1=a1)
@@ -551,7 +551,7 @@ def becos_hong_kong(c):
     for x in (-.62, -.31, 0, .31, .62):
         c.bloco('madeira', x - .12, x + .12, -.72, .72, .12, .17)
     c.girado('madeira', [(.36, .17), (.36, z + .02)][::-1], n=20)
-    base.montar(c.raiz, dict(linhas=c.mat('est_linha', '#e0a83c', rug=.5), piso='ferro_piso', parede='ferro_claro', borda='ferro', saidas='ferro', base='ferro'), casco='panela', z=z)
+    c.estadio(dict(linhas=c.mat('est_linha', '#e0a83c', rug=.5), piso='ferro_piso', parede='ferro_claro', borda='ferro', saidas='ferro', base='ferro'), casco='panela', z=z)
     for s in (-1, 1):
         h = z + BEIRA - .05
         c.tubo('ferro_claro', [(s * (.99 + .16 * math.sin(t)), -.2 * math.cos(t), h + .05 * math.sin(t)) for t in np.linspace(0, math.pi, 9)], .024, 8)
@@ -625,9 +625,9 @@ def torres_da_china(c):
             c.girado('telha', [(ww * 1.05, zz + .84), (ww * .98, zz + .78), (ww * .6, zz + .92), (ww * .18, zz + 1.25), (.01, zz + 1.3)][::-1], (x, y, 0), 6, lados=6)
         c.cilindro('ouro', (x, y, z + 2.4), (x, y, z + 2.8), .05, .01, n=8)
     c.mat('est_piso', img=disco('#c7ad74', '#e0cd9c', manchas=.16, seed=8), rug=.95)
-    base.montar(c.raiz, dict(linhas=c.mat('est_linha', '#a8342c', rug=.5), piso='est_piso', parede='rocha', borda='areia', saidas='rocha', base='rocha'), z=h + .12)
+    c.estadio(dict(linhas=c.mat('est_linha', '#a8342c', rug=.5), piso='est_piso', parede='rocha', borda='areia', saidas='rocha', base='rocha'), z=h + .12)
     c.girado('rocha', [(1.0, h + .22), (1.12, h + .1), (1.2, h)], n=40)
-    c.bladers(pontos=[(6.6, 0), (pe, 0), (P, h), (1.6, h)])
+    c.bladers(pontos=[(6.6, 0), (pe, 0), (P, h), (1.9, h)])
 
 
 def helicoptero(c, x, y, giro):
@@ -708,7 +708,7 @@ def lago_baikal(c):
     # Arena carved in a block of ice.
     c.mat('est_piso', img=disco('#5fa3c8', '#cfeaf4', manchas=.14, seed=9), rug=.18)
     c.mat('est_gelo', '#d4edf6', rug=.2)
-    base.montar(c.raiz, dict(linhas=c.mat('est_linha', '#1c5fae', rug=.5), piso='est_piso', parede='est_gelo', borda='neve', saidas='gelo_bloco', base='gelo_bloco'), lados=8, casco='reto', z=.12)
+    c.estadio(dict(linhas=c.mat('est_linha', '#1c5fae', rug=.5), piso='est_piso', parede='est_gelo', borda='neve', saidas='gelo_bloco', base='gelo_bloco'), lados=8, casco='reto', z=.12)
     for i in range(20):
         t = i / 20 * math.tau + .1
         if abs(math.sin(t)) < .3:
@@ -768,7 +768,7 @@ def prato_de_gelo_final(c):
     c.mat('est_piso', img=disco('#f2f6ff', '#c3d2ee', manchas=.1, seed=12), rug=.6)
     c.mat('est_gelo', '#dbe7fa', rug=.3)
     z = h + .06
-    base.montar(c.raiz, dict(linhas=c.mat('est_linha', '#2f62c0', rug=.5), piso='est_piso', parede='est_gelo', borda='neve', saidas='est_gelo', base='verde'), lados=8, casco='reto', z=z)
+    c.estadio(dict(linhas=c.mat('est_linha', '#2f62c0', rug=.5), piso='est_piso', parede='est_gelo', borda='neve', saidas='est_gelo', base='verde'), lados=8, casco='reto', z=z)
     c.girado('verde', [(1.02, z + BEIRA - .05), (1.02, z + BEIRA + .025), (1.07, z + BEIRA + .025), (1.09, z), (1.09, h)], n=48, lados=8)
     for i in range(84):
         t = g.uniform(0, math.tau)
@@ -776,7 +776,7 @@ def prato_de_gelo_final(c):
             continue
         r = g.uniform(.93, .985)
         c.pinheiro('tronco', 'pinho', (r * math.cos(t), r * math.sin(t), z + BEIRA - .004), g.uniform(.1, .2), i, 5)
-    c.bladers(pontos=[(6.8, 0), (pe, 0), (P, h), (1.6, h)])
+    c.bladers(pontos=[(6.8, 0), (pe, 0), (P, h), (1.9, h)])
 
 
 def praia_de_treino(c):
@@ -866,7 +866,7 @@ def praia_de_treino(c):
     c.mat('est_escuro', '#12604a', rug=.4)
     c.mat('est_luz', '#4fc090', rug=.35)
     z = .16
-    base.montar(c.raiz, dict(linhas=c.mat('est_linha', '#d8f6e4', rug=.5), piso='est_piso', parede='est_luz', borda='est_verde', saidas='est_escuro', base='est_escuro'), lados=8, casco='reto', z=z)
+    c.estadio(dict(linhas=c.mat('est_linha', '#d8f6e4', rug=.5), piso='est_piso', parede='est_luz', borda='est_verde', saidas='est_escuro', base='est_escuro'), lados=8, casco='reto', z=z)
     for i in range(8):  # raised corners
         t = math.radians(45 * i + 22.5)
         c.caixa('est_verde', (1.06 * math.cos(t), 1.06 * math.sin(t), z + .12), (.16, .42, .3), 45 * i + 22.5, chanfro=.03)
@@ -921,7 +921,7 @@ def estadio_bega(c):
     c.mat('est_ouro', '#d9c48e', rug=.3, metal=.35)
     c.mat('grade', '#dfe6f2', rug=.3, metal=.4)
     z = h + .1
-    base.montar(c.raiz, dict(linhas=c.mat('est_linha', '#5a9cc4', rug=.5), piso='est_piso', parede='est_branco', borda='est_ouro', base='est_ouro'), medidas=dict(parede=.09), aberta=False, z=z)
+    c.estadio(dict(linhas=c.mat('est_linha', '#5a9cc4', rug=.5), piso='est_piso', parede='est_branco', borda='est_ouro', base='est_ouro'), medidas=dict(parede=.09), aberta=False, z=z)
     c.girado('est_ouro', [(.97, z + .08), (1.12, z + .06), (1.14, z + .02), (1.14, h)], n=60)
     t0, t1 = z + BEIRA - .01, z + BEIRA + .62
     for i in range(48):
@@ -929,7 +929,7 @@ def estadio_bega(c):
         c.cilindro('grade', (.96 * math.cos(a), .96 * math.sin(a), t0), (.96 * math.cos(a), .96 * math.sin(a), t1), .008, n=5, tampas=False)
     for zz in (t0 + .02, (t0 + t1) / 2, t1):
         c.girado('grade', [(.96 + .018 * math.cos(t), zz + .018 * math.sin(t)) for t in np.linspace(0, -math.tau, 7)], n=60)
-    c.bladers(pontos=[(6.8, 0), (pe, 0), (P, h), (1.6, h)])
+    c.bladers(pontos=[(6.8, 0), (pe, 0), (P, h), (1.9, h)])
 
 
 def arena_champions(c):
@@ -1018,9 +1018,9 @@ def arena_champions(c):
     c.mat('est_escuro', '#4a1010', rug=.6)
     c.mat('est_corpo', '#b8481f', rug=.45, metal=.15)
     z = h + .06
-    base.montar(c.raiz, dict(linhas=c.mat('est_linha', '#ffe6a8', rug=.5), piso='est_piso', parede='est_vermelho', borda='est_ouro', saidas='est_escuro'), casco=None, z=z)
+    c.estadio(dict(linhas=c.mat('est_linha', '#ffe6a8', rug=.5), piso='est_piso', parede='est_vermelho', borda='est_ouro', saidas='est_escuro'), casco=None, z=z)
     c.girado('est_corpo', [(1.0, z + BEIRA - .012), (1.05, z + BEIRA - .03), (1.09, h)], n=72)
     for i in range(18):
         a = i / 18 * math.tau
         c.caixa('est_escuro', (1.072 * math.cos(a), 1.072 * math.sin(a), h + .13), (.035, .022, .25), math.degrees(a))
-    c.bladers(pontos=[(10.4, 0), (pe, 0), (B, h), (1.6, h)])
+    c.bladers(pontos=[(10.4, 0), (pe, 0), (B, h), (1.9, h)])

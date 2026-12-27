@@ -8,6 +8,7 @@ import bpy
 F = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'prototipo.json'), encoding='utf8'))
 M = {k: [x / 1000 for x in v] if isinstance(v, list) else v / 1000 for k, v in F['medidas_mm'].items()}
 R, FUNDO = M['raio'], M['profundidade']
+ESCALA = F['escala']  # the whole stadium grows together (D-185); the measures of the file are those of the app
 MEIA = F['saidas']['meia_abertura_rad']
 # The angles are those of the simulation (y towards the player), which is -y in Blender.
 SAIDAS = sorted((-math.radians(a)) % math.tau for a in F['saidas']['angulos'])
@@ -37,7 +38,8 @@ def montar(pai, mats, medidas=None, aberta=True, marcas=True, lados=None, casco=
     `casco`: 'conico', 'reto', 'panela' (wok) or None (the scenario makes the body). `z`: height of the bottom of the body."""
     m = {**M, **(medidas or {})}
     raiz = bpy.data.objects.new('arena', None)
-    raiz.parent, raiz.location.z = pai, z + .03
+    raiz.parent, raiz.location.z = pai, z + .03 * ESCALA
+    raiz.scale = (ESCALA,) * 3
     bpy.context.collection.objects.link(raiz)
     CH, ALTO = .006, .0015  # chamfer; the marks sit just over the floor
     aba = FUNDO + .02

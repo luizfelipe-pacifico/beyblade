@@ -5,9 +5,10 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { MeshoptDecoder } from 'meshoptimizer';
 import { ORCAMENTOS, contarTriangulos } from '../scripts/lib/modelos-3d.js';
-import { ARENAS_3D, FORMA_ARENA, MARCAS, alturaDoPiso, inclinacaoDoPiso } from '../src/content/arenas-3d.js';
+import { ARENAS_3D, FORMA_ARENA, MARCAS, alturaDoPiso, inclinacaoDoPiso, MM } from '../src/content/arenas-3d.js';
 import { CENARIOS } from '../src/content/cenarios.js';
-import { POCKETS, POCKET_HALF_WIDTH } from '../src/sim/constants.js';
+import { ARENA_RADIUS, ESCALA_ARENA, POCKETS, POCKET_HALF_WIDTH } from '../src/sim/constants.js';
+import { createMatch } from '../src/sim/match.js';
 import { fileURLToPath } from 'node:url';
 
 const raiz = new URL('../', import.meta.url);
@@ -45,12 +46,13 @@ for (const slug of Object.keys(ARENAS_3D)) {
     assert.ok(contarTriangulos(doc) <= ORCAMENTOS.arenas.triangulos);
   });
 
-  test(`${slug}: the floor is the parabola of the Burst app, 37 beys wide (D-126)`, () => {
-    assert.deepEqual([ficha.medidas_mm.raio, ficha.medidas_mm.profundidade], [FORMA_ARENA.raio * 1000, FORMA_ARENA.profundidade * 1000]);
+  test(`${slug}: the floor is the parabola of the Burst app, 35% larger: 50 beys wide (D-126, D-185)`, () => {
+    assert.equal(ficha.escala, ESCALA_ARENA);
+    assert.deepEqual([(ficha.medidas_mm.raio * ficha.escala) / 1000, (ficha.medidas_mm.profundidade * ficha.escala) / 1000].map((v) => v.toFixed(6)), [FORMA_ARENA.raio, FORMA_ARENA.profundidade].map((v) => v.toFixed(6)));
     const piso = pontos('piso');
     for (const [x, y, z] of piso) assert.ok(Math.abs(y - alturaDoPiso(Math.hypot(x, z))) < 0.0005);
     const raio = Math.max(...piso.map(([x, , z]) => Math.hypot(x, z)));
-    assert.ok(Math.abs((2 * raio) / 0.046 - 37) < 0.5);
+    assert.ok(Math.abs((2 * raio) / 0.046 - 50) < 0.5);
     assert.ok(Math.abs((inclinacaoDoPiso(raio) * 180) / Math.PI - 23) < 0.5);
   });
 
@@ -69,7 +71,7 @@ for (const slug of Object.keys(ARENAS_3D)) {
   test(`${slug}: has the two places of the bladers, face to face, and the way in of each one (D-129)`, () => {
     const [e1, b1, e2, b2] = MARCAS.map((m) => { assert.ok(no(m), `${m} is missing`); return no(m).getWorldTranslation(); });
     for (const [e, b, lado] of [[e1, b1, -1], [e2, b2, 1]]) {
-      assert.ok(Math.abs(b[0] - lado * 1.6) < 0.4 && Math.abs(b[2]) < 0.01, 'stands beside the arena');
+      assert.ok(Math.abs(b[0] - lado * 1.9) < 0.2 && Math.abs(b[2]) < 0.01, 'stands beside the arena');
       assert.ok(lado * e[0] >= 3.5, 'walks in from outside');
       assert.ok(altura - b[1] < 0.9 && altura - b[1] > -0.1, 'the arena is under the hands');
     }
@@ -98,6 +100,15 @@ for (const slug of Object.keys(ARENAS_3D)) {
     assert.ok(p.getAttribute('NORMAL').getElement(0, [])[2] > 0.9, 'faces the camera of the battle');
   });
 }
+
+// User's request: the stadiums 30 to 40% larger, with the beys and the bladers in their real size (D-185).
+test('the arena grew 35% and the simulation, the model and the drawing agree on it', () => {
+  assert.ok(ESCALA_ARENA >= 1.3 && ESCALA_ARENA <= 1.4);
+  assert.ok(Math.abs(ARENA_RADIUS * MM - FORMA_ARENA.raio) < 1e-9);
+  const ficha46 = { medidas: { diametro_mm: 46 } };
+  const bey = createMatch({ beys: [ficha46, ficha46] }).beys[0];
+  assert.ok(Math.abs(bey.r * MM - 0.023) < 1e-9, 'the bey is still 46 mm wide on the screen');
+});
 
 test('the scenarios are places the game already has', () => {
   const lugares = Object.keys(ARENAS_3D).filter((s) => s !== 'prototipo');
