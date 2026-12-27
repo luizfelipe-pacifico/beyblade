@@ -150,7 +150,10 @@ export class FerasSolidas {
     if (this.duelo > 0 && this.meio) {
       const w = suave(this.duelo);
       const [nx, nz] = [Math.sin(this.eixo), Math.cos(this.eixo)]; // from this side the beast of the player 1 is always on the left, as its name
-      camera.position.lerp(new Vector3(this.meio.x + nx * 2, this.altura + 1.02, this.meio.z + nz * 2), w); // over the tall rim of the shop (O-114)
+      // All or nothing (D-223): the lens closes in while they choose.
+      this.tudo = (this.tudo ?? 0) + (Number(Boolean(state.duelo?.tudo)) - (this.tudo ?? 0)) * (this.reduzido ? 0 : 0.045);
+      const longe = 2 - 0.42 * this.tudo;
+      camera.position.lerp(new Vector3(this.meio.x + nx * longe, this.altura + 1.02 - 0.2 * this.tudo, this.meio.z + nz * longe), w); // over the tall rim of the shop (O-114)
       olhar.lerp(new Vector3(this.meio.x, this.altura + 0.3, this.meio.z), w); // a little low: the panel of the choice is under them
       // On the way in and out it goes over the rim: at the height of the beys the whole picture was the wall.
       camera.position.y = Math.max(camera.position.y, this.altura + sobreABorda(Math.hypot(camera.position.x, camera.position.z) / FORMA_ARENA.raio));

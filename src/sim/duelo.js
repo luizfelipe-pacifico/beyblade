@@ -9,6 +9,7 @@ export const DUELO = {
   impacto: 0.45, tarde: 15, impactoTarde: 0.15, espera: 38, primeira: 5, entra: 0.7, escolhe: 0.95, mostra: 0.95, trocas: 3, // s; a partir de quanto choque, e de quanto em quanto
   roda: 210, gira: 1.1, junta: 5, // as beys giram uma em volta da outra no meio, longe das patas: mm, rad/s, 1/s
   jeito: 0.3, parado: 0.45, igual: 0.05, // vantagem do tipo no empate; o que perde quem não escolheu; diferença que ainda é empate
+  tudo: 1.4, // em 1 a 1, a troca que decide dá mais tempo para escolher e não empata (D-223)
   medo: 0.02, calma: 3, // giro que as duas perdem por repetir a mesma defesa ou esquiva (O-116); s sem fusão enorme depois do fim (O-115)
   tempo: 18, giro: 0.035, empurra: 1150, sobe: 900, tomba: 0.5, empate: 480, alivio: 0.6,
 };
@@ -49,7 +50,7 @@ function apertou(i, d, h) {
 }
 
 // Quem leva a troca: 0, 1 ou null.
-export function julgar(beys, escolhas) {
+export function julgar(beys, escolhas, decide = false) {
   const usa = escolhas.map((e, i) => e ?? JEITO[beys[i].tipo] ?? 'ataque');
   if (escolhas.every(Boolean) || escolhas.some(Boolean)) {
     if (VENCE[usa[0]] === usa[1] && escolhas[0]) return 0;
@@ -57,7 +58,7 @@ export function julgar(beys, escolhas) {
   }
   const forca = beys.map((b, i) => 0.7 * b.spin + 0.3 * b.folego + (JEITO[b.tipo] === usa[i] ? DUELO.jeito : JEITO[b.tipo] === null ? DUELO.jeito / 2 : 0) - (escolhas[i] ? 0 : DUELO.parado));
   const dif = forca[0] - forca[1];
-  return Math.abs(dif) < DUELO.igual ? null : dif > 0 ? 0 : 1;
+  return Math.abs(dif) < (decide ? 1e-6 : DUELO.igual) ? null : dif > 0 ? 0 : 1;
 }
 
 // Enquanto dura, os botões escolhem e as beys giram no meio. Devolve true se o duelo tomou o tick.
@@ -80,7 +81,7 @@ export function passoDoDuelo(state, inputs) {
     Object.assign(b, { vx: 0, vy: 0, attackCharge: 0, guard: false, bote: null, turbo: 0, corre: 0 });
     Object.assign(b.btn, { attack: false, defend: false, jump: false, dodge: false, comboLR: true, comboAD: true });
   });
-  if (d.etapa === 'entra') { if (d.t >= DUELO.entra) trocar(d); return true; }
+  if (d.etapa === 'entra') { if (d.t >= DUELO.entra) trocar(state, d); return true; }
   if (d.etapa === 'escolhe') {
     state.beys.forEach((b, i) => {
       const e = apertou(i, d, inputs[i]?.held);
@@ -88,8 +89,8 @@ export function passoDoDuelo(state, inputs) {
       d.escolhas[i] = e;
       state.events.push({ type: 'dueloPronto', slot: i });
     });
-    if (d.t < DUELO.escolhe && !(d.escolhas[0] && d.escolhas[1] && d.t > 0.45)) return true;
-    d.ponto = julgar(state.beys, d.escolhas);
+    if (d.t < tempoDeEscolher(d) && !(d.escolhas[0] && d.escolhas[1] && d.t > (d.tudo ? 1 : 0.45))) return true;
+    d.ponto = julgar(state.beys, d.escolhas, d.tudo);
     if (d.ponto !== null) d.placar[d.ponto]++;
     d.escolhas.forEach((e, i) => { if (e) ((state.beys[i].duelou ??= {})[e] = (state.beys[i].duelou[e] ?? 0) + 1); });
     d.fez = d.escolhas.map((e, i) => e ?? JEITO[state.beys[i].tipo] ?? 'ataque');
@@ -102,18 +103,23 @@ export function passoDoDuelo(state, inputs) {
   }
   if (!d.travou && segurou(d.fez, d.ponto) && d.t >= BLOQUEIO * DUELO.mostra) {
     d.travou = true;
-    state.events.push({ type: 'dueloBloqueio', slot: d.fez.indexOf('defesa') });
+    state.events.push({ type: 'dueloBloqueio', slot: d.fez.indexOf('defesa'), tudo: d.tudo });
   }
   if (!d.pegou && !semPancada(d.fez, d.ponto) && !(d.ponto === null && segurou(d.fez, d.ponto)) && d.t >= quandoPega(d.fez, d.ponto) * DUELO.mostra) {
     d.pegou = true;
-    state.events.push({ type: 'dueloPancada', slot: d.ponto, fez: [...d.fez] });
+    state.events.push({ type: 'dueloPancada', slot: d.ponto, fez: [...d.fez], tudo: d.tudo });
   }
   if (d.t < DUELO.mostra) return true;
-  if (d.troca >= DUELO.trocas || Math.max(...d.placar) > DUELO.trocas / 2) acabar(state, d); else trocar(d);
+  if (d.troca >= DUELO.trocas || Math.max(...d.placar) > DUELO.trocas / 2) acabar(state, d); else trocar(state, d);
   return true;
 }
 
-function trocar(d) { Object.assign(d, { etapa: 'escolhe', t: 0, escolhas: [null, null], antes: [true, true], ponto: null, pegou: false, travou: false }); }
+export const tempoDeEscolher = (d) => (d.tudo ? DUELO.tudo : DUELO.escolhe);
+
+function trocar(state, d) {
+  Object.assign(d, { etapa: 'escolhe', t: 0, escolhas: [null, null], antes: [true, true], ponto: null, pegou: false, travou: false, tudo: d.placar[0] === 1 && d.placar[1] === 1 });
+  if (d.tudo) state.events.push({ type: 'dueloTudo' });
+}
 
 function acabar(state, d) {
   const [p, q] = d.placar;

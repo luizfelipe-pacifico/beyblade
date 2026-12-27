@@ -37,7 +37,7 @@ Com as duas feras em campo há mais de 5 s, um choque forte pode prendê-las num
 | Defesa | ○ | ataque | defesa |
 | Esquiva | R1 ou L1 | defesa | resistência |
 
-A de equilíbrio leva meia vantagem em qualquer empate. O duelo não começa durante uma fusão enorme, um golpe ou uma disputa de força. A arena de um golpe principal não o impede mais: ela congela até o fim da cena (D-217). Duas defesas ou duas esquivas iguais custam 1,25% de giro às duas (`medo`), e depois do duelo há 3 s sem fusão enorme (D-222).
+A de equilíbrio leva meia vantagem em qualquer empate. O duelo não começa durante uma fusão enorme, um golpe ou uma disputa de força. A arena de um golpe principal não o impede mais: ela congela até o fim da cena (D-217). Duas defesas ou duas esquivas iguais custam 1,25% de giro às duas (`medo`), e depois do duelo há 3 s sem fusão enorme (D-222). Em 1 a 1, a troca final é o **Tudo ou nada** (D-223): 1,4 s para escolher e sem empate por pouco. Das trocas, 61% têm ataque (eram 38%).
 
 O laço (vencer o duelo, ou sete jogadas boas com a fera em campo) abre o **modo supremo**:
 

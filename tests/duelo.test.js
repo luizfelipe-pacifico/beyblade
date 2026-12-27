@@ -202,6 +202,17 @@ test('who reads bets on what the other does most, and can be fooled', () => {
   assert.ok(n > 300 && n < 390, `${n} de 400`);
 });
 
+test('at one all the exchange that decides gives more time, never ties by a hair and says so', () => {
+  const s = luta();
+  s.beys[0].spin = 0.92; // uma diferença que, numa troca comum, seria empate
+  const { fim, trocas, eventos } = duelar(s, ['ataque', 'ataque', 'ataque'], ['esquiva', 'defesa', 'ataque']);
+  assert.deepEqual(trocas.map((t) => t.slot), [0, 1, 0]);
+  assert.equal(fim.slot, 0);
+  assert.equal(eventos.filter((e) => e.type === 'dueloTudo').length, 1);
+  assert.deepEqual(eventos.filter((e) => e.type === 'dueloPancada').map((e) => Boolean(e.tudo)).at(-1), true);
+  assert.equal(julgar(s.beys.map((b, i) => ({ ...b, spin: i ? 0.9 : 0.92, folego: 1 })), ['ataque', 'ataque']), null, 'a troca comum ainda empata');
+});
+
 // Regressão (O-116): metade dos duelos era morna, com as duas feras se defendendo ou esquivando sem ninguém bater.
 test('two beasts that repeat the same guard lose spin, and after a cold exchange the CPU goes for the attack', () => {
   const s = luta();

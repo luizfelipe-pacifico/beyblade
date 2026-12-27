@@ -17,10 +17,10 @@ export function DueloPainel({ d, personagens, sozinho, aparelhos }) {
   if (!d) return null;
   const mostra = d.etapa === 'mostra' && d.fez;
   return (
-    <section className="duelo" aria-label="Duelo das feras">
+    <section className="duelo" data-tudo={Boolean(d.tudo)} aria-label="Duelo das feras">
       <p className="duelo-placar cartela">
         <span data-p="1">{personagens[0].nome}<Pontos n={d.placar[0]} /></span>
-        <b>Duelo das feras</b>
+        <b>{d.tudo ? 'Tudo ou nada!' : 'Duelo das feras'}</b>
         <span data-p="2"><Pontos n={d.placar[1]} />{personagens[1].nome}</span>
       </p>
       {mostra ? (

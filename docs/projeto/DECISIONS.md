@@ -15,6 +15,17 @@ Formato:
 
 ---
 
+## D-223: tudo ou nada no duelo das feras
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); ajusta a D-204
+- Contexto: o observador pediu um momento exagerado no duelo empatado em 1 a 1. A sugestão dele era obrigar as duas a atacar; a escolha ficou, porque sem ela não há leitura do outro.
+- Decisão:
+  - Em 1 a 1, a última troca vira **Tudo ou nada**: o lugar some no escuro e só o prato fica aceso, a música cai e sobra o coração, a câmera chega perto e o painel fica vermelho.
+  - O tempo para escolher sobe de 0,95 para 1,4 s, e a revelação espera pelo menos 1 s, para a tensão existir também entre CPUs.
+  - Ela não empata por pouco: só com forças exatamente iguais.
+  - A pancada devolve a luz, em câmera lenta, e racha o piso. Com movimento reduzido, o escuro é a metade e não há câmera lenta nem aproximação.
+- Consequências: acontece em 12 de 29 duelos (CPU nível 4), e só 1 terminou empatado. `tudo` e evento `dueloTudo` em `src/sim/duelo.js`, `foco` em `batalha-3d.js`; teste em `duelo`.
+
 ## D-222: tela limpa nos momentos grandes e duelo menos morno
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); ajusta a D-204, a D-207, a D-216 e a D-217

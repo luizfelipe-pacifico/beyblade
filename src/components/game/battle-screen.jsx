@@ -1,6 +1,6 @@
 'use client';
 
-import { DUELO } from '@/sim/duelo';
+import { tempoDeEscolher } from '@/sim/duelo';
 import { AMBIENTE } from '@/sim/ambiente';
 import { decisiva, fechaAPartida, VIRADA } from '@/sim/virada';
 import { useEffect, useRef, useState } from 'react';
@@ -94,7 +94,7 @@ function hudSnapshot(state) {
       motivos: golpesDe(state, b).map((g) => impedimento(b, g)),
       arsenal: { espera: Math.ceil(b.arsenalEspera), motivo: impedeArsenal(b) },
     })),
-    duelo: state.duelo ? { etapa: state.duelo.etapa, resta: state.duelo.etapa === 'escolhe' ? Math.max(0, 1 - state.duelo.t / DUELO.escolhe) : 1, placar: [...state.duelo.placar], prontos: state.duelo.escolhas.map(Boolean), fez: state.duelo.fez, ponto: state.duelo.ponto, igual: state.duelo.igual } : null,
+    duelo: state.duelo ? { etapa: state.duelo.etapa, resta: state.duelo.etapa === 'escolhe' ? Math.max(0, 1 - state.duelo.t / tempoDeEscolher(state.duelo)) : 1, tudo: state.duelo.tudo, placar: [...state.duelo.placar], prontos: state.duelo.escolhas.map(Boolean), fez: state.duelo.fez, ponto: state.duelo.ponto, igual: state.duelo.igual } : null,
     lancamento: launchView(state),
     restante: state.phase === 'battle' ? Math.max(0, Math.ceil(state.partida.segundos - state.phaseTicks * DT)) : state.phase === 'launch' ? state.partida.segundos : null,
   };
@@ -475,6 +475,10 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         case 'dueloPronto':
           input.rumble(e.slot, 0.3, 0.3, 60);
           break;
+        case 'dueloTudo': // 1 a 1: o mundo some e sobra o coração (D-223)
+          bateEm = 0;
+          vibrar(0.5, 200);
+          break;
         case 'dueloBloqueio': // o ataque morre no escudo: seco e curto (O-110)
           sons.play('choqueLeve', 1);
           vibrar(0.35, 90);
@@ -483,6 +487,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           const leve = !e.fez.includes('ataque') && e.slot === null;
           sons.play('choqueForte', leve ? 0.5 : 1);
           vibrar(leve ? 0.3 : 0.6, 160);
+          if (e.tudo) { ritmo({ congela: 130, lento: 620 }); sons.play('invocacao' + (e.slot ?? 0), 0.9); vibrar(1, 420); }
           break;
         }
         case 'dueloFim':
@@ -869,8 +874,14 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       const parado = parar();
       // Última chance: só o coração, mais rápido conforme o tempo acaba, também no controle de quem está por um fio (D-210).
       const porUmFio = state.phase === 'battle' && !parado ? state.beys.findIndex((b) => b.virada > 0) : -1;
-      abafarMusica(porUmFio >= 0);
-      if (porUmFio >= 0 && now >= bateEm) {
+      const tudo = state.phase === 'battle' && !parado && Boolean(state.duelo?.tudo) && !state.duelo.pegou && !state.duelo.travou;
+      abafarMusica(porUmFio >= 0 || tudo);
+      if (tudo && now >= bateEm) {
+        sons.play('coracao', 1);
+        vibrar(0.35, 90);
+        bateEm = now + 520;
+      }
+      if (porUmFio >= 0 && !tudo && now >= bateEm) {
         const k = state.beys[porUmFio].virada / VIRADA.dura;
         sons.play('coracao', 1);
         input.rumble(porUmFio, 0.55, 0.1, 120);

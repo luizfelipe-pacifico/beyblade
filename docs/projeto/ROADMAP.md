@@ -83,6 +83,7 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ✅ Arenas 35% maiores, com as beys e os personagens no tamanho real (D-185)
 - ✅ Golpes principais gigantes que mudam a arena, entradas das feras na luta, misturas e fusões enormes, firmeza, padrões de movimento e ímã na mira (D-186 a D-201)
 - ✅ Feras com esqueleto e gestos próprios, duelo das feras e modo supremo sem o efeito de espírito (D-203 a D-205)
+- ✅ Tudo ou nada: a troca que decide o duelo das feras, no escuro (D-223)
 - ✅ Duelo com a tela limpa e mais ataques, e só uma fera ferida por vez (D-222)
 - ✅ Fera gigante no plano aberto do golpe principal (D-221)
 - ✅ Aura do blader no golpe principal, com asas de fogo para a Dranzer (D-220)

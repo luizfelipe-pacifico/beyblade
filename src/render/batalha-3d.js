@@ -441,6 +441,7 @@ export class Batalha3D extends Arena3D {
         this.efeitos.onda(p, cor);
         this.efeitos.brasas(p, 0.08, cor, 18);
         if (!this.movimentoReduzido) this.abalo = Math.max(this.abalo, e.type === 'dueloPancada' ? 0.6 : 0.9);
+        if (e.tudo) { this.cicatrizes.abrir(p.x, p.z, cor, 0.62); this.efeitos.brasas(p, 0.2, '#ffffff', 40); if (!this.movimentoReduzido) this.abalo = Math.max(this.abalo, 1.1); }
         if (e.type === 'dueloPancada') this.solidas?.socar(e.slot !== null || e.fez.includes('ataque') ? 1 : 0.5);
         return undefined;
       }
@@ -504,6 +505,9 @@ export class Batalha3D extends Arena3D {
     this.apagao = Math.max(0, (this.apagao ?? 0) - dt);
     // The deciding round opens with the lights out and only the arena lit (O-102); in the fight, half of it.
     const escuro = !decisiva(state) || state.phase === 'matchOver' ? 0 : state.phase === 'battle' || state.phase === 'finishing' ? 0.3 : 0.62;
+    // All or nothing in the duel (D-223): the place goes out until the blow lands, and the light comes back with it.
+    const tudo = state.phase === 'battle' && Boolean(state.duelo?.tudo) && !state.duelo.pegou && !state.duelo.travou;
+    this.foco = (this.foco ?? 0) + ((tudo ? (this.movimentoReduzido ? 0.5 : 1) : 0) - (this.foco ?? 0)) * (1 - Math.exp(-(tudo ? 6 : 12) * dt));
     this.noEscuro = (this.noEscuro ?? 0) + (escuro - (this.noEscuro ?? 0)) * (1 - Math.exp(-3 * dt));
     // The falls add up: without a floor, a phase inside the ring made the sun negative (O-99).
     const luz = Math.max(0.14, 1 - 0.8 * (this.movimentoReduzido ? 0.4 : 1) * Math.sin(Math.PI * Math.min(1, this.apagao / 0.7)) - 0.6 * (this.zona?.sobe ?? 0) - this.noEscuro); // the ring leaves the rest of the place in the dark
@@ -511,8 +515,8 @@ export class Batalha3D extends Arena3D {
     this.penumbra ??= this.scene.add(new Mesh(new SphereGeometry(3.4, 32, 16), new MeshBasicMaterial({ color: '#05060f', transparent: true, depthWrite: false, side: BackSide, toneMapped: false }))).children.at(-1);
     this.penumbra.renderOrder = 1;
     this.penumbra.position.y = this.altura;
-    this.penumbra.material.opacity = Math.min(0.8, (1 - luz) * 0.9);
-    this.penumbra.visible = luz < 0.98;
+    this.penumbra.material.opacity = Math.max(Math.min(0.8, (1 - luz) * 0.9), 0.93 * this.foco); // the sun stays on the dish, like a lamp over a ring
+    this.penumbra.visible = luz < 0.98 || this.foco > 0.02;
     this.aroDeFogo ??= this.scene.add(new Mesh(new TorusGeometry(FORMA_ARENA.raio * 1.012, 0.013, 8, 120).rotateX(Math.PI / 2), new MeshBasicMaterial({ transparent: true, depthWrite: false, blending: AdditiveBlending, toneMapped: false }))).children.at(-1);
     const aro = this.aroDeFogo;
     aro.visible = k > 0.02;
@@ -521,10 +525,10 @@ export class Batalha3D extends Arena3D {
     aro.material.opacity = Math.min(1, k * 1.6) * (0.75 + 0.25 * Math.sin(this.relogio * (k > 0.6 ? 9 : 4)));
     aro.scale.set(1, 1 + 2.2 * k, 1);
     this.sol.color.copy(f.cor).lerp(new Color('#ff9a4a'), 0.5 * k);
-    this.sol.intensity = f.sol * (1 + 0.2 * k) * luz;
+    this.sol.intensity = f.sol * (1 + 0.2 * k) * luz * (1 - 0.15 * this.foco);
     this.hemisferio.color.copy(f.tom).lerp(new Color('#7a5cff'), 0.3 * k);
-    this.hemisferio.intensity = f.ceu * (1 - 0.35 * k) * luz;
-    this.scene.environmentIntensity = f.reflexo * luz; // most of the light of the place: without it, the fall was not seen (O-77)
+    this.hemisferio.intensity = f.ceu * (1 - 0.35 * k) * luz * (1 - 0.72 * this.foco);
+    this.scene.environmentIntensity = f.reflexo * luz * (1 - 0.72 * this.foco); // most of the light of the place: without it, the fall was not seen (O-77)
     this.sinalDaChance(state);
     if (this.movimentoReduzido || !dt) return;
     this.brasaDaFase = (this.brasaDaFase ?? 0) - dt;
