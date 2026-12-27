@@ -25,6 +25,8 @@ Para IA em sessão nova: comece por [`memory-ai/`](../memory-ai/README.md).
 - [`ESCOLA_DE_BLADERS.md`](jogo/ESCOLA_DE_BLADERS.md): aulas da Escola de Bladers e padrões do app da Burst, e o que virou regra
 - [`BATALHA_3D.md`](jogo/BATALHA_3D.md): a batalha em 3D, do lançamento ao fim da rodada (fluxo, câmera, efeitos, fera em espírito e vídeos)
 - [`LAUNCH.md`](jogo/LAUNCH.md): lançamento automático, reto ou inclinado, e contrato com o sim
+- [`MECANISMOS.md`](jogo/MECANISMOS.md): o mecanismo de cada bey (ponta escolhida, troca no meio da luta, mola, ímã) e os números
+- [`PESQUISA_DE_BEYS.md`](jogo/PESQUISA_DE_BEYS.md): como pesquisar uma bey, fontes, grau de certeza e o que falta conferir
 - [`BEY_BEHAVIOR.md`](jogo/BEY_BEHAVIOR.md): comportamento na arena por tipo (ataque, equilíbrio, defesa, resistência) e aparência da arena estilo Burst
 - [`CENARIOS.md`](jogo/CENARIOS.md): lugares clássicos do anime (episódio, visual, regra) e os que já viraram estádio no jogo
 - [`ESBOCOS_CENARIOS_3D.md`](jogo/ESBOCOS_CENARIOS_3D.md): esboço de cada cenário 3D, com o que aparece no anime e o que é adaptação nossa
