@@ -25,6 +25,21 @@ function tirarCopia() {
   try { git('worktree', 'remove', '--force', limpo); } catch { rmSync(limpo, { recursive: true, force: true }); git('worktree', 'prune'); }
 }
 
+// O Next grava no build o caminho da pasta em que ele rodou, com o nome de usuário de quem empacotou.
+export function semCaminho(texto, pasta) {
+  const formas = [pasta, pasta.replaceAll('\\', '\\\\'), pasta.replaceAll('\\', '/')].sort((a, b) => b.length - a.length);
+  return formas.reduce((t, f) => t.replaceAll(f, '.'), texto);
+}
+function apagarCaminhos(dir) {
+  for (const e of readdirSync(dir, { withFileTypes: true, recursive: true })) {
+    if (!e.isFile() || !/\.(js|json|html|rsc|map|txt|mjs|cjs|meta|body)$/.test(e.name)) continue;
+    const arquivo = path.join(e.parentPath, e.name);
+    const antes = readFileSync(arquivo, 'utf8');
+    const depois = semCaminho(semCaminho(antes, limpo), raiz);
+    if (depois !== antes) writeFileSync(arquivo, depois);
+  }
+}
+
 function empacotar() {
   if (git('status', '--porcelain')) console.warn('Atenção: o que não está em commit fica fora do instalador.');
   tirarCopia();
@@ -37,7 +52,8 @@ function empacotar() {
     rodar('node', ['scripts/sync-art.js'], limpo);
     rodar('npx', ['next', 'build'], limpo, env);
     for (const item of NO_JOGO) cpSync(path.join(limpo, item), path.join(palco, item), { recursive: true });
-    cpSync(path.join(limpo, '.next'), path.join(palco, '.next'), { recursive: true, filter: (de) => !/[\\/]\.next[\\/](cache|dev|trace.*|types)([\\/]|$)/.test(de) });
+    cpSync(path.join(limpo, '.next'), path.join(palco, '.next'), { recursive: true, filter: (de) => !/[\\/]\.next[\\/](cache|dev|trace.*|types|diagnostics)([\\/]|$)/.test(de) });
+    apagarCaminhos(path.join(palco, '.next'));
 
     const pacote = JSON.parse(readFileSync(path.join(limpo, 'package.json'), 'utf8'));
     writeFileSync(path.join(palco, 'package.json'), JSON.stringify({
