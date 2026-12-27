@@ -42,6 +42,7 @@ import { Contagem } from './contagem';
 import { EscolhaDoTrio } from './escolha-trio';
 import { AvisoDaJogada, FaixaDaRodada, NomeDoGolpe, PainelDaBatalha, VideoEspecial } from './battle-hud';
 import { Pausa } from './pausa';
+import { MarcaNaLente, MARCAS } from './marca-na-lente';
 import { Resultado } from './resultado';
 
 const TESTE_AO_VIVO = ['tyson-granger', 'kai-hiwatari', 'ray-kon', 'max-tate', 'tala'];
@@ -155,6 +156,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
   const [carregando, setCarregando] = useState(true);
   const [cenarioNome, setCenarioNome] = useState('');
   const [combo, setCombo] = useState(null);
+  const [marca, setMarca] = useState(null); // garra, corte ou geada na lente (D-228)
   const [leitura, setLeitura] = useState(null); // aviso curto da jogada (D-142)
   const [fixo, setFixo] = useState(null); // golpe deixado à vista pela lista de golpes
   const [especial, setEspecial] = useState(null); // vídeo do ataque especial na tela
@@ -373,6 +375,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           // Rodada nova: as beys são recriadas sem a fera.
           feraTimers.forEach(clearTimeout);
           setFeraFase([null, null]);
+          setMarca(null);
           renderer.iniciarRodada?.();
           avisado.fill(false);
           renderer.placar?.({ wins: state.wins, total: state.partida.alvo });
@@ -518,6 +521,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           mostrar('A fera sentiu!', e.patas ? 'Golpe nas patas' : 'Golpe na bey dela', 1000);
           break;
         case 'ambienteAviso': // a arena mudou de dono: o que fazer (D-198, O-44)
+          if (MARCAS[state.ambiente?.id]) setMarca({ tipo: MARCAS[state.ambiente.id], id: ++avisos });
           mostrar(`${e.nome}!`, `${elenco[1 - e.slot].nome}: ${e.sai.charAt(0).toLowerCase()}${e.sai.slice(1)}`, 2300);
           break;
         case 'ambientePulso':
@@ -966,6 +970,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
             ) : null,
           )
         : null}
+      {marca && !especial && !acabando ? <MarcaNaLente key={marca.id} tipo={marca.tipo} /> : null}
       {carregando || escolhendo || acabando ? null : <PainelDaBatalha personagens={personagens} hud={hud} modo={modo} etapa={etapa} aparelhos={aparelhos} sozinho={p2Maquina} fixo={fixo} combo={combo} treino={treino ? { boneco: BONECO[opcoesTreino.boneco].nome, mostrar: opcoesTreino.dados, gravando } : null} />}
       <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center">
         {anuncio?.golpe ? <NomeDoGolpe key={anuncio.id} golpe={anuncio.golpe} slot={anuncio.slot} menor={anuncio.menor} de={anuncio.slot === null ? 'Fusão de poderes' : personagens[anuncio.slot].bey} /> : null}

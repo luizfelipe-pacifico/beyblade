@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-228: o golpe principal marca a lente
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário)
+- Contexto: os golpes principais mudavam a arena, mas nada chegava até quem assiste.
+- Decisão: a garra do Driger rasga a tela, o corte da Falborg a divide e a geada da Wolborg cobre as bordas. Uma vez por golpe, atrás do painel, por 1,7 s (a geada, 2,8 s). Com movimento reduzido, a marca só aparece e some, mais fraca. É adaptação nossa, não vem do anime.
+- Consequências: `src/components/game/marca-na-lente.jsx`; estilos em `battle.css`.
+
 ## D-227: cada rodada começa de um ponto diferente
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário)

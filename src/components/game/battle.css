@@ -369,3 +369,19 @@ body:has(.anuncio-da-luta) .hud-aviso { top: calc(17vh + 5.6rem); } /* dois avis
 .hud-fera[data-suprema='true'] .hud-anel { animation: hud-suprema 0.7s ease-in-out infinite alternate; }
 @keyframes hud-suprema { to { filter: brightness(1.5) drop-shadow(0 0 14px #ffd83a); scale: 1.07; } }
 @media (prefers-reduced-motion: reduce) { .hud-fera[data-suprema='true'] .hud-anel { animation: none; } }
+
+/* Marca do golpe principal na lente (D-228): atrás do painel, uma vez por golpe. */
+.marca-lente { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; animation: marca-some 1.7s linear both; }
+.marca-luz { fill: #7dff3a; opacity: .75; }
+.marca-fio { fill: #fff; }
+.marca-lasca { fill: none; stroke: #eaffdf; stroke-width: 2.5; opacity: .85; }
+.marca-lente[data-tipo="corte"] .marca-luz { fill: #9fe6ff; }
+.marca-lente[data-tipo="corte"] .marca-lasca { stroke: #e6f9ff; }
+.marca-lente g { animation: marca-rasga .16s calc(var(--i) * 45ms) ease-in both; }
+.marca-lente[data-tipo="geada"] { animation-duration: 2.8s; background: radial-gradient(closest-side, transparent 72%, rgb(226 246 255 / .75) 128%); }
+.marca-gelo { fill: rgb(205 238 255 / .38); stroke: rgb(255 255 255 / .55); stroke-width: 1.5; transform-origin: 50% 50%; animation: marca-gela .55s calc(var(--i) * 60ms) ease-out both; }
+@keyframes marca-rasga { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 -5% 0); } }
+@keyframes marca-gela { from { transform: scale(1.35); } to { transform: none; } }
+@keyframes marca-some { 0%, 45% { opacity: .92; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .marca-lente g, .marca-gelo { animation: none; } .marca-lente { animation: marca-calma 1.6s linear both; } }
+@keyframes marca-calma { 0%, 100% { opacity: 0; } 30%, 60% { opacity: .5; } }
