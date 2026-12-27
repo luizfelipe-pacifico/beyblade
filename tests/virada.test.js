@@ -176,6 +176,7 @@ test('the last breath: once, in the deciding round, with both almost stopped, an
 test('a round already decided ends sooner, but never before the last chance is spent', () => {
   const gastou = (x) => { const s = luta(); Object.assign(s, { fase: 2 }); s.beys.forEach((b) => { b.effects = []; }); Object.assign(s.beys[0], { spin: 0.1, virou: true, virada: 0, ...x }); s.beys[1].spin = 0.6; const a = s.beys[0].spin; for (let i = 0; i < 60; i++) { s.events = []; passarVirada(s, false); } return a - s.beys[0].spin; };
   assert.ok(gastou({}) > 0.004);
+  assert.equal(gastou({ spin: 0.00001 }), 0.00001, 'o giro para em zero: passava para baixo por um tick');
   assert.ok(gastou({ virada: 8 }) < 1e-6 && gastou({ spin: 0.3 }) < 1e-6);
 });
 

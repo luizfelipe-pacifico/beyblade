@@ -72,7 +72,7 @@ export function passarVirada(state, reta) {
       state.events.push({ type: 'viradaAbre', slot: i, segundos: VIRADA.dura });
       return;
     }
-    if (b.virou && !(b.virada > 0) && !state.duelo && state.fase >= 2 && b.spin < DECIDIDA.giro && o.spin - b.spin > DECIDIDA.atras) b.spin -= DECIDIDA.gasta * DT;
+    if (b.virou && !(b.virada > 0) && !state.duelo && state.fase >= 2 && b.spin < DECIDIDA.giro && o.spin - b.spin > DECIDIDA.atras) b.spin = Math.max(0, b.spin - DECIDIDA.gasta * DT);
     if (!(b.virada > 0)) return;
     if (state.events.some((e) => (e.type === 'leitura' || e.type === 'punicao' || e.type === 'critical') && e.slot === i)) {
       b.virada = 0;
