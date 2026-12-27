@@ -3,7 +3,7 @@
 import { DT, PHYSICS as P } from './constants.js';
 import { inclinar } from './eixo.js';
 
-export const DISPUTA = { dura: 2, impacto: 0.75, espera: 14, folgaDepois: 0.7, minimo: 3, folga: 2, empurra: 1150, extra: 650, porToque: 8, sobe: 1050, giro: 0.032, empate: 420, anda: 60, gasta: 0.004 };
+export const DISPUTA = { dura: 2, impacto: 0.75, espera: 14, folgaDepois: 0.7, minimo: 3, folga: 2, empurra: 1150, extra: 650, porToque: 8, sobe: 1050, giro: 0.024, empate: 420, anda: 60, gasta: 0.004 };
 
 export const podeDisputar = (state, impacto) => !state.treino && state.phase === 'battle' && !state.disputa && !(state.disputaEspera > 0)
   && impacto > P.strongImpact * DISPUTA.impacto && state.beys.every((b) => b.state === 'active' && b.alto <= 0 && b.invuln <= 0 && !b.guard && !b.golpe && !b.voo && !b.monta && b.exposta <= 0);

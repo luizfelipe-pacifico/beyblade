@@ -5,7 +5,11 @@
 import { nextRandom } from './rng.js';
 import { modoTecnica, passoDosGolpes, usarGolpe, verAcertos } from './golpes.js';
 import { passoDosPoderes } from './poderes.js';
+import { comandoQueSobra, desequilibrar, guiaDaVolta, jogadaParaOCanto, pancadaNoBambo, passoDaVolta, passoDoDesequilibrio } from './desequilibrio.js';
 import { inclinar } from './eixo.js';
+import { olhoDoFuracao } from './tecnicas-fera.js';
+import { passoDoArsenal } from './arsenal.js';
+import { passoDasReacoes } from './reacoes.js';
 import { feraDaBey } from '../content/especiais.js';
 import { QUEDA, custoDaQueda } from './tecnicas-fera.js';
 import { POSTURA, donaDoCentro, montar, passoDaPostura, pegaBorracha, pelasCostas, quicar, tropecar } from './postura.js';
@@ -13,7 +17,7 @@ import { comecarDisputa, passoDaDisputa, podeDisputar } from './disputa.js';
 import { LAUNCH, createLaunch, stepChoice } from './launch.js';
 import {
   ARENA_RADIUS,
-  BANK,
+  BANK, CORRIDA, RECUPERA,
   ESCOLA,
   TURBO,
   BOWL,
@@ -98,10 +102,19 @@ function makeBey(def, slot) {
     tropecou: 0,
     monta: null, // em cima da outra
     montaEspera: 0,
+    arsenalEspera: 0, ars: [], marca: null, espinhos: null, desvira: 0, renasceu: false, // arsenal da fera (D-177)
     voo: null, // no alto, no tornado de fogo da Dranzer (D-152)
     levada: false, // presa no furacão da Dragoon (D-156)
     congelada: 0,
     leme: 1,
+    bambo: 0, // desequilíbrio, de 0 a 1 (D-167)
+    bamboT: 0,
+    acorda: 1,
+    bamboA: null,
+    volta: null, // jogada para o canto, dá a volta antes de poder voltar (D-169)
+    roda: 0, // s correndo em volta sem apanhar (D-172)
+    recuperou: 0,
+    corrida: 0, // velocidade juntada em círculos (D-166)
     turbo: 0, // acelerador segurado, de 0 a 1 (D-149)
     bank: 0, // quanto ainda vale o lançamento inclinado, de 0 a 1 (D-080)
     spin: 0,
@@ -133,7 +146,7 @@ function makeBey(def, slot) {
 }
 
 // Regras do cenário (D-039): atrito do piso, se há ring out, quão fácil é sair, vento e frio.
-const REGRAS = { atrito: 1, ringOut: true, saida: 1, vento: null, giro: 1 };
+const REGRAS = { atrito: 1, corre: 1, ringOut: true, saida: 1, vento: null, giro: 1 };
 
 // Regras da partida (D-162): até quanto vai o placar, quanto vale cada final (null: 1 por rodada), tempo, feras, quanto
 // do giro perdido volta para cada um (a vantagem) e se a luta espera as beys da próxima rodada (D-163).
@@ -192,6 +205,7 @@ function startRound(state) {
   // No treino o P2 é um boneco: não tem quem confirme por ele.
   state.launch = [0, 1].map((slot) => createLaunch({ pronto: state.treino && slot === 1 }));
   state.countdown = null;
+  Object.assign(state, { fusao: null, fusaoEspera: 0, tocando: 0, nevoa: [], pecas: [], elo: null });
   state.disputa = null;
   state.disputaEspera = 8; // a rodada precisa esquentar antes da primeira disputa (D-154)
   state.phase = 'launch';
@@ -225,15 +239,20 @@ export function stepMatch(state, inputs = [NEUTRAL_INPUT, NEUTRAL_INPUT]) {
       const giro = state.beys.map((b) => b.spin);
       if (passoDaDisputa(state, inputs)) { // presas uma na outra: só o toque no ataque conta (D-154)
         passoDosPoderes(state, [NEUTRAL_INPUT, NEUTRAL_INPUT]);
+        passoDasReacoes(state);
+        passoDoArsenal(state);
         simulate(state, [NEUTRAL_INPUT, NEUTRAL_INPUT], true);
         aplicarPartida(state, giro);
         break;
       }
       handleCommands(state, inputs);
       passoDaPostura(state, inputs);
+      for (const b of state.beys) { passoDoDesequilibrio(b, inputs[b.slot]); passoDaVolta(b); }
       passoDosGolpes(state);
       passarEstrategia(state);
       passoDosPoderes(state, inputs);
+      passoDoArsenal(state); // os dez poderes de cada fera (D-177)
+      passoDasReacoes(state); // os dois poderes se encontram (D-157)
       simulate(state, inputs, true);
       aplicarPartida(state, giro);
       if (state.treino) treinar(state);
@@ -270,6 +289,7 @@ export function stepMatch(state, inputs = [NEUTRAL_INPUT, NEUTRAL_INPUT]) {
 function aplicarPartida(state, giro) {
   const { ajuda, feras } = state.partida;
   state.beys.forEach((b, i) => {
+    if (b.state === 'active' && b.spin > 0 && b.spin < giro[i]) b.spin += (giro[i] - b.spin) * (1 - P.perda); // o giro vai a 16 mil (D-184)
     if (ajuda[i] && b.state === 'active' && b.spin > 0 && b.spin < giro[i]) b.spin += (giro[i] - b.spin) * ajuda[i];
     if (!feras) b.special = Math.min(b.special, 0.99);
   });
@@ -280,7 +300,7 @@ function treinar(state) {
   const [eu, boneco] = state.beys;
   const d = state.treinando;
   const tirou = 1 - boneco.spin;
-  if (tirou > 0.004) { // abaixo disso é o desgaste normal, não um golpe
+  if (tirou > 0.0015) { // abaixo disso é o desgaste normal, não um golpe
     d.soma = state.tick - d.em < 90 ? d.soma + tirou : tirou;
     d.ultimo = tirou;
     d.maior = Math.max(d.maior, tirou);
@@ -349,6 +369,7 @@ function handleCommands(state, inputs) {
     const inp = inputs[b.slot] ?? NEUTRAL_INPUT;
     let h = modoTecnica(state, b, inp, other(state, b)); // L2 segurado: os botões encerram a sequência de um golpe (D-143)
     const prev = b.btn;
+    if (b.volta) h = { ...h, attack: h.attack && h.defend, jump: h.jump && h.dodge }; // ainda se apruma na borda: só defende, esquiva e solta a fera
     if (state.disputaFolga > 0) h = { ...h, attack: false }; // quem ainda batucava no botão não investe sem querer
 
     // L1 + R1 juntos: com a barra cheia, a fera bit sai; de novo, com ela fora, é o ataque especial (D-136).
@@ -494,6 +515,7 @@ function pisar(state, b, move) {
     b.vy -= ny * empurrao * 0.3;
   }
   inclinar(o, nx, ny, TILT.stomp * 2 * share);
+  desequilibrar(state, o, 0.45 + 0.35 * forca, 'cima');
   if (guardava) quebrarEscudo(state, o);
   else o.spin -= STOMP.damage * 2 * share * forca + extra;
   state.events.push({ type: 'stomp', slot: b.slot, x: o.x, y: o.y, nx, ny });
@@ -584,6 +606,7 @@ function moveBey(state, b, h, inp) {
     return;
   }
   const spin = Math.max(0, b.spin);
+  if (inp && b.volta) inp = { ...inp, move: guiaDaVolta(b, inp.move) }; // jogada para o canto: primeiro dá a volta (D-169)
   const m = mods(b);
   const r = Math.hypot(b.x, b.y);
   const ux = r > 1e-6 ? b.x / r : 0;
@@ -622,7 +645,7 @@ function moveBey(state, b, h, inp) {
     ay += px * lado * b.dir;
     // A borda da ponta, girando no chão, empurra a bey para frente (também limitada pela tração).
     if (speed0 > 1 && !noAr(b)) {
-      const frente = Math.min(tracao, tip.fwd * spin * GRAVITY + EMBALO.empurra * tracao * Math.min(1, b.embalo.valor)) + (TURBO.empurra * b.turbo + POSTURA.corre.empurra * b.corre) * tracao;
+      const frente = Math.min(tracao, tip.fwd * spin * GRAVITY + EMBALO.empurra * tracao * Math.min(1, b.embalo.valor)) + CORRIDA.empurra * b.corrida * GRAVITY + (TURBO.empurra * b.turbo + POSTURA.corre.empurra * b.corre) * tracao;
       ax += (b.vx / speed0) * frente;
       ay += (b.vy / speed0) * frente;
     }
@@ -655,13 +678,13 @@ function moveBey(state, b, h, inp) {
     // 4) Jogador guia a bey: uma parte empurra (com teto na tração da ponta) e o resto curva a
     // trajetória para o lado do comando, sem ganhar velocidade: arco, não zigue-zague (D-032).
     if (inp && !noAr(b) && !b.congelada) {
-      const f = tracao * agarra * (0.6 + 0.6 * b.vel) * (0.4 + 0.6 * spin) * (b.guard ? 0.4 : 1) * m.speed;
+      const f = Math.max(CORRIDA.arranca * GRAVITY, tracao * agarra * (0.6 + 0.6 * b.vel)) * (0.4 + 0.6 * spin) * (b.guard ? 0.4 : 1) * m.speed;
       ax += inp.move.x * f * MOTION.steerPush;
       ay += inp.move.y * f * MOTION.steerPush;
       const forca = Math.min(1, Math.hypot(inp.move.x, inp.move.y));
       if (forca > 0.1 && speed0 > 1) {
         const lado = (b.vx * inp.move.y - b.vy * inp.move.x) / (speed0 * forca);
-        const giro = Math.max(-1, Math.min(1, lado)) * MOTION.steerRate * b.leme * (b.sofre?.vira ?? 1) * (1 + (EMBALO.desce + EMBALO.mergulho * Math.min(1, b.embalo.valor)) * b.mergulho) * forca * (0.4 + 0.6 * spin) * h;
+        const giro = Math.max(-1, Math.min(1, lado)) * MOTION.steerRate * b.leme * comandoQueSobra(b) * (b.sofre?.vira ?? 1) * (1 + (EMBALO.desce + EMBALO.mergulho * Math.min(1, b.embalo.valor)) * b.mergulho) * forca * (0.4 + 0.6 * spin) * h;
         const cos = Math.cos(giro);
         const sin = Math.sin(giro);
         [b.vx, b.vy] = [b.vx * cos - b.vy * sin, b.vx * sin + b.vy * cos];
@@ -683,14 +706,25 @@ function moveBey(state, b, h, inp) {
   }
   // Teto do tipo: a força própria não leva a bey acima dele (pode mudar a direção, não ganhar
   // velocidade); o excesso que veio de choque ou investida decai com meia-vida curta.
-  const teto = P.maxSpeed * b.kind.cap * m.speed;
+  const alcance = b.kind.cap + Math.max(0, CORRIDA.teto - b.kind.cap) * b.corrida;
+  const teto = P.maxSpeed * alcance * m.speed * state.regras.corre;
+  // Corrida em círculos (D-166): enche enquanto o direcional leva a bey em volta do centro, no sentido em que ela já vai.
+  const leva = inp && !noAr(b) && !b.guard && r > 1 ? ((b.x * inp.move.y - b.y * inp.move.x) / r) * Math.sign(b.x * b.vy - b.y * b.vx) : 0;
+  b.roda = leva > 0.35 && b.turbo < 0.05 && !b.volta && r > 0.3 * ARENA_RADIUS && b.state === 'active' ? b.roda + h : 0;
+  if (b.roda > RECUPERA.espera && b.spin < RECUPERA.abaixo && b.recuperou < RECUPERA.teto) {
+    const ganha = RECUPERA.porSegundo * Math.min(1, Math.hypot(b.vx, b.vy) / (0.5 * P.maxSpeed)) * h;
+    if (b.roda - h <= RECUPERA.espera) state.events.push({ type: 'recupera', slot: b.slot });
+    b.spin += ganha;
+    b.recuperou += ganha;
+  }
+  b.corrida = Math.max(0, Math.min(1, b.corrida + (leva > 0.35 ? h / CORRIDA.enche[b.tipo] : -h / CORRIDA.esvazia)));
   const antes = Math.hypot(b.vx, b.vy);
   b.vx += ax * h;
   b.vy += ay * h;
   if (!noAr(b)) {
     // Lançada inclinada, a dona do centro assenta nele; guiando para longe, solta (D-155).
     const guiada = inp && Math.hypot(inp.move.x, inp.move.y) > 0.3;
-    const k = Math.exp(-(BOWL.drag + (b.assenta && !guiada && b.state === 'active' ? BANK.assenta : 0)) * h);
+    const k = Math.exp(-(BOWL.drag / (state.regras.corre * (b.sofre?.speed ?? 1)) ** 2 + (b.assenta && !guiada && b.state === 'active' ? BANK.assenta : 0)) * h);
     b.vx *= k;
     b.vy *= k;
   }
@@ -786,6 +820,7 @@ function jogar(state, quem, alvo, cheio, forca, ux, uy) {
   if (sobe) alvo.vz = Math.max(alvo.vz, GOLPE.subida * Math.sqrt(f * massa) * segura);
   else alvo.spin -= GOLPE.prensa * f * segura;
   state.events.push({ type: sobe ? 'upper' : 'smash', slot: quem.slot, alvo: alvo.slot, forca: f });
+  desequilibrar(state, alvo, f * segura, sobe ? 'baixo' : 'cima');
   return 1 + ((sobe ? GOLPE.danoUpper : GOLPE.danoSmash) - 1) * f;
 }
 
@@ -872,6 +907,8 @@ function collide(state, a, b, finishes) {
   // O choque inclina o eixo de quem foi empurrado, na direção do empurrão.
   inclinar(a, -nx, -ny, TILT.perHit * Math.min(1, pushA / P.maxSpeed));
   inclinar(b, nx, ny, TILT.perHit * Math.min(1, pushB / P.maxSpeed));
+  jogadaParaOCanto(state, a, pushA);
+  jogadaParaOCanto(state, b, pushB);
   a.vx -= nx * pushA;
   a.vy -= ny * pushA;
   b.vx += nx * pushB;
@@ -912,12 +949,18 @@ function collide(state, a, b, finishes) {
   dmgB *= golpeA.dano * golpeB.volta;
   dmgA *= golpeB.dano * golpeA.volta;
   if (naReta(state)) { dmgA *= ESTRATEGIA.danoReta; dmgB *= ESTRATEGIA.danoReta; }
+  dmgA *= olhoDoFuracao(a);
+  dmgB *= olhoDoFuracao(b);
   if (critB) dmgA *= CRITICAL.damage;
   if (critA) dmgB *= CRITICAL.damage;
   // Contato limpo no crítico: quem acertou sente menos o choque.
   if (critA) dmgA *= CRITICAL.selfDamage;
   if (critB) dmgB *= CRITICAL.selfDamage;
   if (impact > P.hitEventImpact) {
+    if (impact > P.strongImpact) for (const x of [a, b]) x.corrida *= CORRIDA.pancada;
+    a.roda = b.roda = 0;
+    dmgA *= pancadaNoBambo(state, a, impact / P.maxImpact);
+    dmgB *= pancadaNoBambo(state, b, impact / P.maxImpact);
     dmgB *= jogar(state, a, b, pA, forca, nx, ny);
     dmgA *= jogar(state, b, a, pB, forca, -nx, -ny);
   }

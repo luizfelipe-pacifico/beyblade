@@ -14,7 +14,7 @@ export const PODER = {
   raio: { espera: 0.7, volta: 0.32, dano: 0.009, empurra: 420 },
   agua: { raio: 620, puxa: 1500, roda: 420, breca: 0.7, centro: 9, ancora: 2.4, speed: 0.72, dmgOut: 0.88, dmgIn: 1.12, knockIn: 1.1, dreno: 0.0003, contra: 1.22 },
   terra: { cada: 3.2, vel: 950, empurra: 620, balanca: 0.3, dano: 0.008, faixa: 45 },
-  gelo: { mu: 0.4, vira: 0.45, dreno: 0.0022 },
+  gelo: { desliza: 1.15, folego: 0.02, mu: 0.4, vira: 0.45, dreno: 0.0022 },
   nevasca: { cada: 1.7, vel: 900, raio: 34, vive: 1.5, dano: 0.013, empurra: 240, balanca: 0.14 },
   'raio-negro': { dano: 0.02, espera: 0.9, empurra: 720, balanca: 0.26, trava: 0.3 },
   laminas: { cada: 2.3, quantas: 5, aviso: 0.6, entre: 0.09, abre: 150, raio: 74, dano: 0.017, empurra: 200, exposta: 0.25 },
@@ -155,7 +155,9 @@ const AGE = {
     if (p.onda.r > 2 * R) p.onda = null;
   },
   gelo(state, b, o, p, G) {
+    b.sofre = { speed: G.desliza }; // em casa: ela patina, o outro derrapa
     if (!doChao(o)) return;
+    o.folego = Math.max(0, o.folego - G.folego * segura(o) * DT); // a névoa glacial pesa no fôlego
     o.spin -= G.dreno * segura(o) * DT;
     o.sofre = { mu: G.mu, vira: G.vira };
   },
@@ -249,7 +251,7 @@ export function passoDosPoderes(state, inputs = []) {
   state.beys.forEach((b, i) => {
     const def = comFera(b) ? poderDe(state, b) : null;
     if (!def) {
-      if (b.poder?.furacao) state.beys[1 - i].levada = false;
+      if (b.poder?.furacao || b.voo?.invertido) state.beys[1 - i].levada = false;
       Object.assign(b, { poder: null, voo: null }); // sem a fera, cai
       return;
     }

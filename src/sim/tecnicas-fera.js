@@ -2,19 +2,31 @@
 // um poder maior. Cada um é uma maneira de vencer, com risco para quem faz e saída para quem leva. Determinístico.
 import { feraDaBey } from '../content/especiais.js';
 import { ARENA_RADIUS as R, DT, GRAVITY } from './constants.js';
+import { desequilibrar } from './desequilibrio.js';
 import { inclinar, noChao } from './eixo.js';
 
 // gesto: parado (direcional solto), circulo (curva fechada e rápida), embalada (acelerador cheio, vale no próximo choque)
 // ou salto (cair de um pulo com o acelerador cheio).
+// Furacão gigante (D-168, D-176): a Dragoon parada no centro com R2. Nasce logo, cresce e dura enquanto segurar; gasta
+// giro e fôlego dela. Um choque só interrompe antes de nascer.
+export const GIGANTE = { centro: 0.22, nasce: 0.9, cresce: 2.2, raio: 850, puxa: [3000, 6000], pega: 165, leva: 1.2, alto: 1150, joga: 1350, giro: 0.035, descanso: 1.6, protege: 0.35, gasta: 0.016, folego: 0.11, espera: 7 };
+
+// Furacão invertido (D-174): a Dragoon pula na mureta com R2, sobe ao céu, vira de ponta-cabeça e faz o furacão para baixo.
+// Quem é levado cai tonto no centro dele, e ela mergulha de ponta. O golpe mais forte dela; no vazio, fica aberta.
+export const INVERTIDO = {
+  borda: 0.8, turbo: 0.45, alto: 640, sobe: 0.8, centro: 0.4, anda: 380, dura: 4.5, raio: 1250, puxa: 5200, pega: 135, leva: 1.1, larga: 520,
+  espera: 14, mira: 1.7, cai: 0.24, bambo: 0.95, golpe: { raio: 170, empurra: 1500, vz: 1500, giro: 0.075 }, quebra: 0.6, errou: 1.5, folego: 0.3,
+};
+
 export const TECNICAS = {
-  dranzer: { gesto: 'parado', carga: 1.1, espera: 6, alto: 520, sobe: 0.75, mira: 2.4, anda: 950, alcance: 620, cai: 0.2, raio: 165, empurra: 1500, vz: 1750, giro: 0.034, quebra: 0.5, errou: 1.1 },
+  dranzer: { gesto: 'parado', carga: 1.1, espera: 6, alto: 520, sobe: 0.75, mira: 2.4, anda: 950, alcance: 620, cai: 0.2, raio: 165, empurra: 1500, vz: 1750, giro: 0.026, quebra: 0.5, errou: 1.1 },
   dragoon: { gesto: 'circulo', carga: 1.2, espera: 7, dura: 3.4, raio: 400, puxa: 4200, pega: 120, leva: 0.95, alto: 640, joga: 950, giro: 0.02 },
   'black-dranzer': { gesto: 'parado', carga: 1.4, espera: 8, raio: 420, giro: 0.026, volta: 0.5, barra: 0.12 },
   zeus: { gesto: 'parado', carga: 1.5, espera: 9, dura: 3, puxa: 3400, giro: 0.022, folego: 0.35 },
   draciel: { gesto: 'parado', carga: 1.2, espera: 8, vel: 1100, faixa: 60, empurra: 1250, vz: 700, giro: 0.02 },
   'gaia-dragoon': { gesto: 'salto', espera: 5, vel: 1300, faixa: 70, empurra: 900, vz: 1100, giro: 0.02 },
   driger: { gesto: 'embalada', espera: 5, golpes: 3, cada: 0.16, giro: 0.009, empurra: 420 },
-  galeon: { gesto: 'embalada', espera: 6, empurra: 1500, vz: 1000, giro: 0.038 },
+  galeon: { gesto: 'embalada', espera: 5, empurra: 1500, vz: 1000, giro: 0.055 },
   wolborg: { gesto: 'embalada', espera: 7, congela: 1.1, giro: 0.02 },
   falborg: { gesto: 'embalada', espera: 6, empurra: 1100, vz: 1500, giro: 0.022 },
   griffolyon: { gesto: 'embalada', espera: 6, empurra: 700, vz: 1700, giro: 0.038 },
@@ -32,7 +44,7 @@ const segura = (o) => (o.invuln > 0 ? 0 : o.guard ? 0.5 : 1);
 const rumo = (b, o) => { const d = Math.hypot(o.x - b.x, o.y - b.y) || 1; return [(o.x - b.x) / d, (o.y - b.y) / d, d]; };
 
 function atingir(state, b, o, G, ux, uy, k = 1) {
-  const s = segura(o) * k;
+  const s = segura(o) * k * olhoDoFuracao(o);
   if (!s) return false;
   o.vx += ux * (G.empurra ?? 0) * s;
   o.vy += uy * (G.empurra ?? 0) * s;
@@ -42,7 +54,9 @@ function atingir(state, b, o, G, ux, uy, k = 1) {
   state.events.push({ type: 'tecnicaAcerta', slot: b.slot, alvo: o.slot, forca: s, x: o.x, y: o.y });
   return true;
 }
-const soltar = (state, b) => state.events.push({ type: 'tecnicaFera', slot: b.slot, x: b.x, y: b.y });
+const soltar = (state, b, mais) => state.events.push({ type: 'tecnicaFera', slot: b.slot, x: b.x, y: b.y, ...mais });
+// O furacão gigante protege quem está no olho dele, mas gasta o giro dela (D-175).
+export const olhoDoFuracao = (b) => (b.poder?.furacao?.gigante ? GIGANTE.protege : 1);
 const onda = (b, G) => ({ x: b.x, y: b.y, r: 0, pegou: false, G });
 
 const FAZ = {
@@ -104,10 +118,101 @@ function voar(state, b, o, inp, G) {
   } else b.exposta = Math.max(b.exposta, G.errou); // no vazio: fica aberta no chão
 }
 
+// No céu: sobe da mureta, puxa de cima, larga quem pegou no centro e mergulha.
+function inverter(state, b, o, inp) {
+  const G = INVERTIDO;
+  const v = b.voo;
+  v.t += DT;
+  Object.assign(b, { vx: 0, vy: 0, vz: 0, air: 0, turbo: 1 });
+  const fase = (nome) => Object.assign(v, { fase: nome, t: 0 });
+  const [dx, dy] = [o.x - v.x, o.y - v.y];
+  const d = Math.hypot(dx, dy) || 1;
+  if (v.fase === 'sobe') {
+    const k = Math.min(1, v.t / G.sobe);
+    const s = k * k * (3 - 2 * k);
+    b.x = v.ox + (v.x - v.ox) * s;
+    b.y = v.oy + (v.y - v.oy) * s;
+    b.alto = Math.max(1, G.alto * k * (2 - k));
+    if (k === 1) { fase('suga'); soltar(state, b, { invertido: true }); }
+    return;
+  }
+  if (v.fase === 'suga' || v.fase === 'mira') {
+    const m = inp?.move ?? { x: 0, y: 0 };
+    v.x += m.x * G.anda * DT;
+    v.y += m.y * G.anda * DT;
+    const r = Math.hypot(v.x, v.y);
+    if (r > 0.7 * R) { v.x *= (0.7 * R) / r; v.y *= (0.7 * R) / r; }
+    Object.assign(b, { x: v.x, y: v.y, alto: G.alto });
+  }
+  if (v.fase === 'suga') {
+    if (v.preso) {
+      v.preso += DT;
+      const k = Math.min(1, v.preso / G.leva);
+      v.a += b.dir * (8 + 5 * k) * DT;
+      const raio = 110 * (1 - k) + 12; // a espiral fecha: ela cai no centro
+      Object.assign(o, { x: v.x + Math.cos(v.a) * raio, y: v.y + Math.sin(v.a) * raio, vx: 0, vy: 0, vz: 0, alto: Math.max(1, G.larga * k), levada: true });
+      if (k < 1) return;
+      Object.assign(o, { levada: false, vz: 0 });
+      desequilibrar(state, o, G.bambo, null);
+      v.pegou = true;
+      fase('mira');
+      return;
+    }
+    if (v.t > G.dura || inp?.pressed?.attack) return void fase(inp?.pressed?.attack ? 'cai' : 'mira');
+    const s = segura(o);
+    if (o.state !== 'active' || !noChao(o) || !s || d > G.raio) return;
+    const k = s * DT * G.puxa * (1 - 0.6 * (d / G.raio));
+    o.vx -= (dx / d) * k;
+    o.vy -= (dy / d) * k;
+    if (d < G.pega && s === 1) Object.assign(v, { preso: DT, a: Math.atan2(dy, dx) });
+    return;
+  }
+  if (v.fase === 'mira') {
+    // Tonto no olho do furacão: por um instante quase não sai do lugar. É a brecha do mergulho.
+    if (v.pegou && v.t < 1 && o.invuln <= 0) { o.vx -= (o.vx * 9 + dx * 14) * DT; o.vy -= (o.vy * 9 + dy * 14) * DT; }
+    if (v.t > G.mira || (inp?.pressed?.attack && v.t > 0.1)) fase('cai');
+    return;
+  }
+  const k = Math.min(1, v.t / G.cai);
+  Object.assign(b, { x: v.x, y: v.y, alto: Math.max(1, G.alto * (1 - k * k)) });
+  if (k < 1) return;
+  Object.assign(b, { voo: null, alto: 0 });
+  const acertou = o.state === 'active' && o.alto < 140 && d < G.golpe.raio + o.r;
+  const guardava = o.guard;
+  state.events.push({ type: 'quedaDeFogo', slot: b.slot, x: b.x, y: b.y, acertou: acertou && segura(o) > 0 });
+  if (acertou && atingir(state, b, o, G.golpe, d < 5 ? 1 : dx / d, d < 5 ? 0 : dy / d, 1 - 0.3 * (d / (G.golpe.raio + o.r)))) {
+    if (guardava) o.shield = Math.max(0, o.shield - G.quebra);
+    b.vx = (-dx / d) * 220;
+    b.vy = (-dy / d) * 220;
+  } else b.exposta = Math.max(b.exposta, G.errou);
+}
+
+// Pular na mureta com o acelerador apertado, com a fera em campo.
+function subirNaMureta(state, b, p, inp) {
+  const G = INVERTIDO;
+  const r = Math.hypot(b.x, b.y);
+  if (p.furacao || p.esperaCeu > 0 || b.state !== 'active' || !(b.air > 0) || !inp?.held?.acelera || b.turbo < G.turbo || b.cansada || r < G.borda * R || b.x * b.vx + b.y * b.vy <= 0) return false;
+  b.voo = { invertido: true, fase: 'sobe', t: 0, ox: b.x, oy: b.y, x: (b.x / r) * G.centro * R, y: (b.y / r) * G.centro * R };
+  p.esperaCeu = G.espera;
+  p.carga = 0;
+  b.folego = Math.max(0, b.folego - G.folego);
+  state.events.push({ type: 'mureta', slot: b.slot, x: b.x, y: b.y });
+  return true;
+}
+
 // O furacão em volta da Dragoon puxa, levanta quem encosta e joga do alto.
 function girarFuracao(state, b, o, p, G) {
   const f = p.furacao;
+  if (f.G) G = f.G;
   f.t += DT;
+  if (f.G) {
+    f.gigante = 0.35 + 0.65 * Math.min(1, f.t / G.cresce);
+    G = { ...G, puxa: G.puxa[0] + (G.puxa[1] - G.puxa[0]) * f.gigante, raio: G.raio * f.gigante };
+    f.descansa = Math.max(0, (f.descansa ?? 0) - DT);
+    b.spin -= G.gasta * DT;
+    b.folego = Math.max(0, b.folego - G.folego * DT);
+  }
+  if (f.G) { b.vx = b.vx * (1 - 4 * DT) - b.x * 8 * DT; b.vy = b.vy * (1 - 4 * DT) - b.y * 8 * DT; } // fica no olho
   const [ux, uy, d] = rumo(b, o);
   if (f.preso) {
     f.preso += DT;
@@ -121,10 +226,13 @@ function girarFuracao(state, b, o, p, G) {
     Object.assign(o, { vx: Math.cos(f.a) * G.joga, vy: Math.sin(f.a) * G.joga, vz: 500 });
     o.spin -= G.giro;
     state.events.push({ type: 'tecnicaAcerta', slot: b.slot, alvo: o.slot, forca: 1, x: o.x, y: o.y });
-    p.furacao = null;
+    // O gigante continua enquanto ela segurar.
+    if (f.G && !f.solta) Object.assign(f, { preso: 0, descansa: G.descanso });
+    else { p.furacao = null; if (f.G) p.espera = G.espera; }
     return;
   }
-  if (f.t > G.dura) { p.furacao = null; return; }
+  if (f.G && f.descansa > 0) return;
+  if (!f.G && f.t > G.dura) { p.furacao = null; return; }
   if (!noChao(o) || !segura(o) || d > G.raio) return;
   const k = segura(o) * DT * G.puxa * (1 - 0.5 * (d / G.raio));
   o.vx -= ux * k;
@@ -147,6 +255,31 @@ function gesto(b, o, p, tipo, inp, state) {
   return false;
 }
 
+// Devolve true enquanto carrega ou gira, para o gesto do círculo não disputar com ele.
+function furacaoGigante(state, b, p, inp) {
+  const g = GIGANTE;
+  const aperta = Boolean(inp?.held?.acelera) && !b.cansada && b.state === 'active' && noChao(b);
+  const f = p.furacao;
+  if (f?.gigante) {
+    // Dura enquanto segurar. Quem já está no ar termina a volta.
+    f.solta = !aperta || b.folego <= 0.02;
+    if (f.solta && !f.preso) { p.furacao = null; p.espera = g.espera; }
+    return true;
+  }
+  const parada = aperta && Math.hypot(inp.move.x, inp.move.y) < 0.25 && Math.hypot(b.x, b.y) < g.centro * R && b.exposta <= 0 && !f && !p.espera && !state.chocou;
+  if (!parada) { p.gigante = 0; return false; }
+  p.gigante = (p.gigante ?? 0) + DT;
+  b.vx = b.vx * (1 - 5 * DT) - b.x * 10 * DT;
+  b.vy = b.vy * (1 - 5 * DT) - b.y * 10 * DT;
+  p.carga = Math.min(1, p.gigante / g.nasce);
+  if (p.gigante < g.nasce) return true;
+  p.gigante = 0;
+  p.carga = 0;
+  p.furacao = { t: 0, preso: 0, gigante: 0.35, G: { ...g } };
+  soltar(state, b, { gigante: true });
+  return true;
+}
+
 export const tecnicaDe = (state, b) => TECNICAS[feraDaBey(state.defs[b.slot].id)] ?? null;
 
 // Chamado com a fera em campo, depois do poder dela.
@@ -155,7 +288,10 @@ export function passoDaTecnica(state, b, o, p, inp) {
   const G = TECNICAS[slug];
   if (!G) return;
   p.espera = Math.max(0, (p.espera ?? 0) - DT);
+  p.esperaCeu = Math.max(0, (p.esperaCeu ?? 0) - DT);
+  if (b.voo?.invertido) return void inverter(state, b, o, inp);
   if (b.voo) return void voar(state, b, o, inp, G);
+  if (slug === 'dragoon' && subirNaMureta(state, b, p, inp)) return;
   if (p.furacao) girarFuracao(state, b, o, p, G);
   if (p.eclipse) {
     p.eclipse.t += DT;
@@ -183,6 +319,7 @@ export function passoDaTecnica(state, b, o, p, inp) {
     if (!w.pegou && noChao(o) && Math.abs(d - w.r) < G.faixa) w.pegou = atingir(state, b, o, G, dx / d, dy / d, Math.max(0.4, 1 - w.r / (2 * R)));
     if (w.r > 2 * R) p.onda = null;
   }
+  if (slug === 'dragoon' && furacaoGigante(state, b, p, inp)) return;
   if (p.furacao || p.espera > 0 || b.state !== 'active') { p.carga = 0; return; }
 
   let vai = false;

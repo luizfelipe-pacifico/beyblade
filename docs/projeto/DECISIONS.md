@@ -15,6 +15,38 @@ Formato:
 
 ---
 
+## D-184: giro até 16 mil e batalha mais longa
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "aumenta o limite de giro para 16k"; "a batalha pode ser mais demorada".
+- Decisão: o painel vai a 16 mil. A mesma pancada tira o mesmo número de giro de antes, então a bey aguenta 1,6 vez mais. A rodada passa de 5 para 8 min no padrão.
+- Consequências: `GIRO_MAXIMO`, `PHYSICS.perda` e `ROUND_SECONDS`. Entre CPUs nível 4, a rodada dura de 3 a 5 min. Substitui os 300 s da D-142.
+
+## D-183: a maior parte da luta é sem a fera
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "a fera bit está crescendo muito rápido, a maior parte deve ser sem a fera bit".
+- Decisão: a barra enche mais devagar e a fera fica 30 s em campo (eram 40, D-147). No teste ao vivo a barra não é mais acelerada.
+- Consequências: a fera de alguma das duas fica em campo de 10% a 25% da rodada, medido entre CPUs.
+
+## D-182: ataque especial não depende da fera
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "não deve depender de fera bit para fazer ataque especial, porém a fera bit deve deixar os ataques maiores, mais fortes e mais imersivos".
+- Decisão: os dez poderes e o golpe principal saem sem a fera. Sem ela, os poderes têm 60% da força e 70% do tamanho, e o principal gasta a barra cheia e tem 70% da força. Com ela, tudo inteiro, com vídeo e o elemento em volta da arena.
+- Consequências: `REGRA.semFera` e `GOLPES.semFera`; [`ARSENAL.md`](../jogo/ARSENAL.md).
+
+## D-181: câmera perto das beys mesmo com a fera em campo
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "quando ativa as feras as beys ficam tão pequenas que nem dá para ver"; "diminuir o zoom só podia ser para o ataque especial principal, o mais difícil e que dá mais dano. O foco próximo ficou muito melhor".
+- Decisão: a fera em campo não afasta a câmera e pode passar do quadro. Só o golpe principal abre a imagem, e depois ela volta. A luz sobre a bey fica fraca no close, e a grade entre a lente e a luta some.
+- Consequências: `passarPalco` em `src/game/camera-batalha.js`. Substitui o afastamento com a fera da D-147.
+
 ## D-180: os ataques especiais seguem o que se vê no anime
 
 - Data: 2026-12-26
@@ -22,6 +54,120 @@ Formato:
 - Contexto: o usuário pediu para ver no YouTube as lutas do anime (por exemplo, o tamanho do tornado da Dragoon), mapear forma e cores de cada ataque, documentar tudo e depois criar esses ataques no jogo.
 - Decisão: tamanho, forma, cor e sequência de cada especial partem de [`ATAQUES_NO_ANIME.md`](../referencias/ATAQUES_NO_ANIME.md), feito vendo os episódios. O que for adaptação nossa fica marcado.
 - Consequências: a pesquisa vem primeiro e os efeitos depois, um por vez. As imagens do anime ficam no YouTube.
+
+## D-179: elementos da natureza muito mais fortes
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "muito mais fogo, muito mais vento, muito mais raio; está muito simples e sutil".
+- Decisão: cada fera em campo enche a arena com o seu elemento (partículas e uma parede na borda), cada choque estoura no elemento, e o golpe principal ergue a parede em volta da arena.
+- Consequências: `src/render/arsenal-3d.js`. O tamanho cresce para fora das beys, para não cobri-las.
+
+## D-178: Zeus é o chefe final
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "ele era o boss final que só o Tyson venceu, devia criar tempestade, trovões gigantes".
+- Decisão: poderes maiores, raios gigantes que caem sozinhos com a fera em campo e mais força que as outras.
+- Consequências: vence cerca de 8 em 10 entre CPUs, mas pode ser vencido.
+
+## D-177: dez poderes novos para cada fera
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "10 novos para todas as beys e uma quantidade equivalente para a Dragoon e Dranzer". As ideias foram pedidas ao ChatGPT, como o usuário mandou.
+- Decisão: 110 poderes na mesma grade: L2, uma direção e um botão.
+- Consequências: [`ARSENAL.md`](../jogo/ARSENAL.md).
+
+## D-176: furacão gigante mais rápido e segurado
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "aparecer mais rápido, e no tempo que a pessoa segurar mantém o furacão, porém gasta energia da bey".
+- Decisão: nasce em cerca de 1 s, dura enquanto R2 estiver apertado e gasta giro e fôlego.
+- Consequências: `GIGANTE` em `src/sim/tecnicas-fera.js`. Substitui os 3 a 5 s da D-168.
+
+## D-175: furacão gigante defende e custa
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "deve aumentar a defesa da Dragoon, porém o próprio ataque tira mais a sua vida"; "coloque a CPU usar mais as habilidades".
+- Decisão: dentro dele a Dragoon sente bem menos dano e perde giro por usá-lo. A CPU usa técnica, golpe e poder com mais frequência, sem repetir os últimos.
+- Consequências: `src/sim/ai.js` e [`IA.md`](../jogo/IA.md).
+
+## D-174: furacão invertido da Dragoon
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: o usuário descreveu o golpe: bater na mureta pulando, voar, virar de cabeça para baixo e soltar um furacão que puxa o oponente.
+- Decisão: com a fera, pular na mureta leva a Dragoon ao céu; o furacão puxa, ergue e larga o oponente tonto no centro, e ela cai de ponta. Tira um pouco mais que os especiais comuns.
+- Consequências: `INVERTIDO` em `src/sim/tecnicas-fera.js`; teste em `tests/postura.test.js`.
+
+## D-173: a bey gira rápido na tela até quase parar
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "quando o giro está em 2000 a bey já está girando muito lento".
+- Decisão: a rotação só fica lenta perto de 100 de giro.
+- Consequências: `src/render/giro-visual.js`.
+
+## D-172: correr em volta da arena recupera um pouco de giro
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "se a bey estiver perdendo giro e ela, sem acelerar, começar a correr em círculo em volta da arena, faz ela recuperar um pouco de vida de giro, se nenhuma bey bater nela".
+- Decisão: abaixo de 70% de giro, depois de 1,5 s guiando em volta sem R2, a bey recupera até 0,9% por segundo e no máximo 12% por rodada. Um choque recomeça a contagem.
+- Consequências: `RECUPERA` em `src/sim/constants.js`. A CPU foge para recuperar e caça quem está recuperando.
+
+## D-171: bater em quem cambaleia dói mais, e a fera luta com o corpo
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "se uma bey está sem equilíbrio e a outra bate nela, ela leva mais dano e o desequilíbrio aumenta, porém volta o equilíbrio mais rápido"; "as feras bits poderiam chutar, dar soco, a Dragoon voar".
+- Decisão:
+  - pancada em bey desequilibrada tira até 60% a mais de giro e aumenta o desequilíbrio; ela se apruma mais rápido depois, mas no total perde mais giro do que perderia;
+  - a fera em campo golpeia com o corpo a cada choque: soco, chute, garra, cauda ou rasante, conforme a fera.
+- Consequências: `src/sim/desequilibrio.js`; golpes da fera em `src/render/batalha-3d.js`.
+
+## D-170: os feitos do anime viram ações no jogo
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "pesquisando todos os feitos que todas as beys que temos já fez no anime, para recriarmos todas essas ações".
+- Decisão: um agente dedicado pesquisa, por fera, os feitos, os elementos e as interações vistas no anime, com fonte. Cada feito vira ação jogável, com risco e resposta.
+- Consequências: [`FEITOS_NO_ANIME.md`](../referencias/FEITOS_NO_ANIME.md). O que for adaptação nossa fica marcado.
+
+## D-169: quem é jogado para o canto dá a volta antes de voltar
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "se uma bey bateu e empurrou a outra para o canto, ela não deve no mesmo tempo conseguir voltar; deve girar em torno da arena para restaurar a estabilidade".
+- Decisão: depois de um empurrão forte para fora, a bey corre em volta da arena, no sentido em que foi jogada, até se aprumar. Só depois o direcional para o meio, o pulo e a investida voltam. Defender, esquivar e soltar a fera continuam valendo.
+- Consequências: `VOLTA` em `src/sim/desequilibrio.js`; regra em [`POSTURA.md`](../jogo/POSTURA.md).
+
+## D-168: furacão gigante da Dragoon no centro
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "se a Dragoon ficar parada no centro e a pessoa ficar de 3 a 5 segundos segurando o botão de velocidade sem sair de lá, faz um furacão alto e gigante na arena".
+- Decisão: com a fera em campo. Soltar entre 3 e 5 s já lança; quanto mais tempo, maior. Um choque interrompe a carga, e depois dele a Dragoon fica com pouco fôlego.
+- Consequências: `GIGANTE` em `src/sim/tecnicas-fera.js`.
+
+## D-167: pancada forte ou no ponto fraco desequilibra
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "se um upper ou smash fizer a bey perder o equilíbrio, ela siga meio maluca e gastando mais giro; a intensidade influencia".
+- Decisão: pancada muito forte, pisão ou golpe no ponto fraco do tipo deixa a bey cambaleando: o rumo balança, o comando obedece menos e o giro cai mais rápido. Ficar calma apruma mais depressa do que forçar. Pontos fracos: ataque pelas costas, defesa por cima, resistência por baixo, equilíbrio com a guarda aberta.
+- Consequências: `src/sim/desequilibrio.js`. Os pontos fracos por tipo são escolha nossa.
+
+## D-166: todas as beys sobem até a borda correndo em círculos
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "as beys de defesa e resistência deviam conseguir ir para a borda, mesmo que mais devagar; elas podem acumular velocidade em círculos e subir com uma velocidade bem próxima".
+- Decisão: guiada em volta do centro, a bey junta velocidade. A de ataque chega em cerca de 2 s, a de equilíbrio em 3, a de defesa em 5 e a de resistência em 6.
+- Consequências: `CORRIDA` em `src/sim/constants.js`. Causa do defeito: o empurrão do direcional na ponta fina era menor que o atrito.
 
 ## D-165: título, menu, regras e resultado em 3D, com o ChatGPT como avaliador
 
@@ -81,6 +227,22 @@ Formato:
 - Contexto: o usuário pediu uma tela cheia de carregamento com uma beyblade em flat design, inclinada para a frente e girando em laço, com frases que ensinam e o porquê de cada uma, e carregamento em todo o jogo, a partir de pesquisa. Também perguntou da barra de controles à direita: é da página de teste `/design-system/testar-controles`, que agora diz isso.
 - Decisão: tela cheia para o jogo e as cenas, com barra só quando há o que contar; chip girando para uma parte da tela; esqueleto para cards; busca antecipada na escolha da arena. Nada aparece antes de 0,3 s.
 - Consequências: tela ou espera nova segue [`CARREGAMENTO.md`](../arte/CARREGAMENTO.md). As dicas repetem regras do jogo: mudou a regra, mude a dica.
+
+## D-159: a CPU luta com tudo e troca de movimento
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "a CPU não deve estar apenas para rodar, deve batalhar por conta própria": atacar, defender, Engine Gear, especiais e trocar a movimentação.
+- Decisão: a CPU usa a técnica do acelerador das 11 feras, acelera para chegar pelas costas e escolhe entre voltas, flor, centro e perseguição, repetindo o que rende mais giro.
+- Consequências: `src/sim/ai.js`, [`IA.md`](../jogo/IA.md).
+
+## D-158: batalhas automáticas com um observador em paralelo
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "deixe batalhas automáticas e acompanhe; o agente em paralelo vai criando demandas, realimentando a evolução das batalhas".
+- Decisão: `auto=1` na página da batalha põe a CPU nos dois lados, emenda uma partida na outra e não grava estatística; `npm run assistir` grava fotos e diário de uma partida inteira. Um agente assiste do lançamento à comemoração e escreve demandas. Em desenvolvimento, perder o foco não pausa o jogo; no `.exe`, continua pausando.
+- Consequências: [`OBSERVACOES.md`](../jogo/OBSERVACOES.md).
 
 ## D-157: os elementos reagem entre si, com as beys e com o chão
 

@@ -97,7 +97,7 @@ test('a slow bey bounces off the rim outside a pocket', () => {
 test('a whole match ends with a winner after two round wins', () => {
   const s = createMatch({ beys: [bey({ tipo: 'attack' }), bey({ tipo: 'defense' })], seed: 7 });
   let guard = 0;
-  while (s.phase !== 'matchOver' && guard++ < ticks(60 * 8)) stepMatch(s, scripted(s.tick));
+  while (s.phase !== 'matchOver' && guard++ < ticks(60 * 16)) stepMatch(s, scripted(s.tick));
   assert.equal(s.phase, 'matchOver');
   assert.ok(s.winner === 1 || s.winner === 2);
   assert.equal(s.wins[s.winner - 1], 2);
@@ -324,9 +324,9 @@ test('launched level the bey circles outside (Flash); tilted it dives through th
 });
 
 // D-147: a fera dura 5x mais e a bey corre como um supersônico, sem se jogar para fora por causa disso.
-test('with the bit beast out for 40 s the bey runs much faster and does not throw itself out', async () => {
+test('with the bit beast out for 30 s the bey runs much faster and does not throw itself out', async () => {
   const { FERA } = await import('../src/sim/constants.js');
-  assert.equal(FERA.seconds, 40);
+  assert.equal(FERA.seconds, 30);
   const correr = (fera, tipo, ponta) => {
     const s = toBattle(createMatch({ beys: [bey({ tipo, ponta }), bey()], seed: 3 }));
     const a = s.beys[0];

@@ -18,6 +18,9 @@ Para IA em sessão nova: comece por [`memory-ai/`](../memory-ai/README.md).
 - [`GAME_FLOW.md`](jogo/GAME_FLOW.md): telas da partida (personagem, bey, P2/CPU, arena, entrada, lançamento, batalha) e controles da batalha
 - [`GOLPES.md`](jogo/GOLPES.md): golpes especiais por comando, tabela de todas as beys e combos
 - [`PODERES.md`](jogo/PODERES.md): o poder de cada fera em campo, com a resposta possível e o que vem do anime
+- [`ARSENAL.md`](jogo/ARSENAL.md): os dez poderes de cada fera, comandos e equilíbrio (D-177, D-182)
+- [`REACOES.md`](jogo/REACOES.md): o que cada par de elementos forma quando se encontra (D-157)
+- [`OBSERVACOES.md`](jogo/OBSERVACOES.md): o que o observador viu nas batalhas automáticas e as demandas abertas (D-158)
 - [`POSTURA.md`](jogo/POSTURA.md): inclinação, golpe por trás, montar na outra, borracha, disputa de força e traçado livre
 - [`ESCOLA_DE_BLADERS.md`](jogo/ESCOLA_DE_BLADERS.md): aulas da Escola de Bladers e padrões do app da Burst, e o que virou regra
 - [`BATALHA_3D.md`](jogo/BATALHA_3D.md): a batalha em 3D, do lançamento ao fim da rodada (fluxo, câmera, efeitos, fera em espírito e vídeos)
@@ -57,6 +60,7 @@ Para IA em sessão nova: comece por [`memory-ai/`](../memory-ai/README.md).
 
 - [`REVERSE_ENGINEERING.md`](referencias/REVERSE_ENGINEERING.md): ROM de GBA de referência, descobertas e extração de dados/assets
 - [`JOGOS_BAKUTEN.md`](referencias/JOGOS_BAKUTEN.md): elementos de tela que se repetem nos jogos de PS1, GameCube e GBA, com fontes, e onde cada um entrou (D-146)
+- [`FEITOS_NO_ANIME.md`](referencias/FEITOS_NO_ANIME.md): elemento e feitos de cada bey no anime, com fonte (D-170)
 - [`ATAQUES_NO_ANIME.md`](referencias/ATAQUES_NO_ANIME.md): como cada ataque especial aparece no anime (tamanho, forma, cores, minuto do vídeo) e as medidas para o jogo (D-180)
 - [`COMPARATIVO_JOGOS.md`](referencias/COMPARATIVO_JOGOS.md): o que outros jogos têm na batalha 1 contra 1 e o nosso não, por prioridade (D-160)
 - [`PS1.md`](referencias/PS1.md): jogo de PS1 (Bey Battle Tournament 2) como segunda referência, extraído fora do repositório

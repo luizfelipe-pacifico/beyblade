@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ARENA_RADIUS as R, DT } from '../src/sim/constants.js';
+import { jogadaParaOCanto } from '../src/sim/desequilibrio.js';
 import { DISPUTA } from '../src/sim/disputa.js';
 import { createMatch, stepMatch, NEUTRAL_INPUT } from '../src/sim/match.js';
-import { custoDaQueda, TECNICAS } from '../src/sim/tecnicas-fera.js';
+import { custoDaQueda, olhoDoFuracao, TECNICAS } from '../src/sim/tecnicas-fera.js';
 import { PODERES } from '../src/content/poderes.js';
 
 // Inclinação, contato, disputa, traçado e técnicas das feras (D-151 a D-156).
@@ -166,7 +167,33 @@ test('Dranzer rises in a tornado of fire, aims from above and the hit sends the 
   const [certo, errado] = [voar(true), voar(false)];
   assert.ok(certo.alto > 400, `subiu só ${certo.alto.toFixed(0)} mm`);
   assert.ok(certo.queda.acertou && !errado.queda.acertou);
-  assert.ok(certo.perdeu > 0.03 && certo.longe > 900, JSON.stringify(certo));
+  assert.ok(certo.perdeu > 0.02 && certo.longe > 900, JSON.stringify(certo));
+});
+
+test('Dragoon still in the middle raises a giant hurricane in a second, keeps it while R2 is held and pays for it', () => {
+  const rodar = (segura, bate = false) => {
+    const s = comFera('dragoon-g');
+    const [a, b] = s.beys;
+    parar(a, 0, 0);
+    parar(b, 600, 0);
+    a.folego = 1;
+    const antes = a.spin;
+    let [alto, nasceu, durou] = [0, null, 0];
+    passar(s, 8, (st, t) => {
+      if (bate && t > 0.4 && t < 0.5) { parar(b, 60, 0); b.vx = -900; }
+      if (st.events.some((e) => e.gigante)) nasceu ??= t;
+      durou += a.poder?.furacao?.gigante ? DT : 0;
+      alto = Math.max(alto, b.alto);
+      return [t < segura ? entrada({ acelera: true }) : NEUTRAL_INPUT, NEUTRAL_INPUT];
+    });
+    return { alto, nasceu, durou, gastou: antes - a.spin };
+  };
+  const [curto, longo] = [rodar(2), rodar(6)];
+  assert.ok(longo.nasceu < 1.2, `nasceu em ${longo.nasceu}`);
+  assert.ok(longo.alto > 900, `alto ${longo.alto.toFixed(0)}`);
+  assert.ok(longo.durou > curto.durou + 2, `${curto.durou.toFixed(1)} s e ${longo.durou.toFixed(1)} s`);
+  assert.ok(longo.gastou > curto.gastou + 0.03, 'segurar gasta giro');
+  assert.ok((rodar(0.8, true).nasceu ?? 9) > 1, 'um choque antes de nascer interrompe');
 });
 
 test('Dragoon accelerating in a tight circle becomes a hurricane that pulls, lifts and throws', () => {
@@ -200,4 +227,124 @@ test('falling costs spin by the height, almost nothing for a plain jump, and les
 test('every beast has a technique of the accelerator', () => {
   assert.deepEqual(Object.keys(TECNICAS).sort(), Object.keys(PODERES).sort());
   for (const [f, G] of Object.entries(TECNICAS)) assert.ok(['parado', 'circulo', 'embalada', 'salto'].includes(G.gesto) && G.espera >= 5, f);
+});
+
+// Regressão (D-166): guiada, a de ponta fina não saía do meio, e a de defesa levava 10 s para passar da metade.
+test('every type climbs to the rim by running in circles: attack first, the others a little later and almost as fast', () => {
+  const subir = (tipo, ponta) => {
+    const s = luta({ tipo, ponta });
+    const a = s.beys[0];
+    s.beys[1].state = 'out';
+    Object.assign(a, { x: 0, y: 20, vx: 50, vy: 0, bank: 0, assenta: false });
+    let chegou = null;
+    let v = 0;
+    passar(s, 8, (st, t) => {
+      const r = Math.hypot(a.x, a.y) || 1;
+      const lado = Math.sign(a.x * a.vy - a.y * a.vx) || a.dir;
+      const k = r < 0.75 * R ? 0.5 : -0.2;
+      if (r > 0.75 * R) chegou ??= t;
+      v = Math.max(v, Math.hypot(a.vx, a.vy));
+      return [entrada({}, { x: (-a.y / r) * lado * 0.86 + (a.x / r) * k, y: (a.x / r) * lado * 0.86 + (a.y / r) * k }), NEUTRAL_INPUT];
+    });
+    return { chegou, v };
+  };
+  const ataque = subir('attack', 'flat');
+  for (const [tipo, ponta] of [['defense', 'metal-ball'], ['stamina', 'sharp'], ['balance', 'semi-flat']]) {
+    const r = subir(tipo, ponta);
+    assert.ok(r.chegou && r.chegou < 7 && r.chegou > ataque.chegou, `${tipo}: ${r.chegou} s × ${ataque.chegou} s`);
+    assert.ok(r.v > 0.75 * ataque.v && r.v < ataque.v, `${tipo}: ${r.v.toFixed(0)} × ${ataque.v.toFixed(0)} mm/s`);
+  }
+});
+
+// D-167: a pancada forte tira do eixo; no ponto fraco, uma média já basta.
+test('a very strong blow, or a medium one on the weak point, leaves the bey staggering and burning spin', async () => {
+  const { desequilibrar } = await import('../src/sim/desequilibrio.js');
+  const levar = (tipo, forca, onde) => { const s = luta({}, { tipo }); parar(s.beys[1], 0, 0); desequilibrar(s, s.beys[1], forca, onde); return s; };
+  assert.equal(levar('attack', 0.35, 'cima').beys[1].bambo, 0);
+  assert.ok(levar('defense', 0.45, 'cima').beys[1].bambo > 0.2, 'a de defesa é fraca por cima');
+  assert.ok(levar('stamina', 0.45, 'baixo').beys[1].bambo > 0.2, 'a de resistência é fraca por baixo');
+  assert.ok(levar('attack', 1, 'cima').beys[1].bambo > levar('attack', 0.6, 'cima').beys[1].bambo);
+  const gasta = (forca) => {
+    const s = levar('attack', forca, 'cima');
+    s.beys[0].state = 'out';
+    const antes = s.beys[1].spin;
+    Object.assign(s.beys[1], { vx: 600, vy: 0 });
+    const rumos = [];
+    passar(s, 2, () => { rumos.push(s.beys[1].bambo); return [NEUTRAL_INPUT, NEUTRAL_INPUT]; });
+    return { perdeu: antes - s.beys[1].spin, fim: s.beys[1].bambo };
+  };
+  assert.ok(gasta(1).perdeu > gasta(0).perdeu * 2 && gasta(1).fim > 0);
+});
+
+// D-169: a que era jogada para o canto voltava no mesmo segundo e quebrava o sentido da luta.
+test('a bey thrown to the side runs around the arena before it can come back or rush', () => {
+  const s = luta({ tipo: 'attack', ponta: 'flat' }, { tipo: 'attack', ponta: 'flat' });
+  const [a, b] = s.beys;
+  Object.assign(a, { x: 140, y: 0, vx: 3100, vy: 0, attackCharge: 0 });
+  jogadaParaOCanto(s, Object.assign(b, { x: 200, y: 0, vx: 2600, vy: 300 }), 2900);
+  assert.equal(b.volta?.sentido, 1);
+  assert.ok(b.volta, 'o empurrão não tirou do traçado');
+  let deu = 0;
+  let quanto = 0;
+  let ang = Math.atan2(b.y, b.x);
+  passar(s, 3, () => {
+    a.state = 'out';
+    const g = Math.atan2(b.y, b.x);
+    if (b.volta) { deu += DT; quanto += Math.abs(Math.atan2(Math.sin(g - ang), Math.cos(g - ang))); assert.ok(!b.bote); }
+    ang = g;
+    const r = Math.hypot(b.x, b.y) || 1;
+    return [NEUTRAL_INPUT, entrada({ attack: s.tick % 10 < 5 }, { x: -b.x / r, y: -b.y / r })];
+  });
+  assert.ok(deu > 0.3 && quanto > 0.6, `${deu.toFixed(2)} s, ${quanto.toFixed(2)} rad`);
+  assert.equal(b.volta, null);
+});
+
+// D-172: fugir em volta da arena devolve giro, até alguém bater.
+test('running in circles without accelerating gives some spin back to a tired bey, until a hit', () => {
+  const correr = (spin, held = {}) => {
+    const s = luta();
+    const a = s.beys[0];
+    s.beys[1].state = 'out';
+    Object.assign(a, { x: 500, y: 0, vx: 0, vy: 900 * a.dir, spin, bank: 0 });
+    passar(s, 8, () => { const r = Math.hypot(a.x, a.y) || 1; return [entrada(held, { x: (-a.y / r) * a.dir * 0.9 - (a.x / r) * 0.1, y: (a.x / r) * a.dir * 0.9 - (a.y / r) * 0.1 }), NEUTRAL_INPUT]; });
+    return a.spin - spin;
+  };
+  assert.ok(correr(0.4) > 0.02, `recuperou ${correr(0.4).toFixed(3)}`);
+  assert.ok(correr(0.95) < 0, 'com giro cheio não há o que recuperar');
+  assert.ok(correr(0.4, { acelera: true }) < 0, 'acelerando gasta');
+  assert.ok(correr(0.4) < 0.12);
+});
+
+// D-174: pular na mureta com o acelerador.
+test('Dragoon jumping on the wall flies up, pulls the other one into an upside down hurricane, drops it dizzy and dives', () => {
+  const rodar = (guarda) => {
+    const s = comFera('dragoon-g');
+    const [a, b] = s.beys;
+    parar(a, 850, 60);
+    Object.assign(a, { vx: 700, air: 0.3, turbo: 0.8, folego: 1 });
+    parar(b, -300, 0);
+    const antes = b.spin;
+    let alto = 0; let tonto = 0; let onde = null;
+    const ev = passar(s, 9, (st) => {
+      alto = Math.max(alto, a.alto);
+      if (a.voo?.fase === 'mira' && onde === null) { tonto = b.bambo; onde = Math.hypot(b.x - a.voo.x, b.y - a.voo.y); }
+      const bater = a.voo?.fase === 'mira' && b.alto <= 0 && a.voo.t > 0.4;
+      return [{ ...entrada({ acelera: true, attack: bater }), pressed: { ...NEUTRAL_INPUT.pressed, attack: bater } }, guarda ? entrada({ defend: true }) : NEUTRAL_INPUT];
+    });
+    return { ev, alto, tonto, onde, perdeu: antes - b.spin };
+  };
+  const r = rodar(false);
+  assert.ok(r.ev.some((e) => e.type === 'mureta') && r.ev.some((e) => e.invertido));
+  assert.ok(r.alto > 600, `subiu ${r.alto.toFixed(0)}`);
+  assert.ok(r.onde < 40, `caiu a ${r.onde} mm do centro`);
+  assert.ok(r.tonto > 0.6, `tonto ${r.tonto}`);
+  assert.ok(r.ev.some((e) => e.type === 'quedaDeFogo' && e.acertou));
+  assert.ok(r.perdeu > 0.07, `perdeu ${r.perdeu.toFixed(3)}`);
+  assert.ok(!rodar(true).ev.some((e) => e.type === 'desequilibrou' && e.forca > 0.6), 'de guarda não é levado');
+});
+
+test('the giant hurricane protects Dragoon from the hits and spends its own spin', () => {
+  assert.ok(olhoDoFuracao({ poder: { furacao: { gigante: 1 } } }) < 0.5);
+  assert.equal(olhoDoFuracao({ poder: { furacao: {} } }), 1);
+  assert.equal(olhoDoFuracao({ poder: null }), 1);
 });

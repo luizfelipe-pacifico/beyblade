@@ -299,3 +299,15 @@
 .treino-dados [data-aberta='true'] { color: var(--chamada); }
 .treino-dados[data-gravando='true'] { border-color: var(--p1); }
 .treino-dados[data-gravando='true'] p b { color: var(--p1); font-size: 2rem; }
+
+/* Os dez poderes da fera na folha do L2 (D-177): duas colunas, para caber sem cobrir a arena. */
+.folha-poderes { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; padding: 6px 10px; background: rgb(13 17 34 / 0.86); color: #fff; font-size: 12px; }
+.folha-poderes > p { grid-column: 1 / -1; display: flex; justify-content: space-between; font-weight: 700; }
+.folha-poderes > div { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.folha-poderes > div > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folha-poderes[data-pode='false'] > div { opacity: 0.55; }
+
+/* O aviso amarelo sobe para baixo do relógio: no meio, ele cobria as beys na hora da pancada (O-4). */
+.anuncio-da-luta { position: fixed; top: 17vh; left: 50%; translate: -50% 0; padding: 8px 20px; white-space: nowrap; }
+.anuncio-da-luta .cartela { font-size: clamp(1.4rem, 2.6vw, 2.4rem); }
+.anuncio-da-luta p + p { margin-top: 0; font-size: 0.95rem; }

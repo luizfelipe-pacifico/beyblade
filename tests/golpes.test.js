@@ -73,8 +73,9 @@ test('the main move needs the bit beast on the field and comes out once per beas
   const s = luta('dranzer-s');
   const a = s.beys[0];
   const [principal, segundo] = golpesDaBey('dranzer-s', 'balance');
+  a.special = 0.7;
+  assert.ok(fazer(s, principal).some((e) => e.type === 'golpeNegado' && e.motivo === 'barra'));
   a.special = 1;
-  assert.ok(fazer(s, principal).some((e) => e.type === 'golpeNegado' && e.motivo === 'fera'));
   assert.ok(fazer(s, segundo).some((e) => e.type === 'golpe'));
   assert.ok(a.special < 0.5);
   for (let t = 0; t < 120; t++) stepMatch(s);
@@ -201,4 +202,15 @@ test('the move sheet lights the steps already done', () => {
   assert.equal(passosFeitos(['baixo', 'dir'], { seq: ['baixo', 'dir'] }), 2);
   assert.equal(passosFeitos(['dir'], { seq: ['baixo', 'dir'] }), 0);
   assert.equal(passosFeitos(['esq', 'cima', 'dir'], { volta: true, seq: ['dir', 'baixo', 'esq', 'cima'] }), 3);
+});
+
+// D-182: o ataque especial não depende da fera; ela o deixa mais forte.
+test('the main move also comes out without the beast, weaker and for the whole bar', () => {
+  const s = luta('dranzer-s');
+  const [principal] = golpesDaBey('dranzer-s', 'balance');
+  s.beys[0].special = 1;
+  const e = fazer(s, principal).find((x) => x.type === 'special');
+  assert.equal(e?.fera, false);
+  assert.ok(s.beys[0].special < 0.1);
+  assert.equal(s.beys[0].superUsed, false);
 });

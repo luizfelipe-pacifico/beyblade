@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CAMERA, comandoNaArena, criarCamera, frenteDe, moverCamera } from '../src/game/camera-batalha.js';
+import { CAMERA, comandoNaArena, criarCamera, frenteDe, moverCamera, passarPalco } from '../src/game/camera-batalha.js';
 
 const perto = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) < e, `${a} ≠ ${b}`);
 
@@ -63,4 +63,15 @@ test('when the beys touch, the camera does not spin around them', () => {
   const antes = c.azimute;
   for (let i = 0; i < 60; i++) moverCamera(c, { x: 0.04 * Math.cos(i), z: 0.04 * Math.sin(i) }, { x: 0, z: 0 }, 1 / 60);
   assert.equal(c.azimute, antes);
+});
+
+// Regressão (D-181): com a fera em campo a câmera ficava longe o tempo todo e as beys viravam pontinhos.
+test('with the beast out the camera stays close and only opens for the main special', () => {
+  let abre = 0;
+  const anda = (s, especial = false) => { for (let i = 0; i < s * 60; i++) abre = passarPalco(abre, especial, 1 / 60); return abre; };
+  assert.equal(anda(5), 0, 'fera em campo não afasta');
+  assert.ok(anda(1, true) > 0.95, 'o especial abre');
+  assert.ok(anda(1.5) < 0.05, 'e volta para o close');
+  const longe = (fera) => { const c = criarCamera({ perseguir: true }); let q; for (let i = 0; i < 300; i++) q = moverCamera(c, { x: -0.1, z: 0 }, { x: 0.1, z: 0 }, 1 / 60, { fera }); return Math.hypot(q.de.x - q.para.x, q.de.y, q.de.z); };
+  assert.ok(longe(0) < 0.55 && longe(1) > 1.2);
 });

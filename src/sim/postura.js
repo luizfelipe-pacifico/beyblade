@@ -1,6 +1,7 @@
 // Inclinação e contato (D-151, D-155, docs/jogo/POSTURA.md): correr inclina para a frente e abre as costas, cair em cima
 // pode virar montaria, a borracha agarra, e quem é do centro fica firme nele. Determinístico, sem DOM.
 import { ARENA_RADIUS as R, DT, PHYSICS as P } from './constants.js';
+import { desequilibrar } from './desequilibrio.js';
 import { inclinar, noChao } from './eixo.js';
 
 export const POSTURA = {
@@ -32,6 +33,7 @@ export function pelasCostas(alvo, lado, forca) {
 
 export function tropecar(state, quem, alvo, k, nx, ny) {
   const G = POSTURA.costas;
+  desequilibrar(state, alvo, 0.3 + 0.6 * k, 'costas');
   Object.assign(alvo, { tropecou: G.espera, tropeco: k, corre: 0, vz: Math.max(alvo.vz, G.sobe * Math.sqrt(k)) });
   inclinar(alvo, nx, ny, 0.45 * k);
   state.events.push({ type: 'costas', slot: quem.slot, alvo: alvo.slot, forca: k, x: alvo.x, y: alvo.y });

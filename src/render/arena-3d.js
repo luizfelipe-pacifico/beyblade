@@ -40,6 +40,15 @@ gl_Position = projectionMatrix * mvPosition;`);
   };
 }
 
+// The bars between the lens and the fight are not drawn (O-22): only the far half of the cage stays.
+function abrirGrade(m) {
+  m.customProgramCacheKey = () => 'grade';
+  m.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace('void main() {', 'varying vec3 vGrade;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\nvGrade = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    shader.fragmentShader = shader.fragmentShader.replace('void main() {', 'varying vec3 vGrade;\nvoid main() {\nif (dot(vGrade.xz, cameraPosition.xz) > 0.12 * length(cameraPosition.xz)) discard;');
+  };
+}
+
 export class Arena3D {
   // `bladers`: slugs of who battles; `beys`: the two beys spinning place on the dish; `movimentoReduzido`: nothing moves by itself.
   constructor(canvas, { bladers = BLADERS, modelos = null, beys = true, movimentoReduzido = false } = {}) {
@@ -125,6 +134,7 @@ export class Arena3D {
     }
     if (m.map) m.map.anisotropy = 8;
     if (m.map && CORRENTE[m.name]) this.correntes.push([m.map, CORRENTE[m.name]]);
+    if (m.name.startsWith('grade')) abrirGrade(m);
     if (m.name.startsWith('recorte_gente')) torcer(m, this.tempo);
     if (m.name.startsWith('recorte')) Object.assign(m, { transparent: false, alphaTest: 0.45, depthWrite: true });
     else if (m.opacity < 1) { m.depthWrite = false; o.renderOrder = 1; }

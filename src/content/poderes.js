@@ -1,11 +1,11 @@
 // O poder de cada fera bit enquanto ela está em campo (D-148, docs/jogo/PODERES.md): o elemento dela no anime toma a
 // arena. `elemento` escolhe o desenho (src/render/poderes-3d.js); os números ficam em src/sim/poderes.js.
 export const PODERES = {
-  dragoon: { nome: 'Furacões', elemento: 'vento', cor: '#7fe9ff', faz: 'Furacões varrem a arena, arrastam o oponente e o jogam longe' },
+  dragoon: { nome: 'Furacões', elemento: 'vento', cor: '#2fb0ff', faz: 'Furacões varrem a arena, arrastam o oponente e o jogam longe' },
   dranzer: { nome: 'Rastro de fogo', elemento: 'fogo', cor: '#ff3b1a', faz: 'A bey solta fogo por onde passa. Quem encosta queima: perde giro e fôlego' },
   'black-dranzer': { nome: 'Chamas negras', elemento: 'fogo-negro', cor: '#9b3dff', faz: 'De perto, suga o giro. Cada choque rouba a barra da fera do oponente' },
   driger: { nome: 'Tigres de raio', elemento: 'raio', cor: '#7cff6b', faz: 'Cada choque chama um tigre elétrico que bate de novo logo depois' },
-  draciel: { nome: "Moinho d'água", elemento: 'agua', cor: '#3f8bff', faz: 'Um redemoinho puxa o oponente para o centro, freia e enfraquece. O contra-ataque da Draciel dói mais' },
+  draciel: { nome: "Moinho d'água", elemento: 'agua', cor: '#2f62ff', faz: 'Um redemoinho puxa o oponente para o centro, freia e enfraquece. O contra-ataque da Draciel dói mais' },
   'gaia-dragoon': { nome: 'Terra rachada', elemento: 'terra', cor: '#ffb02a', faz: 'O chão treme em ondas que desequilibram e empurram. Pule para escapar' },
   wolborg: { nome: 'Prato congelado', elemento: 'gelo', cor: '#9ff4ff', faz: 'A arena vira gelo: o oponente derrapa, demora a virar e perde giro' },
   falborg: { nome: 'Vento cortante', elemento: 'nevasca', cor: '#dff6ff', faz: 'Lâminas de vento gelado cruzam a arena e cortam de longe' },
@@ -27,4 +27,10 @@ export const TECNICA_DA_FERA = {
   wolborg: { nome: 'Congelar', como: 'Bata com R2 no máximo', faz: 'O oponente fica preso no gelo por um instante' },
   falborg: { nome: 'Corte ascendente', como: 'Bata com R2 no máximo', faz: 'O vento cortante levanta o oponente' },
   griffolyon: { nome: 'Garra do céu', como: 'Bata com R2 no máximo', faz: 'A fera agarra o oponente e o joga para o alto' },
+};
+
+// A Dragoon tem mais duas (D-168, D-174).
+export const FURACOES_DA_DRAGOON = {
+  gigante: { nome: 'Furacão gigante', como: 'Parada no centro, segure R2', faz: 'Um furacão cresce e toma a arena enquanto você segurar. Protege dos golpes, mas gasta giro e fôlego' },
+  invertido: { nome: 'Furacão invertido', como: 'Corra com R2 e pule na mureta', faz: 'Sobe ao céu de ponta-cabeça e puxa tudo. Quem é levado cai tonto: aperte ataque e mergulhe nele' },
 };

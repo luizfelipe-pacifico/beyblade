@@ -1,5 +1,6 @@
 // Golpes especiais (D-143): executa na arena o que src/content/golpes.js descreve. Passo de um tick, determinístico.
 import { golpesDaBey, tecnicaDoTipo } from '../content/golpes.js';
+import { arsenalDe, usarArsenal } from './arsenal.js';
 import { acharGolpe, comandoNovo, lerGesto } from './comandos.js';
 import { DT, ESPECIAL, ESTRATEGIA, PHYSICS as P, TILT } from './constants.js';
 import { abrirGuarda, gastarFolego, registrarAcao } from './estrategia.js';
@@ -8,6 +9,7 @@ import { nextRandom } from './rng.js';
 export const GOLPES = {
   // Pelo comando sai mais forte do que pelo atalho L1 + R1: vale a pena aprender.
   comando: 1.2,
+  semFera: 0.7, // força do principal sem a fera (D-182)
   folego: { principal: 0.25, segundo: 0.22, tecnica: 0.16 }, // como toda ação forte (D-142)
   // Combo: acertou, o próximo golpe por comando dentro da janela sai mais forte e cansa menos.
   combo: { janela: 0.9, bonus: 0.15, teto: 0.45, folego: 0.5 },
@@ -47,6 +49,7 @@ export const golpesDe = (state, b) => (b.meusGolpes ??= golpesDaBey(state.defs[b
 export function modoTecnica(state, b, inp, outro) {
   const c = (b.comando ??= comandoNovo());
   const h = inp.held;
+  if (Number.isInteger(inp.arsenal)) usarArsenal(state, b, outro, inp.arsenal);
   if (Number.isInteger(inp.golpe)) usarGolpe(state, b, outro, inp.golpe, true, inp.move); // a CPU pede direto
   if (h.tecnica) {
     if (!c.ativo) {
@@ -58,7 +61,10 @@ export function modoTecnica(state, b, inp, outro) {
     for (const botao of Object.keys(ACABA)) {
       if (h[botao] && !c.antes[botao] && c.fila.length) {
         const i = acharGolpe(c, golpesDe(state, b), botao);
+        // Uma direção só, os poderes do elemento (D-177), com ou sem a fera (D-182). A sequência mais longa sempre ganha.
+        const j = i < 0 ? acharGolpe(c, arsenalDe(state, b), botao) : -1;
         c.fila = [];
+        if (j >= 0) { usarArsenal(state, b, outro, j); continue; }
         if (i >= 0) usarGolpe(state, b, outro, i, true, inp.move);
         else state.events.push({ type: 'golpeErrado', slot: b.slot });
       }
@@ -78,7 +84,8 @@ export const feraEmCampo = (b) => b.effects.some((e) => e.fx === 'fera');
 export function impedimento(b, g) {
   if (!vivo(b) || b.golpe) return 'ocupada';
   if (b.exposta > 0) return 'exposta';
-  if (g.papel === 'principal') return !feraEmCampo(b) ? 'fera' : b.superUsed ? 'usado' : null;
+  // O principal também sai sem a fera, com a barra cheia e mais fraco (D-182).
+  if (g.papel === 'principal') return feraEmCampo(b) ? (b.superUsed ? 'usado' : null) : b.special >= 1 ? null : 'barra';
   return b.special >= g.custo ? null : 'barra';
 }
 
@@ -100,11 +107,13 @@ export function usarGolpe(state, b, o, i, comando = false, move = null) {
   const K = GOLPES.combo;
   const inteiro = gastarFolego(state, b, GOLPES.folego[g.papel] * (emCombo ? K.folego : 1));
   const forca = registrarAcao(state, b, `golpe:${g.nome}`) * (inteiro ? 1 : ESTRATEGIA.fraca);
-  const poder = (g.poder ?? 1) * (comando ? GOLPES.comando : 1) * forca * (emCombo ? 1 + Math.min(K.teto, K.bonus * (b.combo - 1)) : 1);
+  const poder = (g.papel === 'principal' && !feraEmCampo(b) ? GOLPES.semFera : 1) * (g.poder ?? 1) * (comando ? GOLPES.comando : 1) * forca * (emCombo ? 1 + Math.min(K.teto, K.bonus * (b.combo - 1)) : 1);
   if (g.papel === 'principal') {
-    b.superUsed = true;
+    const comFera = feraEmCampo(b);
+    if (comFera) b.superUsed = true;
+    else b.special = 0;
     b.effects.push({ t: ESPECIAL.seconds, fx: 'furia', speed: ESPECIAL.speed, dmgOut: ESPECIAL.damage });
-    state.events.push({ type: 'special', slot: b.slot, nome: g.nome, tipo: b.tipo, forma: g.forma, comando });
+    state.events.push({ type: 'special', slot: b.slot, nome: g.nome, tipo: b.tipo, forma: g.forma, comando, fera: comFera });
   } else {
     b.special = Math.max(0, b.special - g.custo);
     state.events.push({ type: 'golpe', slot: b.slot, nome: g.nome, forma: g.forma, papel: g.papel, comando });

@@ -148,7 +148,7 @@ export class Poderes3D {
       uv.setXY(i * 2 + 1, c.s * MM, 1);
       f.setXY(i * 2, vida, 0);
       f.setXY(i * 2 + 1, vida, 0);
-      if (!i || Math.hypot(c.x - a.x, c.y - a.y) > 160) continue;
+      if (!i || c.corta || Math.hypot(c.x - a.x, c.y - a.y) > 160) continue; // `corta`: a hole made by the other bey (D-157)
       const v = i * 2;
       for (const q of [v - 2, v, v - 1, v - 1, v, v + 1]) index.setX(k++, q);
     }
@@ -161,15 +161,20 @@ export class Poderes3D {
     const forte = p?.furacao || p?.eclipse || b.voo ? 1 : 0.75 * (p?.carga ?? 0) * Number(!p?.espera);
     l.forte = (l.forte ?? 0) + (forte - (l.forte ?? 0)) * (1 - Math.exp(-6 * dt));
     this.ligar(l.coluna, l.forte > 0.03 ? Math.min(1, l.forte * 1.3) * 2.2 : 0, this.t * 1.5);
-    const largo = (p?.furacao ? 0.26 : p?.eclipse ? 0.3 : 0.11) * (0.4 + 0.6 * l.forte);
+    const largo = (p?.furacao?.gigante ? 0.2 + 0.46 * p.furacao.gigante : p?.furacao ? 0.26 : p?.eclipse ? 0.3 : 0.11) * (0.4 + 0.6 * l.forte);
     l.larga = (l.larga ?? largo) + (largo - (l.larga ?? largo)) * (1 - Math.exp(-5 * dt));
     l.coluna.position.copy(pes[i]);
-    l.coluna.scale.set(l.larga * b.dir, Math.max(alto + 0.12, (p?.furacao ? 0.85 : 0.34) * l.forte), l.larga);
+    l.coluna.scale.set(l.larga * b.dir, Math.max(alto + 0.12, (p?.furacao?.gigante ? 0.8 + 3.4 * p.furacao.gigante : p?.furacao ? 0.85 : 0.34) * l.forte), l.larga);
+    if (b.voo?.invertido && b.voo.fase !== 'cai') { // hangs from the sky: narrow at the bey, wide on the floor
+      const k = b.voo.fase === 'sobe' ? 0.3 : 1;
+      l.coluna.position.y = pes[i].y + alto;
+      l.coluna.scale.set(l.larga * b.dir * (0.4 + 2 * k), -Math.max(0.05, alto), l.larga * (0.4 + 2 * k));
+    }
     const w = p?.onda?.G ? p.onda : null;
     this.ligar(l.anelao, w ? Math.max(0, 1.3 - w.r * MM) : 0);
     if (w) { l.anelao.position.set(w.x * MM, 0, w.y * MM); l.anelao.scale.setScalar(Math.max(0.01, w.r * MM * 1.03)); }
     this.ligar(l.mira, b.voo ? 1 : 0);
-    if (b.voo) { l.mira.position.set(b.voo.x * MM, 0, b.voo.y * MM); l.mira.scale.setScalar(0.165); }
+    if (b.voo?.x !== undefined) { l.mira.position.set(b.voo.x * MM, 0, b.voo.y * MM); l.mira.scale.setScalar(0.165); }
   }
 
   // pes: position on the floor of each bey; alturas: of each one off the floor (m).

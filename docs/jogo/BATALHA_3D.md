@@ -28,7 +28,7 @@ Reto | Inclinado → 3, 2, 1, Let  →  mover, atacar, defender...      →  fai
 1. **Escolha (`launch`, `countdown` nulo):** cada jogador escolhe Reto ou Inclinado e confirma com ✕. Quem não confirma em 10 s vai com o que está marcado.
 2. **Contagem:** com os dois prontos, corre sozinha por 3 s. Os bladers puxam o ripcord e a bey sai do lançador. Todas entram com o **giro máximo** e a mesma força.
 3. **Batalha (`battle`):** é aqui que o jogador assume. Comandos em [`CONTROLLERS.md`](../tecnico/CONTROLLERS.md).
-4. **Fera bit:** com a barra cheia, L1 + R1 invoca. Ela aparece em espírito em cima da bey, olhando para o adversário, por 40 s, com 25% mais força, 80% mais velocidade, metade da perda de giro e um pouco de giro de volta. A bey corre em chamas da cor da fera, com cone de choque e estrondo acima de 0,7 m/s (D-147).
+4. **Fera bit:** com a barra cheia, L1 + R1 invoca. Ela aparece em espírito em cima da bey, olhando para o adversário, por 30 s (D-183), com 25% mais força, 80% mais velocidade, metade da perda de giro e um pouco de giro de volta. A bey corre em chamas da cor da fera, com cone de choque e estrondo acima de 0,7 m/s (D-147).
 5. **Ataque especial:** com a fera fora, L1 + R1 de novo, uma vez por invocação. A simulação para, passa o vídeo, e na volta entram o nome do golpe do anime e o golpe.
 6. **Fim (`finishing`):** a fera volta para o bit chip, os bladers comemoram ou lamentam e a faixa diz o motivo.
 
@@ -52,7 +52,8 @@ A simulação continua em milímetros e a 60 Hz. O render só lê: x da simulaç
 - **Perseguição (contra a CPU):** atrás da bey do P1, a 19° de altura. "Para cima" no direcional é sempre para longe da câmera: `comandoNaArena` converte antes de a simulação receber.
 - **Compartilhada (dois jogadores):** não gira, para o comando dos dois valer igual; 33° de altura e beys 25% maiores na tela.
 - As duas beys ficam sempre no quadro: primeiro a câmera se afasta, depois a lente abre.
-- Ela **nunca sai do prato** (0,84 m do centro). Fora dele, a mureta e a grade tapam a bey do jogador.
+- **Com a fera em campo, continua perto** (D-181). Só o golpe principal abre a imagem para a fera inteira (`passarPalco`), e depois volta. Barras de grade entre a lente e a luta não são desenhadas.
+- Fora do golpe principal, ela **nunca sai do prato** (0,84 m do centro). Fora dele, a mureta e a grade tapam a bey do jogador.
 - Com as beys coladas ela não troca de lado, senão a imagem gira a cada choque.
 
 ### Planos de cinema (D-140, D-142)

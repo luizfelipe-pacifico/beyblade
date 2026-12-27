@@ -44,11 +44,11 @@ function conferir(s, falhas) {
     // acima de 2,5× é velocidade absurda.
     if (v > PHYSICS.maxSpeed * 2.5) falhas.velocidade.push(`${v.toFixed(0)} mm/s`);
   }
-  const ativas = a.state === 'active' && b.state === 'active' && a.air <= 0 && b.air <= 0;
+  const ativas = a.state === 'active' && b.state === 'active' && a.air <= 0 && b.air <= 0 && Math.abs(a.alto - b.alto) < 5; // montada na outra não é atravessar (D-153)
   if (ativas) {
     const sobra = a.r + b.r - Math.hypot(a.x - b.x, a.y - b.y);
     // Um pouco de sobreposição entre subpassos é normal; mais que 15% do raio é atravessar.
-    if (sobra > 0.15 * Math.min(a.r, b.r)) falhas.atravessou.push(`${sobra.toFixed(1)} mm`);
+    if (sobra > 0.15 * Math.min(a.r, b.r)) falhas.atravessou.push(`${sobra.toFixed(1)} mm (${a.r.toFixed(0)}, alto ${a.alto.toFixed(0)} e ${b.alto.toFixed(0)})`);
   }
 }
 
@@ -117,7 +117,7 @@ espera('ataque precisa jogar muito bem para vencer a defesa', taxa(atkDefAfobado
 espera('repetir o mesmo golpe, mesmo no estalo, não garante a vitória (D-142)', taxa(atkDefPreciso) <= 0.8, `preciso vence ${(taxa(atkDefPreciso) * 100).toFixed(0)}%`);
 espera('parada, a defesa dura mais que a ataque', taxa(atkDefParado) <= 0.1, `ataque parada vence ${(taxa(atkDefParado) * 100).toFixed(0)}%`);
 espera('espelho fica perto de 50%', Math.abs(taxa(espelho) - 0.5) <= 0.3, `P1 vence ${(taxa(espelho) * 100).toFixed(0)}%`);
-espera('rodada com investidas dura 100–260 s', atkDefAfobado.media >= 100 && atkDefAfobado.media <= 260, `${atkDefAfobado.media.toFixed(1)} s`);
+espera('rodada com investidas dura 100–420 s', atkDefAfobado.media >= 100 && atkDefAfobado.media <= 420, `${atkDefAfobado.media.toFixed(1)} s`);
 espera('rodada sem investidas dura 200 s ou mais', atkDefParado.media >= 200, `${atkDefParado.media.toFixed(1)} s`);
 for (const r of [atkDefPreciso, atkDefAfobado, atkDefParado, espelho, ...porCenario]) {
   for (const [k, ex] of Object.entries(r.falhas)) espera(`invariante física: ${k}`, false, `ex.: ${ex[0]}`);

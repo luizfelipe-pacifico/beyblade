@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { feraDaBey } from '@/content/especiais';
-import { TECNICA_DA_FERA } from '@/content/poderes';
+import { arsenalDaFera } from '@/content/arsenal';
+import { FURACOES_DA_DRAGOON, TECNICA_DA_FERA } from '@/content/poderes';
 import { combosDaBey, golpesDaBey } from '@/content/golpes';
 import { useSelectInput } from '@/hooks/use-select-input';
 import { uiSounds } from '@/audio/ui-sounds';
@@ -52,7 +53,7 @@ const BASICOS = [
   { nome: 'Fera bit e golpe do anime', pad: ['l1', 'r1'], t: ['jump', 'dodge'], faz: 'Barra cheia: chama a fera. Com ela em campo, solta o golpe principal, mais fraco do que pelo comando' },
   { nome: 'Engine Gear', pad: ['cross', 'circle'], t: ['attack', 'defend'], faz: 'Só nas beys com Engine Gear: recupera giro' },
 ];
-const PAPEL = { principal: 'Pede a fera em campo, uma vez por fera', segundo: 'Gasta 60% da barra da fera', tecnica: 'Gasta 35% da barra da fera' };
+const PAPEL = { principal: 'Uma vez por fera, com ela em campo. Sem ela, gasta a barra cheia e sai mais fraco', segundo: 'Gasta 60% da barra da fera', tecnica: 'Gasta 35% da barra da fera' };
 
 // Lista de golpes, como nos jogos de luta (D-143): L1/R1 (← →) trocam a bey, ↑ ↓ mostram o que cada um faz.
 export function ListaGolpes({ personagens, teclado, inicial = 0, fixo, onFixar, onVoltar, onStart }) {
@@ -65,12 +66,14 @@ export function ListaGolpes({ personagens, teclado, inicial = 0, fixo, onFixar, 
     ...golpes.map((g) => ({ grupo: 'Golpes especiais', nome: g.nome, faz: g.faz, nota: PAPEL[g.papel], golpe: g })),
     ...combosDaBey(golpes).map((c) => ({ grupo: 'Combos', nome: c.nome, faz: c.faz, nota: 'Cada golpe encaixado sai mais forte e cansa menos', combo: c })),
     ...(tecnica ? [{ grupo: 'Com a fera em campo', nome: tecnica.nome, faz: `${tecnica.como}. ${tecnica.faz}`, pad: ['r2'], t: ['acelera'], segure: true, nota: 'O acelerador muda com a fera: cada uma tem o seu gesto' }] : []),
+    ...(feraDaBey(p.beySlug) === 'dragoon' ? Object.values(FURACOES_DA_DRAGOON).map((f) => ({ grupo: 'Com a fera em campo', nome: f.nome, faz: `${f.como}. ${f.faz}`, pad: ['r2'], t: ['acelera'], segure: true, nota: 'Só a Dragoon' })) : []),
+    ...arsenalDaFera(feraDaBey(p.beySlug)).map((g) => ({ grupo: 'Poderes do elemento', nome: g.nome, faz: `${g.faz}. Para escapar: ${g.foge.charAt(0).toLowerCase()}${g.foge.slice(1)}`, nota: 'Sai com ou sem a fera; com ela, é maior e mais forte. Gasta fôlego e tem espera', golpe: g, poder: true })),
     ...BASICOS.map((b) => ({ grupo: 'Comandos básicos', ...b })),
   ];
   const refs = useRef([]);
   useEffect(() => { refs.current[cursor]?.focus(); }, [cursor, j]);
   const fixar = (l) => {
-    if (!l.golpe || !onFixar) return;
+    if (!l.golpe || l.poder || !onFixar) return;
     uiSounds.confirm();
     onFixar(fixo?.slot === j && fixo.nome === l.nome ? null : { slot: j, nome: l.nome });
   };

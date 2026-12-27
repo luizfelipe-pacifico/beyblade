@@ -62,6 +62,11 @@ export function moverCamera(c, p1, p2, dt, { perto = 0, aspecto = 16 / 9, fera =
   return { de: { x: c.x - olha.x * cos * c.d, y: sen * c.d, z: c.z - olha.z * cos * c.d }, para: { x: c.x, z: c.z } };
 }
 
+// Com a fera em campo a câmera continua no close das beys (D-181). Só o ataque especial principal, o mais difícil e que mais
+// tira giro, abre a imagem para a fera inteira; poder, técnica e furacão acontecem no close.
+export const PALCO = { abre: 5, fecha: 3.2 }; // por segundo
+export const passarPalco = (abre, especial, dt) => abre + (Number(especial) - abre) * (1 - Math.exp(-(especial ? PALCO.abre : PALCO.fecha) * dt));
+
 // "Para cima" no controle é para a frente da câmera. A simulação recebe a direção na arena e continua sem saber de câmera.
 export function comandoNaArena(move, azimute) {
   if (!azimute) return move;

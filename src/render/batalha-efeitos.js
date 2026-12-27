@@ -106,7 +106,7 @@ class Aura {
             float ponta=n+.62-w.y*1.25;float o=smoothstep(.42,.62,ponta)*smoothstep(0.,.06,w.y);
             float miolo=smoothstep(.72,1.02,ponta);
             vec3 c=mix(fera*.85,vec3(1.),miolo*.8);c=mix(fera*.45,c,smoothstep(.42,.66,ponta));
-            gl_FragColor=vec4(c,o*furia*(.68+.32*miolo));${COR_FINAL}` }));
+            gl_FragColor=vec4(c,o*furia*(.68+.32*miolo)*(.28+.72*smoothstep(.02,.3,w.y)));${COR_FINAL}` }));
       m.scale.set(raio, alto, raio);
       m.frustumCulled = false;
       m.renderOrder = 8;
@@ -119,7 +119,7 @@ class Aura {
       fragmentShader: `uniform float t,abre,forca;uniform vec3 fera;varying vec2 w;varying vec3 nv,vv;${RUIDO}
         void main(){float beira=pow(1.-abs(dot(nv,vv)),1.5);float raios=smoothstep(.35,.9,vn(w.x*26.+t*1.5))*.5+smoothstep(.45,.95,vn(w.x*61.-t*2.3))*.35;
           float sobe=smoothstep(.8,1.,fract(w.y*5.-t*1.7))*.25;float o=(.34+.6*raios+.3*beira+sobe)*pow(1.-w.y,.9)*step(w.y,abre);
-          gl_FragColor=vec4(mix(fera,vec3(1.),pow(1.-w.y,4.)*.85),min(.92,(o*smoothstep(0.,.12,w.y))*min(1.,abre*3.))*forca);${COR_FINAL}` }));
+          gl_FragColor=vec4(mix(fera,vec3(1.),pow(1.-w.y,4.)*.85),min(.92,(o*smoothstep(.05,.3,w.y))*min(1.,abre*3.))*forca);${COR_FINAL}` }));
     this.feixe.frustumCulled = false;
     this.feixe.renderOrder = 7;
     this.feixe.visible = false;

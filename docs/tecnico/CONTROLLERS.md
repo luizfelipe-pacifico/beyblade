@@ -43,6 +43,7 @@ Segue os comandos do jogo de GBA, confirmados nos textos de dica da ROM ([D-024]
 | `acelera` (D-149) | R2 segurado; no teclado, V (P1) e U (P2) | não havia |
 | Fera bit e, com ela em campo, ataque especial (D-136) | L1 + R1 | L + R |
 | Engine Gear | ✕ + ○ segurados | A + B |
+| **Poderes do elemento** (D-177, D-182) | L2 segurado, **uma** direção e atacar, defender ou pular ([`ARSENAL.md`](../jogo/ARSENAL.md)) | não havia |
 | **Golpes especiais** (D-143) | **L2 segurado**, sequência no analógico direito (ou D-pad) e R2/✕, L1 ou R1/○ | ↑↓A, ←→A, →←A (combos) |
 | Lançamento (D-135) | ← ou ↑ Reto, → ou ↓ Inclinado, ✕ confirma, ○ desfaz | A |
 | `pause` / entrar como P2 | Options | Start |

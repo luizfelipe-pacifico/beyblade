@@ -22,7 +22,8 @@ export const OPCOES = {
     ['60', '1 min', 'Rodada curta: acabou o tempo, vence quem tem mais giro'],
     ['120', '2 min', 'Acabou o tempo, vence quem tem mais giro'],
     ['180', '3 min', 'Acabou o tempo, vence quem tem mais giro'],
-    ['300', '5 min', 'O tempo do jogo: dá para virar com calma'],
+    ['300', '5 min', 'Acabou o tempo, vence quem tem mais giro'],
+    ['480', '8 min', 'O tempo do jogo: dá para virar com calma'],
   ],
   feras: [
     ['sim', 'Sim', 'Com a barra cheia, a fera bit entra em campo'],
@@ -36,7 +37,7 @@ export const OPCOES = {
     ['p2-grande', 'P2, grande', 'O giro do Jogador 2 acaba 30% mais devagar'],
   ],
 };
-export const PADRAO = Object.freeze({ nivel: '3', vence: 'm3', beys: '1', tempo: '300', feras: 'sim', ajuda: 'nenhuma' });
+export const PADRAO = Object.freeze({ nivel: '3', vence: 'm3', beys: '1', tempo: '480', feras: 'sim', ajuda: 'nenhuma' });
 export const MODOS_COM_REGRAS = ['versus', 'cpu'];
 
 // O que faz sentido oferecer: com três beys, uma rodada só deixaria duas sem lutar.

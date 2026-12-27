@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import { cardBlader, cardFera, feraArte, retrato } from '@/content/roster';
 import { acenderFogo } from '@/render/fogo';
 import { nomeDoGolpe, videoDaFera } from '@/content/especiais';
-import { ROUND_SECONDS, ROUNDS_TO_WIN } from '@/sim/constants';
+import { GIRO_MAXIMO, ROUND_SECONDS, ROUNDS_TO_WIN } from '@/sim/constants';
 import { golpesDaBey } from '@/content/golpes';
 import { useAjustes } from '@/hooks/use-ajustes';
+import { arsenalDaFera } from '@/content/arsenal';
 import { passosFeitos } from '@/sim/comandos';
 import { Girando } from './carregando';
 import { Sequencia } from './lista-golpes';
@@ -69,6 +70,7 @@ function Folha({ i, p, b, teclado, fixo }) {
   const golpes = golpesDaBey(p.beySlug, p.tipo);
   const linhas = golpes.map((g, k) => ({ g, motivo: b.motivos?.[k] })).filter(({ g }) => b.tecnica || g.nome === fixo);
   if (!linhas.length) return null;
+  const poderes = b.tecnica && b.arsenal ? arsenalDaFera(p.feraSlug) : [];
   return (
     <div className="folha" data-p={i + 1}>
       {linhas.map(({ g, motivo }) => (
@@ -77,6 +79,12 @@ function Folha({ i, p, b, teclado, fixo }) {
           <Sequencia golpe={g} jogador={i} teclado={teclado} feitos={b.tecnica ? passosFeitos(b.fila, g) : 0} semSegurar={b.tecnica} size={24} />
         </div>
       ))}
+      {poderes.length ? (
+        <div className="folha-poderes" data-pode={!b.arsenal.motivo}>
+          <p>Poderes: maiores com a fera{b.arsenal.espera ? <small className="tabular-nums">em {b.arsenal.espera} s</small> : null}</p>
+          {poderes.map((g) => <div key={g.nome}><Sequencia golpe={g} jogador={i} teclado={teclado} feitos={passosFeitos(b.fila, g)} semSegurar size={18} /><span>{g.nome}</span></div>)}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -87,7 +95,7 @@ function Jogador({ i, p, b }) {
     <div className="hud-jogador" data-p={i + 1} data-exposta={b?.exposta || undefined}>
       <span className="hud-retrato"><Imagem src={cardBlader(p.slug)} reserva={retrato(p.slug)} /></span>
       <div className="hud-dados">
-        <p className="hud-nome"><b>{p.nome}</b><span>{p.bey}</span><em className="hud-giro tabular-nums" aria-hidden="true"><small>Giro</small>{Math.round(Math.max(0, Math.min(1, giro)) * 9999)}</em></p>
+        <p className="hud-nome"><b>{p.nome}</b><span>{p.bey}</span><em className="hud-giro tabular-nums" aria-hidden="true"><small>Giro</small>{Math.round(Math.max(0, Math.min(1, giro)) * GIRO_MAXIMO)}</em></p>
         <Barra nome="Giro" valor={giro} tipo={giro < 0.3 ? 'perigo' : 'giro'} />
         <Barra nome={b?.escudoQuebrado ? 'Defesa quebrada, recarregando' : 'Defesa'} valor={b?.escudo ?? 1} tipo={b?.escudoQuebrado ? 'quebrada' : 'defesa'} />
         <Barra nome={b?.cansada ? 'Sem fôlego: recue e respire' : 'Fôlego'} valor={b?.folego ?? 1} tipo={b?.cansada ? 'cansada' : 'folego'} />
@@ -250,7 +258,7 @@ export function VideoEspecial({ fera, parado, volume = 0.9, onFim }) {
 // Nome do golpe do anime, na volta para a batalha.
 export function NomeDoGolpe({ golpe, de, slot, menor }) {
   return (
-    <div className={menor ? 'golpe golpe-menor' : 'golpe'} data-p={slot + 1} role="status">
+    <div className={menor ? 'golpe golpe-menor' : 'golpe'} data-p={slot === null ? 'os-dois' : slot + 1} role="status">
       <p className="golpe-de">{de}</p>
       <p className="cartela golpe-nome uppercase">{golpe}!</p>
     </div>

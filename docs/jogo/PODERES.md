@@ -1,6 +1,6 @@
 # Poder de cada fera bit
 
-Enquanto a fera está em campo (40 s, D-147), o elemento dela toma a arena ([D-148](../projeto/DECISIONS.md)). O golpe principal com vídeo continua à parte ([`GOLPES.md`](GOLPES.md)).
+Enquanto a fera está em campo (30 s, D-183), o elemento dela toma a arena ([D-148](../projeto/DECISIONS.md)). O golpe principal com vídeo continua à parte ([`GOLPES.md`](GOLPES.md)).
 
 | Fera | Poder | O que faz | Como o outro responde |
 | --- | --- | --- | --- |
@@ -38,7 +38,7 @@ Poder novo: um elemento nos três arquivos, uma resposta possível para o outro 
 Pesquisa de 2026-12-26: fichas de `pesquisa-bakuten/feras-bit/`, trechos da Beyblade Wiki (Storm Attack, Blazing Gigs Tempest, Gatling Claw, Gravity Control, Spike Saw, Blizzalog, Stroblitz Attack, Dark Lightning, Wing Dagger, King of Darkness) e a Wikipédia japonesa. Nenhum episódio foi assistido.
 
 - **Vem do anime:** tornado da Dragoon, fogo da Dranzer, tigres elétricos verdes da Driger, tromba d'água da Draciel que prende e tira energia, gelo do Wolborg, vento cortante do Falborg, raios do Galeon, penas afiadas da Griffolyon, escuridão da Zeus, e a Black Dranzer capturar outras feras.
-- **É adaptação nossa:** as chamas negras, o chão rachado da Gaia Dragoon (nenhuma fonte diz "terra" com todas as letras), a cor dos raios da Galeon e todos os números.
+- **É adaptação nossa:** as chamas negras, a cor dos raios da Galeon e todos os números.
 - **Cores:** o vermelho da Dranzer e o azul da água da Draciel são pedido do usuário; no anime, o contorno da Draciel é roxo.
 
 ## Defeito achado

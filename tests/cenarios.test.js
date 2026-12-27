@@ -20,7 +20,7 @@ function solo(regras, place) {
 test('every scenario has a unique slug, a name, an origin and known rules', () => {
   const slugs = new Set(CENARIOS.map((c) => c.slug));
   assert.equal(slugs.size, CENARIOS.length);
-  const chaves = new Set(['atrito', 'ringOut', 'saida', 'vento', 'giro']);
+  const chaves = new Set(['atrito', 'corre', 'ringOut', 'saida', 'vento', 'giro']);
   for (const c of CENARIOS) {
     assert.ok(c.nome && c.origem && c.tema?.cenario, c.slug);
     for (const k of Object.keys(c.regras)) assert.ok(chaves.has(k), `${c.slug}: regra ${k}`);

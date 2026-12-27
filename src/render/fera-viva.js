@@ -12,17 +12,25 @@ const PERNAS = {
 const DUAS = { quadril: 0.36, meio: null };
 export const pernasDa = (fera) => PERNAS[fera] ?? DUAS;
 
-const DECLARA = 'uniform float t,mexe,passo,fase,folego,rugido,quadril,meio,quatro,alto;uniform vec3 rosto;\n';
+const DECLARA = 'uniform float t,mexe,passo,fase,folego,rugido,quadril,meio,quatro,alto,punho,perna,patas,abre,mao;uniform vec3 rosto;\n';
 const ATUA = `
   { vec3 p0=transformed;
     // Legs: each side at its time, the front one with the back one of the other side.
     float lado=smoothstep(-.05,.05,p0.x-rosto.x)*2.-1.;
     float par=mix(1.,smoothstep(-.15,.15,p0.z-meio)*2.-1.,quatro);
-    float perna=1.-smoothstep(quadril*.45,quadril*1.05,p0.y);
+    float pe=1.-smoothstep(quadril*.45,quadril*1.05,p0.y);
     float balanca=lado*par*sin(fase), sobe=max(0.,lado*par*cos(fase));
-    transformed.z+=(quadril-p0.y)*balanca*.55*perna*passo;
-    transformed.y+=(sobe*.16*alto*.5*perna+(1.-perna)*.022*alto*.5*abs(sin(fase)))*passo;
+    transformed.z+=(quadril-p0.y)*balanca*.55*pe*passo;
+    transformed.y+=(sobe*.16*alto*.5*pe+(1.-pe)*.022*alto*.5*abs(sin(fase)))*passo;
     transformed.x+=sin(fase)*.018*p0.y*passo;
+    // The blow of the beast: mao is the side that hits. The trunk turns with the punch; the leg goes out; the front paws rise.
+    float ladoG=smoothstep(.04*alto,.16*alto,(p0.x-rosto.x)*mao);
+    float braco=ladoG*smoothstep(quadril*.75,quadril*1.25,p0.y)*(1.-smoothstep(rosto.y*.95,rosto.y*1.2,p0.y));
+    float vira=punho*mao*-.55*smoothstep(quadril*.6,quadril*1.4,p0.y);
+    transformed.xz=mat2(cos(vira),-sin(vira),sin(vira),cos(vira))*transformed.xz;
+    transformed+=braco*punho*alto*vec3(-mao*.10,.02,.24);
+    transformed+=pe*ladoG*perna*alto*vec3(0.,.16,.30)*(1.-p0.y/max(.01,quadril)*.4);
+    transformed+=pe*smoothstep(meio-.05,meio+.12,p0.z)*(.35+.65*ladoG)*patas*alto*vec3(0.,.14,.20);
     // Breathing, larger up and out.
     float h=clamp(p0.y/2.,0.,1.2), longe=length(p0.xz);
     transformed+=vec3(sin(t*1.1-h*1.6-longe*1.4),sin(t*2.2)*.25,cos(t*.9-h*1.3-longe*1.2))*(.010+.03*h*h+.025*longe*h)*mexe;
@@ -32,7 +40,7 @@ const ATUA = `
     transformed.y=eixo.y+d.y*cos(a)+d.z*sin(a); transformed.z=eixo.z-d.y*sin(a)+d.z*cos(a);
     transformed+=cabeca*vec3(0.,-.02,.16)*alto*.5*rugido-cabeca*vec3(0.,0.,.10)*alto*.5*folego;
     float asa=smoothstep(.22,.75,abs(p0.x-rosto.x))*smoothstep(quadril*.8,quadril*1.5,p0.y);
-    transformed.x+=(p0.x-rosto.x)*asa*(.16*rugido-.12*folego); transformed.y+=asa*(.14*rugido+.05*folego)*alto*.5;
+    transformed.x+=(p0.x-rosto.x)*asa*(.16*rugido+.22*abre-.12*folego); transformed.y+=asa*(.14*rugido+.05*folego+abre*.35*sin(t*15.))*alto*.5;
     transformed+=(cabeca+asa*.6)*rugido*.007*vec3(sin(t*71.+p0.y*9.),sin(t*83.+p0.x*7.),sin(t*64.));
   }`;
 
@@ -56,7 +64,7 @@ export class FeraViva {
     this.fera = fera;
     this.espirito = espirito;
     this.grupo = new Group();
-    this.u = Object.fromEntries(Object.entries({ t: 0, mexe: 1, passo: 0, fase: 0, folego: 0, rugido: 0, quadril: 0.7, meio: 0, quatro: 0, alto: 2, espirito: Number(espirito), visivel: 1, nasce: 2 }).map(([k, v]) => [k, { value: v }]));
+    this.u = Object.fromEntries(Object.entries({ t: 0, mexe: 1, passo: 0, fase: 0, folego: 0, rugido: 0, quadril: 0.7, meio: 0, quatro: 0, alto: 2, punho: 0, perna: 0, patas: 0, abre: 0, mao: 1, espirito: Number(espirito), visivel: 1, nasce: 2 }).map(([k, v]) => [k, { value: v }]));
     this.u.rosto = { value: new Vector3(0, 1.6, 0.4) };
     this.u.aura = { value: new Color(aura) };
   }

@@ -27,11 +27,12 @@ import { FIM } from '@/content/palco-menu';
 import { BATALHA, createSounds } from '@/audio/sounds';
 import { tocarMusica } from '@/audio/music';
 import { ajustes, aoMudarAjustes, efeitos } from '@/game/ajustes';
+import { impedeArsenal } from '@/sim/arsenal';
 import { golpesDe, impedimento } from '@/sim/golpes';
 import { vidroQuebrando } from '@/audio/sfx';
 import { Announcement } from './announcement';
 import { FERAS_3D } from '@/content/feras-3d';
-import { PODERES, TECNICA_DA_FERA } from '@/content/poderes';
+import { FURACOES_DA_DRAGOON, PODERES, TECNICA_DA_FERA } from '@/content/poderes';
 import { seguraMais } from '@/game/carregamento';
 import { CarregandoCena } from './carregando';
 import { Contagem } from './contagem';
@@ -40,6 +41,7 @@ import { AvisoDaJogada, FaixaDaRodada, NomeDoGolpe, PainelDaBatalha, VideoEspeci
 import { Pausa } from './pausa';
 import { Resultado } from './resultado';
 
+const TESTE_AO_VIVO = ['tyson-granger', 'kai-hiwatari', 'ray-kon', 'max-tate', 'tala'];
 const MAX_FRAME = 0.25;
 const HUD_INTERVAL = 0.1;
 // Câmera lenta curta quando a fera sai (só no tempo do loop; a simulação continua determinística).
@@ -80,6 +82,7 @@ function hudSnapshot(state) {
       tecnica: b.comando?.ativo ?? false,
       fila: b.comando?.fila.map((x) => x.d) ?? [],
       motivos: golpesDe(state, b).map((g) => impedimento(b, g)),
+      arsenal: { espera: Math.ceil(b.arsenalEspera), motivo: impedeArsenal(b) },
     })),
     lancamento: launchView(state),
     restante: state.phase === 'battle' ? Math.max(0, Math.ceil(state.partida.segundos - state.phaseTicks * DT)) : state.phase === 'launch' ? state.partida.segundos : null,
@@ -182,7 +185,11 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     // CPU no P2 (D-051); no treino o P2 é o boneco (D-164).
     const cpuP2 = p2Maquina && !treino ? createCpu({ slot: 1, nivel: cpuNivel, seed: state.rng }) : null;
     // Só no desenvolvimento: deixa os scripts de verificação (Electron) mexerem no estado.
+    // `auto=1` põe a CPU também no P1, para assistir a partidas inteiras (D-158, npm run assistir).
+    const auto = process.env.NODE_ENV === 'development' && new URLSearchParams(window.location.search).has('auto');
+    const cpuP1 = auto ? createCpu({ slot: 0, nivel: cpuNivel, seed: state.rng + 1 }) : null;
     if (process.env.NODE_ENV === 'development') window.__batalha = state;
+    if (auto) window.__diario = [];
     const reduzMovimento = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     let vivo = true;
     let boneco = null;
@@ -460,6 +467,14 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           }
           break;
         case 'special':
+          if (!e.fera) { // sem a fera não há vídeo: o golpe sai na hora (D-182)
+            clearTimeout(anuncioTimer);
+            setAnuncio({ golpe: nomeDoGolpe(e.nome), slot: e.slot, id: ++avisos });
+            anuncioTimer = setTimeout(() => setAnuncio(null), 1200);
+            sons.play(`especial${e.slot}`, 0.7);
+            input.rumble(e.slot, 0.8, 0.8, 300);
+            break;
+          }
           cena = { slot: e.slot, nome: nomeDoGolpe(e.nome), desde: performance.now() };
           clearTimeout(anuncioTimer);
           setAnuncio(null);
@@ -536,7 +551,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           sons.play(`especial${e.slot}`, 0.6);
           input.rumble(e.slot, 0.8, 0.8, 300);
           clearTimeout(anuncioTimer);
-          setAnuncio({ golpe: TECNICA_DA_FERA[elenco[e.slot].feraSlug].nome, slot: e.slot, menor: true, id: ++avisos }); // pequeno: quem voa precisa ver a mira
+          setAnuncio({ golpe: (e.gigante ? FURACOES_DA_DRAGOON.gigante : e.invertido ? FURACOES_DA_DRAGOON.invertido : TECNICA_DA_FERA[elenco[e.slot].feraSlug]).nome, slot: e.slot, menor: true, id: ++avisos }); // pequeno: quem voa precisa ver a mira
           anuncioTimer = setTimeout(() => setAnuncio(null), 900);
           break;
         case 'tecnicaAcerta':
@@ -552,6 +567,43 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           sons.play('choqueForte', 1);
           vibrar(e.acertou ? 1 : 0.5, 300);
           if (e.acertou && !reduzMovimento) lentoAte = performance.now() + 450;
+          break;
+        case 'reacao': // os dois poderes se encontraram (D-157)
+          clearTimeout(anuncioTimer);
+          setAnuncio({ golpe: e.nome, slot: null, menor: true, id: ++avisos });
+          anuncioTimer = setTimeout(() => setAnuncio(null), 1600);
+          sons.play('choqueForte', 1);
+          for (const i of [0, 1]) input.rumble(i, 1, 1, 420);
+          break;
+        case 'arsenal': // um dos dez poderes da fera (D-177)
+          clearTimeout(anuncioTimer);
+          setAnuncio({ golpe: e.nome, slot: e.slot, menor: true, id: ++avisos });
+          anuncioTimer = setTimeout(() => setAnuncio(null), 1100);
+          sons.play(`especial${e.slot}`, 0.5);
+          input.rumble(e.slot, 0.5, 0.7, 220);
+          break;
+        case 'pecaNasce':
+          if (e.tipo === 'golpe' || e.tipo === 'pilar') sons.play(e.des === 'raio-gigante' ? 'choqueForte' : 'choqueLeve', e.des === 'raio-gigante' ? 0.9 : 0.45);
+          break;
+        case 'arsenalAcerta':
+          sons.play('choqueForte', 0.4 + 0.6 * e.forca);
+          input.rumble(e.alvo, 0.5 + 0.5 * e.forca, 0.8, 160 + 200 * e.forca);
+          break;
+        case 'mureta': // salta da mureta para o céu (D-174)
+          renderer.spawnSparks(e.x, e.y, 1, 0, 1800);
+          sons.play('lancamento', 0.9);
+          input.rumble(e.slot, 0.8, 0.6, 260);
+          break;
+        case 'raioCai':
+          sons.play('choqueLeve', 0.8);
+          break;
+        case 'reacaoAcerta':
+          sons.play('choqueLeve', 1);
+          input.rumble(e.alvo, 0.7, 0.9, 220);
+          break;
+        case 'desequilibrou': // sente na mão quem perdeu o equilíbrio (D-167)
+          input.rumble(e.slot, 0.9 * Math.min(1, e.forca), 0.4, 260 + 300 * Math.min(1, e.forca));
+          if (e.fraco) sons.play('choqueForte', 0.7);
           break;
         case 'turbo': // acelerador no máximo (D-149)
           sons.play('lancamento', 0.35);
@@ -607,7 +659,18 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           setAcabando(true);
           if (renderer.bladers?.length === 2 && !reduzMovimento) fimTimer = setTimeout(() => abrirFim?.(), FIM.painel * 1000);
           else abrirFim();
-          salvar(state, performance.now() - inicio);
+          if (!auto) salvar(state, performance.now() - inicio); // a partida de teste não entra nas estatísticas
+          else setTimeout(() => { // e emenda em outra, com novos personagens
+            if (!vivo) return;
+            const q = new URLSearchParams(window.location.search);
+            // As feras com mais poder em campo, para ver as fusões; uma em cada três partidas é no gelo (D-157).
+            const dois = roster.filter((r) => TESTE_AO_VIVO.includes(r.slug)).sort(() => Math.random() - 0.5);
+            for (const k of ['b1', 'b2']) q.delete(k);
+            q.set('p1', dois[0].slug);
+            q.set('p2', dois[1].slug);
+            q.set('arena', Math.random() < 0.34 ? 'lago-baikal' : 'aleatoria');
+            window.location.search = q;
+          }, 20000);
           break;
         default:
           break;
@@ -666,7 +729,8 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           // as bordas dela são sempre dela (tirá-las perdia o aperto do lançamento da CPU).
           const olhando = state.phase === 'battle' ? (renderer.cam?.azimute ?? 0) : 0;
           const humanos = noMenu ? [NEUTRAL_INPUT, NEUTRAL_INPUT] : guardados.map((g) => { const f = entregar(g, primeiro); return { ...f, move: comandoNaArena(f.move, olhando) }; });
-          let comandos = p2Maquina ? [humanos[0], (cpuP2 ?? boneco)?.pensar(state) ?? NEUTRAL_INPUT] : humanos;
+          let comandos = p2Maquina ? [cpuP1 ? cpuP1.pensar(state) : humanos[0], (cpuP2 ?? boneco)?.pensar(state) ?? NEUTRAL_INPUT] : humanos;
+          if (auto && window.__pede) { const { slot, i } = window.__pede; window.__pede = null; const b = state.beys[slot]; Object.assign(b, { arsenalEspera: 0, folego: 1, exposta: 0, golpe: null }); comandos = comandos.map((c, k) => (k === slot ? { ...c, arsenal: i } : c)); } // teste: dispara um poder da fera
           if (treino && treinoRef.current.boneco !== 'cpu') state.disputaEspera = Infinity; // boneco não disputa força: quem treina ganharia sempre
           if (gravacao && state.phase === 'battle') { // quem treina move a bey do boneco, e a dele espera
             gravacao.push(quadroDaGravacao(humanos[0]));
@@ -679,6 +743,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           guardados = guardados.map((g) => g && { ...g, tocados: {} });
           acc -= DT;
           for (const e of state.events) onEvent(e);
+          if (auto) for (const e of state.events) window.__diario.push({ ...e, tick: state.tick, fase: state.phase });
         }
       }
       const parado = parar();
@@ -701,7 +766,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     const ro = new ResizeObserver(() => renderer.resize());
     ro.observe(canvasRef.current);
     // Janela sem foco pausa a partida (ARCHITECTURE.md §3).
-    const onBlur = () => ['launch', 'battle', 'finishing'].includes(state.phase) && definirPausa(true);
+    const onBlur = () => ['launch', 'battle', 'finishing'].includes(state.phase) && process.env.NODE_ENV !== 'development' && definirPausa(true); // em desenvolvimento a batalha segue sem foco (D-158)
     window.addEventListener('blur', onBlur);
     window.addEventListener('gamepaddisconnected', onBlur); // o controle caiu: ninguém perde a rodada por isso
     setFim(null);
@@ -761,10 +826,10 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         : null}
       {carregando || escolhendo || acabando ? null : <PainelDaBatalha personagens={personagens} hud={hud} modo={modo} etapa={etapa} aparelhos={aparelhos} sozinho={p2Maquina} fixo={fixo} combo={combo} treino={treino ? { boneco: BONECO[opcoesTreino.boneco].nome, mostrar: opcoesTreino.dados, gravando } : null} />}
       <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center">
-        {anuncio?.golpe ? <NomeDoGolpe key={anuncio.id} golpe={anuncio.golpe} slot={anuncio.slot} menor={anuncio.menor} de={personagens[anuncio.slot].bey} /> : null}
+        {anuncio?.golpe ? <NomeDoGolpe key={anuncio.id} golpe={anuncio.golpe} slot={anuncio.slot} menor={anuncio.menor} de={anuncio.slot === null ? 'Fusão de poderes' : personagens[anuncio.slot].bey} /> : null}
         {anuncio?.faixa ? <FaixaDaRodada key={anuncio.id} titulo={anuncio.faixa} sub={anuncio.sub} tom={anuncio.tom} vencedor={anuncio.vencedor} /> : null}
         {anuncio?.contagem === undefined ? null : <Contagem n={anuncio.contagem} personagens={personagens} />}
-        {anuncio?.titulo ? <Announcement key={anuncio.id} titulo={anuncio.titulo} sub={anuncio.sub} /> : null}
+        {anuncio?.titulo ? <Announcement key={anuncio.id} className="anuncio-da-luta" titulo={anuncio.titulo} sub={anuncio.sub} /> : null}
       </div>
       {leitura ? <AvisoDaJogada key={leitura.id} titulo={leitura.titulo} sub={leitura.sub} tom={leitura.tom} /> : null}
       {especial ? <VideoEspecial key={especial.id} fera={especial.fera} parado={especial.parado} volume={0.9 * efeitos()} onFim={() => encerrarRef.current()} /> : null}

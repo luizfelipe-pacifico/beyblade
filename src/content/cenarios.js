@@ -7,6 +7,7 @@
 //   ringOut   false: parede alta, sem saída pelos bolsos nem pela borda
 //   saida     multiplica a velocidade que tira a bey da arena (< 1 = sai mais fácil)
 //   vento     aceleração lateral constante em mm/s², { x, y }
+//   corre     multiplica a velocidade: no gelo a bey escorrega e corre mais, na areia menos (D-157)
 //   giro      multiplica a perda de giro (frio > 1)
 // tema (lido pelo render): cenário em volta do prato e cores da tigela.
 
@@ -66,24 +67,24 @@ export const CENARIOS = [
     slug: 'lago-baikal',
     nome: 'Lago Baikal congelado',
     origem: 'Temporada 1, ep. 45',
-    regras: { atrito: 0.4 },
-    regra: 'Gelo: as beys escorregam e freiam pouco.',
+    regras: { atrito: 0.4, corre: 1.25 },
+    regra: 'Gelo: as beys escorregam, correm mais e demoram a virar.',
     tema: { cenario: 'gelo', tigela: ['#ffffff', '#cfe8f7', '#7fb2d6'] },
   },
   {
     slug: 'prato-de-gelo-final',
     nome: 'Prato de gelo da final',
     origem: 'Temporada 1, ep. 50 e 51',
-    regras: { atrito: 0.55, giro: 1.3 },
-    regra: 'Gelo e frio: escorrega e o giro cai mais rápido.',
+    regras: { atrito: 0.55, giro: 1.3, corre: 1.18 },
+    regra: 'Gelo e frio: corre mais, escorrega, e o giro cai mais rápido.',
     tema: { cenario: 'rinque', tigela: ['#f4fbff', '#a9d8f2', '#3f7fb3'] },
   },
   {
     slug: 'praia-de-treino',
     nome: 'Praia de treino',
     origem: 'V-Force, ep. 15 e 40',
-    regras: { atrito: 1.8 },
-    regra: 'Areia: as beys freiam muito.',
+    regras: { atrito: 1.8, corre: 0.88 },
+    regra: 'Areia: as beys agarram, freiam muito e correm menos.',
     tema: { cenario: 'praia', tigela: ['#fff3d1', '#e6c47a', '#a8823b'] },
   },
   {

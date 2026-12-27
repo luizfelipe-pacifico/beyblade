@@ -82,3 +82,21 @@ test('a CPU raises the shield against an incoming charged rush', () => {
   }
   assert.ok(defendeu, 'a CPU não defendeu');
 });
+
+// Regressão (D-159): seis feras nunca usavam a técnica do acelerador, e a CPU andava sempre do mesmo jeito.
+test('the CPU fights with everything: technique of every bit beast, accelerator and more than one way of moving, on both sides', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { TECNICAS } = await import('../src/sim/tecnicas-fera.js');
+  const { feraDaBey } = await import('../src/content/especiais.js');
+  const reais = JSON.parse(readFileSync(new URL('../src/content/beys.generated.json', import.meta.url)));
+  const usou = new Set();
+  for (const [i, id] of ['dranzer-g', 'dragoon-g', 'draciel-g', 'zeus', 'driger-g', 'galeon-2', 'falborg-2', 'gaia-dragoon-g', 'black-dranzer', 'wolborg-4', 'griffolyon'].entries()) {
+    const { eventos, cpus } = cpuXcpu({ seed: 20 + i, niveis: [4, 4], beys: [reais[id], reais['dranzer-g']], ticks: 60 * 420 });
+    // A fera fica pouco em campo (D-183): uma segunda luta tira a sorte da conta.
+    const tecnica = (ev) => ev.some((e) => e.type === 'tecnicaFera' && e.slot === 0);
+    if (tecnica(eventos) || tecnica(cpuXcpu({ seed: 60 + i, niveis: [4, 4], beys: [reais[id], reais['dranzer-g']], ticks: 60 * 420 }).eventos)) usou.add(feraDaBey(id));
+    for (const slot of [0, 1]) for (const tipo of ['attack', 'dodge']) assert.ok(eventos.some((e) => e.type === tipo && e.slot === slot), `${id}: P${slot + 1} sem ${tipo}`);
+    assert.ok(new Set(cpus[0].log.map((l) => l.intencao ?? l.acao ?? l[1]).filter((x) => String(x).startsWith('andar-'))).size > 1, `${id}: um jeito só de andar`);
+  }
+  assert.ok(usou.size >= Object.keys(TECNICAS).length - 1, `usaram: ${[...usou]}`);
+});

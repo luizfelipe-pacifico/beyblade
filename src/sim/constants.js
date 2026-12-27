@@ -13,7 +13,8 @@ const S = ARENA_RADIUS / 200;
 export const POCKETS = [Math.PI / 2, (7 * Math.PI) / 6, (11 * Math.PI) / 6];
 export const POCKET_HALF_WIDTH = 0.26;
 
-export const ROUND_SECONDS = 300; // três vezes a da D-140, a pedido do usuário (D-142)
+export const ROUND_SECONDS = 480; // batalhas mais longas, a pedido do usuário (D-184); eram 300 (D-142)
+export const GIRO_MAXIMO = 16000; // o que o painel mostra com a bey cheia (D-184)
 export const FINISH_SECONDS = 1.4;
 export const ROUND_OVER_SECONDS = 1.8;
 export const ROUNDS_TO_WIN = 2;
@@ -42,9 +43,9 @@ export const PHYSICS = {
   // Saída da arena escalada junto com o ritmo (D-041): mesma proporção do teto de velocidade.
   pocketOutSpeed: 470 * S,
   rimOutSpeed: 635 * S,
-  firmeNoPrato: 0.4, // com o giro acima de 85%, sair do prato pede mais velocidade
+  firmeNoPrato: 0.75, // com o giro acima de 85%, sair do prato pede mais velocidade
   fracaNoPrato: 0.45, // e, abaixo de 50%, cada vez menos
-  hitDamage: 0.0000045 / S, // o choque comum só desgasta; quem decide é a punição (D-142)
+  hitDamage: 0.0000025 / S, // o choque comum só desgasta; quem decide é a punição (D-142)
   // Atrito de contato entre as beys (por choque, além da força do impacto).
   contactDamage: 0.00005,
   // Raspão (D-048): encostar sem bater também tira giro, empurra pelo giro e solta faísca.
@@ -54,13 +55,14 @@ export const PHYSICS = {
   wallDamage: 0.000017 / S,
   equalization: 0.05,
   // Giro é a barra de vida (D-053): girar à toa gasta bem pouco; o que mais gasta são os choques.
+  perda: 0.625, // 10 mil de giro em 16 mil: cada pancada tira o mesmo, e a bey aguenta 1,6 vez mais (D-184)
   spinDecay: 0.0009, // rodar à toa quase não gasta: quem gira mais não vence por isso (D-142)
   // Rodar parada no fundo gasta menos do que correr (D-140): a ponta que corre desliza e a bey ainda empurra o ar.
   gastoParada: 0.5, // do gasto normal
   gastoCorrendo: 0.9, // a mais, na velocidade máxima
   guardDrain: 0.003,
-  specialPassive: 0.005,
-  specialPerImpact: 0.00003 / S, // a fera sai uma ou duas vezes por rodada: cada especial tem um vídeo (D-136)
+  specialPassive: 0.0034,
+  specialPerImpact: 0.000022 / S, // a fera sai uma ou duas vezes por rodada: cada especial tem um vídeo (D-136)
   launchSpeed: 320 * S, // a força máxima do lançamento, igual para todos (D-135)
   launchDrift: 40 * S,
   specialRush: 900 * S,
@@ -127,8 +129,23 @@ export const GOLPE = {
 export const TYPES = {
   attack: { mass: 0.9, recoil: 1.4, lad: 0.7, cap: 1 },
   balance: { mass: 1, recoil: 1, lad: 1, cap: 0.8 },
-  defense: { mass: 1.5, recoil: 0.5, lad: 1, cap: 0.65 },
+  defense: { mass: 1.6, recoil: 0.4, lad: 1.15, cap: 0.65 },
   stamina: { mass: 1, recoil: 0.8, lad: 1.3, cap: 0.5 },
+};
+
+// Corrida em círculos (D-166): guiada em volta do centro, a bey de defesa, resistência ou equilíbrio acumula velocidade
+// e sobe até a borda como a de ataque, só que demora mais. Parar de guiar em volta perde a corrida.
+// Recuperar correndo (D-172): com pouco giro, sem acelerar, correr em volta da arena devolve um pouco. Uma pancada zera.
+export const RECUPERA = { abaixo: 0.7, espera: 1.5, porSegundo: 0.009, teto: 0.12 }; // s em volta antes de começar; o máximo por rodada
+
+export const CORRIDA = {
+  enche: { attack: Infinity, // já corre sozinha
+     balance: 3, defense: 4.5, stamina: 5 }, // s até o máximo
+  esvazia: 2.5,
+  empurra: 0.3, // em frações de g, no máximo
+  teto: 0.9, // do teto da de ataque
+  arranca: 0.075, // empurrão mínimo do direcional, para a ponta fina sair do meio
+  pancada: 0.5, // o que sobra depois de um choque forte
 };
 
 // Movimento no estilo do app da Burst (D-032): a força própria (rampa, ponta, comando) não passa do
@@ -137,7 +154,7 @@ export const TYPES = {
 // Fera bit invocada (D-036): todos os atributos sobem por um tempo e depois voltam. Sem acumular:
 // enquanto ela está fora, L1 + R1 não invoca de novo.
 export const FERA = {
-  seconds: 40, // 5x os 8 s da D-136 (D-147)
+  seconds: 30, // eram 40 (D-147): a maior parte da luta é sem ela (D-183)
   boost: 1.25, // era 1,35 com 8 s; por 40 s, 25% mantém os tipos equilibrados
   velocidade: 1.8, // corre como um supersônico
   parede: 0.3, // do giro que a batida na borda tira: correr mais não pode custar a rodada
@@ -172,7 +189,7 @@ export const EMBALO = {
   perde: 0.5, // por segundo
   velocidade: 0.35, // a mais no teto, cheio
   empurra: 0.5, // da tração da ponta, para a frente
-  dano: 0.6, // a mais na pancada, cheio
+  dano: 0.7, // a mais na pancada, cheio
 };
 
 // Golpe crítico (D-040): só sai com a investida perfeita. Soltar ✕ dentro de perfectWindow depois de a
@@ -288,7 +305,7 @@ export const TURBO = {
 
 export const ESTRATEGIA = {
   firmeza: { defense: 0.75 }, // a pesada se recompõe antes de abrir a guarda por muito tempo
-  contragolpe: { defense: 1.05, attack: 1.3 }, // e, quando acerta a leitura, a massa dela pesa: poucas chances, cada uma vale mais
+  contragolpe: { defense: 1.35, attack: 1.7 }, // e, quando acerta a leitura, a massa dela pesa: poucas chances, cada uma vale mais
   custo: { rapida: 0.16, cheia: 0.3, pulo: 0.18, esquiva: 0.16 },
   respira: 0.09, // fôlego por segundo
   respiraMeio: 1.4, // devagar no fundo da tigela
@@ -308,11 +325,11 @@ export const ESTRATEGIA = {
   raspao: 0.26, // da arena
   pisaoAlcance: 0.6,
   abre: { aparo: 1.7, esquiva: 1.6, pisao: 1.7, interrupcao: 1.4, errou: 0.8 },
-  punicao: 0.043, // giro que a pancada na abertura tira, além do choque
-  acertoLimpo: 0.0085, // investida que o outro nem tentou responder
+  punicao: 0.025, // giro que a pancada na abertura tira, além do choque
+  acertoLimpo: 0.007, // investida que o outro nem tentou responder
   voltaLimpo: 0.35, // o que quem bateu perde nela
   premioFolego: 0.2,
-  premioFera: 0.035,
+  premioFera: 0.02,
   fila: 5,
   memoria: 14,
   manjado: 0.16, // por repetição na fila

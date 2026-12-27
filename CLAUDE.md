@@ -36,6 +36,7 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - `npm start`: servidor normal
 - `npm run playtest`: joga partidas automáticas e confere física e equilíbrio (`docs/jogo/PLAYTEST.md`); rode depois de mexer em física ou regras
 - `npm run estrategia [-- <partidas>]`: prova que a adaptação vence (quem lê o outro × quem só repete, bey fraca × forte, tipos com jogadores iguais); rode depois de mexer em regra ou número de combate (`docs/jogo/ESTRATEGIA.md`, D-142)
+- `npm run assistir -- <p1> <p2> [arena] [nível]`: assiste a uma partida inteira de CPU × CPU na tela de verdade e grava fotos e diário em `temp/assistir/` (D-158); na página, `auto=1` faz o mesmo sem parar
 - `npm run cpu:duelo -- --p1 <bey> --p2 <bey> --n1 <1-5> --n2 <1-5> [--log]`: duas CPUs batalham sem tela, com relatório do comportamento (`docs/jogo/IA.md`)
 - `npm run art:personagens3d [-- <slug>]`: gera os personagens 3D no Blender + MPFB (`scripts/blender/`) e otimiza; precisa do Blender (`$BLENDER`, `PATH` ou `~/Tools/blender-*`) (D-059)
 - `npm run art:personagens3d -- <slug> --corpo`: só o corpo, o rosto e o cabelo, de short branco, para validar antes da roupa (D-115); `corpo.py`
@@ -146,6 +147,9 @@ Atualize no mesmo commit da mudança (e crie novos arquivos quando surgir um ass
 - `docs/jogo/GAME_FLOW.md`: telas da partida (personagem, bey, P2/CPU, arena, entrada, lançamento, batalha) e controles da batalha
 - `docs/jogo/GOLPES.md`: golpes especiais por comando, com a tabela de todas as beys, e combos (D-143)
 - `docs/jogo/PODERES.md`: o poder de cada fera em campo (cor, elemento, efeito e como responder) (D-148)
+- `docs/jogo/ARSENAL.md`: os dez poderes de cada fera, comandos, regras com e sem a fera e equilíbrio (D-177, D-182)
+- `docs/jogo/REACOES.md`: o que cada par de elementos forma quando se encontra (D-157)
+- `docs/jogo/OBSERVACOES.md`: o que o agente observador viu nas batalhas automáticas e as demandas abertas (D-158)
 - `docs/jogo/POSTURA.md`: inclinação, golpe por trás, montar na outra, borracha, disputa de força e traçado livre (D-151 a D-155)
 - `docs/jogo/ESCOLA_DE_BLADERS.md`: o que as aulas da Escola de Bladers e o app da Burst ensinam e o que virou regra no jogo
 - `docs/jogo/BATALHA_3D.md`: a batalha em 3D, do lançamento ao fim da rodada (fluxo, câmera, efeitos, fera em espírito, vídeos do especial, reservas)
@@ -173,6 +177,7 @@ Atualize no mesmo commit da mudança (e crie novos arquivos quando surgir um ass
 - `docs/personagens-3d/PERSONAGENS_3D.md`: Blender, gerador, orçamento e otimização dos personagens 3D
 - `docs/referencias/REVERSE_ENGINEERING.md`: ROM de GBA de referência, descobertas e extração de dados/assets
 - `docs/referencias/JOGOS_BAKUTEN.md`: elementos de tela que se repetem nos jogos de PS1, GameCube e GBA, com fontes, e onde cada um entrou (D-146)
+- `docs/referencias/FEITOS_NO_ANIME.md`: elemento e feitos de cada bey no anime, com fonte, e a proposta de recriação (D-170)
 - `docs/referencias/ATAQUES_NO_ANIME.md`: como cada ataque especial aparece no anime (tamanho, forma, cores, minuto do vídeo) e as medidas para o jogo (D-180)
 - `docs/referencias/COMPARATIVO_JOGOS.md`: o que outros jogos têm na batalha 1 contra 1 e o nosso não, por prioridade (D-160)
 - `docs/referencias/PS1.md`: jogo de PS1 (Bey Battle Tournament 2) como segunda referência, extraído fora do repositório

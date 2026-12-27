@@ -116,7 +116,7 @@ test('a round between equal players lasts about three times what it did (62 to 7
   const r = [['dragoon-g', 'draciel-g'], ['dranzer-g', 'dragoon-g'], ['draciel-g', 'dranzer-g']].map(([a, b]) => confronto([a, 4], [b, 4], 6).media);
   const media = r.reduce((x, y) => x + y, 0) / r.length;
   assert.ok(media > 170 && media < ROUND_SECONDS, `${r.map((x) => x.toFixed(0))} s`);
-  assert.ok(PHYSICS.spinDecay * ROUND_SECONDS < 0.3, 'rodar à toa voltou a decidir a rodada');
+  assert.ok(PHYSICS.spinDecay * PHYSICS.perda * ROUND_SECONDS < 0.3, 'rodar à toa voltou a decidir a rodada');
 });
 
 // Regressão: uma bey de giro cheio saía pelo bolso com um empurrão e a rodada acabava em 3 s.

@@ -5,7 +5,7 @@ const mistura = (a, b, k) => a + (b - a) * k;
 
 // peso: o mais pesado interrompe o mais leve. lento e congela, em ms, vão para o ritmo da luta.
 export const PLANOS = {
-  fera: { peso: 9, dura: 1.5, alvo: 'quem', gira: [0.75, 0.2], dist: [0.95, 1.4], alto: [0.06, 0.34], olha: [0.08, 0.5], rola: 0.06 },
+  fera: { peso: 9, dura: 1.5, alvo: 'quem', gira: [0.75, 0.2], dist: [0.4, 0.5], alto: [0.05, 0.16], olha: [0.03, 0.09], rola: 0.06 },
   critico: { peso: 8, dura: 0.85, alvo: 'outro', gira: [0.7, 0.95], dist: [0.4, 0.4], alto: [0.1, 0.1], rola: 0.13, lento: 450, congela: 110 },
   punicao: { peso: 7, dura: 0.95, alvo: 'outro', gira: [0.5, 1.25], dist: [0.24, 0.46], alto: [0.05, 0.14], rola: 0.16, lento: 380, congela: 120 },
   embalo: { peso: 7, dura: 0.75, alvo: 'outro', gira: [0.7, 0.95], dist: [0.4, 0.4], alto: [0.1, 0.1], rola: 0.13, lento: 380 },
