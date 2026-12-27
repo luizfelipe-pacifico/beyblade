@@ -54,7 +54,8 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - `npm run beys:fila [-- pegar <sessão> | terminar <slug>]`: fila das beys 3D para várias sessões em paralelo (D-093)
 - `npm run art:feras3d [-- <fera>]`: gera as feras bit em 3D, realistas (`scripts/blender/feras/`, D-095, D-099); prévia em `/design-system/feras-3d`
 - `npm run art:videos-feras [-- <fera>]`: grava os 11 vídeos do ataque especial, um por fera (D-136), com o jogo no ar; prévia em `/design-system/feras-video`
-- `npm run audio:trilhas [-- <nome>]`: compõe o toque de entrada de cada fera e a música das feras em campo (`scripts/trilhas.js`, D-239); precisa do ffmpeg, e depois `npm run art:sync`
+- `npm run musicas -- <pasta>`: traz as músicas e os vídeos do usuário para o jogo, fora do git (D-246)
+- `npm run audio:trilhas [-- <nome>]`: compõe os temas em rock, o toque de cada fera e as pancadas de metal (`scripts/trilhas.js`, D-239, D-250); precisa do ffmpeg, e depois `npm run art:sync`
 - `npm run art:arenas3d [-- <arena>]`: gera a base cinza e os cenários do anime em 3D (`scripts/blender/arenas/`, D-127, D-129, D-132); prévia em `/design-system/arenas-3d`
 - `npm run art:feras-bit [-- <chip>]`: melhora a arte original dos bit chips, só no PC do usuário (D-092)
 - `npm run art:3d`: otimiza os `.glb` de `assets/3d/` (Blender/MPFB) para `public/3d/`, dentro do orçamento de GPU integrada (D-057, D-058; `docs/arte/ART.md`)
@@ -71,7 +72,7 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - `prisma/schema.prisma` + `prisma/migrations/`: schema e migrações versionadas; `prisma7.config.ts`: configuração do Prisma
 - `docker-compose.yml`: PostgreSQL; `.env` (fora do git) com credenciais e `DATABASE_URL`
 - `src/validate.js`: validação de tudo que chega pela API (`parse*` retorna `{ value }` ou `{ error }`)
-- `app/(jogo)/`: telas do jogo (título e menu principal, seleção, Arcade e batalha, D-144); `app/design-system/`: galeria do design system
+- `app/(jogo)/`: telas do jogo (título e menu principal, seleção, Arcade, Biblioteca (D-249) e batalha, D-144); `app/design-system/`: galeria do design system
 - `electron/main.js`: janela do Electron (segurança em `docs/tecnico/SECURITY.md`); `scripts/dev-all.js`: o `dev:all`; `scripts/lib/vez.js`: fila do Blender, uma geração por vez
 - `temp/` (fora do git): guia, fichas e placar de quem desenvolve cada personagem do elenco (D-103)
 - `scripts/blender/`: geração dos personagens 3D (Python do Blender), com figurino em `figurino.py` (D-087), rosto em `expressao.py`, partes soltas em `soltos.py` e clipes extras em `poses.py` (D-089), e `personagens-3d.json`, `base-3d.json` (corpo e crânio de partida, D-109), `proporcoes.json` (crânio e corpo, com fontes), com o lançador padrão em `lancador.py` (D-061), as camadas de detalhe em `detalhe.py` (D-067) o caimento da roupa em `caimento.py` (D-073) e o balanço dela em `pano.py` (D-080), penteados em `cabelos.py` (D-084), acabamento da roupa em `acabamento.py` e peças pequenas em `adereco.py`, e lançador e bey em superfície dura com `mecanica.py` e `bey.py` (D-083); `public/3d/` com os `.glb` otimizados (versionados)

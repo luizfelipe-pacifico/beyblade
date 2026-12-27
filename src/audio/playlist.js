@@ -1,34 +1,24 @@
-// Playlists de música por contexto (D-055). Puro (sem DOM): escolhe a próxima faixa sem repetir a que
-// acabou de tocar. Os arquivos são do usuário, em public/audio/musica/ (fora do git, D-030).
-export const FAIXAS = {
-  abertura: '/audio/musica/abertura.mp3',
-  'menu-inicio': '/audio/musica/menu-inicio.mp3',
-  'menu-selecao': '/audio/musica/menu-selecao.mp3',
-  batalha: '/audio/musica/batalha.mp3',
-  'batalha-decisiva': '/audio/musica/batalha-decisiva.mp3',
-};
+// O que toca em cada tela (D-246). Puro (sem DOM). Na luta, as músicas do anime saem sorteadas, e nenhuma volta antes de
+// todas terem tocado; fora dela, só o instrumental próprio, em laço.
+import { MUSICAS, musicaDe } from '../content/musicas.js';
 
-// Trilha própria (D-239): a das feras em campo, e a versão mais calma dela para a batalha de quem não tem as faixas.
+// Trilha própria (D-239): a das feras em campo, a versão calma dela para a luta de quem não tem as músicas, e a dos menus.
 export const TRILHA_DAS_FERAS = '/audio/trilha/feras-cheia.ogg';
-export const RESERVA = { batalha: '/audio/trilha/feras-base.ogg', decisiva: '/audio/trilha/feras-base.ogg' };
+export const INSTRUMENTAL = '/audio/trilha/tela-inicial.ogg';
+export const RESERVA_DA_LUTA = '/audio/trilha/feras-base.ogg';
 
-// primeira: faixa que abre o contexto (a tela inicial abre com a abertura; a rodada decisiva com o tema
-// tenso); as próximas saem sorteadas da lista, sem repetir a anterior.
-export const PLAYLISTS = {
-  inicio: { faixas: ['abertura', 'menu-inicio'], primeira: 'abertura' },
-  menus: { faixas: ['menu-inicio', 'menu-selecao', 'abertura'] },
-  selecao: { faixas: ['menu-selecao', 'menu-inicio', 'abertura'] },
-  batalha: { faixas: ['batalha', 'abertura', 'batalha-decisiva'], primeira: 'abertura' }, // o tema da abertura abre a luta (D-239)
-  decisiva: { faixas: ['batalha-decisiva', 'batalha', 'abertura'], primeira: 'batalha-decisiva' },
-};
+// 'decisiva' é a mesma luta: a rodada decisiva não corta a música no meio.
+export const contextoDaMusica = (c) => (c === 'decisiva' ? 'batalha' : c);
+export const sorteiaMusica = (contexto) => contextoDaMusica(contexto) === 'batalha';
 
-// Próxima faixa de uma playlist. `anterior` é a que acabou de tocar (nunca repete de novo em seguida,
-// se houver outra); `inicio` indica que o contexto acabou de começar.
-export function proximaFaixa(contexto, anterior, { inicio = false, random = Math.random } = {}) {
-  const p = PLAYLISTS[contexto];
-  if (!p) return null;
-  if (inicio && p.primeira && p.primeira !== anterior) return p.primeira;
-  const opcoes = p.faixas.filter((f) => f !== anterior);
-  const lista = opcoes.length ? opcoes : p.faixas;
-  return lista[Math.floor(random() * lista.length) % lista.length];
+// Próxima música da luta. `ouvidas`: slugs na ordem em que tocaram. Devolve o slug e a lista nova.
+export function proximaMusica(ouvidas = [], random = Math.random) {
+  const ultima = ouvidas.at(-1);
+  const obra = (slug) => musicaDe(slug)?.versaoDe ?? slug; // a versão estendida é a mesma música: não emenda uma na outra
+  const faltam = MUSICAS.filter((m) => !ouvidas.includes(m.slug));
+  const base = faltam.length ? faltam : MUSICAS;
+  const livres = base.filter((m) => !ultima || obra(m.slug) !== obra(ultima));
+  const lista = livres.length ? livres : MUSICAS.filter((m) => obra(m.slug) !== obra(ultima));
+  const { slug } = lista[Math.floor(random() * lista.length) % lista.length];
+  return { slug, ouvidas: faltam.length > 0 && !ouvidas.includes(slug) ? [...ouvidas, slug] : [slug] };
 }

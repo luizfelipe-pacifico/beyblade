@@ -2,7 +2,7 @@
 
 import { tempoDeEscolher } from '@/sim/duelo';
 import { AMBIENTE } from '@/sim/ambiente';
-import { decisiva, fechaAPartida, VIRADA } from '@/sim/virada';
+import { fechaAPartida, VIRADA } from '@/sim/virada';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { cn } from 'cn';
@@ -31,6 +31,9 @@ import { JANELA } from '@/render/beys-por-cima';
 import { FIM } from '@/content/palco-menu';
 import { BATALHA, createSounds } from '@/audio/sounds';
 import { abafarMusica, musicaDasFeras, tocarMusica } from '@/audio/music';
+import { criarComentarista } from '@/game/comentarista';
+import { Comentario } from './comentario';
+import { Vinil } from './vinil';
 import { criarIntensidade } from '@/audio/intensidade';
 import { somDaBatida } from '@/audio/batida';
 import { ajustes, aoMudarAjustes, efeitos } from '@/game/ajustes';
@@ -161,6 +164,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
   const [carregando, setCarregando] = useState(true);
   const [cenarioNome, setCenarioNome] = useState('');
   const [combo, setCombo] = useState(null);
+  const [fala, setFala] = useState(null); // o comentarista (D-248)
   const [marca, setMarca] = useState(null); // garra, corte ou geada na lente (D-228)
   const [leitura, setLeitura] = useState(null); // aviso curto da jogada (D-142)
   const [fixo, setFixo] = useState(null); // golpe deixado à vista pela lista de golpes
@@ -285,6 +289,8 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     });
     let sons = montarSons();
     tocarMusica('batalha');
+    const comentarista = criarComentarista({ lutadores: elenco.map((p) => ({ nome: p.nome, bey: p.bey, fera: p.feraSlug, tipo: p.tipo })), forcaMaxima: PHYSICS.maxImpact });
+    let falaTimer = 0;
     const intensidade = criarIntensidade();
     let intensa = false;
     let bateuEm = -Infinity;
@@ -387,8 +393,6 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           renderer.iniciarRodada?.();
           avisado.fill(false);
           renderer.placar?.({ wins: state.wins, total: state.partida.alvo });
-          // Qualquer um pode fechar a partida nesta rodada: entra a versão mais tensa do tema de batalha.
-          tocarMusica(decisiva(state) ? 'decisiva' : 'batalha');
           break;
         case 'countdown':
           if (e.n === 3) sons.play('contagem', 0.8);
@@ -452,8 +456,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         case 'esquentou':
           vibrar(0.4, 200);
           break;
-        case 'retaFinal': // o clímax tem a música dele, em qualquer rodada
-          tocarMusica('decisiva');
+        case 'retaFinal':
           vibrar(0.7, 350);
           break;
         case 'viradaAbre':
@@ -831,6 +834,8 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           guardados = guardados.map((g) => g && { ...g, tocados: {} });
           acc -= DT;
           for (const e of state.events) onEvent(e);
+          const dita = comentarista.passar(state, DT);
+          if (dita) { clearTimeout(falaTimer); setFala({ ...dita, id: ++avisos }); falaTimer = setTimeout(() => setFala(null), dita.ms); }
           intensa = intensidade.passar(state, state.events, DT);
           if (auto) for (const e of state.events) window.__diario.push({ ...e, tick: state.tick, fase: state.phase });
         }
@@ -901,6 +906,8 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       if (!sem3d) renderer.dispose();
       feraTimers.forEach(clearTimeout);
       clearTimeout(anuncioTimer);
+      clearTimeout(falaTimer);
+      setFala(null);
       clearTimeout(comboTimer);
       setCombo(null);
       clearTimeout(leituraTimer);
@@ -948,6 +955,8 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         {anuncio?.contagem === undefined ? null : <Contagem n={anuncio.contagem} personagens={personagens} />}
         {anuncio?.titulo ? <Announcement key={anuncio.id} className="anuncio-da-luta" titulo={anuncio.titulo} sub={anuncio.sub} /> : null}
       </div>
+      {fala && !especial && !anuncio?.golpe && !hud?.duelo && !carregando && !escolhendo && !fim ? <Comentario key={fala.id}>{fala.texto}</Comentario> : null}
+      {hud?.phase === 'battle' && !especial ? <Vinil /> : null}
       {leitura ? <AvisoDaJogada key={leitura.id} titulo={leitura.titulo} sub={leitura.sub} tom={leitura.tom} /> : null}
       {especial ? <VideoEspecial key={especial.id} fera={especial.fera} parado={especial.parado} volume={0.9 * efeitos()} onFim={() => encerrarRef.current()} /> : null}
       <div>

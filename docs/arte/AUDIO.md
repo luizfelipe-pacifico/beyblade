@@ -60,7 +60,7 @@ Envelopes são pontos `[tempo_s, valor]` interpolados linearmente, com tempo rel
 
 ## Sons de batalha (`pesquisa-bakuten/sons-batalha/`)
 
-`lancamento`, `giro` (loop), `choque-leve`, `choque-forte`, `ring-out`, `parada`, `coracao` (última chance), `contagem` (3-2-1-Go Shoot!).
+`lancamento`, `giro` (loop), `choque-leve-1` a `-4` e `choque-forte-1` a `-4` (metal contra metal, `scripts/lib/rock.js`), `ring-out`, `parada`, `coracao` (última chance), `contagem` (3-2-1-Go Shoot!).
 
 ## O que soa na luta (D-241)
 
@@ -91,19 +91,19 @@ As gravações do anime (temas de abertura e encerramento, trilha de fundo e dub
 - [`pesquisa-bakuten/audio/trilhas.json`](../../pesquisa-bakuten/audio/trilhas.json): temas das três temporadas como **metadado** (título, artista, episódios, compositor da trilha de fundo), com fonte na Wikipédia japonesa, e os espaços de música do jogo (`menu`, `selecao`, `lancamento`, `batalha`, `vitoria`, `resultado`), cada um com a fonte planejada e o status.
 - [`pesquisa-bakuten/audio/falas.json`](../../pesquisa-bakuten/audio/falas.json): por personagem, as frases do anime já registradas nos READMEs (dublagem em inglês, com tradução nossa) e o grito de especial da bey do jogo. `origem: "jogo"` marca falas escritas para o jogo, que nunca são atribuídas ao anime. `tests/audio-catalog.test.js` garante isso.
 
-### Músicas de fundo (D-030)
+### Músicas de fundo (D-246, D-247)
 
-`src/audio/music.js` toca uma faixa por vez, em laço, com troca suave de volume. Os arquivos ficam em `public/audio/musica/`, fora do git; se um faltar, a tela só fica em silêncio. O nome do arquivo diz onde a faixa toca:
+As 13 músicas da série clássica são do usuário e ficam fora do git, em `public/audio/musica/` e `public/video/musicas/`. `npm run musicas -- <pasta>` copia cada uma pelo nome (`<nome>.m4a` e `<nome>.mp4`) e tira a capa do vinil do vídeo. O catálogo, com nome, volume e história, é `src/content/musicas.js`.
 
-| Arquivo | Origem (nome do download) | Onde toca |
-| --- | --- | --- |
-| `abertura.mp3` | Abertura do G-Revolution (só a música, D-038) | Aba Início |
-| `menu-inicio.mp3` | BEYBLADE (DUB) unreleased Background music #2 | Outras telas de menu (modos, arcade) |
-| `menu-selecao.mp3` | BEYBLADE (DUB) unreleased Background music #3 | Aba Personagens (seleção) |
-| `batalha.mp3` | BEYBLADE unreleased music: BATTLE THEME #1 Original | Batalha, rodadas 1 e 2 |
-| `batalha-decisiva.mp3` | BEYBLADE unreleased music: BATTLE THEME #1 [WIP] | Rodada decisiva (1 a 1 no placar) |
+- **Luta:** ordem sorteada, sem repetir antes de todas tocarem (`src/audio/playlist.js`). Sem os arquivos, toca `feras-base.ogg`, nossa.
+- **Tela inicial, menus e seleção:** só o instrumental nosso, `tela-inicial.ogg`, em rock.
+- **Biblioteca:** o vídeo escolhido, e mais nada.
 
-O vídeo da abertura (`public/video/abertura.mp4`, fora do git) toca uma vez por sessão antes da tela inicial, com o som dele; a música volta quando ele acaba ou é pulado. Cada tela tem uma **playlist** (D-055, `src/audio/playlist.js`): inicio (abertura e fundo #2), menus, seleção (fundo #3, fundo #2 e abertura), batalha (tema, abertura e tema WIP) e decisiva; quando uma faixa acaba, toca outra da mesma lista, nunca a mesma em seguida. A tela escolhe a playlist (`game-shell.jsx`), e a batalha troca para a decisiva no `roundStart` com 1 a 1. Para trocar uma música, substitua o arquivo com o mesmo nome.
+De onde vieram as histórias: wiki de Beyblade no Fandom ([Music](https://beyblade.fandom.com/wiki/Music), as páginas das músicas e dos episódios), [Anime News Network](https://www.animenewsnetwork.com/encyclopedia/anime.php?id=2085), [Dublapédia](https://dublagem.fandom.com/wiki/Beyblade) e as descrições dos vídeos. Os episódios são os da versão em inglês; nenhuma fonte diz onde as versões brasileiras tocaram. Sem fonte: a original de "Hora de Lutar" (palpite nosso, não mostrado no jogo: "Round After Round").
+
+### Mesa de som (D-250)
+
+`src/audio/mesa.js`: grave (+4 dB em 95 Hz), bumbo (+3,5 dB em 62 Hz), harmônicos do sub entre 90 e 260 Hz, hall de 2,6 s sem grave dentro (senão embola) e um limitador. Os números estão em `MESA`.
 
 ### Vozes provisórias (TTS)
 

@@ -1,12 +1,13 @@
 'use client';
 
 import { ajustes, aoMudarAjustes } from '@/game/ajustes';
+import { ligarNaMesa } from './mesa';
 import { alvos, perseguir } from './intensidade';
-import { FAIXAS, proximaFaixa, RESERVA, TRILHA_DAS_FERAS } from './playlist';
+import { musicaDe, MUSICAS } from '@/content/musicas';
+import { contextoDaMusica, INSTRUMENTAL, proximaMusica, RESERVA_DA_LUTA, sorteiaMusica, TRILHA_DAS_FERAS } from './playlist';
 
-// Música de fundo por contexto, em playlist (D-055): cada contexto tem várias faixas e, quando uma
-// acaba, toca outra da mesma lista, nunca a mesma em seguida. Os arquivos são do usuário, em
-// public/audio/musica/ (fora do git, D-030); se nenhum existir, a batalha usa a trilha própria (D-239).
+// Música de fundo (D-246): na luta, as músicas do anime em ordem sorteada; nas outras telas, o instrumental próprio. As do anime
+// são do usuário, em public/audio/musica/ (fora do git, D-030); sem elas, a batalha usa a trilha própria (D-239).
 // Dois canais, um de cada vez: o tema e a música das feras em campo. O volume de cada um persegue o alvo dele.
 
 const canal = { tema: null, feras: null };
@@ -15,7 +16,16 @@ const PASSO = { tema: 0.9, feras: 0.5 }; // s para ir do silêncio ao cheio
 const cheio = { tema: 0.35, feras: 0.42 };
 if (typeof window !== 'undefined' && window.location.search.includes('auto=1')) window.__musica = { canal, estado }; // para conferir o que está tocando
 let contextoAtual = null;
-let ultimaFaixa = null;
+let ouvidas = []; // sobra de uma luta para a outra: a próxima partida não repete as mesmas
+const quemOuve = new Set();
+let naoVista = null; // começou com a tela ainda carregando: o vinil mostra assim que ela abrir
+// Avisa a tela que uma música começou (o vinil, D-246). Devolve como parar de ouvir.
+export function aoTrocarMusica(fn) {
+  quemOuve.add(fn);
+  if (naoVista) { fn(naoVista); naoVista = null; }
+  return () => quemOuve.delete(fn);
+}
+
 let falhas = 0;
 let raf = 0;
 let antes = 0;
@@ -36,7 +46,7 @@ function tocar(audio) {
   });
 }
 
-const alvoDe = (nome) => alvos(estado)[nome] * cheio[nome] * (ajustes().musica / 10);
+const alvoDe = (nome) => alvos(estado)[nome] * cheio[nome] * (canal[nome]?.ganho ?? 1) * (ajustes().musica / 10);
 function mover(agora) {
   const dt = Math.max(0, Math.min(0.1, (agora - antes) / 1000)); // o relógio do quadro pode vir antes do now(): sem o zero, o volume passava do limite e a troca parava
   antes = agora;
@@ -59,32 +69,33 @@ function acertar() {
 }
 
 function abrir(url, opcoes) {
-  return Object.assign(new Audio(url), { volume: 0, preload: 'auto', ...opcoes });
+  return ligarNaMesa(Object.assign(new Audio(url), { volume: 0, preload: 'auto', ...opcoes }));
 }
 
-function tocarFaixa(contexto, inicio) {
-  const faixa = proximaFaixa(contexto, ultimaFaixa, { inicio });
-  const url = FAIXAS[faixa];
-  if (!url) return;
-  ultimaFaixa = faixa;
-  const audio = abrir(url);
+function laco(url) {
+  canal.tema = abrir(url, { loop: true });
+  if (alvoDe('tema') > 0) tocar(canal.tema); else canal.tema.dataset.calada = '1';
+  acertar();
+}
+
+function tocarFaixa(contexto) {
+  if (!sorteiaMusica(contexto)) return laco(INSTRUMENTAL);
+  const sorteio = proximaMusica(ouvidas);
+  ouvidas = sorteio.ouvidas;
+  const musica = musicaDe(sorteio.slug);
+  const audio = abrir(musica.audio, { ganho: musica.ganho });
   canal.tema = audio;
   const minha = () => canal.tema === audio && contextoAtual === contexto;
-  audio.addEventListener('playing', () => { falhas = 0; });
-  // Acabou: a próxima da mesma playlist (se o contexto ainda for o mesmo).
-  audio.addEventListener('ended', () => { if (minha()) tocarFaixa(contexto, false); });
+  let anunciada = false; // voltar da pausa das feras não anuncia de novo
+  audio.addEventListener('playing', () => { falhas = 0; if (!anunciada && minha()) { anunciada = true; if (!quemOuve.size) naoVista = musica; for (const fn of quemOuve) fn(musica); } });
+  audio.addEventListener('ended', () => { if (minha()) tocarFaixa(contexto); });
   // Arquivo faltando: tenta a próxima, sem ficar em laço se nenhuma existir.
   audio.addEventListener('error', () => {
-    if (!minha()) return;
-    if (++falhas <= 4) return tocarFaixa(contexto, false);
-    canal.tema = null;
-    if (!RESERVA[contexto]) return undefined;
-    canal.tema = abrir(RESERVA[contexto], { loop: true });
-    tocar(canal.tema);
-    return acertar();
+    if (!minha()) return undefined;
+    return ++falhas < MUSICAS.length ? tocarFaixa(contexto) : laco(RESERVA_DA_LUTA);
   });
   if (alvoDe('tema') > 0) tocar(audio); else audio.dataset.calada = '1';
-  acertar();
+  return acertar();
 }
 
 function largar(audio) {
@@ -95,20 +106,20 @@ function largar(audio) {
   passo();
 }
 
-// contexto: inicio, menus, selecao, batalha ou decisiva (src/audio/playlist.js). O mesmo contexto de
-// novo não troca de faixa.
-export function tocarMusica(contexto) {
-  if (typeof window === 'undefined' || contexto === contextoAtual) return;
-  const daLuta = (c) => c === 'batalha' || c === 'decisiva';
-  // A trilha própria é a mesma nas duas: não recomeça.
-  if (canal.tema?.loop && daLuta(contexto) && daLuta(contextoAtual)) { contextoAtual = contexto; return; }
+// contexto: batalha (ou decisiva) toca as músicas do anime; qualquer outro, o instrumental. Trocar entre dois do mesmo tipo não
+// interrompe o que está tocando.
+export function tocarMusica(pedido) {
+  if (typeof window === 'undefined') return;
+  const contexto = pedido && (sorteiaMusica(pedido) ? contextoDaMusica(pedido) : 'menus');
+  if (contexto === contextoAtual) return;
   largar(canal.tema);
-  if (!daLuta(contexto)) { largar(canal.feras); canal.feras = null; Object.assign(estado, { intensa: false, video: false }); }
+  if (contexto !== 'batalha') { largar(canal.feras); canal.feras = null; Object.assign(estado, { intensa: false, video: false }); }
   contextoAtual = contexto;
   canal.tema = null;
   falhas = 0;
+  naoVista = null;
   estado.abafada = 1;
-  if (contexto) tocarFaixa(contexto, true);
+  if (contexto) tocarFaixa(contexto);
 }
 
 // O volume muda na hora em que o jogador mexe nele.

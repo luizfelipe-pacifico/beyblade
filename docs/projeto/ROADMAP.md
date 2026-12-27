@@ -93,7 +93,15 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ✅ Silêncio longo acelera as feras, e fusões enormes com 40 s entre elas (D-242)
 - ✅ Dragões voando deitados, vídeos das feras com cenário vivo e percurso próprio (D-243)
 - ✅ Beys sempre visíveis, com aro do jogador e janela própria (D-244), e ícone novo (D-245)
-- ⬜ Trazer do PC antigo as músicas do tema e o vídeo de abertura (D-030, D-038)
+- ✅ 13 músicas do anime na luta em ordem sorteada, com vinil, e a abertura na tela inicial parada (D-246, D-247)
+- ✅ Biblioteca de músicas em vídeo, com a história de cada uma (D-249)
+- ✅ Comentarista em texto, que só fala de quem está lutando (D-248)
+- ✅ Temas próprios em rock, hall, grave e pancada de metal (D-250)
+- ⬜ Telão da arena com os bladers em 3D, placar e tempo
+- ⬜ Vídeos das feras com pouso, tremor, poeira e shaders; nota do Gemini acima de 8
+- ⬜ Efeitos da luta mais reais e adultos, sem explosão de gibi; contagem no mesmo tom
+- ⬜ Arenas maiores e arenas com trilho e ciclone, no espírito da Burst
+- ⬜ Mais estratégia: ler o adversário e virar o jogo
 - ✅ Anel do jogador visível em qualquer piso e dica da técnica da fera no painel (D-231)
 - ✅ Fera quase sólida e maior no próprio golpe principal (D-230)
 - ✅ Duelo sempre com a câmera em lado livre e golpe principal sem vaivém de câmera (D-229)

@@ -6,6 +6,7 @@ import { uiSounds } from '@/audio/ui-sounds';
 import { Configuracoes } from './configuracoes';
 import { Emblema } from './emblema';
 import { FaixaTitulo } from './faixa-titulo';
+import { IntroVideo, useAberturaParada } from './intro-video';
 import { MenuLista } from './menu-lista';
 import { PalcoMenu } from './palco-menu';
 import { TitleCard } from './title-card';
@@ -18,6 +19,7 @@ const jaViu = () => { try { return sessionStorage.getItem(VISTO) === '1'; } catc
 export function StartScreen() {
   const [tela, setTela] = useState('titulo');
   const [onde, setOnde] = useState(0);
+  const parada = useAberturaParada(tela !== 'ajustes');
   useEffect(() => { if (jaViu()) setTela('menu'); }, []);
   const abrir = () => {
     try { sessionStorage.setItem(VISTO, '1'); } catch {}
@@ -26,7 +28,7 @@ export function StartScreen() {
   };
   return (
     <PalcoMenu tela={tela === 'titulo' ? 'titulo' : 'menu'}>
-      {tela === 'titulo' ? <Titulo onAbrir={abrir} /> : (
+      {parada.video ? <IntroVideo onFim={parada.fim} /> : tela === 'titulo' ? <Titulo onAbrir={abrir} /> : (
         <div key={tela} className="menu-painel">
           <span className="menu-fundo"><Emblema className="menu-emblema" /></span>
           <FaixaTitulo as="h1">{tela === 'menu' ? 'Menu' : 'Configurações'}</FaixaTitulo>
@@ -76,7 +78,8 @@ function Menu({ inicial, onAjustes, onVoltar }) {
     { id: 'cpu', rotulo: '1 vs CPU', dica: 'Você escolhe seu personagem e o adversário da CPU.', onEscolher: jogar('cpu') },
     { id: 'arcade', rotulo: 'Arcade', dica: 'Sete lutas seguidas contra a CPU, cada vez mais difíceis, até o chefe final.', onEscolher: jogar('arcade') },
     { id: 'treino', rotulo: 'Treino', dica: 'Um boneco que faz o que você mandar, com medidas de cada golpe. Pause para escolher.', onEscolher: jogar('treino') },
-    { id: 'ajustes', rotulo: 'Configurações', dica: 'Som, câmera, aparelhos e vibração.', onEscolher: () => onAjustes(4) },
+    { id: 'biblioteca', rotulo: 'Biblioteca', dica: 'As músicas do anime em vídeo, com a história de cada uma.', onEscolher: () => router.push('/biblioteca') },
+    { id: 'ajustes', rotulo: 'Configurações', dica: 'Som, câmera, aparelhos e vibração.', onEscolher: () => onAjustes(5) },
     electron ? { id: 'sair', rotulo: 'Sair do jogo', dica: 'Fecha a janela.', perigo: true, onEscolher: () => window.close() } : null,
   ].filter(Boolean);
   return <MenuLista rotulo="Menu principal" itens={itens} inicial={inicial} onVoltar={onVoltar} />;

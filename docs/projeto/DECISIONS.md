@@ -15,6 +15,40 @@ Formato:
 
 ---
 
+## D-250: o som do jogo é rock, com hall e grave, e a pancada é de metal
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário)
+- Contexto: "aplique pro áudio rodar com um pouco mais de reverb hall e os harmônicos de sub e grave mais evidentes, ou seja, o bumbo da bateria nas músicas vai marcar mais"; os temas próprios "mais próximos do estilo de rock, as músicas de Beyblade são a maioria esmagadora rocks"; "a pancada da bey ser metal batendo".
+- Decisão: todo áudio passa por uma mesa (`src/audio/mesa.js`): grave e bumbo reforçados, o sub vira 2º e 3º harmônicos (a caixa do notebook não toca 50 Hz) e uma sala grande sem grave dentro. Os temas próprios ganharam banda (`scripts/lib/rock.js`: bateria, baixo, guitarra base dobrada e solo). A pancada tem quatro variações de cada força, de metal seco, sem nota (D-241).
+- Consequências: `npm run audio:trilhas` gera também os choques; `tests/mesa.test.js`.
+
+## D-249: Biblioteca de músicas
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário)
+- Contexto: o usuário quer uma aba com um carrossel dos vídeos das músicas e, ao lado, textos curtos com a história de cada uma, que trocam sozinhos.
+- Decisão: `/biblioteca`, no menu principal. Os textos são nossos, de fatos com fonte (`docs/arte/AUDIO.md`); o que não tem fonte é dito na tela ("original não identificada"). Nenhuma letra de música é escrita.
+
+## D-248: comentarista na luta, em texto
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário)
+- Contexto: falas de comentarista no decorrer da partida, genéricas, e outras só de quem está lutando: "Draciel e Dranzer lutando e o comentarista fala a Dragoon do Tyson? Não faz sentido".
+- Decisão: uma linha acima dos comandos, sem voz (D-241). As falas são escritas para o jogo, no jeito dos narradores do anime; não achamos fonte com as frases da dublagem brasileira, e transcrição não entra. Só quem está na arena é citado, e um teste trava isso. Uma fala a cada 6 s no mínimo, sem repetir as últimas 24.
+- Consequências: `src/content/comentarios.js`, `src/game/comentarista.js`, `tests/comentarista.test.js`.
+
+## D-247: tela inicial com instrumental, e a abertura entra depois de um minuto parada
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário). Substitui a D-038 no momento em que o vídeo toca
+- Decisão: a tela inicial toca só o instrumental próprio (`tela-inicial.ogg`). Com um minuto sem ninguém mexer, o vídeo da abertura passa inteiro e a tela volta por mais um minuto. Qualquer tecla, clique ou botão no vídeo volta para a tela, sem escolher nada nela. O vídeo não abre mais sozinho ao ligar o jogo.
+- Consequências: `src/game/ociosidade.js`; `?parada=5` encurta a espera para conferir.
+
+## D-246: as músicas do anime tocam sorteadas na luta, com um vinil no canto
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário). Substitui a D-055 e a parte da D-239 que abria a luta com o tema
+- Contexto: o usuário mandou 13 músicas em áudio e vídeo, e pediu ordem aleatória na partida e um aviso discreto com o nome e um vinil com a imagem de cada uma.
+- Decisão: catálogo em `src/content/musicas.js`. A luta sorteia, e nenhuma volta antes de todas tocarem; a rodada decisiva não corta mais a música. O vinil aparece por 6,5 s quando a música começa. Todas no mesmo volume, medido em LUFS.
+- **As gravações continuam fora do git (D-030).** O usuário pediu o commit das músicas e dos vídeos, mas este repositório é público e as gravações são de terceiros. `npm run musicas -- <pasta>` traz tudo de volta em outro PC.
+- Consequências: `scripts/musicas.js`; a capa do vinil sai do próprio vídeo, também fora do git, e sem ela entra o desenho nosso da fera.
+
 ## D-245: ícone novo, com duas beys se chocando
 - Data: 2026-12-27
 - Status: Aceita (pedido do usuário)

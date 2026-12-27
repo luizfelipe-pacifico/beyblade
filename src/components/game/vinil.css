@@ -1,0 +1,17 @@
+/* Vinil (D-246): só transform e opacity animam. 1em é um décimo do disco. */
+.disco { position: relative; display: block; flex: none; width: 10em; height: 10em; border-radius: 50%; }
+.disco-gira { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; background: repeating-radial-gradient(circle, #14141a 0 0.09em, #24242e 0.1em 0.16em, #14141a 0.17em 0.24em); box-shadow: 0 0 0 1px #000, 0 0.25em 0.7em rgb(0 0 0 / 0.5); }
+.disco[data-girando='true'] .disco-gira { animation: disco-gira 1.8s linear infinite; }
+.disco img { width: 5em; height: 5em; border-radius: 50%; object-fit: cover; background: #33406e; box-shadow: 0 0 0 0.12em var(--chamada); }
+.disco-gira::after { content: ''; position: absolute; width: 0.7em; height: 0.7em; border-radius: 50%; background: var(--papel); box-shadow: 0 0 0 0.12em #14141a; }
+/* O reflexo não gira: é a luz da sala. */
+.disco-luz { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 20deg, transparent 0 8%, rgb(255 255 255 / 0.22) 13%, transparent 18% 58%, rgb(255 255 255 / 0.18) 63%, transparent 68%); mask: radial-gradient(circle, transparent 2.6em, #000 2.65em); }
+@keyframes disco-gira { to { transform: rotate(360deg); } }
+
+.vinil { position: absolute; z-index: 8; left: 1.25rem; top: 38%; display: flex; align-items: center; pointer-events: none; font-size: 0.56rem; animation: vinil-passa 6.5s var(--ease-out) both; }
+.vinil p { display: grid; max-width: 17rem; margin-left: -1.6rem; padding: 0.45rem 1.3rem 0.5rem 2.2rem; background: rgb(8 12 30 / 0.84); clip-path: polygon(0 0, 100% 0, calc(100% - 0.7rem) 100%, 0 100%); }
+.vinil .disco { z-index: 1; }
+.vinil b { font-size: 1.05rem; line-height: 1.2; text-wrap: balance; }
+.vinil small { font-size: 0.8rem; font-weight: 700; color: var(--texto-2); }
+@keyframes vinil-passa { 0% { transform: translateX(-120%); opacity: 0; } 7%, 92% { transform: none; opacity: 1; } 100% { transform: translateX(-120%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .disco .disco-gira { animation: none !important; } .vinil { animation: none; } }

@@ -2,11 +2,14 @@
 // feras em campo, em duas intensidades que andam juntas. `npm run audio:trilhas [-- <nome>]`; precisa do ffmpeg.
 // Partituras próprias: nenhuma melodia do anime. A saída fica em pesquisa-bakuten/trilhas/, e o sync-art copia para o jogo.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import * as O from './lib/orquestra.js';
+import * as R from './lib/rock.js';
 
 const FORA = path.join(import.meta.dirname, '..', 'pesquisa-bakuten', 'trilhas');
+const BATE_METAL = path.join(import.meta.dirname, '..', 'pesquisa-bakuten', 'sons-batalha', 'sons');
+export const CHOQUES = 4; // variações de cada pancada (D-250)
 export const GOLPE = 4.8; // s em que a fera ruge no vídeo
 const DURA = 7.4;
 
@@ -66,6 +69,10 @@ export function toque(slug) {
   // Os tambores apertam o passo.
   for (let t = 1.2, passo = 0.62; t < GOLPE - 0.2; t += passo, passo = Math.max(0.115, passo * 0.86)) PULSO[p.pulso](m, t, 0.3 + 0.6 * (t / GOLPE) ** 2, p);
   O.subida(m, GOLPE - 1.7, 1.6, 0.5);
+  // A guitarra abafada entra por baixo e aperta junto (D-250).
+  const grave = p.raiz > 40 ? p.raiz - 12 : p.raiz;
+  for (let t = 2.4, passo = 0.3; t < GOLPE - 0.2; t += passo, passo = Math.max(0.1, passo * 0.93)) { R.parede(m, t, grave, 0.16, 0.12 + 0.3 * ((t - 2.4) / 2.4), { abafa: true }); R.bumbo(m, t, 0.3 * (t / GOLPE)); }
+  R.parede(m, GOLPE, grave, 1.9, 0.6); R.bumbo(m, GOLPE, 1.1); R.ataque(m, GOLPE, 0.9); R.baixo(m, GOLPE, grave, 1.8, 0.8);
   // O golpe, com o rugido: todos juntos, com o semitom que não resolve.
   O.taiko(m, GOLPE, 1.5, { grave: 40, dura: 2.2 }); O.taiko(m, GOLPE + 0.03, 0.9, { grave: 62, pan: 0.5 }); O.timpano(m, GOLPE, p.raiz, 1);
   O.prato(m, GOLPE, 0.5); O.gongo(m, GOLPE, 0.6, p.raiz - 5, 2.6);
@@ -86,47 +93,83 @@ const MENOR = { 38: [0, 3, 7], 34: [0, 4, 7], 36: [0, 4, 7], 41: [0, 4, 7], 33: 
 const CANTO = [[0, 62, 3], [3, 65, 1], [4, 69, 4], [8, 67, 3], [11, 65, 1], [12, 64, 4], [16, 65, 2], [18, 62, 2], [20, 58, 4], [24, 60, 3], [27, 62, 1], [28, 64, 4], [32, 69, 3], [35, 70, 1], [36, 69, 2], [38, 65, 2], [40, 74, 6], [46, 72, 2], [48, 72, 3], [51, 70, 1], [52, 69, 4], [56, 73, 4], [60, 69, 4]];
 const RESPOSTA = [[0, 70, 4], [4, 74, 4], [8, 72, 3], [11, 70, 1], [12, 67, 4], [16, 69, 6], [22, 67, 1], [23, 65, 1], [24, 62, 8], [32, 70, 2], [34, 72, 2], [36, 74, 4], [40, 76, 3], [43, 74, 1], [44, 72, 4], [48, 73, 8], [56, 76, 4], [60, 73, 4]];
 
+// Rock pesado (D-250). `base` e `cheia` têm o mesmo compasso e o mesmo riff: dá para passar de uma para a outra no meio.
+const RIFF = [0, 3, 6, 9, 12, 14]; // semicolcheias que a guitarra solta; as outras são abafadas
 export function feras(cheia) {
   const comp = 4 * BATE;
+  const s16 = BATE / 4;
   const m = new O.Mesa(32 * comp, { volta: true, semente: 5 });
   for (let c = 0; c < 32; c++) {
     const t = c * comp;
     const r = ACORDES[c % 16];
     const tr = MENOR[r];
     const parte = Math.floor(c / 8); // 0 ameaça, 1 canto, 2 resposta, 3 tudo
-    // Cordas em semicolcheias, com o acento fora do lugar: 3+3+3+3+4.
-    for (let i = 0; i < 16; i++) { const forte = [0, 3, 6, 9, 12].includes(i); O.espicato(m, t + (i * BATE) / 4, r + 24 + (forte ? tr[(i / 3) % 3 | 0] : i % 2 ? 0 : 12), forte ? 0.5 : 0.24, forte ? -0.35 : 0.3); }
-    for (const i of [0, 3, 6, 8, 11, 14]) O.cordas(m, t + (i * BATE) / 4, r, 0.24, 0.75, { sobe: 0.008, desce: 0.1, abre: 900, vozes: 3, pan: 0 });
-    O.fundo(m, t, r - 12 < 24 ? r : r - 12, comp, 0.4);
-    O.taiko(m, t, cheia ? 1 : 0.6); O.taiko(m, t + 1.5 * BATE, cheia ? 0.7 : 0.35, { grave: 60, pan: -0.3 }); O.taiko(m, t + 2.5 * BATE, cheia ? 0.8 : 0.4, { grave: 56, pan: 0.3 });
-    if (!cheia) continue;
-    for (const i of [1, 3]) O.caixa(m, t + i * BATE, 0.55);
-    for (let i = 0; i < 16; i++) if ([2, 5, 7, 10, 13, 15].includes(i)) O.taiko(m, t + (i * BATE) / 4, 0.28, { grave: 92, dura: 0.3, pan: i % 2 ? 0.6 : -0.6 });
-    if (c % 8 === 0) { O.prato(m, t, 0.45); O.gongo(m, t, 0.35, 38, 4); }
-    if (c % 8 === 7) for (let i = 0; i < 12; i++) O.taiko(m, t + BATE + (i * BATE) / 4, 0.3 + 0.05 * i, { grave: 70 - 2 * i, dura: 0.5, pan: (i % 3) - 1 });
-    // Metais graves no contratempo; o coro segura o acorde.
-    for (const i of parte === 0 ? [0, 6] : [0, 3, 6, 12]) { O.metal(m, t + (i * BATE) / 4, r, 0.3, 0.6, { brilho: 1800, pan: -0.25, sobe: 0.015 }); O.metal(m, t + (i * BATE) / 4, r + 7, 0.3, 0.45, { brilho: 1800, pan: 0.25, sobe: 0.015 }); }
-    if (parte !== 1) for (const n of tr) O.coro(m, t, r + 12 + n, comp, 0.3, { vogal: parte === 3 ? 'a' : 'o', sobe: 0.08 });
+    const aberto = parte === 2; // no refrão os acordes soam inteiros
+    if (aberto) for (const [i, d] of [[0, 6], [6, 6], [12, 4]]) R.parede(m, t + i * s16, r, d * s16 * 0.98, cheia ? 0.7 : 0.5);
+    else for (let i = 0; i < 16; i++) { const solta = RIFF.includes(i); if (!solta && i % 2 && !cheia) continue; R.parede(m, t + i * s16, r, solta ? 2.4 * s16 : s16, (solta ? 0.64 : 0.46) * (cheia ? 1 : 0.8), { abafa: !solta }); }
+    for (let i = 0; i < 16; i += 2) R.baixo(m, t + i * s16, r - (r > 38 ? 12 : 0), 2 * s16 * 0.95, 0.6);
+    // Bateria: bumbo no riff, caixa no 2 e no 4.
+    for (const i of cheia ? [0, 3, 6, 8, 10, 14] : [0, 6, 8]) R.bumbo(m, t + i * s16, i ? 0.85 : 1);
+    if (cheia && parte === 3) for (const i of [1, 2, 5, 7, 9, 11, 13, 15]) R.bumbo(m, t + i * s16, 0.55); // bumbo duplo
+    for (const i of [4, 12]) R.caixaRock(m, t + i * s16, cheia ? 0.8 : 0.55);
+    for (let i = 0; i < 16; i += 2) R.chimbal(m, t + i * s16, i % 4 ? 0.3 : 0.5, aberto && i % 4 === 2);
+    if (c % 8 === 0 || (cheia && c % 4 === 0)) R.ataque(m, t, 0.8);
+    if (c % 8 === 7) for (let i = 8; i < 16; i++) R.tom(m, t + i * s16, 50 - (i - 8) * 1.6, 0.35 + 0.05 * (i - 8), (i - 12) / 6);
+    // As feras continuam lá: tambor grande e coro por trás da banda.
+    if (cheia) { O.taiko(m, t, 0.55); if (parte > 0) for (const n of tr) O.coro(m, t, r + 12 + n, comp, 0.2, { vogal: parte === 3 ? 'a' : 'o', sobe: 0.08 }); }
   }
   const cantar = (canto, de, vozes) => { for (const [i, n, d] of canto) for (const v of vozes) v(de * comp + (i * BATE) / 2, n, (d * BATE) / 2); };
+  const guia = (vol, pan, sobe = 0) => (t, n, d) => R.solo(m, t, n + sobe, d + 0.03, vol, { pan });
   if (cheia) {
-    const trompas = (t, n, d) => O.metal(m, t, n, d, 0.8, { brilho: 2300 });
-    const violinos = (t, n, d) => O.cordas(m, t, n + 12, d + 0.05, 0.5, { abre: 3600, sobe: 0.04 });
-    cantar(CANTO, 8, [trompas]);
-    cantar(RESPOSTA, 16, [trompas, violinos]);
-    cantar(CANTO, 24, [trompas, violinos, (t, n, d) => O.metal(m, t, n + 12, d, 0.4, { brilho: 3400, pan: 0.5 })]);
-  } else {
-    cantar(CANTO, 8, [(t, n, d) => O.flauta(m, t, n + 12, d + 0.1, 0.4)]);
-    cantar(RESPOSTA, 16, [(t, n, d) => O.cordas(m, t, n, d + 0.1, 0.45, { abre: 1700 })]);
+    cantar(CANTO, 8, [guia(0.62, 0.1)]);
+    cantar(RESPOSTA, 16, [guia(0.55, -0.35), guia(0.42, 0.35, 12)]);
+    cantar(CANTO, 24, [guia(0.55, -0.35), guia(0.42, 0.35, 12), (t, n, d) => O.metal(m, t, n, d, 0.3, { brilho: 2600 })]);
+  } else cantar(CANTO, 24, [guia(0.4, 0.1)]);
+  return m.misturar({ eco: 0.72, aperto: cheia ? 1.7 : 1.4, pico: cheia ? 0.86 : 0.76, grave: 1.05, brilho: 1.7, corta: 28 });
+}
+
+// Tela inicial e menus (D-247, D-250): rock instrumental, em laço. Ré menor, 116 por minuto, 24 compassos: a guitarra limpa sozinha, a
+// banda entra com o tema, e o tema volta cheio, com a segunda guitarra.
+const ESPERA_ACORDES = [38, 34, 41, 36, 38, 34, 33, 33];
+const TEMA = [[0, 62, 2], [2, 65, 1], [3, 67, 1], [4, 69, 4], [8, 70, 3], [11, 69, 1], [12, 65, 4], [16, 69, 2], [18, 72, 2], [20, 77, 4], [24, 76, 3], [27, 74, 1], [28, 72, 4],
+  [32, 74, 3], [35, 72, 1], [36, 69, 4], [40, 70, 2], [42, 69, 2], [44, 65, 4], [48, 64, 6], [54, 65, 2], [56, 64, 4], [60, 61, 3]];
+export function telaInicial() {
+  const bate = 60 / 116;
+  const comp = 4 * bate;
+  const m = new O.Mesa(24 * comp, { volta: true, semente: 23 });
+  for (let c = 0; c < 24; c++) {
+    const t = c * comp;
+    const r = ESPERA_ACORDES[c % 8];
+    const tr = MENOR[r];
+    const parte = Math.floor(c / 8);
+    for (let i = 0; i < 8; i++) O.dedilha(m, t + (i * bate) / 2, r + 24 + [0, tr[2], 12, 12 + tr[1], 12 + tr[2], 12 + tr[1], 12, tr[2]][i], (i % 4 ? 0.3 : 0.44) * (parte ? 0.6 : 1), { dura: 1.3, pan: i % 2 ? 0.35 : -0.35, brilho: 0.72 });
+    R.baixo(m, t, r, comp * 0.97, parte ? 0 : 0.35);
+    if (!parte) { R.bumbo(m, t, 0.5); if (c >= 4) { R.chimbal(m, t + 2 * bate, 0.3); R.bumbo(m, t + 2.5 * bate, 0.35); } if (c === 7) for (let i = 0; i < 8; i++) R.tom(m, t + 2 * bate + (i * bate) / 4, 50 - i * 1.6, 0.3 + 0.05 * i, (i - 4) / 6); continue; }
+    for (const [i, d] of parte === 1 ? [[0, 3], [3, 3], [6, 2]] : [[0, 1.5], [1.5, 1.5], [3, 3], [6, 2]]) R.parede(m, t + (i * bate) / 2, r, (d * bate) / 2 * 0.97, 0.5 + 0.1 * (parte - 1));
+    for (let i = 0; i < 8; i++) R.baixo(m, t + (i * bate) / 2, r, bate * 0.48, 0.5);
+    for (const i of parte === 1 ? [0, 3, 4] : [0, 1.5, 3, 4, 5, 7]) R.bumbo(m, t + (i * bate) / 2, i ? 0.8 : 1);
+    for (const i of [2, 6]) R.caixaRock(m, t + (i * bate) / 2, 0.62);
+    for (let i = 0; i < 8; i++) R.chimbal(m, t + (i * bate) / 2, i % 2 ? 0.3 : 0.45, parte === 2 && i % 2 === 1);
+    if (c % 4 === 0) R.ataque(m, t, 0.65);
   }
-  return m.misturar({ eco: 0.7, aperto: cheia ? 1.7 : 1.3, pico: cheia ? 0.84 : 0.7 });
+  const cantar = (de, voz) => { for (const [i, n, d] of TEMA) voz(de * comp + (i * bate) / 2, n, (d * bate) / 2); };
+  cantar(8, (t, n, d) => R.solo(m, t, n, d + 0.03, 0.5, { pan: 0.05 }));
+  cantar(16, (t, n, d) => R.solo(m, t, n, d + 0.03, 0.44, { pan: -0.35 }));
+  cantar(16, (t, n, d) => R.solo(m, t, n + 12, d + 0.03, 0.32, { pan: 0.35 }));
+  return m.misturar({ eco: 0.82, aperto: 1.4, pico: 0.74, grave: 1.05, brilho: 1.7, corta: 28 });
 }
 
 export const FERAS = Object.keys(TOQUES);
-const PECAS = { ...Object.fromEntries(FERAS.map((s) => [`entrada-${s}`, () => toque(s)])), 'feras-base': () => feras(false), 'feras-cheia': () => feras(true) };
+const PECAS = { ...Object.fromEntries(FERAS.map((s) => [`entrada-${s}`, () => toque(s)])), 'feras-base': () => feras(false), 'feras-cheia': () => feras(true), 'tela-inicial': telaInicial };
 if (process.argv[1] === import.meta.filename) {
   mkdirSync(FORA, { recursive: true });
   const so = process.argv[2];
+  // As pancadas ficam em WAV, curtas: começam na hora, sem decodificar.
+  for (const [nome, forte] of [['choque-forte', true], ['choque-leve', false]]) {
+    if (so && !nome.includes(so)) continue;
+    for (let i = 1; i <= CHOQUES; i++) writeFileSync(path.join(BATE_METAL, `${nome}-${i}.wav`), O.wav(R.choque(i + (forte ? 0 : 20), forte)));
+    console.log(nome);
+  }
   for (const [nome, faz] of Object.entries(PECAS)) {
     if (so && !nome.includes(so)) continue;
     execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', 'pipe:0', '-map_metadata', '-1', '-fflags', '+bitexact', '-c:a', 'libvorbis', '-q:a', '5', path.join(FORA, `${nome}.ogg`)], { input: O.wav(faz()), maxBuffer: 1 << 28 });

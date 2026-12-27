@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { alvos, criarIntensidade, INTENSIDADE, perseguir } from '../src/audio/intensidade.js';
-import { PLAYLISTS, proximaFaixa, RESERVA, TRILHA_DAS_FERAS } from '../src/audio/playlist.js';
+import { RESERVA_DA_LUTA, TRILHA_DAS_FERAS } from '../src/audio/playlist.js';
 import { CENAS_DAS_FERAS } from '../src/content/especiais.js';
 import { BATIDA, somDaBatida } from '../src/audio/batida.js';
 import { PHYSICS } from '../src/sim/constants.js';
@@ -12,11 +12,8 @@ import { FERAS, GOLPE, toque } from '../scripts/trilhas.js';
 const TRILHAS = path.join(import.meta.dirname, '..', 'pesquisa-bakuten', 'trilhas');
 const arquivo = (url) => path.join(TRILHAS, path.basename(url));
 
-// D-239: o usuário quer o tema da abertura tocando na luta. A lista sorteava, e ele podia nem aparecer.
-test('the battle opens with the opening theme, and without the files it is never silent', () => {
-  assert.equal(proximaFaixa('batalha', null, { inicio: true }), 'abertura');
-  assert.ok(PLAYLISTS.batalha.faixas.includes('abertura'));
-  for (const url of [TRILHA_DAS_FERAS, ...Object.values(RESERVA)]) assert.ok(existsSync(arquivo(url)), url);
+test('without the songs of the user the battle is never silent', () => {
+  for (const url of [TRILHA_DAS_FERAS, RESERVA_DA_LUTA]) assert.ok(existsSync(arquivo(url)), url);
 });
 
 test('every beast has its own entrance music', () => {
