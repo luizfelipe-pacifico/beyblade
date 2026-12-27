@@ -444,7 +444,7 @@ export class Batalha3D extends Arena3D {
         this.efeitos.onda(p, cor);
         this.efeitos.brasas(p, 0.08, cor, 18);
         if (!this.movimentoReduzido) this.abalo = Math.max(this.abalo, e.type === 'dueloPancada' ? 0.6 : 0.9);
-        if (e.tudo) { this.cicatrizes.abrir(p.x, p.z, cor, 0.62); this.efeitos.brasas(p, 0.2, '#ffffff', 40); if (!this.movimentoReduzido) this.abalo = Math.max(this.abalo, 1.1); }
+        if (e.tudo) { this.cicatrizes?.abrir(p.x, p.z, cor, 0.62); this.efeitos.brasas(p, 0.2, '#ffffff', 40); if (!this.movimentoReduzido) this.abalo = Math.max(this.abalo, 1.1); }
         // Who loses the duel is thrown so hard that the scenery feels it (D-233).
         if (e.type === 'dueloFim' && e.slot !== null) { const quem = this.bladers.map((x) => x.modelo.position); const cai = () => this.quedas?.derrubar(this.camera, quem, this.semTomadas || this.movimentoReduzido ? null : (p, dir) => this.lenteDaQueda(p, dir)[0]); if (cai()?.nome === 'amb_cristal') { cai(); cai(); } }
         if (e.type === 'dueloPancada') this.solidas?.socar(e.slot !== null || e.fez.includes('ataque') ? 1 : 0.5);

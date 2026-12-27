@@ -25,6 +25,7 @@
     "db:studio": "prisma studio",
     "postinstall": "prisma generate",
     "prepare": "git config core.hooksPath .githooks",
+    "audio:trilhas": "node scripts/trilhas.js",
     "audio:tts": "node scripts/tts-falas.js",
     "art:vetorizar": "node scripts/vetorizar-retratos.js",
     "art:wiki": "node scripts/retratos-wiki.js",

@@ -3,6 +3,7 @@
 import { BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, DynamicDrawUsage, InstancedBufferAttribute, InstancedMesh, Mesh, NormalBlending, Object3D, RingGeometry, SphereGeometry, Vector3, Group } from 'three';
 import { NO_PISO, RUIDO, SOLTO, TORNADO, material } from './golpes-3d.js';
 import { MM } from '../content/arenas-3d.js';
+import { SOBRIO } from './batalha-efeitos.js';
 import { ESCALA_ARENA as E } from '../sim/constants.js';
 
 export const DESENHO = { vento: 0, fogo: 1, raio: 2, agua: 3, gelo: 4, terra: 5, trevas: 6, 'fogo-negro': 7, nevasca: 8, 'raio-negro': 9, laminas: 10 };
@@ -161,7 +162,7 @@ export class Poderes3D {
     const alto = Math.max(0, alturas[i]);
     const forte = p?.furacao || p?.eclipse || b.voo ? 1 : 0.75 * (p?.carga ?? 0) * Number(!p?.espera);
     l.forte = (l.forte ?? 0) + (forte - (l.forte ?? 0)) * (1 - Math.exp(-6 * dt));
-    this.ligar(l.coluna, l.forte > 0.03 ? Math.min(1, l.forte * 1.3) * 2.2 : 0, this.t * 1.5);
+    this.ligar(l.coluna, l.forte > 0.03 ? Math.min(1, l.forte * 1.3) * 2.2 * (p?.furacao?.gigante ? 1 : SOBRIO.coluna) : 0, this.t * 1.5);
     const largo = (p?.furacao?.gigante ? 0.2 + 0.46 * p.furacao.gigante : p?.furacao ? 0.26 : p?.eclipse ? 0.3 : 0.11) * E * (0.4 + 0.6 * l.forte);
     l.larga = (l.larga ?? largo) + (largo - (l.larga ?? largo)) * (1 - Math.exp(-5 * dt));
     l.coluna.position.copy(pes[i]);
@@ -172,7 +173,7 @@ export class Poderes3D {
       l.coluna.scale.set(l.larga * b.dir * (0.4 + 2 * k), -Math.max(0.05, alto), l.larga * (0.4 + 2 * k));
     }
     const w = p?.onda?.G ? p.onda : null;
-    this.ligar(l.anelao, w ? Math.max(0, 1.3 * E - w.r * MM) : 0);
+    this.ligar(l.anelao, w ? Math.max(0, 1.3 * E - w.r * MM) * SOBRIO.anel * 1.4 : 0);
     if (w) { l.anelao.position.set(w.x * MM, 0, w.y * MM); l.anelao.scale.setScalar(Math.max(0.01, w.r * MM * 1.03)); }
     this.ligar(l.mira, b.voo ? 1 : 0);
     if (b.voo?.x !== undefined) { l.mira.position.set(b.voo.x * MM, 0, b.voo.y * MM); l.mira.scale.setScalar(0.165 * E); }
@@ -181,6 +182,9 @@ export class Poderes3D {
   // pes: position on the floor of each bey; alturas: of each one off the floor (m).
   mover(state, pes, alturas, dt) {
     this.t += dt;
+    // Com uma cena grande em campo, o desenho do poder de cada uma recua (D-240).
+    this.fundo = (this.fundo ?? 1) + ((state.ambiente || state.suprema || state.fusao?.enorme ? SOBRIO.atras : 1) - (this.fundo ?? 1)) * (1 - Math.exp(-3 * dt));
+    const { fundo } = this;
     state.beys.forEach((b, i) => {
       const l = this.lados[i];
       if (!l) return;
@@ -189,7 +193,7 @@ export class Poderes3D {
       const n = l.nivel;
       const el = l.def.elemento;
       if (p) l.pos.copy(NO_MEIO.has(el) ? this.v.set(0, 0, 0) : pes[i]);
-      this.ligar(l.campo, n);
+      this.ligar(l.campo, n * SOBRIO.campo * fundo);
       l.campo.position.set(l.pos.x, 0, l.pos.z);
       l.campo.scale.setScalar(E * CAMPO[el] * (0.3 + 0.7 * n));
       l.campo.material.uniforms.frente.value = b.dir;
@@ -263,7 +267,7 @@ export class Poderes3D {
         }
       }
       if (l.parede) {
-        this.ligar(l.parede, n * 0.75, this.t * 0.35 * b.dir);
+        this.ligar(l.parede, n * SOBRIO.parede * fundo, this.t * 0.35 * b.dir);
         l.parede.position.set(0, this.chao(E * CAMPO.agua, 0) - 0.01, 0);
         l.parede.scale.set(E * CAMPO.agua * (0.4 + 0.6 * n), 0.1 * E, E * CAMPO.agua * (0.4 + 0.6 * n));
       }

@@ -159,5 +159,7 @@ test('after the first enormous fusion of the round, only a clash in the last pha
   assert.equal(enorme(false), null, 'sem choque, o golpe vive até o fim');
   assert.equal(enorme(true), null, 'antes da reta final, uma por rodada (O-124)');
   s.fase = 2;
+  assert.equal(enorme(true), null, 'logo depois da primeira, não (O-138): vinham duas em 15 s');
+  s.phaseTicks += 45 / DT;
   assert.ok(enorme(true) > 5.9, 'na reta final cabe outra, e o choque é que chama');
 });

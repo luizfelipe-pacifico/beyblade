@@ -1142,7 +1142,7 @@ Nada na tela. Só a barra e o placar das simulações acima.
 | Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
 | O-123 | Alta | Erro visual | A garra verde do Driger rasga a tela no golpe da Dragoon, e o corte da Falborg no golpe da Wolborg | 8 de 8 golpes em que a arena mudou de fera, na 65 (ticks 6608, 8428, 15846, 18086) e na 67 (8199, 14008, 16662, 24748). No 18086 foi na câmera da luta, por cima das beys | `marca` só é limpa em outro momento da partida. O vídeo do especial tira o desenho da tela e, quando acaba, ele volta e a animação toca de novo. Limpar `marca` quando ela terminar (1,7 s; geada, 2,8 s) e quando o vídeo começar | **feita** (D-234) Rodada 16: a marca da garra do Driger saiu duas vezes na partida 70, sem cor trocada aparente. |
-| O-124 | Alta | Ritmo | A rodada decisiva gasta as cenas cedo e depois esvazia; a mesma fusão se repete | 68: 65 s sem cena grande na rodada 3 e 7 fusões iguais na partida. Sem tela: maior vazio de 34, 50 e 60 s nas rodadas 1, 2 e 3 | Na decisiva, guardar a fusão enorme para a reta final, uma só, e abrir com o duelo. Nas outras, no máximo uma fusão enorme por rodada | **feita** (D-234) Rodada 16: sem tela o maior vazio da decisiva caiu de 60 para 39 s; na única decisiva vista na tela, a rodada acabou antes da reta final (O-131). |
+| O-124 | Alta | Ritmo | A rodada decisiva gasta as cenas cedo e depois esvazia; a mesma fusão se repete | 68: 65 s sem cena grande na rodada 3 e 7 fusões iguais na partida. Sem tela: maior vazio de 34, 50 e 60 s nas rodadas 1, 2 e 3 | Na decisiva, guardar a fusão enorme para a reta final, uma só, e abrir com o duelo. Nas outras, no máximo uma fusão enorme por rodada | **feita** (D-234) Rodada 16: sem tela o maior vazio da decisiva caiu de 60 para 39 s; na única decisiva vista na tela, a rodada acabou antes da reta final (O-131). Conferida na rodada 18: na decisiva da partida 76 a fusão enorme saiu uma vez só, na reta final, e a rodada terminou em clímax. |
 | O-125 | Média | Leitura | "Rodada decisiva!" e "As feras acordaram!" somem antes de dar para ler | 0,39 s na decisiva da 68; 0,33 s na 67; 1,18 s na rodada 2 da 68. O previsto é 1,5 a 1,6 s | "Choque!" e "No vazio!" escrevem por cima. Proteger esse aviso como já se faz com a reta final, ou mostrá-lo antes do Go Shoot | **feita** (D-234): 2,3 s na tela Conferida na rodada 16: os avisos ficaram de 2,17 a 2,28 s nas três partidas (antes 0,33 a 1,18 s). |
 | O-126 | Média | Câmera | Quando a câmera volta da fusão, um braço da hélice passa na frente da lente e cobre a luta | 65 (tick 6063) e 67 (7720). Na 67 (16891) a fusão nasceu sem tomada aberta e a coluna ficou sobre as beys | Sumir com a hélice antes de a câmera descer, ou encolher perto da lente, como os galhos do Galeon | feita (D-234), falta conferir na tela Conferida na rodada 16 em duas fusões enormes (partidas 69 e 70): na volta da câmera nenhum braço da hélice tapou a lente. |
 | O-127 | Baixa | Robustez | Um erro no desenho congela a partida para sempre, sem aviso | Primeira tentativa da 65: `fusaoAVista is not defined`, às 10h07, com o código salvo pela metade. A tela parou no relógio 407 | O erro em si já não existe. Falta o laço da batalha aguentar um quadro com falha: registrar, pular o quadro e seguir | feita (D-234) |
@@ -1203,7 +1203,7 @@ Na decisiva, 57 de 60 chegam à reta final, 50 têm a fusão enorme (10 não tê
 | O-128 | Alta | Ritmo | Depois do último show, a rodada já decidida se arrasta até uma bey parar | Partida 71, rodada 2: fusão aos 107 s e fim aos 181 s, 74 s sem nada grande, com Brooklyn de 11% a 0 e Robert de 55% a 38%. Partida 70, rodada 2: do golpe aos 105 s ao fim, perto de 138 s, também nada | Com uma bey abaixo de 12% e 30 pontos atrás, quem ganha tenta o golpe de misericórdia (ou o giro baixo gasta mais rápido) para fechar em até 25 s | **feita** (D-238) Conferida na rodada 17: a única rodada que ficou decidida acabou em cerca de 16 s. |
 | O-129 | Média | Visual | A peça do cenário cai e quase ninguém vê | Fotos das cinco quedas: raios do Zeus ou da tempestade do Driger na frente em todas as olhadas; não dá para apontar a peça tombando | Durante a tomada, apagar raios e colunas e pôr poeira, estrondo e pedaços no chão quando a peça bate | parcial (D-238): tela limpa e mais poeira; nas torres, parte da coluna ainda cai atrás das vizinhas Rodada 17: tela limpa nas duas quedas vistas, mas a peça caindo ainda não se percebe (O-133). |
 | O-130 | Média | Ritmo | O fim do duelo e o show seguinte saem juntos e um engole o outro | Dois de seis duelos: golpe principal no mesmo segundo (partida 69, 68 s) e supremo no mesmo segundo (partida 71, 48 s) | Segurar golpe principal e supremo por uns 2 s depois do fim do duelo | **feita** (D-238) Conferida na rodada 17: nos dois duelos nada saiu junto; o show seguinte veio 2,5 a 4 s depois. |
-| O-131 | Média | Clímax | A decisiva pode acabar sem fusão enorme nem reta final | Partida 71 (fim aos 104 s) e 10 de 60 sem tela | Soltar a fusão guardada também por tempo, por exemplo aos 85 s, se a reta final não veio | Aberta |
+| O-131 | Média | Clímax | A decisiva pode acabar sem fusão enorme nem reta final | Partida 71 (fim aos 104 s) e 10 de 60 sem tela | Soltar a fusão guardada também por tempo, por exemplo aos 85 s, se a reta final não veio | **feita** (D-242) |
 | O-132 | Baixa | Visual | Nas torres, a cachoeira tomba junto com a rocha, como uma placa de vidro | Partida 69, primeira queda | A água some ou vira respingo quando a rocha dela cai | **feita** (D-238) |
 
 ### Para exagerar
@@ -1240,9 +1240,9 @@ Na decisiva, 57 de 60 chegam à reta final, 50 têm a fusão enorme (10 não tê
 
 | Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
 |---|---|---|---|---|---|---|
-| O-133 | Média | Visual | Mesmo com a tela limpa, a peça que cai se perde: na segunda queda as feras ficaram na frente dela, e na primeira ela se confunde com as rochas vizinhas | Partida 73, fotos de 125,3 a 126,8 s e de 73,1 a 74,5 s | Escolher a peça também por não ter fera nem outra rocha na linha da lente, aproximar a câmera e clarear a peça enquanto cai | Aberta |
-| O-134 | Média | Reação | Quem perdeu o duelo comemora de braços erguidos na tomada da queda | Partida 73, rodada 2, 74,2 s: Brooklyn perdeu aos 73,1 s e festejou, porque o "esquentou" (74 s) faz os dois vibrarem (`torcer` em `batalha-3d.js`) | Quem acabou de perder o duelo não vibra por uns 3 s; melhor ainda, faz a pose de quem levou o golpe | Aberta |
-| O-135 | Média | Ritmo | No meio de uma rodada longa há um buraco sem nada grande | Partida 73, rodada 2: 50 s (102 a 152 s), com as duas ainda na luta. É um caso só | Depois de 30 s sem golpe principal, fusão, duelo ou supremo, a barra da fera enche mais rápido para as duas | Aberta |
+| O-133 | Média | Visual | Mesmo com a tela limpa, a peça que cai se perde: na segunda queda as feras ficaram na frente dela, e na primeira ela se confunde com as rochas vizinhas | Partida 73, fotos de 125,3 a 126,8 s e de 73,1 a 74,5 s | Escolher a peça também por não ter fera nem outra rocha na linha da lente, aproximar a câmera e clarear a peça enquanto cai | Aberta Rodada 18: nos becos e no prato de gelo a queda se vê (caixote e cristais tombados); o problema fica nas torres. |
+| O-134 | Média | Reação | Quem perdeu o duelo comemora de braços erguidos na tomada da queda | Partida 73, rodada 2, 74,2 s: Brooklyn perdeu aos 73,1 s e festejou, porque o "esquentou" (74 s) faz os dois vibrarem (`torcer` em `batalha-3d.js`) | Quem acabou de perder o duelo não vibra por uns 3 s; melhor ainda, faz a pose de quem levou o golpe | Aberta Rodada 18: de novo na partida 74 (Ray, 89,7 a 90,4 s), sem "esquentou": ali o aviso era "Em cheio! Ray". A causa é mais larga. |
+| O-135 | Média | Ritmo | No meio de uma rodada longa há um buraco sem nada grande | Partida 73, rodada 2: 50 s (102 a 152 s), com as duas ainda na luta. É um caso só | Depois de 30 s sem golpe principal, fusão, duelo ou supremo, a barra da fera enche mais rápido para as duas | **feita** (D-242) |
 
 ### Para exagerar
 
@@ -1253,3 +1253,63 @@ Na decisiva, 57 de 60 chegam à reta final, 50 têm a fusão enorme (10 não tê
 - O furacão gigante, enfim natural.
 - A virada do Max: "Última chance" com 3.976 de giro contra 5.751 do Tyson, e vitória com 1.359 de sobra.
 - O fim rápido da rodada decidida.
+
+## Rodada de observação 18 (2026-12-27, 12h01 às 12h31)
+
+**Nota de espetáculo: 8,8** (rodada 17: 8,4). A decisiva da partida 76 foi a melhor rodada vista até agora: Max venceu com 218 de giro (1%).
+
+| Partida | Quem | Arena | Visto |
+|---|---|---|---|
+| 74 | Kai 2 × 0 Ray | becos-hong-kong | 142 e 107 s, as duas por saída da arena; dois duelos e dois caixotes derrubados |
+| 75 | Max 0 × 2 Kai | arena-champions | 226 e 201 s; um duelo (essa arena não tem peça solta) |
+| 76 | Ray 1 × 2 Max | prato-de-gelo-final | 207, 139 e 201 s; **decisiva natural**; cinco duelos e cinco quedas de cristal |
+
+O par da partida 76 foi escolhido por ter mais decisivas na simulação. A luta em si foi natural.
+
+### A decisiva (partida 76, rodada 3)
+
+| Segundo | O que houve |
+|---|---|
+| 17 e 28 | As duas feras entram |
+| 45 a 49 | Primeiro duelo, Ray vence; supremo aos 52 s |
+| 74 a 121 | 47 s sem nada grande |
+| 121 | Reta final: as duas feras voltam juntas |
+| 126 a 132 | Segundo duelo, Max vence; supremo aos 134 s |
+| 158 | A fusão enorme, a única da rodada |
+| 159 e 172 | Virada do Ray e virada do Max; as duas com 26% de giro |
+| 180 a 183 | Terceiro duelo, Ray vence |
+| 201 | Max, com 1% de giro, joga o Ray (17%) para fora |
+
+- **Fusão guardada (D-234):** funcionou. Da reta final em diante a rodada não parou.
+- **Último suspiro (D-235): não apareceu**, nem nesse final. Ele pede as duas abaixo de 15%, e o Ray ainda tinha 17% (O-136).
+
+### Também visto na tela, natural
+
+- **Queda fora das torres:** se vê. Nos becos o caixote tomba ao lado da pilha; no prato de gelo os cristais ficam deitados à direita, com a tela limpa.
+- **Anel em piso vermelho (D-231):** o anel vermelho do jogador 1 se lê na arena-champions, por causa dos fios brancos. De longe quem aparece é o branco, não o vermelho.
+- **Rodada decidida (O-128):** partida 76, rodada 2, decidida aos 124 s e fim aos 139 s: 15 s.
+- **Respiro do duelo (O-130):** o supremo veio de 2 a 5 s depois do duelo nas partidas 74 e 76.
+
+### Medido sem tela
+
+168 partidas inteiras (28 pares de 8 beys, 6 de cada), CPU nível 4: 64 chegam à decisiva (38%). Dessas, 22 têm o último suspiro (34%) e 7 não têm a fusão enorme (11%).
+
+**Forçado por mim:** nada.
+
+### Demandas
+
+| Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
+|---|---|---|---|---|---|---|
+| O-136 | Alta | Clímax | O último suspiro perdeu o final mais apertado de todos | Partida 76, rodada 3: Max com 1% e Ray com 17% nos últimos segundos, sem apagar a luz | Valer também quando uma está abaixo de 6% e a outra abaixo de 25% | **feita** (D-242) |
+| O-137 | Média | Fim | A vitória heroica não é contada: a frase fala só de quem saiu | Partida 76: "Ray saiu da arena com 2678 de giro"; Max tinha 218 | Se quem venceu tinha menos de 5% de giro, dizer isso: "Max venceu com só 218 de giro!" | Aberta |
+| O-138 | Média | Ritmo | Duas fusões enormes quase seguidas na mesma rodada; a segunda perde o peso | Partida 75, rodada 1: 127 e 143 s. Partida 72, rodada 1: 116 e 130 s | Pelo menos 40 s entre uma e outra | **feita** (D-242) |
+| O-139 | Baixa | Equilíbrio | As partidas com a Falborg quase nunca chegam à decisiva | Sem tela: 9 de 42 (21%), contra 55 de 126 (44%) nas outras. São só 6 partidas por par | Medir com mais partidas se ela ganha ou perde fácil demais | Aberta |
+
+### Para exagerar
+
+**O golpe do 1%.** Quando uma bey com menos de 5% de giro joga a outra para fora na decisiva, o tempo para no choque. A tela fica branca e preta, só a bey que venceu guarda a cor, e a fera dela surge atrás do estádio, maior que a arquibancada. A cor volta com o rugido e a torcida de pé.
+
+### O que funcionou
+
+- A reta final da decisiva: feras, duelo, fusão, duas viradas e um final por 1% de giro.
+- Os cristais caindo, um a cada duelo: no fim da partida dá para ver a guerra no cenário.

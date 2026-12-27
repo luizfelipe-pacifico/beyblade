@@ -8,13 +8,17 @@ export const FAIXAS = {
   'batalha-decisiva': '/audio/musica/batalha-decisiva.mp3',
 };
 
+// Trilha própria (D-239): a das feras em campo, e a versão mais calma dela para a batalha de quem não tem as faixas.
+export const TRILHA_DAS_FERAS = '/audio/trilha/feras-cheia.ogg';
+export const RESERVA = { batalha: '/audio/trilha/feras-base.ogg', decisiva: '/audio/trilha/feras-base.ogg' };
+
 // primeira: faixa que abre o contexto (a tela inicial abre com a abertura; a rodada decisiva com o tema
 // tenso); as próximas saem sorteadas da lista, sem repetir a anterior.
 export const PLAYLISTS = {
   inicio: { faixas: ['abertura', 'menu-inicio'], primeira: 'abertura' },
   menus: { faixas: ['menu-inicio', 'menu-selecao', 'abertura'] },
   selecao: { faixas: ['menu-selecao', 'menu-inicio', 'abertura'] },
-  batalha: { faixas: ['batalha', 'abertura', 'batalha-decisiva'] },
+  batalha: { faixas: ['batalha', 'abertura', 'batalha-decisiva'], primeira: 'abertura' }, // o tema da abertura abre a luta (D-239)
   decisiva: { faixas: ['batalha-decisiva', 'batalha', 'abertura'], primeira: 'batalha-decisiva' },
 };
 

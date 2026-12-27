@@ -11,7 +11,7 @@ const target = path.join(root, 'public', 'art');
 const audioTarget = path.join(root, 'public', 'audio');
 
 rmSync(target, { recursive: true, force: true });
-for (const dir of ['batalha', 'feras']) rmSync(path.join(audioTarget, dir), { recursive: true, force: true });
+for (const dir of ['batalha', 'feras', 'trilha']) rmSync(path.join(audioTarget, dir), { recursive: true, force: true });
 
 let copied = 0;
 function copyFiles(fromDir, toDir, ext = '.svg') {
@@ -32,6 +32,7 @@ for (const fera of readdirSync(path.join(source, 'feras-bit'), { withFileTypes: 
   copyFiles(path.join(source, 'feras-bit', fera.name, 'sons'), path.join(audioTarget, 'feras', fera.name), '.wav');
 }
 copyFiles(path.join(source, 'sons-batalha', 'sons'), path.join(audioTarget, 'batalha'), '.wav');
+copyFiles(path.join(source, 'trilhas'), path.join(audioTarget, 'trilha'), '.ogg'); // trilha própria (D-239)
 for (const p of readdirSync(path.join(source, 'personagens'), { withFileTypes: true })) {
   if (p.isDirectory()) copyFiles(path.join(source, 'personagens', p.name), path.join(target, 'personagens', p.name));
 }

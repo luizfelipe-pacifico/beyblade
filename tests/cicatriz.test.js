@@ -10,7 +10,7 @@ const bey = { slug: 't', id: 't', nome: 'T', tipo: 'balance', rotacao: 'direita'
 // D-219: a luta não deixava marca, e a rodada que decide a partida acabava igual às outras.
 test('a scar burns, cools and glows again in the last phase', () => {
   assert.ok(calorDa(0, 0) > 0.95 && calorDa(8, 0) < 0.1);
-  assert.ok(calorDa(30, 2) > 0.4 && calorDa(30, 1) < 0.2);
+  assert.ok(calorDa(30, 2) > 0.1 && calorDa(30, 2) < 0.3 && calorDa(30, 1) < 0.05);
 });
 
 test('only the hit that closes the match is the last one', () => {

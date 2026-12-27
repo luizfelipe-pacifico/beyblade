@@ -62,6 +62,19 @@ Envelopes são pontos `[tempo_s, valor]` interpolados linearmente, com tempo rel
 
 `lancamento`, `giro` (loop), `choque-leve`, `choque-forte`, `ring-out`, `parada`, `coracao` (última chance), `contagem` (3-2-1-Go Shoot!).
 
+## O que soa na luta (D-241)
+
+Só isto, e um teste trava a lista: `contagem` (3, 2, 1), `choque-leve` e `choque-forte` (batida das beys, no máximo uma a cada 220 ms, ou 110 ms se for forte) e `coracao` (vida baixa). Os outros sons próprios existem, mas a batalha não os toca.
+
+## Trilha própria (D-239)
+
+`npm run audio:trilhas` compõe por código, em `pesquisa-bakuten/trilhas/`:
+
+- `entrada-<fera>.ogg` (7,4 s): toca com o vídeo do especial, que é mudo até o rugido. Cresce, cala por um instante e bate aos 4,8 s. Flauta de bambu na Dragoon, órgão e coro na Black Dranzer, shamisen na Driger, violino e sinos na Wolborg, coro e tímpanos na Zeus.
+- `feras-cheia.ogg` (51 s, em laço): a música das feras em campo. `feras-base.ogg` é a versão calma, no mesmo compasso, que a batalha usa quando faltam as faixas do usuário.
+
+**Faixas do usuário:** ficam só no computador dele. No PC para onde o projeto foi clonado em 25/12/2026 elas não existem: é preciso copiar `public/audio/musica/` e `public/video/abertura.mp4` do antigo. Conferido por medição (volume, faixas de frequência); o timbre depende do ouvido do usuário.
+
 ## Músicas e vozes: de onde vêm
 
 As gravações do anime (temas de abertura e encerramento, trilha de fundo e dublagem) têm direitos autorais e **não são baixadas nem versionadas**. Por decisão do usuário, o áudio do jogo tem três fontes:

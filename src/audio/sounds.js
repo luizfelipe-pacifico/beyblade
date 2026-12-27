@@ -30,10 +30,7 @@ export function createSounds(names) {
 
 export const BATALHA = {
   contagem: '/audio/batalha/contagem.wav',
-  lancamento: '/audio/batalha/lancamento.wav',
   choqueLeve: '/audio/batalha/choque-leve.wav',
   choqueForte: '/audio/batalha/choque-forte.wav',
-  ringOut: '/audio/batalha/ring-out.wav',
-  parada: '/audio/batalha/parada.wav',
   coracao: '/audio/batalha/coracao.wav',
 };

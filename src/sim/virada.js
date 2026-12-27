@@ -23,13 +23,15 @@ export function acordarFeras(state) {
 export const DECIDIDA = { giro: 0.15, atras: 0.25, gasta: 0.005 }; // giro por s a mais
 // Último suspiro (D-235): na decisiva, com as duas no fim do giro, o lugar apaga até a próxima batida. Uma vez, e só imagem e som:
 // nenhum número da luta muda.
-export const SUSPIRO = { giro: 0.15, minimo: 0.7, dura: 6 };
+export const SUSPIRO = { giro: 0.15, fio: 0.06, outra: 0.25, minimo: 0.7, dura: 6 };
+// Ou uma por um fio e a outra perto (O-136): com 1% contra 17%, o final mais apertado de todos passava em branco.
+const noFim = (beys) => { const [a, b] = beys.map((x) => x.spin).sort((x, y) => x - y); return b < SUSPIRO.giro || (a < SUSPIRO.fio && b < SUSPIRO.outra); };
 function suspirar(state, limpa) {
   const S = state.suspiro;
   const ativas = state.beys.every((b) => b.state === 'active');
   if (!S) {
     if ((state.fase ?? 0) < 2 || state.faseEspera > 0) return; // um aviso de cada vez
-    if (state.suspirou || !limpa || !ativas || state.ambiente || state.fusao || state.disputa || historiaDa(state) !== 2 || state.beys.some((b) => b.spin >= SUSPIRO.giro || b.virada > 0)) return;
+    if (state.suspirou || !limpa || !ativas || state.ambiente || state.fusao || state.disputa || historiaDa(state) !== 2 || !noFim(state.beys) || state.beys.some((b) => b.virada > 0)) return;
     state.suspirou = true;
     state.suspiro = { t: 0 };
     state.events.push({ type: 'suspiro' });
@@ -40,6 +42,18 @@ function suspirar(state, limpa) {
   if (!bateu && ativas && !state.duelo && S.t < SUSPIRO.dura) return;
   state.suspiro = null;
   state.events.push({ type: 'suspiroFim', bateu: Boolean(bateu) });
+}
+// Silêncio (O-135): muito tempo sem cena grande enche mais depressa a barra das duas feras e o golpe principal, igual para as duas.
+// Só o que se carrega acelera: quem decide a hora de soltar continua sendo o jogador.
+export const CALMARIA = { de: 20, cresce: 10, barra: 0.06, volta: 1.5, teto: 2 }; // s de paciência; s até o passo seguinte; por s; quanto o relógio do golpe anda a mais; passos
+function passarSilencio(state, limpa) {
+  state.silencio = limpa && !state.ambiente ? (state.silencio ?? 0) + DT : 0;
+  const k = Math.min(CALMARIA.teto, (state.silencio - CALMARIA.de) / CALMARIA.cresce);
+  if (k <= 0) return;
+  for (const b of state.beys) {
+    if (!b.effects.some((e) => e.fx === 'fera')) b.special = Math.min(1, b.special + CALMARIA.barra * k * DT);
+    if (b.superVolta > CALMARIA.volta * k * DT) b.superVolta -= CALMARIA.volta * k * DT;
+  }
 }
 export const danoDaFase = (state) => FASES.dano[state.fase ?? 0];
 export const respiroDaFase = (state) => FASES.respira[state.fase ?? 0];
@@ -54,6 +68,7 @@ export function passarVirada(state, reta) {
   state.faseEspera = Math.max(0, (state.faseEspera ?? 0) - DT);
   const limpa = !state.duelo && !state.suprema && !state.fusao?.enorme && !state.beys.some((b) => b.effects.some((e) => e.fx === 'furia'));
   suspirar(state, limpa);
+  passarSilencio(state, limpa);
   if (quer > (state.fase ?? 0) && limpa) {
     state.faseEspera = AVISO_DA_FASE;
     state.fase = quer; // nunca volta: recuperar giro não esfria a luta

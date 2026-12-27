@@ -230,6 +230,9 @@ class Aura {
 const CIMA = new Vector3(0, 1, 0);
 const LADO = new Vector3();
 
+// Menos efeito na tela (D-240): o que acontece a cada batida fica pequeno, para a cena grande ser grande. Em fração do que era.
+export const SOBRIO = { faisca: 0.5, brasa: 0.4, impacto: 0.75, anel: 0.5, campo: 0.5, parede: 0.35, coluna: 0.55, atras: 0.3 };
+
 export class EfeitosDaBatalha {
   constructor(cena, cores, coresFera, chao) {
     this.chao = chao; // (x, z) → height of the dish
@@ -246,8 +249,8 @@ export class EfeitosDaBatalha {
     const mapa = estrela();
     this.impactos = Array.from({ length: IMPACTOS }, () => {
       const s = new Sprite(new SpriteMaterial({ map: mapa, transparent: true, depthWrite: false, depthTest: false, toneMapped: false }));
-      const anel = deitado(new ShaderMaterial({ ...COR, uniforms: { k: { value: 0 }, cor: { value: new Color('#ffb45a') } }, vertexShader: PLANO,
-        fragmentShader: `uniform float k;uniform vec3 cor;varying vec2 p;void main(){float r=length(p);float o=smoothstep(.12,.0,abs(r-.85))+smoothstep(.9,.3,r)*.25*(1.-k);gl_FragColor=vec4(cor,min(1.,o*(1.-k)*(1.-k)*1.3));${COR_FINAL}` }));
+      const anel = deitado(new ShaderMaterial({ ...COR, uniforms: { k: { value: 0 }, peso: { value: 1 }, cor: { value: new Color('#ffb45a') } }, vertexShader: PLANO,
+        fragmentShader: `uniform float k,peso;uniform vec3 cor;varying vec2 p;void main(){float r=length(p);float o=smoothstep(.12,.0,abs(r-.85))+smoothstep(.9,.3,r)*.25*(1.-k);gl_FragColor=vec4(cor,peso*min(1.,o*(1.-k)*(1.-k)*1.3));${COR_FINAL}` }));
       s.visible = anel.visible = false;
       s.renderOrder = 9;
       cena.add(s, anel);
@@ -273,7 +276,7 @@ export class EfeitosDaBatalha {
 
   // Sparks leave along `lado` (the edges scrape) and up. `forca` 0 to 1.
   faiscar(pos, lado, forca, cor = null) {
-    let faltam = Math.round(5 + 46 * forca);
+    let faltam = Math.round((5 + 46 * forca) * SOBRIO.faisca);
     for (const f of this.faiscas) {
       if (f.vida > 0) continue;
       if (faltam-- <= 0) break;
@@ -289,6 +292,7 @@ export class EfeitosDaBatalha {
 
   // Embers of the rage: they go up around the bey.
   brasas(pos, r, cor, n) {
+    n = Math.ceil(n * SOBRIO.brasa);
     for (const f of this.faiscas) {
       if (f.vida > 0) continue;
       if (n-- <= 0) break;
@@ -303,7 +307,8 @@ export class EfeitosDaBatalha {
   impacto(pos, forca, cor = '#ffb45a') {
     const i = this.impactos.reduce((a, b) => (b.vida < a.vida ? b : a));
     i.vida = i.dura = 0.16 + 0.16 * forca;
-    i.tam = 0.05 + 0.17 * forca;
+    i.tam = (0.05 + 0.17 * forca) * SOBRIO.impacto;
+    i.anel.material.uniforms.peso.value = SOBRIO.anel;
     i.semEstrela = false;
     i.s.position.copy(pos);
     i.s.material.rotation = Math.random() * 6;

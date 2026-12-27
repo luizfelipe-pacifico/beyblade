@@ -11,6 +11,7 @@ import { tecnicaDe } from './tecnicas-fera.js';
 import { ARENA_RADIUS, DT, ESTRATEGIA, FERA, PHYSICS, POCKETS } from './constants.js';
 import { frescor } from './estrategia.js';
 import { ZONA } from './zona.js';
+import { CALMARIA } from './virada.js';
 import { golpesDe, impedimento } from './golpes.js';
 import { cpuLaunchTilt } from './launch.js';
 
@@ -492,7 +493,7 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
         const bom = eu.tipo === 'attack' ? dist < ALCANCE.fera : eu.tipo === 'stamina' ? eu.spin < 0.55 : eu.tipo === 'defense' ? ameaca || eu.spin < 0.5 : dist < ALCANCE.ameaca;
         cheiaDesde ??= t;
         if (bom || rnd() < 0.06 || (!fera && t - cheiaDesde > 8) || // guardar para sempre é perder a fera (O-105)
-           prontaParaSuprema(state, eu) || (fera && fera.t < 2)) {
+           prontaParaSuprema(state, eu) || (fera && fera.t < 2) || state.silencio > CALMARIA.de) { // ninguém solta nada há muito tempo: não guarda mais (O-135)
           cheiaDesde = null;
           if (fera) decidir(t, 'super', 'fera fora: hora do ataque especial');
           else decidir(t, 'fera', eu.tipo === 'attack' ? 'barra cheia e o oponente perto' : 'barra cheia no momento do tipo');

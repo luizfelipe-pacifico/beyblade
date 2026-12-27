@@ -15,6 +15,34 @@ Formato:
 
 ---
 
+## D-242: silêncio longo acelera as feras, e os finais apertados
+- Data: 2026-12-27
+- Status: Aceita
+- Contexto: o meio da rodada passava até 65 s sem nada grande (O-135), duas fusões enormes saíam em 15 s (O-138) e um final de 1% contra 17% passou sem o último suspiro (O-136). A regra do silêncio foi debatida com o ChatGPT: igual para as duas, para não punir quem defende.
+- Decisão: depois de 20 s sem cena grande, a barra das duas feras e a volta do golpe principal aceleram, e a CPU para de guardar o golpe. Entre duas fusões enormes, 40 s. Na decisiva, a fusão guardada também pode sair aos 85 s (O-131). O último suspiro vale também com uma abaixo de 6% e a outra abaixo de 25%.
+- Consequências: `CALMARIA` e `SUSPIRO` em `virada.js`, `ENORME.entre` e `ENORME.tarde` em `reacoes.js`, com testes. Em 120 rodadas simuladas de cada tipo, o maior vazio (mediana) caiu de 77 para 46 s na primeira, de 53 para 45 s na segunda e de 37 para 32 s na decisiva.
+
+## D-241: na luta só soam a contagem, a batida e a vida baixa
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário)
+- Contexto: "não para de usar barulho". Mais de 50 avisos tinham som, a contagem servia de alerta para tudo, e a batida leve soava como um sino, até 16 vezes por segundo.
+- Decisão: na luta soam só a contagem regressiva, a batida das beys e o coração da vida baixa, além da música e do toque de entrada da fera. Raspão não faz som. O próprio vídeo do especial continua com o rugido.
+- Consequências: `src/audio/batida.js`, novo timbre da batida em `sons-batalha/sons.json`, e um teste que falha se a tela da batalha ganhar outro som. Substitui os sons por evento das decisões anteriores.
+
+## D-240: menos efeito na tela
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário)
+- Contexto: "tem muito efeito especial".
+- Decisão: uma cena grande por vez, e o resto recua. Faíscas, brasas, anéis, desenho do poder no piso, parede de água e colunas de vento ficam com 35% a 75% do que eram, e com 30% durante uma cena grande. São no máximo duas rachaduras no piso, mais fracas, e três tornados em volta da Dragoon, em vez de cinco.
+- Consequências: os números ficam em `SOBRIO` (`batalha-efeitos.js`) e `CICATRIZ`.
+
+## D-239: tema da abertura na luta, toque de cada fera e música das feras
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário)
+- Contexto: o usuário quer o tema da abertura tocando na batalha, um toque sinistro e próprio para o vídeo de entrada de cada fera, e um fundo de intensidade para quando elas são invocadas e brigam. Os vídeos eram mudos até o rugido, aos 4,8 s.
+- Decisão: o tema da abertura abre toda batalha. Cada fera tem uma peça de 7 s, com instrumento próprio, que cresce, cala e bate junto com o rugido. Na invocação, no duelo, no modo supremo e na fusão enorme, a música das feras toma o lugar do tema, e depois ele volta de onde parou. Tudo composto por nós, por código, sem melodia do anime.
+- Consequências: `npm run audio:trilhas`, `scripts/lib/orquestra.js`, `src/audio/intensidade.js` e `pesquisa-bakuten/trilhas/`. **As faixas do usuário (D-030) e a abertura em vídeo (D-038) não estão neste PC**, e nunca estiveram no git: os 283 commits foram conferidos. Sem elas, a batalha toca a versão calma da música das feras.
+
 ## D-238: rodada decidida acaba logo, e o duelo respira
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário)

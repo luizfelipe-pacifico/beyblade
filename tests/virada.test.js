@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { DT } from '../src/sim/constants.js';
 import { golpesDe, usarGolpe } from '../src/sim/golpes.js';
 import { createMatch, NEUTRAL_INPUT, stepMatch } from '../src/sim/match.js';
-import { AVISO_DA_FASE, danoDaFase, decisiva, DESPERTA, historiaDa, FASES, passarVirada, VIRADA } from '../src/sim/virada.js';
+import { AVISO_DA_FASE, CALMARIA, danoDaFase, decisiva, DESPERTA, historiaDa, FASES, passarVirada, VIRADA } from '../src/sim/virada.js';
 
 const attrs = { ataque: 6, defesa: 6, stamina: 6, velocidade: 6, peso: 6, equilibrio: 6, resistencia_knockout: 6 };
 const bey = (over = {}) => ({ slug: 't', nome: 'T', tipo: 'balance', rotacao: 'direita', atributos: attrs, medidas: { diametro_mm: 46, peso_g: 38 }, ponta: 'semi-flat', ...over });
@@ -170,6 +170,27 @@ test('the last breath: once, in the deciding round, with both almost stopped, an
   passo(60);
   assert.ok(passo(1, true).includes('suspiroFim'));
   assert.ok(!passo(600).includes('suspiro'), 'uma vez');
+});
+
+// Regressão (O-136): a decisiva acabou com 1% contra 17%, e o último suspiro não veio, porque pedia as duas abaixo de 15%.
+test('the last breath also comes when one is by a thread and the other close', () => {
+  const vem = (a, b) => { const s = luta(a, b); Object.assign(s, { wins: [1, 1], round: 3, fase: 2, events: [] }); s.beys.forEach((x) => Object.assign(x, { virada: 0, virou: true, effects: [] })); passarVirada(s, false); return s.events.some((e) => e.type === 'suspiro'); };
+  assert.ok(vem(0.02, 0.17) && vem(0.17, 0.02));
+  assert.ok(!vem(0.1, 0.17) && !vem(0.02, 0.4));
+});
+
+// Regressão (O-135): até 65 s sem nada grande no meio da rodada, com as barras enchendo devagar.
+test('a long silence fills the beast of both faster, the same for each, and a big scene ends it', () => {
+  const s = luta(0.8, 0.8);
+  const passa = (seg) => { s.beys.forEach((b) => Object.assign(b, { special: 0, superVolta: 60, effects: [] })); for (let t = 0; t < seg; t += DT) passarVirada(s, false); return s.beys.map((b) => b.special); };
+  assert.deepEqual(passa(CALMARIA.de - 1), [0, 0]);
+  const [a, b] = passa(15);
+  assert.ok(a > 0.5 && a === b, String(a));
+  assert.ok(s.beys[0].superVolta < 60, 'o golpe principal também volta antes');
+  s.ambiente = { slot: 0 };
+  passa(1);
+  s.ambiente = null;
+  assert.deepEqual(passa(5), [0, 0], 'recomeça a contar');
 });
 
 // Regressão (O-128): 74 s sem nada grande, com uma das beys morrendo aos poucos.

@@ -33,7 +33,7 @@ export const MENOR = {
   explosao: { empurra: 260, giro: 0.001 }, escuridao: { barra: 0.003, folego: 0.008 },
 };
 // O golpe principal contra outra fera em campo: a mesma fusão, enorme, e quase ninguém é poupado (D-201).
-export const ENORME = { quando: 3.4, dura: 1.7, raio: 1.7, forca: 1.35, dona: 0.85, respiro: 9 };
+export const ENORME = { quando: 3.4, dura: 1.7, raio: 1.7, forca: 1.35, dona: 0.85, respiro: 9, tarde: 85, entre: 40 }; // tarde: na decisiva, s em que a guardada já pode sair; entre: s entre duas
 const cresce = (G) => ({
   ...G, dura: Math.max(6, G.dura * ENORME.dura), ...(G.meio ? { meio: R } : {}),
   estouro: { raio: 760, empurra: 1100, giro: 0.012, bambo: 0.7, ...(G.estouro ? { raio: Math.min(R, G.estouro.raio * ENORME.raio), empurra: G.estouro.empurra * ENORME.forca } : {}) },
@@ -86,7 +86,8 @@ function estourar(state, f, G) {
 
 // Quantas fusões enormes já cabem na rodada (O-124): uma, e outra na reta final. Na decisiva, só a da reta final: ela gastava tudo
 // cedo e depois ficava um minuto sem cena grande.
-export const fusoesQueCabem = (state) => (historiaDa(state) === 2 ? 0 : 1) + Number((state.fase ?? 0) >= 2);
+// A segunda espera a primeira esfriar (O-138). Na decisiva curta, a guardada sai pelo relógio (O-131).
+export const fusoesQueCabem = (state) => (historiaDa(state) === 2 ? 0 : 1) + Number(((state.fase ?? 0) >= 2 || (historiaDa(state) === 2 && state.phaseTicks * DT > ENORME.tarde)) && !(state.enormes && state.phaseTicks * DT - (state.fundiuEm ?? 0) < ENORME.entre));
 
 // O golpe principal vai virar fusão enorme daqui a pouco? A primeira da rodada é certa; as outras dependem de um choque.
 export const fusaoAVista = (state) => fusaoCerta(state) && fusoesQueCabem(state) > 0;
@@ -232,6 +233,7 @@ export function passoDasReacoes(state) {
   if (A && !A.fundiu && !state.calma && A.total - A.t > ENORME.quando && a.poder && b.poder && (state.enormes ?? 0) < fusoesQueCabem(state) && (!state.enormes || state.chocou)) {
     A.fundiu = true;
     state.enormes = (state.enormes ?? 0) + 1;
+    state.fundiuEm = state.phaseTicks * DT;
     const r = reacaoDe(a.poder.elemento, b.poder.elemento);
     // Vídeo, fusão enorme e outro vídeo em 4 s ninguém acompanha (O-56): os dois golpes principais voltam a carregar um pouco.
     if (r) for (const x of [a, b]) { x.superUsed = true; x.superVolta = Math.max(x.superVolta ?? 0, ENORME.respiro); }

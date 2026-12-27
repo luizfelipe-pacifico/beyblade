@@ -2,7 +2,7 @@
 // made it. It cools until dark, and in the last phase of the fight the cracks glow again. Only the picture: no rule reads it.
 import { BufferAttribute, Color, DoubleSide, Mesh, RingGeometry, ShaderMaterial } from 'three';
 
-export const CICATRIZ = { quantas: 4, esfria: 7, raio: 0.34, enorme: 0.5 }; // s to cool; metres
+export const CICATRIZ = { quantas: 2, esfria: 5, raio: 0.3, enorme: 0.42, forca: 0.55 }; // s to cool; metres
 const VERT = 'attribute vec2 plano;varying vec2 p;void main(){p=plano;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 const FRAG = `uniform float calor,abre,forca,semente;uniform vec3 cor;varying vec2 p;
 vec2 h(vec2 c){c+=semente;return fract(sin(vec2(dot(c,vec2(127.1,311.7)),dot(c,vec2(269.5,183.3))))*43758.5453);}
@@ -19,7 +19,7 @@ void main(){float r=length(p),ang=atan(p.y,p.x);
 }`;
 
 /** How hot a scar is: burning when it opens, dark after a while, and alive again in the last phase. */
-export const calorDa = (idade, fase, t = 0) => Math.max(Math.exp(-idade / (CICATRIZ.esfria / 2.5)), fase >= 2 ? 0.55 + 0.12 * Math.sin(t * 2.2) : fase === 1 ? 0.14 : 0);
+export const calorDa = (idade, fase, t = 0) => Math.max(Math.exp(-idade / (CICATRIZ.esfria / 2.5)), fase >= 2 ? 0.2 + 0.06 * Math.sin(t * 2.2) : 0);
 
 export class Cicatrizes3D {
   constructor(cena, chao) {
@@ -63,7 +63,7 @@ export class Cicatrizes3D {
       c.idade += dt;
       c.u.abre.value = 1 - (1 - Math.min(1, c.idade / 0.35)) ** 3;
       c.u.calor.value = Math.min(1, Math.max(acende, calorDa(c.idade, fase, this.t)));
-      c.u.forca.value += (Number(c.viva) - c.u.forca.value) * (1 - Math.exp(-(c.viva ? 30 : 4) * dt));
+      c.u.forca.value += (Number(c.viva) * CICATRIZ.forca - c.u.forca.value) * (1 - Math.exp(-(c.viva ? 30 : 4) * dt));
       c.m.visible = c.u.forca.value > 0.02;
     }
   }

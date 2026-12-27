@@ -29,7 +29,9 @@ import { ArenaRenderer } from '@/render/arena-renderer';
 import { Batalha3D } from '@/render/batalha-3d';
 import { FIM } from '@/content/palco-menu';
 import { BATALHA, createSounds } from '@/audio/sounds';
-import { abafarMusica, tocarMusica } from '@/audio/music';
+import { abafarMusica, musicaDasFeras, tocarMusica } from '@/audio/music';
+import { criarIntensidade } from '@/audio/intensidade';
+import { somDaBatida } from '@/audio/batida';
 import { ajustes, aoMudarAjustes, efeitos } from '@/game/ajustes';
 import { impedeArsenal } from '@/sim/arsenal';
 import { golpesDe, impedimento } from '@/sim/golpes';
@@ -262,7 +264,6 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       clearTimeout(anuncioTimer);
       setAnuncio({ golpe: nome, slot, id: ++avisos });
       anuncioTimer = setTimeout(() => setAnuncio(null), 1500);
-      sons.play(`especial${slot}`);
       input.rumble(slot, 1, 1, 500);
     };
     // Deixa os dois vídeos prontos antes de precisar deles.
@@ -278,13 +279,13 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     setAparelhos(input.aparelhos);
     const montarSons = () => createSounds({
       ...BATALHA,
-      ...Object.fromEntries(elenco.map((p, i) => [`especial${i}`, p.arteFera ? `/audio/feras/${p.arteFera}/ataque.wav` : BATALHA.choqueForte])),
-      ...Object.fromEntries(elenco.map((p, i) => [`invocacao${i}`, p.arteFera ? `/audio/feras/${p.arteFera}/invocacao.wav` : BATALHA.lancamento])),
+      ...Object.fromEntries(elenco.map((p, i) => [`entrada${i}`, p.feraSlug ? `/audio/trilha/entrada-${p.feraSlug}.ogg` : BATALHA.choqueForte])), // o toque do vídeo (D-239)
     });
     let sons = montarSons();
-    if (renderer) renderer.aoEstourar = () => sons.play('choqueLeve', 0.5); // a bey da fera passa do som (D-147)
-    if (renderer) renderer.aoCair = (alto) => sons.play('choqueForte', Math.min(0.9, 0.35 + 0.15 * alto)); // uma peça do cenário bate no chão (D-233)
     tocarMusica('batalha');
+    const intensidade = criarIntensidade();
+    let intensa = false;
+    let bateuEm = -Infinity;
     const inicio = performance.now();
     let prev = state.beys.map((b) => ({ x: b.x, y: b.y, angle: b.angle }));
     let acc = 0;
@@ -373,7 +374,6 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         leituraTimer = setTimeout(() => setLeitura(null), aviso.ms + (aviso.sub ? 700 : 0));
       }
       if (e.type === 'leitura' || e.type === 'punicao') {
-        sons.play(e.type === 'punicao' ? 'choqueForte' : 'choqueLeve', 1);
         input.rumble(e.alvo, 1, 0.8, e.type === 'punicao' ? 320 : 160);
       }
       switch (e.type) {
@@ -403,7 +403,6 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           uiSounds.back();
           break;
         case 'go':
-          sons.play('lancamento');
           renderer.largar?.();
           vibrar(0.6, 250);
           contar(0, 900);
@@ -415,7 +414,6 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         case 'attack':
           input.rumble(e.slot, 0.2 + 0.4 * e.charge, 0.5, 80);
           // Soltou no estalo: a investida perfeita está armada (o crítico ainda depende do choque).
-          if (e.perfeita) sons.play('lancamento', 0.5);
           break;
         case 'shieldBreak':
           renderer.quebrarEscudo(e.slot);
@@ -427,7 +425,6 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         case 'critical':
           renderer.spawnSparks(e.x, e.y, 1, 0, 1400);
           renderer.flash(e.slot);
-          sons.play('choqueForte', 1);
           vibrar(1, 320);
           renderer.tomar?.('critico', { slot: e.slot, x: e.x, y: e.y });
           if (!reduzMovimento) lentoAte = performance.now() + 450;
@@ -438,47 +435,34 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           input.rumble(e.slot, 0.15, 0.35, 60);
           break;
         case 'engineGear':
-          sons.play('lancamento', 0.7);
           input.rumble(e.slot, 0.7, 0.7, 250);
           mostrar('Engine Gear!', `${elenco[e.slot].bey} inverte o sentido`, 1100);
           break;
         case 'zonaAvisa':
-          sons.play('contagem', 0.5);
           break;
         case 'zonaAcende':
-          sons.play('lancamento', 0.4);
           break;
         case 'ringue':
-          sons.play('contagem', 1);
-          sons.play('choqueForte', 0.5);
           break;
         case 'zonaTomada':
-          sons.play('choqueForte', 1);
           input.rumble(e.slot, 0.9, 0.6, 260);
           break;
         case 'esquentou':
-          sons.play('lancamento', 0.5);
           vibrar(0.4, 200);
           break;
         case 'retaFinal': // o clímax tem a música dele, em qualquer rodada
           tocarMusica('decisiva');
-          sons.play('contagem', 1);
           vibrar(0.7, 350);
           break;
         case 'viradaAbre':
-          sons.play('contagem', 0.8);
           input.rumble(e.slot, 0.8, 0.2, 500);
           break;
         case 'virada':
-          sons.play(`invocacao${e.slot}`, 0.8);
-          sons.play('choqueForte', 0.8);
           if (!reduzMovimento) lentoAte = performance.now() + 450;
           input.rumble(e.slot, 1, 1, 500);
           renderer.tomar?.('critico', { slot: 1 - e.slot, x: e.x, y: e.y });
           break;
         case 'dueloComeca': // as feras se pegam no meio da arena (D-204)
-          sons.play('choqueForte', 1);
-          sons.play('invocacao0', 0.7);
           vibrar(0.8, 350);
           break;
         case 'dueloPronto':
@@ -489,29 +473,23 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           vibrar(0.5, 200);
           break;
         case 'dueloBloqueio': // o ataque morre no escudo: seco e curto (O-110)
-          sons.play('choqueLeve', 1);
           vibrar(0.35, 90);
           break;
         case 'dueloPancada': { // no instante do contato, não quando a escolha aparece (D-215)
           const leve = !e.fez.includes('ataque') && e.slot === null;
-          sons.play('choqueForte', leve ? 0.5 : 1);
           vibrar(leve ? 0.3 : 0.6, 160);
-          if (e.tudo) { ritmo({ congela: 130, lento: 620 }); sons.play('invocacao' + (e.slot ?? 0), 0.9); vibrar(1, 420); }
+          if (e.tudo) { ritmo({ congela: 130, lento: 620 }); vibrar(1, 420); }
           break;
         }
         case 'dueloFim':
-          sons.play('choqueForte', 1);
           if (e.slot === null) { mostrar('Empate de feras!', 'Nenhuma cedeu', 1500); break; }
           input.rumble(1 - e.slot, 1, 1, 450);
           mostrar('Venceu o duelo!', `${elenco[e.slot].nome}: laço completo, o modo supremo está pronto`, 2200);
           break;
         case 'laco':
-          sons.play(`invocacao${e.slot}`, 0.6);
           input.rumble(e.slot, 0.5, 0.8, 250);
           break;
         case 'suprema': // a fera de corpo inteiro (D-205)
-          sons.play(`invocacao${e.slot}`);
-          sons.play(`especial${e.slot}`);
           vibrar(1, 500);
           mostrar(`${FERAS_3D[elenco[e.slot].feraSlug]?.nome ?? 'Fera'} suprema!`, `${e.faz}. ${elenco[1 - e.slot].nome}: saia da marca ou bata na bey`, 2800);
           break;
@@ -519,11 +497,9 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           input.rumble(1 - e.slot, 0.5, 0.2, 200);
           break;
         case 'supremaBate':
-          sons.play('choqueForte', 1);
           vibrar(e.pegou ? 1 : 0.5, e.pegou ? 350 : 160);
           break;
         case 'supremaSente':
-          sons.play('choqueForte', 0.7);
           mostrar('A fera sentiu!', e.patas ? 'Golpe nas patas' : 'Golpe na bey dela', 1000);
           break;
         case 'ambienteAviso': // a arena mudou de dono: o que fazer (D-198, O-44)
@@ -531,21 +507,18 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           mostrar(`${e.nome}!`, `${elenco[1 - e.slot].nome}: ${e.sai.charAt(0).toLowerCase()}${e.sai.slice(1)}`, 2300);
           break;
         case 'suspiroFim': // a luz volta com a pancada, em câmera lenta (D-235)
-          if (e.bateu) { sons.play('choqueForte', 1); vibrar(0.8, 260); if (!reduzMovimento) lentoAte = performance.now() + 900; }
+          if (e.bateu) { vibrar(0.8, 260); if (!reduzMovimento) lentoAte = performance.now() + 900; }
           break;
         case 'ambientePulso':
           if (!e.pegou) break;
           renderer.spawnSparks(e.x, e.y, 0.8, 0, 1400);
-          sons.play('choqueForte', 0.6);
           input.rumble(1 - e.slot, 0.7, 0.7, 180);
           break;
         case 'contraAmbiente':
           renderer.spawnSparks(e.x, e.y, 1, 0, 1700);
-          sons.play('choqueForte', 1);
           for (const i of [0, 1]) input.rumble(i, 1, 1, 300);
           break;
         case 'reversao':
-          sons.play('lancamento', 0.9);
           input.rumble(0, 0.8, 0.8, 260);
           input.rumble(1, 0.8, 0.8, 260);
           mostrar('Reversão!', e.perseguida ? 'Pegou de frente quem perseguia' : 'A engrenagem bateu ao contrário', 1200);
@@ -567,7 +540,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           renderer.spawnSparks(e.x, e.y, e.nx, e.ny, e.impact);
           ritmo(renderer.feraBate?.(state, forca, e.x, e.y));
           state.beys.forEach((b, i) => { if (b.guard) renderer.bateuNoEscudo?.(i, i ? -e.nx : e.nx, i ? -e.ny : e.ny); });
-          sons.play(e.impact > PHYSICS.strongImpact ? 'choqueForte' : 'choqueLeve', 0.4 + 0.6 * forca);
+          { const som = somDaBatida(e.impact, performance.now() - bateuEm); if (som) { bateuEm = performance.now(); sons.play(som.id, som.volume); } }
           vibrar(forca, 60 + 120 * forca);
           break;
         }
@@ -587,7 +560,6 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           renderer.spawnSparks(e.x, e.y, -e.x, -e.y, e.impact * 0.5);
           break;
         case 'fera':
-          sons.play(`invocacao${e.slot}`);
           input.rumble(e.slot, 0.8, 0.8, 300);
           renderer.invocar(e.slot);
           renderer.tomar?.('fera', { slot: e.slot });
@@ -608,7 +580,6 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
             clearTimeout(anuncioTimer);
             setAnuncio({ golpe: nomeDoGolpe(e.nome), slot: e.slot, id: ++avisos });
             anuncioTimer = setTimeout(() => setAnuncio(null), 1200);
-            sons.play(`especial${e.slot}`, 0.7);
             input.rumble(e.slot, 0.8, 0.8, 300);
             break;
           }
@@ -616,12 +587,12 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           clearTimeout(anuncioTimer);
           setAnuncio(null);
           setEspecial({ fera: elenco[e.slot].feraSlug, parado: reduzMovimento, id: ++avisos });
+          if (!reduzMovimento) sons.play(`entrada${e.slot}`, 0.75);
           break;
         case 'golpe': // segundo golpe ou técnica do tipo: sai na hora, sem vídeo (D-143)
           clearTimeout(anuncioTimer);
           setAnuncio({ golpe: e.nome, slot: e.slot, menor: true, id: ++avisos });
           anuncioTimer = setTimeout(() => setAnuncio(null), 900);
-          sons.play('lancamento', 0.7);
           input.rumble(e.slot, 0.6, 0.6, 180);
           break;
         case 'golpeNegado':
@@ -631,11 +602,9 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           break;
         case 'golpePasso':
           if (e.forma === 'garras') renderer.cortar?.(e.slot);
-          sons.play('choqueLeve', 0.35);
           break;
         case 'golpeAcerta':
           renderer.spawnSparks(e.x, e.y, 1, 0, 500 + 900 * e.forca);
-          sons.play(e.forca > 0.6 ? 'choqueForte' : 'choqueLeve', 0.5 + 0.5 * e.forca);
           input.rumble(e.alvo, 0.5 + 0.5 * e.forca, 0.6, 90 + 160 * e.forca);
           if (e.forca > 0.9 && !reduzMovimento) congelaAte = performance.now() + 90;
           break;
@@ -643,40 +612,32 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         case 'poderAcerta':
           renderer.poder?.(e.slot, e.x, e.y, e.type === 'poderAcerta');
           if (e.type === 'poderSolta') break;
-          sons.play('choqueLeve', 0.5);
           input.rumble(e.alvo, 0.5, 0.3, 90);
           break;
         case 'costas': // pegou quem corria inclinado (D-151)
           renderer.golpe?.('upper', e.alvo, 0.5 + 0.5 * e.forca);
-          sons.play('choqueForte', 0.9);
           input.rumble(e.alvo, 1, 0.7, 260);
           if (e.forca > 0.3) mostrar('Pelas costas!', `${elenco[e.alvo].bey} corria inclinada e tropeçou`, 900);
           break;
         case 'montou':
           mostrar('Montou!', `Em cima de ${elenco[e.alvo].bey}, uma tira o giro da outra`, 1000);
-          sons.play('choqueForte', 0.6);
           break;
         case 'raspa':
           renderer.spawnSparks(e.x, e.y, 1, 0, 420);
-          sons.play('choqueLeve', 0.3);
           input.rumble(e.alvo, 0.4, 0.5, 90);
           break;
         case 'derrubou':
           renderer.spawnSparks(e.x, e.y, 1, 0, 900);
-          sons.play('choqueForte', 0.8);
           input.rumble(e.alvo, 0.8, 0.5, 200);
           break;
         case 'disputaComeca': // sem aviso na tela, de propósito: quem está atento percebe (D-154)
-          sons.play('choqueForte', 1);
           vibrar(0.7, 300);
           break;
         case 'disputaToque':
-          sons.play('choqueLeve', 0.35);
           input.rumble(e.slot, 0.3, 0.5, 50);
           break;
         case 'disputaFim':
           renderer.spawnSparks(e.x, e.y, 1, 0, 1500);
-          sons.play('choqueForte', 1);
           if (e.slot === null) break;
           if (!reduzMovimento) lentoAte = performance.now() + 500;
           renderer.tomar?.('critico', { slot: e.slot, x: e.x, y: e.y });
@@ -685,7 +646,6 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           break;
         case 'tecnicaFera': // o acelerador com a fera em campo (D-156)
           renderer.poder?.(e.slot, e.x, e.y, true);
-          sons.play(`especial${e.slot}`, 0.6);
           input.rumble(e.slot, 0.8, 0.8, 300);
           clearTimeout(anuncioTimer);
           setAnuncio({ golpe: (e.gigante ? FURACOES_DA_DRAGOON.gigante : e.invertido ? FURACOES_DA_DRAGOON.invertido : TECNICA_DA_FERA[elenco[e.slot].feraSlug]).nome, slot: e.slot, menor: true, id: ++avisos }); // pequeno: quem voa precisa ver a mira
@@ -694,14 +654,12 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         case 'tecnicaAcerta':
           renderer.poder?.(e.slot, e.x, e.y, true);
           renderer.golpe?.('upper', e.alvo, e.forca);
-          sons.play('choqueForte', 1);
           input.rumble(e.alvo, 1, 1, 350);
           if (!reduzMovimento) congelaAte = performance.now() + 80;
           break;
         case 'quedaDeFogo':
           renderer.spawnSparks(e.x, e.y, 1, 0, 1600);
           renderer.poder?.(e.slot, e.x, e.y, true);
-          sons.play('choqueForte', 1);
           vibrar(e.acertou ? 1 : 0.5, 300);
           if (e.acertou && !reduzMovimento) lentoAte = performance.now() + 450;
           break;
@@ -709,41 +667,32 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           clearTimeout(anuncioTimer);
           if (e.enorme) mostrar(`Fusão: ${e.nome}!`, 'As duas feras se misturam e ninguém está a salvo', 2400);
           else { setAnuncio({ golpe: e.nome, slot: null, menor: true, id: ++avisos }); anuncioTimer = setTimeout(() => setAnuncio(null), 1600); }
-          sons.play('choqueForte', 1);
           for (const i of [0, 1]) input.rumble(i, 1, 1, 420);
           break;
         case 'arsenal': // um dos dez poderes da fera (D-177)
           clearTimeout(anuncioTimer);
           setAnuncio({ golpe: e.nome, slot: e.slot, menor: true, id: ++avisos });
           anuncioTimer = setTimeout(() => setAnuncio(null), 1100);
-          sons.play(`especial${e.slot}`, 0.5);
           input.rumble(e.slot, 0.5, 0.7, 220);
           break;
         case 'pecaNasce':
-          if (e.tipo === 'golpe' || e.tipo === 'pilar') sons.play(e.des === 'raio-gigante' ? 'choqueForte' : 'choqueLeve', e.des === 'raio-gigante' ? 0.9 : 0.45);
           break;
         case 'arsenalAcerta':
-          sons.play('choqueForte', 0.4 + 0.6 * e.forca);
           input.rumble(e.alvo, 0.5 + 0.5 * e.forca, 0.8, 160 + 200 * e.forca);
           break;
         case 'mureta': // salta da mureta para o céu (D-174)
           renderer.spawnSparks(e.x, e.y, 1, 0, 1800);
-          sons.play('lancamento', 0.9);
           input.rumble(e.slot, 0.8, 0.6, 260);
           break;
         case 'raioCai':
-          sons.play('choqueLeve', 0.8);
           break;
         case 'reacaoAcerta':
-          sons.play('choqueLeve', 1);
           input.rumble(e.alvo, 0.7, 0.9, 220);
           break;
         case 'desequilibrou': // sente na mão quem perdeu o equilíbrio (D-167)
           input.rumble(e.slot, 0.9 * Math.min(1, e.forca), 0.4, 260 + 300 * Math.min(1, e.forca));
-          if (e.fraco) sons.play('choqueForte', 0.7);
           break;
         case 'turbo': // acelerador no máximo (D-149)
-          sons.play('lancamento', 0.35);
           input.rumble(e.slot, 0.2, 0.5, 120);
           break;
         case 'combo':
@@ -752,17 +701,14 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           comboTimer = setTimeout(() => setCombo(null), 1300);
           break;
         case 'feraEnd':
-          sons.play('contagem', 0.35);
           clearTimeout(feraTimers[e.slot]);
           faseDa(e.slot, 'volta');
           feraTimers[e.slot] = setTimeout(() => faseDa(e.slot, null), FERA_VOLTA_MS);
           break;
         case 'ringout':
-          sons.play('ringOut');
           break;
         case 'finish': {
           const motivo = porQue(e, state.beys, memoria, state.tick, elenco.map((p) => p.nome));
-          if (e.finish === 'spin') sons.play('parada');
           if (e.winner) input.rumble(e.winner === 1 ? 1 : 0, 1, 1, 450);
           renderer.acabou?.(e.winner, fechaAPartida(state));
           if (fechaAPartida(state) && !reduzMovimento) { congelaAte = performance.now() + 420; lentoAte = performance.now() + 1100; } // o último golpe da partida (D-219)
@@ -883,6 +829,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           guardados = guardados.map((g) => g && { ...g, tocados: {} });
           acc -= DT;
           for (const e of state.events) onEvent(e);
+          intensa = intensidade.passar(state, state.events, DT);
           if (auto) for (const e of state.events) window.__diario.push({ ...e, tick: state.tick, fase: state.phase });
         }
       }
@@ -892,7 +839,8 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       const tudo = state.phase === 'battle' && !parado && Boolean(state.duelo?.tudo) && !state.duelo.pegou && !state.duelo.travou;
       const suspiro = state.phase === 'battle' && !parado && Boolean(state.suspiro);
       abafarMusica(porUmFio >= 0 || tudo || suspiro);
-      if ((tudo || suspiro) && now >= bateEm) {
+      musicaDasFeras(intensa, cena);
+      if (suspiro && now >= bateEm) {
         sons.play('coracao', 1);
         vibrar(0.35, 90);
         bateEm = now + 520;
