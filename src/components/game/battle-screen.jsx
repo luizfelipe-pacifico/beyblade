@@ -475,10 +475,12 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         case 'dueloPronto':
           input.rumble(e.slot, 0.3, 0.3, 60);
           break;
-        case 'dueloTroca':
-          sons.play('choqueForte', 1);
-          vibrar(0.6, 160);
+        case 'dueloPancada': { // no instante do contato, não quando a escolha aparece (D-215)
+          const leve = !e.fez.includes('ataque') && e.slot === null;
+          sons.play('choqueForte', leve ? 0.5 : 1);
+          vibrar(leve ? 0.3 : 0.6, 160);
           break;
+        }
         case 'dueloFim':
           sons.play('choqueForte', 1);
           if (e.slot === null) { mostrar('Empate de feras!', 'Nenhuma cedeu', 1500); break; }

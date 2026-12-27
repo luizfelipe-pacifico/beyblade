@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-215: o duelo das feras é uma cena de duas, não dois golpes
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); completa a D-204
+- Contexto: o usuário pediu "melhorar as feras bits brigando entre si". No duelo, cada fera tocava o seu golpe e a outra só recuava. Em conversa com o ChatGPT, o diagnóstico foi o mesmo: falta uma responder à outra.
+- Decisão: cada par de escolhas tem a sua cena. Ataque com ataque trava e empurra até a mais forte romper. A defesa segura a pancada e só depois responde. A esquiva dá a volta por trás, e o golpe passa reto. Defesa com defesa é só peso. O golpe ameaça devagar, bate rápido e para um instante no contato; som, tremor e um avanço curto da câmera saem nesse instante, não quando a escolha aparece.
+- Consequências: `src/render/coreografia.js` (puro, com teste), `quandoPega` em `src/sim/duelo.js` e o evento `dueloPancada`. Cada troca mostra por 0,95 s (era 0,85); o duelo mais longo continua abaixo de 6,5 s.
+
 ## D-214: o dono da arena aparece no painel
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); completa a D-198

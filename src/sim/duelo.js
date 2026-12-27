@@ -6,7 +6,7 @@ import { DT, FERA, PHYSICS as P } from './constants.js';
 import { inclinar } from './eixo.js';
 
 export const DUELO = {
-  impacto: 0.45, tarde: 15, impactoTarde: 0.15, espera: 38, primeira: 5, entra: 0.7, escolhe: 0.95, mostra: 0.85, trocas: 3, // s; a partir de quanto choque, e de quanto em quanto
+  impacto: 0.45, tarde: 15, impactoTarde: 0.15, espera: 38, primeira: 5, entra: 0.7, escolhe: 0.95, mostra: 0.95, trocas: 3, // s; a partir de quanto choque, e de quanto em quanto
   roda: 210, gira: 1.1, junta: 5, // as beys giram uma em volta da outra no meio, longe das patas: mm, rad/s, 1/s
   jeito: 0.3, parado: 0.45, igual: 0.05, // vantagem do tipo no empate; o que perde quem não escolheu; diferença que ainda é empate
   tempo: 18, giro: 0.035, empurra: 1150, sobe: 900, tomba: 0.5, empate: 480, alivio: 0.6,
@@ -14,6 +14,9 @@ export const DUELO = {
 export const ESCOLHAS = ['ataque', 'defesa', 'esquiva'];
 export const VENCE = { ataque: 'esquiva', defesa: 'ataque', esquiva: 'defesa' };
 export const JEITO = { attack: 'ataque', defense: 'defesa', stamina: 'esquiva', balance: null };
+
+// Em que ponto da cena (0 a 1) a pancada que decide pega (D-215). Quem segura ou contorna primeiro sofre ou foge, e só depois responde.
+export const quandoPega = (fez, ponto) => (ponto !== null && fez[0] !== fez[1] && fez[ponto] !== 'ataque' ? 0.66 : fez[0] === 'esquiva' && fez[1] === 'esquiva' ? 0.62 : fez.includes('esquiva') && fez.includes('ataque') ? 0.44 : 0.36);
 
 const fera = (b) => b.effects.find((e) => e.fx === 'fera');
 export const contra = (escolha) => ESCOLHAS.find((e) => VENCE[e] === escolha);
@@ -89,12 +92,16 @@ export function passoDoDuelo(state, inputs) {
     state.events.push({ type: 'dueloTroca', slot: d.ponto, fez: [...d.fez], placar: [...d.placar] });
     return true;
   }
+  if (!d.pegou && d.t >= quandoPega(d.fez, d.ponto) * DUELO.mostra) {
+    d.pegou = true;
+    state.events.push({ type: 'dueloPancada', slot: d.ponto, fez: [...d.fez] });
+  }
   if (d.t < DUELO.mostra) return true;
   if (d.troca >= DUELO.trocas || Math.max(...d.placar) > DUELO.trocas / 2) acabar(state, d); else trocar(d);
   return true;
 }
 
-function trocar(d) { Object.assign(d, { etapa: 'escolhe', t: 0, escolhas: [null, null], antes: [true, true], ponto: null }); }
+function trocar(d) { Object.assign(d, { etapa: 'escolhe', t: 0, escolhas: [null, null], antes: [true, true], ponto: null, pegou: false }); }
 
 function acabar(state, d) {
   const [p, q] = d.placar;

@@ -4,6 +4,7 @@ import { BufferAttribute, BufferGeometry, Color, DoubleSide, Mesh, MeshBasicMate
 import { alturaDoPiso, FORMA_ARENA, MM } from '../content/arenas-3d.js';
 import { DUELO } from '../sim/duelo.js';
 import { SUPREMA } from '../sim/suprema.js';
+import { encenar, lugarNaCena } from './coreografia.js';
 import { GOLPES_DA_FERA, poseDoGolpe } from './golpe-da-fera.js';
 
 const NO_DUELO = 0.84; // m: how tall each one is in the duel
@@ -41,9 +42,14 @@ export class FerasSolidas {
     this.duelo = vai(this.duelo, d);
     this.suprema = vai(this.suprema, luta && state.suprema);
     if (d) this.meio = { x: d.x * MM, z: d.y * MM };
+    this.tempo = (this.tempo ?? 0) + dt;
+    this.soco = Math.max(0, (this.soco ?? 0) - dt * 3.2);
     const S = luta ? state.suprema : null;
     this.marcar(S, dt);
   }
+
+  // The lens jumps ahead on the contact and comes back.
+  socar(forca) { if (!this.reduzido) this.soco = forca; }
 
   // Where the blow will fall: a ring of the size of the hit, and another one that closes on it until the moment.
   marcar(S) {
@@ -85,36 +91,29 @@ export class FerasSolidas {
     const s = i ? 1 : -1;
     const [ux, uz] = [Math.cos(this.eixo), -Math.sin(this.eixo)]; // from the middle to the second one
     const lista = GOLPES_DA_FERA[e.nome ?? fera] ?? ['bote'];
-    const faz = d.etapa === 'mostra' ? d.fez[i] : null;
-    const perde = d.etapa === 'mostra' && d.ponto === 1 - i;
-    const k = d.etapa === 'mostra' ? Math.min(1, d.t / DUELO.mostra) : 0;
-    let perto = 0;
-    let lado = 0;
-    let pose = poseDoGolpe('soco', 0);
-    let tipo = null;
-    if (faz === 'ataque' || (faz === 'defesa' && d.ponto === i)) { // the defence holds, then answers
-      const kk = faz === 'ataque' ? k : suave((k - 0.25) / 0.75);
-      if (d.troca !== e.trocaVista) { e.trocaVista = d.troca; e.vez = (e.vez ?? i) + 1; }
-      tipo = lista[e.vez % lista.length];
-      pose = poseDoGolpe(tipo, kk);
-      perto = Math.max(-0.1, pose.avanca) * 0.42;
-      e.kDuelo = kk;
-    }
-    if (faz === 'esquiva') { lado = Math.sin(Math.PI * k) * 0.42; perto = 0.4 * Math.sin(Math.PI * k) * Number(d.ponto === i); }
-    const leva = perde ? suave((k - 0.32) / 0.12) * (1 - suave((k - 0.7) / 0.3)) : 0;
-    if (perde && k > 0.32 && k < 0.45) e.apanha = 1;
+    const cena = d.etapa === 'mostra' ? encenar(d.fez, d.ponto, d.t / DUELO.mostra) : null;
+    const eu = cena?.[i];
+    if (cena && d.troca !== e.trocaVista) { e.trocaVista = d.troca; e.vez = (e.vez ?? i) + 1; }
+    const tipo = eu?.golpe > 0 && eu.golpe < 1 ? lista[(e.vez ?? 0) % lista.length] : null;
+    const pose = poseDoGolpe(tipo ?? 'soco', tipo ? eu.golpe : 0);
     const entra = d.etapa === 'entra' ? 1 - suave(d.t / DUELO.entra) : 0;
-    const corpo = Math.max(AFASTA, Math.min(0.72, 0.16 + ((e.f.focinho ?? 0) * NO_DUELO) / (e.f.porte ?? altura))); // the muzzles meet, and do not cross
-    const longe = corpo + 0.35 * entra - perto + 0.28 * leva;
-    const x = this.meio.x + s * ux * longe + uz * lado * s;
-    const z = this.meio.z + s * uz * longe - ux * lado * s;
-    this.pousar(grupo, x, piso(x, z) + this.altura + pose.sobe + 0.06 * leva, z, Math.atan2(-s * ux, -s * uz) + pose.gira, pose.inclina - 0.3 * leva, dt);
+    const corpoDe = (f) => Math.max(AFASTA, Math.min(0.72, 0.16 + ((f?.focinho ?? 0) * NO_DUELO) / (f?.porte ?? altura))); // the muzzles meet, and do not cross
+    const onde = (j, f, g) => lugarNaCena(cena, j, [corpoDe(f) + 0.35 * entra, corpoDe(g) + 0.35 * entra], this.eixo).map((v, n) => v + (n ? this.meio.z : this.meio.x));
+    const [x, z] = onde(i, e.f, this.donos?.[1 - i]);
+    const [ox, oz] = onde(1 - i, this.donos?.[1 - i], e.f);
+    const segue = eu?.segue ?? 1;
+    const olho = Math.atan2(-s * ux, -s * uz);
+    const giro = olho + volta(Math.atan2(ox - x, oz - z) - olho) * segue;
+    const treme = this.reduzido ? 0 : (eu?.treme ?? 0) * 0.012 * Math.sin(this.tempo * 71 + i * 2);
+    this.pousar(grupo, x + treme * ux, piso(x, z) + this.altura + pose.sobe + 0.2 * (eu?.cai ?? 0), z + treme * uz, giro + pose.gira, pose.inclina - 1.1 * (eu?.cai ?? 0), dt, 26);
     grupo.scale.setScalar(NO_DUELO / (e.f.porte ?? altura));
-    e.guarda = (e.guarda ?? 0) + (Number(faz === 'defesa' || d.etapa === 'escolhe') * (faz ? 1 : 0.35) - (e.guarda ?? 0)) * (1 - Math.exp(-12 * dt));
-    e.apanha = Math.max(0, (e.apanha ?? 0) - dt * 2.2);
-    e.fase = (e.fase ?? 0) + dt * (4 + 6 * Math.max(entra, Math.abs(lado)));
-    const anda = Math.max(entra > 0.05 ? 0.8 : 0, faz === 'esquiva' ? 0.9 : 0);
-    return { rugido: d.etapa === 'entra' ? suave(d.t / 0.3) : Math.max(0, 0.7 * pose.avanca), golpe: tipo, k: tipo ? e.kDuelo : 0, mao: e.vez % 2 ? 1 : -1, voa: pose.abre, guarda: e.guarda, apanha: e.apanha, corre: anda * 0.6, passo: anda, fase: e.fase, olha: 0 };
+    e.guarda = (e.guarda ?? 0) + ((eu ? eu.guarda : d.etapa === 'escolhe' ? 0.35 : 0) - (e.guarda ?? 0)) * (1 - Math.exp(-14 * dt));
+    e.apanha = eu?.apanha ?? Math.max(0, (e.apanha ?? 0) - dt * 2.2);
+    const corre = Math.min(1, Math.abs((eu?.arco ?? 0) - (e.arcoAntes ?? 0)) / Math.max(1e-3, dt) / 2.5);
+    e.arcoAntes = eu?.arco ?? 0;
+    e.anda = (e.anda ?? 0) + (Math.max(entra > 0.05 ? 0.8 : 0, corre, 0.7 * (eu?.treme ?? 0)) - (e.anda ?? 0)) * (1 - Math.exp(-14 * dt));
+    e.fase = (e.fase ?? 0) + dt * (4 + 8 * e.anda);
+    return { rugido: d.etapa === 'entra' ? suave(d.t / 0.3) : Math.max(0, 0.7 * pose.avanca, 0.8 * (eu?.treme ?? 0)), golpe: tipo, k: tipo ? eu.golpe : 0, mao: e.vez % 2 ? 1 : -1, voa: pose.abre, guarda: e.guarda, apanha: e.apanha, corre: e.anda * 0.6, passo: e.anda, fase: e.fase, olha: 0 };
   }
 
   naSuprema(S, e, dt) {
@@ -137,8 +136,8 @@ export class FerasSolidas {
     return { rugido: Math.max(ruge, 0.8 * pose.avanca, 0), golpe: k ? tipo : null, k, mao: (e.vez ?? 0) % 2 ? 1 : -1, voa: Math.max(desce, salto * 3, pose.abre), guarda: 0, apanha: e.apanha, corre: e.corre, passo: e.corre, fase: e.fase, olha: 0 };
   }
 
-  pousar(grupo, x, y, z, giro, inclina, dt) {
-    const k = this.reduzido ? 1 : 1 - Math.exp(-16 * dt);
+  pousar(grupo, x, y, z, giro, inclina, dt, firme = 16) {
+    const k = this.reduzido ? 1 : 1 - Math.exp(-firme * dt);
     grupo.rotation.order = 'YXZ';
     grupo.position.lerp(new Vector3(x, y, z), k);
     grupo.rotation.y += volta(giro - grupo.rotation.y) * k;
@@ -152,7 +151,7 @@ export class FerasSolidas {
       const [nx, nz] = [Math.sin(this.eixo), Math.cos(this.eixo)]; // from this side the beast of the player 1 is always on the left, as its name
       camera.position.lerp(new Vector3(this.meio.x + nx * 2, this.altura + 0.66, this.meio.z + nz * 2), w);
       olhar.lerp(new Vector3(this.meio.x, this.altura + 0.3, this.meio.z), w); // a little low: the panel of the choice is under them
-      q.fov += (45 - q.fov) * w;
+      q.fov += (45 - 5 * (this.soco ?? 0) ** 2 - q.fov) * w;
     }
     const S = state.suprema;
     if (S) this.alvo = { x: S.x * MM, z: S.y * MM };

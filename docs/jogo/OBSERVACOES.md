@@ -746,7 +746,7 @@ Total: 26 investidas e 9 manjadas. Eram 32 e 16 na rodada 7, e 30 e 17 na rodada
 | O-93 | alta | estratégia | O ringue ou acaba no instante em que fecha, ou dura 3 s sem ninguém acertar | 14 ringues: 6 decididos em menos de 0,5 s, 7 sem dono | A pancada que fecha o muro não decide. Dar 0,5 s para as duas se armarem, e as CPUs se atacarem enquanto ele estiver de pé | **feita** (D-211) e conferida: 22 de 23 ringues com dono, nenhum em menos de meio segundo |
 | O-94 | alta | estratégia | Continuam os vazios: cerca de 50 a 60 s dos primeiros 80 s sem lance forte | 40 (63 s), 42 (58 s, um deles de 8,4 s) | Depois de 5 s sem lance forte, uma CPU ataca e a outra responde, fora da zona também. Continua a O-89 | feita (D-212), a conferir |
 | O-95 | alta | visual | Na chegada da fera, a parede da arena enche a tela e ninguém vê beys nem fera | 39 (relógio 412): 2,5 s, no estadio-bega | A câmera da chegada precisa testar a parede da arena, como faz com a pedra, e subir se ela tapar | **feita** e conferida: na 47, a chegada no estadio-bega mostra arena, fera e bladers |
-| O-96 | média | visual | O vulcão da Gaia Dragoon não apareceu; só pó e colunas marrons quase transparentes | 39 (392 e 391), estadio-bega; na 41 (383) está perfeito | Ver se ele nasce fora do quadro conforme o lado de quem golpeia. Pôr sempre do lado oposto à câmera aberta | reproduzida sem defeito às 5h40: com as duas feras em campo o vulcão ficou 3 s inteiro, até a fusão enorme tomar o lugar. A reconferir |
+| O-96 | média | visual | O vulcão da Gaia Dragoon não apareceu; só pó e colunas marrons quase transparentes | 39 (392 e 391), estadio-bega; na 41 (383) está perfeito | Ver se ele nasce fora do quadro conforme o lado de quem golpeia. Pôr sempre do lado oposto à câmera aberta | **feita** e conferida: nos 4 golpes da 49 a forma ficou cheia por 4 s (foto em 279). Com as duas feras, a fusão a apaga depois de 3,4 s: O-103 |
 | O-97 | média | visual | A faixa "RINGUE!" aparece com o círculo fora do quadro ou apagado, e a arena quase não escurece | 41 (438); brilho caiu 2% e 6% na 42, 4% na 41 | Câmera com o círculo inteiro no quadro no primeiro meio segundo. Escurecer só o lado de fora do muro, com força | **feita** e conferida: o brilho cai 31% em média ao fechar o ringue, contra 17% |
 
 ### Para exagerar
@@ -817,11 +817,11 @@ O conserto encurta cada vazio, mas cria mais deles e a soma não muda. Uma causa
 
 | Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| O-98 | alta | visual | Com as duas feras e o ambiente no ar, as beys somem numa névoa clara | 44 (381), 46 (351), 43 (331) | Névoa e feras quase transparentes em volta das duas beys, e contorno na cor do jogador sempre por cima | feita, a conferir: furo na névoa e anel por cima |
-| O-99 | alta | erro | A luz do sol fica negativa quando as quedas se somam: chega a -0,3 | 45 (troca de fase e reta final), 46 (relógio perto de 402); `luz` em `src/render/batalha-3d.js` | Não deixar `luz` descer de uns 0,12. O escuro da reta final é bonito; só não pode passar de zero | feita: a luz tem piso de 0,14 |
-| O-100 | alta | estratégia | Os vazios ficam mais curtos, mas a soma não cai | 55 s contra 54 s em 24 partidas | Baixar a espera para 1,2 a 1,5 s; não deixar as duas respirarem ou andarem ao mesmo tempo; e o toque fraco virar disputa ou faísca forte em vez de nada. Continua a O-94 | feita em parte (D-212): espera de 1,5 s, com a régua do vazio em 5 s; o toque fraco não vira disputa |
-| O-101 | média | visual | A última chance abre no meio de fera ou golpe principal, e ninguém percebe | 43 (331), 44 (339) | Esperar a tela limpa, como a troca de fase já faz, e pôr um sinal grande preso à bey: feixe dourado que encolhe em 8 s | feita, a conferir |
-| O-102 | média | visual | O começo da rodada decisiva parece uma rodada comum, e o relógio do ambiente não se lê | 45 (479); 44 (354 e 337) | Rodada decisiva: apagar as luzes antes do lançamento e acender só a arena. Relógio: anel escuro por baixo, e o rosto do dono em miniatura na ponta | feita: a rodada decisiva abre no escuro, e o relógio do ambiente foi para o painel do dono (D-214) |
+| O-98 | alta | visual | Com as duas feras e o ambiente no ar, as beys somem numa névoa clara | 44 (381), 46 (351), 43 (331) | Névoa e feras quase transparentes em volta das duas beys, e contorno na cor do jogador sempre por cima | **feita** e conferida: os anéis se leem com as duas feras (50, relógio 382). No choque ainda somem |
+| O-99 | alta | erro | A luz do sol fica negativa quando as quedas se somam: chega a -0,3 | 45 (troca de fase e reta final), 46 (relógio perto de 402); `luz` em `src/render/batalha-3d.js` | Não deixar `luz` descer de uns 0,12. O escuro da reta final é bonito; só não pode passar de zero | feita, a conferir: não medi a luz nesta rodada |
+| O-100 | alta | estratégia | Os vazios ficam mais curtos, mas a soma não cai | 55 s contra 54 s em 24 partidas | Baixar a espera para 1,2 a 1,5 s; não deixar as duas respirarem ou andarem ao mesmo tempo; e o toque fraco virar disputa ou faísca forte em vez de nada. Continua a O-94 | **feita** (D-212) e conferida: vazios acima de 5 s, de 5 para 3 por partida, sem grudar |
+| O-101 | média | visual | A última chance abre no meio de fera ou golpe principal, e ninguém percebe | 43 (331), 44 (339) | Esperar a tela limpa, como a troca de fase já faz, e pôr um sinal grande preso à bey: feixe dourado que encolhe em 8 s | **feita** e conferida: faixa e feixe dourado se leem na hora (51, relógio 326). A duração virou a O-104 |
+| O-102 | média | visual | O começo da rodada decisiva parece uma rodada comum, e o relógio do ambiente não se lê | 45 (479); 44 (354 e 337) | Rodada decisiva: apagar as luzes antes do lançamento e acender só a arena. Relógio: anel escuro por baixo, e o rosto do dono em miniatura na ponta | em parte: o painel "Arena de Brooklyn" já diz de quem é a arena (51, relógio 396). Rodada decisiva no escuro, a conferir |
 
 ### Para exagerar
 
@@ -833,3 +833,74 @@ O conserto encurta cada vazio, mas cria mais deles e a soma não muda. Uma causa
 - O fim do ringue, cheio na cor de quem venceu.
 - A chegada da fera no estadio-bega.
 - A reta final quase preta da 45.
+
+## Rodada de observação 11 (2026-12-27, 5h38 às 5h58)
+
+Foco: ritmo depois da D-212, leitura das beys, última chance (O-101) e movimento das feras. `auto=1`, nível 4, tudo natural.
+
+| Partida | Quem | Arena | Visto |
+| --- | --- | --- | --- |
+| 48 | Brooklyn × Bryan | torres-da-china | Rodada 1, 137 s: Brooklyn jogado para fora |
+| 49 | Daichi × Tala | estadio-bega | Rodada 1, 210 s: Tala parou |
+| 50 | Ray × Robert | parque-lago-cachoeira | Partida inteira: Robert, 2 a 0 |
+| 51 | Brooklyn × Max | terraco-blade-sharks | 182 s da rodada 1 |
+
+Os movimentos novos das feras (D-213) entraram às 5h45, entre a 49 e a 50. O aviso "Issues" no canto das fotos vem dos meus medidores, não do jogo.
+
+### Ritmo, nos primeiros 80 s
+
+| Partida | Lances fortes | Vazios acima de 5 s | Maior | Respiros de 1 a 3 s | Tempo encostadas |
+| --- | --- | --- | --- | --- | --- |
+| 48 | 32 | 4 (25 s) | 7,7 s | 7 | 4% |
+| 49 | 40 | 3 (16 s) | 5,4 s | 12 | 4% |
+| 50, só 55 s | 22 | 4 (26 s) | 8,4 s | 3 | 2% |
+| 51 | 57 | 1 (5 s) | 5,1 s | 25 | 12% |
+
+Na rodada 10 eram 5 vazios acima de 5 s por partida, com 33 s somados. Agora são 3, com 18 s.
+
+### Respostas
+
+1. **Ritmo:** melhorou, e há respiro. Não está apressada: a 51, a mais cheia, foi a melhor de ver. As beys não grudam: o maior tempo encostadas foi de 2 s. A 50, de duas beys de ataque, ainda começa vazia.
+2. **As beys se leem com as duas feras em campo?** Sim, na maior parte: nota 7. O anel na cor do jogador fica por cima da névoa (50, relógio 382). Somem no instante do choque, dentro da luz das duas feras (50, relógio 385).
+3. **A última chance se percebe?** Agora sim: nota 9 na 51 (326), com faixa, texto para os dois lados e feixe dourado na bey certa. Na 50 (358) ela abriu junto com a reta final e com as duas feras em campo; vi a faixa, mas não o feixe, e 2 s depois entrou o vídeo do outro.
+4. **Nota da partida inteira como espetáculo (50): 7,5.** Para subir 1 ponto falta surpresa. Foram 9 golpes principais, e todos seguiram a mesma ordem: vídeo, forma grande por 3,4 s, fusão enorme. Na rodada 1 vinha um a cada 15 s, quase no relógio.
+5. **Fera com movimentos mais pobres: Zeus.** Parado, só a asa vive: pernas, cauda e pescoço quase não saem do lugar (51, relógio 396 e 367). Depois dele, o rugido das aves, da Draciel e dos dois dragões, em que a cabeça mal se mexe.
+
+### Movimento das 11 feras
+
+Contas feitas com o código das 5h53, sem tela. "Parada" é quanto cada parte anda por segundo, em % da altura da fera. "Rugido" é quanto a cabeça sai do lugar, também em % da altura. O Galeon dá números altos demais em tudo, e desconfio da altura dele na conta.
+
+| Fera | Pernas | Pescoço | Cauda | Asa | Rugido |
+| --- | --- | --- | --- | --- | --- |
+| Zeus | 1 | 4 | 3 | 24 | 55 |
+| Draciel | 0 | 7 | 9 | não tem | 14 |
+| Dragoon | 3 | 8 | 19 | não tem | 7 |
+| Gaia Dragoon | 2 | 7 | 6 | 32 | 9 |
+| Griffolyon | 1 | 7 | 16 | 39 | 12 |
+| Dranzer | 6 | 9 | 11 | 45 | 8 |
+| Black Dranzer | 6 | 10 | 11 | 52 | 8 |
+| Falborg | 7 | 11 | 7 | 60 | 11 |
+| Driger | 2 | 14 | 18 | 12 | 33 |
+| Wolborg | 2 | 20 | 18 | 15 | 46 |
+| Galeon | 6 | 30 | 49 | não tem | 75 |
+
+### Demandas
+
+| Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
+| --- | --- | --- | --- | --- | --- | --- |
+| O-103 | alta | estratégia | Com as duas feras em campo, todo golpe principal vira fusão enorme 3,4 s depois, sempre igual | 50: 9 de 9, com exatos 203 ticks de diferença; na rodada 1, um golpe a cada 15 s | Fusão enorme só uma vez por rodada, no segundo golpe. Nos outros, a forma grande vive até o fim, ou a outra fera responde e a quebra | aberta |
+| O-104 | alta | erro | A última chance pode ficar aberta por quase um minuto: o relógio dela para em cada golpe principal e fusão | 50, rodada 2: abriu no tick 15749 e só acabou no 18907, 52 s depois; `src/sim/virada.js` | Pôr um limite total de uns 15 s, ou descontar metade enquanto a tela não está limpa | aberta |
+| O-105 | média | estratégia | Quem apanha pode passar a rodada inteira sem chamar a fera | 49: Tala, 210 s, nenhuma; 51: Max, 182 s, nenhuma. Na 48, Brooklyn ficou uns 54 s com a barra cheia | Encher a barra também ao apanhar e ao defender, para a fera vir ao menos uma vez até uns 120 s. E a CPU de resistência não guardar a barra cheia por mais de 10 s | aberta |
+| O-106 | média | visual | Com as duas feras em campo, a câmera baixa mostra só patas; as cabeças ficam fora do quadro | 50 (385 e 358), 51 (367) | De vez em quando, afastar e baixar a câmera até as duas cabeças caberem, abaixo do placar | aberta |
+| O-107 | média | visual | Zeus quase parado da cintura para baixo, e rugido fraco em 7 das 11 feras | Tabela acima; 51 (396 e 367) | Zeus: trocar o peso entre as patas, cauda chicoteando, pescoço virando para o oponente. Aves, Draciel e dragões: pescoço recolhe e se lança para a frente, com o peito junto | aberta |
+
+### Para exagerar
+
+**A fera ferida.** Depois de levar um golpe principal, a fera fica marcada até o fim da rodada: uma asa caída, mancando, o brilho falhando. Na última chance do blader, ela se levanta de uma vez e ruge com a tela inteira tremendo. Assim cada golpe deixa história, e a virada tem rosto.
+
+### O que funcionou
+
+- O feixe dourado da última chance.
+- O painel com o dono da arena e o nome do ambiente.
+- A tela do Zeus na 51 (396): asas abertas, piso escuro e raios. É o melhor quadro de fera em campo até agora.
+- O vulcão da Gaia Dragoon, de volta no estadio-bega.

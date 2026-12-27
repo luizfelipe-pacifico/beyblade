@@ -394,15 +394,16 @@ export class Batalha3D extends Arena3D {
         this.efeitos.brasas(pos(e.slot), 0.08, '#ffd83a', 24);
         this.torcer(e.slot);
         return undefined;
-      case 'dueloTroca':
+      case 'dueloPancada':
       case 'dueloFim':
       case 'supremaBate': {
         const p = e.type === 'supremaBate' ? no : this.pes[0].pos.clone().add(this.pes[1].pos).multiplyScalar(0.5).setY(this.altura + 0.45);
         const cor = e.slot === null ? '#ffffff' : PODERES[feraDaBey(this.personagens[e.slot].bey)]?.cor ?? '#ffffff';
-        this.efeitos.impacto(p, e.type === 'dueloTroca' ? 1 : 1.3, cor);
+        this.efeitos.impacto(p, e.type === 'dueloPancada' ? 1 : 1.3, cor);
         this.efeitos.onda(p, cor);
         this.efeitos.brasas(p, 0.08, cor, 18);
-        if (!this.movimentoReduzido) this.abalo = Math.max(this.abalo, e.type === 'dueloTroca' ? 0.6 : 0.9);
+        if (!this.movimentoReduzido) this.abalo = Math.max(this.abalo, e.type === 'dueloPancada' ? 0.6 : 0.9);
+        if (e.type === 'dueloPancada') this.solidas?.socar(e.slot !== null || e.fez.includes('ataque') ? 1 : 0.5);
         return undefined;
       }
       case 'supremaSente':
@@ -842,6 +843,7 @@ export class Batalha3D extends Arena3D {
 
   moverFeras(state, dt) {
     this.solidas ??= new FerasSolidas(this.scene, this.altura, this.movimentoReduzido);
+    this.solidas.donos = this.feras.map((e) => e?.f);
     this.solidas.passar(state, dt);
     state.beys.forEach((b, i) => {
       const e = this.feras[i];

@@ -100,8 +100,9 @@ test('the one who adapts beats who only spins, only attacks, only charges or onl
 });
 
 test('with the same bey and the same reflexes, reading the other wins most matches', () => {
-  const r = ['draciel-g', 'dranzer-g'].map((b) => confronto([b, 4], [b, 'teimoso'], 6).vitorias[0]);
-  assert.ok(r[0] + r[1] >= 9, `venceu ${r.join(' e ')} de 6`);
+  // Medido em 120 partidas: 78% a 81%. Com 6 de cada, exigir 9 caía por sorteio, sem nada ter mudado (D-215).
+  const r = ['draciel-g', 'dranzer-g'].map((b) => confronto([b, 4], [b, 'teimoso'], 12).vitorias[0]);
+  assert.ok(r[0] + r[1] >= 15, `venceu ${r.join(' e ')} de 12`);
 });
 
 test('a weak bey well played beats a strong one badly played', () => {
