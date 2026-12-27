@@ -1064,7 +1064,7 @@ O código mudou no meio: a 61 rodou com a D-222, a 62 já com a D-223, a 63 e a 
 
 | Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| O-118 | Alta | Câmera | Nas torres-da-china, o duelo inteiro pode ser filmado de dentro da pedra: tela marrom, sem feras | 63, tick 7142 a 7354, 8 fotos; 15 de 48 direções com pedra a uns 2 m | O duelo usa a linha das beys e não procura lado livre. `livreAte` nunca devolve menos de 1,9 m, então a lente continua dentro da rocha. Girar a linha do duelo até um lado livre antes de as feras entrarem, com teste para as 48 direções em todas as arenas | **feita** (D-229) |
+| O-118 | Alta | Câmera | Nas torres-da-china, o duelo inteiro pode ser filmado de dentro da pedra: tela marrom, sem feras | 63, tick 7142 a 7354, 8 fotos; 15 de 48 direções com pedra a uns 2 m | O duelo usa a linha das beys e não procura lado livre. `livreAte` nunca devolve menos de 1,9 m, então a lente continua dentro da rocha. Girar a linha do duelo até um lado livre antes de as feras entrarem, com teste para as 48 direções em todas as arenas | **feita** (D-229) Conferida na rodada 16: no duelo da partida 69, nas torres, as duas feras inteiras nas 24 fotos, nenhuma dentro da rocha. |
 | O-119 | Média | Câmera | No golpe principal, a câmera sai da tomada aberta e volta para ela em menos de 1 s, por causa da fusão enorme | 61, ticks 6392, 6553, 6594 e 6721: 4 saltos em 5,5 s; 64, saltos em 5180 e 5338 com fusão em 5176 | Se uma fusão enorme começar durante a tomada aberta ou até 1 s depois, ficar nela até a fusão acabar | **feita** (D-229). Conferida na 68: nas 3 vezes em que a fusão enorme veio até 4 s depois do golpe, a câmera ficou na tomada aberta |
 | O-120 | Média | Câmera | No tudo ou nada, a lente chega perto e a cabeça do Galeon sai por cima quando ele salta | 63, terceira troca do segundo duelo, 4 de 8 fotos. Um caso só | Aproximar só durante a escolha e abrir de novo no salto, ou olhar mais para cima com feras altas | **feita** (D-230). Conferida na 68: as duas feras cabem no quadro nos dois tudo ou nada |
 | O-121 | Média | Visual | Na tomada aberta, a fera clara ou da cor do próprio golpe some, mesmo três vezes maior | Falborg na 61 (ticks 5015 e 7339); Gaia Dragoon na 64 (5972 e 8465), atrás do vulcão | Menos transparência e contorno escuro só nesse plano, e a fera na frente do efeito | **feita** (D-230), conferida na tela com Falborg e Gaia Dragoon. Wolborg também ficou claro (67). Griffolyon rosa ainda se perde entre as próprias penas (68, tick 14948) |
@@ -1141,10 +1141,10 @@ Nada na tela. Só a barra e o placar das simulações acima.
 
 | Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| O-123 | Alta | Erro visual | A garra verde do Driger rasga a tela no golpe da Dragoon, e o corte da Falborg no golpe da Wolborg | 8 de 8 golpes em que a arena mudou de fera, na 65 (ticks 6608, 8428, 15846, 18086) e na 67 (8199, 14008, 16662, 24748). No 18086 foi na câmera da luta, por cima das beys | `marca` só é limpa em outro momento da partida. O vídeo do especial tira o desenho da tela e, quando acaba, ele volta e a animação toca de novo. Limpar `marca` quando ela terminar (1,7 s; geada, 2,8 s) e quando o vídeo começar | **feita** (D-234) |
-| O-124 | Alta | Ritmo | A rodada decisiva gasta as cenas cedo e depois esvazia; a mesma fusão se repete | 68: 65 s sem cena grande na rodada 3 e 7 fusões iguais na partida. Sem tela: maior vazio de 34, 50 e 60 s nas rodadas 1, 2 e 3 | Na decisiva, guardar a fusão enorme para a reta final, uma só, e abrir com o duelo. Nas outras, no máximo uma fusão enorme por rodada | **feita** (D-234) |
-| O-125 | Média | Leitura | "Rodada decisiva!" e "As feras acordaram!" somem antes de dar para ler | 0,39 s na decisiva da 68; 0,33 s na 67; 1,18 s na rodada 2 da 68. O previsto é 1,5 a 1,6 s | "Choque!" e "No vazio!" escrevem por cima. Proteger esse aviso como já se faz com a reta final, ou mostrá-lo antes do Go Shoot | **feita** (D-234): 2,3 s na tela |
-| O-126 | Média | Câmera | Quando a câmera volta da fusão, um braço da hélice passa na frente da lente e cobre a luta | 65 (tick 6063) e 67 (7720). Na 67 (16891) a fusão nasceu sem tomada aberta e a coluna ficou sobre as beys | Sumir com a hélice antes de a câmera descer, ou encolher perto da lente, como os galhos do Galeon | feita (D-234), falta conferir na tela |
+| O-123 | Alta | Erro visual | A garra verde do Driger rasga a tela no golpe da Dragoon, e o corte da Falborg no golpe da Wolborg | 8 de 8 golpes em que a arena mudou de fera, na 65 (ticks 6608, 8428, 15846, 18086) e na 67 (8199, 14008, 16662, 24748). No 18086 foi na câmera da luta, por cima das beys | `marca` só é limpa em outro momento da partida. O vídeo do especial tira o desenho da tela e, quando acaba, ele volta e a animação toca de novo. Limpar `marca` quando ela terminar (1,7 s; geada, 2,8 s) e quando o vídeo começar | **feita** (D-234) Rodada 16: a marca da garra do Driger saiu duas vezes na partida 70, sem cor trocada aparente. |
+| O-124 | Alta | Ritmo | A rodada decisiva gasta as cenas cedo e depois esvazia; a mesma fusão se repete | 68: 65 s sem cena grande na rodada 3 e 7 fusões iguais na partida. Sem tela: maior vazio de 34, 50 e 60 s nas rodadas 1, 2 e 3 | Na decisiva, guardar a fusão enorme para a reta final, uma só, e abrir com o duelo. Nas outras, no máximo uma fusão enorme por rodada | **feita** (D-234) Rodada 16: sem tela o maior vazio da decisiva caiu de 60 para 39 s; na única decisiva vista na tela, a rodada acabou antes da reta final (O-131). |
+| O-125 | Média | Leitura | "Rodada decisiva!" e "As feras acordaram!" somem antes de dar para ler | 0,39 s na decisiva da 68; 0,33 s na 67; 1,18 s na rodada 2 da 68. O previsto é 1,5 a 1,6 s | "Choque!" e "No vazio!" escrevem por cima. Proteger esse aviso como já se faz com a reta final, ou mostrá-lo antes do Go Shoot | **feita** (D-234): 2,3 s na tela Conferida na rodada 16: os avisos ficaram de 2,17 a 2,28 s nas três partidas (antes 0,33 a 1,18 s). |
+| O-126 | Média | Câmera | Quando a câmera volta da fusão, um braço da hélice passa na frente da lente e cobre a luta | 65 (tick 6063) e 67 (7720). Na 67 (16891) a fusão nasceu sem tomada aberta e a coluna ficou sobre as beys | Sumir com a hélice antes de a câmera descer, ou encolher perto da lente, como os galhos do Galeon | feita (D-234), falta conferir na tela Conferida na rodada 16 em duas fusões enormes (partidas 69 e 70): na volta da câmera nenhum braço da hélice tapou a lente. |
 | O-127 | Baixa | Robustez | Um erro no desenho congela a partida para sempre, sem aviso | Primeira tentativa da 65: `fusaoAVista is not defined`, às 10h07, com o código salvo pela metade. A tela parou no relógio 407 | O erro em si já não existe. Falta o laço da batalha aguentar um quadro com falha: registrar, pular o quadro e seguir | feita (D-234) |
 
 ### Também vi
@@ -1163,3 +1163,55 @@ Nada na tela. Só a barra e o placar das simulações acima.
 - Falborg de asas abertas na tomada aberta, agora bem visível (67, relógio 422).
 - Zeus × Griffolyon no tudo ou nada (68, relógio 425).
 - Cinco tornados-cobra em volta do funil (65).
+
+## Rodada de observação 16 (2026-12-27, 10h55 às 11h20)
+
+**Nota de espetáculo: 8,3** (rodada 15: 8,5). A decisiva ficou melhor montada, mas uma rodada teve 74 s sem nada grande e a queda do cenário quase não se vê.
+
+| Partida | Quem | Arena | Visto |
+|---|---|---|---|
+| 69 | Brooklyn 2 × 0 Robert | torres-da-china | Dois duelos, duas quedas de rocha; as duas rodadas acabaram fora da arena |
+| 70 | Tyson 0 × 2 Ray | prato-de-gelo-final | Rodada 1 de só 54 s, fora da arena; um duelo e uma queda de cristal na rodada 2 |
+| 71 | Brooklyn 2 × 1 Robert | lago-baikal | Três rodadas (a decisiva natural), três duelos, duas quedas de bloco de gelo |
+
+### Visto na tela, natural
+
+- **Decisiva (partida 71):** fera 12 s, duelo 43 s, duelo ganho e supremo no mesmo segundo 48, "esquentou" 68 s, golpes 71 e 84 s, fim aos 104 s por saída da arena, com 61% e 51% de giro. Não cansou, mas **não houve reta final, fusão enorme nem último suspiro**. O fim foi uma saída normal, não um clímax. É uma amostra só.
+- **Hélice (O-126):** boa nas duas fusões olhadas em fotos.
+- **Queda do cenário (D-233):** seis duelos, cinco quedas; o terceiro duelo do lago-baikal não derrubou nada. A tomada **não atrapalhou**: as duas beys ficaram no quadro em 95% a 99% do tempo em quatro das quedas e em 61% na do cristal, e cada bey perdeu no máximo 2,6% de giro. Mas a peça caindo quase não se percebe (O-129).
+- **Câmera das torres no duelo (D-229):** boa, 24 fotos do primeiro duelo.
+- **Anel, dica e frase (D-231, D-232):** o anel se lê na areia e no gelo. A dica apareceu em "Olho de furacão" (Tyson) e "Eclipse" (Brooklyn). A frase do fim ficou cerca de 2 s em todas as rodadas em que foi medida e disse o motivo certo.
+
+### Medido sem tela
+
+60 rodadas de cada tipo, CPU nível 4, as mesmas sementes de antes da D-234 (outras mudanças entraram no meio).
+
+| Rodada | Duração | 1º golpe / fusão enorme / duelo / supremo | Maior vazio | Antes |
+|---|---|---|---|---|
+| 1 | 192 s | 73 / 106 / 106 / 119 s | 40 s | 34 s |
+| 2 | 188 s | 49 / 67 / 69 / 75 s | 51 s | 50 s |
+| Decisiva | 173 s | 26 / 125 / 34 / 47 s | 39 s | 60 s |
+
+Na decisiva, 57 de 60 chegam à reta final, 50 têm a fusão enorme (10 não têm) e 15 têm o último suspiro.
+
+**Forçado por mim:** nada nesta rodada.
+
+### Demandas
+
+| Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
+|---|---|---|---|---|---|---|
+| O-128 | Alta | Ritmo | Depois do último show, a rodada já decidida se arrasta até uma bey parar | Partida 71, rodada 2: fusão aos 107 s e fim aos 181 s, 74 s sem nada grande, com Brooklyn de 11% a 0 e Robert de 55% a 38%. Partida 70, rodada 2: do golpe aos 105 s ao fim, perto de 138 s, também nada | Com uma bey abaixo de 12% e 30 pontos atrás, quem ganha tenta o golpe de misericórdia (ou o giro baixo gasta mais rápido) para fechar em até 25 s | **feita** (D-238) |
+| O-129 | Média | Visual | A peça do cenário cai e quase ninguém vê | Fotos das cinco quedas: raios do Zeus ou da tempestade do Driger na frente em todas as olhadas; não dá para apontar a peça tombando | Durante a tomada, apagar raios e colunas e pôr poeira, estrondo e pedaços no chão quando a peça bate | parcial (D-238): tela limpa e mais poeira; nas torres, parte da coluna ainda cai atrás das vizinhas |
+| O-130 | Média | Ritmo | O fim do duelo e o show seguinte saem juntos e um engole o outro | Dois de seis duelos: golpe principal no mesmo segundo (partida 69, 68 s) e supremo no mesmo segundo (partida 71, 48 s) | Segurar golpe principal e supremo por uns 2 s depois do fim do duelo | **feita** (D-238) |
+| O-131 | Média | Clímax | A decisiva pode acabar sem fusão enorme nem reta final | Partida 71 (fim aos 104 s) e 10 de 60 sem tela | Soltar a fusão guardada também por tempo, por exemplo aos 85 s, se a reta final não veio | Aberta |
+| O-132 | Baixa | Visual | Nas torres, a cachoeira tomba junto com a rocha, como uma placa de vidro | Partida 69, primeira queda | A água some ou vira respingo quando a rocha dela cai | **feita** (D-238) |
+
+### Para exagerar
+
+**A arena guarda a guerra.** Na decisiva, a última peça a cair é a maior do lugar e cai para o lado do prato: a sombra cobre a arena, o chão pula, as duas beys sobem juntas no ar e voltam se batendo. Uma vez por partida, só no duelo da decisiva.
+
+### O que funcionou
+
+- O duelo cedo na decisiva: ela começa quente.
+- "As feras acordaram!" e "Rodada decisiva!" agora dão tempo de ler.
+- A frase do motivo: em toda rodada deu para entender por que acabou.

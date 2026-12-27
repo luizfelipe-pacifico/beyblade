@@ -87,6 +87,7 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ✅ Quem perde o duelo das feras derruba uma peça do cenário, que fica no chão (D-233)
 - ✅ Uma fusão enorme por rodada, e a decisiva guarda a dela para a reta final (D-234)
 - ✅ Último suspiro: a arena apaga quando as duas estão quase parando na decisiva (D-235)
+- ✅ Rodada já decidida acaba logo, e o duelo respira antes da próxima cena (D-238)
 - ✅ Anel do jogador visível em qualquer piso e dica da técnica da fera no painel (D-231)
 - ✅ Fera quase sólida e maior no próprio golpe principal (D-230)
 - ✅ Duelo sempre com a câmera em lado livre e golpe principal sem vaivém de câmera (D-229)

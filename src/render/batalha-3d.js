@@ -745,7 +745,8 @@ export class Batalha3D extends Arena3D {
     this.quedas ??= new CenarioQueCai(this.arena);
     for (const p of this.quedas.mover(dt, this.movimentoReduzido)) { // it hits the ground: dust, a shake and the sound of it
       const onde = p.pe.clone().add(p.dir.clone().multiplyScalar(p.alto * 0.55)).setY(p.pe.y + 0.15);
-      this.efeitos.brasas(onde, 0.35 * p.alto, '#cfc4b0', 30);
+      for (const [f, cor, n] of [[0.35, '#cfc4b0', 40], [0.2, '#8f836c', 30], [0.5, '#fff4dc', 20]]) this.efeitos.brasas(onde, f * p.alto, cor, n);
+      this.efeitos.onda(onde, '#e8dcc0');
       if (!this.movimentoReduzido) this.abalo = Math.max(this.abalo, Math.min(0.8, 0.25 * p.alto));
       this.livres = undefined; // the lens may have more room now
       this.aoCair?.(p.alto);
@@ -760,7 +761,7 @@ export class Batalha3D extends Arena3D {
     this.entradas?.forEach((e, i) => e?.mover(this.pes[i].pos, this.camera, dt));
     if (this.monstro.forca > 0.3 && !this.movimentoReduzido) this.abalo = Math.max(this.abalo, 0.45 * this.monstro.forca);
     // The duel is of the beasts: columns, whirls and powers wait outside the picture (O-114).
-    const limpo = (this.solidas?.duelo ?? 0) > 0.25;
+    const limpo = (this.solidas?.duelo ?? 0) > 0.25 || (this.quedas.caindo[0]?.t < 1.6 && !this.semTomadas); // and while the scenery falls (O-129)
     for (const x of [this.poderes, this.reacoes, this.arsenal, this.mistura, this.golpes]) x.grupo.visible = !limpo;
     if (limpo) for (const x of [this.monstro, this.monstro.assinatura, ...(this.entradas ?? [])]) if (x) x.grupo.visible = false;
     this.bladers.forEach((b, i) => this.monstro.arrastar(b, i, this.movimentoReduzido));

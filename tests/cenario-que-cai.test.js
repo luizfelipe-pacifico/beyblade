@@ -63,6 +63,11 @@ test('with a shot of its own, the tall one is chosen even out of the picture, bu
   const muro = new Mesh(new BoxGeometry(0.1, 5, 5).translate(1.9, 1, 0));
   outra.q.arena.add(muro); muro.updateMatrixWorld();
   assert.ok(outra.q.derrubar(camera, [], tomada).centro.x < 0, 'a alta está atrás do muro');
+  const meia = cena();
+  const tapa = new Mesh(new BoxGeometry(0.1, 5, 1.4).translate(1.9, 1, 0.95));
+  meia.q.arena.add(tapa); tapa.updateMatrixWorld();
+  const caiu = meia.q.derrubar(camera, [], tomada);
+  assert.ok(caiu.centro.x > 0 && caiu.dir.z < 0, 'cai para o lado sem muro');
 });
 
 test('the fall starts slow, speeds up and settles', () => {

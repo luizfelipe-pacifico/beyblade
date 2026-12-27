@@ -10,7 +10,7 @@ export const DUELO = {
   roda: 210, gira: 1.1, junta: 5, // as beys giram uma em volta da outra no meio, longe das patas: mm, rad/s, 1/s
   jeito: 0.3, parado: 0.45, igual: 0.05, // vantagem do tipo no empate; o que perde quem não escolheu; diferença que ainda é empate
   tudo: 1.4, // em 1 a 1, a troca que decide dá mais tempo para escolher e não empata (D-223)
-  medo: 0.02, calma: 3, // giro que as duas perdem por repetir a mesma defesa ou esquiva (O-116); s sem fusão enorme depois do fim (O-115)
+  medo: 0.02, respira: 2, calma: 3, // giro que as duas perdem por repetir a mesma defesa ou esquiva (O-116); s sem fusão enorme depois do fim (O-115)
   tempo: 18, giro: 0.035, empurra: 1150, sobe: 900, tomba: 0.5, empate: 480, alivio: 0.6,
 };
 export const ESCOLHAS = ['ataque', 'defesa', 'esquiva'];

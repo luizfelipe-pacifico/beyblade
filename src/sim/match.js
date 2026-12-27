@@ -16,7 +16,7 @@ import { feraDaBey } from '../content/especiais.js';
 import { QUEDA, custoDaQueda } from './tecnicas-fera.js';
 import { POSTURA, donaDoCentro, montar, passoDaPostura, pegaBorracha, pelasCostas, quicar, tropecar } from './postura.js';
 import { comecarDisputa, passoDaDisputa, podeDisputar } from './disputa.js';
-import { comecarDuelo, passoDoDuelo, podeDuelar } from './duelo.js';
+import { comecarDuelo, DUELO, passoDoDuelo, podeDuelar } from './duelo.js';
 import { passoDaZona, ZONA } from './zona.js';
 import { acordarFeras, danoDaFase, passarVirada } from './virada.js';
 import { passoDaSuprema, prontaParaSuprema, soltarSuprema } from './suprema.js';
@@ -400,7 +400,8 @@ function handleCommands(state, inputs) {
     // L1 + R1 juntos: com a barra cheia, a fera bit sai; de novo, com ela fora, é o ataque especial (D-136).
     // Tocar só um deles: pulo ou esquiva.
     const lr = Boolean(h.jump && h.dodge);
-    if (lr && !prev.comboLR) {
+    // Quem ganhou o duelo respira antes da próxima cena grande (O-130); segurado, sai assim que puder.
+    if (lr && !prev.comboLR && !(state.calma > DUELO.calma - DUELO.respira)) {
       prev.comboLR = true;
       if (prontaParaSuprema(state, b)) soltarSuprema(state, b);
       else if (!feraAtiva(b)) {

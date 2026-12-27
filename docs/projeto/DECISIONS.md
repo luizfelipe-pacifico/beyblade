@@ -15,6 +15,14 @@ Formato:
 
 ---
 
+## D-238: rodada decidida acaba logo, e o duelo respira
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário)
+- Contexto: uma bey já derrotada levou 74 s para parar (O-128), e o golpe seguinte saía no mesmo segundo do fim do duelo (O-130).
+- Decisão: na reta final, quem já gastou a última chance, tem menos de 15% de giro e está 25 pontos atrás perde 0,5 ponto de giro por segundo a mais. Depois do duelo, a fera, o golpe principal e o supremo por L1 + R1 esperam 2 s; com o comando segurado, saem assim que podem.
+- Também: durante a queda do cenário, raios e colunas somem e a poeira aumenta (O-129), e a pedra que segura a cachoeira não cai (O-132).
+- Consequências: `DECIDIDA` em `virada.js` e `DUELO.respira`, com testes. Em 180 rodadas simuladas, as que passavam de 25 s já decididas caíram de 8 para 2, e a mais longa, de 45 para 29 s.
+
 ## D-237: o furacão gigante pega na metade de dentro da arena
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário; ajusta a D-176)

@@ -69,6 +69,7 @@ export class CenarioQueCai {
       if (longe > QUEDA.longe || alto < QUEDA.alto[0] || alto > QUEDA.alto[1] || largo < QUEDA.largo[0] || largo > QUEDA.largo[1] || min[1] > chao + 0.5) continue;
       const junto = partes.filter((y) => y !== x && y.caixa.min[0] > min[0] - 0.12 && y.caixa.max[0] < max[0] + 0.12 && y.caixa.min[2] > min[2] - 0.12 && y.caixa.max[2] < max[2] + 0.12 && y.caixa.min[1] > min[1] - 0.2);
       const borda = 0.42 * Math.min(max[0] - min[0], max[2] - min[2]);
+      if (junto.some((y) => /queda/.test(y.o.name))) continue; // the waterfall came down with its rock, as a pane of glass (O-132)
       this.pecas.push({ nome: x.o.name, partes: [x, ...junto], alto, borda, base: Math.max(chao, min[1]), centro: new Vector3(cx, (min[1] + max[1]) / 2, cz) });
     }
   }
@@ -90,8 +91,9 @@ export class CenarioQueCai {
   }
 
   // Nothing of the scenery stands before it: a rock behind the others fell and nobody saw.
-  aparece(p, lente) {
-    const alvo = p.centro.clone().setY(p.centro.y + 0.2 * p.alto);
+  // With `dir`, half way down: standing it was seen, but it fell behind its neighbour.
+  aparece(p, lente, dir = null) {
+    const alvo = dir ? p.centro.clone().addScaledVector(dir, 0.5 * p.alto).setY(p.base + 0.5 * p.alto) : p.centro.clone().setY(p.centro.y + 0.2 * p.alto);
     const longe = lente.distanceTo(alvo);
     const raio = new Raycaster(lente.clone(), alvo.sub(lente).normalize(), 0.05, longe);
     const bate = raio.intersectObject(this.arena, true).find((x) => x.object.visible);
@@ -125,7 +127,7 @@ export class CenarioQueCai {
       }
       if (tomada && evitar.some((o) => this.naFrente(o, lente, p, dir))) custo += 2; // a blader would cover the fall
       const nota = custo - 0.8 * Math.min(2.5, p.alto) - 0.4 * livre;
-      if (nota >= melhor[0] || !this.aparece(p, lente)) continue;
+      if (nota >= melhor[0] || !this.aparece(p, lente) || (tomada && !this.aparece(p, lente, dir))) continue;
       melhor = [nota, p, dir];
     }
     const [, p, dir] = melhor;

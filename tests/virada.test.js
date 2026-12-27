@@ -171,3 +171,20 @@ test('the last breath: once, in the deciding round, with both almost stopped, an
   assert.ok(passo(1, true).includes('suspiroFim'));
   assert.ok(!passo(600).includes('suspiro'), 'uma vez');
 });
+
+// Regressão (O-128): 74 s sem nada grande, com uma das beys morrendo aos poucos.
+test('a round already decided ends sooner, but never before the last chance is spent', () => {
+  const gastou = (x) => { const s = luta(); Object.assign(s, { fase: 2 }); s.beys.forEach((b) => { b.effects = []; }); Object.assign(s.beys[0], { spin: 0.1, virou: true, virada: 0, ...x }); s.beys[1].spin = 0.6; const a = s.beys[0].spin; for (let i = 0; i < 60; i++) { s.events = []; passarVirada(s, false); } return a - s.beys[0].spin; };
+  assert.ok(gastou({}) > 0.004);
+  assert.ok(gastou({ virada: 8 }) < 1e-6 && gastou({ spin: 0.3 }) < 1e-6);
+});
+
+// Regressão (O-130): o golpe principal saía no mesmo segundo do fim do duelo.
+test('after a duel the winner breathes two seconds before the next big scene, and a held command comes out then', () => {
+  const s = luta();
+  s.beys[0].special = 1;
+  s.calma = 3;
+  let em = null;
+  for (let i = 0; i < 3 / DT && em === null; i++) { stepMatch(s, [{ ...NEUTRAL_INPUT, held: { jump: true, dodge: true } }]); if (s.events.some((e) => e.type === 'fera' && e.slot === 0)) em = i * DT; }
+  assert.ok(em > 1.8 && em < 2.3, `saiu em ${em}`);
+});

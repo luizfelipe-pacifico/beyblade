@@ -19,6 +19,8 @@ export function acordarFeras(state) {
   const barra = DESPERTA.barra[historiaDa(state)];
   for (const b of state.beys) b.special = Math.max(b.special, barra);
 }
+// Rodada decidida (O-128): na reta final, quem já gastou a última chance e está muito atrás para mais depressa. Eram até 74 s sem nada.
+export const DECIDIDA = { giro: 0.15, atras: 0.25, gasta: 0.005 }; // giro por s a mais
 // Último suspiro (D-235): na decisiva, com as duas no fim do giro, o lugar apaga até a próxima batida. Uma vez, e só imagem e som:
 // nenhum número da luta muda.
 export const SUSPIRO = { giro: 0.15, minimo: 0.7, dura: 6 };
@@ -70,6 +72,7 @@ export function passarVirada(state, reta) {
       state.events.push({ type: 'viradaAbre', slot: i, segundos: VIRADA.dura });
       return;
     }
+    if (b.virou && !(b.virada > 0) && !state.duelo && state.fase >= 2 && b.spin < DECIDIDA.giro && o.spin - b.spin > DECIDIDA.atras) b.spin -= DECIDIDA.gasta * DT;
     if (!(b.virada > 0)) return;
     if (state.events.some((e) => (e.type === 'leitura' || e.type === 'punicao' || e.type === 'critical') && e.slot === i)) {
       b.virada = 0;
