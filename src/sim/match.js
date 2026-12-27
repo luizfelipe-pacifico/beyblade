@@ -17,6 +17,7 @@ import { QUEDA, custoDaQueda } from './tecnicas-fera.js';
 import { POSTURA, donaDoCentro, montar, passoDaPostura, pegaBorracha, pelasCostas, quicar, tropecar } from './postura.js';
 import { comecarDisputa, passoDaDisputa, podeDisputar } from './disputa.js';
 import { comecarDuelo, passoDoDuelo, podeDuelar } from './duelo.js';
+import { passoDaZona, ZONA } from './zona.js';
 import { danoDaFase, passarVirada } from './virada.js';
 import { passoDaSuprema, prontaParaSuprema, soltarSuprema } from './suprema.js';
 import { LAUNCH, createLaunch, stepChoice } from './launch.js';
@@ -170,6 +171,7 @@ export function createMatch({ beys, seed = 1, treino = false, regras = {}, parti
   const state = {
     tick: 0,
     rng: seed >>> 0,
+    seed: seed >>> 0,
     treino,
     regras: { ...REGRAS, ...regras },
     partida: { ...PARTIDA, ...partida },
@@ -218,7 +220,7 @@ function startRound(state) {
   state.launch = [0, 1].map((slot) => createLaunch({ pronto: state.treino && slot === 1 }));
   state.countdown = null;
   Object.assign(state, { fusao: null, fusaoEspera: 0, tocando: 0, nevoa: [], pecas: [], elo: null, ambiente: null, misturas: [], misturaEspera: 0 });
-  Object.assign(state, { fase: 0, duelo: null, dueloEspera: 0, suprema: null });
+  Object.assign(state, { fase: 0, faseEspera: 0, zona: null, zonaEspera: ZONA.primeira, zonas: 0, duelo: null, dueloEspera: 0, suprema: null });
   state.disputa = null;
   state.disputaEspera = 8; // a rodada precisa esquentar antes da primeira disputa (D-154)
   state.phase = 'launch';
@@ -270,6 +272,7 @@ export function stepMatch(state, inputs = [NEUTRAL_INPUT, NEUTRAL_INPUT]) {
       passoDasReacoes(state); // os dois poderes se encontram (D-157)
       simulate(state, inputs, true);
       passoDaSuprema(state, inputs); // a fera de corpo inteiro (D-205); depois dos choques, para ver os golpes deste tick
+      passoDaZona(state); // o círculo que vale o dobro, antes das feras (D-209)
       passarVirada(state, naReta(state)); // fases da luta e a última chance de quem está atrás (D-206)
       aplicarPartida(state, giro);
       if (state.treino) treinar(state);

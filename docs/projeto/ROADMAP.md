@@ -85,6 +85,7 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ✅ Feras com esqueleto e gestos próprios, duelo das feras e modo supremo sem o efeito de espírito (D-203 a D-205)
 - ✅ Fases da luta, última chance e vídeos do especial com salto (D-206)
 - ✅ Cada golpe principal com a forma do anime (D-207)
+- ✅ Zona de choque nos primeiros 80 s, antes das feras (D-209)
 - 🔜 Ataques especiais como no anime, na ordem de `docs/referencias/ATAQUES_NO_ANIME.md` (D-180); a pesquisa está pronta
 - ⏳ Elementos que reagem entre si e com as beys (D-157)
 - ✅ Telas com os elementos padrão dos jogos de Bakuten: olhos na contagem, anel, placa de título, locutor, triângulo de tipos e vencedor na oval (D-146)

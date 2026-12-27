@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DT } from '../src/sim/constants.js';
+import { golpesDe, usarGolpe } from '../src/sim/golpes.js';
 import { createMatch, NEUTRAL_INPUT, stepMatch } from '../src/sim/match.js';
-import { danoDaFase, FASES, passarVirada, VIRADA } from '../src/sim/virada.js';
+import { AVISO_DA_FASE, danoDaFase, FASES, passarVirada, VIRADA } from '../src/sim/virada.js';
 
 const attrs = { ataque: 6, defesa: 6, stamina: 6, velocidade: 6, peso: 6, equilibrio: 6, resistencia_knockout: 6 };
 const bey = (over = {}) => ({ slug: 't', nome: 'T', tipo: 'balance', rotacao: 'direita', atributos: attrs, medidas: { diametro_mm: 46, peso_g: 38 }, ponta: 'semi-flat', ...over });
@@ -54,4 +55,21 @@ test('each round starts cold again', () => {
   assert.equal(s.round, 2);
   assert.equal(s.fase, 0);
   assert.ok(!s.beys[0].virou);
+});
+
+// Regressão (O-83): a fase virava 0,05 s antes do vídeo do golpe principal, e ninguém via.
+test('the phase waits for a clear screen, and no main attack covers its notice', () => {
+  const s = luta(0.5, 0.9);
+  s.beys[1].effects.push({ t: 5, fx: 'furia' });
+  assert.ok(!passo(s).some((e) => e.type === 'esquentou'), 'espera o golpe principal');
+  s.beys[1].effects.length = 0;
+  assert.ok(passo(s).some((e) => e.type === 'esquentou'));
+  assert.equal(s.faseEspera, AVISO_DA_FASE);
+  const [b, o] = s.beys;
+  b.special = 1;
+  b.effects.push({ t: 40, fx: 'fera' });
+  const principal = golpesDe(s, b).findIndex((g) => g.papel === 'principal');
+  assert.equal(usarGolpe(s, b, o, principal), false);
+  for (let t = 0; t < AVISO_DA_FASE + 0.1; t += DT) passo(s);
+  assert.equal(s.faseEspera, 0);
 });

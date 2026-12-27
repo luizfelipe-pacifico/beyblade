@@ -97,7 +97,7 @@ export function impedimento(b, g) {
 export function usarGolpe(state, b, o, i, comando = false, move = null) {
   const g = golpesDe(state, b)[i];
   if (!g) return false;
-  const motivo = state.suprema && g.papel === 'principal' ? 'ocupada' : impedimento(b, g);
+  const motivo = g.papel === 'principal' && (state.suprema || (state.faseEspera > 0 && feraEmCampo(b))) ? 'ocupada' : impedimento(b, g);
   if (motivo) {
     state.events.push({ type: 'golpeNegado', slot: b.slot, motivo, nome: g.nome });
     return false;

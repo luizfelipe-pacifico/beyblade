@@ -120,6 +120,7 @@ test('L1 + R1 held together fire the bit-beast only with a full meter', () => {
   assert.ok(s.events.some((e) => e.type === 'fera' && e.slot === 0));
   assert.ok(a.special < 0.1, 'gasta a barra');
   // De novo, com a fera fora: o ataque especial do tipo (o de resistência recupera giro).
+  s.faseEspera = 0; // o giro baixo virou a fase, e o golpe principal espera o aviso (D-209)
   stepMatch(s, [NEUTRAL_INPUT, NEUTRAL_INPUT]);
   stepMatch(s, [hold({ jump: true, dodge: true }), NEUTRAL_INPUT]);
   assert.ok(s.events.some((e) => e.type === 'special' && e.slot === 0));

@@ -199,7 +199,23 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
     decidir(t, `andar-${jeito}`, rendeu[jeito] === undefined ? 'mudar de movimento' : `rendeu ${(100 * rendeu[jeito]).toFixed(1)}% de giro`);
     intencao = 'andar';
   }
-  function andar(eu, ele, dist, acelerar) {
+  // A zona de choque (D-209): vai se tem fôlego para bater; se a outra já está dentro, chega batendo. Quem lê pouco ignora mais.
+  let zonaVista = 0;
+  let querZona = false;
+  function irParaZona(eu, ele, Z) {
+    if (zonaVista !== Z.n) { zonaVista = Z.n; querZona = rnd() < 0.5 + 0.5 * n.leitura; }
+    if (!querZona || eu.cansada || eu.folego < 0.22 || eu.exposta > 0) return null;
+    const d = Math.hypot(Z.x - eu.x, Z.y - eu.y);
+    const outraDentro = Math.hypot(Z.x - ele.x, Z.y - ele.y) < Z.r * 1.2;
+    if (outraDentro && Z.acesa) { const p = encontro(eu, ele); return frame({ attack: eu.dashCd <= 0 && eu.attackCharge < 0.3 }, norm(p.x - eu.x, p.y - eu.y)); }
+    // Quem vive de correr não larga a volta para plantar no círculo: perderia o embalo. Só o atravessa.
+    if (CASA[eu.tipo] !== 'centro' && d > Z.r * 1.7) return null;
+    if (d > Z.r * 0.6) return frame({}, norm(Z.x - eu.x - eu.vx * 0.15, Z.y - eu.y - eu.vy * 0.15));
+    return CASA[eu.tipo] === 'centro' ? frame({}, norm(-(Z.y - eu.y) * eu.dir, (Z.x - eu.x) * eu.dir)) : null; // dentro, ronda por ela: parada seria alvo
+  }
+  function andar(eu, ele, dist, acelerar, Z = null) {
+    const vai = Z && irParaZona(eu, ele, Z);
+    if (vai) return vai;
     const r = Math.hypot(eu.x, eu.y) || 1;
     const v = Math.hypot(eu.vx, eu.vy) || 1;
     if (jeito === 'cacar') {
@@ -516,6 +532,10 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
       const solta = eu.attackCharge >= 1 && dist < ALCANCE.ameaca && (soltarNoEstalo ? eu.perfectWindow > 0 : eu.perfectWindow <= 0); // quem não mira o estalo solta depois dele
       return frame({ attack: eu.dashCd <= 0 && !solta, acelera: acelerar }, m);
     }
+    if (state.zona && (intencao === 'embalar' || intencao === 'orbitar' || intencao === 'rondar' || intencao === 'respirar')) {
+      const vai = irParaZona(eu, ele, state.zona);
+      if (vai) return vai;
+    }
     if (intencao === 'embalar') {
       const r = Math.hypot(eu.x, eu.y) || 1;
       const v = Math.hypot(eu.vx, eu.vy) || 1;
@@ -523,7 +543,7 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
       const radial = r < 0.55 * R ? 0.4 : r > 0.75 * R ? -0.6 : 0;
       return frame({ attack: eu.embalo.valor > 0.6 && eu.dashCd <= 0 }, { x: (-eu.y / r) * sentido * 0.7 + (eu.x / r) * radial + (eu.vx / v) * 0.1, y: (eu.x / r) * sentido * 0.7 + (eu.y / r) * radial + (eu.vy / v) * 0.1 });
     }
-    if (intencao === 'andar') return andar(eu, ele, dist, acelerar);
+    if (intencao === 'andar') return andar(eu, ele, dist, acelerar, state.zona);
     if (intencao === 'respirar' && CASA[eu.tipo] === 'centro' && !(eu.solta > 0.8)) return frame({}, norm(-eu.x - eu.vx * 0.12, -eu.y - eu.vy * 0.12)); // respira no centro, onde tem vantagem (D-190)
     if (intencao === 'respirar' && eu.tipo === 'attack') { jeito = 'voltas'; return andar(eu, ele, dist, false); } // a de ataque recua correndo, nunca parada (D-192)
     if (intencao === 'respirar' && dist < ALCANCE.esquiva) return frame({}, { x: -ate.x * 0.7, y: -ate.y * 0.7 });

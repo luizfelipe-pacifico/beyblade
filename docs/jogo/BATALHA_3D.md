@@ -144,6 +144,11 @@ As referências são o trauma ao quadrado e a pausa de 60 a 120 ms ([Godot Camer
 
 - Um plano com o alvo parado no ponto do choque perdia a bey arremessada: ele segue quem levou o golpe.
 
+## Zona de choque e câmera livre de pedra (D-209)
+
+- `zona-3d.js` desenha o círculo no piso curvo: linha branca com fundo escuro, para aparecer em qualquer arena; pisca nos 2 s finais e estoura na cor de quem tomou. A câmera inclui a zona no quadro e abre a lente até ela caber.
+- `livreAte` mede, com raios a partir do centro, até onde a lente vai em cada direção. Começando de fora, o raio nascia dentro da pedra e não a via. `ladoLivre` escolhe para a cena aberta o lado com folga dos dois lados.
+
 ## Falta
 
 - Jogar com dois DualShock 4 de verdade.

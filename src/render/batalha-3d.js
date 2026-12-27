@@ -1,7 +1,7 @@
 // The battle in 3D (D-135): the arena and the bladers of src/render/arena-3d.js, the real beys moved by the simulation, the
 // camera of src/game/camera-batalha.js and the bit beasts as spirits (D-136). It has no loop: the screen calls draw() each frame
 // with the same data of the 2D renderer, and the simulation knows nothing about it.
-import { AdditiveBlending, CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Quaternion, SRGBColorSpace, Sprite, SpriteMaterial, TextureLoader, TorusGeometry, Vector3 } from 'three';
+import { AdditiveBlending, CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Quaternion, Raycaster, SRGBColorSpace, Sprite, SpriteMaterial, TextureLoader, TorusGeometry, Vector3 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { alturaDoPiso, cenario3d, FORMA_ARENA, inclinacaoDoPiso, MM } from '../content/arenas-3d.js';
@@ -26,6 +26,7 @@ import { Arsenal3D, DO_ELEMENTO } from './arsenal-3d.js';
 import { Entrada3D } from './entrada-3d.js';
 import { Mistura3D } from './mistura-3d.js';
 import { Monstro3D } from './monstro-3d.js';
+import { Zona3D } from './zona-3d.js';
 import { Reacoes3D, VISUAL } from './reacoes-3d.js';
 import { DURA, GOLPES_DA_FERA, poseDoGolpe } from './golpe-da-fera.js';
 import { PODERES } from '../content/poderes.js';
@@ -102,6 +103,7 @@ export class Batalha3D extends Arena3D {
     this.reacoes.dispose();
     this.arsenal.dispose();
     this.monstro.dispose();
+    this.zona?.dispose();
     this.mistura.dispose();
     this.soltarEntradas();
     this.corpos = [];
@@ -373,6 +375,11 @@ export class Batalha3D extends Arena3D {
       case 'disputa':
         this.efeitos.impacto(no, 1.1, '#ffffff');
         return this.tomar('disputa', { x: e.x, y: e.y });
+      case 'zonaTomada':
+        this.zona?.tomada(e.slot);
+        this.efeitos.impacto(this.lugar(e.x, e.y), 1, '#ffd83a');
+        this.torcer(e.slot);
+        return undefined;
       case 'esquentou':
       case 'retaFinal':
         this.efeitos.onda(this.lugar(0, 0), e.type === 'retaFinal' ? '#ff5a2a' : '#ffb04a');
@@ -624,6 +631,8 @@ export class Batalha3D extends Arena3D {
     this.arsenal.palco = this.palco;
     this.arsenal.elementos = [this.desDe(0), this.desDe(1)];
     this.arsenal.mover(state, this.pes.map((p) => p.pos), state.beys.map((b) => (b.alto ?? 0) * MM), this.camera, dt);
+    this.zona ??= new Zona3D(this.scene, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
+    this.zona.mover(state, dt);
     this.monstro.mover(state, this.arsenal.elementos, this.camera, dt, this.movimentoReduzido);
     this.entradas?.forEach((e, i) => e?.mover(this.pes[i].pos, this.camera, dt));
     if (this.monstro.forca > 0.3 && !this.movimentoReduzido) this.abalo = Math.max(this.abalo, 0.45 * this.monstro.forca);
@@ -910,6 +919,8 @@ export class Batalha3D extends Arena3D {
     const naLuta = state.phase !== 'launch' && state.beys.every((x) => x.state !== 'out');
     if (naLuta) { // half way between the two as the lens sees them: near the wall, the middle of the floor left the closest one out
       const meio = this.pes.reduce((m, p, i) => m.add(p.pos.clone().setY(p.pos.y + 0.01 + this.meiaFera(i)).sub(de).normalize()), new Vector3());
+      const Z = this.focoDaZona(state, dt);
+      if (Z) meio.add(Z.clone().sub(de).normalize().multiplyScalar(this.vejaZona)); // the circle in dispute is a third thing to watch (D-209)
       if (!this.cam.perseguir) meio.x = 0; // two players: up is the same for both, all the time
       if (meio.lengthSq() > 0.05) this.olhar.copy(de).addScaledVector(meio.normalize(), 1);
     }
@@ -918,8 +929,10 @@ export class Batalha3D extends Arena3D {
       const [p, o] = this.bladers.length === 2 ? this.bladers.map((x) => x.casa?.p ?? x.modelo.position) : [{ x: -1, z: 0 }, { x: 1, z: 0 }];
       const eixo = Math.atan2(o.x - p.x, o.z - p.z) + Math.PI / 2;
       const lado = Math.cos(Math.atan2(de.x, de.z) - eixo) < 0 ? Math.PI : 0;
-      const az = eixo + lado + 0.12 * this.monstro.filme;
-      camera.position.lerp(new Vector3(Math.sin(az) * 5.4, this.altura + 0.55, Math.cos(az) * 5.4), cena);
+      if (this.azCena === undefined || cena < 0.05) this.azCena = this.ladoLivre(eixo + lado);
+      const az = this.azCena + 0.05 * Math.min(6, this.monstro.filme);
+      const longe = this.livreAte(az, 5.4); // from higher: the rim hid the beys with the fight going on (O-85)
+      camera.position.lerp(new Vector3(Math.sin(az) * longe, this.altura + 1.6, Math.cos(az) * longe), cena);
       this.olhar.lerp(new Vector3(0, this.altura + 1.15, 0), cena);
       q.fov += (58 - q.fov) * cena;
     }
@@ -928,7 +941,7 @@ export class Batalha3D extends Arena3D {
       const e = this.entradas[vem];
       const { pos } = this.pes[vem];
       const az = Math.atan2(de.x - pos.x, de.z - pos.z) + 0.25 * e.t;
-      camera.position.lerp(new Vector3(pos.x + Math.sin(az) * 4.4, this.altura + 0.5, pos.z + Math.cos(az) * 4.4), e.cena);
+      camera.position.lerp(new Vector3(pos.x + Math.sin(az) * this.livreAte(az, 4.4), this.altura + 0.5, pos.z + Math.cos(az) * this.livreAte(az, 4.4)), e.cena);
       this.olhar.lerp(new Vector3(pos.x, this.altura + 1.5, pos.z), e.cena);
       q.fov += (62 - q.fov) * e.cena;
     }
@@ -948,7 +961,6 @@ export class Batalha3D extends Arena3D {
       const longe = FORMA_ARENA.raio + 1.05;
       camera.position.set(Math.sin(a) * longe, this.altura + 0.42, Math.cos(a) * longe);
       this.olhar.copy(p);
-      camera.near = 0.03;
       camera.fov = q.fov = 44 - 26 * suave(this.caindo / 0.5); // closes on the bey as it falls
       camera.lookAt(p);
       camera.updateMatrixWorld();
@@ -960,9 +972,10 @@ export class Batalha3D extends Arena3D {
     const b0 = state.beys[0];
     const lateral = this.cam.perseguir && naLuta && !this.movimentoReduzido ? (b0.vx * Math.cos(this.cam.azimute) + b0.vy * Math.sin(this.cam.azimute)) * MM : 0;
     this.rola = (this.rola ?? 0) + (Math.max(-0.05, Math.min(0.05, lateral * 0.03)) - (this.rola ?? 0)) * (1 - Math.exp(-4 * dt));
-    // Far from the dish the lens may be inside a rock or a tower: what is closer than the bladers is not drawn (O-76).
-    const longe = Math.hypot(camera.position.x, camera.position.z) - 2.3;
-    camera.near = longe > 0 ? Math.min(2, 0.03 + longe) : 0.03;
+    // Far from the dish the lens may be inside a rock or a tower: it stops before it (O-76, O-81).
+    const fora = Math.hypot(camera.position.x, camera.position.z);
+    const ateOnde = fora > 1.9 ? this.livreAte(Math.atan2(camera.position.x, camera.position.z), fora) : fora;
+    if (ateOnde < fora) { camera.position.x *= ateOnde / fora; camera.position.z *= ateOnde / fora; }
     camera.lookAt(this.olhar);
     camera.rotateZ(virar + this.rola);
     camera.updateMatrixWorld();
@@ -978,10 +991,50 @@ export class Batalha3D extends Arena3D {
         const fundo = Math.max(0.08, -v.z);
         abre = Math.max(abre, Math.abs(v.x) / (fundo * meia * camera.aspect * 0.86), Math.abs(v.y) / (fundo * meia * (0.74 + 0.24 * Math.max(cena, solta))));
       });
+      const z = this.vejaZona > 0 && !cena && !solta && this.lugarZona?.clone().applyMatrix4(camera.matrixWorldInverse);
+      if (z && z.z < -0.1) abre += (Math.max(abre, Math.abs(z.x) / (-z.z * meia * camera.aspect * 0.8), Math.abs(z.y) / (-z.z * meia * 0.74)) - abre) * this.vejaZona;
       q.fov = Math.min(74, (Math.atan(meia * abre) * 360) / Math.PI);
     }
     camera.fov += (q.fov - camera.fov) * (1 - Math.exp(-(q.fov > camera.fov ? 12 : 3) * dt));
     camera.updateProjectionMatrix();
+  }
+
+  // How far the lens can go from the middle in this direction before it enters a rock or a tower (O-81). One ray for each slice, kept.
+  livreAte(az, quer) {
+    const fatia = Math.round((az / (Math.PI * 2)) * 48);
+    this.livres ??= new Map();
+    if (!this.livres.has(fatia)) {
+      const a = (fatia / 48) * Math.PI * 2;
+      const raio = new Raycaster(new Vector3(0, 0, 0), new Vector3(Math.sin(a), 0, Math.cos(a)), 0, 8); // from the middle: started further out it began inside the rock
+      let livre = 8;
+      for (const alto of [0.5, 1, 1.6]) { raio.ray.origin.y = this.altura + alto; const bate = raio.intersectObject(this.arena, true)[0]; if (bate) livre = Math.min(livre, bate.distance - 0.35); }
+      this.livres.set(fatia, Math.max(1.9, livre));
+    }
+    return Math.min(quer, this.livres.get(fatia));
+  }
+
+  // The clear side closest to the one wanted, for a shot that sees the whole arena.
+  ladoLivre(az) {
+    const nota = (x) => Math.min(...[-0.39, -0.26, -0.13, 0, 0.13, 0.26, 0.42, 0.55].map((d) => this.livreAte(x + d, 5.4))); // room on both sides, or a rock covers part of the picture
+    let melhor = [-Infinity, az];
+    for (let i = -5; i <= 5; i++) {
+      for (const x of [az + i * 0.13, az + Math.PI + i * 0.13]) { // the other side is as good: only turning towards a blader costs
+        const n = nota(x) - Math.abs(i) * 0.25;
+        if (n > melhor[0]) melhor = [n, x];
+      }
+    }
+    return melhor[1];
+  }
+
+  // Where the clash zone is, and how much the lens cares about it (0 to 1, eased).
+  focoDaZona(state, dt) {
+    const Z = state.zona;
+    this.vejaZona = Math.max(0, Math.min(1, (this.vejaZona ?? 0) + (Z ? dt / 0.6 : -dt / 0.6)));
+    if (Z) {
+      const [x, z] = [Z.x * MM, Z.y * MM];
+      (this.lugarZona ??= new Vector3()).set(x, this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))), z);
+    }
+    return this.vejaZona > 0 ? this.lugarZona : null;
   }
 
   // The match is over (D-165): who lost, then who won, each one acting from the start, and the panel on the left when it opens.
@@ -990,7 +1043,6 @@ export class Batalha3D extends Arena3D {
     const { camera } = this;
     const v = (this.final ??= { t: 0, painel: 0 });
     v.t += this.dtReal;
-    camera.near = 0.03;
     const plano = planoDoFim(v.t, this.movimentoReduzido);
     const b = this.bladers[plano === 'perdedor' ? 2 - state.winner : state.winner - 1];
     if (v.plano !== plano) {

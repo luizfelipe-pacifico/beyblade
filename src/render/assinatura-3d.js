@@ -101,7 +101,7 @@ const LAYOUTS = {
       const v = (t * (1.1 + 0.6 * sorte(i)) + sorte(i, 2)) % 1;
       const [s, f] = [(v - 0.5) * 6.5, (sorte(i, 3) - 0.72) * 2.6]; // across the screen, and more of them at the back
       const [cx, cz] = [Math.cos(az), Math.sin(az)];
-      return { ...raia('luz', az + Math.PI / 2, 0, 0, 0, [0.022, (1.1 + 1.5 * sorte(i, 4)) * k * Math.sin(v * Math.PI), 0.05], i % 3 ? '#e8f9ff' : '#8fd8f5'), x: -cz * s + cx * f, z: cx * s + cz * f, y: 0.45 + 1.9 * sorte(i, 5) - s * 0.42, inclina: Math.PI / 2 + 0.4, centro: true };
+      return { ...raia('luz', az + Math.PI / 2, 0, 0, 0, [0.055, (1.3 + 1.7 * sorte(i, 4)) * k * Math.sin(v * Math.PI), 0.09], ['#ffffff', '#0b2a40', '#8fd8f5'][i % 3]), x: -cz * s + cx * f, z: cx * s + cz * f, y: 0.45 + 1.9 * sorte(i, 5) - s * 0.42, inclina: Math.PI / 2 + 0.4, centro: true };
     });
   },
   // Spiral Lightning: black branches with a magenta edge, like roots in the air.
@@ -134,7 +134,7 @@ const LAYOUTS = {
     });
   },
 };
-export const BURACO = { y: 2.35, r: 0.72 };
+export const BURACO = { y: 1.75, r: 0.8 };
 export const COM_FORMA = Object.keys(LAYOUTS);
 export const pecasDa = (des, t, k, az = 0) => LAYOUTS[des]?.(t, k, az) ?? [];
 

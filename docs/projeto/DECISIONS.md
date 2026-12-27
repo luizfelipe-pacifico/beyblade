@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-209: zona de choque antes das feras
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário)
+- Contexto: o observador mediu (O-82) que os primeiros 80 s são iguais: cerca de 70 investidas por partida, metade "Manjado!", e nada muda na arena até a primeira fera. A conversa com o ChatGPT chegou ao mesmo ponto.
+- Decisão: enquanto nenhuma fera está em campo, um círculo avisa por 2,6 s, fica aceso por 9 s e volta 6 s depois em outro lugar, nunca no centro. A primeira jogada certa ali dentro toma a zona: pancada de quem chegou mais rápido, crítico ou leitura. Quem toma ganha fôlego e 18% da barra da fera, e joga a outra longe; a leitura vale 40% disso, porque já tem o prêmio dela. Só estar no círculo não rende nada. A fase da luta (D-206) espera a tela limpa, e nenhum golpe principal sai por 1,7 s depois dela (O-83). Na cena aberta, a câmera escolhe o lado sem pedra e fica mais alta (O-81, O-85).
+- Consequências: `src/sim/zona.js`, `src/render/zona-3d.js`, `tests/zona.test.js` e a CPU em `src/sim/ai.js`. Entre CPUs de nível 4, cerca de um terço das zonas é tomado, e quem toma mais não vence sempre (10 de 19 rodadas). O equilíbrio das 11 beys fica entre 41% e 59%.
+
 ## D-208: bater em quem não reage funciona, e entre dois vídeos há luta
 
 - Data: 2026-12-27

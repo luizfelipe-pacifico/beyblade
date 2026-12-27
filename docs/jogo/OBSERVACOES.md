@@ -474,12 +474,12 @@ Vistos em quadros parados de 0,8 a 6,8 s, sem som e sem movimento.
 
 | Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| O-73 | alta | estratégia | Dois vídeos seguidos: 14,1 s sem controle, com 0,6 s de luta no meio | 27: golpes nos ticks 5880 e 5916, 6 s depois do supremo | Provável causa: o fim do supremo, em `suprema.js`, dá a mesma espera aos dois. Dar esperas diferentes e exigir pelo menos 10 s de luta entre dois vídeos, de qualquer lado | feita: 8 s de luta entre dois golpes principais com vídeo (D-208) |
+| O-73 | alta | estratégia | Dois vídeos seguidos: 14,1 s sem controle, com 0,6 s de luta no meio | 27: golpes nos ticks 5880 e 5916, 6 s depois do supremo | Provável causa: o fim do supremo, em `suprema.js`, dá a mesma espera aos dois. Dar esperas diferentes e exigir pelo menos 10 s de luta entre dois vídeos, de qualquer lado | **feita** e conferida: em 5 partidas, o menor intervalo entre dois vídeos foi de 13,6 s de luta |
 | O-74 | alta | estratégia | Do primeiro ao último vídeo, um terço do tempo é vídeo: um a cada 15 s de luta | 25 (6 vídeos), 26 (5), 27 (3) | Vídeo inteiro só na primeira vez de cada fera na rodada; depois, versão de 1,5 a 2 s com o golpe. Continua a O-56 | espera o usuário: a D-147 pede o vídeo inteiro, sempre (D-208) |
-| O-75 | alta | erro | Em Dranzer, Black Dranzer, Falborg e Zeus a fera atravessa a lente e o vídeo termina no cenário vazio | Quadros de 6,7 e 6,8 s dos quatro vídeos | Parar a fera com o bico ou a garra na lente e segurar até o clarão, ou adiantar o clarão para 6,6 s | feita: toda fera termina à mesma distância da lente |
-| O-76 | alta | erro | A câmera entra na pedra: a tela fica marrom, sem bey nem fera | torres-da-china: 25 (relógio 319, na última chance) e 28 (478, no supremo) | A câmera não passar das pedras e torres do cenário, ou esconder o que estiver entre ela e a arena | feita: o que está mais perto que os bladers não é desenhado |
-| O-77 | alta | visual | A primeira fase não se percebe, e a segunda só pelo texto | 25 (384), 26 (397), 27 (395) | Um instante marcado: a luz cai por 0,5 s, a borda acende em volta e a plateia levanta. Depois, borda acesa até o fim da rodada | feita: a luz cai por 0,7 s e a borda pega fogo até o fim |
-| O-78 | média | visual | "Última chance!" e "Reta final!" saem embaixo de outro letreiro ou logo antes de um vídeo | 25 (319), 27 (357), 26 (vídeo 0,3 s depois) | Esses dois avisos têm preferência: os outros esperam, e nenhum vídeo começa por 1,7 s | feita: os outros avisos esperam |
+| O-75 | alta | erro | Em Dranzer, Black Dranzer, Falborg e Zeus a fera atravessa a lente e o vídeo termina no cenário vazio | Quadros de 6,7 e 6,8 s dos quatro vídeos | Parar a fera com o bico ou a garra na lente e segurar até o clarão, ou adiantar o clarão para 6,6 s | **feita** e conferida: as 11 terminam com a fera e a cara no quadro |
+| O-76 | alta | erro | A câmera entra na pedra: a tela fica marrom, sem bey nem fera | torres-da-china: 25 (relógio 319, na última chance) e 28 (478, no supremo) | A câmera não passar das pedras e torres do cenário, ou esconder o que estiver entre ela e a arena | não resolvida: quatro casos em duas partidas nas torres-da-china (ver O-81) |
+| O-77 | alta | visual | A primeira fase não se percebe, e a segunda só pelo texto | 25 (384), 26 (397), 27 (395) | Um instante marcado: a luz cai por 0,5 s, a borda acende em volta e a plateia levanta. Depois, borda acesa até o fim da rodada | em parte: o fogo na borda se vê de perto, mas a queda de luz se perde (ver O-83) |
+| O-78 | média | visual | "Última chance!" e "Reta final!" saem embaixo de outro letreiro ou logo antes de um vídeo | 25 (319), 27 (357), 26 (vídeo 0,3 s depois) | Esses dois avisos têm preferência: os outros esperam, e nenhum vídeo começa por 1,7 s | em parte: os letreiros já não se empilham, mas o vídeo ainda corta a "Reta final!" (ver O-83) |
 | O-79 | média | visual | O pulso vermelho da última chance se confunde com o aro vermelho do jogador 1 | Aro do jogador 1 em todas as partidas | Pulso branco e dourado, ou batida de coração também na barra de giro | feita: pulso branco e dourado |
 | O-80 | média | visual | No plano `feras`, blader e placar cobrem as cabeças, e o choque cobre as beys | 25 (356) | Câmera mais baixa e afastada, blader do fundo escondido, cabeças abaixo do placar | aberta |
 
@@ -496,3 +496,110 @@ Vistos em quadros parados de 0,8 a 6,8 s, sem som e sem movimento.
 - A água sem buraco, com Draciel azul de pé nela.
 - O painel do duelo com losangos, sem letras confusas.
 - O texto da última chance, que diz o que fazer.
+
+## Rodada de observação 7 (2026-12-27, 1h26 às 1h50)
+
+Foco: forma de cada golpe principal (D-207), D-208, fases da luta, torres-da-china, vídeos regravados e a luta antes da primeira fera. `auto=1`, nível 4, tudo natural. Só a 29 foi vista até o fim da rodada; as outras parei depois de ver os golpes.
+
+| Partida | Quem | Arena | O que houve |
+| --- | --- | --- | --- |
+| 29 | Robert × Tala | torres-da-china | Tala venceu por saída aos 146 s de luta, com 3 vídeos e 1 duelo |
+| 30 | Daichi × Bryan | praia-de-treino | 5 vídeos, vista até 133 s |
+| 31 | Kai (Black Dranzer) × Lee | bb-shop | 2 vídeos e um supremo, vista até 111 s |
+| 32 | Ray × Max | parque-lago-cachoeira | 4 vídeos e uma última chance, vista até 195 s |
+| 33 | Tyson × Brooklyn | torres-da-china | 4 vídeos e uma última chance, vista até 146 s |
+| 34 | Robert × Kai (Dranzer) | estadio-bega | 2 vídeos, vista até 131 s |
+
+### Medições
+
+| O que | Valor |
+| --- | --- |
+| Investidas nos primeiros 80 s, somando os dois lados | 417 em 6 partidas, cerca de 70 por partida |
+| Investidas que saíram "Manjado!" | 217 de 417 (52%); por partida, de 19% (31) a 66% (32) |
+| Primeiro golpe principal, em segundos de luta | 72 a 99 |
+| Fase 1 e fase 2, em segundos de luta | 79 a 101; 108 a 148 |
+| Luta entre um vídeo e o seguinte | de 13,6 s para cima |
+| As duas beys tapadas pelo cenário ou pela borda da arena, com a luta valendo (partidas 30 a 34) | 240 de 2.905 medições (8%) |
+| Maior trecho com as duas tapadas | 3,0 s, logo depois do vídeo (34) |
+
+### Respostas
+
+1. **A forma diz de quem é o golpe?** Em 9 das 11, sim. Falham Falborg e Zeus. Notas abaixo. Tapar a bey: na câmera aberta que vem depois do vídeo, a borda da arena esconde as beys por 1 a 3 s com a luta valendo, nas cinco partidas medidas. Além disso, as colunas de Dragoon, Griffolyon e Black Dranzer são largas como a arena e cobrem o que está dentro.
+2. **As fases se percebem?** Melhorou. A borda laranja se vê quando a câmera está perto e a borda entra no quadro (29, relógio 370; 33, relógio 340). A queda de luz eu não percebi em nenhuma foto. Nas duas trocas que fotografei na hora (33), a tela mostrava só pedra ou um letreiro com ventania. A fase quase sempre troca junto de um golpe principal: 0,05 s antes do vídeo na 29 e 0,6 s antes na 30.
+3. **Torres-da-china:** a câmera ainda entra na pedra (29, relógio 396 e 372; 33, relógio 379). E algo aparece cortado: na 29, relógio 374, uma placa marrom enorme atravessa a tela.
+4. **Vídeos:** muito melhores, notas abaixo.
+5. **Os primeiros 80 s:** descrição abaixo.
+
+### Forma dos golpes principais
+
+| Fera | Nota | O que se vê | O que falta para parecer o anime |
+| --- | --- | --- | --- |
+| Galeon | 9 | Galhos pretos de borda magenta, únicos no jogo | Céu escurecer mais |
+| Driger | 9 | Feixe branco e verde que fura o céu, com domo | As garras no chão quase não aparecem |
+| Dragoon | 8,5 | Funil azul que abre no alto, com pedras | Fitas de vento saindo da bey antes do funil |
+| Dranzer | 8,5 | Asas de fogo altas, atrás da arena | As nove penas em sol somem na borda; asas de cor chapada, sem chama |
+| Wolborg | 8,5 | Duas alas de cristais e flocos grandes | Os flocos se confundem com estrelas |
+| Gaia Dragoon | 7,5 | Vulcão com lava e lajes | O vulcão é da altura de um blader. Precisa de 2 a 3 vezes isso, e pedras menos redondas |
+| Black Dranzer | 7 | Coluna reta com anel rosa | Sai roxa, não preta. As feras roubadas são pedaços coloridos soltos, não se leem como feras |
+| Draciel | 7 | Parede de água com espuma | Parece um aquário: faixas iguais e espuma em bolas. No anime é uma onda curva e aberta |
+| Griffolyon | 7 | Funil lilás com anéis | De longe é o funil da Dragoon em outra cor; as farpas mal aparecem |
+| Falborg | 4,5 | Riscos finos na diagonal | Somem contra o céu claro. Precisa de lâminas largas e escuras, com corte no chão |
+| Zeus | 4 | Raios e pedras voando para cima | O buraco negro não aparece no quadro. É o que faria o golpe ser dele |
+
+### Vídeos regravados
+
+Vistos em quadros parados de 0,8 a 6,8 s, sem som.
+
+| Fera | Antes | Agora | O que falta |
+| --- | --- | --- | --- |
+| Driger | 8,5 | 9 | Nada urgente: cara e pata juntas na lente |
+| Galeon | 7,5 | 9 | Cabeça cortada no plano dos pés (2,3 s) |
+| Falborg | 6 | 8,5 | Cabeça cortada em 2,3 s |
+| Griffolyon | 8 | 8 | Avançar mais na lente |
+| Dranzer | 6 | 8 | Bico aberto ou garra no golpe |
+| Black Dranzer | 5,5 | 7,5 | Gestos iguais aos da Dranzer |
+| Dragoon | 7,5 | 7,5 | Mãos na frente do focinho; não salta |
+| Gaia Dragoon | 7 | 7,5 | Garra pequena no golpe |
+| Draciel | 7,5 | 7 | Em 6,8 s o braço tapa a cara inteira |
+| Wolborg | 5,5 | 7 | A cara já aparece no fim, mas some no branco do clarão |
+| Zeus | 5 | 7 | Escuro no escuro: a cara se perde, falta luz na borda |
+
+### Os primeiros 80 s, a cada 10 s (partida 29, Robert)
+
+| Segundos | O que ele fez | O que faltou |
+| --- | --- | --- |
+| 0 a 10 | 4 investidas, 1 esmagamento, 1 punição | 7,3 s sem nenhum lance forte |
+| 10 a 20 | 4 investidas (2 manjadas), 1 poder, 1 esquiva, 1 pulo | Nada muda na arena |
+| 20 a 30 | 3 investidas (2 manjadas), 2 esmagamentos, 1 golpe por trás | 6,6 s sem lance forte |
+| 30 a 40 | 6 investidas (3 manjadas), 2 esmagamentos, 1 esquiva | É o trecho mais cheio, e parece igual ao anterior |
+| 40 a 50 | 4 investidas (2 manjadas), 1 esquiva, 1 pulo | Dois vazios de 9 s seguidos |
+| 50 a 60 | 4 investidas (1 manjada), 1 esquiva, 1 pulo | Nenhum poder há 40 s |
+| 60 a 70 | 4 investidas (3 manjadas), 1 esquiva, 1 pulo; cansou | 5,7 s sem lance forte |
+| 70 a 80 | 3 investidas (2 manjadas), 1 esmagamento, chama a fera e solta 5 poderes de uma vez | Tudo o que faltou chega junto |
+
+"Lance forte" é choque, esmagamento, leitura, punição, crítico, esquiva, disputa ou poder que acerta. Nesta partida, os vazios de mais de 3 s somam cerca de 60 dos 80 s. Nas 30 e 34, cerca de 40 s. O giro dos dois cai junto, com até 0,06 de diferença aos 78 s, então ninguém parece estar ganhando.
+
+### Demandas
+
+| Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
+| --- | --- | --- | --- | --- | --- | --- |
+| O-81 | alta | erro | A câmera ainda entra na pedra das torres-da-china, e uma placa cortada atravessa a tela | 29 (396, 374, 372), 33 (379); a pedra tapou as beys por 1 e 1,3 s na 33 | Testar o caminho da lente até as beys e esconder, ou deixar transparente, toda pedra e torre no meio. Só cortar o que está perto não basta | feita (D-209), a conferir |
+| O-82 | alta | estratégia | Primeiros 80 s iguais: investida atrás de investida, metade manjada, e nada muda no lugar | 217 de 417 investidas manjadas; vazios de até 9,3 s (29) | Um acontecimento perto de 25 e de 50 s: a arena reage, um poder fica pronto ou uma disputa é garantida. E a CPU variar depois do primeiro "Manjado!" | em parte: zona de choque (D-209), falta a CPU variar |
+| O-83 | alta | visual | A troca de fase cai em cima do golpe principal e ninguém vê; o vídeo corta a "Reta final!" | 29 (0,05 s antes do vídeo), 30 (0,6 s), 33 (379) | A fase espera a tela limpa: sem vídeo, sem câmera aberta. E nenhum golpe principal por 1,7 s depois dela | feita (D-209), a conferir |
+| O-84 | alta | visual | Zeus sem buraco negro no quadro e Falborg com riscos que somem | 33 (366, 365 e 336), 30 (392) | Zeus: esfera preta grande com aro claro, logo acima da arena, abaixo do placar. Falborg: lâminas largas com contorno escuro e marca no chão | feita (D-209), a conferir |
+| O-85 | alta | visual | Depois do vídeo, a câmera aberta fica baixa e a borda esconde as beys por 1 a 3 s com a luta valendo | 34 (3 s), 32 (2,3 s), 33 (2,3 s), 31 (381) | Subir a câmera até ver o piso, ou segurar a luta parada até ela voltar | feita (D-209), a conferir |
+| O-86 | média | visual | Griffolyon é o funil da Dragoon em lilás, e a coluna da Black Dranzer sai roxa | 34 (380), 31 (379) | Griffolyon: penas enormes girando no lugar da parede do funil. Black Dranzer: coluna preta de verdade e silhuetas das feras nas fitas | aberta |
+| O-87 | baixa | visual | Vulcão da Gaia Dragoon baixo, e água da Draciel com cara de aquário | 30 (407), 32 (317) | Vulcão com 2 a 3 vezes a altura do blader; onda curva, aberta de um lado, com crista irregular | aberta |
+
+### Para exagerar
+
+1. **Zeus apaga o céu.** Tudo escurece, o buraco negro engole a luz da plateia e as pedras das torres se soltam e voam para dentro.
+2. **Falborg corta o cenário.** Cada lâmina deixa um risco no fundo por 1 s, e um pedaço do cenário escorrega como se tivesse sido fatiado.
+3. **Prévia da fera.** Aos 40 s a sombra da fera passa pelo piso e o chip pisca: o jogador sente que ela vem.
+
+### O que funcionou
+
+- Galeon e Driger: dá para saber de quem é em meio segundo.
+- Os vídeos novos: nenhum termina vazio, e a cara aparece no golpe.
+- A espera entre dois vídeos: não houve mais vídeo colado em vídeo.
+- "Última chance!" agora aparece sozinha e se lê.

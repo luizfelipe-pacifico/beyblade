@@ -430,6 +430,16 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           input.rumble(e.slot, 0.7, 0.7, 250);
           mostrar('Engine Gear!', `${elenco[e.slot].bey} inverte o sentido`, 1100);
           break;
+        case 'zonaAvisa':
+          sons.play('contagem', 0.5);
+          break;
+        case 'zonaAcende':
+          sons.play('lancamento', 0.4);
+          break;
+        case 'zonaTomada':
+          sons.play('choqueForte', 1);
+          input.rumble(e.slot, 0.9, 0.6, 260);
+          break;
         case 'esquentou':
           sons.play('lancamento', 0.5);
           vibrar(0.4, 200);

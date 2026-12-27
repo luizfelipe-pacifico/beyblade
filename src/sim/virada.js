@@ -6,6 +6,7 @@ import { DT } from './constants.js';
 export const FASES = { de: [1, 0.66, 0.36], respira: [1, 1.1, 1.3], dano: [1, 1.08, 1.25] }; // de: o giro da mais cansada que abre cada fase
 export const VIRADA = { giro: 0.28, atras: 0.1, dura: 8, devolve: 0.1, tira: 0.03, barra: 0.35 };
 
+export const AVISO_DA_FASE = 1.7; // s sem golpe principal depois da mudança, para o aviso ser lido
 export const danoDaFase = (state) => FASES.dano[state.fase ?? 0];
 export const respiroDaFase = (state) => FASES.respira[state.fase ?? 0];
 
@@ -14,8 +15,12 @@ export function passarVirada(state, reta) {
   if (state.treino || state.phase !== 'battle') return;
   const menor = Math.min(...state.beys.map((b) => b.spin));
   const quer = reta || menor < FASES.de[2] ? 2 : menor < FASES.de[1] ? 1 : 0;
-  if (quer > (state.fase ?? 0)) { // nunca volta: recuperar giro não esfria a luta
-    state.fase = quer;
+  // Espera a tela limpa (O-83): no meio de um golpe principal, duelo ou supremo ninguém vê a virada de fase.
+  state.faseEspera = Math.max(0, (state.faseEspera ?? 0) - DT);
+  const limpa = !state.duelo && !state.suprema && !state.fusao?.enorme && !state.beys.some((b) => b.effects.some((e) => e.fx === 'furia'));
+  if (quer > (state.fase ?? 0) && limpa) {
+    state.faseEspera = AVISO_DA_FASE;
+    state.fase = quer; // nunca volta: recuperar giro não esfria a luta
     state.events.push(quer === 2 ? { type: 'retaFinal' } : { type: 'esquentou' });
   }
   state.beys.forEach((b, i) => {
