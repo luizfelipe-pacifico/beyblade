@@ -23,7 +23,7 @@ import './battle.css';
 import { InputManager } from '@/input/manager';
 import { entregar, guardar } from '@/input/frame';
 import { feraDaBey, nomeDoGolpe, videoDaFera } from '@/content/especiais';
-import { avisoDaEstrategia, costumeDe } from '@/content/leituras';
+import { avisoDaEstrategia, costumeDe, criarFila } from '@/content/leituras';
 import { comandoNaArena } from '@/game/camera-batalha';
 import { criarMemoria, lembrar, porQue } from '@/game/por-que';
 import { ArenaRenderer } from '@/render/arena-renderer';
@@ -169,6 +169,8 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
   const [fala, setFala] = useState(null); // o comentarista (D-248)
   const [marca, setMarca] = useState(null); // garra, corte ou geada na lente (D-228)
   const [leitura, setLeitura] = useState(null); // aviso curto da jogada (D-142)
+  const ocupadaRef = useRef(false); // há um aviso na tela
+  useEffect(() => { ocupadaRef.current = Boolean(anuncio || leitura); }, [anuncio, leitura]);
   const [fixo, setFixo] = useState(null); // golpe deixado à vista pela lista de golpes
   const [especial, setEspecial] = useState(null); // vídeo do ataque especial na tela
   const encerrarRef = useRef(() => {});
@@ -314,6 +316,12 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     let comboTimer = 0;
     let leituraTimer = 0;
     let lembreteAte = 0;
+    const costumes = criarFila();
+    const dizer = (aviso, tom) => {
+      clearTimeout(leituraTimer);
+      setLeitura({ ...aviso, tom, id: ++avisos });
+      leituraTimer = setTimeout(() => setLeitura(null), aviso.ms + (aviso.sub ? 700 : 0));
+    };
 
     let avisos = 0; // dois avisos no mesmo quadro tinham a mesma chave com a hora do relógio
     let falhou = false; // o desenho falhou: avisa uma vez só
@@ -375,17 +383,16 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       ritmo(renderer.evento?.(e, state));
       const aviso = avisoDaEstrategia(e, { nomes: elenco.map((p) => p.nome), humano: (i) => i === 0 || !p2Maquina, sozinho: p2Maquina });
       // Fora do meio da tela, para não cobrir a jogada; os lembretes não se repetem a cada golpe.
-      const lembrete = e.type === 'manjado' || e.type === 'cansou' || e.type === 'costume';
+      const lembrete = e.type === 'manjado' || e.type === 'cansou';
       if (aviso?.antes) {
         soEleAte = performance.now() + aviso.ms + 700;
         clearTimeout(anuncioTimer);
         setAnuncio(null);
       }
-      if (aviso && state.phase === 'battle' && (aviso.antes || performance.now() >= soEleAte) && !(lembrete && performance.now() < lembreteAte)) {
+      if (e.type === 'costume') costumes.por(e.slot, aviso, performance.now());
+      else if (aviso && state.phase === 'battle' && (aviso.antes || performance.now() >= soEleAte) && !(lembrete && performance.now() < lembreteAte)) {
         if (lembrete) lembreteAte = performance.now() + 12000;
-        clearTimeout(leituraTimer);
-        setLeitura({ ...aviso, tom: lembrete ? 'lembrete' : 'jogada', id: ++avisos });
-        leituraTimer = setTimeout(() => setLeitura(null), aviso.ms + (aviso.sub ? 700 : 0));
+        dizer(aviso, lembrete ? 'lembrete' : 'jogada');
       }
       if (e.type === 'leitura' || e.type === 'punicao') {
         input.rumble(e.alvo, 1, 0.8, e.type === 'punicao' ? 320 : 160);
@@ -862,6 +869,9 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         pararGravacao();
         definirPausa(true);
       }
+
+      const costume = costumes.tirar(now, state.phase === 'battle' && !cena && !pausaRef.current && !ocupadaRef.current && now > soEleAte);
+      if (costume) dizer(costume, 'lembrete');
 
       const parar = () => pausaRef.current || cena !== null || !pronto;
       if (parar()) guardados = [null, null];

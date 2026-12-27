@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { avisoDaEstrategia, costumeDe } from '../src/content/leituras.js';
+import { avisoDaEstrategia, costumeDe, criarFila } from '../src/content/leituras.js';
 import { ESTRATEGIA as E } from '../src/sim/constants.js';
 import { registrarAcao, resolverChoque } from '../src/sim/estrategia.js';
 import { anotar, habito, HABITO, situacao } from '../src/sim/habitos.js';
@@ -74,4 +74,36 @@ test('what was learned goes on to the next round', () => {
   for (let i = 0; i < 60 * 30 && s.round === 1; i++) stepMatch(s);
   assert.equal(s.round, 2);
   assert.equal(habito(s, 1, 'borda'), 'pisao');
+});
+
+// "Leu o padrão!" and "Blefe!" came in the same tick as "Aparou!", which covered them: nobody ever saw them.
+test('the notice of a read says when it was the habit or a bluff', () => {
+  const nomes = { nomes: ['Kai', 'Tyson'], humano: () => true, sozinho: true };
+  const e = { type: 'leitura', tipo: 'aparo', slot: 1, alvo: 0 };
+  assert.equal(avisoDaEstrategia(e, nomes).titulo, 'Aparou!');
+  assert.deepEqual([avisoDaEstrategia({ ...e, habito: 'padraoLido' }, nomes).titulo, avisoDaEstrategia({ ...e, habito: 'blefe' }, nomes).titulo], ['Leu o padrão!', 'Blefe!']);
+  assert.ok(avisoDaEstrategia({ ...e, habito: 'blefe' }, nomes).sub.includes('Tyson'));
+  for (const type of ['padraoLido', 'blefe']) assert.equal(avisoDaEstrategia({ type, slot: 1, alvo: 0 }, nomes), null);
+
+  const s = luta();
+  const [a, b] = s.beys;
+  for (let i = 0; i < 4; i++) { apanhou(s, 0); anotar(s, a, 'cheia'); }
+  apanhou(s, 0);
+  s.events = [];
+  aparar(s, a, b);
+  assert.equal(s.events.find((x) => x.type === 'leitura').habito, 'padraoLido');
+});
+
+// The habit is said only once, and it was lost when another notice was on the screen (seen in Tyson x Kai at the BEGA stadium).
+test('a habit waits for a free screen, the newest of each player, and does not wait forever', () => {
+  const f = criarFila(1000);
+  f.por(0, 'velho', 0);
+  f.por(0, 'novo', 100);
+  f.por(1, 'outro', 100);
+  assert.equal(f.tirar(200, false), null);
+  assert.equal(f.tirar(300, true), 'novo');
+  assert.equal(f.tirar(400, true), 'outro');
+  assert.equal(f.tirar(500, true), null);
+  f.por(0, 'tarde', 500);
+  assert.equal(f.tirar(1600, true), null);
 });

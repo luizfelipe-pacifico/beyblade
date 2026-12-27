@@ -51,12 +51,14 @@ export function abrirGuarda(state, b, segundos) {
 // Quem acertou a leitura ganha a abertura do outro, fôlego e barra da fera.
 function ler(state, quem, alvo, tipo, segundos) {
   alvo.pressa = alvo.turbo ?? 0; // vinha acelerando: a punição dói mais (D-149)
-  abrirGuarda(state, alvo, segundos * peloHabito(state, quem, alvo));
+  const pesa = peloHabito(state, quem, alvo);
+  const habito = pesa > 1 ? state.events.at(-1).type : null;
+  abrirGuarda(state, alvo, segundos * pesa);
   marcarMomento(state, alvo, 'apanhou');
   marcarMomento(state, quem, 'acertou');
   quem.folego = limitar(quem.folego + E.premioFolego);
   quem.special = limitar(quem.special + E.premioFera);
-  state.events.push({ type: 'leitura', tipo, slot: quem.slot, alvo: alvo.slot, x: (quem.x + alvo.x) / 2, y: (quem.y + alvo.y) / 2 });
+  state.events.push({ type: 'leitura', tipo, habito, slot: quem.slot, alvo: alvo.slot, x: (quem.x + alvo.x) / 2, y: (quem.y + alvo.y) / 2 });
 }
 
 // A investida saiu. Devolve a força dela (0 a 1), já com fôlego e golpe manjado.
