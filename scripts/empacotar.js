@@ -71,8 +71,10 @@ function empacotar() {
   } finally {
     tirarCopia();
   }
+  // No Linux, o NSIS roda no Wine: pasta própria e sem Mono nem Gecko, que abriam uma janela e travavam a geração.
+  const wine = process.platform === 'win32' ? {} : { WINEPREFIX: path.join(dist, 'wine'), WINEDEBUG: '-all', WINEDLLOVERRIDES: 'mscoree,mshtml=' };
   const soPasta = process.argv.includes('--pasta');
-  rodar('npx', ['electron-builder', '--win', soPasta ? 'dir' : 'nsis', '--x64', '--publish', 'never', '--config', 'electron-builder.json'], raiz);
+  rodar('npx', ['electron-builder', '--win', soPasta ? 'dir' : 'nsis', '--x64', '--publish', 'never', '--config', 'electron-builder.json'], raiz, wine);
   if (soPasta) return;
   const exe = path.join(dist, 'BeybladeArena-Setup.exe');
   const soma = createHash('sha256').update(readFileSync(exe)).digest('hex').toUpperCase();
