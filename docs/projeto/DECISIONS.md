@@ -15,6 +15,14 @@ Formato:
 
 ---
 
+## D-156: o jogo é só batalha
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário; reforça a D-005)
+- Contexto: "não teremos missão, história, carreira ou qualquer coisa. Teremos apenas batalhas". Também pediu o mapa do que outros jogos têm no 1 contra 1.
+- Decisão: nada de história, missão, carreira, loja ou desbloqueio. Ideia nova só entra se melhorar a batalha. O Arcade fica, por ser uma sequência de lutas.
+- Consequências: o mapa, por prioridade, está em [`COMPARATIVO_JOGOS.md`](../referencias/COMPARATIVO_JOGOS.md); cada item espera a escolha do usuário.
+
 ## D-150: todo carregamento tem um indicador próprio, e a tela cheia ensina o jogo
 
 - Data: 2026-12-26

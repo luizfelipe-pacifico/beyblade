@@ -29,6 +29,8 @@ Atualizado em 2026-12-26. Reescreva a cada tarefa; o histórico fica no git.
 
 ## Falta
 
+- **Só batalhas** (D-156): sem história nem carreira. O usuário vai escolher o que trazer de `docs/referencias/COMPARATIVO_JOGOS.md`.
+
 - Seleção estilo Street Fighter 6 (D-133) pronta: 10 cards 3:4, 11 paisagens 4:3 e as fotos das beys 3D. Bey 3D nova: `npm run art:cards:beys -- <slug> && npm run art:cards`. Falta testar com o DualShock 4.
 - Medir na GPU integrada, no Electron e com o DualShock 4.
 - Cachecol, trança e jaqueta aberta: molas testadas só com números; nenhum original usa ainda para ver na tela.

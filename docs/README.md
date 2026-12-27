@@ -57,5 +57,6 @@ Para IA em sessão nova: comece por [`memory-ai/`](../memory-ai/README.md).
 
 - [`REVERSE_ENGINEERING.md`](referencias/REVERSE_ENGINEERING.md): ROM de GBA de referência, descobertas e extração de dados/assets
 - [`JOGOS_BAKUTEN.md`](referencias/JOGOS_BAKUTEN.md): elementos de tela que se repetem nos jogos de PS1, GameCube e GBA, com fontes, e onde cada um entrou (D-146)
+- [`COMPARATIVO_JOGOS.md`](referencias/COMPARATIVO_JOGOS.md): o que outros jogos têm na batalha 1 contra 1 e o nosso não, por prioridade (D-156)
 - [`PS1.md`](referencias/PS1.md): jogo de PS1 (Bey Battle Tournament 2) como segunda referência, extraído fora do repositório
 - [`NDS_METAL_FUSION.md`](referencias/NDS_METAL_FUSION.md): jogo de DS (Beyblade: Metal Fusion) como referência de design de combate (controles, fluxo, vitória, medidores); extraído fora do repositório, sem usar beys/personagens
