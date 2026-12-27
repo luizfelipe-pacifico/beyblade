@@ -78,6 +78,7 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ✅ Golpes do anime por sequência de comandos, combos, lista de golpes na pausa (D-143) e menus com título, menu principal e configurações (D-144). Falta provar com o DualShock 4 de verdade
 - ✅ Fera 3x maior por 40 s, supersônica (D-147); um poder e uma cor para cada uma das 11 feras (D-148); botão de acelerar no R2 (D-149)
 - ✅ Inclinação, golpe por trás, montar na outra e borracha (D-151); voo de fogo da Dranzer (D-152); feras que batem junto (D-153); disputa de força (D-154); traçado livre do lançamento (D-155); técnica do acelerador das 11 feras e dano de queda (D-156)
+- ✅ Regras da partida antes da luta (D-162), três beys por jogador (D-163) e treino com boneco que age, grava e mede (D-164)
 - ⏳ Elementos que reagem entre si e com as beys (D-157)
 - ✅ Telas com os elementos padrão dos jogos de Bakuten: olhos na contagem, anel, placa de título, locutor, triângulo de tipos e vencedor na oval (D-146)
 - ✅ Carregamentos em todo o jogo: bey em flat design girando, progresso real, dicas com o porquê, esqueletos e tela de falha (D-150)

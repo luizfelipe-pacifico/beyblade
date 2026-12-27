@@ -7,13 +7,14 @@ import { ps1Beast, ps1Portrait } from '@/content/ps1';
 import { clipeDaEtapa, viradaDoLado } from '@/content/personagens-3d';
 import { Personagem3D } from './personagem-3d';
 import generated from '@/content/beys.generated.json';
-import { beysByCharacter } from '@/game/bey-options';
-import { activeSlot, battleQuery, cardCount, createSelect, defaultStages, isRandomCard, reduceSelect } from '@/game/select-state';
+import { beysByCharacter, comEmprestadas } from '@/game/bey-options';
+import { activeSlot, battleQuery, cardCount, createSelect, defaultStages, isRandomCard, NO_TRIO, opcoesDeBey, reduceSelect } from '@/game/select-state';
 import { CENARIOS, ROM_STADIUMS } from '@/content/cenarios';
+import { useCards, usePs1Data, useRomData } from '@/hooks/use-arquivos';
 import { useSelectInput } from '@/hooks/use-select-input';
 import { selectFeedback } from '@/game/select-feedback';
 import { playVoice, uiSounds } from '@/audio/ui-sounds';
-import { BeyCarousel } from './bey-carousel';
+import { BeyCarousel, BeyTop } from './bey-carousel';
 import { cenario3d } from '@/content/arenas-3d';
 import { aquecer } from '@/game/preparar';
 import { Arte, Girando, TelaCarregando } from './carregando';
@@ -28,31 +29,6 @@ import './select.css';
 // Cenários do anime primeiro (D-039), depois os estádios do GBA; a Aleatória entra no fim.
 const ARENAS = [...CENARIOS.map((c) => c.slug), ...defaultStages(ROM_STADIUMS)];
 
-// JSON gerado fora do git (public/rom, public/ps1): opcional; sem ele o jogo segue com a arte própria.
-function useJson(url, semArquivo = null) {
-  const [data, setData] = useState(null);
-  useEffect(() => {
-    let vivo = true;
-    fetch(url)
-      .then((r) => (r.ok ? r.json() : null))
-      .catch(() => null)
-      .then((d) => vivo && setData(d ?? semArquivo));
-    return () => {
-      vivo = false;
-    };
-  }, [url, semArquivo]);
-  return data;
-}
-
-// Dados da ROM do GBA (public/rom/gba.json, D-007).
-export const useRomData = () => useJson('/rom/gba.json');
-// Retratos e feras bit do PS1 (public/ps1/ps1.json, D-040).
-export const usePs1Data = () => useJson('/ps1/ps1.json');
-// Sem os cards, uma lista vazia: `null` quer dizer que ainda está carregando.
-const SEM_CARDS = {};
-// Cards dos bladers (3:4) e das arenas (4:3), fora do git (D-133): os slugs que têm card, por tipo.
-export const useCards = () => useJson('/cards/index.json', SEM_CARDS);
-
 // Câmera da seleção, um pouco mais longe que a do corpo: o cabelo do Kai e do Lee passa do quadro normal (D-133).
 const QUADRO = { ossos: ['ball_l', 'ball_r'], acima: 0.9, distancia: 5, subir: 0 };
 
@@ -61,12 +37,12 @@ const POSE = { character: 'normal', bey: 'fala', ready: 'comemora' };
 
 // Seleção estilo Street Fighter (D-023): cards do elenco no centro, o personagem de corpo inteiro de cada lado
 // e, ao escolher, o carrossel das beys dele em cima da figura. Depois, arena e entrada; onBattle(query) navega.
-export function CharacterSelect({ onBattle, onExit, mode = 'versus' }) {
+export function CharacterSelect({ onBattle, onExit, mode = 'versus', trio = false }) {
   const romData = useRomData();
   const ps1 = usePs1Data();
   const cards = useCards();
-  const beysOf = useMemo(() => beysByCharacter(generated, roster), []);
-  const [s, setS] = useState(() => createSelect({ characters: roster, beysOf: (slug) => beysOf[slug], rows: LINHAS_DA_GRADE, mode, stages: ARENAS }));
+  const beysOf = useMemo(() => { const g = beysByCharacter(generated, roster); return trio ? comEmprestadas(g, roster) : g; }, [trio]);
+  const [s, setS] = useState(() => createSelect({ characters: roster, beysOf: (slug) => beysOf[slug], rows: LINHAS_DA_GRADE, mode, trio, stages: ARENAS }));
 
   // Estado em ref para calcular o próximo na hora e tocar o retorno (som, flash) uma vez por ação.
   const sRef = useRef(s);
@@ -98,7 +74,7 @@ export function CharacterSelect({ onBattle, onExit, mode = 'versus' }) {
   // Enquanto se escolhe a arena, os modelos da luta já vêm vindo (D-150); a arena só depois de o cursor parar nela.
   const naArena = s.phase === 'stage';
   const arenaEmFoco = naArena ? s.stages[s.stageCursor] : null;
-  const beysDaLuta = naArena ? s.slots.map((v) => String(v.bey ?? '').split('@')[0]).join() : '';
+  const beysDaLuta = naArena ? s.slots.flatMap((v) => (s.trio ? v.trio : [v.bey])).map((b) => String(b ?? '').split('@')[0]).join() : '';
   useEffect(() => { if (beysDaLuta) aquecer(beysDaLuta.split(',').filter((b) => cards?.beys?.includes(b)).map((b) => `/3d/beys/${b}.glb`)); }, [beysDaLuta, cards]);
   useEffect(() => {
     if (!cenario3d(arenaEmFoco)) return undefined;
@@ -152,7 +128,7 @@ function Chamada({ s }) {
   const cpu = s.p2 === 'cpu';
   // Com dois jogadores escolhendo juntos, a grade é dos dois: o título só fala da bey quando todos estão nela.
   const naGrade = s.slots.some((slot, i) => (i === 0 || s.p2 !== 'none') && slot.step === 'character');
-  const titulo = naGrade ? (cpu ? 'Escolha o adversário' : 'Escolha seu blader') : cpu ? 'Escolha a bey dele' : 'Escolha sua bey';
+  const titulo = naGrade ? (cpu ? 'Escolha o adversário' : 'Escolha seu blader') : s.trio ? (cpu ? 'Três beys da CPU' : 'Suas três beys') : cpu ? 'Escolha a bey dele' : 'Escolha sua bey';
   return (
     <div aria-live="polite">
       <FaixaTitulo key={titulo} as="h1" sobre={naGrade ? 'Inscrição' : 'Oficina'} className="sel-pop titulo-centro">{titulo}</FaixaTitulo>
@@ -339,14 +315,17 @@ function Lado({ jogador, s, cards, romData, ps1, flash }) {
         {slot.step === 'bey' || slot.step === 'ready' ? (
           <div className="absolute inset-x-0 top-0 z-10 grid justify-items-center rounded-sm bg-tinta/55 p-3">
             <BeyCarousel
-              ids={s.beys[slot.character] ?? []}
+              ids={slot.step === 'ready' ? (s.beys[slot.character] ?? []) : opcoesDeBey(s, jogador)}
               cursor={slot.step === 'ready' ? Math.max(0, (s.beys[slot.character] ?? []).indexOf(slot.bey)) : slot.beyCursor}
+              dono={slot.character}
+              trio={s.trio && slot.step === 'ready'}
               generated={generated}
               romData={romData}
               cards={cards?.beys}
               jogador={jogador}
               pronto={slot.step === 'ready'}
             />
+            {s.trio ? <Trio ids={slot.trio} cards={cards?.beys} romData={romData} jogador={jogador} /> : null}
             {slot.randomPick ? <p className="mt-2 text-sm font-semibold text-chamada">Sorteado</p> : null}
           </div>
         ) : null}
@@ -355,11 +334,24 @@ function Lado({ jogador, s, cards, romData, ps1, flash }) {
       {esperandoP2 ? null : (
         <FichaBlader
           blader={emFoco}
-          bey={generated[slot.step === 'character' ? s.beys[emFoco?.slug]?.[0] : (slot.bey ?? s.beys[slot.character]?.[slot.beyCursor])]}
+          bey={generated[slot.step === 'character' ? s.beys[emFoco?.slug]?.[0] : (slot.bey ?? opcoesDeBey(s, jogador)[slot.beyCursor])]}
           cor={cor}
           direita={direita}
         />
       )}
+    </div>
+  );
+}
+
+// As três da partida (D-163), na ordem em que foram escolhidas; as vagas vazias dizem quantas faltam.
+function Trio({ ids, cards, romData, jogador }) {
+  return (
+    <div className="mt-2 flex gap-2" role="img" aria-label={`${ids.length} de ${NO_TRIO} beys escolhidas`}>
+      {Array.from({ length: NO_TRIO }, (_, k) => (
+        <span key={k} className={cn('grid h-11 w-11 place-items-center border-2 text-base font-extrabold', ids[k] ? (jogador ? 'border-p2' : 'border-p1') : 'border-texto-3 text-texto-3')}>
+          {ids[k] ? <BeyTop id={ids[k]} generated={generated} romData={romData} cards={cards} size={38} girando={false} /> : k + 1}
+        </span>
+      ))}
     </div>
   );
 }

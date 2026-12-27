@@ -135,15 +135,21 @@ function makeBey(def, slot) {
 // Regras do cenário (D-039): atrito do piso, se há ring out, quão fácil é sair, vento e frio.
 const REGRAS = { atrito: 1, ringOut: true, saida: 1, vento: null, giro: 1 };
 
+// Regras da partida (D-162): até quanto vai o placar, quanto vale cada final (null: 1 por rodada), tempo, feras, quanto
+// do giro perdido volta para cada um (a vantagem) e se a luta espera as beys da próxima rodada (D-163).
+const PARTIDA = { alvo: ROUNDS_TO_WIN, pontos: null, segundos: ROUND_SECONDS, feras: true, ajuda: [0, 0], troca: false };
+
 // treino: sem relógio, rodadas sem placar e o P2 (boneco) não perde giro (D-035).
-export function createMatch({ beys, seed = 1, treino = false, regras = {} }) {
+export function createMatch({ beys, seed = 1, treino = false, regras = {}, partida = {} }) {
   if (!Array.isArray(beys) || beys.length !== 2) throw new Error('createMatch precisa de duas beys');
   const state = {
     tick: 0,
     rng: seed >>> 0,
     treino,
     regras: { ...REGRAS, ...regras },
-    defs: beys.map((b) => ({ id: b.id, slug: b.slug, nome: b.nome, especial: b.especial ?? 'Especial' })),
+    partida: { ...PARTIDA, ...partida },
+    treinando: { giro: false, barra: true, ultimo: 0, maior: 0, soma: 0, em: -999 }, // o que o treino mostra e as ajudas dele (D-164)
+    defs: beys.map(fichaDaBey),
     source: beys,
     round: 1,
     wins: [0, 0],
@@ -161,6 +167,24 @@ export function createMatch({ beys, seed = 1, treino = false, regras = {} }) {
   };
   startRound(state);
   return state;
+}
+
+const fichaDaBey = (b) => ({ id: b.id, slug: b.slug, nome: b.nome, especial: b.especial ?? 'Especial' });
+
+// A partida de três beys para no fim da rodada até a tela mandar as próximas (D-163).
+export function proximaRodada(state, beys) {
+  if (state.phase !== 'troca') return;
+  state.source = beys;
+  state.defs = beys.map(fichaDaBey);
+  state.round++;
+  startRound(state);
+}
+
+// Treino: as duas voltam ao começo, sem recarregar a cena.
+export function recomecarRodada(state) {
+  if (!state.treino) return;
+  Object.assign(state.treinando, { ultimo: 0, maior: 0, soma: 0, em: -999 });
+  startRound(state);
 }
 
 function startRound(state) {
@@ -197,10 +221,12 @@ export function stepMatch(state, inputs = [NEUTRAL_INPUT, NEUTRAL_INPUT]) {
     case 'launch':
       stepLaunch(state, inputs);
       break;
-    case 'battle':
+    case 'battle': {
+      const giro = state.beys.map((b) => b.spin);
       if (passoDaDisputa(state, inputs)) { // presas uma na outra: só o toque no ataque conta (D-154)
         passoDosPoderes(state, [NEUTRAL_INPUT, NEUTRAL_INPUT]);
         simulate(state, [NEUTRAL_INPUT, NEUTRAL_INPUT], true);
+        aplicarPartida(state, giro);
         break;
       }
       handleCommands(state, inputs);
@@ -209,9 +235,11 @@ export function stepMatch(state, inputs = [NEUTRAL_INPUT, NEUTRAL_INPUT]) {
       passarEstrategia(state);
       passoDosPoderes(state, inputs);
       simulate(state, inputs, true);
+      aplicarPartida(state, giro);
       if (state.treino) treinar(state);
-      else if (state.phase === 'battle' && state.phaseTicks >= ticksOf(ROUND_SECONDS)) decide(state);
+      else if (state.phase === 'battle' && state.phaseTicks >= ticksOf(state.partida.segundos)) decide(state);
       break;
+    }
     case 'finishing':
       simulate(state, inputs, false);
       if (state.phaseTicks >= ticksOf(FINISH_SECONDS)) endRound(state);
@@ -222,6 +250,10 @@ export function stepMatch(state, inputs = [NEUTRAL_INPUT, NEUTRAL_INPUT]) {
           state.phase = 'matchOver';
           state.phaseTicks = 0;
           state.events.push({ type: 'matchEnd', winner: state.winner, wins: [...state.wins] });
+        } else if (state.partida.troca) {
+          state.phase = 'troca';
+          state.phaseTicks = 0;
+          state.events.push({ type: 'troca' });
         } else {
           state.round++;
           startRound(state);
@@ -234,10 +266,30 @@ export function stepMatch(state, inputs = [NEUTRAL_INPUT, NEUTRAL_INPUT]) {
   return state;
 }
 
+// Vantagem: parte do giro que a bey perdeu neste tick volta. Sem feras: a barra para antes de encher.
+function aplicarPartida(state, giro) {
+  const { ajuda, feras } = state.partida;
+  state.beys.forEach((b, i) => {
+    if (ajuda[i] && b.state === 'active' && b.spin > 0 && b.spin < giro[i]) b.spin += (giro[i] - b.spin) * ajuda[i];
+    if (!feras) b.special = Math.min(b.special, 0.99);
+  });
+}
+
 // Treino: o boneco não perde giro e a barra do jogador volta depressa, para repetir os golpes à vontade.
 function treinar(state) {
-  state.beys[1].spin = Math.max(state.beys[1].spin, 1);
-  if (!state.beys[0].golpe) state.beys[0].special = Math.min(1, state.beys[0].special + 0.5 * DT);
+  const [eu, boneco] = state.beys;
+  const d = state.treinando;
+  const tirou = 1 - boneco.spin;
+  if (tirou > 0.004) { // abaixo disso é o desgaste normal, não um golpe
+    d.soma = state.tick - d.em < 90 ? d.soma + tirou : tirou;
+    d.ultimo = tirou;
+    d.maior = Math.max(d.maior, tirou);
+    d.em = state.tick;
+  }
+  boneco.spin = Math.max(boneco.spin, 1);
+  boneco.folego = 1;
+  if (d.giro) eu.spin = Math.max(eu.spin, 1);
+  if (d.barra && !eu.golpe) eu.special = Math.min(1, eu.special + 0.5 * DT);
 }
 
 function stepLaunch(state, inputs) {
@@ -305,7 +357,7 @@ function handleCommands(state, inputs) {
     if (lr && !prev.comboLR) {
       prev.comboLR = true;
       if (!feraAtiva(b)) {
-        if (b.special >= 1) summonFera(state, b);
+        if (b.special >= 1 && state.partida.feras) summonFera(state, b);
       } else if (!b.superUsed) usarGolpe(state, b, other(state, b), 0);
     }
     if (prev.jump && !h.jump && !prev.comboLR) jump(state, b, inp.move);
@@ -1052,11 +1104,13 @@ function setPending(state, winner, finish) {
 
 function endRound(state) {
   const { winner, finish } = state.pending;
-  if (winner && !state.treino) state.wins[winner - 1]++;
-  state.rounds.push({ winner, finish });
-  if (state.wins[0] >= ROUNDS_TO_WIN) state.winner = 1;
-  else if (state.wins[1] >= ROUNDS_TO_WIN) state.winner = 2;
+  const { alvo, pontos: tabela } = state.partida;
+  const pontos = !winner ? 0 : tabela ? tabela[finish] ?? 1 : 1;
+  if (winner && !state.treino) state.wins[winner - 1] += pontos;
+  state.rounds.push({ winner, finish, pontos });
+  if (state.wins[0] >= alvo) state.winner = 1;
+  else if (state.wins[1] >= alvo) state.winner = 2;
   state.phase = 'roundOver';
   state.phaseTicks = 0;
-  state.events.push({ type: 'roundEnd', winner, finish, wins: [...state.wins] });
+  state.events.push({ type: 'roundEnd', winner, finish, pontos, wins: [...state.wins] });
 }

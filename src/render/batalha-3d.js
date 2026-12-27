@@ -61,13 +61,43 @@ export class Batalha3D extends Arena3D {
     this.efeitos = new EfeitosDaBatalha(this.scene, [colors.p1, colors.p2], this.personagens.map((p) => PODERES[feraDaBey(p.bey)]?.cor ?? '#ffffff'), (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
     this.golpes = new Golpes3D(this.scene, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))), this.personagens.map((p) => PODERES[feraDaBey(p.bey)]?.cor ?? '#ffffff'), this.personagens.map((p) => feraDaBey(p.bey)));
     this.poderes = new Poderes3D(this.scene, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))), this.personagens.map((p) => PODERES[feraDaBey(p.bey)] ?? null));
-    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    const [indice, chips] = await Promise.all([json('/3d/beys/index.json'), json(INDICE_CHIPS)]);
-    this.corpos = await Promise.all(this.personagens.map((p) => this.montarBey(loader, p, indice?.beys ?? [], chips)));
+    await this.montarBeys();
     if (this.fim) return;
     // Nothing big moves: the shadow of the place is drawn once. The beys have their own contact shadow.
     this.renderer.shadowMap.autoUpdate = false;
     this.renderer.shadowMap.needsUpdate = true;
+    this.pronta = true;
+    this.chamarFeras();
+  }
+
+  async montarBeys() {
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const [indice, chips] = await Promise.all([json('/3d/beys/index.json'), json(INDICE_CHIPS)]);
+    this.corpos = await Promise.all(this.personagens.map((p) => this.montarBey(loader, p, indice?.beys ?? [], chips)));
+  }
+
+  // Match of three beys (D-163): other beys on the same stage, without loading the place again.
+  async trocarBeys(personagens) {
+    this.pronta = false;
+    for (const { corpo } of this.corpos) {
+      corpo.removeFromParent();
+      corpo.traverse((o) => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); });
+    }
+    for (const e of this.feras) { e?.f.grupo.removeFromParent(); e?.f.dispose(); }
+    this.golpes.dispose();
+    this.poderes.dispose();
+    this.corpos = [];
+    this.feras = [null, null];
+    this.personagens = personagens;
+    const chao = (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z)));
+    const feras = personagens.map((p) => feraDaBey(p.bey));
+    const cores = feras.map((f) => PODERES[f]?.cor ?? '#ffffff');
+    this.efeitos.auras.forEach((a, i) => a.u.fera.value.set(cores[i]));
+    this.golpes = new Golpes3D(this.scene, chao, cores, feras);
+    this.poderes = new Poderes3D(this.scene, chao, feras.map((f) => PODERES[f] ?? null));
+    await this.montarBeys();
+    if (this.fim) return;
+    await this.preparada();
     this.pronta = true;
     this.chamarFeras();
   }
@@ -143,22 +173,25 @@ export class Batalha3D extends Arena3D {
   async chamarFeras() {
     const [a, b] = await Promise.all(['feras', 'feras-local'].map((p) => json(`/3d/${p}/index.json`).then((d) => d?.[p])));
     const pastas = pastasDasFeras(a, b);
-    await Promise.all(this.personagens.map(async (p, i) => {
+    const dupla = this.personagens;
+    const velha = () => this.fim || dupla !== this.personagens; // the beys changed while the beast was loading
+    await Promise.all(dupla.map(async (p, i) => {
       const fera = feraDaBey(p.bey);
-      if (!fera || this.fim) return;
+      if (!fera || velha()) return;
       const aura = PODERES[fera].cor; // the colour of its power (D-148)
       let f = null;
       if (pastas[fera]) {
         f = await new FeraViva(fera, aura, { espirito: true }).carregar(`/3d/${pastas[fera]}/${fera}.glb`).catch(() => null);
-        if (this.fim) { f?.dispose(); return; }
+        if (velha()) { f?.dispose(); return; }
       }
       f ??= await figuraDaFera(fera);
-      if (!f || this.fim) return;
+      if (!f || velha()) { f?.dispose(); return; }
       f.grupo.visible = false;
       f.grupo.scale.setScalar(ALTURA_DA_FERA / f.altura);
       this.scene.add(f.grupo);
       f.grupo.visible = true;
       await this.preparada();
+      if (velha()) { f.grupo.removeFromParent(); f.dispose(); return; }
       f.grupo.visible = false;
       this.feras[i] = { f, nasce: 0, some: 0, giro: 0 };
     }));
@@ -451,9 +484,7 @@ export class Batalha3D extends Arena3D {
 
   // The clip of the launch brings its own bey: from the moment it leaves the launcher, the real one takes its place.
   beyNaMao(sim) {
-    if (this.naMao === sim && this.quantos === this.bladers.length) return;
-    [this.naMao, this.quantos] = [sim, this.bladers.length];
-    for (const b of this.bladers) b.modelo.traverse((o) => { if (o.isMesh && /^bey/.test(o.material.name)) { o.visible = sim; } });
+    for (const b of this.bladers) b.maoVazia = !sim;
   }
 
   moverBey(b, a, i, alfa, dt, state, caindo, emJogo) {

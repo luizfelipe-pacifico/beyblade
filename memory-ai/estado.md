@@ -12,6 +12,7 @@ Atualizado em 2026-12-26. Reescreva a cada tarefa; o histórico fica no git.
 - **Batalha em 3D** (D-135 a D-141, `docs/jogo/BATALHA_3D.md`): câmera, efeitos, fera em holograma, 11 vídeos, aura do especial, embalo por traçado, upper e smash pelo anel, planos de câmera, lançamento automático e escolha do aparelho. Falta: dois DualShock 4 de verdade, medir sem o Blender rodando. Comandos: `/design-system/testar-controles`.
 - **Telas no padrão dos jogos de Bakuten** (D-146, `docs/referencias/JOGOS_BAKUTEN.md`): moldura dos menus, contagem com olhos, ficha e painel. Conferido em 1298 × 883; a seleção também em 1280 × 720. Falta: a nota do usuário
 - **Carregamentos** (D-150, `docs/arte/CARREGAMENTO.md`): tela cheia com a bey girando e dicas, chip, esqueleto, `loading.js` e `error.js`. Conferido no Chrome da seleção à batalha. Falta: a nota do usuário e uma máquina lenta
+- **Regras, três beys e treino** (D-162 a D-164, `docs/jogo/GAME_FLOW.md`): conferidos no Chrome com teclado. Falta: duas pessoas com DualShock 4 na escolha em segredo
 - **Estratégia** (D-142, `docs/jogo/ESTRATEGIA.md`): leituras, fôlego, golpe manjado, planos de câmera por jogada (`src/game/planos.js`) e `npm run estrategia`. Mexeu em número de combate: rode a prova. Falta: duas pessoas jogando
 
 ## Em andamento

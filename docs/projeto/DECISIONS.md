@@ -15,6 +15,36 @@ Formato:
 
 ---
 
+## D-164: treino com boneco que age, grava e mede
+
+- Data: 2026-12-26
+- Status: aceita
+- Contexto: o boneco do treino ficava parado, então só dava para treinar golpe, nunca a resposta.
+- Decisão: na pausa do treino há 11 comportamentos (`src/sim/boneco.js`): parado, anda, defende, apara, esquiva, pula, ataque rápido, ataque carregado, pisão, repetir a gravação e lutar como a CPU. A gravação tem até 10 s: quem treina move a bey do boneco e depois ela repete tudo. A tela mostra o giro tirado por golpe, na sequência e no maior golpe, e por quanto tempo o boneco fica aberto.
+- Consequências: o boneco não entra na disputa de força (D-154), que quem treina ganharia sempre; no modo "luta de verdade" entra.
+
+## D-163: três beys por jogador, escolhidas em segredo
+
+- Data: 2026-12-26
+- Status: aceita
+- Decisão: opção das regras. Cada um leva três beys e escolhe uma por rodada. As duas pessoas olham a mesma tela, então não há cursor: cada direção é uma bey e a tela só diz "Escolhida!". Quem já lutou fica de fora até as três terem lutado. Sem escolha em 20 s, sorteia.
+- Consequências: quem tem menos de três beys completa com a principal de outro blader, marcada como emprestada (só neste modo). A CPU olha as beys que o outro ainda tem, nunca a escolha dele; acerta mais no nível alto. Com três beys, "1 rodada" não aparece.
+
+## D-162: regras da partida antes da luta
+
+- Data: 2026-12-26
+- Status: aceita
+- Contexto: `COMPARATIVO_JOGOS.md`. O nível da CPU existia, mas o 1 vs CPU jogava sempre no 3.
+- Decisão: no 1 vs 1 e no 1 vs CPU, uma tela escolhe nível da CPU, melhor de 1, 3 ou 5, ou **4 pontos** (Fora vale 2; Parada e Decisão, 1), uma ou três beys, tempo, feras e vantagem (o giro acaba 15% ou 30% mais devagar). O padrão é o jogo de sempre. "Escolher os bladers" já vem em foco e as regras ficam guardadas.
+- Consequências: `ROUND_SECONDS` e `ROUNDS_TO_WIN` viraram o padrão de `state.partida`; a reta final é o último minuto, ou o último quarto em rodada curta. Arcade e treino não têm a tela.
+
+## D-161: todo trabalho passa pelo ciclo com nota até passar de 8
+
+- Data: 2026-12-26
+- Status: aceita (pedido do usuário)
+- Decisão: mapear, planejar, executar, testar, validar, analisar e melhorar. Na análise, listar erros, problemas e melhorias e dar nota de 0 a 10; repetir enquanto a nota não passar de 8. Vale para tudo. Passo a passo em [`PROCESSOS.md`](PROCESSOS.md).
+- Consequências: a nota do ciclo é de quem fez, com a lista do que tirou pontos; ela não substitui a do usuário nem os selos (D-124).
+
 ## D-160: o jogo é só batalha
 
 - Data: 2026-12-26

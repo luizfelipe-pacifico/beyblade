@@ -287,3 +287,15 @@
 .hud-extra { justify-self: start; padding-block: 0.05rem 0.15rem; background: rgb(8 12 30 / 0.82); text-shadow: none; }
 .hud-jogador[data-p='2'] .hud-extra { justify-self: end; }
 .hud-fera-texto b { padding: 0.1rem 0.8rem 0.2rem; background: rgb(8 12 30 / 0.82); }
+
+/* Medidas do treino (D-164): à direita, abaixo do painel do boneco. */
+.treino-dados { position: absolute; top: 12.5rem; right: 1.25rem; width: 17rem; padding: 0.7rem 1rem; background: rgb(8 12 30 / 0.82); border-right: 0.35rem solid var(--p2); font-weight: 700; }
+.treino-dados p { display: grid; }
+.treino-dados p b { font-size: 1.3rem; font-weight: 800; }
+.treino-dados small { font-size: 0.95rem; color: var(--texto-2); }
+.treino-dados dl { display: grid; gap: 0.25rem; margin-top: 0.5rem; padding-top: 0.5rem; border-top: 2px solid var(--tinta-3); }
+.treino-dados dl div { display: flex; justify-content: space-between; font-size: 1.05rem; }
+.treino-dados dd { font-weight: 800; font-variant-numeric: tabular-nums; }
+.treino-dados [data-aberta='true'] { color: var(--chamada); }
+.treino-dados[data-gravando='true'] { border-color: var(--p1); }
+.treino-dados[data-gravando='true'] p b { color: var(--p1); font-size: 2rem; }

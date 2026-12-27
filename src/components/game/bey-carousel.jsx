@@ -3,6 +3,7 @@
 import { cn } from 'cn';
 import { beyImage, beyName } from '@/game/bey-options';
 import { RANDOM_BEY } from '@/game/select-state';
+import { roster } from '@/content/roster';
 
 // Arte da bey: foto do modelo 3D (D-133), sprite da ROM ampliado em pixel art ou a arte vetorial da pesquisa.
 export function BeyTop({ id, generated, romData, cards, size = 112, girando = true, className }) {
@@ -46,11 +47,13 @@ export function BeyTop({ id, generated, romData, cards, size = 112, girando = tr
 
 // Carrossel das beys do personagem escolhido (D-023): a do centro gira e mostra o nome embaixo;
 // as vizinhas aparecem menores e apagadas para dizer que dá para passar para os lados.
-export function BeyCarousel({ ids, cursor, generated, romData, cards, jogador, pronto, className }) {
+export function BeyCarousel({ ids, cursor, generated, romData, cards, jogador, pronto, className, dono, trio }) {
   const n = ids.length;
   const vizinhas = n > 1 ? [-1, 1] : [];
   const atual = ids[cursor];
   const tipo = generated?.[atual]?.tipo;
+  const de = generated?.[atual]?.dono;
+  const emprestada = dono && de && de !== dono ? roster.find((c) => c.slug === de)?.nome : null;
   const reais = ids.filter((id) => id !== RANDOM_BEY).length;
   return (
     <div className={cn('grid justify-items-center gap-1.5', className)} aria-live="polite">
@@ -73,7 +76,7 @@ export function BeyCarousel({ ids, cursor, generated, romData, cards, jogador, p
       </div>
       <p key={atual} className="sel-pop cartela text-center text-xl uppercase leading-tight">{beyName(atual, generated, romData)}</p>
       <p className="text-sm font-semibold text-texto-2">
-        {atual === RANDOM_BEY ? `Sorteia uma das ${reais}` : n > 1 ? `${cursor + 1} de ${reais}` : 'Única bey'}
+        {trio ? 'Três beys prontas' : emprestada ? `Emprestada de ${emprestada}` : atual === RANDOM_BEY ? `Sorteia uma das ${reais}` : n > 1 ? `${cursor + 1} de ${reais}` : 'Única bey'}
         {tipo ? ` · ${ROTULO_TIPO[tipo] ?? tipo}` : ''}
       </p>
     </div>

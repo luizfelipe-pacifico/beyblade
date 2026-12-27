@@ -79,7 +79,7 @@ function Menu({ inicial, onAjustes, onVoltar }) {
     { id: 'versus', rotulo: '1 vs 1', dica: 'Dois jogadores lado a lado, com dois controles ou no mesmo teclado.', onEscolher: jogar('versus') },
     { id: 'cpu', rotulo: '1 vs CPU', dica: 'Você escolhe seu personagem e o adversário da CPU.', onEscolher: jogar('cpu') },
     { id: 'arcade', rotulo: 'Arcade', dica: 'Sete lutas seguidas contra a CPU, cada vez mais difíceis, até o chefe final.', onEscolher: jogar('arcade') },
-    { id: 'treino', rotulo: 'Treino', dica: 'Adversário parado e barra da fera cheia, para aprender os golpes e os combos.', onEscolher: jogar('treino') },
+    { id: 'treino', rotulo: 'Treino', dica: 'Um boneco que faz o que você mandar, com medidas de cada golpe. Pause para escolher.', onEscolher: jogar('treino') },
     { id: 'ajustes', rotulo: 'Configurações', dica: 'Som, câmera, aparelhos e vibração.', onEscolher: () => onAjustes(4) },
     electron ? { id: 'sair', rotulo: 'Sair do jogo', dica: 'Fecha a janela.', perigo: true, onEscolher: () => window.close() } : null,
   ].filter(Boolean);

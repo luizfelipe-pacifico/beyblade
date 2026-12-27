@@ -7,7 +7,7 @@
 //   pisão (pulo)      quebra a guarda                  perde da esquiva
 //   guarda na hora    apara a investida                perde do pisão
 //   esquiva na hora   deixa a cheia e o pisão no vazio não rende contra a rápida
-import { ARENA_RADIUS, DT, ESTRATEGIA as E, PHYSICS as P, ROUND_SECONDS, TURBO } from './constants.js';
+import { ARENA_RADIUS, DT, ESTRATEGIA as E, PHYSICS as P, TURBO } from './constants.js';
 
 export const estrategiaNova = () => ({ folego: 1, cansada: false, exposta: 0, pressa: 0, bote: null, acoes: [], guardaHa: Infinity, semGuarda: Infinity });
 
@@ -142,11 +142,13 @@ export function erguerGuarda(b) {
   } else b.semGuarda += DT;
 }
 
-export const naReta = (state) => !state.treino && state.phaseTicks * DT >= ROUND_SECONDS - E.reta;
+// Um minuto na rodada de 5; em rodada curta, o último quarto (D-162).
+const comecoDaReta = ({ partida: { segundos } }) => segundos - Math.min(E.reta, segundos / 4);
+export const naReta = (state) => !state.treino && state.phaseTicks * DT >= comecoDaReta(state);
 
 // Um tick da estratégia: fôlego, abertura, investida que errou e esquiva no tempo.
 export function passarEstrategia(state) {
-  if (!state.treino && state.phaseTicks === Math.round((ROUND_SECONDS - E.reta) / DT)) state.events.push({ type: 'retaFinal' });
+  if (!state.treino && state.phaseTicks === Math.round(comecoDaReta(state) / DT)) state.events.push({ type: 'retaFinal' });
   for (const b of state.beys) {
     if (b.state !== 'active') continue;
     const o = outra(state, b);

@@ -15,7 +15,7 @@ export function avisoDaEstrategia(e, { nomes, humano, sozinho }) {
   }
   if (e.type === 'punicao') return { titulo: 'Em cheio!', sub: nomes[e.slot], ms: 800 };
   if (e.type === 'disputa') return { titulo: 'Choque!', sub: null, ms: 600 };
-  if (e.type === 'retaFinal') return { titulo: 'Último minuto!', sub: 'Pancadas mais fortes e fôlego mais rápido', ms: 1500 };
+  if (e.type === 'retaFinal') return { titulo: 'Reta final!', sub: 'Pancadas mais fortes e fôlego mais rápido', ms: 1500 };
   if (!('slot' in e) || !humano(e.slot)) return null;
   if (e.type === 'cansou') return { titulo: 'Sem fôlego!', sub: 'Recue para o meio e respire', ms: 1100 };
   if (e.type === 'manjado') return { titulo: 'Manjado!', sub: `${ACOES[e.acao] ?? 'O golpe'} perdeu força: mude de jogada`, ms: 1100 };

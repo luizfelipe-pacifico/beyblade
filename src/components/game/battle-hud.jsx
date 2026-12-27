@@ -14,7 +14,8 @@ import { ControlHint } from './pad-glyph';
 
 // Painel da batalha no estilo do app Beyblade Burst (D-135): retratos nos cantos de cima com duas barras, relógio no
 // meio com as rodadas, e a fera bit nos cantos de baixo.
-export function PainelDaBatalha({ personagens, hud, modo, etapa, aparelhos, sozinho, fixo, combo }) {
+export function PainelDaBatalha({ personagens, hud, modo, etapa, aparelhos, sozinho, fixo, combo, treino }) {
+  const alvo = hud?.alvo ?? ROUNDS_TO_WIN;
   const { dicas } = useAjustes();
   const lancando = hud?.lancamento;
   return (
@@ -23,17 +24,38 @@ export function PainelDaBatalha({ personagens, hud, modo, etapa, aparelhos, sozi
       <div className="hud-relogio">
         <span className="hud-tempo cartela tabular-nums" data-livre={modo === 'treino'} data-longo={modo !== 'treino' && (hud?.restante ?? ROUND_SECONDS) > 99} role="timer" aria-label="Tempo da rodada">{modo === 'treino' ? 'Livre' : (hud?.restante ?? ROUND_SECONDS)}</span>
         {modo === 'treino' ? null : (
-          <span className="hud-rodadas" role="img" aria-label={`Rodadas vencidas: ${hud?.wins[0] ?? 0} a ${hud?.wins[1] ?? 0}`}>
-            {[0, 1].map((i) => <span key={i} className="flex gap-1.5">{Array.from({ length: ROUNDS_TO_WIN }, (_, k) => <i key={k} data-cheia={(hud?.wins[i] ?? 0) > (i ? k : ROUNDS_TO_WIN - 1 - k)} data-p={i + 1} />)}</span>)}
+          <span className="hud-rodadas" role="img" aria-label={`Placar: ${hud?.wins[0] ?? 0} a ${hud?.wins[1] ?? 0}, até ${alvo}`}>
+            {[0, 1].map((i) => <span key={i} className="flex gap-1.5">{Array.from({ length: alvo }, (_, k) => <i key={k} data-cheia={(hud?.wins[i] ?? 0) > (i ? k : alvo - 1 - k)} data-p={i + 1} />)}</span>)}
           </span>
         )}
         {modo === 'arcade' ? <span className="text-sm font-extrabold">Luta {etapa + 1}</span> : null}
       </div>
-      {personagens.map((p, i) => <Fera key={i} i={i} p={p} b={hud?.beys[i]} humano={i === 0 || !sozinho} aparelho={aparelhos?.[i]} />)}
+      {personagens.map((p, i) => <Fera key={i} i={i} p={p} b={hud?.beys[i]} semFera={hud?.feras === false} humano={i === 0 || !sozinho} aparelho={aparelhos?.[i]} />)}
       {lancando?.etapa === 'escolha' ? <Escolha l={lancando} personagens={personagens} sozinho={sozinho} /> : null}
       {hud?.phase === 'battle' ? personagens.map((p, i) => (i && sozinho ? null : <Folha key={i} i={i} p={p} b={hud.beys[i]} teclado={aparelhos?.[i] !== 'controle' && !comControle(i)} fixo={fixo?.slot === i ? fixo.nome : null} />)) : null}
+      {treino ? <DadosDoTreino {...treino} aberta={hud?.beys[1].aberta ?? 0} d={hud?.treinando} /> : null}
       {combo ? <p key={combo.id} className="combo" data-p={combo.slot + 1} role="status">{combo.n}<small>golpes no combo</small></p> : null}
       {hud?.phase === 'battle' && dicas ? <Comandos aparelho={sozinho ? aparelhos?.[0] : null} sozinho={sozinho} /> : null}
+    </div>
+  );
+}
+
+const pct = (v) => `${(v * 100).toFixed(1).replace('.', ',')}%`;
+// O que o treino mede (D-164): quanto giro cada golpe tira, a soma da sequência e por quanto tempo o boneco fica aberto.
+function DadosDoTreino({ boneco, gravando, mostrar, d, aberta }) {
+  return (
+    <div className="treino-dados" data-gravando={gravando !== null}>
+      {gravando === null
+        ? <p><small>Boneco</small><b>{boneco}</b></p>
+        : <p role="status"><small>Gravando o boneco</small><b className="tabular-nums">{gravando} s</b><small>Você move a bey da direita. Pause para parar</small></p>}
+      {mostrar && d && gravando === null ? (
+        <dl>
+          <div><dt>Último golpe</dt><dd>{pct(d.ultimo)}</dd></div>
+          <div><dt>Na sequência</dt><dd>{pct(d.soma)}</dd></div>
+          <div><dt>Maior golpe</dt><dd>{pct(d.maior)}</dd></div>
+          <div data-aberta={aberta > 0}><dt>Guarda aberta</dt><dd>{aberta.toFixed(1).replace('.', ',')} s</dd></div>
+        </dl>
+      ) : null}
     </div>
   );
 }
@@ -92,11 +114,11 @@ function Barra({ nome, valor, tipo }) {
 }
 
 // Botão redondo da fera: enche até ela poder sair; com ela fora, vira o ataque especial.
-function Fera({ i, p, b, humano, aparelho }) {
+function Fera({ i, p, b, humano, aparelho, semFera }) {
   const fora = b?.fera > 0;
   const pronto = fora ? !b.superUsado : (b?.special ?? 0) >= 1;
   const v = fora ? b.fera / b.feraTotal : (b?.special ?? 0);
-  const texto = fora ? (b.superUsado ? 'Fera em campo' : nomeDoGolpe(p.especial)) : pronto ? 'Fera bit pronta' : 'Fera bit';
+  const texto = fora ? (b.superUsado ? 'Fera em campo' : nomeDoGolpe(p.especial)) : pronto ? 'Fera bit pronta' : semFera ? 'Só técnicas' : 'Fera bit';
   return (
     <div className="hud-fera" data-p={i + 1} data-pronto={pronto} data-fora={fora}>
       <span className="hud-anel" style={{ '--v': v }}>

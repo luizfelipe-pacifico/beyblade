@@ -95,14 +95,7 @@ export class ArenaRenderer {
     }
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d', { alpha: false });
-    this.sprites = spriteUrls.map(() => null);
-    this.images = spriteUrls.map((url, i) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.onload = () => this.rasterize(i);
-      img.src = url;
-      return img;
-    });
+    this.carregarFiguras(spriteUrls);
     this.sparks = Array.from({ length: MAX_SPARKS }, () => ({ life: 0 }));
     this.trails = [[], []];
     this.t = 0;
@@ -123,6 +116,25 @@ export class ArenaRenderer {
     this.glowFera = this.cores.map((c) => makeGlow(c));
     this.glowBranco = makeGlow('rgba(255, 255, 255, 0.95)', 64);
     this.resize();
+  }
+
+  carregarFiguras(urls) {
+    this.sprites = urls.map(() => null);
+    const images = urls.map((url, i) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => { if (this.images === images) this.rasterize(i); };
+      img.src = url;
+      return img;
+    });
+    this.images = images;
+  }
+
+  // Partida de três beys (D-163): outras figuras e cores na mesma arena.
+  trocarFiguras(urls, cores) {
+    this.cores = [0, 1].map((i) => cores[i] ?? colors.ataque);
+    this.glowFera = this.cores.map((c) => makeGlow(c));
+    this.carregarFiguras(urls);
   }
 
   resize() {

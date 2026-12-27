@@ -39,7 +39,7 @@ Título → **menu principal** (`start-screen.jsx`, D-144) → `/personagens?mod
 | --- | --- | --- |
 | **1 vs 1** (`versus`) | P2 entra com Options; sem ele, o P1 escolhe a CPU | `/batalha?p1&p2&b1&b2&arena[&cpu=2]` |
 | **1 vs CPU** (`cpu`) | P2 não entra; o P1 escolhe personagem e bey da CPU | `…&cpu=2` |
-| **Treino** (`treino`) | Igual ao 1 vs CPU | `…&cpu=2&modo=treino`: sem relógio, P2 parado, barra da fera enchendo sozinha para repetir os golpes |
+| **Treino** (`treino`) | Igual ao 1 vs CPU | `…&cpu=2&modo=treino`: sem relógio; o boneco faz o que se escolhe na pausa, em Treino (D-164) |
 | **Arcade** (`arcade`) | O P1 escolhe só o próprio personagem e bey | Escada em `/arcade` (`arcade-screen.jsx`) |
 
 **Arcade** (`src/game/arcade.js`, com testes): 7 lutas contra a CPU com oponentes sorteados e o **Brooklyn (Zeus) como chefe final**; nível da CPU de 1 a 5 subindo com a etapa; 3 continues que repetem a luta perdida; fim de jogo e "Campeão!". A escada mostra o card 3:4 do jogador e o rosto dos desafiantes recortado do card (D-133; sem os cards, os retratos) e fica na `sessionStorage` (`arcade-storage.js`). Cada luta vai para `/batalha?…&cpu=2&modo=arcade&etapa=<n>&cpuNivel=<1..5>&arena=aleatoria`, e a batalha devolve `/arcade?etapa=<n>&resultado=vitoria|derrota` (o resultado é aplicado uma vez só, mesmo recarregando).
@@ -98,6 +98,21 @@ Efeitos sonoros do jogo batem com essas ações: `impact1`–`3`, `jump`, `land`
 
 - **No jogo de GBA (ROM):** "Ring out" (bey expulsa do estádio) e "Spin down" (parou de girar); resenhas citam também a bey quebrada.
 - **Pontuação do brinquedo:** nas regras atuais, ring out vale 2 pontos e o spin finish (o adversário parou de girar primeiro) vale 1; vence quem chegar a 3. Essas regras são da era Burst em diante; não há regra oficial publicada da era Bakuten Shoot, então o placar do nosso jogo é decisão de design (ver `validate.js`: `spin`, `ringout` etc.). Na era Bakuten Shoot não existe burst: só parada e ring out (D-045).
+
+## Regras da partida e três beys (D-162, D-163)
+
+No 1 vs 1 e no 1 vs CPU, a tela de regras vem antes da grade (`regras-partida.jsx`, lógica em `src/game/regras.js`). Na URL da batalha vai só o que foge do padrão:
+
+| Regra | Parâmetro | Valores (padrão em negrito) |
+| --- | --- | --- |
+| Vence com | `vence` | `m1`, **`m3`**, `m5`, `p4` (Fora 2, Parada e Decisão 1) |
+| Beys por jogador | `beys` | **`1`**, `3` (`b1` e `b2` com três ids separados por vírgula) |
+| Tempo da rodada | `tempo` | `60`, `120`, `180`, **`300`** |
+| Feras bit | `feras` | **`sim`**, `nao` |
+| Vantagem | `ajuda` | **`nenhuma`**, `p1-leve`, `p1-grande`, `p2-leve`, `p2-grande` |
+| Nível da CPU | `cpuNivel` | `1` a `5`, **`3`** |
+
+A simulação recebe isso em `createMatch({ partida })`. Com três beys, a rodada acaba na fase `troca` e espera `proximaRodada(state, beys)`; a escolha é de `escolha-trio.jsx` (lógica em `src/game/trio.js`) e o render troca só os modelos (`Batalha3D.trocarBeys`).
 
 ## Proporção entre arena e bey
 

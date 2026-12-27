@@ -6,10 +6,14 @@ import { cn } from 'cn';
 import beys from '@/content/beys.generated.json';
 import { roster, beySprite } from '@/content/roster';
 import { regrasDe, resolverArena } from '@/content/cenarios';
-import { createMatch, launchView, NEUTRAL_INPUT, stepMatch } from '@/sim/match';
+import { createMatch, launchView, NEUTRAL_INPUT, proximaRodada, recomecarRodada, stepMatch } from '@/sim/match';
+import { BONECO, criarBoneco, MAX_GRAVACAO, quadroDaGravacao } from '@/sim/boneco';
+import { equipeDeTres } from '@/content/sorteio';
+import { limparRegras, partidaDe } from '@/game/regras';
+import { criarTrio, fecharRodada } from '@/game/trio';
 import { uiSounds } from '@/audio/ui-sounds';
 import { createCpu } from '@/sim/ai';
-import { DT, FERA, FINISHES, PHYSICS, ROUND_SECONDS, ROUNDS_TO_WIN } from '@/sim/constants';
+import { DT, FERA, FINISHES, PHYSICS } from '@/sim/constants';
 import { colors, feras } from '@/design/tokens';
 import './battle.css';
 import { InputManager } from '@/input/manager';
@@ -32,6 +36,7 @@ import { FeraField } from './fera-field';
 import { seguraMais } from '@/game/carregamento';
 import { CarregandoCena, Girando } from './carregando';
 import { Contagem } from './contagem';
+import { EscolhaDoTrio } from './escolha-trio';
 import { AvisoDaJogada, FaixaDaRodada, NomeDoGolpe, PainelDaBatalha, VideoEspecial } from './battle-hud';
 import { Pausa } from './pausa';
 import { RoundRow } from './round-row';
@@ -55,6 +60,9 @@ function hudSnapshot(state) {
     phase: state.phase,
     round: state.round,
     wins: [...state.wins],
+    alvo: state.partida.alvo,
+    feras: state.partida.feras,
+    treinando: state.treino ? { ...state.treinando } : null,
     rounds: [...state.rounds],
     beys: state.beys.map((b) => ({
       spin: state.phase === 'launch' ? 1 : Math.max(0, b.spin),
@@ -72,19 +80,20 @@ function hudSnapshot(state) {
       folego: b.folego,
       cansada: b.cansada,
       exposta: b.exposta > 0,
+      aberta: b.exposta,
       tecnica: b.comando?.ativo ?? false,
       fila: b.comando?.fila.map((x) => x.d) ?? [],
       motivos: golpesDe(state, b).map((g) => impedimento(b, g)),
     })),
     lancamento: launchView(state),
-    restante: state.phase === 'battle' ? Math.max(0, Math.ceil(ROUND_SECONDS - state.phaseTicks * DT)) : state.phase === 'launch' ? ROUND_SECONDS : null,
+    restante: state.phase === 'battle' ? Math.max(0, Math.ceil(state.partida.segundos - state.phaseTicks * DT)) : state.phase === 'launch' ? state.partida.segundos : null,
   };
 }
 
 // Personagem do roster com a bey escolhida (b1/b2 = id em beys.generated.json). Só vale bey do próprio
-// personagem; qualquer outra coisa cai na bey padrão dele.
-function comBey(personagem, beyId) {
-  const escolhida = beyId && beys[beyId]?.dono === personagem.slug ? beys[beyId] : null;
+// personagem; qualquer outra coisa cai na bey padrão dele. Na partida de três, vale bey emprestada (D-163).
+function comBey(personagem, beyId, emprestada = false) {
+  const escolhida = beyId && (emprestada ? beys[beyId] : beys[beyId]?.dono === personagem.slug) ? beys[beyId] : null;
   const def = escolhida ?? beys[personagem.beySlug];
   const beySlug = def.id ?? personagem.beySlug;
   const feraSlug = feraDaBey(beySlug);
@@ -93,17 +102,35 @@ function comBey(personagem, beyId) {
 
 // modo (D-035): versus | cpu | arcade | treino. Fora do versus o P2 é da máquina (a IA ainda não
 // existe: fica neutro); cpuNivel fica guardado no estado para ela.
-export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versus', etapa = 0, cpuNivel = 1 }) {
+export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versus', etapa = 0, cpuNivel = 1, regras }) {
   const router = useRouter();
   const treino = modo === 'treino';
   const arcade = modo === 'arcade';
   const p2Maquina = cpu || modo !== 'versus';
-  const sair = () => router.push(arcade ? `/arcade?etapa=${etapa}` : '/personagens');
+  // Volta à grade do mesmo modo, sem passar de novo pelas regras (D-162).
+  const sair = () => router.push(arcade ? `/arcade?etapa=${etapa}` : `/personagens?modo=${modo}&pular=1`);
   const paraArcade = (winner) => router.push(`/arcade?etapa=${etapa}&resultado=${winner === 1 ? 'vitoria' : 'derrota'}`);
-  const personagens = [
-    comBey(roster.find((r) => r.slug === p1) ?? roster[0], b1),
-    comBey(roster.find((r) => r.slug === p2) ?? roster[1], b2),
-  ];
+  const partidaRegras = partidaDe(limparRegras(regras));
+  const troca = partidaRegras.troca && !treino && !arcade;
+  const bladers = [roster.find((r) => r.slug === p1) ?? roster[0], roster.find((r) => r.slug === p2) ?? roster[1]];
+  const equipes = troca ? [b1, b2].map((b, i) => equipeDeTres(beys, bladers[i].slug, b)) : null;
+  const [dupla, setDupla] = useState(null); // as beys desta rodada, na partida de três
+  const [escolhendo, setEscolhendo] = useState(null);
+  const trioRef = useRef(null);
+  trioRef.current ??= criarTrio();
+  const elencoDa = (ids) => bladers.map((p, i) => comBey(p, ids[i], troca));
+  const personagens = elencoDa(troca ? dupla ?? equipes.map((e) => e[0]) : [b1, b2]);
+  // Treino (D-164): o loop lê a ref; a tela, o estado.
+  const [opcoesTreino, setOpcoesTreino] = useState({ boneco: 'parado', nivel: 3, giro: false, barra: true, dados: true });
+  const treinoRef = useRef(opcoesTreino);
+  const gravadoRef = useRef([]);
+  const controleRef = useRef(null);
+  const [gravando, setGravando] = useState(null);
+  const mudarTreino = (novo) => {
+    treinoRef.current = { ...treinoRef.current, ...novo };
+    setOpcoesTreino(treinoRef.current);
+    controleRef.current?.treino(treinoRef.current);
+  };
   const tipos = personagens.map((p) => p.tipo);
   const canvasRef = useRef(null);
   const [partida, setPartida] = useState(0);
@@ -132,26 +159,56 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     setPausado(v);
   };
 
+  const novaPartida = () => {
+    trioRef.current = criarTrio();
+    setDupla(null);
+    setPartida((n) => n + 1);
+  };
+  const beysEscolhidas = (t) => {
+    trioRef.current = fecharRodada(t);
+    const ids = equipes.map((e, i) => e[t.escolha[i]]);
+    setEscolhendo(null);
+    setDupla(ids);
+    controleRef.current?.trocar(ids);
+  };
+
   useEffect(() => {
-    const defs = personagens.map((p) => beys[p.beySlug]);
+    // Partida de três beys: a primeira rodada só monta depois da escolha (D-163).
+    if (troca && !dupla) { setFim(null); setHud(null); setEscolhendo({ wins: [0, 0], rodada: 1 }); return undefined; }
+    let elenco = personagens; // muda a cada rodada na partida de três
+    const defs = elenco.map((p) => beys[p.beySlug]);
     // Cenário sorteado a cada partida quando a seleção manda "aleatoria" (D-039).
     const cen = resolverArena(arena);
     setCenarioNome(cen?.nome ?? '');
-    const state = createMatch({ beys: defs, seed: Date.now() >>> 0, treino, regras: regrasDe(cen) });
+    const state = createMatch({ beys: defs, seed: Date.now() >>> 0, treino, regras: regrasDe(cen), partida: partidaRegras });
     state.cpuNivel = cpuNivel;
-    // CPU no P2 (D-051); no treino o P2 é um boneco parado.
+    // CPU no P2 (D-051); no treino o P2 é o boneco (D-164).
     const cpuP2 = p2Maquina && !treino ? createCpu({ slot: 1, nivel: cpuNivel, seed: state.rng }) : null;
     // Só no desenvolvimento: deixa os scripts de verificação (Electron) mexerem no estado.
     if (process.env.NODE_ENV === 'development') window.__batalha = state;
     const reduzMovimento = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     let vivo = true;
+    let boneco = null;
+    let gravacao = null; // quadros gravados até agora, ou null fora da gravação
+    const aplicarTreino = (o) => {
+      Object.assign(state.treinando, { giro: o.giro, barra: o.barra });
+      boneco = criarBoneco({ modo: o.boneco, nivel: o.nivel, seed: state.rng, gravacao: gravadoRef.current });
+    };
+    const pararGravacao = () => {
+      if (!gravacao) return;
+      gravadoRef.current = gravacao;
+      gravacao = null;
+      setGravando(null);
+      mudarTreino({ boneco: gravadoRef.current.length ? 'gravacao' : 'parado' });
+    };
+    if (treino) aplicarTreino(treinoRef.current);
     let renderer = null;
     let pronto = sem3d;
     let limite3d = 0;
     if (!sem3d) {
       const cair = (erro) => { if (vivo) { console.warn('[3D] batalha no desenho 2D', erro); setSem3d(true); } };
       try {
-        renderer = new Batalha3D(canvasRef.current, { personagens: personagens.map((p) => ({ slug: p.slug, bey: p.beySlug, sprite: p.sprite })), perseguir: p2Maquina, movimentoReduzido: reduzMovimento });
+        renderer = new Batalha3D(canvasRef.current, { personagens: elenco.map((p) => ({ slug: p.slug, bey: p.beySlug, sprite: p.sprite })), perseguir: p2Maquina, movimentoReduzido: reduzMovimento });
         if (process.env.NODE_ENV === 'development') window.__cena = renderer;
         limite3d = setTimeout(() => cair(new Error('demorou para carregar')), ESPERA_3D);
         const inicioDaCarga = performance.now();
@@ -164,7 +221,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       } catch (e) { cair(e); }
       if (!renderer) return () => { vivo = false; };
     } else {
-      renderer = new ArenaRenderer(canvasRef.current, personagens.map((p) => p.sprite), personagens.map(corDaFera), cen);
+      renderer = new ArenaRenderer(canvasRef.current, elenco.map((p) => p.sprite), elenco.map(corDaFera), cen);
       setCarregando(false);
     }
     // Configurações valem na hora, até no meio da pausa (D-144).
@@ -190,7 +247,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       input.rumble(slot, 1, 1, 500);
     };
     // Deixa os dois vídeos prontos antes de precisar deles.
-    for (const p of personagens) if (p.feraSlug) fetch(videoDaFera(p.feraSlug)).catch(() => {});
+    for (const p of elenco) if (p.feraSlug) fetch(videoDaFera(p.feraSlug)).catch(() => {});
     let lentoAte = 0;
     let congelaAte = 0;
     let guardados = [null, null]; // apertos à espera do próximo tick da simulação
@@ -199,11 +256,12 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     const input = new InputManager({ sozinho: p2Maquina });
     inputRef.current = input;
     setAparelhos(input.aparelhos);
-    const sons = createSounds({
+    const montarSons = () => createSounds({
       ...BATALHA,
-      ...Object.fromEntries(personagens.map((p, i) => [`especial${i}`, p.arteFera ? `/audio/feras/${p.arteFera}/ataque.wav` : BATALHA.choqueForte])),
-      ...Object.fromEntries(personagens.map((p, i) => [`invocacao${i}`, p.arteFera ? `/audio/feras/${p.arteFera}/invocacao.wav` : BATALHA.lancamento])),
+      ...Object.fromEntries(elenco.map((p, i) => [`especial${i}`, p.arteFera ? `/audio/feras/${p.arteFera}/ataque.wav` : BATALHA.choqueForte])),
+      ...Object.fromEntries(elenco.map((p, i) => [`invocacao${i}`, p.arteFera ? `/audio/feras/${p.arteFera}/invocacao.wav` : BATALHA.lancamento])),
     });
+    let sons = montarSons();
     if (renderer) renderer.aoEstourar = () => sons.play('choqueLeve', 0.5); // a bey da fera passa do som (D-147)
     tocarMusica('batalha');
     const inicio = performance.now();
@@ -229,17 +287,48 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       setAnuncio({ contagem });
       anuncioTimer = setTimeout(() => setAnuncio(null), ms);
     };
+    const semAvisos = () => {
+      clearTimeout(anuncioTimer);
+      clearTimeout(leituraTimer);
+      setAnuncio(null);
+      setLeitura(null);
+    };
+    controleRef.current = {
+      treino: aplicarTreino,
+      gravar: () => { gravacao = []; semAvisos(); setGravando(MAX_GRAVACAO * DT); },
+      recomecar: () => { gravacao = null; setGravando(null); semAvisos(); acc = 0; recomecarRodada(state); state.events.forEach(onEvent); },
+      // As beys escolhidas para a próxima rodada: troca os modelos com a luta parada e só então segue.
+      trocar: async (ids) => {
+        elenco = elencoDa(ids);
+        pronto = false;
+        setCarregando(true);
+        semAvisos();
+        sons.stopAll();
+        sons = montarSons();
+        for (const p of elenco) if (p.feraSlug) fetch(videoDaFera(p.feraSlug)).catch(() => {});
+        if (renderer.trocarBeys) await renderer.trocarBeys(elenco.map((p) => ({ slug: p.slug, bey: p.beySlug, sprite: p.sprite }))).catch((e) => { if (vivo) console.warn('[3D] troca de beys', e); });
+        else renderer.trocarFiguras?.(elenco.map((p) => p.sprite), elenco.map(corDaFera));
+        if (!vivo) return;
+        proximaRodada(state, elenco.map((p) => beys[p.beySlug]));
+        prev = state.beys.map((b) => ({ x: b.x, y: b.y, angle: b.angle }));
+        acc = 0;
+        state.events.forEach(onEvent);
+        input.soltarAntes();
+        pronto = true;
+        setCarregando(false);
+      },
+    };
     const vibrar = (forca, ms) => [0, 1].forEach((slot) => input.rumble(slot, forca, forca * 0.6, ms));
 
     function onEvent(e) {
-      const nome = (w) => personagens[w - 1].nome;
+      const nome = (w) => elenco[w - 1].nome;
       // Leitura, punição, fôlego e golpe manjado (D-142): plano de câmera, ritmo e aviso.
       const plano = renderer.evento?.(e, state);
       if (plano && !reduzMovimento) {
         lentoAte = Math.max(lentoAte, performance.now() + (plano.congela ?? 0) + (plano.lento ?? 0));
         congelaAte = Math.max(congelaAte, performance.now() + (plano.congela ?? 0));
       }
-      const aviso = avisoDaEstrategia(e, { nomes: personagens.map((p) => p.nome), humano: (i) => i === 0 || !p2Maquina, sozinho: p2Maquina });
+      const aviso = avisoDaEstrategia(e, { nomes: elenco.map((p) => p.nome), humano: (i) => i === 0 || !p2Maquina, sozinho: p2Maquina });
       // Fora do meio da tela, para não cobrir a jogada; os lembretes não se repetem a cada golpe.
       const lembrete = e.type === 'manjado' || e.type === 'cansou';
       if (aviso && !(lembrete && performance.now() < lembreteAte)) {
@@ -259,9 +348,9 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           setFeraFase([null, null]);
           renderer.iniciarRodada?.();
           avisado.fill(false);
-          renderer.placar?.({ wins: state.wins });
-          // 1 a 1 no placar: entra a versão mais tensa do tema de batalha.
-          tocarMusica(state.wins[0] === 1 && state.wins[1] === 1 ? 'decisiva' : 'batalha');
+          renderer.placar?.({ wins: state.wins, total: state.partida.alvo });
+          // Qualquer um pode fechar a partida nesta rodada: entra a versão mais tensa do tema de batalha.
+          tocarMusica(state.partida.alvo > 1 && state.wins.every((w) => state.partida.alvo - w <= (state.partida.pontos?.ringout ?? 1)) ? 'decisiva' : 'batalha');
           break;
         case 'countdown':
           if (e.n === 3) sons.play('contagem', 0.8);
@@ -297,7 +386,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           vidroQuebrando();
           input.rumble(e.slot, 0.9, 0.5, 220);
           // O aviso entra depois dos cacos, para não cobrir o vidro quebrando.
-          setTimeout(() => mostrar('Escudo quebrou!', `${personagens[e.slot].nome} fica sem defesa até recarregar`, 1100), 450);
+          setTimeout(() => mostrar('Escudo quebrou!', `${elenco[e.slot].nome} fica sem defesa até recarregar`, 1100), 450);
           break;
         case 'critical':
           renderer.spawnSparks(e.x, e.y, 1, 0, 1400);
@@ -306,7 +395,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           vibrar(1, 320);
           renderer.tomar?.('critico', { slot: e.slot, x: e.x, y: e.y });
           if (!reduzMovimento) lentoAte = performance.now() + 450;
-          mostrar('Crítico!', `${personagens[e.slot].nome} acertou em cheio`, 1200);
+          mostrar('Crítico!', `${elenco[e.slot].nome} acertou em cheio`, 1200);
           break;
         case 'jump':
         case 'dodge':
@@ -315,7 +404,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         case 'engineGear':
           sons.play('lancamento', 0.7);
           input.rumble(e.slot, 0.7, 0.7, 250);
-          mostrar('Engine Gear!', `${personagens[e.slot].bey} recupera giro`, 1100);
+          mostrar('Engine Gear!', `${elenco[e.slot].bey} recupera giro`, 1100);
           break;
         case 'hit': {
           e.embalo.forEach((v, i) => {
@@ -362,7 +451,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           clearTimeout(feraTimers[e.slot]);
           faseDa(e.slot, 'sai');
           feraTimers[e.slot] = setTimeout(() => faseDa(e.slot, 'ativa'), FERA_SAI_MS);
-          mostrar(`${FERAS_3D[personagens[e.slot].feraSlug]?.nome ?? 'Fera bit'}!`, PODERES[personagens[e.slot].feraSlug] ? `${PODERES[personagens[e.slot].feraSlug].nome}: ${PODERES[personagens[e.slot].feraSlug].faz}` : `${Math.round((FERA.boost - 1) * 100)}% mais força, por ${e.segundos} s`, 2600);
+          mostrar(`${FERAS_3D[elenco[e.slot].feraSlug]?.nome ?? 'Fera bit'}!`, PODERES[elenco[e.slot].feraSlug] ? `${PODERES[elenco[e.slot].feraSlug].nome}: ${PODERES[elenco[e.slot].feraSlug].faz}` : `${Math.round((FERA.boost - 1) * 100)}% mais força, por ${e.segundos} s`, 2600);
           break;
         case 'embalo':
           if (e.valor >= 1 && !avisado[e.slot] && !(e.slot === 1 && p2Maquina)) {
@@ -374,7 +463,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           cena = { slot: e.slot, nome: nomeDoGolpe(e.nome), desde: performance.now() };
           clearTimeout(anuncioTimer);
           setAnuncio(null);
-          setEspecial({ fera: personagens[e.slot].feraSlug, parado: reduzMovimento, id: performance.now() });
+          setEspecial({ fera: elenco[e.slot].feraSlug, parado: reduzMovimento, id: performance.now() });
           break;
         case 'golpe': // segundo golpe ou técnica do tipo: sai na hora, sem vídeo (D-143)
           clearTimeout(anuncioTimer);
@@ -409,10 +498,10 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           renderer.golpe?.('upper', e.alvo, 0.5 + 0.5 * e.forca);
           sons.play('choqueForte', 0.9);
           input.rumble(e.alvo, 1, 0.7, 260);
-          if (e.forca > 0.3) mostrar('Pelas costas!', `${personagens[e.alvo].bey} corria inclinada e tropeçou`, 900);
+          if (e.forca > 0.3) mostrar('Pelas costas!', `${elenco[e.alvo].bey} corria inclinada e tropeçou`, 900);
           break;
         case 'montou':
-          mostrar('Montou!', `Em cima de ${personagens[e.alvo].bey}, uma tira o giro da outra`, 1000);
+          mostrar('Montou!', `Em cima de ${elenco[e.alvo].bey}, uma tira o giro da outra`, 1000);
           sons.play('choqueForte', 0.6);
           break;
         case 'raspa':
@@ -440,14 +529,14 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           if (!reduzMovimento) lentoAte = performance.now() + 500;
           renderer.tomar?.('critico', { slot: e.slot, x: e.x, y: e.y });
           input.rumble(1 - e.slot, 1, 1, 450);
-          mostrar('Venceu na força!', `${personagens[e.slot].nome} jogou ${personagens[1 - e.slot].bey} longe`, 1300);
+          mostrar('Venceu na força!', `${elenco[e.slot].nome} jogou ${elenco[1 - e.slot].bey} longe`, 1300);
           break;
         case 'tecnicaFera': // o acelerador com a fera em campo (D-156)
           renderer.poder?.(e.slot, e.x, e.y, true);
           sons.play(`especial${e.slot}`, 0.6);
           input.rumble(e.slot, 0.8, 0.8, 300);
           clearTimeout(anuncioTimer);
-          setAnuncio({ golpe: TECNICA_DA_FERA[personagens[e.slot].feraSlug].nome, slot: e.slot, menor: true, id: performance.now() }); // pequeno: quem voa precisa ver a mira
+          setAnuncio({ golpe: TECNICA_DA_FERA[elenco[e.slot].feraSlug].nome, slot: e.slot, menor: true, id: performance.now() }); // pequeno: quem voa precisa ver a mira
           anuncioTimer = setTimeout(() => setAnuncio(null), 900);
           break;
         case 'tecnicaAcerta':
@@ -495,12 +584,15 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
             setAnuncio({
               faixa: !e.winner ? 'Empate' : p2Maquina ? (e.winner === 1 ? 'Rodada vencida!' : 'Rodada perdida') : `${nome(e.winner)} vence!`,
               tom: !e.winner ? 'empate' : p2Maquina && e.winner === 2 ? 'perdeu' : 'venceu',
-              sub: FINISHES[e.finish],
-              vencedor: e.winner ? personagens[e.winner - 1] : null,
+              sub: `${FINISHES[e.finish]}${(state.partida.pontos?.[e.finish] ?? 1) > 1 ? ` · ${state.partida.pontos[e.finish]} pontos` : ''}`,
+              vencedor: e.winner ? elenco[e.winner - 1] : null,
               id: performance.now(),
             });
             anuncioTimer = setTimeout(() => setAnuncio(null), 2000);
           }, reduzMovimento || sem3d ? 0 : 1000);
+          break;
+        case 'troca':
+          setEscolhendo({ wins: [...state.wins], rodada: state.round + 1 });
           break;
         case 'matchEnd':
           fimEm = performance.now();
@@ -514,12 +606,12 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
 
     async function salvar(s, durationMs) {
       const body = {
-        p1: { name: personagens[0].nome, bey: personagens[0].beySlug.split('@')[0], score: s.wins[0] },
-        p2: { name: personagens[1].nome, bey: personagens[1].beySlug.split('@')[0], score: s.wins[1] },
+        p1: { name: elenco[0].nome, bey: elenco[0].beySlug.split('@')[0], score: s.wins[0] },
+        p2: { name: elenco[1].nome, bey: elenco[1].beySlug.split('@')[0], score: s.wins[1] },
         winner: s.winner,
-        targetPoints: ROUNDS_TO_WIN,
+        targetPoints: s.partida.alvo,
         durationMs: Math.round(durationMs),
-        rounds: s.rounds.map((r) => ({ winner: r.winner, finish: r.finish, points: r.winner ? 1 : 0 })),
+        rounds: s.rounds.map((r) => ({ winner: r.winner, finish: r.finish, points: r.pontos })),
       };
       setSalvo(GUARDANDO);
       try {
@@ -545,12 +637,15 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           // Arcade: o resultado volta para a escada, que decide a próxima luta.
           if (arcade) {
             if (any('confirm')) paraArcade(state.winner);
-          } else if (any('confirm')) setPartida((n) => n + 1);
-          else if (any('back')) router.push('/personagens');
+          } else if (any('confirm')) novaPartida();
+          else if (any('back')) sair();
         }
       } else if (pausaRef.current) {
         // A pausa lê o controle e o teclado sozinha (pausa.jsx); aqui só se esvazia o que foi apertado nela.
+      } else if (state.phase === 'troca' || !pronto) {
+        // A tela da escolha lê os botões sozinha.
       } else if (any('pause')) {
+        pararGravacao();
         definirPausa(true);
       }
 
@@ -566,7 +661,14 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           // as bordas dela são sempre dela (tirá-las perdia o aperto do lançamento da CPU).
           const olhando = state.phase === 'battle' ? (renderer.cam?.azimute ?? 0) : 0;
           const humanos = noMenu ? [NEUTRAL_INPUT, NEUTRAL_INPUT] : guardados.map((g) => { const f = entregar(g, primeiro); return { ...f, move: comandoNaArena(f.move, olhando) }; });
-          const comandos = p2Maquina ? [humanos[0], cpuP2 ? cpuP2.pensar(state) : NEUTRAL_INPUT] : humanos;
+          let comandos = p2Maquina ? [humanos[0], (cpuP2 ?? boneco)?.pensar(state) ?? NEUTRAL_INPUT] : humanos;
+          if (treino && treinoRef.current.boneco !== 'cpu') state.disputaEspera = Infinity; // boneco não disputa força: quem treina ganharia sempre
+          if (gravacao && state.phase === 'battle') { // quem treina move a bey do boneco, e a dele espera
+            gravacao.push(quadroDaGravacao(humanos[0]));
+            comandos = [NEUTRAL_INPUT, humanos[0]];
+            if (gravacao.length % 6 === 0) setGravando(Math.ceil((MAX_GRAVACAO - gravacao.length) * DT));
+            if (gravacao.length >= MAX_GRAVACAO) pararGravacao();
+          }
           stepMatch(state, comandos);
           primeiro = false;
           guardados = guardados.map((g) => g && { ...g, tocados: {} });
@@ -603,6 +705,8 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     raf = requestAnimationFrame(frame);
     return () => {
       vivo = false;
+      controleRef.current = null;
+      setGravando(null);
       clearTimeout(limite3d);
       encerrarRef.current = () => {};
       setEspecial(null);
@@ -624,7 +728,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       sons.stopAll();
     };
     // Uma partida nova a cada revanche ou troca de dupla.
-  }, [partida, p1, p2, b1, b2, arena, cpu, modo, etapa, cpuNivel, sem3d]);
+  }, [partida, p1, p2, b1, b2, arena, cpu, modo, etapa, cpuNivel, sem3d, troca && !dupla]);
 
   const trocarAparelhos = (novo) => {
     setAparelhos(novo);
@@ -635,7 +739,8 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     <div className="relative h-dvh overflow-hidden bg-tinta">
       {/* Canvas novo ao cair para o 2D: um canvas não troca de tipo de contexto. */}
       <canvas key={`${sem3d}-${partida}`} ref={canvasRef} className="absolute inset-0 h-full w-full transition-opacity duration-300" style={{ opacity: carregando ? 0 : 1 }} aria-label="Arena da batalha" role="img" />
-      <CarregandoCena ativo={carregando} titulo={cenarioNome || 'Preparando a batalha'} arquivos={5} tipos={tipos} />
+      {escolhendo ? <EscolhaDoTrio key={escolhendo.rodada} trio={trioRef.current} equipes={equipes} bladers={bladers} wins={escolhendo.wins} alvo={partidaRegras.alvo} rodada={escolhendo.rodada} cpuNivel={p2Maquina ? cpuNivel : null} onPronto={beysEscolhidas} /> : null}
+      <CarregandoCena ativo={carregando && !escolhendo} titulo={cenarioNome || 'Preparando a batalha'} arquivos={5} tipos={tipos} />
       {sem3d
         ? personagens.map((p, i) =>
             feraFase[i] && p.arteFera ? (
@@ -647,7 +752,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
             ) : null,
           )
         : null}
-      {carregando ? null : <PainelDaBatalha personagens={personagens} hud={hud} modo={modo} etapa={etapa} aparelhos={aparelhos} sozinho={p2Maquina} fixo={fixo} combo={combo} />}
+      {carregando || escolhendo ? null : <PainelDaBatalha personagens={personagens} hud={hud} modo={modo} etapa={etapa} aparelhos={aparelhos} sozinho={p2Maquina} fixo={fixo} combo={combo} treino={treino ? { boneco: BONECO[opcoesTreino.boneco].nome, mostrar: opcoesTreino.dados, gravando } : null} />}
       <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center">
         {anuncio?.golpe ? <NomeDoGolpe key={anuncio.id} golpe={anuncio.golpe} slot={anuncio.slot} menor={anuncio.menor} de={personagens[anuncio.slot].bey} /> : null}
         {anuncio?.faixa ? <FaixaDaRodada key={anuncio.id} titulo={anuncio.faixa} sub={anuncio.sub} tom={anuncio.tom} vencedor={anuncio.vencedor} /> : null}
@@ -660,7 +765,8 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         {pausado && !fim ? (
           <Pausa
             onContinuar={() => definirPausa(false)}
-            onReiniciar={arcade ? null : () => setPartida((n) => n + 1)}
+            onReiniciar={arcade ? null : novaPartida}
+            treino={treino ? { opcoes: opcoesTreino, temGravacao: gravadoRef.current.length > 0, onMudar: mudarTreino, onGravar: () => { controleRef.current?.gravar(); definirPausa(false); }, onRecomecar: () => { controleRef.current?.recomecar(); definirPausa(false); } } : null}
             onSair={sair}
             sairRotulo={arcade ? 'Sair para o arcade' : 'Trocar personagens'}
             personagens={personagens}
@@ -677,8 +783,8 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
             salvo={salvo}
             arcade={arcade}
             onArcade={() => paraArcade(fim.winner)}
-            onRevanche={() => setPartida((n) => n + 1)}
-            onTrocar={() => router.push('/personagens')}
+            onRevanche={novaPartida}
+            onTrocar={sair}
           />
         ) : null}
       </div>

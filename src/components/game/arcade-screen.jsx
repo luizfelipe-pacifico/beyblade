@@ -16,7 +16,7 @@ import { Emblema } from './emblema';
 import { FaixaTitulo } from './faixa-titulo';
 import { ControlHint } from './pad-glyph';
 import { WalkIn } from './walk-in';
-import { useCards, useRomData } from './character-select';
+import { useCards, useRomData } from '@/hooks/use-arquivos';
 import './select.css';
 
 const personagem = (slug) => roster.find((c) => c.slug === slug);

@@ -16,6 +16,7 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - Descobertas técnicas (limitações de navegador, bugs e causas, valores calibrados) vão no doc do assunto. Se o assunto não tiver doc, **crie um novo `.md` em `docs/`** e adicione-o à lista da seção Documentação.
 - **Nunca deixe documentação desatualizada (pedido do usuário, D-062).** Todo comando do usuário termina com os docs atingidos atualizados no mesmo commit: doc do assunto, `docs/projeto/ROADMAP.md`, este arquivo (comando, estrutura ou doc novo) e `docs/projeto/DECISIONS.md` se mudou regra ou preferência.
 - **Todo pedido do usuário vai para os documentos e para todos os terminais (D-120).** Avise as outras sessões por mensagem, na hora, sem ele repetir.
+- **Todo trabalho passa pelo ciclo com nota (D-161):** mapear, planejar, executar, testar, validar, analisar (erros, melhorias e nota de 0 a 10) e melhorar, repetindo até passar de 8. Passo a passo em `docs/projeto/PROCESSOS.md`.
 - **Mapeie os processos.** Antes de criar algo, siga a esteira em `docs/projeto/PROCESSOS.md`; se não houver e o trabalho for se repetir, crie-a junto com a entrega. Ao terminar, anote o que deu retrabalho e otimize a esteira.
 
 ## Stack

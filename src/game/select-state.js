@@ -10,7 +10,10 @@ export const RANDOM_BEY = 'aleatoria';
 // Miniaturas por linha na escolha de arena.
 export const STAGE_COLS = 6;
 
-const emptySlot = (cursor = 0) => ({ step: 'character', cursor, character: null, randomPick: false, beyCursor: 0, bey: null });
+const emptySlot = (cursor = 0) => ({ step: 'character', cursor, character: null, randomPick: false, beyCursor: 0, bey: null, trio: [] });
+
+// Quantas beys cada um leva na partida de três (D-163).
+export const NO_TRIO = 3;
 
 // characters: lista de { slug }; beysOf(slug) → lista de slugs de bey (a primeira é a padrão); a Aleatória
 // entra no fim de quem tem mais de uma.
@@ -19,13 +22,14 @@ const emptySlot = (cursor = 0) => ({ step: 'character', cursor, character: null,
 // rows: cards em cada linha, centradas (ex.: [3, 4, 4]); sem isso, linhas cheias de `cols`.
 // stages: lista de slugs de arena na ordem da grade (cenários do anime e rom-0…rom-5); a Aleatória entra no fim.
 export const defaultStages = (romCount = 6) => Array.from({ length: romCount }, (_, i) => `rom-${i}`);
-export function createSelect({ characters, beysOf, stages = defaultStages(), cols = 6, mode = 'versus', rows = null }) {
+export function createSelect({ characters, beysOf, stages = defaultStages(), cols = 6, mode = 'versus', rows = null, trio = false }) {
   return {
     characters: characters.map((c) => c.slug),
     beys: Object.fromEntries(characters.map((c) => [c.slug, withRandomBey(beysOf(c.slug) ?? [])])),
     stages: [...stages, RANDOM_STAGE],
     rows: rows ?? linhasCheias(characters.length + 1, cols),
     mode,
+    trio,
     slots: [emptySlot(0), emptySlot(Math.min(1, characters.length - 1))],
     p2: 'none',
     phase: 'select',
@@ -38,6 +42,15 @@ export function createSelect({ characters, beysOf, stages = defaultStages(), col
 const linhasCheias = (total, cols) => Array.from({ length: Math.ceil(total / cols) }, (_, i) => Math.min(cols, total - i * cols));
 
 const withRandomBey = (ids) => (ids.length > 1 ? [...ids, RANDOM_BEY] : ids);
+
+// O que o carrossel mostra agora: na partida de três, as já escolhidas saem da lista.
+export function opcoesDeBey(s, i) {
+  const slot = s.slots[i];
+  const lista = s.beys[slot.character] ?? [];
+  if (!s.trio) return lista;
+  const resta = lista.filter((id) => id !== RANDOM_BEY && !slot.trio.includes(id));
+  return withRandomBey(resta);
+}
 
 // Quantidade de cards na grade: todos os personagens + Aleatório (o último).
 export const cardCount = (s) => s.characters.length + 1;
@@ -100,15 +113,22 @@ function confirmSlot(s, i, rng) {
     return setSlot(s, i, { step: 'bey', character: s.characters[index], randomPick, beyCursor: 0 });
   }
   if (slot.step === 'bey') {
-    const list = s.beys[slot.character] ?? [];
-    return advance(setSlot(s, i, { step: 'ready', bey: list[slot.beyCursor] ?? null }));
+    const list = opcoesDeBey(s, i);
+    const id = list[slot.beyCursor] ?? null;
+    if (!s.trio) return advance(setSlot(s, i, { step: 'ready', bey: id }));
+    // A Aleatória é sorteada aqui, entre as que sobraram, para as três nunca se repetirem.
+    const reais = list.filter((x) => x !== RANDOM_BEY);
+    const trio = [...slot.trio, id === RANDOM_BEY ? reais[Math.floor(rng() * reais.length) % reais.length] : id];
+    if (trio.length < NO_TRIO) return setSlot(s, i, { trio, beyCursor: Math.min(slot.beyCursor, reais.length - 2) });
+    return advance(setSlot(s, i, { step: 'ready', trio, bey: trio[0] }));
   }
   return s;
 }
 
 function backSlot(s, i) {
   const slot = s.slots[i];
-  if (slot.step === 'ready') return setSlot(s, i, { step: 'bey', bey: null });
+  if (slot.step === 'ready') return setSlot(s, i, { step: 'bey', bey: null, trio: slot.trio.slice(0, -1), ...(s.trio ? { beyCursor: 0 } : null) });
+  if (slot.step === 'bey' && slot.trio.length) return setSlot(s, i, { trio: slot.trio.slice(0, -1), beyCursor: 0 });
   if (slot.step === 'bey') return setSlot(s, i, { step: 'character', character: null, randomPick: false });
   return s;
 }
@@ -132,7 +152,7 @@ export function reduceSelect(s, player, action, rng = Math.random) {
       const stage = escolhida === RANDOM_STAGE && cenarios.length ? cenarios[Math.floor(rng() * cenarios.length)] : escolhida;
       return { ...s, stage, phase: 'done' };
     }
-    if (action === 'back') return { ...setSlot(s, 1, { step: 'bey', bey: null }), phase: 'select' };
+    if (action === 'back') return { ...backSlot(s, 1), phase: 'select' };
     return s;
   }
 
@@ -155,7 +175,7 @@ export function reduceSelect(s, player, action, rng = Math.random) {
   if (action === 'back') {
     if (slot.step !== 'character') return backSlot(s, i);
     // Voltar na escolha da CPU devolve o P1 para a própria bey; voltar na própria grade sai da tela.
-    if (i === 1 && s.p2 === 'cpu') return { ...setSlot(s, 0, { step: 'bey', bey: null }), p2: 'none' };
+    if (i === 1 && s.p2 === 'cpu') return { ...backSlot(s, 0), p2: 'none' };
     if (i === 1 && s.p2 === 'human') return { ...s, p2: 'none', slots: [s.slots[0], emptySlot(s.slots[1].cursor)] };
     return { ...s, exit: true };
   }
@@ -163,7 +183,7 @@ export function reduceSelect(s, player, action, rng = Math.random) {
   if (slot.step === 'character') return setSlot(s, i, { cursor: moveCursor(s, slot.cursor, action) });
 
   if (slot.step === 'bey' && (action === 'left' || action === 'right')) {
-    const n = (s.beys[slot.character] ?? []).length || 1;
+    const n = opcoesDeBey(s, i).length || 1;
     const beyCursor = (slot.beyCursor + (action === 'left' ? n - 1 : 1)) % n;
     return setSlot(s, i, { beyCursor });
   }
@@ -176,8 +196,8 @@ export function battleQuery(s) {
   const [a, b] = s.slots;
   if (s.mode === 'arcade') return new URLSearchParams({ p1: a.character, b1: a.bey }).toString();
   const params = new URLSearchParams({ p1: a.character, p2: b.character });
-  if (a.bey) params.set('b1', a.bey);
-  if (b.bey) params.set('b2', b.bey);
+  if (a.bey) params.set('b1', s.trio ? a.trio.join() : a.bey);
+  if (b.bey) params.set('b2', s.trio ? b.trio.join() : b.bey);
   if (s.stage !== null) params.set('arena', s.stage);
   if (s.p2 !== 'human') params.set('cpu', '2');
   if (s.mode === 'treino') params.set('modo', 'treino');

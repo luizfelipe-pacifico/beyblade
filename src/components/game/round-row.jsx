@@ -25,7 +25,7 @@ export function RoundRow({ rounds, total = 3, feraP1, feraP2, encerrada = false,
             {r ? (
               <>
                 <span className="truncate text-sm font-extrabold">{r.winner ? `P${r.winner} vence` : 'Empate'}</span>
-                <span className="truncate text-xs font-semibold text-texto-2">{r.winner ? FINISHES[r.finish] ?? r.finish : 'Ninguém pontua'}</span>
+                <span className="truncate text-xs font-semibold text-texto-2">{r.winner ? `${FINISHES[r.finish] ?? r.finish}${r.pontos > 1 ? ` · ${r.pontos} pontos` : ''}` : 'Ninguém pontua'}</span>
               </>
             ) : (
               <span className="text-sm font-semibold text-texto-3 tabular-nums">Rodada {i + 1}</span>

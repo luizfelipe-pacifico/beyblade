@@ -12,6 +12,12 @@ export function semBolsa(modelo) {
   return !bolsa;
 }
 
+// Depois do lançamento a bey da luta é outra: some a que veio com o personagem. Vai pelo osso porque a bey tem peças de
+// metal e contorno em malhas próprias, e esconder só as malhas chamadas `bey` deixava esse resto solto no prato.
+export function tirarBeyDaMao(modelo) {
+  modelo.getObjectByName('bey')?.scale.setScalar(1e-4);
+}
+
 export function guardarBey(modelo) {
   const bey = modelo.getObjectByName('bey');
   const tampa = modelo.getObjectByName('estojo_tampa');

@@ -1,0 +1,20 @@
+/* Escolha da bey da rodada, na partida de três (D-163). */
+.trio { position: absolute; inset: 0; z-index: 20; display: grid; grid-template-rows: auto 1fr auto; gap: 1.5rem; padding: 2rem 2.5rem 1.5rem; overflow: hidden; }
+.trio-topo { position: relative; display: grid; justify-items: center; gap: 0.5rem; }
+.trio-placar { font-size: 2.6rem; }
+.trio-lados { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-content: center; }
+.trio-lado { display: grid; gap: 1rem; padding: 1.4rem; background: rgb(13 18 38 / 0.88); border-top: 0.4rem solid var(--p1); }
+.trio-lado[data-p='2'] { border-color: var(--p2); }
+.trio-nome { font-size: 1.5rem; font-weight: 800; }
+.trio-nome b { padding: 0 0.5rem; margin-right: 0.4rem; color: var(--tinta); background: var(--p1); }
+.trio-lado[data-p='2'] .trio-nome b { background: var(--p2); }
+.trio ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; }
+.trio li { display: grid; justify-items: center; align-content: start; gap: 0.25rem; min-height: 15.5rem; padding: 0.9rem 0.4rem; text-align: center; background: var(--tinta-2); }
+.trio li b { font-size: 1.1rem; font-weight: 800; line-height: 1.15; }
+.trio li small { font-size: 1rem; font-weight: 600; color: var(--texto-2); }
+.trio li[data-pode='false'] > :not(small) { opacity: 0.3; filter: grayscale(1); }
+.trio-tecla { display: flex; align-items: center; gap: 0.5rem; margin-top: auto; }
+.trio-tecla kbd { min-width: 1.9rem; padding: 0.1rem 0.4rem; font: inherit; font-weight: 800; background: var(--tinta-3); }
+.trio-estado { min-height: 2rem; font-size: 1.5rem; text-align: center; text-transform: uppercase; }
+.trio-lado[data-pronto='true'] .trio-estado { color: var(--chamada); }
+.trio-pe { position: relative; display: flex; justify-content: center; gap: 2rem; font-size: 1.05rem; font-weight: 700; color: var(--texto-2); }

@@ -4,14 +4,16 @@ Mapa de 2026-12-26 (D-160). Só entra o que serve à **batalha**: história, mis
 
 ## O que falta, por prioridade
 
+✅: já no jogo (D-162 a D-164).
+
 | # | Falta | Quem tem | Como ficaria aqui | Esforço |
 | --- | --- | --- | --- | --- |
-| 1 | **Escolher o nível da CPU** | comum em jogos de luta | A CPU já tem 5 níveis, mas o 1 vs CPU joga sempre no 3 | Pequeno |
-| 2 | **Regras da partida**: rodadas, tempo, feras ligadas ou não, vantagem para o mais fraco | comum em jogos de luta | Tela antes da arena; hoje é fixo em melhor de 3 e 5 min | Pequeno |
-| 3 | **Pontos por tipo de vitória** | GameCube: parada 1, fora 2, "crash" 4, vence quem faz 4; DS e Beyblade X também vão até 4 | Opção nas regras: Parada 1, Fora 2, primeiro a 4. Dá valor a arriscar o ring out | Pequeno |
+| 1 ✅ | **Escolher o nível da CPU** | comum em jogos de luta | A CPU já tem 5 níveis, mas o 1 vs CPU joga sempre no 3 | Pequeno |
+| 2 ✅ | **Regras da partida**: rodadas, tempo, feras ligadas ou não, vantagem para o mais fraco | comum em jogos de luta | Tela antes da arena; hoje é fixo em melhor de 3 e 5 min | Pequeno |
+| 3 ✅ | **Pontos por tipo de vitória** | GameCube: parada 1, fora 2, "crash" 4, vence quem faz 4; DS e Beyblade X também vão até 4 | Opção nas regras: Parada 1, Fora 2, primeiro a 4. Dá valor a arriscar o ring out | Pequeno |
 | 4 | **Números no fim da luta** | não confirmado nas fontes lidas | Maior golpe, aparos, tempo no centro, giro roubado e uma dica do que fez perder | Pequeno |
-| 5 | **Treino completo** | Street Fighter 6: dados na tela e situações prontas | O boneco defende, pula, esquiva, ataca ou repete o que você gravou. Hoje fica parado | Médio |
-| 6 | **Três beys por jogador** | Beyblade X, 3 contra 3 | Cada um leva 3 e escolhe uma por rodada, sem ver a do outro | Médio |
+| 5 ✅ | **Treino completo** | Street Fighter 6: dados na tela e situações prontas | O boneco defende, pula, esquiva, ataca ou repete o que você gravou. Hoje fica parado | Médio |
+| 6 ✅ | **Três beys por jogador** | Beyblade X, 3 contra 3 | Cada um leva 3 e escolhe uma por rodada, sem ver a do outro | Médio |
 | 7 | **Replay** do golpe final e da partida | não confirmado nas fontes lidas | A simulação é determinística: basta gravar os comandos | Médio |
 | 8 | **Personagem com voz e reação** | não confirmado nas fontes lidas | Bordão na entrada, na fera e na vitória; as frases já estão em `PERSONAGENS.md` | Médio |
 | 9 | **Arena que interfere** | DS: bombas, ventania no centro, parede elétrica | Hoje as arenas mudam atrito, giro e parede; faltaria algo que se mexe | Médio |

@@ -20,7 +20,7 @@ export const DICAS = [
   { tema: 'Estratégia', texto: 'Esquivar no momento certo vence a investida carregada e o pisão. Contra a rápida, prefira aparar.' },
   { tema: 'Estratégia', texto: 'Repetir o mesmo golpe tira a força dele, porque o oponente já espera. Varie as jogadas.' },
   { tema: 'Fôlego', texto: 'Cada ação gasta fôlego, e sem ele o golpe sai fraco. Volte para o centro e respire.' },
-  { tema: 'Reta final', texto: 'No último minuto as pancadas ficam mais fortes. Quem está atrás ainda pode virar.' },
+  { tema: 'Reta final', texto: 'No fim do tempo as pancadas ficam mais fortes. Quem está atrás ainda pode virar.' },
   { tema: 'Acelerar', texto: 'Segure R2, ou V no teclado, para acelerar: a bey corre e bate mais, mas gasta de 2 a 3 vezes mais giro.' },
   { tema: 'Acelerar', texto: 'Quem vem acelerando e leva um aparo ou uma esquiva perde bem mais giro no contra-ataque.' },
   ...Object.values(PODERES).map((p) => ({ tema: p.nome, texto: `${p.faz}.` })),

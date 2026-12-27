@@ -4,7 +4,7 @@ import { AnimationMixer, LoopOnce, MeshStandardMaterial, MeshToonMaterial, Vecto
 import { anime } from './anime.js';
 import { Balanco } from './balanco.js';
 import { Expressao } from './expressao.js';
-import { guardarBey, semBolsa } from './bey-guardada.js';
+import { guardarBey, semBolsa, tirarBeyDaMao } from './bey-guardada.js';
 import { contorno } from './personagem-3d.js';
 import { CLIPES } from '../content/personagens-3d.js';
 import { medirPassada, pontoNoCaminho } from '../game/entrada-3d.js';
@@ -118,6 +118,8 @@ export class Blader3D {
   mover(dt, camera, parado, vento = 0) {
     this.mixer.update(parado ? 0 : dt);
     if (this.semBolsa) guardarBey(this.modelo);
+    else if (this.maoVazia === false) this.modelo.getObjectByName('bey')?.scale.setScalar(1);
+    if (this.maoVazia) tirarBeyDaMao(this.modelo);
     this.rosto.aplicar(CLIPES[this.nome]?.expressao, dt, parado);
     this.balanco.mover(parado ? 0 : dt, vento);
     if (!this.meioDaCabeca) return;

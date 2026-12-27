@@ -20,6 +20,9 @@ export function beysByCharacter(generated, roster) {
   return groups;
 }
 
+// Na partida de três (D-163), quem tem menos de três beys completa com a principal de cada outro blader.
+export const comEmprestadas = (groups, roster, minimo = 3) => Object.fromEntries(Object.entries(groups).map(([dono, ids]) => [dono, ids.length >= minimo ? ids : [...ids, ...roster.filter((c) => c.slug !== dono).map((c) => c.beySlug)]]));
+
 // Arte da bey no carrossel: a foto 1:1 do modelo 3D, quando existe (D-133); senão, vista de topo: o sprite da ROM (folha de 3 quadros de 32x32: dois girando, um parado) quando
 // public/rom existe; senão, a arte vetorial da pesquisa.
 export function beyImage(id, generated, romData, cards = null) {

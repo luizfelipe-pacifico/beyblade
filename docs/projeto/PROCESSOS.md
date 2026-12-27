@@ -8,14 +8,22 @@ Cada criação repetida tem uma esteira aqui (D-062). Siga os passos na ordem, e
 2. **Durante:** o que varia vai para dados (JSON, preset), o que é igual vai para código compartilhado.
 3. **Depois:** anote em "Aprendizados" o que deu retrabalho e atualize os docs no mesmo commit.
 
-## Todo pedido
+## Todo pedido: o ciclo com nota (D-161)
 
-1. Reler `DECISIONS.md` e o doc do assunto.
-2. Registrar o pedido como decisão, se mudar regra, padrão ou preferência.
-3. Fazer, com teste (de regressão, se for correção).
-4. Atualizar os docs atingidos: doc do assunto, `ROADMAP.md`, `CLAUDE.md` (comando, estrutura ou doc novo) e esta página.
-5. `npm test` verde e conferência no jogo, em `http://localhost:5000`.
-6. Revisar `git diff --staged`, commit e push.
+1. **Mapear:** reler `DECISIONS.md` e o doc do assunto; ver no código tudo o que o pedido toca, **inclusive quem importa o que vai mudar de lugar**; olhar o quadro das outras sessões.
+2. **Planejar:** poucas linhas, com o critério de pronto. Registrar a decisão, se mudar regra, padrão ou preferência.
+3. **Executar.**
+4. **Testar:** teste novo para a funcionalidade, de regressão para a correção; `npm test` verde.
+5. **Validar:** usar de verdade em `http://localhost:5000`, do começo ao fim, **e também abrindo a tela direto pela URL**.
+6. **Analisar:** listar erros, problemas e melhorias, e dar nota de 0 a 10. Tirar pontos pelo que não foi conferido.
+7. **Melhorar** e voltar ao passo 3 enquanto a nota for 8 ou menos.
+8. **Entregar:** docs atingidos (assunto, `ROADMAP.md`, `CLAUDE.md`, esta página, `memory-ai/estado.md`), `git diff --staged`, commit e push. No relato: nota de cada volta e o que ficou sem conferir.
+
+| O que derruba a nota | Teto |
+| --- | --- |
+| Erro que trava, perde dados ou contradiz o pedido | 4 |
+| Tela com texto cortado, sem fundo ou rolando para achar o botão | 7 |
+| Não testado com quem vai usar (controle de verdade, duas pessoas) | 9 |
 
 ## Personagem 3D
 
