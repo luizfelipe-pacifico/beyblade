@@ -243,9 +243,10 @@ def fazer_base(F, M):
     for i in range(4):
         corte._guardar(ranhura(r0, r1, a0 - meia + 90 * i, a0 + meia + 90 * i, lambda q: za + (q - ra) * k + fundo), mat, None)
     cortar(capa, corte)
+    p.movel('capa', capa)  # pushed and turned, it goes up and shows the metal tip
     lat, *q = b['alavanca']
     for g in (gc, gc + 180):
-        p.placa(q, -lat, lat, mat, (), 0.25, 3, matriz=perfil(g))
+        p.movel('capa', p.placa(q, -lat, lat, mat, (), 0.25, 3, matriz=perfil(g)))
     lat, meia, *trilho = b['trilho']
     l0, l1, ly, lz0, lz1, f0, f1, fy = b['lingua']
     for g in (0, 180):

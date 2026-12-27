@@ -9,6 +9,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { ACABAMENTOS_BEY, PECAS_BEY, VENTO_BEY, VISTAS_BEY } from '../content/beys-3d.js';
+import { PontaViva } from './ponta-3d.js';
 import { EfeitoGiro } from './efeito-giro.js';
 
 const ESCALA = 100; // meters → centimeters
@@ -71,7 +72,7 @@ export class Bey3D {
   }
 
   // `arte`: original sticker of the chip, when this PC has it (D-092). Without it the model's own drawing stays.
-  async carregar(url, arte = null, sentido = 1) {
+  async carregar(url, arte = null, sentido = 1, bey = null) {
     this.sentido = sentido;
     this.efeito.grupo.scale.x = sentido; // the wind and the sparks are made for the left spin
     const [gltf, chip] = await Promise.all([
@@ -84,17 +85,18 @@ export class Bey3D {
       const o = gltf.scene.getObjectByName(nome);
       if (!o) continue;
       const g = new Group();
-      g.add(o);
+      g.add(o, ...gltf.scene.children.filter((x) => x.name.startsWith(`${nome}_`))); // the pieces that move go with their part (D-264)
       g.scale.setScalar(ESCALA);
       this.pecas[nome] = g;
       this.bey.add(g);
-      o.traverse((m) => {
+      g.traverse((m) => {
         if (!m.isMesh) return;
         m.castShadow = m.receiveShadow = true;
         const q = m.material;
         if (!this.originais.has(q)) this.originais.set(q, { color: q.color.clone(), metalness: q.metalness, roughness: q.roughness, envMapIntensity: q.metalness > 0.5 ? 1.7 : 1 });
       });
     }
+    this.ponta = new PontaViva(this.bey, bey, ESCALA);
     this.mudar(this.estado);
     for (const [n, g] of Object.entries(this.pecas)) g.position.y = this.alvoDe(n);
     this.vista('tresquartos', true);
@@ -119,6 +121,7 @@ export class Bey3D {
     const antes = this.estado.modo;
     this.estado = { ...this.estado, ...novo };
     Object.assign(this.efeito.quem, novo.efeitos);
+    if (this.estado.ponta !== undefined) this.ponta?.mudar(this.estado.ponta);
     const receita = ACABAMENTOS_BEY[this.estado.acabamento].materiais;
     for (const [m, o] of this.originais) {
       const r = { ...o, ...receita[m.name] };
@@ -176,7 +179,9 @@ export class Bey3D {
     this.forca += ((gira ? 1 : 0) - this.forca) * (1 - Math.exp(-(gira ? 2.2 : 3.5) * dt));
     this.tempo += dt;
     // Left spin (sentido 1): counterclockwise from above. Right spin: -1. Fast, it leans and walks around its own axis.
-    this.bey.rotation.y = (this.bey.rotation.y + this.forca * GIRO * this.sentido * dt) % (Math.PI * 2);
+    const volta = this.forca * GIRO * this.sentido * dt;
+    this.bey.rotation.y = (this.bey.rotation.y + volta) % (Math.PI * 2);
+    this.ponta?.andar(dt, volta);
     if (!gira && this.forca < 0.03) this.bey.rotation.y *= 1 - k;
     this.inclina.rotation.set(Math.cos(this.tempo * 5) * 0.055 * this.forca, 0, Math.sin(this.tempo * 5) * 0.055 * this.forca);
     for (const [n, g] of Object.entries(this.pecas)) g.position.y += (this.alvoDe(n) - g.position.y) * k;

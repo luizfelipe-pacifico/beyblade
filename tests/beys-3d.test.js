@@ -39,7 +39,14 @@ for (const ficha of fichas) {
   const { slug } = ficha;
   test(`${slug}: every part is its own object, in the measured size, and the tip touches the floor`, async () => {
     const doc = await io.read(fileURLToPath(new URL(`public/3d/beys/${slug}.glb`, raiz)));
-    const pecas = Object.fromEntries(doc.getRoot().listNodes().filter((n) => n.getMesh()).map((n) => [n.getName(), medir(n)]));
+    // The pieces that move in the game ('nucleo_roda', D-264) are measured with the part they belong to.
+    const pecas = {};
+    for (const n of doc.getRoot().listNodes().filter((x) => x.getMesh())) {
+      const [nome, m] = [n.getName().split('_')[0], medir(n)];
+      const p = pecas[nome];
+      pecas[nome] = p ? { diametro: Math.max(p.diametro, m.diametro), base: Math.min(p.base, m.base), topo: Math.max(p.topo, m.topo), pontos: [...p.pontos, ...m.pontos] } : m;
+      pecas[nome].altura = pecas[nome].topo - pecas[nome].base;
+    }
     for (const nome of Object.keys(pecas)) assert.ok(nome in PECAS_BEY, `peça sem nome na prévia: ${nome}`);
     for (const nome of ['chip', 'anel', 'disco']) assert.ok(pecas[nome], `falta a peça ${nome}`);
     const { total, ...medidas } = ficha.medidas; // [diameter, height] in mm, measured on the photos

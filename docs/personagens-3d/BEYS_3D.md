@@ -16,7 +16,7 @@ Cada bey do brinquedo é modelada peça por peça, em milímetros reais, e monta
 | 7 | Conferir na prévia | Montada, explodida, peça sozinha, brinquedo e anime, girando |
 | 8 | Testar | `node --test tests/beys-3d.test.js`: roda sozinho para toda ficha nova. `medidas` na ficha é o que se mediu na foto, não o que o gerador imprimiu |
 
-Atalhos da prévia: `?slug=`, `?modo=montada|explodida|chip|anel|disco|motor|base`, `?acabamento=brinquedo|anime`, `?vista=tresquartos|topo|lado|fundo`, `?girar=1`.
+Atalhos da prévia: `?slug=`, `?modo=montada|explodida|chip|anel|disco|motor|base`, `?acabamento=brinquedo|anime`, `?vista=tresquartos|topo|lado|fundo`, `?girar=1`, `?ponta=<n>`.
 
 Orçamento: 75 mil triângulos e textura de 2048 por bey, porque ela é vista de perto e peça por peça.
 
@@ -76,6 +76,28 @@ Bey irmã, só com outras cores: `PECAS` importado da outra, como em `dranzer_f.
 - Foto lateral de perto engana na altura: desconte a perspectiva antes de medir.
 - Ao capturar foto pelo Chrome, tire o cursor de cima da peça.
 - Material novo `plastico_<cor>` precisa da cor de anime em `ACABAMENTOS_BEY` (`src/content/beys-3d.js`); o teste cobra.
+
+## Peças que se mexem (D-264)
+
+A ponta que muda é um objeto próprio no `.glb`, com o nome `<peça>_<parte>` (`base_ponta`, `nucleo_roda`). No Blender, `p.movel('ponta', objeto)` a tira da peça; `src/content/pontas-3d.js` diz onde ela para em cada modo; `src/render/ponta-3d.js` anima. O modelo sai do Blender no modo cuja posição está vazia (`{}`) na tabela.
+
+| Bey | O que se mexe | De onde veio |
+| --- | --- | --- |
+| Dranzer F, Black Dranzer | a roda das três pontas gira 120° | fotos do trocador |
+| Dranzer V2 | a ponta fina recolhe 3,1 mm no colar, e a bey desce | texto da wiki; a medida é a que deixa a ponta rente |
+| Dranzer S | a capa gira e sobe, e o metal aparece | duas fotos da edição dourada, uma em cada modo |
+| Dranzer MS | o miolo entra no anel, e a alavanca anda | duas fotos do núcleo |
+| Dranzer V | o eixo sai, vira e volta | texto da wiki |
+| Dragoon V2 | a bey abre e o disco vira | texto da wiki |
+| Draciel V2 | os suportes das esferas deitam para fora | fotos dos dois modos |
+| Draciel Metal Ball Defenser | as esferas correm pelas fendas | foto com uma em cada ponta; o caminho é nosso |
+| Driger F | os pesos se recolhem e o eixo para de girar com o corpo | texto da wiki; os pesos são adaptação nossa |
+
+`npm run art:pontas -- <bey>` fotografa a troca numa batalha de verdade; na prévia, `?ponta=<n>` e os botões "Ponta".
+
+- O teste mede a ponta em cada modo: precisa tocar o piso a menos de 0,12 mm. O que ela sobe entra em `desce`.
+- Grupo em volta do nó, nunca mexer no nó: a compressão do `.glb` guarda a escala nele.
+- Ponta trocada não se via da câmera da luta nem de perto dela; por isso o quadro do painel.
 
 ## Várias sessões em paralelo (D-093)
 

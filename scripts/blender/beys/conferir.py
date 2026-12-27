@@ -48,7 +48,7 @@ def conferir(obs, pasta, troca):
         if not set(quem) & set(obs):
             continue
         for n, ob in obs.items():
-            ob.hide_render = n not in quem
+            ob.hide_render = n.split('_')[0] not in quem  # the pieces that move go with their part
         e, a = math.radians(el), math.radians(az)
         d = Vector((math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e)))
         rot = d.to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Rotation(math.radians(rolo), 4, 'Z')

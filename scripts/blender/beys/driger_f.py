@@ -76,11 +76,12 @@ def fazer_nucleo(F, M):
     (z0, z1, z2), rt, rs, (rp, rq, zp), (r0, r1, zl) = n['z'], n['raio_tambor'], n['raio_tampa'], n['ponta'], n['luva']
     p = Peca('nucleo')
     # Free shaft: metal tip with a soft shoulder, sleeve in two steps and the four lugs of the clutch.
-    p.torno([(0, 0), (rp - 0.35, 0), (rp - 0.1, 0.1), (rp, 0.35), (rp + 0.02, 3.3), (rq, 4.0), (rq, zp + 0.2), (0, zp + 0.2)], M['aco'], 64)
-    p.torno([(0, zp), (r0 - 0.15, zp), (r0, zp + 0.15), (r0, zl), (r1 - 0.15, zl), (r1, zl + 0.15), (r1, z0 + 0.3), (0, z0 + 0.3)], mat, 80)
+    eixo = [p.torno([(0, 0), (rp - 0.35, 0), (rp - 0.1, 0.1), (rp, 0.35), (rp + 0.02, 3.3), (rq, 4.0), (rq, zp + 0.2), (0, zp + 0.2)], M['aco'], 64)]
+    eixo.append(p.torno([(0, zp), (r0 - 0.15, zp), (r0, zp + 0.15), (r0, zl), (r1 - 0.15, zl), (r1, zl + 0.15), (r1, z0 + 0.3), (0, z0 + 0.3)], mat, 80))
     for g in (0, 180):
         for x in (-3.9, 0.9):
-            p.placa(girar(retangulo(x, x + 3.0, 3.0, 5.9), g), z0 - 1.65, z0 - 0.15, mat, (), 0.35, 3)
+            eixo.append(p.placa(girar(retangulo(x, x + 3.0, 3.0, 5.9), g), z0 - 1.65, z0 - 0.15, mat, (), 0.35, 3))
+    p.movel('eixo', *eixo)  # free on its bearing when the clutch opens
     # Drum, open neck and lid tied by three lugs.
     tambor = p.torno([(0, z0), (rt - 0.2, z0), (rt, z0 + 0.2), (rt, z1 - 0.2), (rt - 0.2, z1), (0, z1)], mat, 112)
     p.torno([(0, z1 - 0.1), (rs - 1.1, z1 - 0.1), (rs - 1.1, z2 - 0.9), (0, z2 - 0.9)], mat, 80)
@@ -134,8 +135,8 @@ def fazer_base(F, M):
     for g in (0, 180):
         rot = lambda q: horario(girar(q, g))
         # Metal weight: block seen through the shoulder, plate that holds the shaft, frame and spring inside.
-        p.placa(baixo([(-2.7, 6.0), (4.3, 6.0), *arco(8.95, 61.3, 107.5)], g), 4.9, 6.6, aco, (), 0.35, 3)
-        p.placa(baixo(retangulo(fx0 + 0.45, fx1 - 0.3, 6.6, 12.2), g), 6.9, 8.4, aco, (), 0.15, 1)
+        p.movel('peso' + ('B' if g else 'A'), p.placa(baixo([(-2.7, 6.0), (4.3, 6.0), *arco(8.95, 61.3, 107.5)], g), 4.9, 6.6, aco, (), 0.35, 3),
+                p.placa(baixo(retangulo(fx0 + 0.45, fx1 - 0.3, 6.6, 12.2), g), 6.9, 8.4, aco, (), 0.15, 1))
         for s in (-3.75, 3.35):  # ends of the frame in the notches of the housing
             p.placa(baixo(retangulo(s - 0.45, s + 0.55, 11.9, 14.2), g), 7.4, 9.6, aco, (), 0.25, 2)
         quadro = [(-3.85, 5.0), (3.85, 5.0), (3.85, 12.25), (2.75, 12.25), (2.75, 6.4), (-2.75, 6.4), (-2.75, 12.25), (-3.85, 12.25)]

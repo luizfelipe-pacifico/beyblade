@@ -412,8 +412,10 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           contar(e.n, 1100); // passa de 1 s: as faixas dos olhos não saem entre os números
           break;
         case 'launchAngle':
-        case 'launchTip':
           uiSounds.move();
+          break;
+        case 'launchTip':
+          uiSounds.ponta();
           break;
         case 'launchReady':
           uiSounds.confirm();
@@ -457,7 +459,8 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         case 'ponta': // a ponta mudou no meio da luta (D-254); a que vai e volta sozinha só aparece no painel
           input.rumble(e.slot, 0.4, 0.6, 140);
           renderer.flash(e.slot);
-          if (e.motivo === 'giro' || e.motivo === 'mandou') mostrar('Trocou de ponta!', `${elenco[e.slot].bey}, ${e.nome.toLowerCase()}: ${e.dica}`, 1300);
+          if (e.motivo === 'giro' || e.motivo === 'mandou') uiSounds.ponta(); // a que só inclina não troca peça
+          if (e.motivo === 'giro' || e.motivo === 'mandou') mostrar(/^Esferas/.test(e.nome) ? 'As esferas mudaram!' : 'Trocou de ponta!', `${elenco[e.slot].bey}, ${e.nome.toLowerCase()}: ${e.dica}`, 1300);
           break;
         case 'mola':
           input.rumble(e.slot, 0.5, 0.5, 180);

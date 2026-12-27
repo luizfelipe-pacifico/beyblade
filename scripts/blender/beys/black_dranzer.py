@@ -136,12 +136,14 @@ def fazer_nucleo(F, M):
         p.placa(girar(retangulo(-0.75, 0.75, rf - 0.6, rf + 2.0), s), z0 - 0.75, z0 + 0.1, verm, (), 0.15, 2)
     cubo = p.placa(circulo(2.6, 48), -1.75, 1.75, verm, (), 0.45, 3)
     cubo.data.transform(Matrix.Translation((0, 0, zr)) @ Matrix.Rotation(math.radians(90), 4, 'X'))
+    p.movel('roda', cubo)
     sulcos = [q for i in (1.0, 1.75, 2.5) for q in ((ra, i - 0.12), (ra - 0.22, i), (ra - 0.22, i + 0.06), (ra, i + 0.18))]
     fim = [(ra, 3.1), (ra - 0.3, 3.35), (ra - 0.3, rb), (0, rb)]
     ponta = {'chata': [(0, 0), (ra - 0.25, 0), (ra, 0.22)], 'meia': [(0, 0), (0.7, 0.02), (1.15, 0.2), (1.5, 0.55), (ra, 0.85)], 'fina': [(0, 0), (0.25, 0.04), (0.5, 0.2), (1.5, 0.8), (ra, 0.9)]}
     for giro, tipo in ((0, 'chata'), (120, 'meia'), (240, 'fina')):
         o = p.torno(ponta[tipo] + sulcos + fim, verm, 32)
         o.data.transform(Matrix.Translation((0, 0, zr)) @ Matrix.Rotation(math.radians(giro), 4, 'Y') @ Matrix.Translation((0, 0, -zr)))
+        p.movel('roda', o)
     return p.juntar()
 
 

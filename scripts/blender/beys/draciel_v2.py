@@ -201,8 +201,9 @@ def fazer_base(F, M):
     (t0, t1, t2), (r0, r1, r2), boca, (zb, rb) = tu['z'], tu['raios'], tu['boca'], tu['bola']
     for s in (-1, 1):
         em = (0, s * tu['em'])
-        p.torno([(boca, t0 + 0.15), (boca + 0.15, t0), (r0 - 0.1, t0), (r0 + 0.12, t0 + 0.2), (r0 + 0.35, t0 + 0.75), (r1, t1), (r2, t1 + 1.6), (r2 - 0.15, t2), (0, t2), (0, zb + 0.9), (boca, zb + 0.9)], mat, 56, em)
-        p.torno([(rb * math.sin(math.radians(t)), zb - rb * math.cos(math.radians(t))) for t in range(0, 181, 12)], M['aco'], 40, em)
+        tubo = p.torno([(boca, t0 + 0.15), (boca + 0.15, t0), (r0 - 0.1, t0), (r0 + 0.12, t0 + 0.2), (r0 + 0.35, t0 + 0.75), (r1, t1), (r2, t1 + 1.6), (r2 - 0.15, t2), (0, t2), (0, zb + 0.9), (boca, zb + 0.9)], mat, 56, em)
+        bola = p.torno([(rb * math.sin(math.radians(t)), zb - rb * math.cos(math.radians(t))) for t in range(0, 181, 12)], M['aco'], 40, em)
+        p.movel('esfera' + ('A' if s < 0 else 'B'), tubo, bola)  # hinged: upright is inside, lying down is outside
     # Face: raised plates with the sunken pads, split by thin seams.
     al = b['almofadas']
     canto = [tuple(q) for q in al['canto']]

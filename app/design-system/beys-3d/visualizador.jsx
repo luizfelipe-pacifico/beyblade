@@ -5,6 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Abas3D } from '../abas-3d';
 import { ACABAMENTOS_BEY, arteDoChip, INDICE_CHIPS, PECAS_BEY, VISTAS_BEY } from '@/content/beys-3d';
 import BEYS from '@/content/beys.generated.json';
+import { MECANISMOS } from '@/content/mecanismos';
+import { troca3d } from '@/content/pontas-3d';
 import { Bey3D } from '@/render/bey-3d';
 
 const EFEITOS = { vento: 'Vento', faiscas: 'Faíscas', luzes: 'Luzes' };
@@ -28,6 +30,7 @@ export function Visualizador() {
     const url = {};
     if (p.get('modo') in MODOS || p.get('modo') in PECAS_BEY) url.modo = p.get('modo');
     if (Object.hasOwn(ACABAMENTOS_BEY, p.get('acabamento') ?? '')) url.acabamento = p.get('acabamento');
+    if (p.get('ponta')) url.ponta = Number(p.get('ponta')); // o modo da ponta (D-264)
     if (p.get('girar')) url.girando = true;
     if (p.get('chao') === '0') url.chao = false; // sem o chão, para a foto do card (D-133)
     if (Object.hasOwn(VISTAS_BEY, p.get('vista') ?? '')) setVista(p.get('vista'));
@@ -46,7 +49,7 @@ export function Visualizador() {
     const b = new Bey3D(tela.current);
     b.mudar(inicial.current);
     fetch(INDICE_CHIPS).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((indice) => {
-      if (!b.fim) return b.carregar(`/3d/beys/${slug}.glb`, arteDoChip(indice, slug), BEYS[slug]?.rotacao === 'esquerda' ? 1 : -1);
+      if (!b.fim) return b.carregar(`/3d/beys/${slug}.glb`, arteDoChip(indice, slug), BEYS[slug]?.rotacao === 'esquerda' ? 1 : -1, slug);
       return undefined;
     }).then(() => {
       if (b.fim) return;
@@ -67,7 +70,7 @@ export function Visualizador() {
         <Abas3D ativa="beys-3d" />
         <h1 className="cartela text-2xl uppercase">Beys 3D</h1>
         <Grupo titulo="Bey">
-          {slugs.map((s) => <Opcao key={s} ativa={s === slug} onClick={() => { setSlug(s); mudar({ modo: 'montada' }); }}>{(BEYS[s]?.nome ?? s).replace(' - emprestada', '')}</Opcao>)}
+          {slugs.map((s) => <Opcao key={s} ativa={s === slug} onClick={() => { setSlug(s); mudar({ modo: 'montada', ponta: 0 }); }}>{(BEYS[s]?.nome ?? s).replace(' - emprestada', '')}</Opcao>)}
           {erro ? <p role="alert" className="text-sm text-texto-2">{erro}</p> : null}
         </Grupo>
         <Grupo titulo="Conjunto">
@@ -76,6 +79,11 @@ export function Visualizador() {
         <Grupo titulo="Peça sozinha">
           {Object.entries(PECAS_BEY).filter(([id]) => pecas.includes(id)).map(([id, p]) => <Opcao key={id} ativa={modo === id} onClick={() => mudar({ modo: id, girando: false })}>{p.nome}</Opcao>)}
         </Grupo>
+        {troca3d(slug) ? (
+          <Grupo titulo="Ponta">
+            {MECANISMOS[slug].modos.map((m, i) => <Opcao key={m.id} ativa={(estado.ponta ?? 0) === i} onClick={() => mudar({ ponta: i })}>{m.nome}</Opcao>)}
+          </Grupo>
+        ) : null}
         <Grupo titulo="Acabamento">
           {Object.entries(ACABAMENTOS_BEY).map(([id, a]) => <Opcao key={id} ativa={estado.acabamento === id} onClick={() => mudar({ acabamento: id })}>{a.nome}</Opcao>)}
         </Grupo>

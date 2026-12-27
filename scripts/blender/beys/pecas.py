@@ -68,11 +68,20 @@ def perfil(ang, lado=0.0):
     return Matrix.Translation(t * lado) @ Matrix((rad, Vector((0, 0, 1)), -t)).transposed().to_4x4()
 
 
+# Pieces that move by themselves in the game (D-264), by the name of their object: '<part>_<piece>'.
+MOVEIS = {}
+
+
 class Peca:
     """One toy part: gathers solids and stickers and becomes a single object."""
 
     def __init__(self, nome):
-        self.nome, self.objs = nome, []
+        self.nome, self.objs, self.soltas = nome, [], {}
+
+    def movel(self, nome, *objs):
+        """Takes these solids out of the part: they become an object of their own, which the game moves."""
+        self.objs = [o for o in self.objs if o not in objs]
+        self.soltas.setdefault(nome, []).extend(objs)
 
     def _guardar(self, me, mat, uv=None, matriz=None):
         me.materials.clear()
@@ -168,6 +177,10 @@ class Peca:
 
     def juntar(self, giro=0.0, corte=None):
         """Joins everything, smooth over the round edges and sharp at the real corners."""
+        for nome, objs in self.soltas.items():
+            solta = Peca(f'{self.nome}_{nome}')
+            solta.objs = objs
+            MOVEIS[solta.nome] = solta.juntar(giro)
         for ob in self.objs:
             bm = bmesh.new()
             bm.from_mesh(ob.data)

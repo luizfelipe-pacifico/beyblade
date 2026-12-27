@@ -91,7 +91,8 @@ def fazer_base(F, M):
             p.torno([(0, 9.2), (0.8, 9.2), (0.95, 9.4), (0.95, 11.6), (0.8, 11.8), (0, 11.8)], mat, 20, c)
     # The two steel balls that run in the slots.
     for g, u in ((135, rb - 0.2), (315, rb)):
-        p.torno([(math.cos(math.radians(a)) * raio if abs(a) < 90 else 0, zb + math.sin(math.radians(a)) * raio) for a in range(-90, 91, 10)], M['aco'], 36, girar([(u, 0)], g)[0])
+        o = p.torno([(math.cos(math.radians(a)) * raio if abs(a) < 90 else 0, zb + math.sin(math.radians(a)) * raio) for a in range(-90, 91, 10)], M['aco'], 36, girar([(u, 0)], g)[0])
+        p.movel('esfera' + ('A' if g == 135 else 'B'), o)
     return p.juntar(b['giro'])
 
 

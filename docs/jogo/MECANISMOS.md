@@ -14,6 +14,8 @@ Os dados ficam em `src/content/mecanismos.js`, as regras em `src/sim/mecanismos.
 | Ponta de pé ou inclinada | Inclinando (postura, pancada ou lançamento) | Driger S, Driger V2, Galeon, Galeon 2 |
 | Mola do Engine Gear | ✕ + ○ a qualquer hora; **na hora da trava dela, rende 35% mais** | As da série G |
 
+**No modelo** (D-264): a peça se mexe de verdade, e um quadro no painel mostra a bey de baixo, na escolha e quando a ponta muda sozinha. As que só trocam o lado do giro mostram a bey inteira girando para o lado escolhido; Driger S, Driger V2 e as Galeons só inclinam, sem trocar peça.
+
 A hora da trava: *First Clutch* solta sozinha no lançamento e vale acima de 50% do giro; *Hit Release* abre por 1,6 s depois de uma pancada forte, ou com menos de 40% do giro; *Middle Clutch* (Dranzer GT) vale entre 65% e 35% do giro. Quem não usou a mola até 18% do giro a vê soltar sozinha. O painel avisa quando a trava está aberta e quando a ponta da Dranzer V2 está prestes a recolher; na hora, a bey pisca.
 
 Dois ímãs perto um do outro se puxam (polos diferentes) ou se afastam (iguais); contra bey sem ímã não acontece nada, como no brinquedo.

@@ -302,7 +302,9 @@ def fazer_base(F, M):
     p = Peca('base')
     for q, lados in ((b['ponta'], 72), (b['colar'], 96), (b['labio'], 128)):
         fechado = [tuple(v) for v in q]
-        p.torno(fechado + ([(0, 3.35)] if q is b['ponta'] else []), mat, lados)
+        o = p.torno(fechado + ([(0, 3.35)] if q is b['ponta'] else []), mat, lados)
+        if q is b['ponta']:
+            p.movel('ponta', o)  # the clutch pulls it into the collar
     vales = [girar(retangulo(5.3, 8.35, -2.3, 2.3), g) for g in (90, 270)]
     p.placa(circulo(8.75, 96), 5.6, 6.2, mat, [circulo(3.9, 48), *vales], 0.1, 1)
     p.torno([(3.5, 6.35), (8.8, 6.35), (8.8, 6.7), (3.5, 6.7)], mat, 96)

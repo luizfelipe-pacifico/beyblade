@@ -85,6 +85,11 @@ export const uiSounds = {
     [523, 659, 784, 1047].forEach((f, i) => tone(f, { start: i * 0.07, dur: 0.14, gain: 0.16 }));
     noise({ start: 0.28, dur: 0.3, gain: 0.2, from: 2000, to: 8000 });
   },
+  ponta() { // a ponta sai do encaixe e trava no outro (D-264)
+    noise({ dur: 0.025, gain: 0.3, from: 3200, to: 1800, q: 5 });
+    noise({ start: 0.12, dur: 0.04, gain: 0.45, from: 5200, to: 1400, q: 4 });
+    tone(240, { start: 0.12, dur: 0.07, type: 'triangle', gain: 0.3, to: 120 });
+  },
   carousel() {
     // Catraca do ripcord: três estalos rápidos.
     for (let i = 0; i < 3; i++) noise({ start: i * 0.025, dur: 0.02, gain: 0.25, from: 5000, to: 3000, q: 6 });

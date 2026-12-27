@@ -107,6 +107,7 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ✅ Fim do duelo das feras no céu, com defesa no mergulho e voz de cada fera (D-255)
 - ✅ Trilho no Estádio da BEGA e redemoinho nas torres da China (D-259)
 - ✅ Coliseu do Enrique em 3D, com o paredão que devolve a bey (D-262). Nota do Gemini para a cena: 5,2, 6,6 e 7,5 em três versões
+- ✅ A ponta muda no modelo 3D, com animação e um quadro que mostra a bey de baixo (D-264). Falta conferir as trocas em vídeo do brinquedo
 - ✅ Estádio Ayers Rock em 3D, com a rocha do meio para subir (D-263). Nota do Gemini: 6,2, 7,1 e 7,5 em três versões; falta o brilho suave nos refletores
 - ✅ Cena da vitória de volta: toda partida terminava num céu vazio desde a D-219
 - ⬜ Mais lugares do anime em 3D, com extras próprios

@@ -82,6 +82,7 @@ Planos curtos por cima da câmera do jogo: `src/game/planos.js` diz qual entra e
 | Pancada forte | a luta congela por 60 a 90 ms |
 | Correndo | desce até 6° na investida e se inclina na curva (contra a CPU) |
 | Fim da rodada | 1,2 s na queda ou na saída de quem perdeu; depois gira em volta da vencedora, que fica abaixo da faixa do resultado |
+| Troca de ponta (D-264) | a peça se mexe na bey, com onda e brasas no piso; o quadro do painel a mostra de baixo. Ele é desenhado num canto da tela grande e copiado antes de a arena ser desenhada por cima (`src/render/ponta-3d.js`): com um segundo WebGL, texturas e modelos seriam carregados de novo |
 | Rocha no meio (D-263) | a câmera sobe o bastante para ver as duas por cima dela (`src/render/por-cima-da-rocha.js`) |
 | Marca no piso com relevo (D-263) | os shaders de golpes, poderes, reações, arsenal e castigos pegam a altura de `src/render/piso-da-arena.js` (`medirPiso` e `SOBE`); a encosta (0,26) é a mesma de `alturaDaRocha` |
 | Fim da partida (D-165) | Quem perdeu cai de joelhos, sujo (2,1 s); corte para quem venceu, do começo da comemoração; aos 4,6 s o painel abre e o blader vai para a direita (`filmarFim`). O estado dela é `this.vitoria`, separado do golpe final (`this.final`): enquanto os dois dividiam o objeto, a câmera virava `NaN` e toda partida terminava num céu vazio (`tests/fim-da-partida.test.js`) |

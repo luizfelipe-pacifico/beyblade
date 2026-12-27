@@ -5,6 +5,8 @@ import { cardBlader, cardFera, feraArte, retrato } from '@/content/roster';
 import { acenderFogo } from '@/render/fogo';
 import { nomeDoGolpe, videoDaFera } from '@/content/especiais';
 import { GIRO_MAXIMO, ROUND_SECONDS, ROUNDS_TO_WIN } from '@/sim/constants';
+import { TELAS_DA_PONTA } from '@/render/ponta-3d';
+import { troca3d } from '@/content/pontas-3d';
 import { golpesDaBey } from '@/content/golpes';
 import { mecanismoDe, opcoesDe } from '@/content/mecanismos';
 import { useAjustes } from '@/hooks/use-ajustes';
@@ -25,7 +27,7 @@ export function PainelDaBatalha({ personagens, hud, modo, etapa, aparelhos, sozi
   const lancando = hud?.lancamento;
   return (
     <div className="hud" aria-label="Painel da batalha">
-      {personagens.map((p, i) => <Jogador key={i} i={i} p={p} b={hud?.beys[i]} teclas={i === 0 || !sozinho ? (aparelhos?.[i] === 'controle' ? '✕ + ○' : TECLAS_DA_ENGRENAGEM[i]) : null} />)}
+      {personagens.map((p, i) => <Jogador key={i} i={i} p={p} lancando={Boolean(lancando)} b={hud?.beys[i]} teclas={i === 0 || !sozinho ? (aparelhos?.[i] === 'controle' ? '✕ + ○' : TECLAS_DA_ENGRENAGEM[i]) : null} />)}
       <div className="hud-relogio">
         <span className="hud-tempo cartela tabular-nums" data-livre={modo === 'treino'} data-longo={modo !== 'treino' && (hud?.restante ?? ROUND_SECONDS) > 99} role="timer" aria-label="Tempo da rodada">{modo === 'treino' ? 'Livre' : (hud?.restante ?? ROUND_SECONDS)}</span>
         {modo === 'treino' ? null : (
@@ -108,7 +110,18 @@ function Estilo({ b }) {
 }
 
 const TECLAS_DA_ENGRENAGEM = ['F + G', 'K + L'];
-function Jogador({ i, p, b, teclas }) {
+// A bey vista de baixo, desenhada pela batalha (D-264). No 2D ninguém desenha aqui, e o quadro não aparece.
+function LupaDaPonta({ i }) {
+  const tela = useRef(null);
+  useEffect(() => {
+    const el = tela.current;
+    TELAS_DA_PONTA[i] = el;
+    return () => { if (TELAS_DA_PONTA[i] === el) TELAS_DA_PONTA[i] = null; };
+  }, [i]);
+  return <span className="lupa-ponta" data-p={i + 1}><canvas ref={tela} width="400" height="260" role="img" aria-label="Ponta da bey, vista de baixo" /></span>;
+}
+
+function Jogador({ i, p, b, teclas, lancando }) {
   const giro = b?.spin ?? 1;
   return (
     <div className="hud-jogador" data-p={i + 1} data-exposta={b?.exposta || undefined} data-virada={b?.virada > 0 || undefined}>
@@ -122,6 +135,7 @@ function Jogador({ i, p, b, teclas }) {
         {b ? <Estilo b={b} /> : null}
         {b?.ambiente ? <p className="hud-ambiente"><i style={{ transform: `scaleX(${b.ambiente.resta})` }} /><b>Arena de {p.nome}</b><span>{b.ambiente.nome}</span></p> : null}
         {b?.mecanismo ? <p className="hud-extra" data-forte={b.mecanismo.forte || undefined}>{b.mecanismo.texto}{b.mecanismo.solta && teclas ? ` ou ${teclas}` : ''}</p> : null}
+        {['clutch', 'giro'].includes(mecanismoDe(p.beySlug)?.tipo) && troca3d(p.beySlug) && !lancando ? <LupaDaPonta i={i} /> : null}
         {b?.engineGear ? <p className="hud-extra tabular-nums">Engine Gear {b.egCd > 0 ? `em ${Math.ceil(b.egCd)} s` : teclas ? `pronto: ${teclas}` : 'pronto'}</p> : null}
       </div>
     </div>
@@ -191,7 +205,7 @@ function Escolha({ l, personagens, sozinho }) {
           const pontas = opcoesDe(p.beySlug);
           const escolhida = pontas[l.jogadores[i].opcao];
           return (
-            <div key={i} className="grid gap-2" data-pronto={pronto}>
+            <div key={i} className="hud-lancador grid gap-2" data-pronto={pronto} data-sozinho={sozinho || undefined}>
               <div className="flex gap-3" role="radiogroup" aria-label={`Lançamento de ${p.nome}`}>
                 {OPCOES.map((o, k) => (
                   <span key={o.nome} className="hud-opcao" role="radio" aria-checked={tilt === k} data-p={i + 1}>
@@ -203,6 +217,7 @@ function Escolha({ l, personagens, sozinho }) {
               </div>
               {escolhida ? (
                 <div className="hud-pontas" role="radiogroup" aria-label={`${mecanismoDe(p.beySlug).nome} de ${p.bey}`} data-p={i + 1}>
+                  <LupaDaPonta i={i} />
                   <div>{pontas.map((o) => <span key={o.id} role="radio" aria-checked={o === escolhida}>{o.nome}</span>)}</div>
                   <small>{escolhida.dica}</small>
                 </div>

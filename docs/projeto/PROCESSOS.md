@@ -138,6 +138,8 @@ O que deu retrabalho: um empurrão curto pode mudar a órbita da rodada inteira,
 
 Notas do ChatGPT pela descrição, sem jogar (27/12): fidelidade 7, clareza 6,5, profundidade 8; com o aviso antes da troca, 9, 8,5 e 8,5. Falta gente jogando.
 
+A ponta muda? O modelo mostra (D-264): separar a peça com `p.movel` no Blender, dar as posições em `src/content/pontas-3d.js`, gerar, rodar `tests/pontas-3d.test.js` e ver a folha de `npm run art:pontas -- <bey>`. Antes, olhe as fotos dos dois modos: em três beys foram elas que mostraram como a peça anda.
+
 ## Pesquisa visual em vídeo (D-180)
 
 1. Achar o episódio completo no canal oficial, no YouTube, pelo Chrome.

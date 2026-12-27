@@ -8,6 +8,8 @@ import { alturaQueVe } from './por-cima-da-rocha.js';
 import { cenario } from '../content/cenarios.js';
 import { alturaDaRocha, alturaDoPiso, cenario3d, FORMA_ARENA, inclinacaoDoPiso, MM } from '../content/arenas-3d.js';
 import { ACABAMENTOS_BEY, arteDoChip, INDICE_CHIPS } from '../content/beys-3d.js';
+import { opcoesDe } from '../content/mecanismos.js';
+import { troca3d } from '../content/pontas-3d.js';
 import { feraDaBey } from '../content/especiais.js';
 import { FERAS_3D, pastasDasFeras } from '../content/feras-3d.js';
 import { cameraDoFim, FIM, planoDoFim } from '../content/palco-menu.js';
@@ -38,6 +40,7 @@ import { CenarioQueCai } from './cenario-que-cai.js';
 import { fusaoAVista } from '../sim/reacoes.js';
 import { decisiva, VIRADA } from '../sim/virada.js';
 import { Reacoes3D, VISUAL } from './reacoes-3d.js';
+import { LupaDaPonta, LUPA, PontaViva, TELAS_DA_PONTA } from './ponta-3d.js';
 import { BeysPorCima, JANELA, lenteDaJanela, passarJanela, tamanhoDaBey } from './beys-por-cima.js';
 import { passarMania, semMania } from './gesto-da-fera.js';
 import { DURA, GOLPES_DA_FERA, poseDoGolpe } from './golpe-da-fera.js';
@@ -116,7 +119,8 @@ export class Batalha3D extends Arena3D {
   // Match of three beys (D-163): other beys on the same stage, without loading the place again.
   async trocarBeys(personagens) {
     this.pronta = false;
-    for (const { corpo } of this.corpos) {
+    for (const { corpo, lupa } of this.corpos) {
+      lupa?.dispose();
       corpo.removeFromParent();
       corpo.traverse((o) => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); });
     }
@@ -177,7 +181,9 @@ export class Batalha3D extends Arena3D {
       });
       giro.add(gltf.scene);
     } else giro.add(...(await this.beyDeFigura(p))); // no model yet: the drawing of the catalog on a disc
-    return { corpo, giro, luz: prepararLuz(giro) };
+    // The copy of the close picture comes first: the wrapping of the pieces that move is of each one (D-264).
+    const lupa = gltf && (troca3d(p.bey) || opcoesDe(p.bey).length) ? new LupaDaPonta(gltf.scene, p.bey, this.scene.environment) : null;
+    return { corpo, giro, lupa, ponta: gltf ? new PontaViva(gltf.scene, p.bey) : null, luz: prepararLuz(giro) };
   }
 
   async beyDeFigura(p) {
@@ -847,8 +853,36 @@ export class Batalha3D extends Arena3D {
     this.mostrarBeys(state, dt);
     this.quadroPlacar?.andar({ rodada: state.round, giro: state.beys.map((b) => (state.phase === 'launch' ? 1 : Math.round(b.spin * 50) / 50)), restante: Math.ceil(state.partida.segundos - (state.phase === 'battle' ? state.phaseTicks * DT : 0)) });
     this.quadroPlacar?.filmar(renderer, this.scene, camera, this.bladers, dtReal);
+    this.mostrarPontas(state, dtReal);
     renderer.render(this.scene, camera);
     if (this.janela > 0.02) this.abrirJanela();
+  }
+
+  // The tip changed in the middle of the fight (D-264): sparks and a ring at the floor, where the new one lands.
+  trocouPonta(b, p, c) {
+    if (c.lupa) c.lupa.t = LUPA.fica;
+    if (b.state !== 'active') return;
+    const cor = `#${this.efeitos.auras[b.slot].u.fera.value.getHexString()}`;
+    this.efeitos.onda(p.pos, cor);
+    this.efeitos.brasas(p.pos, b.r * MM * 0.6, '#ffe2a8', 10);
+  }
+
+  // Seen from below, in the panel of each player: while choosing, and for a moment when it changes by itself.
+  mostrarPontas(state, dt) {
+    const escolhendo = state.phase === 'launch' && state.countdown === null;
+    this.corpos.forEach(({ lupa }, i) => {
+      const tela = TELAS_DA_PONTA[i];
+      if (!lupa) return;
+      const b = state.beys[i];
+      lupa.t = state.phase === 'battle' ? Math.max(0, lupa.t - dt) : 0;
+      // In the fight the picture opens with the old tip, and the change goes slower than on the dish: there it is a snap.
+      const luta = lupa.t > 0 && !this.movimentoReduzido;
+      if (b.mec && !(luta && lupa.t > LUPA.fica - LUPA.mostra)) lupa.ponta.mudar(b.mec.modo, this.movimentoReduzido);
+      const abre = Boolean(tela) && (escolhendo || lupa.t > 0);
+      if (tela && (tela.dataset.viva === '1') !== abre) tela.dataset.viva = abre ? '1' : '0';
+      if (abre) lupa.desenhar(this.renderer, tela, dt, b.dir, this.movimentoReduzido, luta ? LUPA.calma : 1);
+      else lupa.ponta.andar(1); // out of sight it arrives at once
+    });
   }
 
   // Never lost under the beasts and the powers (D-244): over everything, with the ring of the player, larger from far and in a window of
@@ -980,7 +1014,12 @@ export class Batalha3D extends Arena3D {
     p.vira = b.voo?.invertido ? (p.vira ?? 0) + (vira - (p.vira ?? 0)) * (1 - Math.exp(-16 * dt)) : 0;
     if (p.vira) c.corpo.rotateX(p.vira);
     // Right spin is clockwise from above.
-    c.giro.rotation.y -= b.dir * girar(caindo !== null ? 1 : giro) * dt;
+    const volta = b.dir * girar(caindo !== null ? 1 : giro) * dt;
+    c.giro.rotation.y -= volta;
+    if (c.ponta) {
+      if (b.mec && c.ponta.mudar(b.mec.modo, !emJogo || this.movimentoReduzido) && emJogo && c.ponta.troca) this.trocouPonta(b, p, c);
+      c.ponta.andar(dt, -volta);
+    }
     // Engine Gear: every part shines with its own colour, stronger at the start (D-137).
     const engine = emJogo && b.effects.find((e) => e.fx === 'engine');
     const quer = engine ? 0.55 + 0.45 * Math.min(1, engine.t / 2) : 0;
@@ -1418,6 +1457,7 @@ export class Batalha3D extends Arena3D {
     this.residuos?.dispose();
     this.extras?.dispose();
     this.porCima?.dispose();
+    this.corpos.forEach((c) => c.lupa?.dispose());
     this.soltarEntradas();
     super.dispose();
   }

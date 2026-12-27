@@ -257,9 +257,9 @@ body:has(.anuncio-da-luta) .hud-aviso { top: calc(17vh + 5.6rem); } /* dois avis
 /* Pontas que a bey troca antes da rodada (D-254). */
 .hud-pontas { display: grid; gap: 0.3rem; justify-items: center; max-width: 24rem; }
 .hud-pontas > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; }
-.hud-pontas span { padding: 0.35rem 0.8rem; background: var(--tinta-3); font-weight: 800; opacity: 0.6; }
-.hud-pontas span[aria-checked='true'] { opacity: 1; outline: 3px solid var(--cor); }
-[data-pronto='true'] .hud-pontas span[aria-checked='true'] { background: var(--cor); color: var(--tinta); }
+.hud-pontas [role='radio'] { padding: 0.35rem 0.8rem; background: var(--tinta-3); font-weight: 800; opacity: 0.6; }
+.hud-pontas [aria-checked='true'] { opacity: 1; outline: 3px solid var(--cor); }
+[data-pronto='true'] .hud-pontas [aria-checked='true'] { background: var(--cor); color: var(--tinta); }
 .hud-pontas small { min-height: 1.3em; font-size: 0.875rem; color: var(--texto-2); }
 [data-pronto='true'] .hud-opcao[aria-checked='true'] { background: var(--cor); color: var(--tinta); }
 [data-pronto='true'] .hud-opcao[aria-checked='true'] :is(small, svg) { color: var(--tinta); fill: var(--tinta); }
@@ -399,3 +399,16 @@ body:has(.anuncio-da-luta) .hud-aviso { top: calc(17vh + 5.6rem); } /* dois avis
 @keyframes marca-some { 0%, 45% { opacity: .92; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .marca-lente g, .marca-gelo { animation: none; } .marca-lente { animation: marca-calma 1.6s linear both; } }
 @keyframes marca-calma { 0%, 100% { opacity: 0; } 30%, 60% { opacity: .5; } }
+
+/* A ponta vista de baixo (D-264): na escolha fica junto das opções; na luta, só enquanto ela muda. */
+.lupa-ponta { position: relative; display: none; overflow: hidden; width: 18rem; aspect-ratio: 400 / 260; border: 3px solid var(--cor); }
+.lupa-ponta:has(canvas[data-viva='1']) { display: block; animation: hud-aviso 0.2s ease-out; }
+.lupa-ponta canvas { width: 100%; height: 100%; }
+/* Sozinho, a ponta fica ao lado do ângulo: embaixo, o painel cobria a arena inteira. */
+.hud-lancador[data-sozinho] { grid-auto-flow: column; align-items: center; column-gap: 2rem; }
+.hud-lancador[data-sozinho] > p { display: none; }
+.hud-lancador:not([data-sozinho]) .lupa-ponta { width: 13rem; }
+.hud-dados .lupa-ponta { width: 15rem; margin: 0.35rem 1.5rem 0; }
+.hud-jogador[data-p='2'] .lupa-ponta { justify-self: end; }
+.lupa-ponta[data-p='1'] { --cor: var(--p1); }
+.lupa-ponta[data-p='2'] { --cor: var(--p2); }
