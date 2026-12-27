@@ -169,3 +169,13 @@ test('after a long time face to face a lighter clash already opens the duel (O-7
   s.beys.forEach((b) => { b.effects[0].saiu = DUELO.tarde + 1; });
   assert.equal(podeDuelar(s, leve), true);
 });
+
+test('there is a real fight between two main attacks, from any side (O-73)', () => {
+  const s = luta();
+  s.beys.forEach((b) => { b.special = 1; });
+  stepMatch(s, [aperta({ jump: true, dodge: true }), NEUTRAL_INPUT]);
+  assert.ok(s.events.some((e) => e.type === 'special' && e.slot === 0));
+  let t = 0;
+  for (; t < 60 * 20 && s.beys[1].superUsed; t++) stepMatch(s);
+  assert.ok(t / 60 > 7, `${(t / 60).toFixed(1)} s`);
+});

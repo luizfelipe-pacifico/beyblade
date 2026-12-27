@@ -325,7 +325,7 @@ Visto na folha de `/design-system/feras-movimento`, em quadros parados e de lado
 | O-53 | alta | visual | A fera se mexe, mas a câmera mostra só as pernas: o melhor golpe dela acontece fora do quadro | partida 18: cabeça na tela em 36 a 42% do tempo e em 4 de cada 10 golpes; 17 (relógio 359), 18 (392) | No golpe de fera em choque forte, corte de 0,6 a 0,8 s de lado e baixo, com as duas inteiras. No resto, fera menor e atrás da bey | feita no duelo (cabeças na tela em 94 a 100% do tempo) e no supremo (93%). Fora deles, nas partidas 19 e 20, a cabeça ficou na tela de 16 a 55% do tempo |
 | O-54 | alta | visual | Quando a câmera abre, a fera é menor que o tronco de um blader e some dentro do funil | 16 (427 e 402), 17 (413), 18 (410, 409 e 399) | Na chegada e no golpe principal, fera com 2 a 3 vezes a altura do blader | aberta |
 | O-55 | alta | visual | As duas feras não brigam entre si: cada uma bate olhando para a frente, e de perto viram duas cores transparentes misturadas | 17 (362 e 359), 18 (392) | Golpe em par: uma ataca e a outra apara, desvia ou cai para trás. Na disputa de força, se agarram. Contorno mais firme em quem ataca | **feita** e conferida: três duelos, sem uma fera atravessar a outra. No supremo ainda se atravessam (ver O-65) |
-| O-56 | alta | estratégia | Vídeo, fusão enorme e outro vídeo saem quase juntos | 17: golpe do Ray, fusão 3,4 s depois e golpe do Lee 0,9 s depois dela | Depois de uma fusão enorme, 8 a 10 s sem golpe principal. Quem já viu o vídeo na rodada vê a versão curta | feita: 9 s sem golpe principal depois da fusão enorme; a CPU espera 8 s com a fera |
+| O-56 | alta | estratégia | Vídeo, fusão enorme e outro vídeo saem quase juntos | 17: golpe do Ray, fusão 3,4 s depois e golpe do Lee 0,9 s depois dela | Depois de uma fusão enorme, 8 a 10 s sem golpe principal. Quem já viu o vídeo na rodada vê a versão curta | em parte: a fusão enorme já espera, mas na partida 27 os dois golpes principais saíram com 0,6 s entre eles (ver O-73) |
 | O-57 | média | visual | A fusão enorme tem uma cor só: não se vê o elemento de cada um | 16 (369), 17 (376), 18 (395) | Metade da arena de cada cor por 0,5 s, as duas ondas se chocam no meio e só então nasce a mistura | aberta |
 | O-58 | média | visual | As misturas pequenas não se notam e não dizem o que fizeram | 15 (1ª batida), 16 (472 e 455) | Menos e mais claras: só em choque forte, com contorno e um sinal curto na bey atingida. Em batida fraca, só faísca de duas cores | aberta |
 | O-59 | média | visual | A fera corre o tempo todo, então correr não quer dizer nada | partida 18: 96 e 97% do tempo | Correr só na investida e na aceleração. Fora disso, andar baixo, rondar e encarar | feita |
@@ -390,13 +390,13 @@ Foco: duelo das feras (D-204) e modo supremo (D-205). `auto=1`, nível 4. As par
 
 | Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| O-63 | alta | erro | Com água no piso, a fera perto da câmera vira um buraco: a silhueta mostra o piso bege no lugar da água | 21 (relógio 367, 346, 345 e 316) | Parece ser a malha só de profundidade da fera, em `fera-viva.js`, que continua tapando a água quando a fera some de perto. Desligar essa malha quando a fera está quase transparente | feita |
-| O-64 | alta | estratégia | Golpe principal, com vídeo e funil, sai no meio do supremo e esconde a fera sólida | 4 de 6 supremos; partida 19 (362 a 359), 23 (470) | Durante o supremo, nenhum golpe principal nem fusão enorme, dos dois lados. A O-56 cobre a fusão, não este caso | feita |
-| O-65 | alta | visual | No supremo a câmera gira depressa, um blader tapa a luta e as feras se atravessam | 22 (472), 23 (475 e 449 a 447) | Câmera de um lado só, com giro bem lento; blader na frente some ou sai do quadro; o espírito do outro fica menor e afastado | feita: giro da câmera 85% mais lento e blader perto da lente some |
-| O-66 | alta | visual | A marca do golpe some no piso vermelho e atrás da fera, dos bladers e do funil | 22 (475), 19 (362), 23 (475) | Aro branco com contorno escuro, miolo da cor da fera, desenhado por cima de tudo | feita |
-| O-67 | alta | estratégia | Quem ganhou o laço pode não usar: o Ray venceu o duelo e perdeu a rodada 45 s depois, sem soltar o supremo | 21: laço no relógio 337, saída no 293, com "Supremo pronto" aceso no 316 | A CPU soltar em até 5 s, ou guardar para virar o jogo. O laço não sumir junto com a fera | feita |
+| O-63 | alta | erro | Com água no piso, a fera perto da câmera vira um buraco: a silhueta mostra o piso bege no lugar da água | 21 (relógio 367, 346, 345 e 316) | Parece ser a malha só de profundidade da fera, em `fera-viva.js`, que continua tapando a água quando a fera some de perto. Desligar essa malha quando a fera está quase transparente | **feita** e conferida: nenhum buraco nas fotos com água em estadio-bega, piscina-publica e torres-da-china |
+| O-64 | alta | estratégia | Golpe principal, com vídeo e funil, sai no meio do supremo e esconde a fera sólida | 4 de 6 supremos; partida 19 (362 a 359), 23 (470) | Durante o supremo, nenhum golpe principal nem fusão enorme, dos dois lados. A O-56 cobre a fusão, não este caso | **feita** e conferida: nenhum golpe principal dentro dos 2 supremos naturais (partidas 26 e 27) |
+| O-65 | alta | visual | No supremo a câmera gira depressa, um blader tapa a luta e as feras se atravessam | 22 (472), 23 (475 e 449 a 447) | Câmera de um lado só, com giro bem lento; blader na frente some ou sai do quadro; o espírito do outro fica menor e afastado | em parte: na piscina e na Champions a fera ficou inteira no quadro; nas torres-da-china a câmera entrou na pedra (ver O-76) |
+| O-66 | alta | visual | A marca do golpe some no piso vermelho e atrás da fera, dos bladers e do funil | 22 (475), 19 (362), 23 (475) | Aro branco com contorno escuro, miolo da cor da fera, desenhado por cima de tudo | **feita** e conferida no vermelho (Champions), no verde (piscina) e nas torres-da-china: o aro branco aparece em todas |
+| O-67 | alta | estratégia | Quem ganhou o laço pode não usar: o Ray venceu o duelo e perdeu a rodada 45 s depois, sem soltar o supremo | 21: laço no relógio 337, saída no 293, com "Supremo pronto" aceso no 316 | A CPU soltar em até 5 s, ou guardar para virar o jogo. O laço não sumir junto com a fera | em parte: o Lee soltou o primeiro supremo 0,2 s depois do duelo; no segundo laço ficou 15 s com "Supremo pronto", gastou o golpe principal e a rodada acabou (partida 27) |
 | O-68 | média | visual | O nome do poder cobre o painel do duelo, justo na hora de escolher | 19 (relógio 370 a 368: "EXPLOSÃO NEGRA!" e "FUMAÇA FRIA!") | Nenhum nome de poder durante o duelo, e poder já solto congela até acabar | feita |
-| O-69 | média | visual | O zero do placar parece a letra O: lê-se "KAIO" e "O BRYAN" | 19 (370 a 368), 24 (470 a 468) | Três marcas que acendem no lugar do número | feita |
+| O-69 | média | visual | O zero do placar parece a letra O: lê-se "KAIO" e "O BRYAN" | 19 (370 a 368), 24 (470 a 468) | Três marcas que acendem no lugar do número | **feita** e conferida: losangos no lugar do número |
 | O-70 | média | visual | O empate do duelo não acontece: as feras ficam paradas e os dois nomes apagam | 24 (469 e 468) | Mostrar "Empate!" e um gesto: cabeçada, garras travadas ou as duas rondando. Quando a força decide, escrever "Mais giro" ou "Mais fôlego" | feita |
 | O-71 | baixa | estratégia | O duelo pode não vir nunca, mesmo com partida longa | 20: nenhum em 240 s | Se as duas feras já lutam há 15 s sem duelo, aceitar um choque mais fraco | feita: depois de 15 s, choque mais fraco |
 | O-72 | baixa | visual | O dono do duelo no fundo é um blader só, bem no meio das duas feras | 24 (470 a 468) | Um blader de cada lado, atrás da sua fera, como na partida 19 | aberta |
@@ -415,3 +415,84 @@ Foco: duelo das feras (D-204) e modo supremo (D-205). `auto=1`, nível 4. As par
 - A fera sólida na arena: Galeon e Driger impressionam.
 - A esquiva que vence a defesa: o Falborg passa para o outro lado, e se entende sem texto.
 - A parede baixa de fogo da Dranzer.
+
+## Rodada de observação 6 (2026-12-27, 1h às 1h20)
+
+Foco: fases da luta, última chance e plano das feras (D-206), vídeos novos do especial, e conferência das O-63 a O-71. `auto=1`, nível 4. As partidas 25 a 27 são naturais, vistas por uma rodada inteira cada (a 25 sem os primeiros 55 s na medição). Na 28 a barra e o laço foram dados pelo console, em três arenas, só para ver o desenho do supremo.
+
+| Partida | Quem | Arena | O que houve |
+| --- | --- | --- | --- |
+| 25 | Tyson × Brooklyn | torres-da-china | 6 vídeos. Os dois tiveram última chance: Brooklyn falhou, Tyson virou. Brooklyn venceu por saída |
+| 26 | Max × Bryan | estadio-bega | 5 vídeos. Supremo do Max no fim. Nenhuma última chance. Max venceu por giro |
+| 27 | Lee × Daichi | becos-hong-kong | 2 duelos, 1 supremo, 3 vídeos. Daichi teve a última chance e falhou. Lee venceu por saída |
+| 28 (forçada) | Ray e Max | arena-champions, piscina-publica, torres-da-china | Supremo e água em três pisos |
+
+### Medições
+
+| O que | Partida 25 | Partida 26 | Partida 27 |
+| --- | --- | --- | --- |
+| Fase 1 e fase 2, em segundos de luta | 92 e 149 | 80 e 183 | 82 e 111 |
+| Fim da rodada, em segundos de luta | 236 | 234 | 137 |
+| Vídeos do especial (7,1 s cada) | 6 | 5 | 3 |
+| Luta entre um vídeo e o seguinte, em segundos | 24,8; 14,1; 16; 14,8; 16 | 16,5; 14,9; 15,5; 14,8 | 0,6; 39,7 |
+| Parte do tempo tomada por vídeo, do primeiro ao último | 33% | 37% | 34% |
+| Maior trecho seguido sem controle | 7,1 s | 7,1 s | 14,1 s (dois vídeos com 0,6 s no meio) |
+| Duelos, em segundos | nenhum | nenhum | 3,7 e 3,8 |
+| Maior trecho com a própria bey fora do quadro, sem contar vídeo | 1,2 s | 1,3 s | menos de 0,9 s |
+| Plano `feras`: vezes e tempo somado | 1 (1,0 s) | 2 (1,9 s) | 2 (1,1 s) |
+| Última chance: abriu, virou | 2, 1 | 0, 0 | 1, 0 |
+
+"Fora do quadro" olha só a posição na tela. Não conta a bey coberta por fera, funil, pedra ou estrela de choque, que acontece mais. A medição da bey vale para os dois lados.
+
+### Respostas
+
+1. **As fases se percebem sem ler?** Pelas fotos, não. Três segundos depois da primeira fase, nada diz que algo mudou, nem no estádio claro nem no beco escuro. O ambiente das feras muda a luz muito mais do que a fase, e as brasas se perdem entre os brilhos. A segunda fase se entende pelo aviso "Reta final!". Na 26, um vídeo entrou 0,3 s depois dela e engoliu o aviso. A música eu não ouço, então não avalio.
+2. **A última chance se entende?** O texto é claro e o pulso vermelho se vê no beco escuro. Mas o jogador 1 já tem um aro vermelho o tempo todo, então nele o pulso se confunde. Nas duas aberturas que fotografei, o aviso saiu embaixo de outro letreiro, e numa delas a câmera mostrava só pedra. **É justa?** Com 3 aberturas a amostra é pequena: 1 virada, e quem virou perdeu mesmo assim, 48 s depois. Não decidiu a partida sozinha.
+3. **Vídeos:** notas abaixo. O pior: em 4 feras a cena termina vazia.
+4. **O-63, O-65 e O-66:** água e marca resolvidas nas três arenas. A câmera do supremo ainda entra na pedra das torres-da-china.
+5. **O plano `feras` ajuda ou atrapalha?** É raro e curto, não atrapalha pelo tempo. Na foto que peguei (partida 25, relógio 356) o desenho não ajuda: as cabeças ficam cobertas pelo blader e pelo placar, e as beys somem no choque. Quem tira o jogador da luta é o vídeo, não este plano.
+
+### Vídeos do especial
+
+Vistos em quadros parados de 0,8 a 6,8 s, sem som e sem movimento.
+
+| Fera | Nota | O que falta |
+| --- | --- | --- |
+| Driger | 8,5 | Melhor caminhada e rugido. No salto a cabeça sai do quadro e o fim é só barriga e garra |
+| Griffolyon | 8 | Cabeça e garra juntas no golpe. Falta avançar mais na lente |
+| Galeon | 7,5 | Pata preta ótima, mas o último quadro é uma mancha preta. Falta o focinho |
+| Draciel | 7,5 | Sempre bem enquadrado. O braço tapa a cara no fim, e a boca abre pouco |
+| Dragoon | 7,5 | Cabeça e garra no quadro. Não salta na lente, fica longe |
+| Gaia Dragoon | 7 | Asas lindas e cara visível até o fim. A garra é pequena e quase não avança |
+| Falborg | 6 | Boa cara até 6,4 s. Depois só penas, e a cena fica vazia |
+| Dranzer | 6 | Asas lindas. Cabeça pequena, sem bico nem garra, e a cena fica vazia |
+| Black Dranzer | 5,5 | Igual à Dranzer, com os mesmos gestos, e a cena fica vazia |
+| Wolborg | 5,5 | Ruge para o céu, então a cara não aparece. O fim é peito e asa |
+| Zeus | 5 | Ótimo de asas abertas. O golpe é um borrão de asa, e a cena fica vazia |
+
+### Demandas
+
+| Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
+| --- | --- | --- | --- | --- | --- | --- |
+| O-73 | alta | estratégia | Dois vídeos seguidos: 14,1 s sem controle, com 0,6 s de luta no meio | 27: golpes nos ticks 5880 e 5916, 6 s depois do supremo | Provável causa: o fim do supremo, em `suprema.js`, dá a mesma espera aos dois. Dar esperas diferentes e exigir pelo menos 10 s de luta entre dois vídeos, de qualquer lado | feita: 8 s de luta entre dois golpes principais com vídeo (D-208) |
+| O-74 | alta | estratégia | Do primeiro ao último vídeo, um terço do tempo é vídeo: um a cada 15 s de luta | 25 (6 vídeos), 26 (5), 27 (3) | Vídeo inteiro só na primeira vez de cada fera na rodada; depois, versão de 1,5 a 2 s com o golpe. Continua a O-56 | espera o usuário: a D-147 pede o vídeo inteiro, sempre (D-208) |
+| O-75 | alta | erro | Em Dranzer, Black Dranzer, Falborg e Zeus a fera atravessa a lente e o vídeo termina no cenário vazio | Quadros de 6,7 e 6,8 s dos quatro vídeos | Parar a fera com o bico ou a garra na lente e segurar até o clarão, ou adiantar o clarão para 6,6 s | feita: toda fera termina à mesma distância da lente |
+| O-76 | alta | erro | A câmera entra na pedra: a tela fica marrom, sem bey nem fera | torres-da-china: 25 (relógio 319, na última chance) e 28 (478, no supremo) | A câmera não passar das pedras e torres do cenário, ou esconder o que estiver entre ela e a arena | feita: o que está mais perto que os bladers não é desenhado |
+| O-77 | alta | visual | A primeira fase não se percebe, e a segunda só pelo texto | 25 (384), 26 (397), 27 (395) | Um instante marcado: a luz cai por 0,5 s, a borda acende em volta e a plateia levanta. Depois, borda acesa até o fim da rodada | feita: a luz cai por 0,7 s e a borda pega fogo até o fim |
+| O-78 | média | visual | "Última chance!" e "Reta final!" saem embaixo de outro letreiro ou logo antes de um vídeo | 25 (319), 27 (357), 26 (vídeo 0,3 s depois) | Esses dois avisos têm preferência: os outros esperam, e nenhum vídeo começa por 1,7 s | feita: os outros avisos esperam |
+| O-79 | média | visual | O pulso vermelho da última chance se confunde com o aro vermelho do jogador 1 | Aro do jogador 1 em todas as partidas | Pulso branco e dourado, ou batida de coração também na barra de giro | feita: pulso branco e dourado |
+| O-80 | média | visual | No plano `feras`, blader e placar cobrem as cabeças, e o choque cobre as beys | 25 (356) | Câmera mais baixa e afastada, blader do fundo escondido, cabeças abaixo do placar | aberta |
+
+### Para exagerar
+
+1. **Arena que esquenta de verdade.** Na reta final a borda fica em brasa, o piso racha devagar e cada choque solta lava das rachaduras.
+2. **Batida de coração.** Na última chance o som abafa, a tela pulsa com a bey e a virada estoura tudo de volta com um rugido da fera.
+3. **A lente quebra.** No fim do vídeo a garra ou o bico bate na tela, o vidro racha, e a rachadura fica por 1 s quando a luta volta.
+
+### O que funcionou
+
+- O supremo limpo: sem golpe principal no meio, a fera sólida manda na cena.
+- A marca no chão, que agora se vê em qualquer piso.
+- A água sem buraco, com Draciel azul de pé nela.
+- O painel do duelo com losangos, sem letras confusas.
+- O texto da última chance, que diz o que fazer.

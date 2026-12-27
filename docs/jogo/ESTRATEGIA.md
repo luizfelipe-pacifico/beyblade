@@ -17,7 +17,7 @@ Quem perde a leitura fica **com a guarda aberta** (anéis amarelos, a bey cambal
 ## O que obriga a mudar no meio da luta
 
 - **Fôlego** (barra creme): cada ação gasta de 16% a 30% e ele volta aos poucos, mais depressa devagar no centro; a de ataque também respira correndo em volta. Sem fôlego, o golpe sai com 55% da força e a guarda não apara.
-- **Golpe manjado:** o jogo guarda as 5 últimas ações por 14 s. Cada repetição tira 16% da força (11% na de equilíbrio), até o mínimo de 40%.
+- **Golpe manjado:** o jogo guarda as 5 últimas ações por 14 s. Cada repetição tira 16% da força (11% na de equilíbrio), até o mínimo de 40%. Só vale contra quem joga: bey sem comando há 4 s não lê nada e sente 2,5 vezes a pancada (D-208).
 - **Garra:** quem está bem atrás no giro respira 25% mais.
 - **Firmeza no prato:** com o giro acima de 85%, sair da arena pede 40% mais velocidade; abaixo de 50%, cada vez menos. Primeiro se cansa a bey, depois se joga para fora.
 - **Fases da luta (D-206):** quando a mais cansada passa de 66% e de 36% de giro, o fôlego volta mais rápido e as pancadas pesam mais (até 25%).

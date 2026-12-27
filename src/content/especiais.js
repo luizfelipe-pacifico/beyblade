@@ -46,9 +46,9 @@ export function atuacao(t) {
   };
 }
 
-// Com que golpe cada uma pula em cima da câmera no fim: tigre, leão, lobo e cavalo no bote, as aves no rasante.
+// Com que golpe cada uma pula em cima da câmera no fim: tigre e leão no bote, lobo e Zeus de pata (no bote o corpo deles cobria o rosto), as aves no rasante.
 export const GOLPE_DO_VIDEO = {
-  driger: 'bote', galeon: 'bote', wolborg: 'bote', zeus: 'bote', dragoon: 'soco', 'gaia-dragoon': 'soco', draciel: 'soco',
+  driger: 'bote', galeon: 'bote', wolborg: 'patada', zeus: 'patada', dragoon: 'soco', 'gaia-dragoon': 'soco', draciel: 'soco',
   dranzer: 'rasante', 'black-dranzer': 'rasante', falborg: 'rasante', griffolyon: 'patada',
 };
 

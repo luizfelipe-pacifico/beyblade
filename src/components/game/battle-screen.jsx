@@ -293,7 +293,9 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     let lembreteAte = 0;
 
     let avisos = 0; // dois avisos no mesmo quadro tinham a mesma chave com a hora do relógio
+    let soEleAte = 0; // reta final e última chance falam sozinhas: os outros avisos esperam (O-78)
     const mostrar = (titulo, sub, ms = 1200) => {
+      if (state.phase === 'battle' && performance.now() < soEleAte) return;
       clearTimeout(anuncioTimer);
       setAnuncio({ titulo, sub, id: ++avisos });
       anuncioTimer = setTimeout(() => setAnuncio(null), ms);
@@ -348,7 +350,12 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       const aviso = avisoDaEstrategia(e, { nomes: elenco.map((p) => p.nome), humano: (i) => i === 0 || !p2Maquina, sozinho: p2Maquina });
       // Fora do meio da tela, para não cobrir a jogada; os lembretes não se repetem a cada golpe.
       const lembrete = e.type === 'manjado' || e.type === 'cansou';
-      if (aviso && state.phase === 'battle' && !(lembrete && performance.now() < lembreteAte)) {
+      if (aviso?.antes) {
+        soEleAte = performance.now() + aviso.ms + 700;
+        clearTimeout(anuncioTimer);
+        setAnuncio(null);
+      }
+      if (aviso && state.phase === 'battle' && (aviso.antes || performance.now() >= soEleAte) && !(lembrete && performance.now() < lembreteAte)) {
         if (lembrete) lembreteAte = performance.now() + 12000;
         clearTimeout(leituraTimer);
         setLeitura({ ...aviso, tom: lembrete ? 'lembrete' : 'jogada', id: ++avisos });

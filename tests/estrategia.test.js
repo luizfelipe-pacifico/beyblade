@@ -139,3 +139,19 @@ test('between equal players no bey decides alone: the defense lost 24 to 0 to a 
     assert.ok(Math.min(...vitorias) >= 1, `${a} ${vitorias.join(' × ')} ${b}`);
   }
 });
+
+// Regressão (D-208): 90 golpes acertados em quem largou o controle não tiravam quase nada, porque o golpe ficava manjado sozinho.
+test('who let go of the pad reads nothing: repeated hits stay fresh and hurt more', () => {
+  const perda = (parada) => { const s = batalha(); s.beys[1].parada = parada; for (let i = 0; i < 4; i++) registrarAcao(s, s.beys[0], 'rapida'); s.events = []; investir(s, 0.1); return 1 - s.beys[1].spin; };
+  assert.ok(perda(10) > 1.5 * perda(0), `${perda(10).toFixed(4)} × ${perda(0).toFixed(4)}`);
+  const s = batalha();
+  s.beys[1].parada = 10;
+  assert.ok(Array.from({ length: 5 }, () => registrarAcao(s, s.beys[0], 'cheia')).every((f) => f === 1));
+});
+
+test('any command counts as playing, and only its absence counts the seconds', () => {
+  const s = batalha();
+  for (let i = 0; i < 60; i++) stepMatch(s, [input({ defend: true }), NEUTRAL_INPUT]);
+  assert.equal(s.beys[0].parada, 0);
+  assert.ok(s.beys[1].parada > 0.9);
+});

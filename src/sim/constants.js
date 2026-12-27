@@ -368,6 +368,7 @@ export const ESTRATEGIA = {
   manjadoEquilibrio: 0.11, // a de equilíbrio é mais difícil de ler
   manjadoMinimo: 0.4,
   avisaManjado: 0.7,
+  semLeitor: { apos: 4, dano: 2.5, volta: 0.5 }, // s sem comando nenhum: não lê o golpe repetido e sente mais a pancada (D-208)
   reta: 60, // último minuto: mais fôlego e pancada mais forte
   danoReta: 1.5,
 };

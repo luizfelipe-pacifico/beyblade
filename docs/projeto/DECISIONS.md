@@ -15,6 +15,15 @@ Formato:
 
 ---
 
+## D-208: bater em quem não reage funciona, e entre dois vídeos há luta
+
+- Data: 2026-12-27
+- Status: Aceita (escolhida pela IA na noite da D-202)
+- Contexto: no playtest, quem só atacava acertava 90 pancadas e não vencia um oponente parado: o golpe ficava manjado sem ninguém para ler, e o giro oposto devolvia o dano. E o olheiro viu dois vídeos com 0,6 s de luta no meio, 14,1 s sem controle.
+- Decisão: bey sem comando há 4 s não lê golpe repetido, sente 2,5 vezes a pancada, devolve metade e não recebe giro da outra. Depois de um golpe principal com a fera, o do outro lado espera pelo menos 8 s de luta. Velocidade depois do choque limitada a 2,4 vezes a máxima.
+- **Espera resposta do usuário:** depois do primeiro especial, um terço do tempo é vídeo. A proposta é passar o vídeo inteiro só na primeira vez de cada fera na rodada e, depois, só os 2 s do golpe. Não foi feito, porque a D-147 pede o vídeo inteiro, sempre.
+- Consequências: `ESTRATEGIA.semLeitor`, `semLeitor()` em `estrategia.js`, `ENTRE_VIDEOS` em `golpes.js`; regressões em `tests/estrategia.test.js` e `tests/duelo.test.js`.
+
 ## D-207: cada golpe principal tem a forma que tem no anime
 
 - Data: 2026-12-27

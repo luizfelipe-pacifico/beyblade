@@ -82,6 +82,7 @@ export function modoTecnica(state, b, inp, outro) {
   return c.presos.length ? { ...h, ...Object.fromEntries(c.presos.map((k) => [k, false])) } : h;
 }
 
+export const ENTRE_VIDEOS = 8; // s de luta
 export const feraEmCampo = (b) => b.effects.some((e) => e.fx === 'fera');
 
 // Por que o golpe não sai agora (null = sai): sem a fera, já usado, sem barra ou outro golpe no meio.
@@ -116,6 +117,8 @@ export function usarGolpe(state, b, o, i, comando = false, move = null) {
     const comFera = feraEmCampo(b);
     if (comFera) {
       b.superUsed = true;
+      o.superUsed = true;
+      o.superVolta = Math.max(o.superVolta ?? 0, ENTRE_VIDEOS); // luta de verdade entre dois vídeos (O-73)
       b.superVolta = FERA.principal; // a fera fica 90 s: o golpe principal carrega de novo (D-201)
       const fera = b.effects.find((e) => e.fx === 'fera');
       fera.t = Math.max(fera.t, ESPECIAL.seconds + 2); // a fera fica até o golpe gigante acabar (D-194)

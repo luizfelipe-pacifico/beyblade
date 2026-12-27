@@ -31,8 +31,10 @@ export function frescor(b, tipo) {
   const iguais = b.acoes.filter((a) => a.tipo === tipo).length;
   return Math.max(E.manjadoMinimo, 1 - iguais * (b.tipo === 'balance' ? E.manjadoEquilibrio : E.manjado));
 }
+// Quem largou o controle não lê jogada nenhuma (D-208). `parada`: segundos sem comando.
+export const semLeitor = (b) => (b.parada ?? 0) > E.semLeitor.apos;
 export function registrarAcao(state, b, tipo) {
-  const forca = frescor(b, tipo);
+  const forca = semLeitor(outra(state, b)) ? 1 : frescor(b, tipo);
   b.acoes = [...b.acoes, { tipo, t: E.memoria }].slice(-E.fila);
   if (forca <= E.avisaManjado) state.events.push({ type: 'manjado', slot: b.slot, acao: tipo, forca });
   return forca;

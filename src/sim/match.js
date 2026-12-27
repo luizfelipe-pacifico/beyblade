@@ -60,7 +60,7 @@ import {
 import { empurraoNaAncora, erguer } from './firmeza.js';
 import { aFavor, forcaDoPadrao, padraoNovo, seguirPadrao } from './padrao.js';
 import { danoDoEmbalo, embaloNovo, excesso, gastarEmbalo, seguirTracado, velocidadeDoEmbalo } from './embalo.js';
-import { armarInvestida, armarPisao, erguerGuarda, estrategiaNova, gastarFolego, naReta, passarEstrategia, resolverChoque, resolverPisao } from './estrategia.js';
+import { armarInvestida, armarPisao, erguerGuarda, estrategiaNova, gastarFolego, naReta, passarEstrategia, resolverChoque, resolverPisao, semLeitor } from './estrategia.js';
 
 export const NEUTRAL_INPUT = Object.freeze({ move: Object.freeze({ x: 0, y: 0 }), held: Object.freeze({}), pressed: Object.freeze({}) });
 
@@ -384,6 +384,7 @@ function handleCommands(state, inputs) {
       continue;
     }
     const inp = inputs[b.slot] ?? NEUTRAL_INPUT;
+    b.parada = Math.hypot(inp.move.x, inp.move.y) > 0.2 || Object.values(inp.held).some(Boolean) ? 0 : (b.parada ?? 0) + DT;
     let h = modoTecnica(state, b, inp, other(state, b)); // L2 segurado: os botões encerram a sequência de um golpe (D-143)
     const prev = b.btn;
     if (b.volta) h = { ...h, attack: h.attack && h.defend, jump: h.jump && h.dodge }; // ainda se apruma na borda: só defende, esquiva e solta a fera
@@ -1000,6 +1001,8 @@ function collide(state, a, b, finishes) {
   const pushA = maisA * Math.min(tetoA, (j / ma + repel * smashA * (mb / tot) * 2) * knockA);
   const pushB = maisB * Math.min(tetoB, (j / mb + repel * smashB * (ma / tot) * 2) * knockB);
   // O choque inclina o eixo de quem foi empurrado, na direção do empurrão.
+  // Investida, crítico, borracha e tropeço juntos passavam de 6 m/s (achado do playtest, D-208).
+  const TETO = P.maxSpeed * 2.4;
   inclinar(a, -nx, -ny, TILT.perHit * Math.min(1, pushA / P.maxSpeed));
   inclinar(b, nx, ny, TILT.perHit * Math.min(1, pushB / P.maxSpeed));
   jogadaParaOCanto(state, a, pushA);
@@ -1010,6 +1013,7 @@ function collide(state, a, b, finishes) {
   a.vy -= ny * pushA;
   b.vx += nx * pushB;
   b.vy += ny * pushB;
+  for (const x of [a, b]) { const v = Math.hypot(x.vx, x.vy); if (v > TETO) { x.vx *= TETO / v; x.vy *= TETO / v; } }
   contraAtacar(state, a, b, nx, ny, impact);
   contraAtacar(state, b, a, -nx, -ny, impact);
   // A ponta também arrasta de lado, no sentido em que gira.
@@ -1050,6 +1054,8 @@ function collide(state, a, b, finishes) {
   const quente = Math.max(danoDaFase(state), naReta(state) ? ESTRATEGIA.danoReta : 1);
   dmgA *= quente;
   dmgB *= quente;
+  if (semLeitor(a)) { dmgA *= ESTRATEGIA.semLeitor.dano; dmgB *= ESTRATEGIA.semLeitor.volta; }
+  if (semLeitor(b)) { dmgB *= ESTRATEGIA.semLeitor.dano; dmgA *= ESTRATEGIA.semLeitor.volta; }
   dmgA *= olhoDoFuracao(a);
   dmgB *= olhoDoFuracao(b);
   if (critB) dmgA *= CRITICAL.damage;
@@ -1077,7 +1083,7 @@ function collide(state, a, b, finishes) {
   if (b.state === 'active') b.spin -= dmgB;
   if (ma_.steal && a.state === 'active') a.spin = Math.min(1, a.spin + dmgB * ma_.steal);
   if (mb_.steal && b.state === 'active') b.spin = Math.min(1, b.spin + dmgA * mb_.steal);
-  if (!same && impact > P.equalizeImpact && a.state === 'active' && b.state === 'active') {
+  if (!same && impact > P.equalizeImpact && a.state === 'active' && b.state === 'active' && !semLeitor(a.spin > b.spin ? b : a)) { // quem largou o controle não ganha giro de graça
     // Só em rotação oposta; quem recebe aproveita conforme o "life after death" do tipo.
     const transfer = (a.spin - b.spin) * (P.equalization + POSTURA.borracha.passa * Math.max(borA, borB)); // a borracha passa mais giro
     a.spin -= transfer * (transfer < 0 ? a.kind.lad : 1);
@@ -1125,6 +1131,7 @@ function igualarGiro(state, h) {
   }
   if (perto > ESCOLA.igualaPerto) return;
   const [forte, fraca] = a.spin > b.spin ? [a, b] : [b, a];
+  if (semLeitor(fraca)) return;
   const dif = forte.spin - fraca.spin;
   const passa = Math.min((dif / 2) * ESCOLA.iguala * h, ESCOLA.igualaTeto - fraca.igualou);
   if (passa <= 0) return;

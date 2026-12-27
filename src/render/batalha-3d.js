@@ -1,7 +1,7 @@
 // The battle in 3D (D-135): the arena and the bladers of src/render/arena-3d.js, the real beys moved by the simulation, the
 // camera of src/game/camera-batalha.js and the bit beasts as spirits (D-136). It has no loop: the screen calls draw() each frame
 // with the same data of the 2D renderer, and the simulation knows nothing about it.
-import { CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, Mesh, MeshStandardMaterial, Quaternion, SRGBColorSpace, Sprite, SpriteMaterial, TextureLoader, Vector3 } from 'three';
+import { AdditiveBlending, CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Quaternion, SRGBColorSpace, Sprite, SpriteMaterial, TextureLoader, TorusGeometry, Vector3 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { alturaDoPiso, cenario3d, FORMA_ARENA, inclinacaoDoPiso, MM } from '../content/arenas-3d.js';
@@ -419,10 +419,21 @@ export class Batalha3D extends Arena3D {
     const k = this.quente = (this.quente ?? 0) + (quer - (this.quente ?? 0)) * (1 - Math.exp(-1.2 * dt));
     this.luzFria ??= { cor: this.sol.color.clone(), sol: this.sol.intensity, ceu: this.hemisferio.intensity, tom: this.hemisferio.color.clone() };
     const f = this.luzFria;
+    // Each phase opens with a beat (O-77): the light falls for half a second and the rim of the dish catches fire, until the end.
+    if ((state.fase ?? 0) !== (this.faseVista ?? 0)) { if ((state.fase ?? 0) > (this.faseVista ?? 0)) this.apagao = 0.7; this.faseVista = state.fase ?? 0; }
+    this.apagao = Math.max(0, (this.apagao ?? 0) - dt);
+    const luz = 1 - 0.8 * (this.movimentoReduzido ? 0.4 : 1) * Math.sin(Math.PI * Math.min(1, this.apagao / 0.7));
+    this.aroDeFogo ??= this.scene.add(new Mesh(new TorusGeometry(FORMA_ARENA.raio * 1.012, 0.013, 8, 120).rotateX(Math.PI / 2), new MeshBasicMaterial({ transparent: true, depthWrite: false, blending: AdditiveBlending, toneMapped: false }))).children.at(-1);
+    const aro = this.aroDeFogo;
+    aro.visible = k > 0.02;
+    aro.position.y = this.altura + FORMA_ARENA.profundidade + 0.012;
+    aro.material.color.set(k > 0.6 ? '#ff4a1a' : '#ffa030');
+    aro.material.opacity = Math.min(1, k * 1.6) * (0.75 + 0.25 * Math.sin(this.relogio * (k > 0.6 ? 9 : 4)));
+    aro.scale.set(1, 1 + 2.2 * k, 1);
     this.sol.color.copy(f.cor).lerp(new Color('#ff9a4a'), 0.5 * k);
-    this.sol.intensity = f.sol * (1 + 0.2 * k);
+    this.sol.intensity = f.sol * (1 + 0.2 * k) * luz;
     this.hemisferio.color.copy(f.tom).lerp(new Color('#7a5cff'), 0.3 * k);
-    this.hemisferio.intensity = f.ceu * (1 - 0.35 * k);
+    this.hemisferio.intensity = f.ceu * (1 - 0.35 * k) * luz;
     if (this.movimentoReduzido || !dt) return;
     this.brasaDaFase = (this.brasaDaFase ?? 0) - dt;
     if (k > 0.1 && this.brasaDaFase <= 0) {
@@ -437,8 +448,8 @@ export class Batalha3D extends Arena3D {
       c[i] -= dt;
       if (c[i] > 0) return;
       c[i] = 0.42;
-      this.efeitos.onda(this.pes[i].pos, '#ff3b2f');
-      this.efeitos.brasas(this.pes[i].pos, b.r * MM, '#ff3b2f', 6);
+      this.efeitos.onda(this.pes[i].pos, '#fff3b0'); // white and gold: red is the ring of the first player (O-79)
+      this.efeitos.brasas(this.pes[i].pos, b.r * MM, '#ffd83a', 6);
     });
   }
 
@@ -937,6 +948,7 @@ export class Batalha3D extends Arena3D {
       const longe = FORMA_ARENA.raio + 1.05;
       camera.position.set(Math.sin(a) * longe, this.altura + 0.42, Math.cos(a) * longe);
       this.olhar.copy(p);
+      camera.near = 0.03;
       camera.fov = q.fov = 44 - 26 * suave(this.caindo / 0.5); // closes on the bey as it falls
       camera.lookAt(p);
       camera.updateMatrixWorld();
@@ -948,6 +960,9 @@ export class Batalha3D extends Arena3D {
     const b0 = state.beys[0];
     const lateral = this.cam.perseguir && naLuta && !this.movimentoReduzido ? (b0.vx * Math.cos(this.cam.azimute) + b0.vy * Math.sin(this.cam.azimute)) * MM : 0;
     this.rola = (this.rola ?? 0) + (Math.max(-0.05, Math.min(0.05, lateral * 0.03)) - (this.rola ?? 0)) * (1 - Math.exp(-4 * dt));
+    // Far from the dish the lens may be inside a rock or a tower: what is closer than the bladers is not drawn (O-76).
+    const longe = Math.hypot(camera.position.x, camera.position.z) - 2.3;
+    camera.near = longe > 0 ? Math.min(2, 0.03 + longe) : 0.03;
     camera.lookAt(this.olhar);
     camera.rotateZ(virar + this.rola);
     camera.updateMatrixWorld();
@@ -975,6 +990,7 @@ export class Batalha3D extends Arena3D {
     const { camera } = this;
     const v = (this.final ??= { t: 0, painel: 0 });
     v.t += this.dtReal;
+    camera.near = 0.03;
     const plano = planoDoFim(v.t, this.movimentoReduzido);
     const b = this.bladers[plano === 'perdedor' ? 2 - state.winner : state.winner - 1];
     if (v.plano !== plano) {

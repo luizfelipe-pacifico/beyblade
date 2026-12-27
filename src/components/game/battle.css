@@ -186,8 +186,8 @@ body:has(.anuncio-da-luta) .hud-aviso { top: calc(17vh + 5.6rem); } /* dois avis
 @media (prefers-reduced-motion: reduce) { .hud-aviso { animation: none; } }
 /* Última chance de quem está perdendo (D-206): a barra de giro pulsa em vermelho enquanto ela vale. */
 .hud-jogador[data-virada] .hud-dados { animation: hud-virada 0.42s ease-in-out infinite alternate; }
-@keyframes hud-virada { to { filter: drop-shadow(0 0 10px #ff3b2f) brightness(1.35); } }
-@media (prefers-reduced-motion: reduce) { .hud-jogador[data-virada] .hud-dados { animation: none; outline: 3px solid #ff3b2f; } }
+@keyframes hud-virada { to { filter: drop-shadow(0 0 12px #ffe680) brightness(1.5); } }
+@media (prefers-reduced-motion: reduce) { .hud-jogador[data-virada] .hud-dados { animation: none; outline: 3px solid #ffe680; } }
 /* Guarda aberta: o retrato avisa quem está para levar a pancada (D-142). */
 .hud-jogador[data-exposta] .hud-retrato { animation: hud-exposta 0.18s steps(2) infinite; }
 @keyframes hud-exposta { 50% { filter: brightness(1.7) saturate(1.6); transform: translateX(3px); } }

@@ -267,8 +267,16 @@ export class CenaFera {
     const pose = poseDoGolpe(tipo, a.golpe);
     viva.grupo.position.set(0, y + 1.6 * pose.sobe, z + 2 * pose.avanca); // jumps at the lens (D-206)
     viva.grupo.rotation.x = 0.6 * pose.inclina;
-    viva.atuar({ t, passo: a.passo, fase: (a.andou / 0.62) * Math.PI, folego: a.folego, rugido: a.rugido, golpe: a.golpe > 0 ? tipo : null, k: a.golpe, voa: pose.abre, mexe: 1 });
+    viva.atuar({ t, passo: a.passo, fase: (a.andou / 0.62) * Math.PI, folego: a.folego, rugido: a.rugido * (this.fera === 'wolborg' ? 0.3 : 1), // the wolf howled at the sky and the lens saw only its neck
+      golpe: a.golpe > 0 ? tipo : null, k: a.golpe, voa: pose.abre, mexe: 1 });
     viva.grupo.updateMatrixWorld(true);
+    // Every beast ends with the face at the same distance of the lens: some went through it and left an empty place, others stayed far (O-75).
+    if (a.golpe && this.parado) {
+      const chega = Math.min(1, a.golpe / 0.3);
+      const falta = mistura(this.parado.z, this.parado.z + 1.12, chega * chega) - viva.grupo.localToWorld(viva.ondeEstaORosto()).z;
+      viva.grupo.position.z += falta * Math.min(1, a.golpe / 0.08);
+      viva.grupo.updateMatrixWorld(true);
+    }
     // The face where the gesture put it: the roar throws the head up, and the lens looked at an empty place.
     const rosto = viva.grupo.localToWorld(viva.ondeEstaORosto());
     if (!a.golpe) (this.parado ??= new Vector3()).copy(rosto); // the lens stays; it is the beast that comes
@@ -311,7 +319,7 @@ export class CenaFera {
       const d = mistura(2.5, 2.15, k);
       const foco = this.parado ?? rosto;
       camera.position.set(foco.x + 0.6 + sx, Math.min(foco.y - 0.25, y + 1.5) + sy, foco.z + d);
-      olha.copy(foco).lerp(rosto, 0.35).add(new Vector3(sx, sy - 0.22, 0));
+      olha.copy(foco).lerp(rosto, a.golpe ? mistura(0.35, 0.85, Math.min(1, a.golpe / 0.2)) : 0.35).add(new Vector3(sx, sy - 0.22, 0));
     }
     camera.position.y = Math.max(camera.position.y, this.chao(camera.position.x, camera.position.z) + (this.sobe ?? 0) + 0.12);
     camera.lookAt(olha);

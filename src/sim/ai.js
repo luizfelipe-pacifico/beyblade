@@ -86,6 +86,7 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
   let proximaOlhada = 0;
   let intencao = 'orbitar';
   let plano = [];
+  let esperaSuprema = 0; // olhadas com o supremo pronto: o laço não fica guardado para sempre (O-67)
   let soltarNoEstalo = false;
   let cargaSemEstalo = 0.8;
 
@@ -416,7 +417,7 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
 
       // Fera bit: barra cheia, no melhor momento do tipo; com ela fora, o ataque especial na primeira chance.
       const fera = eu.effects.find((e) => e.fx === 'fera');
-      if (prontaParaSuprema(state, eu) ? dist < 900 || rnd() < 0.05 : state.suprema ? false : fera ? !eu.superUsed && fera.t < FERA.seconds - 8 : eu.special >= 1) {
+      if (prontaParaSuprema(state, eu) ? dist < 900 || rnd() < 0.05 || (esperaSuprema += 1) > 12 : state.suprema ? false : fera ? !eu.superUsed && fera.t < FERA.seconds - 8 : eu.special >= 1) {
         const bom = eu.tipo === 'attack' ? dist < ALCANCE.fera : eu.tipo === 'stamina' ? eu.spin < 0.55 : eu.tipo === 'defense' ? ameaca || eu.spin < 0.5 : dist < ALCANCE.ameaca;
         if (bom || rnd() < 0.06 || prontaParaSuprema(state, eu) || (fera && fera.t < 2)) {
           if (fera) decidir(t, 'super', 'fera fora: hora do ataque especial');
