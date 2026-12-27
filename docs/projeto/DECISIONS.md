@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-218: a câmera respira com as duas feras em campo
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário)
+- Contexto: com as duas feras juntas, a câmera baixa da perseguição mostrava só patas (O-106).
+- Decisão: a cada 9 s com as duas em campo, sem golpe, carga, plano ou cena em curso, a câmera recua por 2,8 s até caberem as duas inteiras. Ela recua na mesma direção e nunca gira, para o direcional continuar valendo o mesmo. Uma ação a encerra em 0,6 s. Não acontece com movimento reduzido.
+- Consequências: `passarRespiro` em `src/game/planos.js`, com teste em `planos`.
+
 ## D-217: o duelo das feras em quase toda rodada
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); ajusta a D-204, a D-213 e a D-215

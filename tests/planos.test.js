@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { avisoDaEstrategia, LEITURAS } from '../src/content/leituras.js';
-import { criarDiretor, FOLGA, humorDaLente, passarDiretor, pedirPlano, PLANOS, quadroDoPlano } from '../src/game/planos.js';
+import { RESPIRO, criarRespiro, passarRespiro, criarDiretor, FOLGA, humorDaLente, passarDiretor, pedirPlano, PLANOS, quadroDoPlano } from '../src/game/planos.js';
 
 test('every way of reading the opponent has its own camera shot and its own words', () => {
   const nomes = ['Tyson', 'Kai'];
@@ -56,4 +56,19 @@ test('the words of the cpu being tired or predictable do not reach the player', 
   assert.equal(avisoDaEstrategia({ type: 'manjado', slot: 1, acao: 'cheia' }, quem), null);
   assert.ok(avisoDaEstrategia({ type: 'manjado', slot: 0, acao: 'cheia' }, quem));
   assert.equal(avisoDaEstrategia({ type: 'hit' }, quem), null);
+});
+
+// O-106: com as duas feras em campo, a câmera baixa mostrava só patas.
+test('with the two beasts out the lens steps back now and then, and gives way without a jump', () => {
+  const r = criarRespiro();
+  let antes = 0;
+  let cheio = 0;
+  for (let i = 0; i < 60 * 24; i++) {
+    const w = passarRespiro(r, true, !(i > 60 * 10 && i < 60 * 13), 1 / 60);
+    assert.ok(Math.abs(w - antes) < 0.06, `salto em ${i}`);
+    cheio += w > 0.95;
+    antes = w;
+  }
+  assert.ok(cheio > 60 && cheio < 60 * 6, `${cheio} quadros aberta`);
+  assert.equal(passarRespiro(criarRespiro(), false, true, RESPIRO.cada + 1), 0, 'com uma fera só, não');
 });

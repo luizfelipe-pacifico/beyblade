@@ -83,6 +83,7 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ✅ Arenas 35% maiores, com as beys e os personagens no tamanho real (D-185)
 - ✅ Golpes principais gigantes que mudam a arena, entradas das feras na luta, misturas e fusões enormes, firmeza, padrões de movimento e ímã na mira (D-186 a D-201)
 - ✅ Feras com esqueleto e gestos próprios, duelo das feras e modo supremo sem o efeito de espírito (D-203 a D-205)
+- ✅ Câmera que recua para mostrar as duas feras inteiras (D-218)
 - ✅ Duelo das feras em quase toda rodada, com bloqueio próprio (D-217)
 - ✅ Fera ferida, fusão chamada pelo choque e fera para quem está perdendo (D-216)
 - ✅ Duelo das feras coreografado por par de escolhas (D-215)

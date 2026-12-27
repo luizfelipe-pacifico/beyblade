@@ -12,7 +12,7 @@ import { cameraDoFim, FIM, planoDoFim } from '../content/palco-menu.js';
 import { CLIPES } from '../content/personagens-3d.js';
 import { colors } from '../design/tokens.js';
 import { CAMERA, criarCamera, moverCamera, passarPalco, tapaALente } from '../game/camera-batalha.js';
-import { criarDiretor, humorDaLente, passarDiretor, pedirPlano, PLANOS, quadroDoPlano } from '../game/planos.js';
+import { criarDiretor, criarRespiro, humorDaLente, passarDiretor, passarRespiro, pedirPlano, PLANOS, quadroDoPlano } from '../game/planos.js';
 import { DT, PHYSICS } from '../sim/constants.js';
 import { LAUNCH } from '../sim/launch.js';
 import { Arena3D } from './arena-3d.js';
@@ -998,6 +998,18 @@ export class Batalha3D extends Arena3D {
       if (!this.cam.perseguir) meio.x = 0; // two players: up is the same for both, all the time
       if (meio.lengthSq() > 0.05) this.olhar.copy(de).addScaledVector(meio.normalize(), 1);
     }
+    const juntas = naLuta && state.phase === 'battle' && !this.movimentoReduzido && this.feras.every((f) => f?.nasce >= 1);
+    const sossego = !this.solidas?.ativa && !this.monstro.cena && !this.mistura.cena && !(this.tomada && this.tomada.t < this.tomada.dura) && state.beys.every((x) => !(x.attackCharge > 0.15) && !x.golpe);
+    const respira = passarRespiro(this.respiro ??= criarRespiro(), juntas, sossego, dt ? this.dtReal : 0);
+    if (respira > 0) { // straight back, never around: the stick keeps meaning the same (O-106)
+      const [p, o] = this.pes.map((x) => x.pos);
+      const m = p.clone().lerp(o, 0.5);
+      const la = new Vector3(de.x - m.x, 0, de.z - m.z).normalize().multiplyScalar(1 + 0.5 * p.distanceTo(o)).add(m).setY(0);
+      if (la.length() > 1.5) la.setLength(1.5); // farther than this the rim and the grass took half of the picture
+      camera.position.lerp(la.setY(this.altura + 0.8), respira);
+      this.olhar.lerp(new Vector3(m.x, this.altura + 0.4, m.z), respira);
+      q.fov += (56 - q.fov) * respira;
+    }
     const cena = state.phase === 'battle' && !this.semTomadas && !this.movimentoReduzido ? Math.max(this.monstro.cena, this.mistura.cena) : 0;
     if (cena > 0) { // the monster seen whole: from the side, low, with a blader on each hand (D-188)
       const [p, o] = this.bladers.length === 2 ? this.bladers.map((x) => x.casa?.p ?? x.modelo.position) : [{ x: -1, z: 0 }, { x: 1, z: 0 }];
@@ -1057,7 +1069,7 @@ export class Batalha3D extends Arena3D {
     camera.lookAt(this.olhar);
     camera.rotateZ(virar + this.rola);
     camera.updateMatrixWorld();
-    const tapa = (this.solidas?.suprema ?? 0) > 0.5 ? 1.9 : BLADER_PERTO; // from far, a blader with the back to the lens would cover the beast
+    const tapa = (this.solidas?.suprema ?? 0) > 0.5 || respira > 0.3 ? 1.9 : BLADER_PERTO; // from far, a blader with the back to the lens would cover the beast
     for (const b of this.bladers) b.modelo.visible = state.phase === 'launch' || !tapaALente(b.modelo.position, camera.position, this.olhar, { perto: tapa, feras: Boolean(this.solidas?.ativa) || this.tomada?.tipo === 'feras' });
     // Held by the rails, the camera may be too close: the lens opens until the two beys are in the picture.
     let abre = 1;

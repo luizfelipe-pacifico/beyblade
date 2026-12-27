@@ -55,6 +55,7 @@ A simulação continua em milímetros e a 60 Hz. O render só lê: x da simulaç
 - **Perseguição (contra a CPU):** atrás da bey do P1, a 19° de altura. "Para cima" no direcional é sempre para longe da câmera: `comandoNaArena` converte antes de a simulação receber.
 - **Compartilhada (dois jogadores):** não gira, para o comando dos dois valer igual; 33° de altura e beys 25% maiores na tela.
 - As duas beys ficam sempre no quadro: primeiro a câmera se afasta, depois a lente abre.
+- Com as duas feras em campo, a câmera recua a cada 9 s, por 2,8 s, sem girar, até caberem as duas inteiras (`passarRespiro`, D-218).
 - **Com a fera em campo, continua perto** (D-181). Só o golpe principal abre a imagem para a fera inteira (`passarPalco`), e depois volta. Barras de grade entre a lente e a luta não são desenhadas.
 - Fora do golpe principal, ela **nunca sai do prato** (0,84 m do centro). Fora dele, a mureta e a grade tapam a bey do jogador.
 - Com as beys coladas ela não troca de lado, senão a imagem gira a cada choque.

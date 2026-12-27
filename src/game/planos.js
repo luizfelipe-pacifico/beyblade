@@ -38,6 +38,19 @@ export function pedirPlano(d, tipo, { dividida = false } = {}) {
 }
 export const passarDiretor = (d, dt) => { d.desde += dt; };
 
+// O respiro (O-106): com as duas feras em campo, a câmera do jogo só via patas. De tempos em tempos ela recua, sem virar, até
+// caberem as duas. Um golpe, um plano ou uma carga o encerram na hora certa: devagar.
+export const RESPIRO = { cada: 9, dura: 2.8, entra: 0.5, sai: 0.6 };
+export const criarRespiro = () => ({ espera: 0, t: 0, peso: 0 });
+export function passarRespiro(r, juntas, livre, dt) {
+  if (r.t > 0) r.t = juntas && livre && r.t < RESPIRO.dura ? r.t + dt : 0;
+  else if (!juntas) r.espera = 0;
+  else if ((r.espera += dt) >= RESPIRO.cada && livre) Object.assign(r, { t: dt, espera: 0 });
+  const quer = r.t > 0 && r.t < RESPIRO.dura - RESPIRO.sai ? 1 : 0;
+  r.peso += Math.sign(quer - r.peso) * Math.min(Math.abs(quer - r.peso), dt / (quer ? RESPIRO.entra : RESPIRO.sai));
+  return r.peso * r.peso * (3 - 2 * r.peso);
+}
+
 // Onde a lente fica no instante t do plano. lado (1 ou -1) espelha, para o mesmo golpe não ser sempre a mesma imagem.
 export function quadroDoPlano(tipo, t, lado = 1) {
   const p = PLANOS[tipo];
