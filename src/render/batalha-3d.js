@@ -1005,9 +1005,9 @@ export class Batalha3D extends Arena3D {
     this.livres ??= new Map();
     if (!this.livres.has(fatia)) {
       const a = (fatia / 48) * Math.PI * 2;
-      const raio = new Raycaster(new Vector3(0, 0, 0), new Vector3(Math.sin(a), 0, Math.cos(a)), 0, 8); // from the middle: started further out it began inside the rock
+      const raio = new Raycaster(new Vector3(0, 0, 0), new Vector3(Math.sin(a), 0, Math.cos(a)), 0, 8); // from the middle: started further out it began inside the rock. The rail of the dish does not count
       let livre = 8;
-      for (const alto of [0.5, 1, 1.6]) { raio.ray.origin.y = this.altura + alto; const bate = raio.intersectObject(this.arena, true)[0]; if (bate) livre = Math.min(livre, bate.distance - 0.35); }
+      for (const alto of [0.5, 1, 1.6]) { raio.ray.origin.y = this.altura + alto; const bate = raio.intersectObject(this.arena, true).find((x) => x.distance > FORMA_ARENA.raio + 0.3 && x.object.visible); if (bate) livre = Math.min(livre, bate.distance - 0.35); }
       this.livres.set(fatia, Math.max(1.9, livre));
     }
     return Math.min(quer, this.livres.get(fatia));

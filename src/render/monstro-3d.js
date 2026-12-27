@@ -14,9 +14,9 @@ const VENTO = { base: 0.75, topo: 3.6, alto: 7.2, gira: 1, ergue: 0.42, detritos
 const FORMAS = {
   vento: VENTO,
   lamina: { ...VENTO, funil: false, topo: 3, gira: 1.5, ergue: 0.25, detritos: ['#d8f4ff', '#a8dcf2'] },
-  pena: { ...VENTO, topo: 2.6, alto: 5.8, gira: 0.9, ergue: 0.22, detritos: ['#ff9df0', '#ffd2fa', '#c94bbd'], nuvem: '#8a4a9c' },
+  pena: { ...VENTO, funil: false, topo: 2.6, alto: 5.8, gira: 0.9, ergue: 0.22, detritos: ['#ff9df0', '#ffd2fa', '#c94bbd'], nuvem: '#8a4a9c' },
   fogo: { funil: false, base: 0.8, topo: 2.3, alto: 6.6, gira: 0.55, ergue: 0.1, detritos: ['#ffb03a', '#ff5a1a', '#3a1206'], nuvem: '#5a1206' },
-  'fogo-negro': { base: 0.5, topo: 0.8, alto: 6.6, gira: 0.5, ergue: 0.1, detritos: ['#6d18cf', '#1a0528', '#eaa0ff'], nuvem: '#12041c' },
+  'fogo-negro': { funil: false, base: 0.5, topo: 0.8, alto: 6.6, gira: 0.5, ergue: 0.1, detritos: ['#6d18cf', '#1a0528', '#eaa0ff'], nuvem: '#12041c' },
   agua: { funil: false, base: 1.25, topo: 2.2, alto: 3.6, gira: 0.4, ergue: 0.2, detritos: ['#bfeaff', '#ffffff', '#4aa8ff'], nuvem: '#234a78' },
   raio: { funil: false, base: 0.35, topo: 3, alto: 6.4, gira: 0.35, ergue: 0.08, raios: 4, detritos: ['#8dff4a', '#d8ffc0', '#3a4a34'], nuvem: '#16301c' },
   'raio-negro': { funil: false, base: 0.35, topo: 3, alto: 6.4, gira: 0.35, ergue: 0.08, detritos: ['#e0339a', '#1a0820'], nuvem: '#1c0a24' },

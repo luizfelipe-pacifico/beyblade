@@ -36,12 +36,14 @@ const LAYOUTS = {
   'fogo-negro'(t, k) {
     const p = [];
     ['#7cff4a', '#ff8a1e', '#ffe14a', '#ff6ad0'].forEach((cor, f) => {
+      const topo = (f / 4) * V + 5.5 + t * 2.6;
+      p.push(raia('brasa', topo, 1.14, 0.15 + 5 * suave(t / 0.9), 0, Array(3).fill(0.17 * k), cor)); // the head of the ribbon
       for (let i = 0; i < 11; i++) {
         const y = i / 11;
         p.push(raia('luz', (f / 4) * V + y * 5.5 + t * 2.6, 0.62 + 0.5 * y * y, 0.15 + y * 5 * suave(t / 0.9), 0.15, [0.075, 0.5 * k * (1 - 0.4 * y), 0.075], cor, { torce: 0, tomba: 1.05 }));
       }
     });
-    for (let i = 0; i < 4; i++) { const y = (t * 0.45 + i / 4) % 1; p.push(raia('anel', 0, 0, y * 5, 0, [0.85 * k, 0.85 * k, 1.6], '#ff4fc3', { deitado: true, some: y })); }
+    for (let i = 0; i < 4; i++) { const y = (t * 0.45 + i / 4) % 1; p.push(raia('anel', 0, 0, y * 5, 0, [0.62 * k, 0.62 * k, 1.6], '#ff4fc3', { deitado: true, some: y })); }
     return p;
   },
   // Gatling Claw: light tears the floor open like claws, around the beam (drawn apart).
@@ -54,12 +56,12 @@ const LAYOUTS = {
       return raia('luz', a, R * 0.9, 0.05, 0.85, [0.05, 1.7 * k * suave(vida * 5) * (1 - suave((vida - 0.55) / 0.45)), 0.13], i % 4 === 3 ? '#ffffff' : '#a6ff6a', { rente: true });
     });
   },
-  // Gravity Control: the wall is the shader; here, only its foam.
+  // Gravity Control: the wave is the shader; here, only the foam along its crest.
   agua(t, k, az) {
     return Array.from({ length: 26 }, (_, i) => {
       const u = i / 25 - 0.5;
-      const y = 1.75 + 0.22 * Math.sin(i * 1.3 + t * 4);
-      return raia('gota', az + Math.PI + u * 3.6 + 0.12 * Math.sin(t), R * (1.02 - 0.12 * Math.cos(u * 3)), y * k * Math.cos(u * 1.9), 0, Array(3).fill((0.05 + 0.09 * sorte(i)) * k), i % 3 ? '#ffffff' : '#a9e6ff');
+      const y = ONDA * 0.9 * crista(0.5 - u) + 0.16 * Math.sin(i * 1.3 + t * 4);
+      return raia('gota', az + Math.PI + u * 3.6 + 0.12 * Math.sin(t), R * (1.02 - 0.12 * Math.cos(u * 3)), y * k, 0, Array(3).fill((0.05 + 0.09 * sorte(i)) * k), i % 3 ? '#ffffff' : '#a9e6ff');
     });
   },
   // The floor rises in slabs, and a volcano opens behind and throws rocks.
@@ -69,15 +71,23 @@ const LAYOUTS = {
       const sobe = suave((t - 0.05 * i) / 0.4) * k;
       p.push(raia('laje', (i / 11) * V + 0.25 * sorte(i), R * 1.02, -0.1, 0.35 + 0.3 * sorte(i, 2), [0.5 + 0.2 * sorte(i, 3), (0.7 + 0.75 * sorte(i, 4)) * sobe, 0.13], ['#7a4a22', '#96602c', '#5b3517'][i % 3], { rente: true, torce: Math.PI / 2 }));
     }
-    const [vx, vz] = [Math.cos(az + Math.PI) * R * 1.95, Math.sin(az + Math.PI) * R * 1.95];
-    p.push({ ...raia('monte', az + Math.PI, R * 1.95, -0.3, 0, [1.25, 2.2 * k * suave(t / 0.6), 1.25], '#4a2c17'), fundo: true });
+    const [vx, vz] = [Math.cos(az + Math.PI) * R * 2.3, Math.sin(az + Math.PI) * R * 2.3];
+    p.push({ ...raia('monte', az + Math.PI, R * 2.3, -0.5, 0, [1.9, 3.9 * k * suave(t / 0.6), 1.9], '#4a2c17'), fundo: true });
     // Lava at the mouth and down the sides.
-    for (let i = 0; i < 6; i++) p.push({ ...raia('luz', (i / 6) * V + 0.3, 0, 0, -0.42, [0.16, (1 + 0.9 * sorte(i, 9)) * k * suave((t - 0.4) / 0.6), 0.06], i % 2 ? '#ff5a12' : '#ffb52e'), x: vx + Math.cos((i / 6) * V + 0.3) * 0.98, z: vz + Math.sin((i / 6) * V + 0.3) * 0.98, y: 0.5 * k, fundo: true });
+    const desce = k * suave((t - 0.4) / 0.9);
+    p.push({ ...raia('brasa', 0, 0, 0, 0, [0.56 * desce, 0.2 * desce, 0.56 * desce], '#ffd05a'), x: vx, z: vz, y: -0.5 + 3.9 * k * suave(t / 0.6), fundo: true });
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * V + 0.3;
+      const L = (1.3 + 2 * sorte(i, 9)) * desce;
+      const y = -0.5 + 3.9 * k - L * 0.946;
+      const r = 1.92 - (y + 0.5) * 0.341;
+      p.push({ ...raia('luz', a, 0, y, -0.33, [0.2, L, 0.3], i % 2 ? '#ff5a12' : '#ffb52e'), x: vx + Math.cos(a) * r, z: vz + Math.sin(a) * r, fundo: true });
+    }
     for (let i = 0; i < 14; i++) {
       const v = (t * 0.55 + sorte(i)) % 1;
       const a = sorte(i, 5) * V;
-      const longe = v * (1.1 + sorte(i, 6));
-      p.push({ ...raia('brasa', 0, 0, 0, 0, Array(3).fill((0.07 + 0.09 * sorte(i, 7)) * k), i % 2 ? '#ff6a12' : '#ffc23a'), x: vx + Math.cos(a) * longe, z: vz + Math.sin(a) * longe, y: 1.8 * k + 5 * v * (1 - v) - 1.6 * v, a: v * 9, fundo: true });
+      const longe = v * (1.6 + 1.4 * sorte(i, 6));
+      p.push({ ...raia('brasa', 0, 0, 0, 0, Array(3).fill((0.1 + 0.13 * sorte(i, 7)) * k), i % 2 ? '#ff6a12' : '#ffc23a'), x: vx + Math.cos(a) * longe, z: vz + Math.sin(a) * longe, y: 3.3 * k + 6 * v * (1 - v) - 2.6 * v, a: v * 9, fundo: true });
     }
     return p;
   },
@@ -115,13 +125,14 @@ const LAYOUTS = {
     }
     return p;
   },
-  // Lilac tornado tied by white rings, with thin pink barbs crossing it.
+  // A tornado made of giant feathers, not of wind: they climb in a spiral and open at the top, tied by white rings.
   pena(t, k) {
     const p = [];
-    for (let i = 0; i < 7; i++) { const y = (i / 7 + t * 0.12) % 1; const r = (0.95 + 2.5 * y ** 1.55) * k; p.push(raia('anel', t, 0, y * 5.6 * k, 0.08 * Math.sin(i * 2 + t * 3), [r, r, 1.4], '#ffffff', { deitado: true, some: y })); }
-    for (let i = 0; i < 20; i++) {
-      const v = (t * 0.9 + sorte(i)) % 1;
-      p.push(raia('pena', sorte(i, 2) * V + v * 1.6, R * (1.75 - 0.85 * v), 2.3 - 2.2 * v, -0.75, [0.12, 0.75 * k * Math.sin(Math.min(1, v * 1.15) * Math.PI), 0.12], i % 3 ? '#ff6fe0' : '#ffd2fa'));
+    for (let i = 0; i < 5; i++) { const y = (i / 5 + t * 0.12) % 1; const r = (0.95 + 2.1 * y ** 1.4) * k; p.push(raia('anel', t, 0, y * 5 * k, 0.08 * Math.sin(i * 2 + t * 3), [r, r, 1.4], '#ffffff', { deitado: true, some: y })); }
+    for (let i = 0; i < 40; i++) {
+      const v = (i / 40 + t * 0.16) % 1;
+      const vida = Math.min(1, v * 7) * Math.min(1, (1 - v) * 5);
+      p.push(raia('pena', i * 2.4 + t * 2.4, (1.05 + 1.9 * v ** 1.4) * k, 0.05 + 4.3 * v, 0.25 + 0.5 * v, [(0.38 + 0.3 * v) * k * vida, (1.7 + 1.2 * v) * k * vida, 0.4], ['#ff5ed2', '#ffd9fb', '#c86bff'][i % 3], { torce: Math.PI / 2, tomba: 0.55, rente: true, inteira: true }));
     }
     return p;
   },
@@ -134,6 +145,9 @@ const LAYOUTS = {
     });
   },
 };
+// The wave of the Draciel: low on one side, it grows to a crest that is never straight. v: 0 to 1 along it.
+export const ONDA = 2.9;
+export const crista = (v) => 0.16 + 0.84 * suave(v * 1.25) * suave((1 - v) * 5 + 0.25) + 0.05 * Math.sin(v * 23) + 0.035 * Math.sin(v * 41 + 1);
 export const BURACO = { y: 1.75, r: 0.8 };
 export const COM_FORMA = Object.keys(LAYOUTS);
 export const pecasDa = (des, t, k, az = 0) => LAYOUTS[des]?.(t, k, az) ?? [];
@@ -141,7 +155,7 @@ export const pecasDa = (des, t, k, az = 0) => LAYOUTS[des]?.(t, k, az) ?? [];
 // Leaf with a crease in the middle, one unit tall.
 function pena() {
   const g = new BufferGeometry();
-  const [m, l] = [[0, 0.12, 0.42, 0.75, 1], [0, 0.22, 0.42, 0.34, 0]];
+  const [m, l] = [[0, 0.16, 0.42, 0.75, 1], [0.03, 0.05, 0.42, 0.36, 0]];
   const p = [];
   for (let i = 0; i < 4; i++) for (const s of [-1, 1]) {
     const [a, b, c, d] = [[0, m[i], 0.09], [0, m[i + 1], 0.09], [s * l[i], m[i], 0], [s * l[i + 1], m[i + 1], 0]];
@@ -169,6 +183,8 @@ const VERT = 'varying vec2 u;varying vec3 vL;varying float perto;varying float b
 const LUZES = {
   // White inside and green at the edge, rushing up.
   feixe: `void main(){float a=u.x*6.2832;float l=fbm(vec2(cos(a)*2.+sin(a)*3.,u.y*5.-t*7.));vec3 c=mix(vec3(1.),c2,smoothstep(.25,.95,beira+.35*l-.1));gl_FragColor=vec4(c,(.55+.45*l)*smoothstep(1.,.7,u.y)*forca*perto);${FIM}`,
+  // Pitch black with a pink edge that burns: what marks the Black Dranzer is the dark, not a purple flame.
+  coluna: `void main(){float a=u.x*6.2832;float l=fbm(vec2(cos(a)*2.+sin(a)*3.,u.y*6.-t*3.));float b=smoothstep(.5,.93,beira+.3*l-.08);gl_FragColor=vec4(mix(vec3(.012,0.,.02),mix(vec3(1.,.12,.62),vec3(1.,.75,.95),l*b),b),smoothstep(1.,.75,u.y)*forca*mix(.96,.8,b));${FIM}`,
   // Only the skin of the dome shows: the beys stay visible inside.
   domo: `void main(){float l=n(vL.xz*7.+t*2.);gl_FragColor=vec4(mix(c2,vec3(1.),beira),clamp(pow(beira,2.6)+.12*l,0.,1.)*forca*perto);${FIM}`,
   // Night with a burning violet edge.
@@ -176,14 +192,15 @@ const LUZES = {
   // Sea water that stands: dark at the foot, clear lines going up and foam on the crest.
   onda: `void main(){float w=fbm(vec2(u.x*9.+t*.5,u.y*2.2-t*1.6));float li=smoothstep(.62,.7,fract(u.y*5.-t*1.1+w*1.6));vec3 c=mix(c1,c2,u.y*.8+w*.35);c=mix(c,c3,li*.5);c=mix(c,vec3(1.),smoothstep(.72,.95,u.y+.3*w));float lado=smoothstep(0.,.1,u.x)*smoothstep(1.,.9,u.x);gl_FragColor=vec4(c,.93*lado*smoothstep(1.03,.93,u.y+.08*w)*forca*perto);${FIM}`,
 };
-// The wall of water: 200 degrees, straight at the foot and curling in at the top.
+// The wave: 200 degrees, it grows from one end to the other and curls in where it is tall.
 function parede() {
-  const g = new CylinderGeometry(1, 1, 1, 60, 14, true, 0, 3.5).translate(0, 0.5, 0);
+  const g = new CylinderGeometry(1, 1, 1, 72, 16, true, 0, 3.5).translate(0, 0.5, 0);
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)];
-    const r = 1.02 + 0.2 * Math.sin(y * 2.6) - 0.5 * Math.max(0, y - 0.7) ** 1.2;
-    p.setXYZ(i, x * r, y - 0.35 * Math.max(0, y - 0.82), z * r);
+    const h = crista(Math.atan2(x, z) < -0.01 ? (Math.atan2(x, z) + V) / 3.5 : Math.atan2(x, z) / 3.5);
+    const r = 1.02 + 0.2 * Math.sin(y * 2.6) - 0.62 * h * Math.max(0, y - 0.62) ** 1.1;
+    p.setXYZ(i, x * r, (y - 0.4 * Math.max(0, y - 0.82)) * h, z * r);
   }
   g.computeVertexNormals();
   return g;
@@ -198,9 +215,9 @@ export class Assinatura3D {
     const cheio = (brilho = 0.35, mais = {}) => new MeshStandardMaterial({ color: '#fff', roughness: 0.6, flatShading: true, side: DoubleSide, emissive: '#fff', emissiveIntensity: 0, ...mais, userData: { brilho } });
     const luz = (mais = {}) => new MeshBasicMaterial({ color: '#fff', toneMapped: false, ...mais });
     const formas = {
-      pena: [pena(), luz({ side: DoubleSide }), 30], cristal: [new ConeGeometry(1, 1, 6).translate(0, 0.5, 0), cheio(0.2, { roughness: 0.2 }), 24], laje: [new BoxGeometry(1, 1, 1).translate(0, 0.5, 0), cheio(), 11],
+      pena: [pena(), luz({ side: DoubleSide }), 40], cristal: [new ConeGeometry(1, 1, 6).translate(0, 0.5, 0), cheio(0.2, { roughness: 0.2 }), 24], laje: [new BoxGeometry(1, 1, 1).translate(0, 0.5, 0), cheio(), 11],
       monte: [new CylinderGeometry(0.3, 1, 1, 9).translate(0, 0.5, 0), cheio(), 1], pedra: [new DodecahedronGeometry(1, 0), cheio(), 34], gota: [new OctahedronGeometry(1, 1), luz(), 26],
-      brasa: [new DodecahedronGeometry(1, 0), luz(), 14], luz: [new OctahedronGeometry(0.5, 0).translate(0, 0.5, 0), luz(), 44], anel: [new TorusGeometry(1, 0.012, 5, 64), luz({ transparent: true, opacity: 0.8, depthWrite: false }), 7],
+      brasa: [new DodecahedronGeometry(1, 0), luz(), 15], luz: [new OctahedronGeometry(0.5, 0).translate(0, 0.5, 0), luz(), 44], anel: [new TorusGeometry(1, 0.012, 5, 64), luz({ transparent: true, opacity: 0.8, depthWrite: false }), 7],
       galho: [galho(), luz(), 13], halo: [galho(), luz({ side: BackSide }), 13],
     };
     this.solidos = Object.fromEntries(Object.entries(formas).map(([nome, [g, m, n]]) => {
@@ -218,7 +235,7 @@ export class Assinatura3D {
     };
     this.peles = {
       feixe: pele('feixe', new CylinderGeometry(1, 1, 1, 32, 1, true).translate(0, 0.5, 0)), domo: pele('domo', new SphereGeometry(1, 40, 20, 0, V, 0, Math.PI / 2)),
-      buraco: pele('buraco', new SphereGeometry(1, 40, 28)), onda: pele('onda', parede()),
+      buraco: pele('buraco', new SphereGeometry(1, 40, 28)), onda: pele('onda', parede()), coluna: pele('coluna', new CylinderGeometry(1, 1, 1, 32, 1, true).translate(0, 0.5, 0)),
     };
     this.aux = { m: new Matrix4(), p: new Vector3(), q: new Quaternion(), r: new Quaternion(), s: new Vector3(), c: new Color(), y: new Vector3(0, 1, 0), z: new Vector3(0, 0, 1), x: new Vector3(1, 0, 0) };
   }
@@ -254,6 +271,7 @@ export class Assinatura3D {
       let some = p.some === undefined ? 1 : suave(p.some * 8) * suave((1 - p.some) * 5);
       if (p.fundo && atras < 0.02) { usou[p.forma] = i; continue; }
       if (p.fundo) some *= atras;
+      if (p.inteira) some *= 1 - frente; // shrinks as a whole: only shorter, a feather became a stub
       a.s.set(p.tam[0] * some, Math.max(1e-4, p.tam[1] * some * (1 - 0.78 * frente)), p.tam[2] * some);
       a.p.set(p.x, p.y, p.z);
       if (p.centro) a.p.addScaledVector(a.x.set(0, 1, 0).applyQuaternion(a.q), -a.s.y / 2), a.x.set(1, 0, 0);
@@ -269,15 +287,18 @@ export class Assinatura3D {
     }
     const [e, c1, c2, c3] = TINTAS[des];
     this.u.t.value = tempo; this.u.elem.value = e; this.u.c1.value.set(c1); this.u.c2.value.set(c2); this.u.c3.value.set(c3);
-    const { feixe, domo, buraco, onda } = this.peles;
+    const { feixe, domo, buraco, onda, coluna } = this.peles;
     for (const m of Object.values(this.peles)) m.visible = false;
     const liga = (m, forca, y, sx, sy, sz) => { m.visible = forca > 0.02; m.material.uniforms.forca.value = Math.min(1, forca); m.position.y = y; m.scale.set(sx, sy, sz); };
     if (des === 'raio') {
       const pulso = 1 + 0.06 * Math.sin(tempo * 21);
       liga(feixe, 0.85 * k, 0, 0.42 * pulso, 8 * suave(tempo / 0.35), 0.42 * pulso);
       liga(domo, k * suave((3 - tempo) / 1.2), 0, 1.75 * suave(tempo / 0.8), 2.7 * suave(tempo / 0.8), 1.75 * suave(tempo / 0.8));
+    } else if (des === 'fogo-negro') {
+      const pulso = 1 + 0.05 * Math.sin(tempo * 13);
+      liga(coluna, k, 0, 0.5 * pulso, 7.5 * suave(tempo / 0.5), 0.5 * pulso);
     } else if (des === 'agua') {
-      liga(onda, k, -0.05, R, 2.1 * k * suave(tempo / 0.6) * (1 + 0.05 * Math.sin(tempo * 2.2)), R);
+      liga(onda, k, -0.05, R, ONDA * k * suave(tempo / 0.6) * (1 + 0.05 * Math.sin(tempo * 2.2)), R);
       onda.rotation.y = -(this.az + Math.PI) + Math.PI / 2 - 1.75 + 0.12 * Math.sin(tempo);
     } else if (des === 'raio-gigante') {
       const r = BURACO.r * k * suave(tempo / 0.8) * (1 + 0.04 * Math.sin(tempo * 9));

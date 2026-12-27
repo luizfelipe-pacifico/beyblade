@@ -127,9 +127,12 @@ As referências são o trauma ao quadrado e a pausa de 60 a 120 ms ([Godot Camer
 `pecasDa(desenho, t, k, az)` em `src/render/assinatura-3d.js` só faz a conta e devolve peças; `Assinatura3D` desenha com `InstancedMesh`. Regras:
 
 - **`rente`:** peça em pé na borda. A que fica entre a câmera e a luta encolhe.
+- **`inteira`:** com `rente`, encolhe por igual; só na altura, a pena virava um toco.
 - **`fundo`:** cenário grande (asas, vulcão). Fica atrás da luta e some enquanto a câmera passa por ele.
 - **`az`:** direção da câmera, seguida devagar no jogo e depressa no plano aberto.
-- **Funil:** `funil: false` em `FORMAS` (`monstro-3d.js`) desliga o funil e os destroços dele.
+- **Funil:** `funil: false` em `FORMAS` (`monstro-3d.js`) desliga o funil e os destroços dele. Só a Dragoon usa o funil: a Griffolyon tem um redemoinho de penas e a Black Dranzer uma coluna preta de borda rosa.
+- **Escala desigual torce a normal:** tronco de cone esticado na altura pinta a borda no meio. Use cilindro reto quando a cor depende da borda (`beira`).
+- **Onda da Draciel:** `crista(v)` dá a altura ao longo da onda, para a água e para a espuma.
 
 ## O que deu errado e não deve voltar
 
@@ -147,7 +150,7 @@ As referências são o trauma ao quadrado e a pausa de 60 a 120 ms ([Godot Camer
 ## Zona de choque e câmera livre de pedra (D-209)
 
 - `zona-3d.js` desenha o círculo no piso curvo: linha branca com fundo escuro, para aparecer em qualquer arena; pisca nos 2 s finais e estoura na cor de quem tomou. A câmera inclui a zona no quadro e abre a lente até ela caber.
-- `livreAte` mede, com raios a partir do centro, até onde a lente vai em cada direção. Começando de fora, o raio nascia dentro da pedra e não a via. `ladoLivre` escolhe para a cena aberta o lado com folga dos dois lados.
+- `livreAte` mede, com raios a partir do centro, até onde a lente vai em cada direção. Começando de fora, o raio nascia dentro da pedra e não a via. A mureta e a grade do prato não contam: no BEGA elas colavam a câmera. `ladoLivre` escolhe para a cena aberta o lado com folga dos dois lados.
 
 ## Falta
 

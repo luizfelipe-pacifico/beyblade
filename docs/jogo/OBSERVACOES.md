@@ -477,9 +477,9 @@ Vistos em quadros parados de 0,8 a 6,8 s, sem som e sem movimento.
 | O-73 | alta | estratégia | Dois vídeos seguidos: 14,1 s sem controle, com 0,6 s de luta no meio | 27: golpes nos ticks 5880 e 5916, 6 s depois do supremo | Provável causa: o fim do supremo, em `suprema.js`, dá a mesma espera aos dois. Dar esperas diferentes e exigir pelo menos 10 s de luta entre dois vídeos, de qualquer lado | **feita** e conferida: em 5 partidas, o menor intervalo entre dois vídeos foi de 13,6 s de luta |
 | O-74 | alta | estratégia | Do primeiro ao último vídeo, um terço do tempo é vídeo: um a cada 15 s de luta | 25 (6 vídeos), 26 (5), 27 (3) | Vídeo inteiro só na primeira vez de cada fera na rodada; depois, versão de 1,5 a 2 s com o golpe. Continua a O-56 | espera o usuário: a D-147 pede o vídeo inteiro, sempre (D-208) |
 | O-75 | alta | erro | Em Dranzer, Black Dranzer, Falborg e Zeus a fera atravessa a lente e o vídeo termina no cenário vazio | Quadros de 6,7 e 6,8 s dos quatro vídeos | Parar a fera com o bico ou a garra na lente e segurar até o clarão, ou adiantar o clarão para 6,6 s | **feita** e conferida: as 11 terminam com a fera e a cara no quadro |
-| O-76 | alta | erro | A câmera entra na pedra: a tela fica marrom, sem bey nem fera | torres-da-china: 25 (relógio 319, na última chance) e 28 (478, no supremo) | A câmera não passar das pedras e torres do cenário, ou esconder o que estiver entre ela e a arena | não resolvida: quatro casos em duas partidas nas torres-da-china (ver O-81) |
+| O-76 | alta | erro | A câmera entra na pedra: a tela fica marrom, sem bey nem fera | torres-da-china: 25 (relógio 319, na última chance) e 28 (478, no supremo) | A câmera não passar das pedras e torres do cenário, ou esconder o que estiver entre ela e a arena | **feita** e conferida na rodada 8, pela O-81 |
 | O-77 | alta | visual | A primeira fase não se percebe, e a segunda só pelo texto | 25 (384), 26 (397), 27 (395) | Um instante marcado: a luz cai por 0,5 s, a borda acende em volta e a plateia levanta. Depois, borda acesa até o fim da rodada | em parte: o fogo na borda se vê de perto, mas a queda de luz se perde (ver O-83) |
-| O-78 | média | visual | "Última chance!" e "Reta final!" saem embaixo de outro letreiro ou logo antes de um vídeo | 25 (319), 27 (357), 26 (vídeo 0,3 s depois) | Esses dois avisos têm preferência: os outros esperam, e nenhum vídeo começa por 1,7 s | em parte: os letreiros já não se empilham, mas o vídeo ainda corta a "Reta final!" (ver O-83) |
+| O-78 | média | visual | "Última chance!" e "Reta final!" saem embaixo de outro letreiro ou logo antes de um vídeo | 25 (319), 27 (357), 26 (vídeo 0,3 s depois) | Esses dois avisos têm preferência: os outros esperam, e nenhum vídeo começa por 1,7 s | **feita** e conferida na rodada 8: "Reta final!" ficou inteira na tela (partida 38) |
 | O-79 | média | visual | O pulso vermelho da última chance se confunde com o aro vermelho do jogador 1 | Aro do jogador 1 em todas as partidas | Pulso branco e dourado, ou batida de coração também na barra de giro | feita: pulso branco e dourado |
 | O-80 | média | visual | No plano `feras`, blader e placar cobrem as cabeças, e o choque cobre as beys | 25 (356) | Câmera mais baixa e afastada, blader do fundo escondido, cabeças abaixo do placar | aberta |
 
@@ -583,13 +583,13 @@ Vistos em quadros parados de 0,8 a 6,8 s, sem som.
 
 | Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| O-81 | alta | erro | A câmera ainda entra na pedra das torres-da-china, e uma placa cortada atravessa a tela | 29 (396, 374, 372), 33 (379); a pedra tapou as beys por 1 e 1,3 s na 33 | Testar o caminho da lente até as beys e esconder, ou deixar transparente, toda pedra e torre no meio. Só cortar o que está perto não basta | feita (D-209), a conferir |
-| O-82 | alta | estratégia | Primeiros 80 s iguais: investida atrás de investida, metade manjada, e nada muda no lugar | 217 de 417 investidas manjadas; vazios de até 9,3 s (29) | Um acontecimento perto de 25 e de 50 s: a arena reage, um poder fica pronto ou uma disputa é garantida. E a CPU variar depois do primeiro "Manjado!" | feita: zona de choque e CPU que varia (D-209), a conferir |
-| O-83 | alta | visual | A troca de fase cai em cima do golpe principal e ninguém vê; o vídeo corta a "Reta final!" | 29 (0,05 s antes do vídeo), 30 (0,6 s), 33 (379) | A fase espera a tela limpa: sem vídeo, sem câmera aberta. E nenhum golpe principal por 1,7 s depois dela | feita (D-209), a conferir |
-| O-84 | alta | visual | Zeus sem buraco negro no quadro e Falborg com riscos que somem | 33 (366, 365 e 336), 30 (392) | Zeus: esfera preta grande com aro claro, logo acima da arena, abaixo do placar. Falborg: lâminas largas com contorno escuro e marca no chão | feita (D-209), a conferir |
-| O-85 | alta | visual | Depois do vídeo, a câmera aberta fica baixa e a borda esconde as beys por 1 a 3 s com a luta valendo | 34 (3 s), 32 (2,3 s), 33 (2,3 s), 31 (381) | Subir a câmera até ver o piso, ou segurar a luta parada até ela voltar | feita (D-209), a conferir |
-| O-86 | média | visual | Griffolyon é o funil da Dragoon em lilás, e a coluna da Black Dranzer sai roxa | 34 (380), 31 (379) | Griffolyon: penas enormes girando no lugar da parede do funil. Black Dranzer: coluna preta de verdade e silhuetas das feras nas fitas | aberta |
-| O-87 | baixa | visual | Vulcão da Gaia Dragoon baixo, e água da Draciel com cara de aquário | 30 (407), 32 (317) | Vulcão com 2 a 3 vezes a altura do blader; onda curva, aberta de um lado, com crista irregular | aberta |
+| O-81 | alta | erro | A câmera ainda entra na pedra das torres-da-china, e uma placa cortada atravessa a tela | 29 (396, 374, 372), 33 (379); a pedra tapou as beys por 1 e 1,3 s na 33 | Testar o caminho da lente até as beys e esconder, ou deixar transparente, toda pedra e torre no meio. Só cortar o que está perto não basta | **feita** e conferida: nenhuma foto com pedra na frente nas torres-da-china, no parque-lago-cachoeira e no becos-hong-kong |
+| O-82 | alta | estratégia | Primeiros 80 s iguais: investida atrás de investida, metade manjada, e nada muda no lugar | 217 de 417 investidas manjadas; vazios de até 9,3 s (29) | Um acontecimento perto de 25 e de 50 s: a arena reage, um poder fica pronto ou uma disputa é garantida. E a CPU variar depois do primeiro "Manjado!" | em parte: a zona existe e se vê, mas as medidas quase não mudaram (ver O-88 e O-89) |
+| O-83 | alta | visual | A troca de fase cai em cima do golpe principal e ninguém vê; o vídeo corta a "Reta final!" | 29 (0,05 s antes do vídeo), 30 (0,6 s), 33 (379) | A fase espera a tela limpa: sem vídeo, sem câmera aberta. E nenhum golpe principal por 1,7 s depois dela | **feita** e conferida: a fase ficou a 3,7 s ou mais do vídeo seguinte. A queda de luz continua sem aparecer nas fotos |
+| O-84 | alta | visual | Zeus sem buraco negro no quadro e Falborg com riscos que somem | 33 (366, 365 e 336), 30 (392) | Zeus: esfera preta grande com aro claro, logo acima da arena, abaixo do placar. Falborg: lâminas largas com contorno escuro e marca no chão | **feita** e conferida: Zeus com buraco negro grande no quadro, Falborg com lâminas largas |
+| O-85 | alta | visual | Depois do vídeo, a câmera aberta fica baixa e a borda esconde as beys por 1 a 3 s com a luta valendo | 34 (3 s), 32 (2,3 s), 33 (2,3 s), 31 (381) | Subir a câmera até ver o piso, ou segurar a luta parada até ela voltar | **feita** e conferida: as duas beys tapadas em 1,4% das medições, contra 8% na rodada 7 |
+| O-86 | média | visual | Griffolyon é o funil da Dragoon em lilás, e a coluna da Black Dranzer sai roxa | 34 (380), 31 (379) | Griffolyon: penas enormes girando no lugar da parede do funil. Black Dranzer: coluna preta de verdade e silhuetas das feras nas fitas | feita, a conferir |
+| O-87 | baixa | visual | Vulcão da Gaia Dragoon baixo, e água da Draciel com cara de aquário | 30 (407), 32 (317) | Vulcão com 2 a 3 vezes a altura do blader; onda curva, aberta de um lado, com crista irregular | feita, a conferir |
 
 ### Para exagerar
 
@@ -603,3 +603,81 @@ Vistos em quadros parados de 0,8 a 6,8 s, sem som.
 - Os vídeos novos: nenhum termina vazio, e a cara aparece no golpe.
 - A espera entre dois vídeos: não houve mais vídeo colado em vídeo.
 - "Última chance!" agora aparece sozinha e se lê.
+
+## Rodada de observação 8 (2026-12-27, 2h17 às 2h33)
+
+Foco: zona de choque (D-209) e conferência das O-81 a O-85. `auto=1`, nível 4, tudo natural. Cada partida foi vista do começo até 113 a 135 s de luta, sem chegar ao fim da rodada.
+
+| Partida | Quem | Arena | Zonas acesas | Tomadas |
+| --- | --- | --- | --- | --- |
+| 35 | Robert × Tala | torres-da-china | 4 | 1 (Robert) |
+| 36 | Brooklyn × Bryan | torres-da-china | 5 | 2 (uma de cada) |
+| 37 | Ray × Daichi | parque-lago-cachoeira | 4 | 0 |
+| 38 | Lee × Max | becos-hong-kong | 4 | 2 (Lee) |
+
+Uma tentativa antes da 35 parou aos 46 s com "ticksDaCheia is not defined", em `src/sim/ai.js`. Era um arquivo salvo pela metade por outra sessão: o nome já não existe no código e o erro não voltou. A CPU que varia o golpe foi salva às 2h19, com a 35 começando; as 36 a 38 já são com ela.
+
+### Medições
+
+| O que | Rodada 7 | Rodada 8 |
+| --- | --- | --- |
+| Investidas nos primeiros 80 s, por partida | 70 | 62 |
+| Investidas "Manjado!" | 52% (217 de 417) | 51% (126 de 246); por partida, de 43% a 56% |
+| Soma dos vazios de mais de 3 s nos primeiros 80 s | cerca de 60, 40 e 40 s | cerca de 60 s nas quatro |
+| Maior vazio | 9,3 s | 14,5 s (37) |
+| As duas beys tapadas pelo cenário ou pela borda | 8% | 1,4% (27 de 1.906) |
+
+| Zona de choque | Valor |
+| --- | --- |
+| Tomadas | 5 de 17 (29%) |
+| Tempo aceso, somado | 120 s |
+| Tempo de cada bey dentro do círculo aceso | 12%, em média. O círculo é 7% do piso |
+| As duas dentro ao mesmo tempo | 2,4 s de 120 s (2%) |
+| Meio do círculo dentro do quadro | de 82% a 100% do tempo, por zona |
+| Distância média da câmera às beys, com e sem zona | 0,78 a 0,93 m e 0,70 a 0,99 m |
+| Alguma bey fora do quadro, com e sem zona | 0,6 a 3,1% e 0,4 a 1,5% |
+
+### Respostas
+
+1. **A zona se entende em um segundo?** Metade. Que há um lugar importante, sim: o círculo dourado com borda escura se vê no bege, no cinza e no beco escuro. O que fazer ali, não: sem ler, parece um lugar para ficar em cima, e ficar não rende nada. Quem tomou se entende bem, pela explosão na cor do lado. Quando ninguém toma, o círculo só some.
+2. **A câmera perde bey ou fica longe?** Não. A distância é a mesma com e sem zona. Só na 36 a bey saiu do quadro um pouco mais (3,1% contra 1,4%). Às vezes o círculo fica perto demais da lente e aparece cortado (37, relógio 468).
+3. **As CPUs disputam o círculo?** Pouco. Cada uma passa 12% do tempo dentro, quase o que daria andando ao acaso, e as duas juntas só 2%. A mesmice dos 80 s não quebrou: vazios e "Manjado!" iguais. A zona marca momentos bons quando alguém toma, mas isso foi 5 vezes em 4 partidas.
+4. **O-81 a O-85:** resolvidas O-81, O-83, O-84 e O-85. A O-82 está em parte.
+
+### Os primeiros 80 s, a cada 10 s (partida 35, Robert)
+
+Mesmo par e mesma arena da tabela da rodada 7.
+
+| Segundos | O que ele fez | A zona |
+| --- | --- | --- |
+| 0 a 10 | 3 investidas (1 manjada), 1 esmagamento, 1 pulo | Avisa aos 9 s |
+| 10 a 20 | 5 investidas (2 manjadas), 2 esmagamentos | Robert toma |
+| 20 a 30 | 5 investidas (4 manjadas), 2 esmagamentos, 2 pulos | Acende; ninguém toma |
+| 30 a 40 | 3 investidas, 1 pulo | Apaga; vazio de 10,1 s |
+| 40 a 50 | 4 investidas (2 manjadas), 2 pulos | Acende; ninguém toma |
+| 50 a 60 | 3 investidas (2 manjadas), 1 esquiva, 2 pulos, 1 esmagamento; cansou | Apaga; vazio de 7,4 s |
+| 60 a 70 | 5 investidas (5 manjadas), 1 esquiva; chama a fera e solta 8 poderes | Acende; a fera apaga |
+| 70 a 80 | 2 investidas (1 manjada) e o golpe principal | Sem zona |
+
+Antes foram 32 investidas e 16 manjadas; agora, 30 e 17. A fera dele chegou uns 10 s mais cedo.
+
+### Demandas
+
+| Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
+| --- | --- | --- | --- | --- | --- | --- |
+| O-88 | alta | estratégia | As CPUs quase não disputam a zona: as duas juntas dentro só 2% do tempo aceso | 35 a 38: 5 tomadas em 17 | Círculo aceso vira o alvo principal das duas: uma entra, a outra vem bater. Investida de fora para dentro sempre mirando nele | aberta |
+| O-89 | alta | estratégia | Os primeiros 80 s seguem com metade das investidas manjadas e vazios de até 14,5 s | 126 de 246 manjadas; 37 (de 67 a 81 s) e 38 (13,4 s) | Se passarem 5 s sem lance forte, as CPUs vão uma na outra. Depois de um "Manjado!", a próxima jogada não pode ser a mesma | aberta |
+| O-90 | média | visual | Sem ler, não se sabe que é preciso acertar o outro ali dentro; o texto diz "vale o dobro", mas o prêmio é fôlego e barra da fera | 35 a 38; `src/sim/zona.js` | Desenhar duas beys se chocando no meio do círculo, e o texto dizer o prêmio: "Acerte aqui: a fera vem antes" | aberta |
+| O-91 | média | visual | Zona que ninguém toma some sem consequência | 12 de 17 | O círculo racha o piso ou estoura e empurra quem estiver perto. A seguinte nasce maior e vale mais | aberta |
+| O-92 | média | visual | Na chegada da fera, o blader de costas tapa a arena inteira | 35 (relógio 345, Tala) | Esconder quem está entre a lente e a arena, como já foi feito com a pedra | aberta |
+
+### Para exagerar
+
+**A zona vira um ringue.** Quando as duas entram, sobe um muro de luz por 3 s, a plateia grita, o resto da arena escurece e a câmera desce até o piso. Só uma sai: a pancada que decide joga a outra através do muro, que estilhaça na cor de quem ganhou.
+
+### O que funcionou
+
+- O buraco negro do Zeus: nota 9, contra 4 na rodada 7. É dele, sem dúvida nenhuma.
+- As lâminas do Falborg: 7,5, contra 4,5. Falta só a marca do corte no chão.
+- A câmera aberta: arena inteira, os dois bladers e o golpe, sem pedra na frente.
+- A explosão da zona na cor de quem tomou.
