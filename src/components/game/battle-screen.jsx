@@ -16,7 +16,7 @@ import { limparRegras, partidaDe } from '@/game/regras';
 import { criarTrio, fecharRodada } from '@/game/trio';
 import { uiSounds } from '@/audio/ui-sounds';
 import { createCpu } from '@/sim/ai';
-import { DT, FERA, FINISHES, PHYSICS } from '@/sim/constants';
+import { DT, FERA, PHYSICS } from '@/sim/constants';
 import { colors, feras } from '@/design/tokens';
 import './battle.css';
 import { InputManager } from '@/input/manager';
@@ -24,6 +24,7 @@ import { entregar, guardar } from '@/input/frame';
 import { feraDaBey, nomeDoGolpe, videoDaFera } from '@/content/especiais';
 import { avisoDaEstrategia } from '@/content/leituras';
 import { comandoNaArena } from '@/game/camera-batalha';
+import { criarMemoria, lembrar, porQue } from '@/game/por-que';
 import { ArenaRenderer } from '@/render/arena-renderer';
 import { Batalha3D } from '@/render/batalha-3d';
 import { FIM } from '@/content/palco-menu';
@@ -344,7 +345,9 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     };
     const vibrar = (forca, ms) => [0, 1].forEach((slot) => input.rumble(slot, forca, forca * 0.6, ms));
 
+    const memoria = criarMemoria();
     function onEvent(e) {
+      lembrar(memoria, e, state.tick, nomeDoGolpe);
       const nome = (w) => elenco[w - 1].nome;
       // Leitura, punição, fôlego e golpe manjado (D-142): plano de câmera, ritmo e aviso.
       const ritmo = (plano) => {
@@ -752,7 +755,8 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         case 'ringout':
           sons.play('ringOut');
           break;
-        case 'finish':
+        case 'finish': {
+          const motivo = porQue(e, state.beys, memoria, state.tick, elenco.map((p) => p.nome));
           if (e.finish === 'spin') sons.play('parada');
           if (e.winner) input.rumble(e.winner === 1 ? 1 : 0, 1, 1, 450);
           renderer.acabou?.(e.winner, fechaAPartida(state));
@@ -766,13 +770,14 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
             setAnuncio({
               faixa: e.winner ? `${nome(e.winner)} vence!` : 'Empate', // com o rosto e a cor de quem venceu, também contra a CPU
               tom: e.winner ? `p${e.winner}` : 'empate',
-              sub: `${FINISHES[e.finish]}${(state.partida.pontos?.[e.finish] ?? 1) > 1 ? ` · ${state.partida.pontos[e.finish]} pontos` : ''}`,
+              sub: `${motivo}${(state.partida.pontos?.[e.finish] ?? 1) > 1 ? ` · ${state.partida.pontos[e.finish]} pontos` : ''}`,
               vencedor: e.winner ? elenco[e.winner - 1] : null,
               id: ++avisos,
             });
             anuncioTimer = setTimeout(() => setAnuncio(null), 2000);
           }, reduzMovimento || sem3d ? 0 : 1000);
           break;
+        }
         case 'troca':
           setEscolhendo({ wins: [...state.wins], rodada: state.round + 1 });
           break;

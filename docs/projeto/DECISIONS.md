@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-232: o fim da rodada diz por que acabou
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário)
+- Contexto: as beys chegavam quase juntas ao fim, os dois painéis marcavam 0 e a tela só dizia "Parada" ou "Fora" (O-11).
+- Decisão: a faixa do vencedor explica: quem parou primeiro e quanto giro sobrava, ou qual golpe dos últimos 2,5 s jogou a bey para fora.
+- Consequências: `src/game/por-que.js`, com teste em `por-que`.
+
 ## D-231: de quem é a bey e como soltar a técnica da fera
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário)
