@@ -158,6 +158,11 @@ test('a CPU that reads raises the guard when the move comes, and one that does n
 
 // Regressão: com as duas beys coladas na lente, as lajes tampavam a luta inteira.
 test('no piece takes more of the picture when the lens is close', () => {
+  // The drag leaves a straight groove as long as the way it went, and it stays a moment after.
+  const longo = (l) => Math.max(...l.filter((p) => p.forma === 'risco' && p.reto?.[0] < -0.2).map((p) => p.tam[1]));
+  assert.ok(longo(DESENHOS.arrasta(0.3, 0.5, 0, 0.7, 0.8)) > 0.8 && longo(pecasDoFim('arrasta', 0.2, 0.7, 0.8)) > 0.8);
   assert.equal(cabeNaLente(1.5), 1);
+  // What flies off when it lets go is dust, not blocks as big as the bey (the pink and brown cubes of the first version).
+  for (const n of ['tombo', 'erupcao', 'coluna', 'prensa']) for (const p of pecasDoFim(n, 0.05)) assert.ok(Math.max(...p.tam) < 0.04, `${n}: ${p.tam}`);
   for (const longe of [0.3, 0.6, 0.9]) assert.ok(cabeNaLente(longe) / longe <= 1.001 / 1.15);
 });

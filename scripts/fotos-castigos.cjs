@@ -1,5 +1,5 @@
 // npm run art:castigos -- [castigo ...]: fotografa o que cada golpe faz com a vítima (D-253) numa batalha de verdade, sem abrir janela.
-// Precisa do jogo no ar na 5000. Grava uma folha por castigo em temp/castigos/ (seis fotos: quatro durante e duas depois).
+// Precisa do jogo no ar na 5000. Grava uma folha por castigo em temp/castigos/ (seis fotos: a ameaça, a ação e quatro da consequência).
 const { app, BrowserWindow } = require('electron');
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -13,7 +13,7 @@ app.whenReady().then(async () => {
   fs.mkdirSync(PASTA, { recursive: true });
   const w = new BrowserWindow({ show: false, width: 1280, height: 720, webPreferences: { offscreen: true, backgroundThrottling: false } });
   w.webContents.setAudioMuted(true);
-  w.webContents.on('console-message', (e) => { if (/error|\[3D\]/i.test(`${e.level ?? ''} ${e.message}`)) console.log('CONSOLE', e.message.slice(0, 300)); });
+  w.webContents.on('console-message', (e) => { if (/error|\[3D\]/i.test(`${e.level ?? ''} ${e.message}`)) console.log('CONSOLE', e.message.slice(0, 1500)); });
   const js = (c) => w.webContents.executeJavaScript(c);
   const espera = (ms) => new Promise((r) => { setTimeout(r, ms); });
   await w.loadURL('http://localhost:5000/batalha?p1=takao-kinomiya&p2=kai-hiwatari&modo=cpu&cpu=2&cpuNivel=1&auto=1' + (process.env.ARENA ? `&arena=${process.env.ARENA}` : ''));
@@ -27,8 +27,10 @@ app.whenReady().then(async () => {
     await js("clearInterval(window.__quieto); window.__quieto = setInterval(() => { const s = __batalha; if (s.phase !== 'battle') return; const [b, o] = s.beys; Object.assign(b, { x: -190, y: 60, vx: 0, vy: 0 }); s.zona = null; s.zonaEspera = 9; o.shield = 1; if (o.castigo) { o.vx = o.vy = 0; if (!o.castigo.prende) o.x = 60, o.y = 0; } s.beys.forEach((x) => { x.special = 0; x.poder = null; x.golpe = null; x.shield = 1; x.spin = 0.9; }); }, 16)");
     const inicio = Date.now();
     const fotos = [];
-    for (const [i, k] of [0.18, 0.42, 0.66, 0.9, 1.08, 1.3].entries()) {
-      await espera(Math.max(0, k * DURA[tipo] * 1000 - (Date.now() - inicio)));
+    for (const [i, k] of [0.25, 0.65, 1.1, 1.2, 1.3, 1.4].entries()) {
+      if (i === 2) for (let n = 0; n < 80 && (await js('Boolean(__batalha.beys[1].castigo)')); n++) await espera(20); // the very moment it lets go
+      else await espera(Math.max(0, k * DURA[tipo] * 1000 - (Date.now() - inicio)));
+      if (i === 2) await espera(90);
       const f = path.join(PASTA, `${tipo}-${i}.jpg`);
       fs.writeFileSync(f, (await w.webContents.capturePage()).toJPEG(85));
       fotos.push(f);

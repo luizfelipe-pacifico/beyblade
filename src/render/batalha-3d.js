@@ -545,7 +545,8 @@ export class Batalha3D extends Arena3D {
     const suspiro = state.phase === 'battle' && Boolean(state.suspiro); // the two almost stopped: only they are lit, until they meet (D-235)
     const quanto = (tudo || suspiro ? 1 : Math.max(noite, helice > 0.6 && helice < 2.6 ? 0.65 : 0)) * (this.movimentoReduzido ? 0.5 : 1);
     this.foco = (this.foco ?? 0) + (quanto - (this.foco ?? 0)) * (1 - Math.exp(-(tudo ? 6 : quanto > (this.foco ?? 0) ? 4 : noite ? 2 : 12) * dt));
-    this.noEscuro = (this.noEscuro ?? 0) + (escuro - (this.noEscuro ?? 0)) * (1 - Math.exp(-3 * dt));
+    const preso = state.phase === 'battle' && state.beys.some((b) => b.castigo?.prende) ? 0.34 : 0; // the arena steps back while a move holds a bey (D-253)
+    this.noEscuro = (this.noEscuro ?? 0) + (Math.max(escuro, preso) - (this.noEscuro ?? 0)) * (1 - Math.exp(-(preso ? 9 : 3) * dt));
     // The falls add up: without a floor, a phase inside the ring made the sun negative (O-99).
     const luz = Math.max(0.14, 1 - 0.8 * (this.movimentoReduzido ? 0.4 : 1) * Math.sin(Math.PI * Math.min(1, this.apagao / 0.7)) - 0.6 * (this.zona?.sobe ?? 0) - this.noEscuro); // the ring leaves the rest of the place in the dark
     // Sky and signs give their own light, so the lamps do not darken them (O-97): a dark dome between the arena and the place does.

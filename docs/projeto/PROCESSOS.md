@@ -134,7 +134,7 @@ Notas do ChatGPT pela descrição, sem jogar (27/12): fidelidade 7, clareza 6,5,
 6. Para ver movimento e efeito na rival, monte uma folha de quadros na própria página: por JavaScript, mude `video.currentTime`, espere o `seeked` e desenhe 30 quadros num `canvas`. Um print mostra a cena inteira. Os primeiros quadros podem sair pretos ou de anúncio.
 7. Separe o que foi visto do que é adaptação nossa, e escreva os dois.
 
-**Folha para dar nota:** compare sempre na mesma arena (`ARENA=estadio-bega npm run art:castigos`, a mais clara): a arena sorteada mudou a nota do Gemini de 6,7 para 5,7, porque o vento branco sumia no piso branco.
+**Folha para dar nota:** mostre ameaça, ação e o instante em que o golpe solta a bey. Sem o terceiro quadro, ninguém via os estilhaços, que eram blocos do tamanho da bey. Compare sempre na mesma arena (`ARENA=estadio-bega npm run art:castigos`, a mais clara): a arena sorteada mudou a nota do Gemini de 6,7 para 5,7, porque o vento branco sumia no piso branco.
 
 **Efeito de golpe:** simular, testar, medir contra uma cópia limpa do `main` (`git worktree`), fotografar com `npm run art:castigos`, corrigir. O que deu retrabalho: cones e argolas pareciam brinquedo, e reaproveitar o material dos elementos (`MATERIA`) resolveu; a vítima no alto saía do quadro; e medir só a taxa de vitória por bey escondeu que ler o outro tinha deixado de compensar.
 
