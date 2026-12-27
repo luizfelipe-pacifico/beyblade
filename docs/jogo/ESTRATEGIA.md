@@ -92,7 +92,7 @@ A firmeza (`src/sim/firmeza.js`) decide quanto cada bey aguenta: peso, giro, est
 | --- | --- |
 | Quem se adapta (Dranzer F), contra quem só gira, só ataca, só carrega ou só defende, com três beys | 240 vitórias em 240 |
 | Bey fraca bem jogada (5) × forte mal jogada (1) | em 40 partidas: Driger MS × Draciel G 38 × 2, Galeon × Zeus 36 × 4, Draciel S × Dragoon GT 39 × 1. Falta a Dragoon V × Draciel G: 23 × 17 |
-| Mesma bey, só um lê o outro | 18 × 2, 20 × 0, 18 × 2, 20 × 0. Em 2026-12-27, com tudo o que entrou depois: 107 × 53 em 160 (67%). Punição de 0,032, acerto limpo de 0,004 ou golpe manjado mais forte não mudaram isso |
+| Mesma bey, só um lê o outro | 18 × 2, 20 × 0, 18 × 2, 20 × 0. Em 2026-12-27, com tudo o que entrou depois: 340 × 140 em 480 (71%; amostras de 160 variam de 64% a 75%). Punição de 0,032, acerto limpo de 0,004 ou golpe manjado mais forte não mudaram isso |
 | Tipos diferentes, jogadores iguais | de 10 × 10 a 5 × 15. O pior caso é o da Dragoon G, 5 × 15 contra Draciel G e Zeus: a de ataque ainda sofre |
 | Duração entre jogadores iguais | 176 a 209 s por rodada (antes, 62 a 78 s) |
 

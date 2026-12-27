@@ -108,7 +108,7 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ✅ Trilho no Estádio da BEGA e redemoinho nas torres da China (D-259)
 - ⬜ Lugares novos do anime em 3D, com extras próprios (Coliseu do Enrique, Ayers Rock)
 - ✅ Padrão do adversário: a tela mostra o que ele costuma fazer em cada situação, quem lê pune e quem é lido blefa (D-260)
-- ⬜ Ler o outro vale menos do que valia: 67% das partidas com a mesma bey, contra 78% na D-215. Medido por versão, 160 partidas cada: 71% antes da arena maior, 76% com ela (D-252), 67% depois de D-253 a D-257 e 70% com os mecanismos (D-254). A margem entre duas versões é de ±10 pontos: arena e mecanismos parecem inocentes, e o indício aponta para castigos ou duelo no céu. Falta medir D-253 e D-255 em separado, com mais partidas
+- ✅ Ler o outro não perdeu valor na tarde de 27/12: com 480 partidas por versão e a mesma bey, quem lê vence 72% antes dos castigos (D-253) e 71% com tudo até a D-261; sem castigo nenhum, 75%, o que ainda cabe no acaso. Os 67% vistos antes eram amostra de 160 partidas. Os 78% da D-215 não foram medidos de novo com 480
 - ✅ Anel do jogador visível em qualquer piso e dica da técnica da fera no painel (D-231)
 - ✅ Fera quase sólida e maior no próprio golpe principal (D-230)
 - ✅ Duelo sempre com a câmera em lado livre e golpe principal sem vaivém de câmera (D-229)
