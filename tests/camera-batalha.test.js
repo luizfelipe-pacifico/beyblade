@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CAMERA, comandoNaArena, criarCamera, frenteDe, moverCamera, passarPalco, tapaALente } from '../src/game/camera-batalha.js';
+import { CAMERA, comandoNaArena, criarCamera, frenteDe, moverCamera, passarPalco, sobreABorda, tapaALente } from '../src/game/camera-batalha.js';
 
 const perto = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) < e, `${a} ≠ ${b}`);
 
@@ -85,4 +85,13 @@ test('a blader between the lens and the action, or right behind the beasts, goes
   assert.ok(tapaALente({ x: 0.1, z: -2 }, lente, alvo, { feras: true }), 'atrás das feras, sai');
   assert.ok(!tapaALente({ x: 1.6, z: -2 }, lente, alvo, { feras: true }));
   assert.ok(!tapaALente({ x: 0, z: 6 }, lente, alvo), 'atrás da câmera não importa');
+  // Regressão (O-114): no duelo, o braço de um blader a 0,8 m do eixo ainda tapava a fera.
+  assert.ok(tapaALente({ x: 0.8, z: 2 }, lente, alvo, { largo: 0.95 }) && tapaALente({ x: 1.4, z: -2 }, lente, alvo, { feras: true, largo: 0.95 }) && !tapaALente({ x: 0.8, z: 2 }, lente, alvo));
+});
+
+// Regressão (O-114, O-117): fora do prato e baixa, a câmera filmava só a borda alta do bb-shop.
+test('outside the dish the lens goes over the rim, and inside it stays free to go low', () => {
+  assert.equal(sobreABorda(0.7), 0);
+  assert.ok(sobreABorda(1.05) > 0.7 && sobreABorda(2) > 0.7);
+  for (let r = 0.7; r < 1.2; r += 0.02) assert.ok(sobreABorda(r + 0.02) - sobreABorda(r) < 0.08, 'sobe sem salto');
 });

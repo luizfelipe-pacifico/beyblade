@@ -9,6 +9,7 @@ export const DUELO = {
   impacto: 0.45, tarde: 15, impactoTarde: 0.15, espera: 38, primeira: 5, entra: 0.7, escolhe: 0.95, mostra: 0.95, trocas: 3, // s; a partir de quanto choque, e de quanto em quanto
   roda: 210, gira: 1.1, junta: 5, // as beys giram uma em volta da outra no meio, longe das patas: mm, rad/s, 1/s
   jeito: 0.3, parado: 0.45, igual: 0.05, // vantagem do tipo no empate; o que perde quem não escolheu; diferença que ainda é empate
+  medo: 0.02, calma: 3, // giro que as duas perdem por repetir a mesma defesa ou esquiva (O-116); s sem fusão enorme depois do fim (O-115)
   tempo: 18, giro: 0.035, empurra: 1150, sobe: 900, tomba: 0.5, empate: 480, alivio: 0.6,
 };
 export const ESCOLHAS = ['ataque', 'defesa', 'esquiva'];
@@ -94,6 +95,8 @@ export function passoDoDuelo(state, inputs) {
     d.fez = d.escolhas.map((e, i) => e ?? JEITO[state.beys[i].tipo] ?? 'ataque');
     Object.assign(d, { etapa: 'mostra', t: 0, troca: d.troca + 1 });
     d.igual = d.fez[0] === d.fez[1];
+    if (d.igual && d.fez[0] !== 'ataque') for (const b of state.beys) b.spin = Math.max(0.02, b.spin - DUELO.medo);
+    d.mornas = d.fez.includes('ataque') ? 0 : (d.mornas ?? 0) + 1;
     state.events.push({ type: 'dueloTroca', slot: d.ponto, fez: [...d.fez], placar: [...d.placar] });
     return true;
   }
@@ -117,6 +120,7 @@ function acabar(state, d) {
   const slot = p === q ? null : p > q ? 0 : 1;
   state.duelo = null;
   state.dueloEspera = DUELO.espera;
+  state.calma = DUELO.calma;
   state.disputaFolga = DUELO.alivio;
   state.beys.forEach((b, i) => {
     const s = i ? 1 : -1;

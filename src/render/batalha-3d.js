@@ -11,7 +11,7 @@ import { FERAS_3D, pastasDasFeras } from '../content/feras-3d.js';
 import { cameraDoFim, FIM, planoDoFim } from '../content/palco-menu.js';
 import { CLIPES } from '../content/personagens-3d.js';
 import { colors } from '../design/tokens.js';
-import { CAMERA, criarCamera, moverCamera, passarPalco, tapaALente } from '../game/camera-batalha.js';
+import { CAMERA, criarCamera, moverCamera, passarPalco, sobreABorda, tapaALente } from '../game/camera-batalha.js';
 import { criarDiretor, criarRespiro, humorDaLente, passarDiretor, passarRespiro, pedirPlano, PLANOS, quadroDoPlano } from '../game/planos.js';
 import { DT, PHYSICS } from '../sim/constants.js';
 import { LAUNCH } from '../sim/launch.js';
@@ -419,6 +419,7 @@ export class Batalha3D extends Arena3D {
         return e.type === 'retaFinal' ? this.tomar('reta', {}) : undefined;
       case 'virada':
         if (this.feras[e.slot]) Object.assign(this.feras[e.slot], { marcada: false, levanta: 1.4 }); // the wounded beast gets up at once and roars (D-216)
+        if (this.feras[e.slot]?.nasce >= 1) this.tomar('levanta', { slot: e.slot, x: e.x ?? 0, y: e.y ?? 0 });
         this.efeitos.impacto(pos(e.slot), 1.3, '#ff3b2f');
         this.efeitos.brasas(pos(e.slot), 0.08, '#ffd83a', 24);
         this.torcer(e.slot);
@@ -624,6 +625,7 @@ export class Batalha3D extends Arena3D {
     const mistura = (de, olha, w, ate = DENTRO) => {
       const r = Math.hypot(de.x, de.z);
       if (r > ate) { de.x *= ate / r; de.z *= ate / r; }
+      if (ate > DENTRO) de.y = Math.max(de.y, this.altura + sobreABorda(Math.hypot(de.x, de.z) / FORMA_ARENA.raio));
       de.y = Math.max(de.y, this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(de.x, de.z))) + 0.035);
       camera.position.lerp(de, w);
       this.olhar.lerp(olha, w);
@@ -683,7 +685,7 @@ export class Batalha3D extends Arena3D {
     // Between the two, it opens until both fit.
     const d = alvo === 'meio' ? Math.max(q.dist, 0.9 * this.pes[0].pos.distanceTo(this.pes[1].pos)) : q.dist;
     const a = c.az + q.gira;
-    mistura(new Vector3(c.ponto.x + Math.sin(a) * d, c.ponto.y + q.alto, c.ponto.z + Math.cos(a) * d), c.ponto.clone().setY(c.ponto.y + q.olha), w * (c.tipo === 'fera' ? 1 : 0.94), c.tipo === 'feras' ? 2.2 : DENTRO); // two whole beasts only fit from over the wall
+    mistura(new Vector3(c.ponto.x + Math.sin(a) * d, c.ponto.y + q.alto, c.ponto.z + Math.cos(a) * d), c.ponto.clone().setY(c.ponto.y + q.olha), w * (c.tipo === 'fera' ? 1 : 0.94), c.tipo === 'feras' || c.tipo === 'levanta' ? 2.2 : DENTRO); // two whole beasts only fit from over the wall
     return rola + q.rola * w;
   }
 
@@ -732,6 +734,10 @@ export class Batalha3D extends Arena3D {
     this.monstro.mover(state, this.arsenal.elementos, this.camera, dt, this.movimentoReduzido);
     this.entradas?.forEach((e, i) => e?.mover(this.pes[i].pos, this.camera, dt));
     if (this.monstro.forca > 0.3 && !this.movimentoReduzido) this.abalo = Math.max(this.abalo, 0.45 * this.monstro.forca);
+    // The duel is of the beasts: columns, whirls and powers wait outside the picture (O-114).
+    const limpo = (this.solidas?.duelo ?? 0) > 0.25;
+    for (const x of [this.poderes, this.reacoes, this.arsenal, this.mistura, this.golpes]) x.grupo.visible = !limpo;
+    if (limpo) for (const x of [this.monstro, this.monstro.assinatura, ...(this.entradas ?? [])]) if (x) x.grupo.visible = false;
     this.bladers.forEach((b, i) => this.monstro.arrastar(b, i, this.movimentoReduzido));
     this.bladers.forEach((b, i) => {
       if (!this.reage?.[i]) return;
@@ -897,7 +903,7 @@ export class Batalha3D extends Arena3D {
     if (A && A !== this.ambienteVisto && A.total - A.t > 1.2) {
       this.ambienteVisto = A;
       const alvo = this.feras[1 - A.slot];
-      if (alvo?.nasce >= 1) alvo.marcada = true;
+      if (alvo?.nasce >= 1) { alvo.marcada = true; if (this.feras[A.slot]) this.feras[A.slot].marcada = false; } // only who took the last one: with both marked it said nothing (O-117)
       const { pos } = this.pes[1 - A.slot];
       const perto = Math.min(1, 0.72 / Math.max(0.01, Math.hypot(pos.x, pos.z)));
       this.cicatrizes?.abrir(pos.x * perto, pos.z * perto, PODERES[feraDaBey(this.personagens[A.slot].bey)]?.cor ?? '#ffffff');
@@ -1059,13 +1065,14 @@ export class Batalha3D extends Arena3D {
     if (cena > 0) { // the monster seen whole: from the side, low, with a blader on each hand (D-188)
       const [p, o] = this.bladers.length === 2 ? this.bladers.map((x) => x.casa?.p ?? x.modelo.position) : [{ x: -1, z: 0 }, { x: 1, z: 0 }];
       const eixo = Math.atan2(o.x - p.x, o.z - p.z) + Math.PI / 2;
-      const lado = Math.cos(Math.atan2(de.x, de.z) - eixo) < 0 ? Math.PI : 0;
-      if (this.azCena === undefined || cena < 0.05) this.azCena = this.ladoLivre(eixo + lado);
+      // Player 1 on the left, as in the panel. From the other side the way there would cross the dish: then it is a cut.
+      if (this.azCena === undefined || cena < 0.05) { this.azCena = this.ladoLivre(eixo + Math.PI, 1.5); this.corta = Math.cos(Math.atan2(de.x, de.z) - this.azCena) < 0; }
+      const w = this.corta ? Number(cena > 0.12) : cena;
       const az = this.azCena + 0.05 * Math.min(6, this.monstro.filme);
       const longe = this.livreAte(az, 5.4); // from higher: the rim hid the beys with the fight going on (O-85)
-      camera.position.lerp(new Vector3(Math.sin(az) * longe, this.altura + 1.6, Math.cos(az) * longe), cena);
-      this.olhar.lerp(new Vector3(0, this.altura + 1.15, 0), cena);
-      q.fov += (58 - q.fov) * cena;
+      camera.position.lerp(new Vector3(Math.sin(az) * longe, this.altura + 1.6, Math.cos(az) * longe), w);
+      this.olhar.lerp(new Vector3(0, this.altura + 1.15, 0), w);
+      q.fov += (58 - q.fov) * w;
     }
     const vem = state.phase === 'battle' && !this.semTomadas && !this.movimentoReduzido ? (this.entradas ?? []).findIndex((e) => e?.ativa) : -1;
     if (vem >= 0 && !cena) { // the arrival of the beast, from the floor to the sky (D-196)
@@ -1115,7 +1122,7 @@ export class Batalha3D extends Arena3D {
     camera.rotateZ(virar + this.rola);
     camera.updateMatrixWorld();
     const tapa = (this.solidas?.suprema ?? 0) > 0.5 || respira > 0.3 ? 1.9 : BLADER_PERTO; // from far, a blader with the back to the lens would cover the beast
-    for (const b of this.bladers) b.modelo.visible = state.phase === 'launch' || !tapaALente(b.modelo.position, camera.position, this.olhar, { perto: tapa, feras: Boolean(this.solidas?.ativa) || this.tomada?.tipo === 'feras' });
+    for (const b of this.bladers) b.modelo.visible = state.phase === 'launch' || !tapaALente(b.modelo.position, camera.position, this.olhar, { largo: (this.solidas?.duelo ?? 0) > 0.3 ? 0.95 : 0.5, perto: tapa, feras: Boolean(this.solidas?.ativa) || this.tomada?.tipo === 'feras' });
     // Held by the rails, the camera may be too close: the lens opens until the two beys are in the picture.
     let abre = 1;
     if (state.phase !== 'launch') {
@@ -1160,12 +1167,13 @@ export class Batalha3D extends Arena3D {
   }
 
   // The clear side closest to the one wanted, for a shot that sees the whole arena.
-  ladoLivre(az) {
+  // `custo`: how much worse the other side is, when the side means something.
+  ladoLivre(az, custo = 0) {
     const nota = (x) => Math.min(...[-0.39, -0.26, -0.13, 0, 0.13, 0.26, 0.42, 0.55].map((d) => this.livreAte(x + d, 5.4))); // room on both sides, or a rock covers part of the picture
     let melhor = [-Infinity, az];
     for (let i = -5; i <= 5; i++) {
-      for (const x of [az + i * 0.13, az + Math.PI + i * 0.13]) { // the other side is as good: only turning towards a blader costs
-        const n = nota(x) - Math.abs(i) * 0.25;
+      for (const [x, c] of [[az + i * 0.13, 0], [az + Math.PI + i * 0.13, custo]]) { // only turning towards a blader costs
+        const n = nota(x) - Math.abs(i) * 0.25 - c;
         if (n > melhor[0]) melhor = [n, x];
       }
     }

@@ -214,12 +214,13 @@ export function passoDasReacoes(state) {
   rasgarFogo(state);
   if (state.fusao) viver(state, state.fusao);
   state.fusaoEspera = Math.max(0, (state.fusaoEspera ?? 0) - DT);
+  state.calma = Math.max(0, (state.calma ?? 0) - DT);
   misturar(state);
   const [a, b] = state.beys;
   const A = state.ambiente;
   // A primeira da rodada nasce sozinha. As outras, só se as beys se baterem com o ambiente aberto (O-103): eram todas iguais,
   // 203 ticks depois do golpe, e agora quem joga decide se chama a fusão ou foge dela.
-  if (A && !A.fundiu && A.total - A.t > ENORME.quando && a.poder && b.poder && (!state.enormes || state.chocou)) {
+  if (A && !A.fundiu && !state.calma && A.total - A.t > ENORME.quando && a.poder && b.poder && (!state.enormes || state.chocou)) {
     A.fundiu = true;
     state.enormes = (state.enormes ?? 0) + 1;
     const r = reacaoDe(a.poder.elemento, b.poder.elemento);

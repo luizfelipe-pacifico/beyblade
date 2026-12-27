@@ -74,9 +74,13 @@ export function comandoNaArena(move, azimute) {
   return { x: -f.z * move.x - f.x * move.y, y: f.x * move.x - f.z * move.y };
 }
 
+// How high the lens has to be over the dish, by its distance from the middle (1 = the edge): outside it goes over the tall rim of the
+// shop, or the whole picture is the wall.
+export const sobreABorda = (r) => { const k = Math.min(1, Math.max(0, (r - 0.75) / 0.3)); return 0.72 * k * k * (3 - 2 * k); };
+
 // Does a blader stand in the way of the shot? Too close, between the lens and what it looks at (O-92), or right behind the two
 // beasts, where the head of one is read against the blader (O-72, O-80).
-export function tapaALente(b, lente, alvo, { perto = 0.75, feras = false } = {}) {
+export function tapaALente(b, lente, alvo, { perto = 0.75, feras = false, largo = 0.5 } = {}) {
   const [ux, uz] = [b.x - lente.x, b.z - lente.z];
   if (Math.hypot(ux, uz) <= perto) return true;
   const [vx, vz] = [alvo.x - lente.x, alvo.z - lente.z];
@@ -84,5 +88,5 @@ export function tapaALente(b, lente, alvo, { perto = 0.75, feras = false } = {})
   const frente = (ux * vx + uz * vz) / longe;
   const lado = Math.abs(ux * vz - uz * vx) / longe;
   if (frente <= 0) return false;
-  return frente < longe ? lado < 0.5 : feras && lado / frente < 0.14;
+  return frente < longe ? lado < largo : feras && lado / frente < (largo > 0.5 ? 0.3 : 0.14); // no duelo, quem fica atrás das feras confunde de quem é cada uma
 }

@@ -220,7 +220,7 @@ function startRound(state) {
   // No treino o P2 é um boneco: não tem quem confirme por ele.
   state.launch = [0, 1].map((slot) => createLaunch({ pronto: state.treino && slot === 1 }));
   state.countdown = null;
-  Object.assign(state, { fusao: null, fusaoEspera: 0, enormes: 0, tocando: 0, nevoa: [], pecas: [], elo: null, ambiente: null, misturas: [], misturaEspera: 0 });
+  Object.assign(state, { fusao: null, fusaoEspera: 0, enormes: 0, calma: 0, tocando: 0, nevoa: [], pecas: [], elo: null, ambiente: null, misturas: [], misturaEspera: 0 });
   Object.assign(state, { fase: 0, faseEspera: 0, zona: null, zonaEspera: ZONA.primeira, zonas: 0, zonaVale: 0, duelo: null, dueloEspera: 0, suprema: null });
   state.disputa = null;
   state.disputaEspera = 8; // a rodada precisa esquentar antes da primeira disputa (D-154)

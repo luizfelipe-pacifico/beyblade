@@ -15,6 +15,20 @@ Formato:
 
 ---
 
+## D-222: tela limpa nos momentos grandes e duelo menos morno
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); ajusta a D-204, a D-207, a D-216 e a D-217
+- Contexto: relatório do observador (O-113 a O-117), nota 8. O duelo ficava atrás de colunas, da borda e do braço do blader; metade deles não tinha nenhum ataque; a fusão enorme vinha logo depois e cobria a vitória; e as duas feras acabavam feridas, então a marca não dizia nada.
+- Decisão:
+  - No duelo, colunas, redemoinhos, poderes e a chegada da fera saem da imagem. Um blader na frente da lente ou atrás das feras some.
+  - Todo plano que sai do prato passa por cima da borda (`sobreABorda`): baixa, a câmera filmava só a parede do bb-shop.
+  - Os galhos do golpe da Galeon encolhem quando apontam para a câmera ou quando ela chega perto.
+  - Duas defesas ou duas esquivas iguais custam um pouco de giro às duas. Depois de uma troca sem ataque, a CPU tende a atacar.
+  - Depois do duelo, 3 s sem fusão enorme.
+  - Só a fera que levou o último golpe fica ferida. Quando ela se levanta na última chance, ganha 1,1 s de câmera.
+  - No plano aberto do golpe principal, o jogador 1 fica à esquerda, como no painel, quando esse lado tem espaço. Se a câmera teria de atravessar o prato, ela corta.
+- Consequências: `medo`, `calma` e `mornas` em `src/sim/duelo.js`, `escolherNoDuelo` em `ai.js`, plano `levanta` em `planos.js`; testes em `duelo` e `camera-batalha`. Quem lê o outro vence 78%. A Zeus foi de 43% para 38% (400 partidas cada), diferença que cabe no acaso: conferir de novo na próxima medição.
+
 ## D-221: a fera do tamanho do golpe
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); ajusta a D-137 e a D-188

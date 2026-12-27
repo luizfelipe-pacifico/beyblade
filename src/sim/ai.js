@@ -69,7 +69,8 @@ export function encontro(eu, ele, rapidez = Math.max(700, Math.hypot(eu.vx, eu.v
 
 const VAZIO = { attack: false, defend: false, jump: false, dodge: false };
 const HABITO = { attack: { ataque: 3, defesa: 1.4, esquiva: 1.6 }, defense: { ataque: 1.4, defesa: 3, esquiva: 1.6 }, stamina: { ataque: 1.5, defesa: 1.5, esquiva: 3 }, balance: { ataque: 2, defesa: 2, esquiva: 2 } };
-export function escolherNoDuelo(eu, ele, n, rnd) {
+export function escolherNoDuelo(eu, ele, n, rnd, mornas = 0) {
+  if (mornas && rnd() < 0.35 + 0.2 * mornas) return 'ataque'; // ninguém atacou na troca passada: alguém tem de ir (O-116)
   const sorteia = (pesos) => { let x = rnd() * Object.values(pesos).reduce((a, b) => a + b, 0); for (const [k, v] of Object.entries(pesos)) if ((x -= v) <= 0) return k; return 'ataque'; };
   if (rnd() < n.leitura) {
     const visto = Object.fromEntries(Object.entries(HABITO[ele.tipo]).map(([k, v]) => [k, v + 3 * (ele.duelou?.[k] ?? 0)]));
@@ -313,7 +314,7 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
     if (state.duelo) {
       const d = state.duelo;
       if (d.etapa !== 'escolhe') { jogada = null; return frame(); }
-      jogada ??= { em: 0.12 + rnd() * 0.5 / (1 + 0.4 * nivelNum), faz: escolherNoDuelo(eu, ele, n, rnd) };
+      jogada ??= { em: 0.12 + rnd() * 0.5 / (1 + 0.4 * nivelNum), faz: escolherNoDuelo(eu, ele, n, rnd, d.mornas) };
       if (d.t < jogada.em) return frame();
       return frame({ [{ ataque: 'attack', defesa: 'defend', esquiva: 'dodge' }[jogada.faz]]: true });
     }

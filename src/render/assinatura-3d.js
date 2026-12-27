@@ -124,8 +124,8 @@ const LAYOUTS = {
     for (let i = 0; i < 13; i++) {
       const vez = Math.floor(t * 4 + sorte(i) * 4);
       const a = (i / 13) * V + 0.5 * sorte(i, vez);
-      const galho = (forma, cor, g) => raia(forma, a, 0.2, 0.3, 0.35 + 0.95 * sorte(i, 8), [g, (1.7 + 1.5 * sorte(i, 9)) * k, g], cor, { torce: vez * 1.7 });
-      p.push(galho('galho', '#07020a', 0.75), galho('halo', '#ff2fa8', 1.25));
+      const galho = (forma, cor, g) => raia(forma, a, 0.2, 0.3, 0.35 + 0.95 * sorte(i, 8), [g, (1.7 + 1.5 * sorte(i, 9)) * k, g], cor, { torce: vez * 1.7, longe: true }); // towards the lens they were a black net over the fight (O-113)
+      p.push(galho('galho', '#07020a', 0.6), galho('halo', '#ff2fa8', 1));
     }
     return p;
   },
@@ -266,7 +266,7 @@ export class Assinatura3D {
       if (i >= malha.instanceMatrix.count) continue;
       usou[p.forma] = i + 1;
       // What stands on the rim in front of the camera shrinks, or it would cover the fight.
-      const frente = p.rente ? suave((Math.cos(p.a - alvo) - 0.25) / 0.5) : 0;
+      const frente = p.rente || p.longe ? suave((Math.cos(p.a - alvo) - 0.25) / 0.5) : 0;
       a.q.setFromAxisAngle(a.y, -p.a);
       if (p.leque !== undefined) a.q.multiply(a.r.setFromAxisAngle(a.x, p.leque));
       if (p.tomba) a.q.multiply(a.r.setFromAxisAngle(a.x, p.tomba));
@@ -275,6 +275,7 @@ export class Assinatura3D {
       let some = p.some === undefined ? 1 : suave(p.some * 8) * suave((1 - p.some) * 5);
       if (p.fundo && atras < 0.02) { usou[p.forma] = i; continue; }
       if (p.fundo) some *= atras;
+      if (p.longe) some *= 0.25 + 0.75 * suave((Math.hypot(dx, dz) - 0.7) / 1.3);
       if (p.inteira) some *= 1 - frente; // shrinks as a whole: only shorter, a feather became a stub
       a.s.set(p.tam[0] * some, Math.max(1e-4, p.tam[1] * some * (1 - 0.78 * frente)), p.tam[2] * some);
       a.p.set(p.x, p.y, p.z);

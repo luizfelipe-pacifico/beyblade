@@ -2,6 +2,7 @@
 // is as large as the picture allows. Only reads state.duelo and state.suprema of the simulation.
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 import { alturaDoPiso, FORMA_ARENA, MM } from '../content/arenas-3d.js';
+import { sobreABorda } from '../game/camera-batalha.js';
 import { DUELO } from '../sim/duelo.js';
 import { SUPREMA } from '../sim/suprema.js';
 import { encenar, lugarNaCena } from './coreografia.js';
@@ -149,8 +150,10 @@ export class FerasSolidas {
     if (this.duelo > 0 && this.meio) {
       const w = suave(this.duelo);
       const [nx, nz] = [Math.sin(this.eixo), Math.cos(this.eixo)]; // from this side the beast of the player 1 is always on the left, as its name
-      camera.position.lerp(new Vector3(this.meio.x + nx * 2, this.altura + 0.66, this.meio.z + nz * 2), w);
+      camera.position.lerp(new Vector3(this.meio.x + nx * 2, this.altura + 1.02, this.meio.z + nz * 2), w); // over the tall rim of the shop (O-114)
       olhar.lerp(new Vector3(this.meio.x, this.altura + 0.3, this.meio.z), w); // a little low: the panel of the choice is under them
+      // On the way in and out it goes over the rim: at the height of the beys the whole picture was the wall.
+      camera.position.y = Math.max(camera.position.y, this.altura + sobreABorda(Math.hypot(camera.position.x, camera.position.z) / FORMA_ARENA.raio));
       q.fov += (45 - 5 * (this.soco ?? 0) ** 2 - q.fov) * w;
     }
     const S = state.suprema;

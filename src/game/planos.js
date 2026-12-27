@@ -13,6 +13,7 @@ export const PLANOS = {
   aparo: { peso: 6, dura: 0.8, alvo: 'meio', gira: [1.45, 1.15], dist: [0.27, 0.36], alto: [0.035, 0.07], rola: 0.1, lento: 320, congela: 130 }, // de lado e rente ao chão: vê-se o encontro
   esquiva: { peso: 5, dura: 0.8, alvo: 'outro', gira: [-0.35, 0.8], dist: [0.32, 0.27], alto: [0.08, 0.1], rola: -0.1, lento: 420 }, // acompanha quem passou no vazio
   feras: { peso: 6, dura: 0.95, alvo: 'meio', gira: [1.35, 1.6], dist: [1.72, 1.55], alto: [0.36, 0.3], olha: [0.44, 0.42], rola: 0.04, lento: 320, congela: 90 }, // as duas feras inteiras, de lado (O-53)
+  levanta: { peso: 9, dura: 1.1, alvo: 'quem', gira: [0.35, 0.6], dist: [1.5, 1.25], alto: [0.3, 0.24], olha: [0.42, 0.55], rola: 0.05, lento: 400 }, // a fera ferida que se põe de pé na última chance (O-117)
   disputa: { peso: 4, dura: 0.7, alvo: 'meio', gira: [0.9, 1.7], dist: [0.28, 0.25], alto: [0.06, 0.09], rola: 0.05, lento: 200, congela: 90 }, // roda em volta das duas
   interrupcao: { peso: 3, dura: 0.55, alvo: 'outro', gira: [0.35, 0.45], dist: [0.34, 0.27], alto: [0.1, 0.09], rola: 0.07, congela: 70 },
   agonia: { peso: 5, dura: 1.3, alvo: 'quem', gira: [0.6, 1.0], dist: [0.3, 0.2], alto: [0.05, 0.035], rola: 0.05 }, // a que bambeia, cada vez mais perto

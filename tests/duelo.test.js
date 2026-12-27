@@ -201,3 +201,30 @@ test('who reads bets on what the other does most, and can be fooled', () => {
   for (let i = 0; i < 400; i++) n += escolherNoDuelo({ tipo: 'balance' }, { tipo: 'balance', duelou: { ataque: 3 } }, { leitura: 1 }, rnd) === contra('ataque');
   assert.ok(n > 300 && n < 390, `${n} de 400`);
 });
+
+// Regressão (O-116): metade dos duelos era morna, com as duas feras se defendendo ou esquivando sem ninguém bater.
+test('two beasts that repeat the same guard lose spin, and after a cold exchange the CPU goes for the attack', () => {
+  const s = luta();
+  let antes;
+  comecarDuelo(s);
+  while (s.duelo.mornas === undefined) {
+    antes = s.beys.map((b) => b.spin);
+    const guarda = aperta({ defend: s.duelo.etapa === 'escolhe' && s.duelo.t > 0.2 });
+    stepMatch(s, [guarda, guarda]);
+  }
+  assert.equal(s.duelo.mornas, 1);
+  s.beys.forEach((b, i) => assert.ok(antes[i] - b.spin > 0.99 * DUELO.medo * PHYSICS.perda, `bey ${i}: ${antes[i]} → ${b.spin}`));
+
+  let x = 0.5;
+  const rnd = () => (x = (x * 9301 + 0.49297) % 1);
+  const [eu, ele] = luta(['defense', 'defense']).beys;
+  const ataques = (mornas) => Array.from({ length: 400 }, () => escolherNoDuelo(eu, ele, { leitura: 0.5 }, rnd, mornas)).filter((e) => e === 'ataque').length;
+  assert.ok(ataques(1) > 1.3 * ataques(0), `${ataques(0)} e ${ataques(1)}`);
+});
+
+// Regressão (O-115): a fusão enorme vinha menos de 1 s depois do duelo e uma cena cobria a outra.
+test('the end of the duel leaves some seconds without an enormous fusion', () => {
+  const s = luta();
+  duelar(s, ['ataque', 'ataque', 'ataque'], ['esquiva', 'esquiva', 'esquiva']);
+  assert.ok(s.calma > DUELO.calma - 0.2);
+});
