@@ -301,6 +301,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     let lembreteAte = 0;
 
     let avisos = 0; // dois avisos no mesmo quadro tinham a mesma chave com a hora do relógio
+    let falhou = false; // o desenho falhou: avisa uma vez só
     let soEleAte = 0; // reta final e última chance falam sozinhas: os outros avisos esperam (O-78)
     const mostrar = (titulo, sub, ms = 1200) => {
       if (state.phase === 'battle' && performance.now() < soEleAte) return;
@@ -526,7 +527,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           mostrar('A fera sentiu!', e.patas ? 'Golpe nas patas' : 'Golpe na bey dela', 1000);
           break;
         case 'ambienteAviso': // a arena mudou de dono: o que fazer (D-198, O-44)
-          if (MARCAS[state.ambiente?.id]) setMarca({ tipo: MARCAS[state.ambiente.id], id: ++avisos });
+          setMarca(MARCAS[state.ambiente?.id] ? { tipo: MARCAS[state.ambiente.id], id: ++avisos } : null);
           mostrar(`${e.nome}!`, `${elenco[1 - e.slot].nome}: ${e.sai.charAt(0).toLowerCase()}${e.sai.slice(1)}`, 2300);
           break;
         case 'ambientePulso':
@@ -591,7 +592,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           clearTimeout(feraTimers[e.slot]);
           faseDa(e.slot, 'sai');
           feraTimers[e.slot] = setTimeout(() => faseDa(e.slot, 'ativa'), FERA_SAI_MS);
-          mostrar(`${FERAS_3D[elenco[e.slot].feraSlug]?.nome ?? 'Fera bit'}!`, PODERES[elenco[e.slot].feraSlug] ? `${PODERES[elenco[e.slot].feraSlug].nome}: ${PODERES[elenco[e.slot].feraSlug].faz}` : `${Math.round((FERA.boost - 1) * 100)}% mais força, por ${e.segundos} s`, 2600);
+          mostrar(`${(FERAS_3D[elenco[e.slot].feraSlug]?.nome ?? 'Fera bit').replace(/ \(.*/, '')}!`, PODERES[elenco[e.slot].feraSlug] ? `${PODERES[elenco[e.slot].feraSlug].nome}: ${PODERES[elenco[e.slot].feraSlug].faz}` : `${Math.round((FERA.boost - 1) * 100)}% mais força, por ${e.segundos} s`, 2600);
           break;
         case 'embalo':
           if (e.valor >= 1 && !avisado[e.slot] && !(e.slot === 1 && p2Maquina)) {
@@ -898,7 +899,11 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         input.rumble(porUmFio, 0.55, 0.1, 120);
         bateEm = now + 420 + 480 * k;
       }
-      renderer.draw({ beys: prev }, state, parado ? 1 : acc / DT, parado ? 0 : dtReal * ritmo(now), dtReal);
+      // Um quadro que falha não para a luta: sem isto, o próximo nunca era pedido e a tela congelava (O-127).
+      try { renderer.draw({ beys: prev }, state, parado ? 1 : acc / DT, parado ? 0 : dtReal * ritmo(now), dtReal); } catch (erro) {
+        if (!falhou) console.error('Um quadro da batalha não foi desenhado', erro);
+        falhou = true;
+      }
       // A camada da fera segue a bey: transform direto no elemento, sem passar pelo React.
       feraRefs.forEach((ref, i) => {
         const p = sem3d ? renderer.posicao(i) : null;
@@ -977,7 +982,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
             ) : null,
           )
         : null}
-      {marca && !especial && !acabando ? <MarcaNaLente key={marca.id} tipo={marca.tipo} /> : null}
+      {marca && !especial && !acabando ? <MarcaNaLente key={marca.id} tipo={marca.tipo} aoSumir={() => setMarca(null)} /> : null}
       {carregando || escolhendo || acabando ? null : <PainelDaBatalha personagens={personagens} hud={hud} modo={modo} etapa={etapa} aparelhos={aparelhos} sozinho={p2Maquina} fixo={fixo} combo={combo} treino={treino ? { boneco: BONECO[opcoesTreino.boneco].nome, mostrar: opcoesTreino.dados, gravando } : null} />}
       <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center">
         {anuncio?.golpe ? <NomeDoGolpe key={anuncio.id} golpe={anuncio.golpe} slot={anuncio.slot} menor={anuncio.menor} de={anuncio.slot === null ? 'Fusão de poderes' : personagens[anuncio.slot].bey} /> : null}

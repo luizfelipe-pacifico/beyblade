@@ -137,7 +137,7 @@ test('the main attack charges again while the beast stays on the field (D-201)',
 });
 
 // Regressão (O-103): nove golpes principais seguidos viraram a mesma fusão, sempre 203 ticks depois.
-test('after the first enormous fusion of the round, only a clash of the beys calls another one', () => {
+test('after the first enormous fusion of the round, only a clash in the last phase calls another one', () => {
   const s = luta('dragoon-g', 'draciel-g');
   const enorme = (bate) => {
     for (const b of s.beys) { b.effects = [{ t: 60, fx: 'fera' }]; Object.assign(b, { spin: 0.9, state: 'active' }); }
@@ -157,5 +157,7 @@ test('after the first enormous fusion of the round, only a clash of the beys cal
   };
   assert.ok(Math.abs(enorme(false) - 3.4) < 0.2, 'a primeira nasce sozinha');
   assert.equal(enorme(false), null, 'sem choque, o golpe vive até o fim');
-  assert.ok(enorme(true) > 5.9, 'o choque é que chama');
+  assert.equal(enorme(true), null, 'antes da reta final, uma por rodada (O-124)');
+  s.fase = 2;
+  assert.ok(enorme(true) > 5.9, 'na reta final cabe outra, e o choque é que chama');
 });

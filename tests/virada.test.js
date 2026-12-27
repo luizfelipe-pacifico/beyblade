@@ -137,3 +137,15 @@ test('each round starts from another point, the same for both, and practice keep
   assert.equal(historiaDa({ ...s, treino: true }), 0);
   assert.equal(historiaDa({ ...s, partida: { ...s.partida, feras: false } }), 0);
 });
+
+// Regressão (O-124): a decisiva ficava até 60 s sem cena grande, com tudo gasto no começo.
+test('the last phase of the deciding round gives the beast and the main attack back to both, and only there', () => {
+  for (const [wins, round, volta] of [[[1, 1], 3, true], [[1, 0], 2, false]]) {
+    const s = luta();
+    Object.assign(s, { wins, round, fase: 1, faseEspera: 0 });
+    s.beys.forEach((b, i) => Object.assign(b, { special: 0.1, superUsed: true, superVolta: i ? 40 : 0, spin: FASES.de[2] - 0.02, effects: [] }));
+    passarVirada(s, false);
+    assert.equal(s.fase, 2);
+    assert.deepEqual(s.beys.map((b) => b.special === 1 && b.superVolta === DESPERTA.volta), [volta, volta]);
+  }
+});

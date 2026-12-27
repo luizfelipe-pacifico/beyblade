@@ -15,6 +15,14 @@ Formato:
 
 ---
 
+## D-234: uma fusão enorme por rodada, e a decisiva guarda o clímax para o fim
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário; muda a D-216)
+- Contexto: a mesma fusão enorme saiu 7 vezes numa partida, e a rodada decisiva gastava tudo cedo e ficava um minuto sem cena grande (O-124).
+- Decisão: cabe uma fusão enorme por rodada e mais uma na reta final. Na decisiva, só a da reta final, que devolve a barra da fera e o golpe principal às duas beys. As misturas pequenas a cada batida (D-201) não mudam.
+- Também nesta entrega: a marca na lente não volta no golpe da outra fera (O-123); "Rodada decisiva!" e "As feras acordaram!" falam sozinhas (O-125); a hélice some perto da lente (O-126); um quadro que falha no desenho não congela a partida (O-127); a faixa da fera usa o nome curto (O-32).
+- Consequências: `fusoesQueCabem` em `reacoes.js` e `passarVirada` em `virada.js`, com testes; medidas em `docs/jogo/ESTRATEGIA.md`.
+
 ## D-233: o cenário sofre com o duelo
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário; ideia do agente observador, adaptação nossa, não é cena do anime)

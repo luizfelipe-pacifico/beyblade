@@ -6,7 +6,7 @@ import { REACOES, reacaoDe } from '../src/content/reacoes.js';
 import { girar, bamboleio } from '../src/render/giro-visual.js';
 import { VISUAL } from '../src/render/reacoes-3d.js';
 import { DT, GIRO_MAXIMO } from '../src/sim/constants.js';
-import { ENORME, FORMA, fundir, fusaoAVista, passoDasReacoes } from '../src/sim/reacoes.js';
+import { ENORME, FORMA, fundir, fusaoAVista, fusoesQueCabem, passoDasReacoes } from '../src/sim/reacoes.js';
 import { NEUTRAL_INPUT, createMatch, stepMatch } from '../src/sim/match.js';
 
 const ticksOf = (s) => Math.round(s / DT);
@@ -91,9 +91,16 @@ test('the bey still spins fast on screen at 2000 and is only slow at 100', () =>
 
 // Regressão (O-119): a câmera saía da tomada aberta e voltava por causa da fusão, quatro saltos em 5,5 s.
 test('the first enormous fusion of the round is known in advance, and the others are not', () => {
-  const s = { ambiente: { t: 8, total: 9 }, calma: 0, enormes: 0, beys: ['vento', 'fogo'].map((elemento) => ({ poder: { elemento } })) };
+  const s = { partida: { alvo: 2, feras: true }, wins: [0, 0], round: 1, ambiente: { t: 8, total: 9 }, calma: 0, enormes: 0, beys: ['vento', 'fogo'].map((elemento) => ({ poder: { elemento } })) };
   assert.ok(fusaoAVista(s));
   assert.ok(!fusaoAVista({ ...s, enormes: 1 }) && !fusaoAVista({ ...s, calma: 1 }) && !fusaoAVista({ ...s, ambiente: null }));
   assert.ok(!fusaoAVista({ ...s, ambiente: { ...s.ambiente, t: 9 - ENORME.quando - 0.2 } }), 'passou da hora: não segura a câmera para sempre');
   assert.ok(!fusaoAVista({ ...s, beys: [s.beys[0], { poder: null }] }));
+});
+
+// Regressão (O-124): a mesma fusão enorme saía até 7 vezes na partida, e a decisiva gastava tudo no começo.
+test('an enormous fusion once a round and once more in the last phase; the deciding round keeps it for the last phase', () => {
+  const s = (round, wins, fase) => fusoesQueCabem({ partida: { alvo: 2, feras: true }, wins, round, fase });
+  assert.deepEqual([s(1, [0, 0], 0), s(2, [1, 0], 1), s(2, [1, 0], 2)], [1, 1, 2]);
+  assert.deepEqual([s(3, [1, 1], 0), s(3, [1, 1], 1), s(3, [1, 1], 2)], [0, 0, 1]);
 });

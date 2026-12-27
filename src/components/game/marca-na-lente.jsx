@@ -23,10 +23,11 @@ const cristal = (i) => { // ponta de gelo que entra pela borda
   return `M${cx + px * 78} ${cy + py * 78}L${cx - Math.cos(a + 0.12) * t * 1.35} ${cy - Math.sin(a + 0.12) * t}L${cx - px * 78} ${cy - py * 78}Z`;
 };
 
-export function MarcaNaLente({ tipo }) {
+// `aoSumir`: quem a pôs tira. Guardada, ela tocava de novo quando o vídeo do golpe seguinte acabava (O-123).
+export function MarcaNaLente({ tipo, aoSumir }) {
   const riscos = tipo === 'garra' ? RASGOS : [[1040, 90, -40, 430]];
   return (
-    <svg className="marca-lente" data-tipo={tipo} viewBox="0 0 1000 562" preserveAspectRatio="none" aria-hidden="true">
+    <svg className="marca-lente" data-tipo={tipo} viewBox="0 0 1000 562" preserveAspectRatio="none" aria-hidden="true" onAnimationEnd={(e) => { if (e.target === e.currentTarget) aoSumir(); }}>
       {tipo === 'geada'
         ? Array.from({ length: 46 }, (_, i) => <path key={i} className="marca-gelo" d={cristal(i)} style={{ '--i': i % 5 }} />)
         : riscos.map((r, i) => (

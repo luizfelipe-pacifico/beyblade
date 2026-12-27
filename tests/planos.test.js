@@ -72,3 +72,8 @@ test('with the two beasts out the lens steps back now and then, and gives way wi
   assert.ok(cheio > 60 && cheio < 60 * 6, `${cheio} quadros aberta`);
   assert.equal(passarRespiro(criarRespiro(), false, true, RESPIRO.cada + 1), 0, 'com uma fera só, não');
 });
+
+// Regressão (O-125): "Rodada decisiva!" ficava 0,4 s na tela, porque o aviso seguinte escrevia por cima.
+test('the notice of the round speaks alone, as the one of the last phase', () => {
+  for (const nivel of [1, 2]) assert.equal(avisoDaEstrategia({ type: 'despertar', nivel }, { nomes: ['A', 'B'], humano: () => true, sozinho: false }).antes, true);
+});

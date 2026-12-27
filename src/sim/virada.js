@@ -13,7 +13,7 @@ export const decisiva = ({ partida: p, wins }) => p.alvo > 1 && wins.every((w) =
 export const fechaAPartida = ({ partida: p, wins, pending, treino }) => Boolean(!treino && pending?.winner && wins[pending.winner - 1] + (p.pontos ? p.pontos[pending.finish] ?? 1 : 1) >= p.alvo);
 // Cada rodada começa de um ponto diferente (D-227): na primeira, só as beys; depois as feras já acordaram; na que decide, estão
 // prontas para sair. Igual para os dois: muda a história, não quem ganha.
-export const DESPERTA = { barra: [0, 0.4, 0.75], aviso: 1.6 }; // barra da fera no começo; s até o aviso, depois do Go Shoot
+export const DESPERTA = { barra: [0, 0.4, 0.75], aviso: 1.6, volta: 4 }; // barra da fera no começo; s até o aviso, depois do Go Shoot
 export const historiaDa = (state) => (state.treino || !state.partida.feras || state.round < 2 ? 0 : decisiva(state) ? 2 : 1);
 export function acordarFeras(state) {
   const barra = DESPERTA.barra[historiaDa(state)];
@@ -34,6 +34,8 @@ export function passarVirada(state, reta) {
   if (quer > (state.fase ?? 0) && limpa) {
     state.faseEspera = AVISO_DA_FASE;
     state.fase = quer; // nunca volta: recuperar giro não esfria a luta
+    // Na decisiva, a reta final devolve a fera e o golpe principal às duas (O-124): é aí que a fusão enorme guardada sai.
+    if (quer === 2 && historiaDa(state) === 2) for (const b of state.beys) { b.special = 1; if (b.superUsed) b.superVolta = Math.min(b.superVolta || DESPERTA.volta, DESPERTA.volta); }
     state.events.push(quer === 2 ? { type: 'retaFinal' } : { type: 'esquentou' });
   }
   state.beys.forEach((b, i) => {

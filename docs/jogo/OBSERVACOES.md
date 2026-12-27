@@ -127,7 +127,7 @@ Teclado, P1. Fotos `j-80` a `j-95`. Quem jogou foi um roteiro simples, então o 
 | O-29 | baixa | visual | Na cena da derrota, a cabeça dos bladers altos fica cortada até eles se abaixarem | `t2-43`, `t3-77` | Enquadrar pela altura do blader | aberta: visto de novo com o Kai |
 | O-30 | baixa | visual | O anel do vencedor aparece, mas a oval do resultado cobre metade da bey dele | `t2-36`, `t3-71`, `t3-73` | Baixar a mira da câmera ou subir a oval | aberta |
 | O-31 | baixa | visual | "VENCEU NA FORÇA!" aparece grande quando quem venceu foi o oponente | `j-82` | Pôr o nome no título: "Max venceu na força!" | feita: "Max venceu na força!" |
-| O-32 | média | visual | "GAIA DRAGOON (STRATA DRAGOON)!" ocupa duas linhas e a largura toda da tela, bem na entrada da fera | `t4-99` | Só "GAIA DRAGOON!" na faixa | aberta: igual nas partidas 15 e 18, já com o código das 23:52 |
+| O-32 | média | visual | "GAIA DRAGOON (STRATA DRAGOON)!" ocupa duas linhas e a largura toda da tela, bem na entrada da fera | `t4-99` | Só "GAIA DRAGOON!" na faixa | **feita** (D-234) |
 | O-33 | média | estratégia | Quando as duas feras entram juntas, os especiais saem logo depois (1,4 s em um caso) e viram dois vídeos seguidos | `t4-99` a `t4-102` | Pedir alguns segundos de fera em campo antes do especial | aberta: nas 8 vezes medidas na rodada 2 o especial saiu de 1 a 6 s depois da fera (ver O-39) |
 | O-34 | baixa | visual | No placar da arena o Bryan tem cabelo lilás; o modelo 3D e o retrato têm cabelo cinza | `t4-98`, `t4-116` | Usar o mesmo retrato nos dois | aberta |
 
@@ -246,7 +246,7 @@ Os números de giro são de um caso cada (dois na Tempestade) e incluem choques 
 | O-44 | alta | erro | O aviso do ambiente fica escondido atrás do vídeo: quem joga nunca lê o que mudou nem como responder | 6 de 6 casos: texto some 4,2 a 4,3 s antes de o vídeo acabar | Mostrar ao voltar para a luta, com a resposta (`sai`) para quem sofre: "Não pare de correr!" | **feita**: na partida 17 o aviso aparece ao voltar do vídeo e fica cerca de 2,5 s, com a resposta ("Lee: mudar de lugar antes do trovão") |
 | O-45 | alta | visual | Não há sinal de que o ambiente está ativo, de quem é e quando acaba | partidas 10 a 13 | A borda da arena acende na cor do dono e apaga em volta, como relógio de 9 s. Ícone pequeno no painel de quem sofre | feita, mas não se entende: o anel some no gelo e ninguém liga ele ao dono. Continua na O-102 |
 | O-46 | alta | visual | O nome cobre o melhor quadro: "DRAGOON!" tapa o rasgo no céu, e a faixa do golpe ("GALAXY STORM!", "BLAZING GIGS!", "STROBLITZ ATTACK!") atravessa o funil de lado a lado | 9 (relógio 355 e 350), 11 (389), 12 (388) | Nome embaixo, no terço inferior, menor e por 1 s, ou só depois do primeiro impacto | em parte: o nome do golpe principal foi para o terço de baixo e ficou bom; o nome da fera e o da fusão enorme seguem em cima da cena |
-| O-47 | alta | visual | No ambiente da Dragoon a câmera volta aberta e as beys quase somem | 10 (relógio 387 a 382) | Voltar para perto em até 1 s depois do funil, e baixar o brilho na bey dona | aberta |
+| O-47 | alta | visual | No ambiente da Dragoon a câmera volta aberta e as beys quase somem | 10 (relógio 387 a 382) | Voltar para perto em até 1 s depois do funil, e baixar o brilho na bey dona | resolvida: depois da tomada aberta as beys voltam a 58 px (medido em 27/12) |
 | O-48 | média | estratégia | A Tempestade não acerta ninguém: o raio só pega quem anda devagar, e a CPU nunca para | 9 raios, 0 acertos na partida 13 | Raio marcado no piso onde o outro vai estar, com 0,6 s para mudar de rumo (o código mudou às 23:28: conferir) | sem prova: na rodada 4 houve Tempestade na partida 17, mas a medição não separou o raio dos outros golpes |
 | O-49 | média | visual | A parede de fogo da Dranzer parece madeira ou panqueca: faixas lisas, sem língua de fogo nem brilho | 11 (relógio 389 e 386) | Bordas rasgadas subindo, miolo claro, fumaça escura no topo, e o piso com rachaduras acesas | em parte: a parede baixa de fogo ganhou línguas e ficou boa (partida 20, relógio 365 e 265); o funil do golpe principal ainda tem faixas lisas de madeira envernizada (396) |
 | O-50 | média | estratégia | Todas as 4 rodadas inteiras acabaram fora, e o Ray caiu com 71% de giro aos 69 s, antes de qualquer fera | tabela de medidas, e mais as 2 da partida 14; com a rodada 2, 10 de 11 | Acima de 50% de giro, a borda devolver a bey tonta em vez de deixar sair, salvo golpe principal | aberta: na rodada 4, 3 de 3 rodadas inteiras acabaram fora, e o Daichi caiu na frente, com 0,63 × 0,50 |
@@ -1065,9 +1065,9 @@ O código mudou no meio: a 61 rodou com a D-222, a 62 já com a D-223, a 63 e a 
 | Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
 | O-118 | Alta | Câmera | Nas torres-da-china, o duelo inteiro pode ser filmado de dentro da pedra: tela marrom, sem feras | 63, tick 7142 a 7354, 8 fotos; 15 de 48 direções com pedra a uns 2 m | O duelo usa a linha das beys e não procura lado livre. `livreAte` nunca devolve menos de 1,9 m, então a lente continua dentro da rocha. Girar a linha do duelo até um lado livre antes de as feras entrarem, com teste para as 48 direções em todas as arenas | **feita** (D-229) |
-| O-119 | Média | Câmera | No golpe principal, a câmera sai da tomada aberta e volta para ela em menos de 1 s, por causa da fusão enorme | 61, ticks 6392, 6553, 6594 e 6721: 4 saltos em 5,5 s; 64, saltos em 5180 e 5338 com fusão em 5176 | Se uma fusão enorme começar durante a tomada aberta ou até 1 s depois, ficar nela até a fusão acabar | **feita** (D-229) |
-| O-120 | Média | Câmera | No tudo ou nada, a lente chega perto e a cabeça do Galeon sai por cima quando ele salta | 63, terceira troca do segundo duelo, 4 de 8 fotos. Um caso só | Aproximar só durante a escolha e abrir de novo no salto, ou olhar mais para cima com feras altas | **feita** (D-230) |
-| O-121 | Média | Visual | Na tomada aberta, a fera clara ou da cor do próprio golpe some, mesmo três vezes maior | Falborg na 61 (ticks 5015 e 7339); Gaia Dragoon na 64 (5972 e 8465), atrás do vulcão | Menos transparência e contorno escuro só nesse plano, e a fera na frente do efeito | **feita** (D-230), conferida na tela com Falborg e Gaia Dragoon |
+| O-119 | Média | Câmera | No golpe principal, a câmera sai da tomada aberta e volta para ela em menos de 1 s, por causa da fusão enorme | 61, ticks 6392, 6553, 6594 e 6721: 4 saltos em 5,5 s; 64, saltos em 5180 e 5338 com fusão em 5176 | Se uma fusão enorme começar durante a tomada aberta ou até 1 s depois, ficar nela até a fusão acabar | **feita** (D-229). Conferida na 68: nas 3 vezes em que a fusão enorme veio até 4 s depois do golpe, a câmera ficou na tomada aberta |
+| O-120 | Média | Câmera | No tudo ou nada, a lente chega perto e a cabeça do Galeon sai por cima quando ele salta | 63, terceira troca do segundo duelo, 4 de 8 fotos. Um caso só | Aproximar só durante a escolha e abrir de novo no salto, ou olhar mais para cima com feras altas | **feita** (D-230). Conferida na 68: as duas feras cabem no quadro nos dois tudo ou nada |
+| O-121 | Média | Visual | Na tomada aberta, a fera clara ou da cor do próprio golpe some, mesmo três vezes maior | Falborg na 61 (ticks 5015 e 7339); Gaia Dragoon na 64 (5972 e 8465), atrás do vulcão | Menos transparência e contorno escuro só nesse plano, e a fera na frente do efeito | **feita** (D-230), conferida na tela com Falborg e Gaia Dragoon. Wolborg também ficou claro (67). Griffolyon rosa ainda se perde entre as próprias penas (68, tick 14948) |
 | O-122 | Média | Drama | O plano novo da fera se levantando não aparece: na última chance, a fera não está em campo | 3 de 3 viradas: 61 (5930), 63 (19188) e 64 (9803). Na 63 a fera foi chamada 45 ticks depois | Na última chance, chamar a fera junto, ou guardar o plano por 2 s e usá-lo quando ela terminar de nascer | **feita** (D-230), falta ver em partida natural: chamada até 5 s depois da virada, a fera chega rugindo; a chegada já tem câmera própria |
 
 ### Também vi
@@ -1086,3 +1086,80 @@ O código mudou no meio: a 61 rodou com a D-222, a 62 já com a D-223, a 63 e a 
 - Zeus × Driger no gelo, com os dois inteiros no quadro (62).
 - Griffolyon sólido no modo supremo (64, relógio 356).
 - Galeon enorme na tomada aberta (63, relógio 394).
+
+## Rodada de observação 15 (2026-12-27, 10h05 às 10h47)
+
+CPU nível 4 contra CPU nível 4. Nota de espetáculo: **8,5**. A terceira rodada sozinha fica em 7: começa forte e depois esvazia.
+
+| Partida | Quem | Arena | Visto |
+| --- | --- | --- | --- |
+| 65 | Tyson (Dragoon) × Ray (Driger) | arena-champions | Tyson venceu por 2 a 0. A primeira tentativa travou (veja a O-127) e recomecei |
+| 66 | Bryan (Falborg) × Tala (Wolborg) | piscina-publica | Interrompida na rodada 1: a página recomeçou com o código novo |
+| 67 | Bryan (Falborg) × Tala (Wolborg) | piscina-publica | Tala venceu por 2 a 0 |
+| 68 | Brooklyn (Zeus) × Robert (Griffolyon) | lago-baikal | Robert venceu por 2 a 1. Três rodadas naturais |
+
+Não medi a câmera das torres-da-china, como combinado.
+
+### Visto na tela, natural
+
+- **Hélice dupla (D-225):** é a melhor cena nova. Os dois elementos se distinguem e o lugar escuro ajuda. Só incomoda quando a câmera volta para a luta (O-126).
+- **Tornados da Dragoon (D-226):** aparecem em 4 fotos de 6, entre 1,3 e 2 s depois do golpe. Leem-se como cobras em volta do funil e não tapam as beys, porque só existem no plano aberto.
+- **Marcas na lente (D-228):** no golpe da própria fera, garra, corte e geada não atrapalham: saem na tomada aberta, onde ninguém dirige pela imagem da bey. A geada deixa o centro livre e o corte é fino. O problema é a marca voltar no golpe da outra fera (O-123).
+- **Tudo ou nada (D-223):** 5 vezes em 3 partidas. O escuro, o painel vermelho e as duas feras acesas funcionam sempre.
+- **Zeus apagando a arena (D-224):** excelente. Asas negras, raios e o buraco negro se leem na hora. O buraco negro tapa parte do corpo da Zeus.
+
+### As três rodadas da 68
+
+| Rodada | Barra | Primeira fera | Ordem das cenas (segundos) | Fim |
+| --- | --- | --- | --- | --- |
+| 1 | 0 | 58 s | golpe 67, duelo 85, supremo 89, golpe 110, fusão 113, golpe 122, fusão 131 | Robert |
+| 2 | 40% | 41 s | golpe 52, golpe 69, fusão 72, golpe 82, duelo 89, supremo 98, golpe 112, fusão 119 | 171 s, Brooklyn, fora do prato |
+| 3 | 75% | 22 s | golpe 31, fusão 35, golpe 44, duelo 51, supremo 59, golpe 81, golpe 92, golpe 157, fusão 199, supremo 203, golpe 217, fusão 222 | 224 s, Robert, por giro |
+
+**Resposta:** o começo de cada rodada parece diferente, e isso melhorou. O miolo, não: são as mesmas cenas, mais cedo. A terceira ainda cansa, por dois motivos:
+
+- Ela gasta quase tudo no primeiro minuto e meio. Entre 92 e 157 s não houve nenhuma cena grande.
+- A mesma fusão, "Penas no escuro", apareceu 7 vezes na partida, sempre com a mesma hélice.
+
+### Medido sem tela
+
+60 rodadas de cada tipo, seis beys, com barra e placar postos por mim no começo:
+
+| Rodada | Primeiro golpe | Primeira fusão enorme | Primeiro duelo | Maior tempo sem cena grande | Começo mais comum |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 72 s | 104 s | 106 s | 34 s | golpe, golpe, fusão, golpe: 14 de 60 |
+| 2 | 49 s | 65 s | 69 s | 50 s | golpe, fusão, golpe, duelo: 15 de 60 |
+| 3 | 26 s | 31 s | 44 s | 60 s | golpe, fusão, golpe, duelo: 22 de 60 |
+
+Os tempos são medianas. Golpe e fusão logo no começo, seguidos de duelo ou golpe, abrem 37 das 60 rodadas decisivas: a terceira é a **menos** variada das três.
+
+### Forçado por mim
+
+Nada na tela. Só a barra e o placar das simulações acima.
+
+### Demandas
+
+| Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
+| --- | --- | --- | --- | --- | --- | --- |
+| O-123 | Alta | Erro visual | A garra verde do Driger rasga a tela no golpe da Dragoon, e o corte da Falborg no golpe da Wolborg | 8 de 8 golpes em que a arena mudou de fera, na 65 (ticks 6608, 8428, 15846, 18086) e na 67 (8199, 14008, 16662, 24748). No 18086 foi na câmera da luta, por cima das beys | `marca` só é limpa em outro momento da partida. O vídeo do especial tira o desenho da tela e, quando acaba, ele volta e a animação toca de novo. Limpar `marca` quando ela terminar (1,7 s; geada, 2,8 s) e quando o vídeo começar | **feita** (D-234) |
+| O-124 | Alta | Ritmo | A rodada decisiva gasta as cenas cedo e depois esvazia; a mesma fusão se repete | 68: 65 s sem cena grande na rodada 3 e 7 fusões iguais na partida. Sem tela: maior vazio de 34, 50 e 60 s nas rodadas 1, 2 e 3 | Na decisiva, guardar a fusão enorme para a reta final, uma só, e abrir com o duelo. Nas outras, no máximo uma fusão enorme por rodada | **feita** (D-234) |
+| O-125 | Média | Leitura | "Rodada decisiva!" e "As feras acordaram!" somem antes de dar para ler | 0,39 s na decisiva da 68; 0,33 s na 67; 1,18 s na rodada 2 da 68. O previsto é 1,5 a 1,6 s | "Choque!" e "No vazio!" escrevem por cima. Proteger esse aviso como já se faz com a reta final, ou mostrá-lo antes do Go Shoot | **feita** (D-234): 2,3 s na tela |
+| O-126 | Média | Câmera | Quando a câmera volta da fusão, um braço da hélice passa na frente da lente e cobre a luta | 65 (tick 6063) e 67 (7720). Na 67 (16891) a fusão nasceu sem tomada aberta e a coluna ficou sobre as beys | Sumir com a hélice antes de a câmera descer, ou encolher perto da lente, como os galhos do Galeon | feita (D-234), falta conferir na tela |
+| O-127 | Baixa | Robustez | Um erro no desenho congela a partida para sempre, sem aviso | Primeira tentativa da 65: `fusaoAVista is not defined`, às 10h07, com o código salvo pela metade. A tela parou no relógio 407 | O erro em si já não existe. Falta o laço da batalha aguentar um quadro com falha: registrar, pular o quadro e seguir | feita (D-234) |
+
+### Também vi
+
+- Na 67 (273 s), o golpe principal da Wolborg começou no mesmo segundo em que o duelo acabou. A vitória no duelo não teve tempo de respirar.
+- A decisiva da 68 acabou por giro, 2 s depois de uma fusão enorme. O golpe final passou despercebido.
+- A primeira rodada da 67 foi longa e teve 9 golpes principais, 5 deles da Falborg.
+
+### Para exagerar
+
+**O último golpe escurece o mundo.** Na rodada decisiva, quando as duas beys ficam com menos de 10% de giro, a música some, a arena apaga e sobram as duas beys acesas, os dois rostos nas laterais e o coração batendo. A próxima batida forte devolve a luz em câmera lenta. Assim a terceira rodada termina em um momento só dela, e não em mais uma fusão.
+
+### O que funcionou
+
+- Hélice dupla roxa e rosa contra a neve escura (68).
+- Falborg de asas abertas na tomada aberta, agora bem visível (67, relógio 422).
+- Zeus × Griffolyon no tudo ou nada (68, relógio 425).
+- Cinco tornados-cobra em volta do funil (65).

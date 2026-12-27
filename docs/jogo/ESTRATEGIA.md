@@ -79,7 +79,7 @@ Com a fera em campo, o golpe principal abre um ambiente por 9 s (`src/sim/ambien
 - O dono ganha com ele: a Draciel fica mais firme no centro e devolve longe quem bate nela.
 - O outro perde: fica lento, é puxado, derrapa ou é perseguido por pulsos, conforme a fera.
 - **Sempre há resposta**, e o aviso na tela diz qual: correr em círculo pela borda, pular o pulso, não parar.
-- Com as duas feras em campo, o ambiente vira uma fusão enorme, que atinge também quem a fez. A primeira da rodada nasce sozinha; as outras, só se as beys se baterem com o ambiente aberto (D-216). Depois dela, os dois ficam 9 s sem golpe principal (O-56).
+- Com as duas feras em campo, o ambiente vira uma fusão enorme, que atinge também quem a fez. A primeira da rodada nasce sozinha; cabe outra na reta final, só se as beys se baterem com o ambiente aberto (D-216, D-234). Na rodada decisiva, a única é a da reta final. Depois dela, os dois ficam 9 s sem golpe principal (O-56).
 
 A firmeza (`src/sim/firmeza.js`) decide quanto cada bey aguenta: peso, giro, estar no centro e guarda. Cada pancada também mistura os elementos das duas (`REACOES.md`).
 
@@ -104,6 +104,15 @@ A barra da fera começa vazia na 1ª rodada, em 40% nas seguintes e em 75% na qu
 | 1ª | 68 s | 193 s | 31% a 60% |
 | 2ª | 38 s | 183 s | 39% a 63% |
 | Decisiva | 17 s | 179 s | 44% a 55% |
+
+**A decisiva guarda o clímax para o fim (D-234).** A fusão enorme só sai na reta final, e a reta final devolve a barra da fera e o golpe principal às duas beys. Medianas de 60 rodadas decisivas, com a barra e o placar postos no começo:
+
+| | Antes | Depois |
+| --- | --- | --- |
+| Maior tempo sem cena grande | 59 s | 39 s |
+| Primeiro duelo | 44 s | 35 s |
+| Duelos por rodada (média) | 1,4 | 1,9 |
+| Fusões enormes por rodada (média) | 2,3 | 0,8 |
 
 ## Física de beyblade: o que a pesquisa diz e o que virou jogo
 

@@ -29,14 +29,15 @@ const RAIO = 1.35 * E; // m, of the enormous one
 
 // The double helix of Tyson and Kai (GR ep. 30, docs/referencias/ATAQUES_NO_ANIME.md): each element is a thick snake with a body,
 // and the two climb braided from the dish to the sky (D-225). The tube is bent here; `sobe` is how far the head has gone.
-const COBRA_V = `varying vec2 u;varying vec3 vL;varying float perto;varying float beira;uniform float t,fase,sobe,alto,raio,grosso,voltas;
+const COBRA_V = `varying vec2 u;varying vec3 vL;varying float perto;varying float beira;varying float longe;uniform float t,fase,sobe,alto,raio,grosso,voltas;
 void main(){u=uv;vL=position;perto=1.;float h=position.y*sobe,solta=step(voltas,8.),a=fase+h*voltas-t*4.2+solta*.5*sin(h*8.-t*3.+fase*3.);float R=raio*(.5+.5*h)*(1.+(.08+.2*solta)*sin(h*9.-t*5.+solta*fase*2.));
   vec3 n=vec3(cos(a),0.,sin(a));vec3 tg=normalize(vec3(-sin(a)*R*voltas,alto,cos(a)*R*voltas));vec3 b=cross(tg,n);
   float g=grosso*mix(.55+.75*h,.22+1.25*h,solta)*smoothstep(1.,.86,position.y)*smoothstep(-.02,.05,position.y);float th=atan(position.z,position.x);g*=1.+.16*sin(position.y*46.-t*13.+th*2.)+.12*sin(position.y*83.-t*21.-th*3.);vec3 lado=n*position.x+b*position.z;
-  vec4 v=modelViewMatrix*vec4(n*R+vec3(0.,h*alto,0.)+lado*g,1.);beira=1.-abs(dot(normalize(mat3(modelViewMatrix)*lado),normalize(-v.xyz)));gl_Position=projectionMatrix*v;}`;
-const COBRA_F = `varying float beira;uniform float sobe;void main(){vec4 m=materia(vec2(u.x*3.+u.y*9.,u.y*26.-t*6.),.55);
+  vec4 v=modelViewMatrix*vec4(n*R+vec3(0.,h*alto,0.)+lado*g,1.);longe=-v.z;beira=1.-abs(dot(normalize(mat3(modelViewMatrix)*lado),normalize(-v.xyz)));gl_Position=projectionMatrix*v;}`;
+// Next to the lens it goes away: with the camera back in the fight, an arm covered the picture (O-126).
+const COBRA_F = `varying float beira;varying float longe;uniform float sobe;void main(){vec4 m=materia(vec2(u.x*3.+u.y*9.,u.y*26.-t*6.),.55);
   float aneis=smoothstep(.55,.95,.5+.5*sin(u.y*150.-t*20.+u.x*6.2832+3.*m.a))*(elem<.5?.6:.12);float cabeca=smoothstep(.8,.97,u.y);
-  vec3 c=mix(mix(c1,c2,m.a),m.rgb,.6);c=mix(c,c3,clamp(aneis+.7*beira*beira*beira+.8*cabeca,0.,1.));gl_FragColor=vec4(c,forca*(.78+.22*beira));${FIM}`;
+  vec3 c=mix(mix(c1,c2,m.a),m.rgb,.6);c=mix(c,c3,clamp(aneis+.7*beira*beira*beira+.8*cabeca,0.,1.));gl_FragColor=vec4(c,forca*(.78+.22*beira)*smoothstep(1.1,2.3,longe));${FIM}`;
 
 /** The two snakes in time, from the seconds of the enormous fusion: how high the heads are and how strong they show. */
 export const cobras = (t) => ({ sobe: suave((t - 0.9) / 1), forca: suave((t - 0.9) / 0.15) * suave((3 - t) / 0.55) });

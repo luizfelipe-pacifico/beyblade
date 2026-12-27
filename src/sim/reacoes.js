@@ -8,6 +8,7 @@ import { ARENA_RADIUS as R, DT } from './constants.js';
 import { desequilibrar } from './desequilibrio.js';
 import { inclinar } from './eixo.js';
 import { nextRandom } from './rng.js';
+import { historiaDa } from './virada.js';
 
 // estouro: na hora. dura, chao (o que muda no piso e no comando) e o resto: enquanto a fusão está na arena.
 export const FORMA = {
@@ -83,8 +84,13 @@ function estourar(state, f, G) {
   }
 }
 
+// Quantas fusões enormes já cabem na rodada (O-124): uma, e outra na reta final. Na decisiva, só a da reta final: ela gastava tudo
+// cedo e depois ficava um minuto sem cena grande.
+export const fusoesQueCabem = (state) => (historiaDa(state) === 2 ? 0 : 1) + Number((state.fase ?? 0) >= 2);
+
 // O golpe principal vai virar fusão enorme daqui a pouco? A primeira da rodada é certa; as outras dependem de um choque.
-export const fusaoAVista = ({ ambiente: A, calma, enormes, beys }) => Boolean(A && !A.fundiu && !calma && !enormes && A.total - A.t <= ENORME.quando + 2 * DT && beys.every((b) => b.poder) && reacaoDe(...beys.map((b) => b.poder.elemento)));
+export const fusaoAVista = (state) => fusaoCerta(state) && fusoesQueCabem(state) > 0;
+const fusaoCerta = ({ ambiente: A, calma, enormes, beys }) => Boolean(A && !A.fundiu && !calma && !enormes && A.total - A.t <= ENORME.quando + 2 * DT && beys.every((b) => b.poder) && reacaoDe(...beys.map((b) => b.poder.elemento)));
 
 export function fundir(state, r, donos, x, y, enorme = false) {
   const G = enorme ? cresce(FORMA[r.forma]) : FORMA[r.forma];
@@ -221,9 +227,9 @@ export function passoDasReacoes(state) {
   misturar(state);
   const [a, b] = state.beys;
   const A = state.ambiente;
-  // A primeira da rodada nasce sozinha. As outras, só se as beys se baterem com o ambiente aberto (O-103): eram todas iguais,
+  // A primeira da rodada nasce sozinha. A outra, só se as beys se baterem com o ambiente aberto (O-103): eram todas iguais,
   // 203 ticks depois do golpe, e agora quem joga decide se chama a fusão ou foge dela.
-  if (A && !A.fundiu && !state.calma && A.total - A.t > ENORME.quando && a.poder && b.poder && (!state.enormes || state.chocou)) {
+  if (A && !A.fundiu && !state.calma && A.total - A.t > ENORME.quando && a.poder && b.poder && (state.enormes ?? 0) < fusoesQueCabem(state) && (!state.enormes || state.chocou)) {
     A.fundiu = true;
     state.enormes = (state.enormes ?? 0) + 1;
     const r = reacaoDe(a.poder.elemento, b.poder.elemento);
