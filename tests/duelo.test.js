@@ -57,7 +57,8 @@ test('nobody loses control for long, and the duel does not start again at once',
   const s = luta();
   const antes = s.tick;
   duelar(s, ['ataque', 'ataque', 'ataque'], ['ataque', 'ataque', 'ataque']);
-  assert.ok((s.tick - antes) * DT < 6.5, `${((s.tick - antes) * DT).toFixed(1)} s`);
+  // As três trocas com respostas rápidas: quem demora tem até 3,5 s em cada uma (6 na primeira, D-265).
+  assert.ok((s.tick - antes) * DT < 9, `${((s.tick - antes) * DT).toFixed(1)} s`);
   assert.equal(podeDuelar(s, 1e9), false);
 });
 
@@ -292,4 +293,16 @@ test('the end of the duel leaves some seconds without an enormous fusion', () =>
   const s = luta();
   duelar(s, ['ataque', 'ataque', 'ataque'], ['esquiva', 'esquiva', 'esquiva']);
   assert.ok(s.calma > DUELO.calma - 0.2);
+});
+
+test('there is time to read and choose in the duel, more in the first one, and nobody waits when both have chosen (D-265)', () => {
+  const s = luta();
+  const espera = () => { comecarDuelo(s); let t = 0; while (s.duelo.etapa !== 'mostra') { stepMatch(s); if (s.duelo.etapa === 'escolhe') t += DT; } s.duelo = null; return t; };
+  assert.ok(espera() > 5.5, 'na primeira vez dá para ler a regra');
+  const depois = espera();
+  assert.ok(depois > 3 && depois < 4, `${depois.toFixed(1)} s`);
+  comecarDuelo(s);
+  let t = 0;
+  while (s.duelo.etapa !== 'mostra') { const e = s.duelo.etapa === 'escolhe'; const a = aperta({ attack: e && s.duelo.t > 0.1 }); stepMatch(s, [a, a]); if (e) t += DT; }
+  assert.ok(t < 0.7, `os dois escolheram e ainda esperaram ${t.toFixed(1)} s`);
 });

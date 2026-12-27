@@ -1,6 +1,7 @@
 'use client';
 
-import { CEU } from '@/sim/duelo';
+import { CEU, VENCE } from '@/sim/duelo';
+import { dicaDe } from '@/input/devices';
 import { ControlHint } from './pad-glyph';
 
 const ESCOLHAS = [
@@ -9,6 +10,16 @@ const ESCOLHAS = [
   { id: 'esquiva', nome: 'Esquiva', vence: 'contorna a defesa', pad: 'r1', teclas: ['T', 'O'] },
 ];
 const NOME = Object.fromEntries(ESCOLHAS.map((e) => [e.id, e.nome]));
+
+// O que cada um já fez nos duelos da rodada: fato, não palpite, para ler o outro.
+const usou = (u) => { const l = ESCOLHAS.filter((e) => u?.[e.id]); return l.length ? <small>Já usou: {l.map((e) => `${e.nome} ${u[e.id]}`).join(', ')}</small> : null; };
+// A regra dita na hora em que ela decidiu, para aprender jogando.
+function porque(d) {
+  if (d.igual) return d.ponto === null ? 'Escolhas iguais, forças iguais' : 'Escolhas iguais: vence quem tem mais giro e fôlego';
+  if (d.ponto === null) return null;
+  const e = ESCOLHAS.find((x) => x.id === d.fez[d.ponto]);
+  return VENCE[e.id] === d.fez[1 - d.ponto] ? `${e.nome} ${e.vence}` : 'Quem não escolhe perde a troca';
+}
 
 // Duas marcas que acendem: o zero em número parecia a letra O (O-69).
 const Pontos = ({ n }) => <span className="duelo-pontos" role="img" aria-label={`${n} de 2`}>{[0, 1].map((k) => <i key={k} data-cheia={n > k} />)}</span>;
@@ -25,7 +36,7 @@ export function DueloPainel({ d, personagens, sozinho, aparelhos }) {
         <p role="status">
           <b>{personagens[perde].nome}</b>
           {d.defendeu === true ? 'Defendeu a queda!' : d.defendeu === false ? 'Cedo demais' : (
-            <><ControlHint pad={aparelhos?.[perde] === 'controle' || !sozinho ? 'circle' : null} tecla={ESCOLHAS[1].teclas[perde]}>{agora ? 'Defenda agora!' : 'Defenda no mergulho'}</ControlHint></>
+            sozinho && perde === 1 ? 'Está caindo' : <ControlHint pad={aparelhos?.[perde] === 'controle' ? 'circle' : null} tecla={aparelhos?.[perde] === 'controle' ? null : ESCOLHAS[1].teclas[perde]}>{agora ? 'Defenda agora!' : 'Espere o mergulho para defender'}</ControlHint>
           )}
         </p>
       </section>
@@ -43,19 +54,21 @@ export function DueloPainel({ d, personagens, sozinho, aparelhos }) {
         <p className="duelo-fez" role="status">
           {[0, 1].map((i) => <span key={i} data-p={i + 1} data-ganhou={d.ponto === i}>{NOME[d.fez[i]]}{d.igual && d.ponto === i ? <small>mais força</small> : null}</span>)}
           {d.ponto === null ? <em>Empate!</em> : null}
+          <strong>{porque(d)}</strong>
         </p>
       ) : (
         <>
+          <p className="duelo-pergunta">{d.tudo ? 'A última escolha decide' : 'Aperte um botão. O que o outro vai fazer?'}</p>
           <ul>
             {ESCOLHAS.map((e) => (
               <li key={e.id}>
-                <ControlHint pad={aparelhos?.[0] === 'controle' || !sozinho ? e.pad : null} tecla={sozinho ? e.teclas[0] : e.teclas.join(' / ')}>{e.nome}</ControlHint>
+                <ControlHint {...dicaDe(aparelhos, sozinho, e.pad, e.teclas)}>{e.nome}</ControlHint>
                 <small>{e.vence}</small>
               </li>
             ))}
           </ul>
           <span className="duelo-tempo" style={{ '--v': d.resta }} />
-          <p className="duelo-prontos">{[0, 1].map((i) => <span key={i} data-p={i + 1} data-pronto={d.prontos[i]}>{d.prontos[i] ? 'Escolheu' : 'Escolha!'}</span>)}</p>
+          <p className="duelo-prontos">{[0, 1].map((i) => <span key={i} data-p={i + 1} data-pronto={d.prontos[i]}>{d.prontos[i] ? 'Escolheu' : sozinho && i ? 'Pensando' : 'Escolha!'}{usou(d.usou?.[i])}</span>)}</p>
         </>
       )}
     </section>

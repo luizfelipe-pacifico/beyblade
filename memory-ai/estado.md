@@ -4,6 +4,7 @@ Atualizado em 2026-12-27. Reescreva a cada tarefa; o histórico fica no git.
 
 ## Pronto
 
+- **27/12, noite** (D-265): depois do primeiro teste do usuário com o DualShock 4: ritmo ajustável, segurar ✕ ataca, freio assistido, duelo com tempo e explicação, dicas do aparelho em uso. Falta: a opinião do usuário e um tutorial jogável curto (pedido pelas duas IAs). O banco de desenvolvimento recusa a senha do `.env` e nada está sendo gravado
 - **27/12, noite** (D-264): a ponta muda no modelo 3D de dez beys, com animação e o quadro de baixo (`docs/personagens-3d/BEYS_3D.md`, "Peças que se mexem"). Falta: ver as trocas em vídeo do brinquedo e jogar com dois DualShock 4.
 - **27/12, noite** (D-263): Estádio Ayers Rock, com relevo no prato (`piso()` e `alturaDaRocha`). Ver o episódio antes de confiar na ficha.
 - **27/12, noite** (D-261, D-262): bey firmada responde ao golpe que prende, Coliseu do Enrique com paredão (Gemini 7,5) e a câmera da vitória de volta (era `NaN` em toda arena). Reproduza o fim da partida depois de mexer em `batalha-3d.js`: ninguém via a tela quebrada porque as lutas gravadas paravam antes.

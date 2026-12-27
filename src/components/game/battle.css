@@ -366,6 +366,11 @@ body:has(.anuncio-da-luta) .hud-aviso { top: calc(17vh + 5.6rem); } /* dois avis
 .duelo ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
 .duelo li { display: grid; justify-items: center; font-weight: 800; }
 .duelo small { font-size: 0.85rem; font-weight: 600; opacity: 0.85; }
+.duelo-pergunta { font-size: 1.15rem; font-weight: 800; }
+.duelo ul small { font-size: 1rem; }
+.duelo-prontos small { display: block; }
+.duelo-fez strong { grid-column: 1 / -1; font-size: 1.05rem; text-transform: none; color: #fff; }
+.duelo-fez em { bottom: auto; }
 .duelo-ceu { bottom: 5.5vh; min-width: 0; border-top-color: #cfd8ff; }
 .duelo-ceu p { display: flex; align-items: center; gap: 0.9rem; font-size: 1.2rem; font-weight: 800; }
 .duelo-ceu b { text-transform: uppercase; }

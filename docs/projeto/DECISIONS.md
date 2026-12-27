@@ -15,6 +15,19 @@ Formato:
 
 ---
 
+## D-265: jogo mais fácil de controlar e de entender
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário depois de jogar com o DualShock 4: "achei o jogo rápido e difícil de controlar e não muito intuitivo", "a luta das feras, o que deve escolher? foi rápido demais", "aparece G, o que é G no controle?", "segurar X devia fazer a bey atacar"). Substitui o tempo de escolha da D-204 e da D-223
+- Contexto: a dica olhava a configuração ("Automático") e não o aparelho na mão. O duelo dava 0,95 s para escolher. A bey levava 0,33 s (mediana) para obedecer ao direcional, e obedecia só 35% por até 4 s depois de uma pancada. ChatGPT e Gemini foram consultados: os dois pediram freio assistido, duelo de 3 s ou mais e toque curto separado do botão segurado.
+- Decisão:
+  - **Dicas** só com o botão do último aparelho usado, por jogador.
+  - **Segurar ✕** persegue a rival e investe sozinho quando a carga enche, e repete. Toque curto continua a investida rápida, e soltar no instante certo continua o golpe perfeito. O fôlego e o golpe manjado limitam a repetição.
+  - **Freio assistido:** apontar para outro lado freia e vira a bey (mediana de 0,13 s), e guiar depois de uma pancada a recupera três vezes mais depressa.
+  - **Duelo:** 6 s na primeira escolha da partida, 3,5 s nas outras e 4 s na que decide; se os dois escolheram, não espera. O painel diz o que cada botão vence, o que cada um já usou e por que a troca foi ganha.
+  - **Ritmo da luta** em Configurações: Calmo (65%), Normal (80%, padrão) e Rápido (100%, o de antes). Não muda contagem, duelo nem cenas.
+  - A ajuda é só de quem joga, nunca da CPU, e desliga em Configurações ("Ajuda no controle").
+- Consequências: `src/sim/assistencia.js`, `emUso` e `dicaDe` em `src/input/devices.js`, `RITMOS` em `src/game/ajustes.js`. Bug corrigido junto: jogada para a borda com ✕ apertado, a bey soltava uma investida sem carga e gastava fôlego.
+
 ## D-264: a ponta muda no modelo 3D, com animação
 - Data: 2026-12-27
 - Status: Aceita (pedido do usuário: "agora faça a ponta mudar no modelo 3D", "quero tudo visual e funcionando, crie animação para a mudança de ponta também"). Completa a D-254

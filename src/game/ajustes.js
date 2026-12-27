@@ -1,8 +1,10 @@
 // Configurações do jogo (D-144): valem na hora, sem reiniciar, e ficam guardadas neste computador.
-export const PADRAO = Object.freeze({ musica: 10, efeitos: 10, tremor: true, cinema: true, vibracao: true, dicas: true });
+export const PADRAO = Object.freeze({ musica: 10, efeitos: 10, tremor: true, cinema: true, vibracao: true, dicas: true, ritmo: 'normal', ajuda: true });
+// Velocidade da luta (D-265). Só a batalha: contagem, duelo das feras e cenas têm o tempo delas.
+export const RITMOS = { calmo: 0.65, normal: 0.8, rapido: 1 };
 const CHAVE = 'beyblade:ajustes';
 const FAIXA = (v) => Number.isInteger(v) && v >= 0 && v <= 10;
-const VALE = { musica: FAIXA, efeitos: FAIXA };
+const VALE = { musica: FAIXA, efeitos: FAIXA, ritmo: (v) => Object.hasOwn(RITMOS, v ?? '') };
 
 // Só entra o que existe e tem valor válido: um arquivo estragado volta ao padrão, campo por campo.
 export const limpar = (cru) => Object.fromEntries(Object.entries(PADRAO).map(([k, v]) => {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { mudarAjustes, PADRAO } from '@/game/ajustes';
+import { mudarAjustes, PADRAO, RITMOS } from '@/game/ajustes';
 import { useAjustes } from '@/hooks/use-ajustes';
 import { APARELHOS, gravarAparelhos, lerAparelhos } from '@/input/devices';
 import { MenuLista } from './menu-lista';
@@ -32,6 +32,8 @@ export function Configuracoes({ onVoltar, onStart, onAparelhos }) {
     aparelho(0),
     aparelho(1),
     chave('vibracao', 'Controles', 'Vibração', 'O DualShock 4 vibra nos choques e nos golpes'),
+    { id: 'ritmo', grupo: 'Jogo', rotulo: 'Ritmo da luta', dica: 'Calmo dá mais tempo para ler o outro; Rápido é para quem já domina', valor: { calmo: 'Calmo', normal: 'Normal', rapido: 'Rápido' }[a.ritmo], onLado: (p) => mudarAjustes({ ritmo: girar(Object.keys(RITMOS), a.ritmo, p) }) },
+    chave('ajuda', 'Jogo', 'Ajuda no controle', 'Segurar o ataque persegue e investe sozinho, e a bey freia quando você muda de lado'),
     chave('dicas', 'Jogo', 'Comandos na tela', 'Mostra os botões principais embaixo, durante a luta'),
     { id: 'padrao', grupo: 'Jogo', rotulo: 'Restaurar o padrão', dica: 'Volta volume, vídeo, vibração e comandos na tela. Não mexe nos aparelhos', onEscolher: () => mudarAjustes(PADRAO) },
     { id: 'voltar', grupo: 'Jogo', rotulo: 'Voltar', onEscolher: onVoltar },

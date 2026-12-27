@@ -156,6 +156,8 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ✅ Modos: **1 vs 1 local**, **1 vs CPU**, **Arcade** (7 lutas até o Brooklyn, com continues), **Treino**
 - 🔄 IA da CPU que raciocina, com nível e CPU × CPU por comando (D-051); falta o perfil de cada personagem
 - ⬜ Histórico e ranking (jogadores, beys, tipos de finalização)
+- ✅ Ritmo da luta, ajuda no controle, duelo explicado e dicas do aparelho em uso (D-265)
+- ⬜ Tutorial jogável de 60 a 90 s: uma mecânica por vez (sugerido na D-265)
 - ⬜ Configurações: volume, presets de qualidade gráfica (Alta/Média/Baixa/Automático), tela cheia
 - ⬜ Pausa, desconexão de controle no meio da partida e reconexão (com opção de continuar pelo teclado)
 - ⬜ Valores da física calibrados com a ROM do GBA (D-007, [`REVERSE_ENGINEERING.md`](../referencias/REVERSE_ENGINEERING.md))

@@ -33,3 +33,17 @@ test('the choice is saved, and a broken value becomes automatic', () => {
   assert.deepEqual(lerAparelhos(guarda), ['auto', 'auto']);
   assert.deepEqual(['auto', 'teclado', 'controle'].map(proximoAparelho), ['teclado', 'controle', 'auto']);
 });
+
+const parado = { move: { x: 0, y: 0 }, held: {} };
+const mexeu = { move: { x: 1, y: 0 }, held: {} };
+test('the hints follow the device in use: with a DualShock 4 no keyboard letter shows up (D-265)', async () => {
+  const { dicaDe, emUso } = await import('../src/input/devices.js');
+  assert.equal(emUso('teclado', parado, [parado], false), 'controle', 'ligado, já vale');
+  assert.equal(emUso('controle', parado, [parado], true), 'controle');
+  assert.equal(emUso('controle', parado, [mexeu], true), 'teclado', 'quem mexe por último manda');
+  assert.equal(emUso('teclado', mexeu, [parado], true), 'controle');
+  assert.equal(emUso('controle', null, [parado], true), 'teclado');
+  assert.deepEqual(dicaDe(['controle', 'teclado'], true, 'circle', ['G', 'L']), { pad: 'circle', tecla: null });
+  assert.deepEqual(dicaDe(['controle', 'teclado'], false, 'circle', ['G', 'L']), { pad: 'circle', tecla: 'L' });
+  assert.deepEqual(dicaDe(['teclado', 'teclado'], false, 'circle', ['G', 'L']), { pad: null, tecla: 'G / L' });
+});

@@ -56,11 +56,12 @@ export function PadGlyph({ name, size = 28, className }) {
 }
 
 // Dica de comando: o glifo do controle e/ou a tecla, mais o que acontece. Sempre os dois juntos
-// quando o jogador pode estar em qualquer um dos dispositivos (D-015).
+// quando o jogador pode estar em qualquer um dos dispositivos (D-015); na luta, só o que está em uso (D-265).
+// `pad` pode ser uma lista: botões apertados juntos.
 export function ControlHint({ pad, tecla, children, className }) {
   return (
     <span className={cn('inline-flex items-center gap-2 text-base font-semibold', className)}>
-      {pad ? <PadGlyph name={pad} size={26} /> : null}
+      {[pad].flat().filter(Boolean).map((nome, k) => <span key={nome} className="inline-flex items-center gap-1">{k && !(nome in SETA) ? '+' : null}<PadGlyph name={nome} size={26} /></span>)}
       {tecla ? <Kbd className="h-7 min-w-7 whitespace-nowrap px-2 text-sm">{tecla}</Kbd> : null}
       <span>{children}</span>
     </span>

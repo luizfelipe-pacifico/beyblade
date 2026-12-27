@@ -1,7 +1,7 @@
 'use client';
 
 import { ajustes } from '../game/ajustes.js';
-import { distribuirControles, lerAparelhos, usaTeclado } from './devices.js';
+import { distribuirControles, emUso, lerAparelhos, usaTeclado } from './devices.js';
 import { ACTIONS, DEFAULT_DEADZONE, KEYBOARD, makeFrame, readKeys, readPad } from './frame.js';
 
 const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space']);
@@ -19,7 +19,8 @@ export class InputManager {
     this.keys = new Set();
     this.tocadas = new Set(); // apertadas desde a última leitura: um toque mais curto que um quadro também vale
     this.prev = [{}, {}];
-    this.devices = ['teclado', 'teclado'];
+    this.devices = ['teclado', 'teclado']; // o último que cada um usou: é o que as dicas da tela mostram (D-265)
+    this.ligado = [false, false];
     this.onKeyDown = (e) => {
       if (isTyping(e.target)) return;
       if (SCROLL_KEYS.has(e.code)) e.preventDefault();
@@ -48,9 +49,11 @@ export class InputManager {
     return [0, 1].map((slot) => {
       const porta = this.portas[slot];
       const pad = porta === null ? null : readPad(pads[porta], this.deadzone);
-      this.devices[slot] = pad ? 'controle' : 'teclado';
       const teclas = usaTeclado(this.aparelhos[slot], porta) ? KEYBOARD.filter((_, k) => k === slot || (this.sozinho && slot === 0)) : [];
-      const frame = makeFrame([pad, ...teclas.map((mapa) => readKeys(teclasAgora, mapa))], this.prev[slot]);
+      const lidas = teclas.map((mapa) => readKeys(teclasAgora, mapa));
+      this.devices[slot] = emUso(this.devices[slot], pad, lidas, this.ligado[slot]);
+      this.ligado[slot] = Boolean(pad);
+      const frame = makeFrame([pad, ...lidas], this.prev[slot]);
       for (const a of this.presas?.[slot] ?? []) {
         if (frame.held[a]) frame.held[a] = frame.pressed[a] = false;
         else this.presas[slot].delete(a);

@@ -36,7 +36,7 @@ Segue os comandos do jogo de GBA, confirmados nos textos de dica da ROM ([D-024]
 | Ação | DualShock 4 | Equivalente no GBA |
 | --- | --- | --- |
 | Mover | Analógico esquerdo e D-pad | Direcional |
-| `attack` (segurar carrega) | ✕ | A |
+| `attack`: toque é a investida rápida; segurar persegue e investe com a carga cheia; soltar no instante em que ela enche é o golpe perfeito (D-265) | ✕ | A |
 | `defend` (segurar carrega) | ○ | B |
 | `jump` | L1 (toque) | L |
 | `dodge` | R1 (toque) | R |
@@ -70,6 +70,14 @@ Cada jogador escolhe em **Configurações**, no menu principal ou na pausa. A es
 Contra a CPU, o P1 pode usar os dois lados do teclado: WASD com F/G/R/T ou setas com K/L/I/O.
 
 **Direção na batalha 3D:** "para cima" é sempre para longe da câmera. Contra a CPU a câmera gira com a luta, então o comando é convertido por `comandoNaArena` antes de chegar à simulação.
+
+## Ajuda no controle (D-265)
+
+`src/sim/assistencia.js` ajusta o comando de quem joga (`assistido: true`, posto pela tela) antes da simulação. A CPU não usa. Desliga em Configurações → Ajuda no controle.
+
+- Segurar ataque: depois de 0,14 s a bey vai atrás da outra se o direcional estiver solto, e investe quando a carga enche, com fôlego e a menos de 0,7 raio.
+- Freio: apontar para outro lado tira velocidade e vira a bey. Mediana para obedecer: 0,33 s sem, 0,13 s com.
+- As dicas da luta seguem o último aparelho usado (`emUso` e `dicaDe` em `src/input/devices.js`): nunca use a configuração (`auto`) para escolher o que mostrar.
 
 ## Teclado
 

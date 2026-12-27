@@ -16,6 +16,7 @@ import { passosFeitos } from '@/sim/comandos';
 import { Girando } from './carregando';
 import { DueloPainel } from './duelo-painel';
 import { Sequencia } from './lista-golpes';
+import { dicaDe } from '@/input/devices';
 import { ControlHint } from './pad-glyph';
 import { IconeGiro, IconeTipo, NOME_DO_TIPO } from './tipo-bey';
 
@@ -38,12 +39,12 @@ export function PainelDaBatalha({ personagens, hud, modo, etapa, aparelhos, sozi
         {modo === 'arcade' ? <span className="text-sm font-extrabold">Luta {etapa + 1}</span> : null}
       </div>
       {personagens.map((p, i) => <Fera key={i} i={i} p={p} b={hud?.beys[i]} semFera={hud?.feras === false} humano={i === 0 || !sozinho} aparelho={aparelhos?.[i]} />)}
-      {lancando?.etapa === 'escolha' ? <Escolha l={lancando} personagens={personagens} sozinho={sozinho} /> : null}
-      {hud?.phase === 'battle' ? personagens.map((p, i) => (i && sozinho ? null : <Folha key={i} i={i} p={p} b={hud.beys[i]} teclado={aparelhos?.[i] !== 'controle' && !comControle(i)} fixo={fixo?.slot === i ? fixo.nome : null} />)) : null}
+      {lancando?.etapa === 'escolha' ? <Escolha l={lancando} personagens={personagens} sozinho={sozinho} aparelhos={aparelhos} /> : null}
+      {hud?.phase === 'battle' ? personagens.map((p, i) => (i && sozinho ? null : <Folha key={i} i={i} p={p} b={hud.beys[i]} teclado={aparelhos?.[i] !== 'controle'} fixo={fixo?.slot === i ? fixo.nome : null} />)) : null}
       <DueloPainel d={hud?.duelo} personagens={personagens} sozinho={sozinho} aparelhos={aparelhos} />
       {treino ? <DadosDoTreino {...treino} aberta={hud?.beys[1].aberta ?? 0} d={hud?.treinando} /> : null}
       {combo ? <p key={combo.id} className="combo" data-p={combo.slot + 1} role="status">{combo.n}<small>golpes no combo</small></p> : null}
-      {hud?.phase === 'battle' && dicas ? <Comandos aparelho={sozinho ? aparelhos?.[0] : null} sozinho={sozinho} /> : null}
+      {hud?.phase === 'battle' && dicas ? <Comandos aparelhos={aparelhos} sozinho={sozinho} /> : null}
     </div>
   );
 }
@@ -68,7 +69,6 @@ function DadosDoTreino({ boneco, gravando, mostrar, d, aberta }) {
   );
 }
 
-const comControle = (i) => Boolean(globalThis.navigator?.getGamepads?.()[i]);
 const MOTIVOS = { fera: 'Chame a fera antes', usado: 'Já usado nesta fera', barra: 'Falta barra da fera', exposta: 'Sem guarda', ocupada: 'Em golpe', espera: 'Esperando' };
 
 // Com L2 segurado, os golpes da bey aparecem e a sequência acende conforme é feita (D-143). O golpe fixado na lista de
@@ -175,7 +175,7 @@ function Fera({ i, p, b, humano, aparelho, semFera }) {
       <span className="hud-fera-texto">
         {tecnica ? <span className="hud-tecnica"><b>{tecnica.nome}</b>{tecnica.como}</span> : null}
         <b>{texto}</b>
-        {humano && pronto ? <ControlHint pad={null} tecla={aparelho === 'controle' ? 'L1 + R1' : i ? 'I + O' : 'R + T'} /> : null}
+        {humano && pronto ? <ControlHint pad={aparelho === 'controle' ? ['l1', 'r1'] : null} tecla={aparelho === 'controle' ? null : i ? 'I + O' : 'R + T'} /> : null}
       </span>
     </div>
   );
@@ -194,7 +194,8 @@ const OPCOES = [
 ];
 
 // Antes da contagem: o ângulo e, na bey que troca na mão, a ponta (D-254). A força é sempre a máxima.
-function Escolha({ l, personagens, sozinho }) {
+function Escolha({ l, personagens, sozinho, aparelhos }) {
+  const dica = (pad, teclas) => dicaDe(aparelhos, sozinho, pad, teclas);
   return (
     <div className="hud-escolha">
       <p className="cartela text-3xl uppercase">Como vai lançar?</p>
@@ -228,29 +229,28 @@ function Escolha({ l, personagens, sozinho }) {
         })}
       </div>
       <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
-        <ControlHint tecla={sozinho ? 'A D ou setas' : 'A D / setas'}>Escolher</ControlHint>
-        {personagens.some((p, i) => !(sozinho && i === 1) && opcoesDe(p.beySlug).length) ? <ControlHint tecla={sozinho ? 'W S ou setas' : 'W S / setas'}>Trocar a ponta</ControlHint> : null}
-        <ControlHint pad="cross" tecla="F / K">Lançar</ControlHint>
+        <ControlHint {...dica(['esq', 'dir'], ['A D', '← →'])}>Escolher</ControlHint>
+        {personagens.some((p, i) => !(sozinho && i === 1) && opcoesDe(p.beySlug).length) ? <ControlHint {...dica(['cima', 'baixo'], ['W S', '↑ ↓'])}>Trocar a ponta</ControlHint> : null}
+        <ControlHint {...dica('cross', ['F', 'K'])}>Lançar</ControlHint>
         <span className="tabular-nums text-base font-semibold text-texto-2">Lança sozinho em {l.restante} s</span>
       </div>
     </div>
   );
 }
 
-// Comandos sempre à vista (D-024). Sozinho, só os de quem está jogando; em dupla, as teclas dos dois.
-function Comandos({ aparelho, sozinho }) {
-  const pad = aparelho === 'controle' || comControle(0) || comControle(1);
-  const teclado = !sozinho || !pad || aparelho === 'teclado';
-  const so = (botao, tecla) => ({ pad: pad && aparelho !== 'teclado' ? botao : null, tecla: teclado ? (sozinho ? tecla.split(' / ')[0] : tecla) : null });
+// Comandos sempre à vista (D-024), só com os botões do aparelho em uso (D-265).
+function Comandos({ aparelhos, sozinho }) {
+  const { ajuda } = useAjustes();
+  const dica = (pad, ...teclas) => dicaDe(aparelhos, sozinho, pad, teclas);
   return (
     <div className="hud-comandos">
-      <ControlHint {...so('cross', 'F / K')}>Ataque</ControlHint>
-      <ControlHint {...so('circle', 'G / L')}>Defesa</ControlHint>
-      <ControlHint {...so('l1', 'R / I')}>Pulo</ControlHint>
-      <ControlHint {...so('r1', 'T / O')}>Esquiva</ControlHint>
-      <ControlHint {...so('r2', 'V / U')}>Segure: acelera</ControlHint>
-      <ControlHint {...so('l2', 'Espaço / J')}>Segure: golpes</ControlHint>
-      <ControlHint {...so('options', 'Esc / P')}>Pausa</ControlHint>
+      <ControlHint {...dica('cross', 'F', 'K')}>{ajuda ? 'Segure: ataca' : 'Ataque'}</ControlHint>
+      <ControlHint {...dica('circle', 'G', 'L')}>Defesa</ControlHint>
+      <ControlHint {...dica('l1', 'R', 'I')}>Pulo</ControlHint>
+      <ControlHint {...dica('r1', 'T', 'O')}>Esquiva</ControlHint>
+      <ControlHint {...dica('r2', 'V', 'U')}>Segure: acelera</ControlHint>
+      <ControlHint {...dica('l2', 'Espaço', 'J')}>Segure: golpes</ControlHint>
+      <ControlHint {...dica('options', 'Esc', 'P')}>Pausa</ControlHint>
     </div>
   );
 }

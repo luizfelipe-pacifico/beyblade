@@ -39,3 +39,18 @@ export function distribuirControles(escolha, ligados) {
 
 // O teclado vale para quem não escolheu o controle, ou escolheu e está sem ele.
 export const usaTeclado = (aparelho, porta) => valido(aparelho) !== 'controle' || porta === null;
+
+// O aparelho das dicas na tela (D-265): o último que mexeu. Controle recém-ligado já conta; sem controle, é o teclado.
+const mexeu = (f) => Boolean(f) && (Math.hypot(f.move.x, f.move.y) > 0.3 || Object.values(f.held).some(Boolean));
+export function emUso(antes, pad, teclas, jaLigado) {
+  if (!pad) return 'teclado';
+  if (!jaLigado || mexeu(pad)) return 'controle';
+  return teclas.some(mexeu) ? 'teclado' : antes;
+}
+
+// O que a dica mostra: só o botão ou a tecla de quem joga. `teclas` é [do P1, do P2]; sozinho, só conta o P1.
+export function dicaDe(aparelhos, sozinho, pad, teclas) {
+  const quem = sozinho ? [0] : [0, 1];
+  const tecla = quem.filter((i) => aparelhos?.[i] !== 'controle').map((i) => teclas[i]).join(' / ');
+  return { pad: quem.some((i) => aparelhos?.[i] === 'controle') ? pad : null, tecla: tecla || null };
+}

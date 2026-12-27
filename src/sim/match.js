@@ -66,6 +66,7 @@ import { habitosNovos } from './habitos.js';
 import { extrasNovos, naRocha, passoDosExtras, ricochete, soltarNoChoque } from './extras.js';
 import { empurraoNaAncora, erguer } from './firmeza.js';
 import { aFavor, forcaDoPadrao, padraoNovo, seguirPadrao } from './padrao.js';
+import { ajudar } from './assistencia.js';
 import { danoDoEmbalo, embaloNovo, excesso, gastarEmbalo, seguirTracado, velocidadeDoEmbalo } from './embalo.js';
 import { armarInvestida, armarPisao, erguerGuarda, estrategiaNova, gastarFolego, naReta, passarEstrategia, resolverChoque, resolverPisao, semLeitor } from './estrategia.js';
 
@@ -282,6 +283,7 @@ export function stepMatch(state, inputs = [NEUTRAL_INPUT, NEUTRAL_INPUT]) {
         aplicarPartida(state, giro);
         break;
       }
+      inputs = ajudar(state, inputs); // segurar ataca e o direcional freia, só para quem joga (D-265)
       passoDosMecanismos(state, choques);
       handleCommands(state, inputs);
       passoDaPostura(state, inputs);
@@ -423,6 +425,8 @@ function handleCommands(state, inputs) {
     const prev = b.btn;
     if (b.volta) h = { ...h, attack: h.attack && h.defend, jump: h.jump && h.dodge }; // ainda se apruma na borda: só defende, esquiva e solta a fera
     if (state.disputaFolga > 0) h = { ...h, attack: false }; // quem ainda batucava no botão não investe sem querer
+    // O jogo tirou o ataque, não o dedo: sem isto saía uma investida sem carga, que gastava o fôlego (D-265).
+    if (prev.attack && !h.attack && inp.held.attack && !inp.held.tecnica) { prev.attack = false; b.attackCharge = 0; b.perfectWindow = 0; }
 
     // L1 + R1 juntos: com a barra cheia, a fera bit sai; de novo, com ela fora, é o ataque especial (D-136).
     // Tocar só um deles: pulo ou esquiva.

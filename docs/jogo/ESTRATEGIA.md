@@ -30,7 +30,7 @@ Quem perde a leitura fica **com a guarda aberta** (anéis amarelos, a bey cambal
 
 ## Duelo das feras e modo supremo (D-204, D-205)
 
-Com as duas feras em campo há mais de 5 s, um choque forte pode prendê-las num duelo, melhor de três, de no máximo 6,5 s. Quem não escolhe joga com o jeito do tipo e perde quase todo empate.
+Com as duas feras em campo há mais de 5 s, um choque forte pode prendê-las num duelo, melhor de três. Cada escolha tem até 3,5 s (6 s na primeira da partida, 4 s na que decide) e acaba antes se os dois já escolheram (D-265). Quem não escolhe joga com o jeito do tipo e perde quase todo empate.
 
 | Escolha | Botão | Vence | Jeito de |
 | --- | --- | --- | --- |

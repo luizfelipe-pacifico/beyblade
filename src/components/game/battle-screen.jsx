@@ -37,7 +37,7 @@ import { Comentario } from './comentario';
 import { Vinil } from './vinil';
 import { criarIntensidade } from '@/audio/intensidade';
 import { somDaBatida } from '@/audio/batida';
-import { ajustes, aoMudarAjustes, efeitos } from '@/game/ajustes';
+import { RITMOS, ajustes, aoMudarAjustes, efeitos } from '@/game/ajustes';
 import { impedeArsenal } from '@/sim/arsenal';
 import { golpesDe, impedimento } from '@/sim/golpes';
 import { vidroQuebrando } from '@/audio/sfx';
@@ -105,7 +105,7 @@ function hudSnapshot(state) {
       motivos: golpesDe(state, b).map((g) => impedimento(b, g)),
       arsenal: { espera: Math.ceil(b.arsenalEspera), motivo: impedeArsenal(b) },
     })),
-    duelo: state.duelo ? { etapa: state.duelo.etapa, resta: state.duelo.etapa === 'escolhe' ? Math.max(0, 1 - state.duelo.t / tempoDeEscolher(state.duelo)) : 1, tudo: state.duelo.tudo, vence: state.duelo.vence ?? null, t: state.duelo.t, defendeu: state.duelo.defendeu ?? null, placar: [...state.duelo.placar], prontos: state.duelo.escolhas.map(Boolean), fez: state.duelo.fez, ponto: state.duelo.ponto, igual: state.duelo.igual } : null,
+    duelo: state.duelo ? { etapa: state.duelo.etapa, resta: state.duelo.etapa === 'escolhe' ? Math.max(0, 1 - state.duelo.t / tempoDeEscolher(state.duelo)) : 1, tudo: state.duelo.tudo, vence: state.duelo.vence ?? null, t: state.duelo.t, defendeu: state.duelo.defendeu ?? null, placar: [...state.duelo.placar], prontos: state.duelo.escolhas.map(Boolean), usou: state.beys.map((b) => b.duelou ?? null), fez: state.duelo.fez, ponto: state.duelo.ponto, igual: state.duelo.igual } : null,
     lancamento: launchView(state),
     restante: state.phase === 'battle' ? Math.max(0, Math.ceil(state.partida.segundos - state.phaseTicks * DT)) : state.phase === 'launch' ? state.partida.segundos : null,
   };
@@ -174,7 +174,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
   const [fixo, setFixo] = useState(null); // golpe deixado à vista pela lista de golpes
   const [especial, setEspecial] = useState(null); // vídeo do ataque especial na tela
   const encerrarRef = useRef(() => {});
-  const [aparelhos, setAparelhos] = useState(['auto', 'auto']);
+  const [emUso, setEmUso] = useState(['teclado', 'teclado']); // o aparelho que cada um está usando, para as dicas (D-265)
   const inputRef = useRef(null);
   const feraRefs = [useRef(null), useRef(null)];
   const janelaRef = useRef(null); // moldura da janela das beys (D-244)
@@ -283,10 +283,11 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     let congelaAte = 0;
     let guardados = [null, null]; // apertos à espera do próximo tick da simulação
     const ritmo = (now) => (now < congelaAte ? 0.04 : now < lentoAte ? SLOW_RATE : 1);
+    // Ritmo escolhido pelo jogador (D-265): só na luta. O duelo e as cenas já têm o tempo deles; o teste automático, o de sempre.
+    const andamento = () => (state.phase === 'battle' && !state.duelo && !auto ? RITMOS[ajustes().ritmo] : 1);
     const feraTimers = [0, 0];
     const input = new InputManager({ sozinho: p2Maquina });
     inputRef.current = input;
-    setAparelhos(input.aparelhos);
     const montarSons = () => createSounds({
       ...BATALHA,
       ...CORPO_A_CORPO,
@@ -868,6 +869,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       // Input lido uma vez por frame; as bordas (pressed) valem só no primeiro tick do frame.
       const noMenu = pausaRef.current;
       const frames = noMenu ? input.pollMenu() : input.poll();
+      if (!noMenu) setEmUso((a) => (a[0] === input.devices[0] && a[1] === input.devices[1] ? a : [...input.devices]));
       const any = (acao) => frames.some((f) => f.pressed[acao]);
 
       if (cena) {
@@ -891,14 +893,14 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       if (parar()) guardados = [null, null];
       else {
         guardados = frames.map((f, i) => guardar(guardados[i], f));
-        acc += dtReal * ritmo(now);
+        acc += dtReal * ritmo(now) * andamento();
         let primeiro = true;
         while (acc >= DT && !cena) {
           prev = state.beys.map((b) => ({ x: b.x, y: b.y, angle: b.angle }));
           // As bordas (pressed) do controle valem só no primeiro tick do frame; a CPU pensa a cada tick e
           // as bordas dela são sempre dela (tirá-las perdia o aperto do lançamento da CPU).
           const olhando = state.phase === 'battle' ? (renderer.cam?.azimute ?? 0) : 0;
-          const humanos = noMenu ? [NEUTRAL_INPUT, NEUTRAL_INPUT] : guardados.map((g) => { const f = entregar(g, primeiro); return { ...f, move: comandoNaArena(f.move, olhando) }; });
+          const humanos = noMenu ? [NEUTRAL_INPUT, NEUTRAL_INPUT] : guardados.map((g) => { const f = entregar(g, primeiro); return { ...f, move: comandoNaArena(f.move, olhando), assistido: ajustes().ajuda }; });
           let comandos = p2Maquina ? [cpuP1 ? cpuP1.pensar(state) : humanos[0], (cpuP2 ?? boneco)?.pensar(state) ?? NEUTRAL_INPUT] : humanos;
           if (auto && window.__pede) { const { slot, i } = window.__pede; window.__pede = null; const b = state.beys[slot]; Object.assign(b, { arsenalEspera: 0, folego: 1, exposta: 0, golpe: null }); comandos = comandos.map((c, k) => (k === slot ? { ...c, arsenal: i } : c)); } // teste: dispara um poder da fera
           if (treino && treinoRef.current.boneco !== 'cpu') state.disputaEspera = Infinity; // boneco não disputa força: quem treina ganharia sempre
@@ -938,7 +940,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         bateEm = now + 420 + 480 * k;
       }
       // Um quadro que falha não para a luta: sem isto, o próximo nunca era pedido e a tela congelava (O-127).
-      try { renderer.draw({ beys: prev }, state, parado ? 1 : acc / DT, parado ? 0 : dtReal * ritmo(now), dtReal); } catch (erro) {
+      try { renderer.draw({ beys: prev }, state, parado ? 1 : acc / DT, parado ? 0 : dtReal * ritmo(now) * andamento(), dtReal); } catch (erro) {
         if (!falhou) console.error('Um quadro da batalha não foi desenhado', erro);
         falhou = true;
       }
@@ -1002,7 +1004,6 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
   }, [partida, p1, p2, b1, b2, arena, cpu, modo, etapa, cpuNivel, sem3d, troca && !dupla]);
 
   const trocarAparelhos = (novo) => {
-    setAparelhos(novo);
     if (inputRef.current) inputRef.current.aparelhos = novo;
   };
 
@@ -1027,7 +1028,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           )
         : null}
       {marca && !especial && !acabando ? <MarcaNaLente key={marca.id} tipo={marca.tipo} aoSumir={() => setMarca(null)} /> : null}
-      {carregando || escolhendo || acabando ? null : <PainelDaBatalha personagens={personagens} hud={hud} modo={modo} etapa={etapa} aparelhos={aparelhos} sozinho={p2Maquina} fixo={fixo} combo={combo} treino={treino ? { boneco: BONECO[opcoesTreino.boneco].nome, mostrar: opcoesTreino.dados, gravando } : null} />}
+      {carregando || escolhendo || acabando ? null : <PainelDaBatalha personagens={personagens} hud={hud} modo={modo} etapa={etapa} aparelhos={emUso} sozinho={p2Maquina} fixo={fixo} combo={combo} treino={treino ? { boneco: BONECO[opcoesTreino.boneco].nome, mostrar: opcoesTreino.dados, gravando } : null} />}
       <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center">
         {anuncio?.golpe ? <NomeDoGolpe key={anuncio.id} golpe={anuncio.golpe} slot={anuncio.slot} menor={anuncio.menor} de={anuncio.slot === null ? 'Fusão de poderes' : personagens[anuncio.slot].bey} /> : null}
         {anuncio?.faixa ? <FaixaDaRodada key={anuncio.id} titulo={anuncio.faixa} sub={anuncio.sub} tom={anuncio.tom} vencedor={anuncio.vencedor} /> : null}

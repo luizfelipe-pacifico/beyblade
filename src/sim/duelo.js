@@ -6,10 +6,10 @@ import { DT, FERA, PHYSICS as P } from './constants.js';
 import { inclinar } from './eixo.js';
 
 export const DUELO = {
-  impacto: 0.45, tarde: 15, impactoTarde: 0.15, espera: 38, primeira: 5, entra: 0.7, escolhe: 0.95, mostra: 0.95, trocas: 3, // s; a partir de quanto choque, e de quanto em quanto
+  impacto: 0.45, tarde: 15, impactoTarde: 0.15, espera: 38, primeira: 5, entra: 0.9, escolhe: 3.5, aprende: 6, mostra: 1.4, trocas: 3, // s; a partir de quanto choque, e de quanto em quanto; `aprende` é o tempo da primeira escolha da partida (D-265)
   roda: 210, gira: 1.1, junta: 5, // as beys giram uma em volta da outra no meio, longe das patas: mm, rad/s, 1/s
   jeito: 0.3, parado: 0.45, igual: 0.05, // vantagem do tipo no empate; o que perde quem não escolheu; diferença que ainda é empate
-  tudo: 1.4, // em 1 a 1, a troca que decide dá mais tempo para escolher e não empata (D-223)
+  tudo: 4, // em 1 a 1, a troca que decide dá mais tempo para escolher e não empata (D-223)
   medo: 0.02, respira: 2, calma: 3, // giro que as duas perdem por repetir a mesma defesa ou esquiva (O-116); s sem fusão enorme depois do fim (O-115)
   tempo: 18, giro: 0.035, empurra: 1150, sobe: 900, tomba: 0.5, empate: 480, alivio: 0.6,
 };
@@ -123,10 +123,12 @@ export function passoDoDuelo(state, inputs) {
   return true;
 }
 
-export const tempoDeEscolher = (d) => (d.tudo ? DUELO.tudo : DUELO.escolhe);
+export const tempoDeEscolher = (d) => (d.tudo ? DUELO.tudo : d.aprende ? DUELO.aprende : DUELO.escolhe);
 
 function trocar(state, d) {
-  Object.assign(d, { etapa: 'escolhe', t: 0, escolhas: [null, null], antes: [true, true], ponto: null, pegou: false, travou: false, tudo: d.placar[0] === 1 && d.placar[1] === 1 });
+  const aprende = !state.jaDuelou;
+  state.jaDuelou = true;
+  Object.assign(d, { etapa: 'escolhe', aprende, t: 0, escolhas: [null, null], antes: [true, true], ponto: null, pegou: false, travou: false, tudo: d.placar[0] === 1 && d.placar[1] === 1 });
   if (d.tudo) state.events.push({ type: 'dueloTudo' });
 }
 
