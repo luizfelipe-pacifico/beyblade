@@ -14,6 +14,7 @@ import { golpesDe, impedimento } from './golpes.js';
 import { cpuLaunchTilt } from './launch.js';
 
 const R = ARENA_RADIUS;
+const TICKS_DA_CHEIA = Math.ceil(ESTRATEGIA.cargaCheia * 60) + 1; // a carga enche em 1 s
 // Alcances em fração da arena, para a CPU enxergar igual em qualquer tamanho (D-135).
 const ALCANCE = { esquiva: 0.27 * R, fera: 0.49 * R, ameaca: 0.58 * R, investida: 0.73 * R, desiste: 0.93 * R, pune: 0.95 * R, pisa: 0.5 * R };
 // Quando cada forma de golpe vale a pena.
@@ -376,9 +377,19 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
       proximaOlhada = t + n.reacao * (0.7 + 0.6 * rnd());
 
       // O outro se abriu: punir com a rápida, a única que chega a tempo.
+      // Repetida, ela sai manjada (O-82): com tempo de sobra, cai em cima ou segura até a cheia; tudo gasto, quase sempre guarda.
       if (ele.exposta > 0.2 && ele.state === 'active' && dist < ALCANCE.pune && eu.dashCd <= 0 && eu.folego > ESTRATEGIA.custo.rapida && rnd() < 0.4 + 0.6 * n.leitura) {
-        decidir(t, 'punir', `oponente exposto por ${ele.exposta.toFixed(1)} s`);
-        return investida(4);
+        const [usa, vale] = [
+          ['rapida', frescor(eu, 'rapida')],
+          ['pisao', ele.exposta > 0.45 && dist < ALCANCE.pisa && eu.jumpCd <= 0 && eu.folego > ESTRATEGIA.custo.pulo ? 0.95 * frescor(eu, 'pisao') : 0],
+          ['cheia', ele.exposta > 0.8 && eu.folego > ESTRATEGIA.custo.cheia ? 0.9 * frescor(eu, 'cheia') : 0],
+        ].sort((x, y) => y[1] - x[1])[0];
+        if (vale > 0.7 || rnd() < 0.12) {
+          decidir(t, 'punir', `oponente exposto por ${ele.exposta.toFixed(1)} s: ${usa}`);
+          if (usa !== 'pisao') return investida(usa === 'cheia' ? TICKS_DA_CHEIA : 4);
+          plano = [frame({ jump: true }, ate), ...Array.from({ length: 16 }, () => frame({}, ate))];
+          return plano.shift();
+        }
       }
       // Poderes do elemento (D-177, D-182): o que serve para a distância e o momento, sem repetir os últimos.
       if ((!eu.poder || eu.poder.t > 0.8) && t > 3 && nivelNum > 1 && ele.state === 'active' && !eu.cansada && impedeArsenal(eu) === null && rnd() < querPoder(eu, ele, t) * n.ousadia) {
@@ -413,7 +424,7 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
           plano = [frame({ jump: true }, ate), ...Array.from({ length: 16 }, () => frame({}, ate))]; // segura o rumo até cair: é o que monta (D-151)
           return plano.shift();
         }
-        if (ele.attackCharge > ESTRATEGIA.interrompe && dist < ALCANCE.investida && eu.dashCd <= 0) {
+        if (ele.attackCharge > ESTRATEGIA.interrompe && dist < ALCANCE.investida && eu.dashCd <= 0 && rnd() < frescor(eu, 'rapida') ** 2) {
           decidir(t, 'interromper', 'oponente carregando: rápida antes de ele soltar');
           return investida(4);
         }

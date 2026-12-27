@@ -56,8 +56,13 @@ Estão em [`ESTRATEGIA.md`](ESTRATEGIA.md) (`npm run estrategia`); as tabelas ac
 
 ## Pontos de melhoria conhecidos
 
-- Quase não usa o pisão contra outra CPU: a guarda dela dura pouco.
+- Fora da guarda, o pisão só sai para punir quem se abriu (D-209).
 - O equilíbrio usa a mesma estratégia da defesa; poderia alternar ronda e centro conforme o oponente.
+
+## Punir sem repetir e disputar a zona (D-209)
+
+- Na abertura do outro, escolhe a jogada menos repetida que cabe no tempo: rápida, pisão ou cheia. Com tudo manjado, quase sempre guarda. Interromper também depende de a rápida estar fresca.
+- Zona de choque: as que vivem no centro vão até o círculo e rondam nele; as que correm só entram quando a volta passa perto, para não perder o embalo.
 
 ## Com a fera em campo (D-198, D-201)
 

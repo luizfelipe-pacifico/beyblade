@@ -10,7 +10,7 @@ import { erguer, firmeza } from './firmeza.js';
 // está devagar; pulso: de tempos em tempos; rouba: o dreno vai para o dono; contra: quem bate no dono é lançado.
 export const AMBIENTE = {
   dura: 9,
-  draciel: { nome: 'Mar revolto', faz: 'Draciel presa no centro; o outro fica lento e é puxado para ela', sai: 'Correr em volta e não bater nela de frente', dono: { dmgIn: 0.8, mass: 1.25 }, outro: { speed: 0.7 }, ancora: true, puxa: 1500, vira: 0.8, contra: 1150 },
+  draciel: { nome: 'Mar revolto', faz: 'Draciel presa no centro; o outro fica lento e é puxado para ela', sai: 'Correr em volta e não bater nela de frente', dono: { dmgIn: 0.74, mass: 1.25 }, outro: { speed: 0.7 }, ancora: true, puxa: 1500, vira: 0.8, contra: 1150 },
   dragoon: { nome: 'Olho do tornado', faz: 'Dragoon corre no vento; o outro perde peso e é levado em volta', sai: 'Ficar baixo e de guarda, ou girar a favor do vento', dono: { speed: 1.2, dmgOut: 1.38, dmgIn: 0.78 }, outro: { dmgIn: 1.15 }, dreno: 0.009, roda: 1500, puxa: 500, firme: 0.6, vira: 0.75 },
   dranzer: { nome: 'Chão em brasa', faz: 'Dranzer bate mais forte; quem para queima', sai: 'Não parar de correr', dono: { dmgOut: 1.15, speed: 1.08 }, outro: { dmgIn: 1.1 }, dreno: 0.005, parado: 0.35 },
   driger: { nome: 'Tempestade', faz: 'Driger acelera; raios caem em quem anda devagar', sai: 'Mudar de lugar antes do trovão', dono: { speed: 1.25, dmgOut: 1.18 }, outro: {}, pulso: { cada: 1.5, giro: 0.011, bambo: 0.6, foge: 0.55 } },

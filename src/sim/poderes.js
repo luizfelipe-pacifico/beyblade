@@ -12,7 +12,7 @@ export const PODER = {
   fogo: { cada: 52, dura: 2.4, raio: 44, queima: 1.1, dreno: 0.0042, folego: 0.1, teto: 40 },
   'fogo-negro': { raio: 330, dreno: 0.0013, volta: 0.5, barra: 0.035, espera: 0.8 },
   raio: { espera: 0.7, volta: 0.32, dano: 0.009, empurra: 420 },
-  agua: { raio: 620, puxa: 1500, roda: 420, breca: 0.7, centro: 9, ancora: 2.4, speed: 0.72, dmgOut: 0.88, dmgIn: 1.12, knockIn: 1.1, dreno: 0.0003, contra: 1.12 },
+  agua: { raio: 620, puxa: 1500, roda: 420, breca: 0.7, centro: 9, ancora: 2.4, speed: 0.72, dmgOut: 0.88, dmgIn: 1.12, knockIn: 1.1, dreno: 0.0003, contra: 1.17 },
   terra: { cada: 3.2, vel: 950, empurra: 620, balanca: 0.3, dano: 0.008, faixa: 45 },
   gelo: { desliza: 1.15, folego: 0.02, mu: 0.4, vira: 0.45, dreno: 0.0016 },
   nevasca: { cada: 1.7, vel: 900, raio: 34, vive: 1.5, dano: 0.013, empurra: 240, balanca: 0.14 },
