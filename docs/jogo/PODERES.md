@@ -44,3 +44,23 @@ Pesquisa de 2026-12-26: fichas de `pesquisa-bakuten/feras-bit/`, trechos da Beyb
 ## Defeito achado
 
 A marca de choque era apagada por `passoDosGolpes` antes de os poderes lerem: Driger, Galeon e Black Dranzer ficavam sem poder e ninguém via. Agora eles leem `state.chocou`, e o teste confere as 11.
+
+## Técnica do acelerador (D-156)
+
+Com a fera em campo, segurar R2 (V ou U no teclado) e fazer o gesto dela solta um poder maior. Números em `TECNICAS` (`src/sim/tecnicas-fera.js`). As da Dranzer e da Dragoon são pedido do usuário; as outras são criação nossa a partir do elemento de cada fera.
+
+| Fera | Gesto | Efeito | Resposta |
+| --- | --- | --- | --- |
+| Dranzer | Parada, R2 | Sobe num tornado de fogo; o direcional mira; soltar R2 ou atacar cai em cima | Sair da marca, esquivar ou defender; se ela errar, fica aberta 1,1 s |
+| Dragoon | R2 em círculo fechado | Furacão que puxa, levanta e joga do alto | Fugir de perto, esquivar ou defender (o escudo não deixa levantar) |
+| Black Dranzer | Parada, R2 | Explosão que rouba giro e barra | Ficar longe enquanto ela carrega |
+| Zeus | Parado, R2 | Vórtice que prende e tira giro e fôlego | Esquivar e correr para fora |
+| Draciel | Parada, R2 | Maré que joga para longe | Esquivar a onda |
+| Gaia Dragoon | Cair de um pulo com R2 | Onda de pedra que lança para cima | Esquivar a onda |
+| Driger | Bater com R2 cheio | Três golpes de raio em seguida | Defender ou esquivar o choque |
+| Galeon | Bater com R2 cheio | Explosão elétrica que arremessa | Idem |
+| Wolborg | Bater com R2 cheio | Congela o oponente por 1,1 s | Idem |
+| Falborg | Bater com R2 cheio | Corte que levanta | Idem |
+| Griffolyon | Bater com R2 cheio | Agarra e joga para o alto | Idem |
+
+**Queda:** custa 0,045 de giro por metro de altura, até 0,045. Quem tem asas ou voa paga 60%, ou 30% com a fera em campo. O pulo simples custa 0,0003. O mergulho da Dranzer não custa.

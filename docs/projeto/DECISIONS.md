@@ -31,6 +31,28 @@ Formato:
 - Decisão: tela cheia para o jogo e as cenas, com barra só quando há o que contar; chip girando para uma parte da tela; esqueleto para cards; busca antecipada na escolha da arena. Nada aparece antes de 0,3 s.
 - Consequências: tela ou espera nova segue [`CARREGAMENTO.md`](../arte/CARREGAMENTO.md). As dicas repetem regras do jogo: mudou a regra, mude a dica.
 
+## D-157: os elementos reagem entre si, com as beys e com o chão
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "a bey passa pelo rastro da Dranzer de fogo, mas não criou buraco no rastro"; "o tornado dele deveria sugar água, assim aconteceria um furacão de água, o fogo do Kai na água apagar. Deve ter essa imersão e conflito entre eles também".
+- Decisão:
+  - a bey que atravessa o fogo **abre um buraco do tamanho dela** no rastro, e o trecho vira névoa por cerca de 1 segundo;
+  - com as duas feras em campo, os poderes **se encontram**: tornado que passa na água vira tromba d'água, água apaga fogo e solta vapor, e assim por diante para cada par de elementos;
+  - poder novo só está pronto quando reage ao que já existe na arena.
+- Consequências: tabela de reações em [`docs/jogo/PODERES.md`](../jogo/PODERES.md).
+
+## D-156: a técnica do acelerador de cada fera, e cair custa giro
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "se a Dragoon rodar muito rápido em círculo muito pequeno, segurando o botão de acelerar, ela cria um furacão em volta dela"; "a queda da beyblade deve gastar giro. O pulo simples deve gastar quase nada. Quanto mais alta a queda, mais giro deve perder"; "brinque com as características da fera bit. Podemos extrapolar em ideias".
+- Decisão:
+  - a **Dragoon** acelerando em círculo fechado vira um furacão que puxa, levanta e joga o oponente do alto;
+  - **cair custa giro pela altura**. O pulo simples é imperceptível, o mergulho da Dranzer não custa nada e quem voa cai melhor;
+  - as outras feras ganham a sua técnica, com gesto próprio, escolha nossa a partir do elemento de cada uma.
+- Consequências: `src/sim/tecnicas-fera.js`; tabela em [`docs/jogo/PODERES.md`](../jogo/PODERES.md).
+
 ## D-155: o traçado é de quem guia, não do lançamento
 
 - Data: 2026-12-26

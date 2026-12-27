@@ -44,7 +44,7 @@ export const PHYSICS = {
   rimOutSpeed: 635 * S,
   firmeNoPrato: 0.4, // com o giro acima de 85%, sair do prato pede mais velocidade
   fracaNoPrato: 0.45, // e, abaixo de 50%, cada vez menos
-  hitDamage: 0.0000056 / S, // o choque comum só desgasta; quem decide é a punição (D-142)
+  hitDamage: 0.0000045 / S, // o choque comum só desgasta; quem decide é a punição (D-142)
   // Atrito de contato entre as beys (por choque, além da força do impacto).
   contactDamage: 0.00005,
   // Raspão (D-048): encostar sem bater também tira giro, empurra pelo giro e solta faísca.
@@ -159,6 +159,7 @@ export const EMBALO = {
   semComando: 1 / 3, // até onde sobe sem o jogador guiar
   maximo: 2, // acima de 1 é excesso: não bate mais forte e joga para fora
   centrifuga: 0.9, // aceleração para fora com excesso cheio, em v²/r
+  desce: 2, // apontando para o fundo, sem embalo: é o que deixa entrar em flor com qualquer lançamento (D-155)
   mergulho: 2.5, // com embalo cheio e o direcional para o fundo, quanto a mais a bey vira
   escapa: 0.6, // parte da velocidade em volta que, com excesso cheio, vira saída ao passar por um bolso da parede
   velMin: 250, // mm/s: parada no fundo não conta
@@ -255,8 +256,12 @@ export const BANK = {
   segura: 0.8, // freio, em frações de g, para quem passaria do limite
   halfLife: 7, // segundos até o efeito cair pela metade
   // Ponta fina ou bola inclinada não abre pétalas: vai e volta pela rampa e chega antes ao centro (banking, D-145).
-  centro: { entra: 0.66, sobe: 0.66, halfLife: 1.5 },
+  centro: { entra: 0.62, sobe: 0.66, halfLife: 1.5 },
   hit: 0.35, // o que sobra dele depois de uma pancada forte
+  guiada: 0.7, // o que a pétala feita pelo jogador liga, com qualquer lançamento (D-155)
+  sai: 1.6, // por segundo, guiando de lado: a flor se desfaz
+  assenta: 0.9, // por segundo: a de defesa ou resistência lançada inclinada perde a corrida até tomar o centro
+  espiral: 0.6, // rad: ponta fina ou bola inclinada entra de lado, descendo em volta do centro
 };
 
 // Golpe pelas costas tira mais giro; de frente tira menos e o dano se divide entre os dois (D-053).
@@ -283,7 +288,7 @@ export const TURBO = {
 
 export const ESTRATEGIA = {
   firmeza: { defense: 0.75 }, // a pesada se recompõe antes de abrir a guarda por muito tempo
-  contragolpe: { defense: 1.18, attack: 1.25 }, // e, quando acerta a leitura, a massa dela pesa: poucas chances, cada uma vale mais
+  contragolpe: { defense: 1.05, attack: 1.3 }, // e, quando acerta a leitura, a massa dela pesa: poucas chances, cada uma vale mais
   custo: { rapida: 0.16, cheia: 0.3, pulo: 0.18, esquiva: 0.16 },
   respira: 0.09, // fôlego por segundo
   respiraMeio: 1.4, // devagar no fundo da tigela
@@ -303,7 +308,7 @@ export const ESTRATEGIA = {
   raspao: 0.26, // da arena
   pisaoAlcance: 0.6,
   abre: { aparo: 1.7, esquiva: 1.6, pisao: 1.7, interrupcao: 1.4, errou: 0.8 },
-  punicao: 0.048, // giro que a pancada na abertura tira, além do choque
+  punicao: 0.043, // giro que a pancada na abertura tira, além do choque
   acertoLimpo: 0.0085, // investida que o outro nem tentou responder
   voltaLimpo: 0.35, // o que quem bateu perde nela
   premioFolego: 0.2,

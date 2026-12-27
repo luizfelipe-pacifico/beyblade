@@ -54,7 +54,7 @@ test('a harder CPU releases at the full-charge flash more often than an easy one
   const perfeitas = (nivel) => {
     let p = 0;
     let total = 0;
-    for (const seed of [1, 2, 3, 4]) {
+    for (let seed = 1; seed <= 12; seed++) { // com 4 partidas, a conta balançava mais do que a diferença entre os níveis
       const { eventos } = cpuXcpu({ seed, niveis: [nivel, nivel], ticks: 60 * 150 });
       for (const e of eventos) if (e.type === 'attack' && e.charge >= ESTRATEGIA.cargaCheia) { // a rápida nunca chega ao estalo (D-142)
         total++;
@@ -63,7 +63,7 @@ test('a harder CPU releases at the full-charge flash more often than an easy one
     }
     return p / Math.max(1, total);
   };
-  assert.ok(perfeitas(5) > perfeitas(1) + 0.1, `nível 5 ${perfeitas(5).toFixed(2)} × nível 1 ${perfeitas(1).toFixed(2)}`);
+  assert.ok(perfeitas(5) > 1.6 * perfeitas(1), `nível 5 ${perfeitas(5).toFixed(2)} × nível 1 ${perfeitas(1).toFixed(2)}`);
 });
 
 test('a CPU raises the shield against an incoming charged rush', () => {

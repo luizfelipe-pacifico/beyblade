@@ -27,7 +27,7 @@ import { vidroQuebrando } from '@/audio/sfx';
 import { Button } from '@/components/ui/button';
 import { Announcement } from './announcement';
 import { FERAS_3D } from '@/content/feras-3d';
-import { PODERES } from '@/content/poderes';
+import { PODERES, TECNICA_DA_FERA } from '@/content/poderes';
 import { FeraField } from './fera-field';
 import { seguraMais } from '@/game/carregamento';
 import { CarregandoCena, Girando } from './carregando';
@@ -332,6 +332,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           // Pancada forte congela a luta por um instante: o golpe pesa mais.
           if (forca > 0.55 && !reduzMovimento) congelaAte = Math.max(congelaAte, performance.now() + 40 + 50 * forca);
           renderer.spawnSparks(e.x, e.y, e.nx, e.ny, e.impact);
+          renderer.feraBate?.(state, forca, e.x, e.y);
           state.beys.forEach((b, i) => { if (b.guard) renderer.bateuNoEscudo?.(i, i ? -e.nx : e.nx, i ? -e.ny : e.ny); });
           sons.play(e.impact > PHYSICS.strongImpact ? 'choqueForte' : 'choqueLeve', 0.4 + 0.6 * forca);
           vibrar(forca, 60 + 120 * forca);
@@ -403,6 +404,65 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           if (e.type === 'poderSolta') break;
           sons.play('choqueLeve', 0.5);
           input.rumble(e.alvo, 0.5, 0.3, 90);
+          break;
+        case 'costas': // pegou quem corria inclinado (D-151)
+          renderer.golpe?.('upper', e.alvo, 0.5 + 0.5 * e.forca);
+          sons.play('choqueForte', 0.9);
+          input.rumble(e.alvo, 1, 0.7, 260);
+          if (e.forca > 0.3) mostrar('Pelas costas!', `${personagens[e.alvo].bey} corria inclinada e tropeçou`, 900);
+          break;
+        case 'montou':
+          mostrar('Montou!', `Em cima de ${personagens[e.alvo].bey}, uma tira o giro da outra`, 1000);
+          sons.play('choqueForte', 0.6);
+          break;
+        case 'raspa':
+          renderer.spawnSparks(e.x, e.y, 1, 0, 420);
+          sons.play('choqueLeve', 0.3);
+          input.rumble(e.alvo, 0.4, 0.5, 90);
+          break;
+        case 'derrubou':
+          renderer.spawnSparks(e.x, e.y, 1, 0, 900);
+          sons.play('choqueForte', 0.8);
+          input.rumble(e.alvo, 0.8, 0.5, 200);
+          break;
+        case 'disputaComeca': // sem aviso na tela, de propósito: quem está atento percebe (D-154)
+          sons.play('choqueForte', 1);
+          vibrar(0.7, 300);
+          break;
+        case 'disputaToque':
+          sons.play('choqueLeve', 0.35);
+          input.rumble(e.slot, 0.3, 0.5, 50);
+          break;
+        case 'disputaFim':
+          renderer.spawnSparks(e.x, e.y, 1, 0, 1500);
+          sons.play('choqueForte', 1);
+          if (e.slot === null) break;
+          if (!reduzMovimento) lentoAte = performance.now() + 500;
+          renderer.tomar?.('critico', { slot: e.slot, x: e.x, y: e.y });
+          input.rumble(1 - e.slot, 1, 1, 450);
+          mostrar('Venceu na força!', `${personagens[e.slot].nome} jogou ${personagens[1 - e.slot].bey} longe`, 1300);
+          break;
+        case 'tecnicaFera': // o acelerador com a fera em campo (D-156)
+          renderer.poder?.(e.slot, e.x, e.y, true);
+          sons.play(`especial${e.slot}`, 0.6);
+          input.rumble(e.slot, 0.8, 0.8, 300);
+          clearTimeout(anuncioTimer);
+          setAnuncio({ golpe: TECNICA_DA_FERA[personagens[e.slot].feraSlug].nome, slot: e.slot, menor: true, id: performance.now() }); // pequeno: quem voa precisa ver a mira
+          anuncioTimer = setTimeout(() => setAnuncio(null), 900);
+          break;
+        case 'tecnicaAcerta':
+          renderer.poder?.(e.slot, e.x, e.y, true);
+          renderer.golpe?.('upper', e.alvo, e.forca);
+          sons.play('choqueForte', 1);
+          input.rumble(e.alvo, 1, 1, 350);
+          if (!reduzMovimento) congelaAte = performance.now() + 80;
+          break;
+        case 'quedaDeFogo':
+          renderer.spawnSparks(e.x, e.y, 1, 0, 1600);
+          renderer.poder?.(e.slot, e.x, e.y, true);
+          sons.play('choqueForte', 1);
+          vibrar(e.acertou ? 1 : 0.5, 300);
+          if (e.acertou && !reduzMovimento) lentoAte = performance.now() + 450;
           break;
         case 'turbo': // acelerador no máximo (D-149)
           sons.play('lancamento', 0.35);

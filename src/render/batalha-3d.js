@@ -315,6 +315,31 @@ export class Batalha3D extends Arena3D {
     if (!this.movimentoReduzido && (acertou || def.elemento === 'terra')) this.abalo = Math.max(this.abalo, 0.35);
   }
 
+  // Locked in a clash of strength (D-154): sparks all the time and the lens comes close. Nothing says what to press.
+  travar(state, dt) {
+    const d = state.disputa;
+    if (!d) return;
+    this.faiscaDisputa = (this.faiscaDisputa ?? 0) - dt;
+    const p = this.lugar(d.x, d.y, 0.02);
+    if (this.faiscaDisputa <= 0) {
+      this.faiscaDisputa = 0.06;
+      this.efeitos.faiscar(p, new Vector3(-d.ny, 0, d.nx), 0.25 + 0.3 * Math.min(1, d.t / 2));
+      if (Math.random() < 0.25) this.efeitos.impacto(p, 0.35);
+    }
+    if (!this.movimentoReduzido) this.abalo = Math.max(this.abalo, 0.25);
+    this.zoom = Math.max(this.zoom, 0.9);
+  }
+
+  // The beast strikes together with its bey; with the two out, they hit each other (D-153).
+  feraBate(state, forca, x, y) {
+    const fora = state.beys.map((b, i) => Boolean(this.feras[i]?.nasce >= 1) && b.effects.some((e) => e.fx === 'fera'));
+    fora.forEach((sim, i) => { if (sim) this.feras[i].bote = { t: 0, forca: 0.55 + 0.45 * forca, duas: fora[0] && fora[1] }; });
+    if (!fora[0] && !fora[1]) return;
+    const cor = (i) => PODERES[feraDaBey(this.personagens[i].bey)]?.cor ?? '#ffffff';
+    const p = this.lugar(x, y, fora[0] && fora[1] ? SOBRE_A_BEY + ALTURA_DA_FERA * 0.5 : 0.06);
+    this.batida = { p, t: 0.13, cores: fora.flatMap((sim, i) => (sim ? [cor(i)] : [])) };
+  }
+
   // Mixes the shot in and out. Returns the roll of the lens.
   dirigir(state, dt) {
     const { camera } = this;
@@ -412,6 +437,12 @@ export class Batalha3D extends Arena3D {
       b.mover(dt, camera, this.movimentoReduzido);
       b.modelo.visible = Math.hypot(b.modelo.position.x - camera.position.x, b.modelo.position.z - camera.position.z) > 0.55; // never in front of the lens
     }
+    this.travar(state, dt);
+    if (this.batida && (this.batida.t -= dt) <= 0) { // the blow of the beast lands a moment after the beys touch
+      const { p, cores } = this.batida;
+      this.batida = null;
+      for (const cor of cores) { this.efeitos.impacto(p, 1, cor); this.efeitos.brasas(p, 0.06, cor, 16); this.efeitos.faiscar(p, new Vector3(1, 0, 0), 0.4, cor); }
+    }
     this.efeitos.avancar(this.relogio, dt);
     for (const [mapa, [x, y]] of this.correntes) { mapa.offset.x = (mapa.offset.x + x * dt) % 1; mapa.offset.y = (mapa.offset.y - y * dt) % 1; }
     this.filmarLuta(state, dt, falta);
@@ -472,6 +503,17 @@ export class Batalha3D extends Arena3D {
       if (b.exposta > 0) inclinar(Math.cos(t * 15), Math.sin(t * 15), 0.34 * Math.min(1, b.exposta * 1.6));
       if (b.cansada) inclinar(Math.cos(t * 6), Math.sin(t * 6), 0.07);
     }
+    // Runs leaning forward (D-151): it is by this that the other sees the back open.
+    if (emJogo && b.corre > 0.02 && b.state === 'active') {
+      const v = Math.hypot(b.vx, b.vy) || 1;
+      pende.x += (b.vx / v) * 0.5 * b.corre;
+      pende.z += (b.vy / v) * 0.5 * b.corre;
+    }
+    if (state.disputa && !this.movimentoReduzido) { // locked: the two push and shake
+      const s = i ? -1 : 1;
+      pende.x += state.disputa.nx * s * 0.38 + 0.08 * Math.sin(t * 61 + i);
+      pende.z += state.disputa.ny * s * 0.38 + 0.08 * Math.cos(t * 53 + i);
+    }
     p.pende ??= { x: 0, z: 0 };
     for (const k of ['x', 'z']) { p.pende[k] += (pende[k] - p.pende[k]) * (1 - Math.exp(-18 * dt)); eixo[k] += p.pende[k]; }
     if (emJogo && b.exposta > 0) { // open: yellow rings and sparks call for the hit
@@ -523,7 +565,7 @@ export class Batalha3D extends Arena3D {
       if (p.brasa <= 0) { p.brasa = 0.07; this.efeitos.faiscar(p.pos, new Vector3(-b.vx, 0, -b.vy).normalize(), 0.05 + 0.1 * b.turbo); }
     }
     this.efeitos.auras[i].mover(this.relogio, dt, p.pos, p.normal, {
-      sonico: this.movimentoReduzido ? 0 : Math.max(p.sonico, 0.65 * (emJogo ? b.turbo ?? 0 : 0)), vx: b.vx, vz: b.vy,
+      sonico: this.movimentoReduzido ? 0 : Math.max(p.sonico, 0.65 * (emJogo && !b.voo ? b.turbo ?? 0 : 0)), vx: b.vx, vz: b.vy,
       r: b.r * MM, spin: giro, sentido: b.dir, carga: b.attackCharge, escudo: b.shield, guarda: b.guard, fera: b.effects.some((e) => e.fx === 'fera'), furia: Number(emJogo && b.effects.some((e) => e.fx === 'furia')), brilho: c.brilho ?? 0, vel, investe: Math.max(p.investe, p.sonico, b.turbo ?? 0, 0.8 * Math.min(1, b.embalo?.valor ?? 0)), altura: sobe,
       visivel: emJogo && b.state !== 'out',
     });
@@ -548,8 +590,24 @@ export class Batalha3D extends Arena3D {
       const o = state.beys[1 - i];
       const alvo = Math.atan2((o.x - b.x) * MM, (o.y - b.y) * MM);
       e.giro += Math.atan2(Math.sin(alvo - e.giro), Math.cos(alvo - e.giro)) * (1 - Math.exp(-6 * dt));
-      f.grupo.position.set(p.x, p.y + SOBRE_A_BEY + (this.movimentoReduzido ? 0 : 0.006 * Math.sin(this.relogio * 2.4)), p.z);
+      f.grupo.position.set(p.x, p.y + SOBRE_A_BEY * (1 - 2.2 * Math.min(1, (b.voo ? b.alto * MM : 0) / 0.5)) + (this.movimentoReduzido ? 0 : 0.006 * Math.sin(this.relogio * 2.4)), p.z);
+      f.grupo.rotation.order = 'YXZ';
       f.grupo.rotation.y = e.giro;
+      // The strike: pulls back, lunges over the other and returns.
+      let avanca = 0;
+      if (e.bote) {
+        e.bote.t += dt;
+        const k = e.bote.t / 0.5;
+        if (k >= 1) e.bote = null;
+        else {
+          avanca = (k < 0.14 ? -0.25 * (k / 0.14) : k < 0.34 ? -0.25 + 1.25 * suave((k - 0.14) / 0.2) : 1 - suave((k - 0.34) / 0.66)) * e.bote.forca;
+          const d = Math.min(e.bote.duas ? 0.16 : 0.24, Math.hypot(o.x - b.x, o.y - b.y) * MM * 0.5 + 0.1) * (this.movimentoReduzido ? 0.3 : 1);
+          f.grupo.position.x += Math.sin(e.giro) * d * avanca;
+          f.grupo.position.z += Math.cos(e.giro) * d * avanca;
+          f.grupo.position.y -= (e.bote.duas ? 0.02 : 0.09) * Math.max(0, avanca);
+        }
+      }
+      f.grupo.rotation.x = 0.4 * avanca;
       const furia = b.effects.some((x) => x.fx === 'furia');
       e.furia = (e.furia ?? 0) + (Number(furia) - (e.furia ?? 0)) * (1 - Math.exp(-(furia ? 7 : 3) * dt));
       const alto = ALTURA_DA_FERA * (1 + CRESCE * e.furia);
@@ -563,7 +621,7 @@ export class Batalha3D extends Arena3D {
       const longe = Math.hypot(this.camera.position.x - p.x, this.camera.position.y - (f.grupo.position.y + alto / 2), this.camera.position.z - p.z);
       const some = 0.15 + 0.85 * suave(Math.min(1, Math.max(0, (longe - 0.45) / 0.6)));
       feixe.material.uniforms.forca.value = 0.6 * some;
-      f.atuar({ t: this.relogio, nasce: e.nasce >= 1.12 ? 2 : e.nasce, visivel: 0.92 * some, rugido: e.golpe, passo: 0.35 * Math.min(1, Math.hypot(b.vx, b.vy) / 900), fase: this.relogio * 6 });
+      f.atuar({ t: this.relogio, nasce: e.nasce >= 1.12 ? 2 : e.nasce, visivel: 0.92 * some, rugido: Math.max(e.golpe, avanca), passo: 0.35 * Math.min(1, Math.hypot(b.vx, b.vy) / 900), fase: this.relogio * 6 });
     });
   }
 

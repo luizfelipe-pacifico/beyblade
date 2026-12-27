@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { feraDaBey } from '@/content/especiais';
+import { TECNICA_DA_FERA } from '@/content/poderes';
 import { combosDaBey, golpesDaBey } from '@/content/golpes';
 import { useSelectInput } from '@/hooks/use-select-input';
 import { uiSounds } from '@/audio/ui-sounds';
@@ -45,6 +47,7 @@ const BASICOS = [
   { nome: 'Defesa', pad: ['circle'], t: ['defend'], segure: true, faz: 'Segure para bloquear. Levantar na hora do choque apara e abre a guarda do oponente' },
   { nome: 'Pulo e pisão', pad: ['l1'], t: ['jump'], faz: 'Salta. Na direção do oponente vira pisão, que vence a defesa' },
   { nome: 'Acelerar', pad: ['r2'], t: ['acelera'], segure: true, faz: 'A bey ganha velocidade em pouco tempo e bate mais forte, mas gasta de 2 a 3 vezes mais giro. Quem é lido acelerando leva um contra-ataque pior' },
+  { nome: 'Montar', pad: ['l1'], t: ['jump'], faz: 'Pule em cima e segure o direcional: a bey fica sobre a outra. Quem gira mais tira giro. Quem está embaixo sai com pulo, esquiva ou ataque' },
   { nome: 'Esquiva', pad: ['r1'], t: ['dodge'], faz: 'Atravessa o golpe sem levar dano. No tempo certo, quem errou fica exposto' },
   { nome: 'Fera bit e golpe do anime', pad: ['l1', 'r1'], t: ['jump', 'dodge'], faz: 'Barra cheia: chama a fera. Com ela em campo, solta o golpe principal, mais fraco do que pelo comando' },
   { nome: 'Engine Gear', pad: ['cross', 'circle'], t: ['attack', 'defend'], faz: 'Só nas beys com Engine Gear: recupera giro' },
@@ -57,9 +60,11 @@ export function ListaGolpes({ personagens, teclado, inicial = 0, fixo, onFixar, 
   const [cursor, setCursor] = useState(0);
   const p = personagens[j];
   const golpes = golpesDaBey(p.beySlug, p.tipo);
+  const tecnica = TECNICA_DA_FERA[feraDaBey(p.beySlug)];
   const linhas = [
     ...golpes.map((g) => ({ grupo: 'Golpes especiais', nome: g.nome, faz: g.faz, nota: PAPEL[g.papel], golpe: g })),
     ...combosDaBey(golpes).map((c) => ({ grupo: 'Combos', nome: c.nome, faz: c.faz, nota: 'Cada golpe encaixado sai mais forte e cansa menos', combo: c })),
+    ...(tecnica ? [{ grupo: 'Com a fera em campo', nome: tecnica.nome, faz: `${tecnica.como}. ${tecnica.faz}`, pad: ['r2'], t: ['acelera'], segure: true, nota: 'O acelerador muda com a fera: cada uma tem o seu gesto' }] : []),
     ...BASICOS.map((b) => ({ grupo: 'Comandos básicos', ...b })),
   ];
   const refs = useRef([]);

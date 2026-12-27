@@ -43,6 +43,8 @@ const ONDA = 'float r=length(vL.xy);float k=smoothstep(.72,.96,r)*smoothstep(1.,
 const CASCA = `vec2 q=vec2(atan(vL.z,vL.x)*2.5,vL.y*3.);float k=smoothstep(.07,.0,abs(fbm(q+floor(t*13.)*2.3)-.5));float b=1.-abs(normalize(vL).y);
   gl_FragColor=vec4(mix(cor,vec3(1.),k*.8),(k+.12*b)*forca);`;
 const TIGRE = 'float y=u.y;float k=smoothstep(.09,.0,abs(fbm(vec2(u.x*6.,y*5.-t*9.))-.5));gl_FragColor=vec4(mix(cor,vec3(1.),k),(k+.3)*smoothstep(0.,.3,y)*smoothstep(1.,.85,y)*forca);';
+const MIRA = `float r=length(vL.xy),a=atan(vL.y,vL.x);float m=smoothstep(.09,.0,abs(r-.9))+smoothstep(.08,.0,abs(r-.5-.1*sin(t*9.)))*step(.35,fract(a*.6366+t*.8))+smoothstep(.12,.05,r);
+  gl_FragColor=vec4(mix(cor,vec3(1.,.95,.6),smoothstep(.2,.0,r)),clamp(m,0.,1.)*forca);`;
 const varia = (f) => `varying vec2 vF;${f}`;
 
 export class Poderes3D {
@@ -77,6 +79,10 @@ export class Poderes3D {
         return malha;
       };
       const l = { def, nivel: 0, pos: new Vector3(), campo: pronto(new Mesh(new RingGeometry(0.005, 1, 80, 24), material(NO_PISO, PISO, { blending: NormalBlending })), 2) };
+      // The technique of the accelerator (D-156): a column that grows with the charge, the ring of a wave and the mark of the dive.
+      l.coluna = pronto(new Mesh(new CylinderGeometry(1, 0.3, 1, 44, 18, true).translate(0, 0.5, 0), material(SOLTO, TORNADO, { blending: NormalBlending })));
+      l.anelao = pronto(new Mesh(new RingGeometry(0.6, 1, 96, 10), material(NO_PISO, ONDA)));
+      l.mira = pronto(new Mesh(new RingGeometry(0.01, 1, 56, 8), material(NO_PISO, MIRA, { blending: NormalBlending })), 5);
       if (el === 'vento') l.furacoes = [0, 1].map(() => pronto(new Mesh(new CylinderGeometry(1, 0.14, 1, 40, 16, true).translate(0, 0.5, 0), material(SOLTO, TORNADO, { blending: NormalBlending }))));
       if (el === 'fogo') {
         const fita = (f, ordem) => {
@@ -150,6 +156,22 @@ export class Poderes3D {
     for (const a of [position, uv, f, index]) a.needsUpdate = true;
   }
 
+  tecnica(l, b, p, i, pes, alturas, dt) {
+    const alto = Math.max(0, alturas[i]);
+    const forte = p?.furacao || p?.eclipse || b.voo ? 1 : 0.75 * (p?.carga ?? 0) * Number(!p?.espera);
+    l.forte = (l.forte ?? 0) + (forte - (l.forte ?? 0)) * (1 - Math.exp(-6 * dt));
+    this.ligar(l.coluna, l.forte > 0.03 ? Math.min(1, l.forte * 1.3) * 2.2 : 0, this.t * 1.5);
+    const largo = (p?.furacao ? 0.26 : p?.eclipse ? 0.3 : 0.11) * (0.4 + 0.6 * l.forte);
+    l.larga = (l.larga ?? largo) + (largo - (l.larga ?? largo)) * (1 - Math.exp(-5 * dt));
+    l.coluna.position.copy(pes[i]);
+    l.coluna.scale.set(l.larga * b.dir, Math.max(alto + 0.12, (p?.furacao ? 0.85 : 0.34) * l.forte), l.larga);
+    const w = p?.onda?.G ? p.onda : null;
+    this.ligar(l.anelao, w ? Math.max(0, 1.3 - w.r * MM) : 0);
+    if (w) { l.anelao.position.set(w.x * MM, 0, w.y * MM); l.anelao.scale.setScalar(Math.max(0.01, w.r * MM * 1.03)); }
+    this.ligar(l.mira, b.voo ? 1 : 0);
+    if (b.voo) { l.mira.position.set(b.voo.x * MM, 0, b.voo.y * MM); l.mira.scale.setScalar(0.165); }
+  }
+
   // pes: position on the floor of each bey; alturas: of each one off the floor (m).
   mover(state, pes, alturas, dt) {
     this.t += dt;
@@ -165,6 +187,7 @@ export class Poderes3D {
       l.campo.position.set(l.pos.x, 0, l.pos.z);
       l.campo.scale.setScalar(CAMPO[el] * (0.3 + 0.7 * n));
       l.campo.material.uniforms.frente.value = b.dir;
+      this.tecnica(l, b, p, i, pes, alturas, dt);
       const coisas = p?.coisas ?? [];
       const perto = (c, sobe = 0) => this.aux.position.set(c.x * MM, this.chao(c.x * MM, c.y * MM) + sobe, c.y * MM);
 
@@ -210,7 +233,7 @@ export class Poderes3D {
         });
       }
       if (l.onda) {
-        const o = p?.onda;
+        const o = p?.onda?.G ? null : p?.onda;
         this.ligar(l.onda, o ? n * Math.max(0, 1.2 - o.r * MM) : 0);
         if (o) { l.onda.position.set(o.x * MM, 0, o.y * MM); l.onda.scale.setScalar(Math.max(0.01, o.r * MM * 1.03)); }
       }

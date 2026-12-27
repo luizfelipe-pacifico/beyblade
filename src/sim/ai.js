@@ -2,6 +2,7 @@
 // como um jogador com controle. Tem o próprio sorteio com semente (não mexe no da partida).
 // Raciocínio: a cada "olhada" (o tempo de reação do nível) avalia a situação e escolhe uma intenção;
 // entre olhadas, segue o plano. Cada decisão fica em `log` com o motivo, para o relatório CPU × CPU.
+import { tecnicaDe } from './tecnicas-fera.js';
 import { ARENA_RADIUS, DT, ESTRATEGIA, FERA, PHYSICS, POCKETS } from './constants.js';
 import { frescor } from './estrategia.js';
 import { golpesDe, impedimento } from './golpes.js';
@@ -83,6 +84,28 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
     intencao = nova;
   };
 
+  // O que a fera faz com o acelerador (D-156): devolve o comando do gesto, ou null para seguir a luta normal.
+  let gestoAte = -9;
+  function usarTecnica(state, eu, ele, t) {
+    const mira = (x, y, k = 1) => { const m = norm(x, y); return { x: m.x * k, y: m.y * k }; };
+    if (eu.voo) {
+      const { voo } = eu;
+      const [x, y] = [ele.x + ele.vx * 0.22 - voo.x, ele.y + ele.vy * 0.22 - voo.y];
+      const longe = Math.hypot(x, y);
+      const cai = voo.t > 0.9 + 0.9 * (1 - n.precisao) && longe < 40 + 130 * n.mira;
+      return frame({ acelera: true, attack: cai }, longe > 12 ? mira(x + (rnd() - 0.5) * 160 * n.mira, y + (rnd() - 0.5) * 160 * n.mira, Math.min(1, longe / 90)) : undefined);
+    }
+    const G = eu.poder && tecnicaDe(state, eu);
+    if (!G || nivelNum < 2 || eu.exposta > 0 || eu.cansada || eu.spin < 0.2 || !['parado', 'circulo'].includes(G.gesto)) return null;
+    const dist = Math.hypot(ele.x - eu.x, ele.y - eu.y);
+    if (t > gestoAte && !eu.poder.espera && dist > 0.25 * R && dist < 0.9 * R && rnd() < 0.02 * n.ousadia) gestoAte = t + G.carga + 0.9;
+    if (eu.poder.furacao) gestoAte = t + 0.1;
+    if (t > gestoAte || (eu.poder.espera && !eu.poder.furacao)) return null;
+    decidir(t, 'tecnica-da-fera', 'segurar o acelerador e fazer o gesto da fera');
+    return frame({ acelera: true }, G.gesto === 'circulo' ? mira(-eu.vy * eu.dir, eu.vx * eu.dir) : undefined);
+  }
+
+  let toque = false;
   let jaSoltou = false; // a fera desta rodada já saiu: a barra que voltar vai para as técnicas
   function pensar(state) {
     const eu = state.beys[slot];
@@ -97,12 +120,24 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
     }
     if (state.phase !== 'battle' || eu.state !== 'active') return frame();
 
+    // Disputa de força (D-154): percebe depois de um instante e toca no ritmo do nível.
+    if (state.disputa) {
+      const ritmo = 2.6 + 0.95 * nivelNum;
+      toque = state.disputa.t > 1.1 - 0.17 * nivelNum && rnd() < 2 * ritmo * DT ? !toque : toque;
+      return frame({ attack: toque });
+    }
     observar(state, ele);
+    if (eu.monta) return frame({}, { x: eu.dir, y: 0 }); // em cima: fica
+    if (ele.monta && !plano.length && rnd() < 0.09 * n.leitura) { decidir(t, 'livrar-se', 'a outra está em cima'); plano = [frame({ dodge: true }, { x: 1, y: 0 }), frame()]; }
+    if (ele.voo && ele.voo.fase !== 'cai' && ele.voo.t > 0.6 && rnd() < 0.5 + 0.5 * n.leitura) return frame({}, norm(eu.x - ele.voo.x - eu.x * 0.3, eu.y - ele.voo.y - eu.y * 0.3)); // foge da marca
+    if (ele.voo?.fase === 'cai' && ele.voo.t < 0.04 && eu.dodgeCd <= 0 && rnd() < 0.55 * n.leitura) plano = [frame({ dodge: true }, { x: 1, y: 0 }), frame()];
     if (state.phaseTicks < 2) jaSoltou = false;
     if (eu.effects.some((e) => e.fx === 'fera')) jaSoltou = true;
 
     // Plano em andamento (apertos de mais de um tick: combos, toque de pulo e esquiva).
     if (plano.length) return plano.shift();
+    const daFera = usarTecnica(state, eu, ele, t);
+    if (daFera) return daFera;
 
     const dx = ele.x - eu.x;
     const dy = ele.y - eu.y;

@@ -77,7 +77,8 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ✅ Física das aulas da Escola de Bladers: giro oposto que iguala, banking, círculo que fecha no cansaço, ponta bola e metal (D-145). Pendentes, com a regra já descrita em `docs/jogo/ESCOLA_DE_BLADERS.md`: sobrevida depois de tombar, escolha do giro das beys "ambas", posição de entrada, desgaste da borracha
 - ✅ Golpes do anime por sequência de comandos, combos, lista de golpes na pausa (D-143) e menus com título, menu principal e configurações (D-144). Falta provar com o DualShock 4 de verdade
 - ✅ Fera 3x maior por 40 s, supersônica (D-147); um poder e uma cor para cada uma das 11 feras (D-148); botão de acelerar no R2 (D-149)
-- ⏳ Inclinação, golpe por trás, montar na outra e borracha (D-151); voo de fogo da Dranzer (D-152); feras que batem junto (D-153); disputa de força (D-154); traçado livre do lançamento (D-155)
+- ✅ Inclinação, golpe por trás, montar na outra e borracha (D-151); voo de fogo da Dranzer (D-152); feras que batem junto (D-153); disputa de força (D-154); traçado livre do lançamento (D-155); técnica do acelerador das 11 feras e dano de queda (D-156)
+- ⏳ Elementos que reagem entre si e com as beys (D-157)
 - ✅ Telas com os elementos padrão dos jogos de Bakuten: olhos na contagem, anel, placa de título, locutor, triângulo de tipos e vencedor na oval (D-146)
 - ✅ Carregamentos em todo o jogo: bey em flat design girando, progresso real, dicas com o porquê, esqueletos e tela de falha (D-150)
 - ✅ Beys reais em 3D, peça por peça (D-088): as 45 jogáveis têm modelo; as 17 últimas esperam a nota do usuário (D-093, D-130); as prontas já lutam em 3D (D-135); prévia, dois acabamentos e efeitos de giro; arte original dos chips só no PC do usuário (D-092)

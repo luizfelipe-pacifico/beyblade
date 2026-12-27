@@ -2,6 +2,7 @@
 // O que o oponente sofre fica em `b.sofre` (multiplicadores lidos por mods() e moveBey) e é refeito a cada tick.
 import { feraDaBey } from '../content/especiais.js';
 import { PODERES } from '../content/poderes.js';
+import { passoDaTecnica } from './tecnicas-fera.js';
 import { ARENA_RADIUS as R, DT, TILT } from './constants.js';
 import { nextRandom } from './rng.js';
 
@@ -15,8 +16,8 @@ export const PODER = {
   terra: { cada: 3.2, vel: 950, empurra: 620, balanca: 0.3, dano: 0.008, faixa: 45 },
   gelo: { mu: 0.4, vira: 0.45, dreno: 0.0022 },
   nevasca: { cada: 1.7, vel: 900, raio: 34, vive: 1.5, dano: 0.013, empurra: 240, balanca: 0.14 },
-  'raio-negro': { dano: 0.012, espera: 0.9, empurra: 720, balanca: 0.26, trava: 0.3 },
-  laminas: { cada: 2.3, quantas: 5, aviso: 0.6, entre: 0.09, abre: 150, raio: 66, dano: 0.0095, empurra: 200, exposta: 0.25 },
+  'raio-negro': { dano: 0.02, espera: 0.9, empurra: 720, balanca: 0.26, trava: 0.3 },
+  laminas: { cada: 2.3, quantas: 5, aviso: 0.6, entre: 0.09, abre: 150, raio: 74, dano: 0.017, empurra: 200, exposta: 0.25 },
   trevas: { raio: 520, puxa: 900, folego: 0.05, barra: 0.012, dreno: 0.0014, dmgOut: 0.9 },
 };
 
@@ -138,6 +139,7 @@ const AGE = {
       state.events.push({ type: 'poderSolta', slot: b.slot, x: b.x, y: b.y });
     }
     if (!p.onda) return;
+    if (p.onda.G) return; // é a do salto (tecnicas-fera.js)
     p.onda.r += G.vel * DT;
     const [dx, dy] = [o.x - p.onda.x, o.y - p.onda.y];
     const d = Math.hypot(dx, dy) || 1;
@@ -242,13 +244,20 @@ export const poderDe = (state, b) => PODERES[feraDaBey(state.defs[b.slot].id)] ?
 const comFera = (b) => b.state === 'active' && b.effects.some((e) => e.fx === 'fera');
 
 // Um tick dos dois poderes, antes do movimento. `b.poder` guarda o que está na arena, para a tela desenhar.
-export function passoDosPoderes(state) {
-  for (const b of state.beys) b.sofre = null;
+export function passoDosPoderes(state, inputs = []) {
+  for (const b of state.beys) { b.sofre = null; b.leme = 1; }
   state.beys.forEach((b, i) => {
     const def = comFera(b) ? poderDe(state, b) : null;
-    if (!def) { b.poder = null; return; }
+    if (!def) {
+      if (b.poder?.furacao) state.beys[1 - i].levada = false;
+      Object.assign(b, { poder: null, voo: null }); // sem a fera, cai
+      return;
+    }
     b.poder ??= { elemento: def.elemento, t: 0 };
     b.poder.t += DT;
-    if (b.poder.t > 0.6) AGE[def.elemento](state, b, state.beys[1 - i], b.poder, PODER[def.elemento]); // a fera primeiro aparece
+    if (b.poder.t <= 0.6) return; // a fera primeiro aparece
+    AGE[def.elemento](state, b, state.beys[1 - i], b.poder, PODER[def.elemento]);
+    passoDaTecnica(state, b, state.beys[1 - i], b.poder, inputs[i]);
+    if (def.elemento === 'vento') b.leme = 1 + 5 * b.turbo; // acelerando, a Dragoon fecha a curva até virar furacão
   });
 }

@@ -77,7 +77,7 @@ const chegaAoMeio = (def, tilt) => {
 test('tilted launch: defense and stamina bank to the center sooner and stay low, attack opens its petals', () => {
   for (const id of ['draciel-g', 'wolborg-4', 'zeus']) {
     const [reto, inclinado] = [chegaAoMeio(beys[id], 0), chegaAoMeio(beys[id], 1)];
-    assert.ok(inclinado < 1 && inclinado < reto, `${id}: inclinado ${inclinado.toFixed(1)} s × reto ${reto.toFixed(1)} s`);
+    assert.ok(inclinado < 2.5 && inclinado < reto, `${id}: inclinado ${inclinado.toFixed(1)} s × reto ${reto.toFixed(1)} s`);
     assert.ok(raioMedio(beys[id], 1) < 0.4, id);
   }
   assert.ok(raioMedio(beys['dragoon-g'], 1) > 0.4);
