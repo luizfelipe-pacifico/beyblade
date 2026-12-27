@@ -743,11 +743,11 @@ Total: 26 investidas e 9 manjadas. Eram 32 e 16 na rodada 7, e 30 e 17 na rodada
 
 | Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| O-93 | alta | estratégia | O ringue ou acaba no instante em que fecha, ou dura 3 s sem ninguém acertar | 14 ringues: 6 decididos em menos de 0,5 s, 7 sem dono | A pancada que fecha o muro não decide. Dar 0,5 s para as duas se armarem, e as CPUs se atacarem enquanto ele estiver de pé | aberta |
+| O-93 | alta | estratégia | O ringue ou acaba no instante em que fecha, ou dura 3 s sem ninguém acertar | 14 ringues: 6 decididos em menos de 0,5 s, 7 sem dono | A pancada que fecha o muro não decide. Dar 0,5 s para as duas se armarem, e as CPUs se atacarem enquanto ele estiver de pé | feita (D-211), a conferir |
 | O-94 | alta | estratégia | Continuam os vazios: cerca de 50 a 60 s dos primeiros 80 s sem lance forte | 40 (63 s), 42 (58 s, um deles de 8,4 s) | Depois de 5 s sem lance forte, uma CPU ataca e a outra responde, fora da zona também. Continua a O-89 | aberta |
-| O-95 | alta | visual | Na chegada da fera, a parede da arena enche a tela e ninguém vê beys nem fera | 39 (relógio 412): 2,5 s, no estadio-bega | A câmera da chegada precisa testar a parede da arena, como faz com a pedra, e subir se ela tapar | aberta |
-| O-96 | média | visual | O vulcão da Gaia Dragoon não apareceu; só pó e colunas marrons quase transparentes | 39 (392 e 391), estadio-bega; na 41 (383) está perfeito | Ver se ele nasce fora do quadro conforme o lado de quem golpeia. Pôr sempre do lado oposto à câmera aberta | aberta |
-| O-97 | média | visual | A faixa "RINGUE!" aparece com o círculo fora do quadro ou apagado, e a arena quase não escurece | 41 (438); brilho caiu 2% e 6% na 42, 4% na 41 | Câmera com o círculo inteiro no quadro no primeiro meio segundo. Escurecer só o lado de fora do muro, com força | aberta |
+| O-95 | alta | visual | Na chegada da fera, a parede da arena enche a tela e ninguém vê beys nem fera | 39 (relógio 412): 2,5 s, no estadio-bega | A câmera da chegada precisa testar a parede da arena, como faz com a pedra, e subir se ela tapar | feita, a conferir: a câmera sobe se a grade tapar a bey |
+| O-96 | média | visual | O vulcão da Gaia Dragoon não apareceu; só pó e colunas marrons quase transparentes | 39 (392 e 391), estadio-bega; na 41 (383) está perfeito | Ver se ele nasce fora do quadro conforme o lado de quem golpeia. Pôr sempre do lado oposto à câmera aberta | feita, a conferir: a causa provável era o ambiente da outra fera ainda no ar |
+| O-97 | média | visual | A faixa "RINGUE!" aparece com o círculo fora do quadro ou apagado, e a arena quase não escurece | 41 (438); brilho caiu 2% e 6% na 42, 4% na 41 | Câmera com o círculo inteiro no quadro no primeiro meio segundo. Escurecer só o lado de fora do muro, com força | feita, a conferir: cúpula escura fora da arena |
 
 ### Para exagerar
 

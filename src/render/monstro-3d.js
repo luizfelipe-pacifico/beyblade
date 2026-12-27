@@ -117,13 +117,16 @@ export class Monstro3D {
   mover(state, elementos, camera, dt, calmo) {
     this.t += dt;
     const m = Monstro3D.qual(state, elementos);
-    if (m && this.forca < 0.02) this.vestir(m.des);
-    if (m && !this.antes && this.forca < 0.05) this.t = 0; // the walls wind with the time: after minutes they were only stripes
-    if (m && !this.antes && this.filme > 7) this.filme = 0; // the wide shot, once per monster
-    this.antes = Boolean(m);
+    // Coming over the arena another beast left changed, the old one goes out fast and this one is born whole (O-96): it had no shot.
+    const grande = m && !m.aberto;
+    const nasce = grande && !this.antes;
+    if (m && (this.forca < 0.02 || (grande && this.forca < 0.08 && m.des !== this.des))) { if (grande && m.des !== this.des) this.t = 0; this.vestir(m.des); }
+    if (nasce && this.forca < 0.05) this.t = 0; // the walls wind with the time: after minutes they were only stripes
+    if (nasce && this.filme > 7) this.filme = 0; // the wide shot, once per monster
+    this.antes = Boolean(grande);
     this.filme += dt;
     const alvo = m && m.des === this.des ? m.k : 0;
-    this.forca += (alvo - this.forca) * (1 - Math.exp(-(alvo ? 2.6 : 2) * dt));
+    this.forca += (alvo - this.forca) * (1 - Math.exp(-(alvo ? 2.6 : grande ? 9 : 2) * dt));
     this.grupo.visible = this.forca > 0.02;
     if (!this.grupo.visible) return void (this.assinatura.grupo.visible = false);
     const { u, f, forca: k } = this;

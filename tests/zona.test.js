@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ARENA_RADIUS, DT, PHYSICS } from '../src/sim/constants.js';
 import { createMatch, stepMatch } from '../src/sim/match.js';
-import { naZona, passoDaZona, ZONA } from '../src/sim/zona.js';
+import { naZona, passoDaZona, ZONA, muroDaZona } from '../src/sim/zona.js';
 
 const attrs = { ataque: 6, defesa: 6, stamina: 6, velocidade: 6, peso: 6, equilibrio: 6, resistencia_knockout: 6 };
 const bey = () => ({ slug: 't', nome: 'T', tipo: 'balance', rotacao: 'direita', atributos: attrs, medidas: { diametro_mm: 46, peso_g: 38 }, ponta: 'semi-flat' });
@@ -94,4 +94,47 @@ test('a stale attack does not take the zone, and the push respects the speed cap
   s.beys[1].vx = PHYSICS.maxSpeed * 2.4;
   assert.ok(passa(s, [forte]).some((e) => e.type === 'zonaTomada'));
   assert.ok(Math.hypot(s.beys[1].vx, s.beys[1].vy) <= PHYSICS.maxSpeed * 2.4 + 1);
+});
+
+// Regressão (O-93): a pancada que fechava o ringue já o decidia, e metade dos outros acabava sem ninguém acertar.
+test('the hit that closes the ring does not decide it, and later the wall throws one against the other', () => {
+  const s = acesa();
+  const { x, y } = s.zona;
+  const forte = { type: 'hit', impact: PHYSICS.strongImpact * 2, empurrao: [10, 90], x, y };
+  s.beys.forEach((b, i) => Object.assign(b, { x: x + (i ? 90 : -90), y, vx: 0, vy: 0, folego: 0.2 }));
+  assert.ok(passa(s).some((e) => e.type === 'ringue'));
+  assert.ok(s.beys[0].folego > 0.3, 'fôlego para brigar');
+  s.zona.antes = [900, 0];
+  assert.ok(!passa(s, [forte]).some((e) => e.type === 'zonaTomada'));
+  while (s.zona.ringue > ZONA.ringue - ZONA.fecha - 0.4) passa(s);
+  assert.ok(muroDaZona(s.zona) < ZONA.muro);
+  assert.ok(s.beys[0].vx > 0 && s.beys[1].vx < 0);
+  s.zona.antes = [900, 0];
+  const antes = s.beys[0].special;
+  assert.ok(passa(s, [forte]).some((e) => e.type === 'zonaTomada'));
+  assert.ok(s.beys[0].special - antes < ZONA.barra, 'a pancada forçada vale menos');
+});
+
+// Regressão: o muro que encolhe empurrava uma bey até 4,6 mm para dentro da outra (o playtest achou).
+test('the closing wall never pushes one bey into the other', () => {
+  const s = acesa();
+  const { x, y, r } = s.zona;
+  Object.assign(s.zona, { fechou: true, ringue: 0.6 });
+  const [a, b] = s.beys;
+  Object.assign(a, { x: x + r * 0.7, y, vx: 0, vy: 0 });
+  Object.assign(b, { x: x + r * 0.7 + a.r + b.r + 0.5, y, vx: 0, vy: 0 });
+  for (let i = 0; i < 20; i++) {
+    passa(s);
+    assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= a.r + b.r - 0.01);
+  }
+});
+
+test('in the squeeze one hit is enough: the wall breaks even when nobody deserves it', () => {
+  const s = acesa();
+  const { x, y } = s.zona;
+  Object.assign(s.zona, { fechou: true, ringue: 1, antes: [500, 500] });
+  s.beys.forEach((b, i) => Object.assign(b, { x: x + (i ? 60 : -60), y, vx: 0, vy: 0 }));
+  const ev = passa(s, [{ type: 'hit', impact: 10, empurrao: [1, 1], x, y }]);
+  assert.ok(ev.some((e) => e.type === 'ringueAbre') && !ev.some((e) => e.type === 'zonaTomada'));
+  assert.equal(s.zona, null);
 });

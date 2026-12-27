@@ -3,7 +3,7 @@
 import { BackSide, BufferAttribute, Color, CylinderGeometry, DoubleSide, Group, Mesh, RingGeometry, ShaderMaterial } from 'three';
 import { MM } from '../content/arenas-3d.js';
 import { ARENA_RADIUS } from '../sim/constants.js';
-import { ZONA } from '../sim/zona.js';
+import { muroDaZona, ZONA } from '../sim/zona.js';
 
 const OURO = '#ffd83a';
 export const LADO = ['#ff3b2f', '#2f8bff'];
@@ -75,9 +75,10 @@ export class Zona3D {
     u.t.value += dt;
     this.sobe += ((Z?.ringue > 0 ? 1 : 0) - this.sobe) * (1 - Math.exp(-dt * 9));
     if (Z) {
-      this.raio = Z.r * MM * (1 + (ZONA.muro - 1) * this.sobe);
+      this.raio = Z.r * MM * (1 + (muroDaZona(Z) - 1) * this.sobe);
       if (this.n !== Z.n) { this.n = Z.n; this.onde = [Z.x * MM, Z.y * MM]; this.cor.set(OURO); this.sobe = 0; this.alta = -1; }
-      if (Math.abs(this.sobe - this.alta) > 0.01) { this.alta = this.sobe; this.assentar(...this.onde); } // only when it changes: 600 points
+      if (Math.abs(this.sobe + this.raio * 4 - this.alta) > 0.01) { this.alta = this.sobe + this.raio * 4; this.assentar(...this.onde); } // only when it changes: 600 points
+      if (Z.ringue > 0) this.cor.set(OURO).lerp(new Color('#ff3a10'), Math.min(1, (ZONA.muro - muroDaZona(Z)) * 1.6)); // hotter as it closes
       this.fim = 0;
       u.some.value = 0;
       u.acesa.value = Number(Z.acesa);

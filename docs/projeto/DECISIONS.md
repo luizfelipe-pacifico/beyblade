@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-211: o muro do ringue encolhe
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); completa a D-209
+- Contexto: metade dos ringues acabava sem ninguém acertar, e a maioria dos outros se decidia no instante em que o muro fechava (O-93).
+- Decisão: a pancada que fecha o muro não decide: há 0,5 s para as duas se armarem, e quem estava sem fôlego recupera um mínimo (menos quem só repete golpe). Até 1,8 s, acertar vale o prêmio dobrado. Depois o muro encolhe, esquenta de dourado para vermelho e joga uma contra a outra: a primeira pancada o estoura, e a forçada vale bem menos.
+- Consequências: medido em 27 rodadas, 72 de 83 ringues com dono (87%, eram 50%). Vitórias por bey entre 40% e 61% (308 partidas cada). No caminho o playtest achou uma bey empurrada para dentro da outra e o repetidor ganhando fôlego de graça; os dois viraram regra e teste.
+
 ## D-210: sentir a última chance e a rodada decisiva sem texto
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário)

@@ -215,6 +215,13 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
   let querZona = false;
   function irParaZona(eu, ele, Z) {
     if (zonaVista !== Z.n) { zonaVista = Z.n; querZona = rnd() < 0.55 + 0.45 * n.leitura; }
+    if (Z.ringue > 0 && eu.exposta <= 0) { // presas juntas: ninguém passeia, é bater ou aparar (O-93)
+      const p = encontro(eu, ele);
+      const m = norm(p.x - eu.x, p.y - eu.y);
+      if (eu.folego <= ESTRATEGIA.custo.rapida) return frame({}, { x: -m.y * eu.dir, y: m.x * eu.dir });
+      const armando = Z.ringue > ZONA.ringue - ZONA.arma; // carrega enquanto a pancada ainda não vale, e sai junto com o muro armado
+      return frame({ attack: eu.dashCd <= 0 && (armando || eu.attackCharge < 0.3) }, armando ? { x: -m.y * eu.dir, y: m.x * eu.dir } : m);
+    }
     if (!querZona || eu.cansada || eu.exposta > 0) return null;
     const d = Math.hypot(Z.x - eu.x, Z.y - eu.y);
     const falta = Z.acesa ? 0 : ZONA.avisa - Z.t;

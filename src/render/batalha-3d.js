@@ -1,7 +1,7 @@
 // The battle in 3D (D-135): the arena and the bladers of src/render/arena-3d.js, the real beys moved by the simulation, the
 // camera of src/game/camera-batalha.js and the bit beasts as spirits (D-136). It has no loop: the screen calls draw() each frame
 // with the same data of the 2D renderer, and the simulation knows nothing about it.
-import { AdditiveBlending, CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Quaternion, Raycaster, SRGBColorSpace, Sprite, SpriteMaterial, TextureLoader, TorusGeometry, Vector3 } from 'three';
+import { BackSide, SphereGeometry, AdditiveBlending, CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Quaternion, Raycaster, SRGBColorSpace, Sprite, SpriteMaterial, TextureLoader, TorusGeometry, Vector3 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { alturaDoPiso, cenario3d, FORMA_ARENA, inclinacaoDoPiso, MM } from '../content/arenas-3d.js';
@@ -437,7 +437,13 @@ export class Batalha3D extends Arena3D {
     // Each phase opens with a beat (O-77): the light falls for half a second and the rim of the dish catches fire, until the end.
     if ((state.fase ?? 0) !== (this.faseVista ?? 0)) { if ((state.fase ?? 0) > (this.faseVista ?? 0)) this.apagao = 0.7; this.faseVista = state.fase ?? 0; }
     this.apagao = Math.max(0, (this.apagao ?? 0) - dt);
-    const luz = 1 - 0.8 * (this.movimentoReduzido ? 0.4 : 1) * Math.sin(Math.PI * Math.min(1, this.apagao / 0.7)) - 0.5 * (this.zona?.sobe ?? 0) - (decisiva(state) ? 0.3 : 0); // the ring leaves the rest of the place in the dark
+    const luz = 1 - 0.8 * (this.movimentoReduzido ? 0.4 : 1) * Math.sin(Math.PI * Math.min(1, this.apagao / 0.7)) - 0.6 * (this.zona?.sobe ?? 0) - (decisiva(state) ? 0.3 : 0); // the ring leaves the rest of the place in the dark
+    // Sky and signs give their own light, so the lamps do not darken them (O-97): a dark dome between the arena and the place does.
+    this.penumbra ??= this.scene.add(new Mesh(new SphereGeometry(3.4, 32, 16), new MeshBasicMaterial({ color: '#05060f', transparent: true, depthWrite: false, side: BackSide, toneMapped: false }))).children.at(-1);
+    this.penumbra.renderOrder = 1;
+    this.penumbra.position.y = this.altura;
+    this.penumbra.material.opacity = Math.min(0.8, (1 - luz) * 0.9);
+    this.penumbra.visible = luz < 0.98;
     this.aroDeFogo ??= this.scene.add(new Mesh(new TorusGeometry(FORMA_ARENA.raio * 1.012, 0.013, 8, 120).rotateX(Math.PI / 2), new MeshBasicMaterial({ transparent: true, depthWrite: false, blending: AdditiveBlending, toneMapped: false }))).children.at(-1);
     const aro = this.aroDeFogo;
     aro.visible = k > 0.02;
@@ -951,7 +957,10 @@ export class Batalha3D extends Arena3D {
       const { pos } = this.pes[vem];
       if (this.azEntra === undefined || e.cena < 0.05) this.azEntra = this.ladoLivre(Math.atan2(de.x - pos.x, de.z - pos.z)); // next to a rock the lens came too close and cut the head
       const az = this.azEntra + 0.12 * e.t;
-      camera.position.lerp(new Vector3(pos.x + Math.sin(az) * this.livreAte(az, 3.3), this.altura + 0.72, pos.z + Math.cos(az) * this.livreAte(az, 3.3)), e.cena);
+      const la = new Vector3(pos.x + Math.sin(az) * this.livreAte(az, 3.3), this.altura + 0.72, pos.z + Math.cos(az) * this.livreAte(az, 3.3));
+      if (e.cena < 0.05 || this.altoEntra === undefined) this.altoEntra = this.alturaLivre(la, pos);
+      la.y += this.altoEntra;
+      camera.position.lerp(la, e.cena);
       this.olhar.lerp(new Vector3(pos.x, this.altura + 1.15, pos.z), e.cena);
       q.fov += (62 - q.fov) * e.cena;
     }
@@ -1021,6 +1030,17 @@ export class Batalha3D extends Arena3D {
       this.livres.set(fatia, Math.max(1.9, livre));
     }
     return Math.min(quer, this.livres.get(fatia));
+  }
+
+  // How much the lens has to rise to see the bey over the wall of the arena (O-95): the rail of the BEGA filled the picture.
+  alturaLivre(de, pos) {
+    const alvo = pos.clone().setY(pos.y + 0.12);
+    for (const sobe of [0, 0.35, 0.7, 1.1]) {
+      const o = de.clone().setY(de.y + sobe);
+      const raio = new Raycaster(o, alvo.clone().sub(o).normalize(), 0.05, o.distanceTo(alvo) - 0.08);
+      if (!raio.intersectObject(this.arena, true).some((x) => x.object.visible)) return sobe;
+    }
+    return 1.1;
   }
 
   // The clear side closest to the one wanted, for a shot that sees the whole arena.
