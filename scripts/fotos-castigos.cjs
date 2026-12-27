@@ -5,9 +5,9 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const DURA = { orbita: 1.7, cobras: 1.9, queima: 2.4, penas: 2.4, tombo: 0.85, prensa: 2.1, coluna: 1.1, cristal: 1.9, erupcao: 0.75, arrasta: 0.7, espiral: 1.25, ergue: 1.5, trevas: 2.2 };
+const DURA = { orbita: 1.7, cobras: 1.9, queima: 2.4, penas: 2.4, tombo: 0.85, prensa: 2.1, coluna: 1.1, cristal: 1.9, erupcao: 0.95, arrasta: 0.7, espiral: 1.25, ergue: 1.5, trevas: 2.2 };
 // O empurrão com que o golpe começa (COMECO em src/sim/castigo.js): sem ele a foto mostrava a bey parada no chão.
-const EMPURRA = { tombo: { vx: 370, vy: -75 }, queima: { vx: 600, vy: -120, vz: 650, alto: 1 } };
+const EMPURRA = { tombo: { vx: 370, vy: -75 }, queima: { vx: 600, vy: -120, vz: 1050, alto: 1 } };
 const pede = process.argv.slice(process.argv.findIndex((a) => a.endsWith('fotos-castigos.cjs')) + 1).filter((a) => DURA[a]);
 const PASTA = path.join(__dirname, '..', 'temp', 'castigos');
 

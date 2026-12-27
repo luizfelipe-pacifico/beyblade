@@ -63,6 +63,8 @@ Todo golpe de ataque faz uma coisa própria com a bey que ele pega (D-253), como
 | `ergue` | Griffolyon | Erguida no lugar e largada do alto | Direcional para longe |
 | `trevas` | Zeus | Arrastada em círculo, com quatro pancadas | Direcional para longe |
 
+**Altura que se vê:** com a gravidade real, um empurrão de 780 mm/s só sobe 3 cm. Quem é jogada para o alto (`tombo`, `erupcao`, última garra, disparo das `penas`) passa de 11 cm, travado em `tests/castigo.test.js`.
+
 - **Guarda e esquiva impedem o começo.** Presa, segurar o direcional para longe encurta o castigo e o arremesso. A bey plantada sobe menos tempo.
 - Um castigo não emenda no outro: depois dele há 3,5 s de folga.
 - A CPU que lê bem levanta a guarda quando vê o golpe chegando e, presa, puxa para longe. Sem isso o castigo pesava igual para os dois e ler o outro deixava de compensar.

@@ -17,14 +17,14 @@ export const CASTIGO = {
   // dura: s presa. dano: unidades no total. Os que não têm `solta` deixam a bey com o comando na mão.
   orbita: { dura: 1.7, dano: 1.3, alto: 205, raio: [80, 180], gira: 8.5, joga: 1150 },
   cobras: { dura: 1.9, dano: 1.6, alto: 190, lado: 120, vezes: 3, joga: 550, sobe: 800 },
-  queima: { dura: 2.4, dano: 1.2, folego: 0.12, joga: 620, sobe: 700 },
-  penas: { dura: 2.4, dano: 0.7, raio: 85, sobe: 1250 },
+  queima: { dura: 2.4, dano: 1.2, folego: 0.12, joga: 620, sobe: 1100 },
+  penas: { dura: 2.4, dano: 0.7, raio: 85, sobe: 1950 },
   tombo: { dura: 0.85, dano: 0.6, alto: 185, joga: 380, barra: 0.2 },
-  cerco: { lado: 620, sobe: 260, ceu: 1150, fora: 450 },
+  cerco: { lado: 620, sobe: 260, ceu: 1950, fora: 450 },
   prensa: { dura: 2.1, dano: 1.5, bambo: 0.75, surfa: 0.9 },
   coluna: { dura: 1.1, dano: 0.7, alto: 170, leva: 520, joga: 800 },
   cristal: { dura: 1.9, nevoa: 0.4, alto: 22, dano: 1.4, joga: 850, sobe: 450, bambo: 0.7 },
-  erupcao: { dura: 0.75, dano: 0.8, saltos: [420, 780], escudo: 0.35, joga: 380 },
+  erupcao: { dura: 0.95, dano: 0.8, segundo: 0.4, saltos: [75, 200], escudo: 0.35, joga: 380 },
   arrasta: { dura: 0.7, dano: 0.8, vel: 1050, sai: 650 },
   espiral: { dura: 1.25, dano: 0.9, alto: 170, raio: 190, gira: 9, joga: 700, bambo: 1 },
   ergue: { dura: 1.5, dano: 0.6, alto: 230, cai: 1300 },
@@ -90,6 +90,7 @@ function cercar(state, b, o, e, dir, forca) {
 }
 
 const COMECO = {
+  erupcao(state, b, o, c) { c.leve = !seguraNoChao(o); },
   // T1 ep. 5, 7 e VF ep. 35: a pancada em chamas manda a outra para longe, e ela continua queimando.
   // Nunca mais fraca que a pancada do próprio golpe.
   queima(state, b, o, c, G) { jogar(o, c.dir, Math.max(G.joga * c.forca, Math.hypot(o.vx, o.vy))); erguer(o, G.sobe * Math.sqrt(c.forca)); },
@@ -159,10 +160,16 @@ const PASSO = {
     o.angle = c.angulo; // parada dentro do gelo
     if (state.chocou && c.t > G.nevoa + 0.15) { c.quebrou = true; c.t = c.dura; }
   },
-  erupcao(state, b, o, c, G) {
-    if (c.bateu >= G.saltos.length || c.t < c.bateu * 0.4) return;
-    jogar(o, c.dir, G.joga * c.forca * (0.5 + 0.5 * c.bateu));
-    erguer(o, G.saltos[c.bateu] * Math.sqrt(c.forca));
+  erupcao(state, b, o, c, G, u) {
+    // As lajes a carregam: um salto baixo e outro alto. Só com o empurrão ela subia 26 mm e parecia não sair do chão.
+    const corte = (G.segundo * c.dura) / G.dura;
+    const n = c.t < corte ? 0 : 1;
+    const k = n ? (c.t - corte) / (c.dura - corte) : c.t / corte;
+    const peso = Math.sqrt(c.forca) * (c.leve ? 1 : CASTIGO.firme);
+    Object.assign(o, { alto: G.saltos[n] * peso * Math.sin(Math.PI * Math.min(1, k)), vz: 0 });
+    tombar(o, c.dir + u * 7, 0.7);
+    if (c.bateu > n) return;
+    jogar(o, c.dir, G.joga * c.forca * (0.5 + 0.5 * n));
     o.shield = Math.max(0, o.shield - G.escudo * 0.5);
     bater(state, o, c, 0);
   },

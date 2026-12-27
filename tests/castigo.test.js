@@ -6,7 +6,7 @@ import { golpesDaBey } from '../src/content/golpes.js';
 import { cabeNaLente, DESENHOS, pecasDoFim, viradaDoTombo } from '../src/render/castigo-3d.js';
 import { createCpu } from '../src/sim/ai.js';
 import { castigar, CASTIGO, indefesa } from '../src/sim/castigo.js';
-import { ARENA_RADIUS as R, DT } from '../src/sim/constants.js';
+import { ARENA_RADIUS as R, DT, GRAVITY } from '../src/sim/constants.js';
 import { createMatch, NEUTRAL_INPUT, stepMatch } from '../src/sim/match.js';
 
 const beys = JSON.parse(readFileSync(new URL('../src/content/beys.generated.json', import.meta.url), 'utf8'));
@@ -91,6 +91,13 @@ test('the black flame really turns the victim upside down and gives it back on i
   // In the air while it turns: it was back on the floor in 0.2 s and turned hidden inside the flame.
   const { caminho } = pegar('tombo');
   assert.ok(caminho.filter((p) => p[2] > 90).length > 0.5 * caminho.length, `${Math.max(...caminho.map((p) => p[2])).toFixed(0)} mm`);
+});
+
+// "To the sky" was 60 mm, and the slabs of the floor lifted the victim 26 mm: on the screen it never left the ground.
+test('what throws the victim up is seen from the stands', () => {
+  const sobe = (tipo, mais = {}) => { let alto = 0; pegar(tipo, { segundos: 2, ...mais, durante: (s, b, o, t) => { alto = Math.max(alto, o.alto); mais.durante?.(s, b, o, t); } }); return alto; };
+  assert.ok(sobe('erupcao') > 150, `erupcao ${sobe('erupcao').toFixed(0)} mm`);
+  assert.ok(CASTIGO.cerco.ceu ** 2 / (2 * GRAVITY) > 150 && CASTIGO.penas.sobe ** 2 / (2 * GRAVITY) > 150);
 });
 
 test('the claws come from both sides and only the last one sends the victim to the sky', () => {
