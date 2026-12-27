@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-213: cada fera tem as suas manias
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); completa a D-203
+- Contexto: o usuário pediu feras que mexam braços, pernas, pescoço e asas. Fora do golpe, elas só respiravam, e as lâminas do Driger e as asas do Wolborg nem tinham osso (O-62).
+- Decisão: cada fera tem duas ou três manias próprias (o tigre escava e espreita, o lobo fareja e uiva, a tartaruga bate no peito, a ave alisa a pena). A mania começa quando a fera tem meio segundo de paz e cede, sem tranco, a qualquer ordem da luta. Andando, as pernas ficam de fora.
+- Consequências: `MANIAS` e `passarMania` em `src/render/gesto-da-fera.js`, asas do Driger e do Wolborg em `ossos-da-fera.js`, que abrem no rugido. Na primeira versão, presa ao relógio e à fera parada, nenhuma apareceu em 12 s de luta; agora foram 6 em 40 s, na única partida medida. É só visual: não muda a simulação.
+
 ## D-212: a investida mira na curva, e o silêncio chama a luta
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário); completa a D-199 e a D-142

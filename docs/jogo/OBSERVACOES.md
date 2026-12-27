@@ -331,7 +331,7 @@ Visto na folha de `/design-system/feras-movimento`, em quadros parados e de lado
 | O-59 | média | visual | A fera corre o tempo todo, então correr não quer dizer nada | partida 18: 96 e 97% do tempo | Correr só na investida e na aceleração. Fora disso, andar baixo, rondar e encarar | feita |
 | O-60 | média | visual | Apanhar quase não se nota em nenhuma fera | folha de movimento, linha "Apanha" | Corpo inteiro para trás, cabeça virada pelo golpe, 0,3 s de pausa e volta. Mais forte em choque forte | feita: o dobro do movimento; conferir |
 | O-61 | média | estratégia | A fera fica cerca de 65 s, e não 90 s, porque cada poder gasta 4 s dela | 6 de 6 feras, de 62 a 70 s | Decidir: ou é a regra e a tela avisa o gasto, ou o poder com fera custa outra coisa. Pela vista cansada, eu manteria perto de 60 s | feita: o usuário pediu a fera longa (D-201), então o poder passou a custar 1,5 s |
-| O-62 | baixa | visual | Asas do Driger e do Wolborg paradas em todos os gestos | folha de movimento | Tremer com a corrida e abrir no rugido | aberta |
+| O-62 | baixa | visual | Asas do Driger e do Wolborg paradas em todos os gestos | folha de movimento | Tremer com a corrida e abrir no rugido | feita (D-213): ossos nas duas, abrem no rugido |
 
 ### Para exagerar
 

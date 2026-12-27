@@ -1,21 +1,58 @@
 // What the body of each bit beast does (D-203): walk, run, jump, roar, strike, flap. Pure: gives how much every bone turns.
 // Angles in radians, on the joint. X+ bends ahead and down, Y+ turns to the right of the picture, Z+ lifts the right side.
-const { sin, cos, max, min, PI } = Math;
+const { sin, cos, max, min, abs, floor, PI } = Math;
 export const CORPO = {
   driger: 'quatro', galeon: 'quatro', wolborg: 'quatro', zeus: 'quatro',
   dragoon: 'dois', 'gaia-dragoon': 'dois', draciel: 'dois', griffolyon: 'dois',
   dranzer: 'ave', 'black-dranzer': 'ave', falborg: 'ave',
 };
-const VOA = new Set(['dranzer', 'black-dranzer', 'falborg', 'griffolyon', 'gaia-dragoon', 'zeus']);
+const VOA = new Set(['dranzer', 'black-dranzer', 'falborg', 'griffolyon', 'gaia-dragoon', 'zeus', 'driger', 'wolborg']);
 // How hard each one flaps when it is only watching, and how fast (rad/s): the large sail of the dragon is slow.
-const ASAS = { dranzer: [0.34, 5.2], 'black-dranzer': [0.38, 5.6], falborg: [0.42, 5], griffolyon: [0.26, 4.6], 'gaia-dragoon': [0.22, 3.4], zeus: [0.2, 3.6] };
+const ASAS = { dranzer: [0.34, 5.2], 'black-dranzer': [0.38, 5.6], falborg: [0.42, 5], griffolyon: [0.26, 4.6], 'gaia-dragoon': [0.22, 3.4], zeus: [0.2, 3.6], driger: [0.05, 2.4, 0.2], wolborg: [0.09, 3, 0.34] }; // the third: how far at most, for wings that do not fly
 const RABO = { dragoon: [0.1, 1.5, 0.75], 'gaia-dragoon': [0.09, 1.4, 0.8], draciel: [0.12, 1.2, 0.7], driger: [0.2, 2.2, 0.8], galeon: [0.2, 1.9, 0.8], wolborg: [0.18, 2.6, 0.7], zeus: [0.16, 2, 0.7], griffolyon: [0.22, 2.1, 0.8], falborg: [0.1, 2, 0.6], dranzer: [0.08, 1.7, 0.9], 'black-dranzer': [0.08, 1.7, 0.9] };
 const suave = (x) => { const k = min(1, max(0, x)); return k * k * (3 - 2 * k); };
 const faixa = (k, a, b, c, d) => suave((k - a) / (b - a)) * (1 - suave((k - c) / (d - c)));
 
+// What each one does when it is only watching: a habit of its own every few seconds, one after the other (D-213). Without it, a beast
+// that was not striking only breathed. k: 0 to 1 along the habit; v: how much it counts, zero at both ends.
+const vaiEVem = (k, n) => sin(k * PI * 2 * n);
+const HABITO = {
+  escava: (k, v, { soma }) => { const s = max(0, vaiEVem(k, 2)); soma('bracoD', -0.75 * v * s - 0.1 * v); soma('antebracoD', 0.9 * v * s); soma('maoD', -0.5 * v * s); soma('peito', 0.08 * v, 0, -0.05 * v); soma('pescoco', 0.3 * v); soma('cabeca', 0.1 * v); },
+  sacode: (k, v, { soma, dois }) => { const s = vaiEVem(k, 5); soma('raiz', 0, 0, 0.07 * v * s); soma('peito', 0, 0.12 * v * vaiEVem(k + 0.03, 5), 0.12 * v * s); soma('pescoco', 0.15 * v, 0.2 * v * vaiEVem(k + 0.06, 5), 0.25 * v * s); soma('cabeca', 0, 0.15 * v * s, 0.35 * v * vaiEVem(k + 0.08, 5)); soma('cauda1', 0, 0.3 * v * s); dois('asa1', 0, 0, 0.35 * v + 0.12 * v * s); },
+  espreita: (k, v, { soma, dois }) => { soma('raiz', 0, 0.05 * v * vaiEVem(k, 2), 0, 0, -0.13 * v, -0.05 * v); dois('coxa', -0.35 * v); dois('canela', 0.5 * v); dois('tarso', -0.45 * v); dois('pe', 0.3 * v); dois('braco', -0.4 * v); dois('antebraco', 0.62 * v); soma('peito', 0.12 * v); soma('pescoco', 0.1 * v); soma('cabeca', -0.3 * v); for (let i = 1; i <= 5; i++) soma(`cauda${i}`, 0, 0.2 * v * vaiEVem(k - i * 0.05, 3)); },
+  fareja: (k, v, { soma }) => { soma('pescoco', 0.75 * v, 0.35 * v * vaiEVem(k, 1.5)); soma('cabeca', -0.2 * v + 0.07 * v * vaiEVem(k, 9), 0.2 * v * vaiEVem(k, 1.5)); soma('peito', 0.14 * v); },
+  uiva: (k, v, { soma }) => { soma('peito', -0.1 * v); soma('pescoco', -0.45 * v); soma('cabeca', -0.4 * v, 0.06 * v * vaiEVem(k, 2)); soma('mandibula', 0.4 * v); },
+  pateia: (k, v, { soma, dois }) => { const s = max(0, vaiEVem(k, 3)); soma('raiz', -0.12 * v); soma('bracoE', -0.9 * v * s); soma('antebracoE', 1.1 * v * s); dois('ombro', -0.35 * v, 0.2 * v, 0.2 * v); dois('punho', -0.4 * v); dois('asa1', 0, 0, 0.3 * v); soma('pescoco', -0.1 * v, 0.2 * v * vaiEVem(k, 1)); },
+  desafia: (k, v, { soma, dois }) => { const s = max(0, vaiEVem(k, 2)); soma('peito', -0.2 * v); dois('braco', -0.35 * v, 0.35 * v, 0.5 * v); dois('antebraco', -0.6 * v - 0.35 * v * s); dois('mao', 0.5 * v * s); soma('nuca', 0.2 * v, 0.2 * v * vaiEVem(k, 1)); soma('mandibula', 0.25 * v); dois('asa1', 0, 0, 0.4 * v); dois('asa2', 0, 0, 0.2 * v); },
+  serpenteia: (k, v, { soma }) => { const a = (f) => vaiEVem(k - f, 1.5); soma('raiz', 0, 0.12 * v * a(0)); soma('ventre', 0, 0.14 * v * a(0.05), 0.1 * v * a(0.05)); soma('peito', 0, -0.16 * v * a(0.1)); soma('pescoco', 0.1 * v, 0.32 * v * a(0.18)); soma('nuca', 0.1 * v * a(0.1), 0.34 * v * a(0.26)); soma('cabeca', -0.1 * v, -0.3 * v * a(0.3)); for (let i = 1; i <= 8; i++) soma(`cauda${i}`, 0, 0.12 * v * a(0.1 + i * 0.06)); },
+  recolhe: (k, v, { soma, dois }) => { const s = 0.5 - 0.5 * cos(k * PI * 4); soma('pescoco', 0.1 * v * s, 0, 0, 0, -0.03 * v * s, -0.24 * v * s); soma('raiz', 0, 0, 0.06 * v * vaiEVem(k, 1)); dois('braco', -0.2 * v * s, -0.35 * v * s); },
+  bate: (k, v, { soma }) => { const s = max(0, vaiEVem(k, 3)); soma('peito', 0.05 * v, 0.1 * v * vaiEVem(k, 3)); soma('bracoE', -0.5 * v, -0.5 * v, 0); soma('antebracoE', -0.2 * v, -0.4 * v); soma('bracoD', -0.35 * v + 0.2 * v * s, -0.2 * v - 0.5 * v * s); soma('antebracoD', -0.3 * v * s, -0.6 * v * s); soma('pescoco', 0.1 * v); },
+  alisa: (k, v, { soma }) => { const s = vaiEVem(k, 7); soma('pescoco', 0.35 * v, 0.95 * v, 0.15 * v); soma('cabeca', 0.45 * v + 0.07 * v * s, 0.6 * v); soma('mandibula', 0.1 * v * max(0, s)); soma('asa1D', 0, -0.25 * v, 0.35 * v); soma('asa2D', 0, 0, -0.3 * v); },
+  estica: (k, v, { soma, dois }) => { dois('asa1', 0, 0.12 * v, -0.4 * v); dois('asa2', 0, 0, -0.3 * v); dois('asa3', 0, 0, -0.25 * v + 0.05 * v * vaiEVem(k, 6)); soma('peito', -0.14 * v); soma('pescoco', -0.2 * v); soma('cabeca', 0.12 * v, 0, 0.2 * v * vaiEVem(k, 1)); dois('braco', 0.2 * v, 0.2 * v, 0.35 * v); },
+  inclina: (k, v, { soma }) => { const s = Math.sign(vaiEVem(k, 1.5)) * min(1, 6 * abs(vaiEVem(k, 1.5))); soma('pescoco', 0.12 * v, 0.2 * v * s); soma('cabeca', 0, 0.15 * v * s, 0.45 * v * s); }, // a bird looks with one eye, then with the other
+};
+export const MANIAS = {
+  driger: ['escava', 'espreita', 'sacode'], galeon: ['sacode', 'escava', 'espreita'], wolborg: ['fareja', 'uiva', 'sacode'], zeus: ['pateia', 'desafia', 'escava'],
+  dragoon: ['serpenteia', 'desafia'], 'gaia-dragoon': ['desafia', 'estica', 'serpenteia'], draciel: ['bate', 'recolhe', 'desafia'], griffolyon: ['estica', 'inclina', 'alisa'],
+  dranzer: ['alisa', 'estica', 'inclina'], 'black-dranzer': ['estica', 'inclina', 'alisa'], falborg: ['inclina', 'estica', 'alisa'],
+};
+export const MANIA = { cada: 5.6, dura: 2.6, espera: 0.5 }; // s
+const PERNAS = /^(coxa|canela|tarso|pe)[ED]?$/;
+const PATAS = /^(coxa|canela|tarso|pe|braco|antebraco|mao)[ED]?$/;
+
+/** In the fight the habit starts when the beast has a moment of peace, and gives way softly to any order. */
+export function passarMania(m, livre, dt) {
+  m.peso += (Number(livre) - m.peso) * (1 - Math.exp(-(livre ? 8 : 16) * dt));
+  m.calma = livre ? m.calma + dt : 0;
+  if (m.q >= 1 || (!livre && m.peso < 0.05 && m.q > 0)) Object.assign(m, { q: 0, vez: m.vez + 1, calma: -1 }); // done or interrupted: the next one, after a breath
+  if (m.q > 0 || m.calma > MANIA.espera) m.q += dt / MANIA.dura;
+  return m;
+}
+export const semMania = (vez = 0) => ({ vez, q: 0, peso: 0, calma: 0 });
+
 /**
  * @param {{ t?: number, passo?: number, fase?: number, corre?: number, folego?: number, rugido?: number, golpe?: string | null, k?: number,
- *   mao?: number, voa?: number, guarda?: number, apanha?: number, olha?: number, mexe?: number }} e
+ *   mao?: number, voa?: number, guarda?: number, apanha?: number, olha?: number, mexe?: number, mania?: { vez: number, q: number, peso: number } }} e
  * passo: walking (0 to 1); corre: how much of it is a gallop; golpe and k: the blow and how far into it; guarda: closed; apanha: just took a hit
  */
 export function gesto(fera, e = {}) {
@@ -66,6 +103,7 @@ export function gesto(fera, e = {}) {
     dois('braco', -0.12 * folego + 0.02 * rugido, 0, 0.07 * rugido);
     dois('antebraco', 0.18 * folego);
     dois('braco', 0.3 * rugido); // the paws stay on the floor while the chest rises
+    if (fera === 'driger' || fera === 'wolborg') { dois('asa1', 0, 0, 0.12 * folego - 0.5 * rugido); dois('asa2', 0, 0, -0.2 * rugido); } // the roar opens them wide
     if (fera === 'zeus' || fera === 'wolborg') { // the horse rears, the wolf howls at the sky
       const empina = (fera === 'zeus' ? 0.5 : 0.12) * rugido;
       soma('raiz', -empina); dois('coxa', empina * 0.9); dois('braco', -0.7 * empina); dois('antebraco', 1.3 * empina);
@@ -112,16 +150,27 @@ export function gesto(fera, e = {}) {
 
   // Wings: the arm beats, the hand comes late and folds on the way up. With the breath they rise; with the roar they open.
   if (VOA.has(fera)) {
-    const [a, w] = ASAS[fera];
+    const [a, w, teto = 0.75] = ASAS[fera];
     const forca = max(voa, 0.5 * corre);
     const f = t * w * (1 + 0.9 * forca);
-    const abre = (a + (0.75 - a) * forca) * mexe * (1 - 0.6 * rugido);
+    const abre = (a + (teto - a) * forca) * mexe * (1 - 0.6 * rugido);
     const bate = sin(f);
     const volta = max(0, cos(f - 0.5));
     dois('asa1', 0.1 * forca, -0.16 * cos(f) * abre, abre * bate + 0.3 * folego - 0.14 * rugido);
     dois('asa2', 0, 0.12 * volta * abre, abre * 0.55 * sin(f - 0.7) - 0.25 * volta * abre - 0.12 * rugido);
     dois('asa3', 0, 0, abre * 0.7 * sin(f - 1.3) - 0.12 * rugido);
     soma('raiz', 0, 0, 0, 0, -0.05 * bate * abre * (corpo === 'ave' ? 1.6 : 0.8));
+  }
+
+  // The habit: with a clock of its own in the fight (passarMania), by the time on the stage and in the menu.
+  const lista = MANIAS[fera];
+  const m = e.mania ?? { vez: floor(t / MANIA.cada), q: (t % MANIA.cada - (MANIA.cada - MANIA.dura)) / MANIA.dura, peso: golpe || rugido || folego || guarda ? 0 : 1 };
+  if (lista && m.peso > 0.01 && m.q > 0 && m.q < 1) {
+    const v = mexe * m.peso * faixa(m.q, 0, 0.2, 0.78, 1);
+    const pernas = max(0, 1 - 2.5 * passo); // while it walks the legs are busy: the habit is of the neck, the wings and the tail
+    const cabe = (o) => (o === 'raiz' || (quatro ? PATAS : PERNAS).test(o) ? pernas : 1);
+    const so = (f) => (o, ...r) => f(o, ...r.map((x) => x * cabe(o)));
+    HABITO[lista[m.vez % lista.length]](m.q, v, { soma: so(soma), dois: so(dois) });
   }
 
   if (golpe && k > 0 && k < 1) bater(golpe, k, { soma, dois, fera, corpo, quatro, x: mao < 0 ? 'E' : 'D', l: mao < 0 ? -1 : 1 });
@@ -143,7 +192,6 @@ export function gesto(fera, e = {}) {
   }
   return p;
 }
-const abs = Math.abs;
 
 // The blow: gathers, hits near a third of the way and comes back.
 function bater(golpe, k, { soma, dois, fera, corpo, quatro, x, l }) {

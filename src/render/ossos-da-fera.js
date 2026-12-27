@@ -23,9 +23,9 @@ const ASA = ['asa1X', 'asa2X', 'asa3X'];
 const N = (nomes, x) => nomes.map((n) => n.replace('X', lado(x)));
 const asas = (o, k, topo, pon, pai = 'peito', r = 0.09) => pares((x) => membro(N(ASA, x), pai, [o, k, topo, pon].map(([a, b, c]) => [x * a, b, c]), [r, r, r]));
 
-const felino = ({ anca, meio, peito, nuca, cab, frente, tras, cauda, giro = 0.21 }) => [
+const felino = ({ anca, meio, peito, nuca, cab, frente, tras, cauda, giro = 0.21, asa = null }) => [
   osso('raiz', null, anca, meio, giro), osso('peito', 'raiz', meio, peito, giro * 1.1), osso('pescoco', 'peito', peito, nuca, giro * 0.75), ...cab,
-  ...pares((x) => membro(N(PATA_F, x), 'peito', frente(x), [0.14, 0.1, 0.12])), ...pares((x) => membro(N(PATA_T, x), 'raiz', tras(x), [0.16, 0.09, 0.055, 0.09])), ...cauda,
+  ...pares((x) => membro(N(PATA_F, x), 'peito', frente(x), [0.14, 0.1, 0.12])), ...pares((x) => membro(N(PATA_T, x), 'raiz', tras(x), [0.16, 0.09, 0.055, 0.09])), ...(asa ? asas(...asa) : []), ...cauda,
 ];
 
 const ave = ({ base, meio, alto, nuca, cab, asa, perna, cauda, rabo }) => [
@@ -44,6 +44,7 @@ const DRANZER = {
 
 export const ESQUELETOS = {
   driger: { rosto: [0, -0.86, 0.8], ossos: felino({
+    asa: [[0.365, -0.21, 1.07], [0.465, -0.17, 1.29], [0.53, -0.09, 1.53], [0.72, 0.09, 2.05], 'peito', 0.06], // the great gold blades of the shoulders (O-62)
     anca: [0, 0.7, 0.82], meio: [0, 0.12, 0.88], peito: [0, -0.44, 0.9], nuca: [0, -0.74, 0.85], cab: cabeca('pescoco', [0, -0.78, 0.84], 12, 1.32),
     frente: (x) => (x < 0 ? [[-0.19, -0.2, 0.86], [-0.29, -0.34, 0.56], [-0.35, -0.62, 0.28], [-0.37, -0.88, 0.08]] : [[0.19, -0.18, 0.86], [0.28, -0.06, 0.54], [0.3, -0.2, 0.27], [0.31, -0.4, 0.08]]),
     tras: (x) => { const d = -0.1 * x; return [[x * 0.15, 0.62 + d * 0.3, 0.8], [x * 0.24, 0.42 + d, 0.5], [x * 0.27, 0.74 + d, 0.32], [x * 0.28, 0.68 + d, 0.15], [x * 0.29, 0.5 + d, 0.06]]; },
@@ -56,6 +57,7 @@ export const ESQUELETOS = {
     cauda: fio('cauda', 'raiz', [[0, 0.86, 0.88], [0.1, 1.06, 0.96], [0.3, 1.24, 0.86], [0.48, 1.28, 0.6], [0.62, 1.16, 0.38], [0.8, 0.98, 0.32]], 0.05, 0.035),
   }) },
   wolborg: { rosto: [0, -0.78, 1.62], ossos: felino({
+    asa: [[0.13, -0.06, 1.2], [0.27, 0.07, 1.37], [0.46, 0.25, 1.61], [0.79, 0.56, 2.02], 'peito', 0.06],
     giro: 0.19, anca: [0, 0.62, 0.96], meio: [0, 0.08, 0.97], peito: [0, -0.36, 1.12], nuca: [0, -0.58, 1.48], cab: cabeca('pescoco', [0, -0.66, 1.62], -16, 1.12, { bico: 0.34 }),
     frente: (x) => (x < 0 ? [[-0.16, -0.22, 0.98], [-0.22, -0.24, 0.7], [-0.23, -0.52, 0.62], [-0.23, -0.62, 0.42]] : [[0.16, -0.2, 0.98], [0.22, -0.12, 0.66], [0.23, -0.2, 0.34], [0.24, -0.33, 0.07]]),
     tras: (x) => { const d = -0.1 * x + 0.02; return [[x * 0.12, 0.6 + d * 0.3, 0.92], [x * 0.18, 0.42 + d, 0.6], [x * 0.2, 0.74 + d, 0.36], [x * 0.21, 0.69 + d, 0.16], [x * 0.22, 0.54 + d, 0.06]]; },

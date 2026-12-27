@@ -89,7 +89,7 @@ As referências são o trauma ao quadrado e a pausa de 60 a 120 ms ([Godot Camer
 
 ## Fera em espírito e vídeos
 
-- As feras têm esqueleto dado no jogo (D-203). Andam com a bey e só galopam na investida, na aceleração ou com o embalo cheio: correndo o tempo todo, correr não dizia nada (O-59).
+- As feras têm esqueleto dado no jogo (D-203). Andam com a bey e só galopam na investida, na aceleração ou com o embalo cheio: correndo o tempo todo, correr não dizia nada (O-59). Num instante de paz, cada uma faz uma mania sua (D-213).
 - Com as duas em campo, os corpos guardam pelo menos 0,62 m entre si, mesmo com as beys encostadas: antes viravam um borrão de duas cores (O-55). A cada 11 s, no máximo, um choque forte abre o plano `feras`: quase um segundo de lado, com as duas inteiras e o tempo mais lento (O-53).
 - **De corpo inteiro** só no duelo e no modo supremo (`feras-solidas.js`, D-204 e D-205): o espírito vira sólido, pisa na arena e a câmera abre. No duelo ela fica de lado, a 2 m, com a fera do jogador 1 à esquerda; no supremo, atrás e no alto, sem mudar a direção do controle.
 - **São 11 vídeos, um por fera, não por bey.** O nome do golpe muda conforme a bey e é escrito pelo jogo.

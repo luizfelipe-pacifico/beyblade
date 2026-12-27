@@ -65,6 +65,8 @@ As feras aparecem em espírito em cima da bey e nos 11 vídeos do ataque especia
 - `src/render/ossos-da-fera.js`: juntas nas medidas da escultura (x, y para trás, z para cima), por fera. O jogo as leva para o lugar do modelo pelo ponto do rosto (`ROSTO`).
 - Pesos calculados ao carregar: quatro ossos por vértice, pela distância contada em grossuras do osso. Garra, chifre, dente e pena são peças inteiras, presas pela raiz; rabo e vela de asa dobram com os ossos deles.
 - `src/render/gesto-da-fera.js`: gestos puros e testados, por tipo de corpo.
+- Manias (D-213): `MANIAS` diz as de cada fera e `HABITO` como cada uma se faz. Na folha são as linhas `mania1` a `mania3`. Mania nova precisa mexer num osso que a fera tem e não dar tranco; o teste confere os dois.
+- Asa que abre gira para baixo (Z negativo): com o sinal trocado, as asas da ave se cruzavam na frente do rosto.
 - Prévia: `/design-system/feras-movimento?fera=driger&gesto=folha&linhas=corre,ruge,bote`. A folha mostra cada gesto quadro a quadro, a forma mais rápida de achar perna torta.
 - Mexeu na pose da escultura? Acerte as juntas dela em `ESQUELETOS`.
 

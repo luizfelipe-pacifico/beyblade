@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FERAS_3D } from '../src/content/feras-3d.js';
-import { CORPO, gesto } from '../src/render/gesto-da-fera.js';
+import { CORPO, gesto, MANIA, MANIAS, passarMania, semMania } from '../src/render/gesto-da-fera.js';
 import { DURA, GOLPES_DA_FERA } from '../src/render/golpe-da-fera.js';
 import { ESQUELETOS, MAX_OSSOS, matrizes, ossosDa, pesos } from '../src/render/ossos-da-fera.js';
 
@@ -91,4 +91,48 @@ test('every blow of every beast moves its own bones and ends where it began', ()
       for (const n of nomes) assert.ok(Math.hypot(...(gesto(f, { golpe, k: 0.999, mexe: 0 })[n] ?? [0]).slice(0, 3).map((v, i) => v - (parada[n]?.[i] ?? 0))) < 0.05, `${f} ${golpe}: ${n} não volta`);
     }
   }
+});
+
+// D-213: parada, a fera só respirava. Cada uma tem as suas manias, e qualquer ordem da luta passa na frente.
+test('every beast has its habits, they start and end in the resting pose, and a blow interrupts them', () => {
+  const maior = (a, b) => Math.max(...Object.keys({ ...a, ...b }).flatMap((o) => [0, 1, 2].map((i) => Math.abs((a[o]?.[i] ?? 0) - (b[o]?.[i] ?? 0)))));
+  for (const fera of Object.keys(CORPO)) {
+    assert.ok(MANIAS[fera]?.length >= 2, fera);
+    const nomes = new Set(ossosDa(fera).map((o) => o.n));
+    MANIAS[fera].forEach((mania, vez) => {
+      const ini = vez * MANIA.cada + MANIA.cada - MANIA.dura;
+      const vista = [0.3, 0.45, 0.6].some((q) => {
+        const t = ini + MANIA.dura * q;
+        const [meio, calma] = [gesto(fera, { t }), gesto(fera, { t, golpe: 'bote', k: 0 })];
+        return Object.entries(meio).some(([o, r]) => nomes.has(o) && r.some((v, i) => Math.abs(v - (calma[o]?.[i] ?? 0)) > 0.1)); // in a bone it does have
+      });
+      assert.ok(vista, `${fera}: ${mania} quase não se vê`);
+      for (let t = ini - 0.1; t < ini + MANIA.dura + 0.1; t += 1 / 60) assert.ok(maior(gesto(fera, { t }), gesto(fera, { t: t + 1 / 60 })) < 0.3, `${fera}: ${mania} dá tranco em ${t.toFixed(2)}`);
+    });
+  }
+});
+
+// O-62: as lâminas do Driger e as asas do Wolborg não tinham osso e ficavam paradas em todos os gestos.
+test('the blades of the tiger and the wings of the wolf open in the roar', () => {
+  for (const fera of ['driger', 'wolborg']) {
+    const [parada, ruge] = [{ t: 0.2 }, { t: 0.2, rugido: 1 }].map((e) => ['E', 'D'].map((x) => lugar(fera, e, `asa3${x}`)));
+    const vao = ([a, b]) => Math.abs(a[0] - b[0]);
+    assert.ok(vao(ruge) > vao(parada) + 0.3, `${fera}: ${vao(parada).toFixed(2)} → ${vao(ruge).toFixed(2)}`);
+  }
+});
+
+// D-213: medido na luta, a fera não ficava parada nenhuma vez em 12 s; a mania presa ao parado nunca aparecia.
+test('in the fight the habit shows even while walking, leaves the legs alone and gives way without a jerk', () => {
+  const m = semMania();
+  const tudo = [];
+  for (let i = 0; i < 60 * 6; i++) {
+    passarMania(m, i < 60 * 2, 1 / 60); // two seconds of peace, then the fight
+    tudo.push({ q: m.q, peso: m.peso, p: gesto('driger', { t: 1, passo: 0.7, fase: 0, mania: { ...m } }), base: gesto('driger', { t: 1, passo: 0.7, fase: 0, mania: { vez: 0, q: 0, peso: 0 } }) });
+  }
+  const mexe = (o) => Math.max(...tudo.map(({ p, base }) => Math.max(...[0, 1, 2].map((k) => Math.abs((p[o]?.[k] ?? 0) - (base[o]?.[k] ?? 0))))));
+  assert.ok(mexe('pescoco') > 0.15, `pescoço ${mexe('pescoco').toFixed(2)}`);
+  assert.ok(mexe('bracoD') < 1e-9 && mexe('coxaE') < 1e-9, 'as patas andam');
+  for (let i = 1; i < tudo.length; i++) for (const [o, r] of Object.entries(tudo[i].p)) for (let k = 0; k < 3; k++) assert.ok(Math.abs(r[k] - (tudo[i - 1].p[o]?.[k] ?? 0)) < 0.12, `tranco em ${o}, quadro ${i}`);
+  assert.equal(tudo.at(-1).q, 0);
+  assert.equal(m.vez, 1);
 });

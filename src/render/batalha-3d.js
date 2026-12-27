@@ -29,6 +29,7 @@ import { Monstro3D } from './monstro-3d.js';
 import { LADO, Zona3D } from './zona-3d.js';
 import { decisiva, VIRADA } from '../sim/virada.js';
 import { Reacoes3D, VISUAL } from './reacoes-3d.js';
+import { passarMania, semMania } from './gesto-da-fera.js';
 import { DURA, GOLPES_DA_FERA, poseDoGolpe } from './golpe-da-fera.js';
 import { PODERES } from '../content/poderes.js';
 
@@ -857,7 +858,9 @@ export class Batalha3D extends Arena3D {
         feixe.visible = false;
         e.bote = null;
         e.giro = f.grupo.rotation.y;
-        f.atuar({ t: this.relogio, nasce: 2, visivel: 1, ...solto });
+        // Choosing the blow of the duel, face to face, each one provokes the other.
+        passarMania(e.mania ??= semMania(i), !solto.golpe && solto.passo < 0.1 && solto.rugido < 0.1 && solto.guarda < 0.5 && solto.apanha < 0.2, dt);
+        f.atuar({ t: this.relogio, nasce: 2, visivel: 1, ...solto, mania: e.mania });
         return;
       }
       const p = this.pes[i].centro;
@@ -916,7 +919,8 @@ export class Batalha3D extends Arena3D {
       const longe = Math.hypot(this.camera.position.x - p.x, this.camera.position.y - (f.grupo.position.y + alto / 2), this.camera.position.z - p.z);
       const some = 0.15 + 0.85 * suave(Math.min(1, Math.max(0, (longe - 0.45) / 0.6)));
       feixe.material.uniforms.forca.value = (0.16 + 0.44 * this.palco) * some; // in the close, the light over the bey would hide it (D-181)
-      f.atuar({ t: this.relogio, nasce: e.nasce >= 1.12 ? 2 : e.nasce, visivel: 0.92 * some, rugido: Math.max(e.golpe, 0.6 * pose.avanca, 0), golpe: e.bote?.tipo ?? null, k: e.bote ? e.bote.t / DURA[e.bote.tipo] : 0, mao: e.bote?.mao ?? 1, voa: Math.max(pose.abre, 0.35 * e.corre, e.galopa), guarda: e.guarda, apanha: e.apanha, corre: e.galopa, passo: 0.75 * e.corre, fase: e.fase, olha: e.olha });
+      passarMania(e.mania ??= semMania(i), !e.bote && !furia && e.guarda < 0.2 && e.apanha < 0.2 && e.golpe < 0.2 && e.galopa < 0.4, dt);
+      f.atuar({ t: this.relogio, nasce: e.nasce >= 1.12 ? 2 : e.nasce, visivel: 0.92 * some, rugido: Math.max(e.golpe, 0.6 * pose.avanca, 0), golpe: e.bote?.tipo ?? null, k: e.bote ? e.bote.t / DURA[e.bote.tipo] : 0, mao: e.bote?.mao ?? 1, voa: Math.max(pose.abre, 0.35 * e.corre, e.galopa), guarda: e.guarda, apanha: e.apanha, corre: e.galopa, passo: 0.75 * e.corre, fase: e.fase, olha: e.olha, mania: e.mania });
     });
   }
 
