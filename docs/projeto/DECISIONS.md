@@ -36,7 +36,7 @@ Formato:
   - Os galhos do golpe da Galeon encolhem quando apontam para a câmera ou quando ela chega perto.
   - Duas defesas ou duas esquivas iguais custam um pouco de giro às duas. Depois de uma troca sem ataque, a CPU tende a atacar.
   - Depois do duelo, 3 s sem fusão enorme.
-  - Só a fera que levou o último golpe fica ferida. Quando ela se levanta na última chance, ganha 1,1 s de câmera.
+  - Só a fera que levou o último golpe fica ferida. A imagem dela empalidece e falha em fatias, umas duas vezes por segundo (parada com movimento reduzido). Quando ela se levanta na última chance, ganha 1,1 s de câmera.
   - No plano aberto do golpe principal, o jogador 1 fica à esquerda, como no painel, quando esse lado tem espaço. Se a câmera teria de atravessar o prato, ela corta.
 - Consequências: `medo`, `calma` e `mornas` em `src/sim/duelo.js`, `escolherNoDuelo` em `ai.js`, plano `levanta` em `planos.js`; testes em `duelo` e `camera-batalha`. Quem lê o outro vence 78%. A Zeus foi de 43% para 38% (400 partidas cada), diferença que cabe no acaso: conferir de novo na próxima medição.
 

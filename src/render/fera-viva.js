@@ -30,6 +30,12 @@ const VISTO = `float beira=pow(max(0.,1.-abs(dot(normal,normalize(vViewPosition)
     float treme=.93+.07*step(.12,fract(sin(floor(t*22.))*43758.5));
     gl_FragColor.a=(.40+.40*beira+.20*linhas+.22*faixa)*visivel*treme;
     gl_FragColor.rgb+=aura*(.10*linhas+.35*faixa);
+    if(ferida>.01){ // hurt, the image fails (O-117): paler, and now and then whole slices of it go out
+      gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(dot(gl_FragColor.rgb,vec3(.33)))*.8,.5*ferida);
+      float falha=step(.62,fract(sin(floor(t*5.)*17.31)*4375.5))*step(.3,mexe)*ferida;
+      float fatia=step(.45,fract(sin(floor(vAltura*24.)*3.7+floor(t*5.)*7.1)*4375.5));
+      gl_FragColor.a*=1.-falha*(.2+.65*fatia);
+    }
     float corte=vAltura*1.05+.05*sin(vAltura*60.+t*9.);
     if(corte>nasce) discard;
     gl_FragColor.rgb+=aura*smoothstep(.10,.0,nasce-corte)*2.*step(nasce,1.04);
@@ -40,7 +46,7 @@ export class FeraViva {
     this.fera = fera;
     this.espirito = espirito;
     this.grupo = new Group();
-    this.u = Object.fromEntries(Object.entries({ t: 0, mexe: 1, rugido: 0, alto: 2, espirito: Number(espirito), visivel: 1, nasce: 2, palco: Number(espirito) }).map(([k, v]) => [k, { value: v }]));
+    this.u = Object.fromEntries(Object.entries({ t: 0, mexe: 1, rugido: 0, alto: 2, espirito: Number(espirito), visivel: 1, nasce: 2, ferida: 0, palco: Number(espirito) }).map(([k, v]) => [k, { value: v }]));
     this.u.ossos = { value: matrizes([], {}) };
     this.ossos = [];
     this.u.rosto = { value: new Vector3(0, 1.6, 0.4) };
@@ -99,7 +105,7 @@ export class FeraViva {
       s.vertexShader = s.vertexShader.replace('void main() {', `${DECLARA}varying float vAltura;\nvoid main() {${SEGUE}`)
         .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal=mat3(osso)*objectNormal;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>\nvAltura=position.y/alto;${ATUA}`);
-      s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float t,espirito,visivel,nasce,palco;uniform vec3 aura;varying float vAltura;\nvoid main() {');
+      s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float t,espirito,visivel,nasce,palco,ferida,mexe;uniform vec3 aura;varying float vAltura;\nvoid main() {');
       s.fragmentShader = soFundo
         ? s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\nif(vAltura*1.05+.05*sin(vAltura*60.+t*9.)>nasce) discard;')
         : s.fragmentShader.replace('#include <opaque_fragment>', VISTO);
@@ -116,6 +122,7 @@ export class FeraViva {
     Object.assign(this.u.rugido, { value: rugido });
     if (visivel !== undefined) this.u.visivel.value = visivel;
     if (nasce !== undefined) this.u.nasce.value = nasce;
+    this.u.ferida.value = this.estado.ferida ?? 0;
     matrizes(this.ossos, gesto(this.fera, this.estado), this.u.ossos.value);
   }
 
