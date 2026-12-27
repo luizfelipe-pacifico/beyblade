@@ -52,6 +52,26 @@ A mira segue a curva da bey e se prende 0,24 s depois de a marca aparecer: quem 
 
 **Medição (12 partidas de CPU nível 4, 33 rodadas):** 22 duelos, 25 supremos, 37% dos golpes acertam e a dona venceu 13 das 21 rodadas em que usou. Equilíbrio entre as 11 beys (CPU nível 4 contra todas, 140 partidas de cada): Dranzer 59%, Wolborg 58%, Zeus 53%, Gaia Dragoon 52%, Galeon 51%, Griffolyon 50%, Draciel 49%, Black Dranzer 47%, Dragoon e Driger 44%, Falborg 42%. Alguns pares são desiguais: a Black Dranzer vence as pesadas, porque gira por mais tempo, e perde das rápidas, que a jogam para fora.
 
+### Quem é difícil para quem (D-224, CPU nível 4, 30 partidas por par)
+
+Chance de a bey da linha vencer a da coluna, em %. Com 30 partidas, cada casa pode errar uns 9 pontos.
+
+| | zeus | drag | dranz | drig | drac | wolb | gaia | gale | grif | falb | b-dr | média |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| zeus | - | 73 | 30 | 30 | 57 | 30 | 20 | 47 | 37 | 43 | 27 | 39 |
+| dragoon-g | 27 | - | 43 | 50 | 30 | 23 | 63 | 33 | 63 | 53 | 43 | 43 |
+| dranzer-g | 70 | 57 | - | 60 | 53 | 60 | 37 | 73 | 27 | 77 | 57 | 57 |
+| driger-g | 70 | 50 | 40 | - | 30 | 33 | 33 | 37 | 43 | 50 | 80 | 47 |
+| draciel-g | 43 | 70 | 47 | 70 | - | 27 | 70 | 43 | 13 | 60 | 20 | 46 |
+| wolborg-4 | 70 | 77 | 40 | 67 | 73 | - | 70 | 50 | 70 | 73 | 40 | 63 |
+| gaia-dragoon-g | 80 | 37 | 63 | 67 | 30 | 30 | - | 60 | 50 | 73 | 83 | 57 |
+| galeon-2 | 53 | 67 | 27 | 63 | 57 | 50 | 40 | - | 60 | 57 | 67 | 54 |
+| griffolyon | 63 | 37 | 73 | 57 | 87 | 30 | 50 | 40 | - | 47 | 73 | 56 |
+| falborg-2 | 57 | 47 | 23 | 50 | 40 | 27 | 27 | 43 | 53 | - | 77 | 44 |
+| black-dranzer | 73 | 57 | 43 | 20 | 80 | 60 | 17 | 33 | 27 | 23 | - | 43 |
+
+A média de cada uma fica entre 39% e 63%, mas há pares muito desiguais (Griffolyon × Draciel, Gaia × Black Dranzer). Nenhum golpe sozinho explica: são muitas causas pequenas. Ficou assim de propósito: toda bey tem quem a incomode, e quem lê o outro ainda vence 78% com a mesma bey. Conferir se mudar algum número de combate.
+
 ## O que o golpe principal muda na arena (D-198)
 
 Com a fera em campo, o golpe principal abre um ambiente por 9 s (`src/sim/ambiente.js`). A borda da arena acende na cor do dono e apaga como relógio.
