@@ -19,6 +19,26 @@ export function acordarFeras(state) {
   const barra = DESPERTA.barra[historiaDa(state)];
   for (const b of state.beys) b.special = Math.max(b.special, barra);
 }
+// Último suspiro (D-235): na decisiva, com as duas no fim do giro, o lugar apaga até a próxima batida. Uma vez, e só imagem e som:
+// nenhum número da luta muda.
+export const SUSPIRO = { giro: 0.15, minimo: 0.7, dura: 6 };
+function suspirar(state, limpa) {
+  const S = state.suspiro;
+  const ativas = state.beys.every((b) => b.state === 'active');
+  if (!S) {
+    if ((state.fase ?? 0) < 2 || state.faseEspera > 0) return; // um aviso de cada vez
+    if (state.suspirou || !limpa || !ativas || state.ambiente || state.fusao || state.disputa || historiaDa(state) !== 2 || state.beys.some((b) => b.spin >= SUSPIRO.giro || b.virada > 0)) return;
+    state.suspirou = true;
+    state.suspiro = { t: 0 };
+    state.events.push({ type: 'suspiro' });
+    return;
+  }
+  S.t += DT;
+  const bateu = S.t > SUSPIRO.minimo && state.chocou;
+  if (!bateu && ativas && !state.duelo && S.t < SUSPIRO.dura) return;
+  state.suspiro = null;
+  state.events.push({ type: 'suspiroFim', bateu: Boolean(bateu) });
+}
 export const danoDaFase = (state) => FASES.dano[state.fase ?? 0];
 export const respiroDaFase = (state) => FASES.respira[state.fase ?? 0];
 
@@ -31,6 +51,7 @@ export function passarVirada(state, reta) {
   // Espera a tela limpa (O-83): no meio de um golpe principal, duelo ou supremo ninguém vê a virada de fase.
   state.faseEspera = Math.max(0, (state.faseEspera ?? 0) - DT);
   const limpa = !state.duelo && !state.suprema && !state.fusao?.enorme && !state.beys.some((b) => b.effects.some((e) => e.fx === 'furia'));
+  suspirar(state, limpa);
   if (quer > (state.fase ?? 0) && limpa) {
     state.faseEspera = AVISO_DA_FASE;
     state.fase = quer; // nunca volta: recuperar giro não esfria a luta

@@ -530,6 +530,9 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           setMarca(MARCAS[state.ambiente?.id] ? { tipo: MARCAS[state.ambiente.id], id: ++avisos } : null);
           mostrar(`${e.nome}!`, `${elenco[1 - e.slot].nome}: ${e.sai.charAt(0).toLowerCase()}${e.sai.slice(1)}`, 2300);
           break;
+        case 'suspiroFim': // a luz volta com a pancada, em câmera lenta (D-235)
+          if (e.bateu) { sons.play('choqueForte', 1); vibrar(0.8, 260); if (!reduzMovimento) lentoAte = performance.now() + 900; }
+          break;
         case 'ambientePulso':
           if (!e.pegou) break;
           renderer.spawnSparks(e.x, e.y, 0.8, 0, 1400);
@@ -887,8 +890,9 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       // Última chance: só o coração, mais rápido conforme o tempo acaba, também no controle de quem está por um fio (D-210).
       const porUmFio = state.phase === 'battle' && !parado ? state.beys.findIndex((b) => b.virada > 0) : -1;
       const tudo = state.phase === 'battle' && !parado && Boolean(state.duelo?.tudo) && !state.duelo.pegou && !state.duelo.travou;
-      abafarMusica(porUmFio >= 0 || tudo);
-      if (tudo && now >= bateEm) {
+      const suspiro = state.phase === 'battle' && !parado && Boolean(state.suspiro);
+      abafarMusica(porUmFio >= 0 || tudo || suspiro);
+      if ((tudo || suspiro) && now >= bateEm) {
         sons.play('coracao', 1);
         vibrar(0.35, 90);
         bateEm = now + 520;

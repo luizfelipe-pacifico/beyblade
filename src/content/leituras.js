@@ -17,6 +17,7 @@ export function avisoDaEstrategia(e, { nomes, humano, sozinho }) {
   if (e.type === 'disputa') return { titulo: 'Choque!', sub: null, ms: 600 };
   if (e.type === 'despertar') return e.nivel === 2 ? { titulo: 'Rodada decisiva!', sub: 'As feras estão prontas para sair', ms: 1600, antes: true } : { titulo: 'As feras acordaram!', sub: 'A barra delas já começa pela metade', ms: 1500, antes: true };
   if (e.type === 'retaFinal') return { titulo: 'Reta final!', sub: 'Pancadas mais fortes e fôlego mais rápido', ms: 1500, antes: true };
+  if (e.type === 'suspiro') return { titulo: 'Último suspiro!', sub: 'As duas quase parando: a próxima batida pode decidir', ms: 1500, antes: true };
   if (e.type === 'zonaAvisa') return { titulo: 'Zona de choque!', sub: 'Acerte a outra bey dentro do círculo', ms: 1300 };
   if (e.type === 'zonaTomada') return { titulo: 'Tomou a zona!', sub: `${nomes[e.slot]} ganha fôlego e barra da fera`, ms: 1000 };
   if (e.type === 'ringue') return { titulo: 'Ringue!', sub: 'As duas presas: quem acertar leva tudo', ms: 1100, antes: true };

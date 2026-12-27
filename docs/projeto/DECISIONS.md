@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-235: o último suspiro da rodada decisiva
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário; ideia do agente observador, adaptação nossa)
+- Contexto: a decisiva acabava por giro sem que ninguém percebesse o momento.
+- Decisão: na decisiva, depois da reta final, com as duas beys abaixo de 15% de giro e a tela limpa, o lugar apaga, a música some e fica o coração. A próxima batida devolve a luz em câmera lenta. Uma vez por rodada, por até 6 s. Nenhum número da luta muda.
+- Consequências: `SUSPIRO` em `src/sim/virada.js`, com teste. Em 48 decisivas simuladas, a condição de giro apareceu em 23.
+
 ## D-234: uma fusão enorme por rodada, e a decisiva guarda o clímax para o fim
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário; muda a D-216)

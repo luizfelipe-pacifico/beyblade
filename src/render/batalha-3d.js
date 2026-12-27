@@ -516,7 +516,8 @@ export class Batalha3D extends Arena3D {
     const A = state.phase === 'battle' ? state.ambiente : null;
     const noite = A && this.desDe(A.slot) === 'raio-gigante' && !state.duelo ? (A.total - A.t < 3.5 ? 0.85 : 0.5) : 0;
     const helice = state.phase === 'battle' && state.fusao?.enorme ? state.fusao.t : 9; // and the double helix shines in a dim place (D-225)
-    const quanto = (tudo ? 1 : Math.max(noite, helice > 0.6 && helice < 2.6 ? 0.65 : 0)) * (this.movimentoReduzido ? 0.5 : 1);
+    const suspiro = state.phase === 'battle' && Boolean(state.suspiro); // the two almost stopped: only they are lit, until they meet (D-235)
+    const quanto = (tudo || suspiro ? 1 : Math.max(noite, helice > 0.6 && helice < 2.6 ? 0.65 : 0)) * (this.movimentoReduzido ? 0.5 : 1);
     this.foco = (this.foco ?? 0) + (quanto - (this.foco ?? 0)) * (1 - Math.exp(-(tudo ? 6 : quanto > (this.foco ?? 0) ? 4 : noite ? 2 : 12) * dt));
     this.noEscuro = (this.noEscuro ?? 0) + (escuro - (this.noEscuro ?? 0)) * (1 - Math.exp(-3 * dt));
     // The falls add up: without a floor, a phase inside the ring made the sun negative (O-99).

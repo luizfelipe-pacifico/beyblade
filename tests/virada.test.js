@@ -149,3 +149,25 @@ test('the last phase of the deciding round gives the beast and the main attack b
     assert.deepEqual(s.beys.map((b) => b.special === 1 && b.superVolta === DESPERTA.volta), [volta, volta]);
   }
 });
+
+test('the last breath: once, in the deciding round, with both almost stopped, and the next clash ends it', () => {
+  const s = luta();
+  const passo = (n, chocou = false) => { const v = []; for (let i = 0; i < n; i++) { s.events = []; s.chocou = chocou; passarVirada(s, false); v.push(...s.events.map((e) => e.type)); } return v; };
+  Object.assign(s, { wins: [1, 0], round: 2, fase: 2 });
+  for (const b of s.beys) Object.assign(b, { spin: 0.1, virada: 0, effects: [] });
+  assert.ok(!passo(5).includes('suspiro'), 'só na decisiva');
+  Object.assign(s, { wins: [1, 1], round: 3 });
+  s.beys[0].spin = 0.4;
+  assert.ok(!passo(5).includes('suspiro'), 'as duas');
+  s.beys[0].spin = 0.1;
+  assert.ok(!passo(5).includes('suspiro'), 'a última chance fala sozinha');
+  for (const b of s.beys) b.virada = 0;
+  s.faseEspera = 1;
+  assert.ok(!passo(5).includes('suspiro'), 'espera o aviso da reta final');
+  s.faseEspera = 0;
+  assert.ok(passo(5).includes('suspiro'));
+  assert.ok(!passo(5, true).includes('suspiroFim'), 'uma batida no mesmo instante não apaga e acende');
+  passo(60);
+  assert.ok(passo(1, true).includes('suspiroFim'));
+  assert.ok(!passo(600).includes('suspiro'), 'uma vez');
+});
