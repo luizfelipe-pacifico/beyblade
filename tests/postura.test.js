@@ -270,7 +270,7 @@ test('a very strong blow, or a medium one on the weak point, leaves the bey stag
     const antes = s.beys[1].spin;
     Object.assign(s.beys[1], { vx: 600, vy: 0 });
     const rumos = [];
-    passar(s, 2, () => { rumos.push(s.beys[1].bambo); return [NEUTRAL_INPUT, NEUTRAL_INPUT]; });
+    passar(s, 1.3, () => { rumos.push(s.beys[1].bambo); return [NEUTRAL_INPUT, NEUTRAL_INPUT]; });
     return { perdeu: antes - s.beys[1].spin, fim: s.beys[1].bambo };
   };
   assert.ok(gasta(1).perdeu > gasta(0).perdeu * 2 && gasta(1).fim > 0);

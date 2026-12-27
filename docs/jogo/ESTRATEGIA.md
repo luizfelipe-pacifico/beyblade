@@ -23,6 +23,17 @@ Quem perde a leitura fica **com a guarda aberta** (anéis amarelos, a bey cambal
 - **Último minuto:** pancadas 1,5 vez mais fortes e fôlego mais rápido.
 - **Tipos:** a de defesa apara com mais folga, se recompõe antes e bate mais forte no contragolpe; a de ataque pune um pouco mais. Os atributos pesam menos do que antes, para a bey fraca bem jogada vencer.
 
+## O que o golpe principal muda na arena (D-198)
+
+Com a fera em campo, o golpe principal abre um ambiente por 9 s (`src/sim/ambiente.js`). A borda da arena acende na cor do dono e apaga como relógio.
+
+- O dono ganha com ele: a Draciel fica mais firme no centro e devolve longe quem bate nela.
+- O outro perde: fica lento, é puxado, derrapa ou é perseguido por pulsos, conforme a fera.
+- **Sempre há resposta**, e o aviso na tela diz qual: correr em círculo pela borda, pular o pulso, não parar.
+- Com as duas feras em campo, o ambiente vira uma fusão enorme, que atinge também quem a fez.
+
+A firmeza (`src/sim/firmeza.js`) decide quanto cada bey aguenta: peso, giro, estar no centro e guarda. Cada pancada também mistura os elementos das duas (`REACOES.md`).
+
 ## Medições: `npm run estrategia` (2026-12-26, 20 partidas por confronto)
 
 | Pergunta | Resultado |
@@ -50,6 +61,10 @@ São CPUs jogando: falta a prova com duas pessoas.
 - **Imersão sensorial, de desafio e imaginativa** ([Ermi e Mäyrä](https://dl.digra.org/index.php/dl/article/view/119), lido só o resumo) e "juice" que dá corpo, amplia ou apoia ([Pichlmair e Johansen](https://arxiv.org/abs/2011.09201), lido só o resumo).
 
 ## Armadilhas da calibração
+
+- Com a fera por 90 s, a barra enchia de novo antes de ela sair, e uma fera emendava na outra. Quem gastava a barra em golpes perdia sempre. Com a própria fera fora, a barra só vai até a metade.
+- A bey de ataque perdia só por correr: o gasto de correr agora depende do tipo.
+- A Dragoon gastava o furacão contra a Draciel, que não sai do chão. A CPU agora guarda o golpe para quem ele levanta.
 
 - Quem atacava se machucava tanto quanto o alvo: ficar parado vencia. O acerto limpo devolve só 35%.
 - O giro passivo decidia a rodada; hoje rodar à toa quase não gasta.

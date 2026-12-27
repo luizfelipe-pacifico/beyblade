@@ -22,6 +22,9 @@ import { Golpes3D } from './golpes-3d.js';
 import { Poderes3D } from './poderes-3d.js';
 import { bamboleio, girar, vento } from './giro-visual.js';
 import { Arsenal3D, DO_ELEMENTO } from './arsenal-3d.js';
+import { Entrada3D } from './entrada-3d.js';
+import { Mistura3D } from './mistura-3d.js';
+import { Monstro3D } from './monstro-3d.js';
 import { Reacoes3D, VISUAL } from './reacoes-3d.js';
 import { DURA, GOLPES_DA_FERA, poseDoGolpe } from './golpe-da-fera.js';
 import { PODERES } from '../content/poderes.js';
@@ -67,6 +70,8 @@ export class Batalha3D extends Arena3D {
     this.poderes = new Poderes3D(this.scene, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))), this.personagens.map((p) => PODERES[feraDaBey(p.bey)] ?? null));
     this.reacoes = new Reacoes3D(this.scene, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))), () => this.renderer.domElement.height / (2 * Math.tan((this.camera.fov * Math.PI) / 360)));
     this.arsenal = new Arsenal3D(this.scene, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))), FORMA_ARENA.raio, () => this.renderer.domElement.height / (2 * Math.tan((this.camera.fov * Math.PI) / 360)));
+    this.monstro = new Monstro3D(this.scene, this.altura + alturaDoPiso(0));
+    this.mistura = new Mistura3D(this.scene, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
     await this.montarBeys();
     if (this.fim) return;
     // Nothing big moves: the shadow of the place is drawn once. The beys have their own contact shadow.
@@ -94,6 +99,9 @@ export class Batalha3D extends Arena3D {
     this.poderes.dispose();
     this.reacoes.dispose();
     this.arsenal.dispose();
+    this.monstro.dispose();
+    this.mistura.dispose();
+    this.soltarEntradas();
     this.corpos = [];
     this.feras = [null, null];
     this.personagens = personagens;
@@ -105,6 +113,8 @@ export class Batalha3D extends Arena3D {
     this.poderes = new Poderes3D(this.scene, chao, feras.map((f) => PODERES[f] ?? null));
     this.reacoes = new Reacoes3D(this.scene, chao, () => this.renderer.domElement.height / (2 * Math.tan((this.camera.fov * Math.PI) / 360)));
     this.arsenal = new Arsenal3D(this.scene, chao, FORMA_ARENA.raio, () => this.renderer.domElement.height / (2 * Math.tan((this.camera.fov * Math.PI) / 360)));
+    this.monstro = new Monstro3D(this.scene, this.altura + alturaDoPiso(0));
+    this.mistura = new Mistura3D(this.scene, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
     await this.montarBeys();
     if (this.fim) return;
     await this.preparada();
@@ -245,6 +255,15 @@ export class Batalha3D extends Arena3D {
   invocar(slot) {
     if (!this.pronta) return;
     this.efeitos.lancar(slot, this.pes[slot].pos);
+    const des = this.desDe(slot);
+    this.entradas ??= [null, null];
+    if (this.entradas[slot]?.des !== des) { this.entradas[slot]?.dispose(); this.entradas[slot] = new Entrada3D(this.scene, des); }
+    this.entradas[slot].comecar();
+  }
+
+  soltarEntradas() {
+    for (const e of this.entradas ?? []) e?.dispose();
+    this.entradas = [null, null];
   }
 
   iniciarRodada() {
@@ -324,6 +343,9 @@ export class Batalha3D extends Arena3D {
         if (!this.movimentoReduzido) { this.abalo = 1; this.zoom = Math.max(this.zoom, 0.6); }
         return { congela: 90, lento: 420 };
       }
+      case 'mistura': // a small whirl of the two elements at every clash (D-201)
+        this.efeitos.brasas(no, 0.02 + 0.02 * e.forca, VISUAL[e.forma]?.clarao ?? '#ffffff', Math.round(6 + 12 * e.forca));
+        return undefined;
       case 'raioCai':
         this.reacoes.cair(no.x, no.z);
         this.efeitos.impacto(no, 0.7, '#c9d4ff');
@@ -335,6 +357,13 @@ export class Batalha3D extends Arena3D {
       case 'desequilibrou': // sparks fly around the bey that staggers
         this.efeitos.onda(no, e.fraco ? '#ff7a3a' : '#ffd83a');
         this.efeitos.brasas(no, 0.03, '#ffd83a', Math.round(6 + 16 * Math.min(1, e.forca)));
+        return undefined;
+      case 'reversao':
+        this.efeitos.impacto(no, 1.2, '#ffd83a');
+        this.efeitos.brasas(no, 0.03, '#ffd83a', 26);
+        return undefined;
+      case 'padrao':
+        this.efeitos.onda(pos(e.slot), e.feito === 'posse' ? '#7dffb0' : '#ffd83a');
         return undefined;
       case 'recupera':
         this.efeitos.onda(pos(e.slot), '#7dffb0');
@@ -444,17 +473,13 @@ export class Batalha3D extends Arena3D {
       this.girando = (this.girando ?? 0) + dt;
       // First, who lost: it stops and falls on its side, or flies over the edge. Then the winner.
       const perdeu = state.beys[2 - vence];
-      if (this.girando < 1.25 && perdeu.state !== 'active') {
+      if (this.girando < 1.25 && perdeu.state === 'stopped') {
         const p = this.corpos[2 - vence].corpo.position.clone();
-        const saiu = perdeu.state === 'out';
-        const longe = Math.hypot(p.x, p.z);
-        const teto = FORMA_ARENA.raio + 0.18; // past the edge the lens stops, or it would follow the bey into the legs of the blader
-        if (saiu && longe > teto) { p.x *= teto / longe; p.z *= teto / longe; }
         const w = suave(this.girando / 0.2) * suave((1.25 - this.girando) / 0.25);
-        const a = saiu ? Math.atan2(-p.x, -p.z) : az + 0.6; // from inside the dish, after the bey that leaves
-        const d = saiu ? 0.85 : 0.3 - 0.08 * this.girando; // from high inside: the edge and the bey flying over it fit (O-16)
-        mistura(new Vector3(p.x + Math.sin(a) * d, p.y + (saiu ? 0.55 : 0.05), p.z + Math.cos(a) * d), p.clone(), w);
-        return (saiu ? 0.12 : 0.05) * w;
+        const a = az + 0.6;
+        const d = 0.3 - 0.08 * this.girando;
+        mistura(new Vector3(p.x + Math.sin(a) * d, p.y + 0.05, p.z + Math.cos(a) * d), p.clone(), w);
+        return 0.05 * w;
       }
       const p = this.pes[vence - 1].pos;
       const a = az + 0.5 + this.girando * 0.55;
@@ -518,9 +543,14 @@ export class Batalha3D extends Arena3D {
     this.golpes.mover(state, this.pes.map((p) => p.pos), state.beys.map((b) => (b.alto ?? 0) * MM), dt);
     this.poderes.mover(state, this.pes.map((p) => p.pos), state.beys.map((b) => (b.alto ?? 0) * MM), dt);
     this.reacoes.mover(state, this.camera, dt);
+    this.mistura.mover(state, this.arsenal.elementos ?? [this.desDe(0), this.desDe(1)], dt);
     this.arsenal.palco = this.palco;
     this.arsenal.elementos = [this.desDe(0), this.desDe(1)];
     this.arsenal.mover(state, this.pes.map((p) => p.pos), state.beys.map((b) => (b.alto ?? 0) * MM), this.camera, dt);
+    this.monstro.mover(state, this.arsenal.elementos, this.camera, dt, this.movimentoReduzido);
+    this.entradas?.forEach((e, i) => e?.mover(this.pes[i].pos, this.camera, dt));
+    if (this.monstro.forca > 0.3 && !this.movimentoReduzido) this.abalo = Math.max(this.abalo, 0.45 * this.monstro.forca);
+    this.bladers.forEach((b, i) => this.monstro.arrastar(b, i, this.movimentoReduzido));
     this.bladers.forEach((b, i) => {
       if (!this.reage?.[i]) return;
       this.reage[i] = Math.max(0, this.reage[i] - dt);
@@ -551,9 +581,13 @@ export class Batalha3D extends Arena3D {
   moverBey(b, a, i, alfa, dt, state, caindo, emJogo) {
     const p = this.pes[i];
     const c = this.corpos[i];
-    const x = (a.x + (b.x - a.x) * alfa) * MM;
-    const z = (a.y + (b.y - a.y) * alfa) * MM;
-    const r = Math.hypot(x, z);
+    let x = (a.x + (b.x - a.x) * alfa) * MM;
+    let z = (a.y + (b.y - a.y) * alfa) * MM;
+    let r = Math.hypot(x, z);
+    if (b.state === 'out' && r > FORMA_ARENA.raio) { // it lands beside the dish: at full speed it was a dot 3 m away (O-35)
+      const cai = FORMA_ARENA.raio + 0.62 * (1 - Math.exp(-(r - FORMA_ARENA.raio) / 0.62));
+      x *= cai / r; z *= cai / r; r = cai;
+    }
     const dentro = Math.min(r, FORMA_ARENA.raio);
     const incl = inclinacaoDoPiso(dentro);
     const u = r > 1e-6 ? [x / r, z / r] : [1, 0];
@@ -619,8 +653,8 @@ export class Batalha3D extends Arena3D {
     } else if (vel > 0.05) c.tomba.set(b.vx, 0, b.vy).normalize();
     if (b.state === 'out') { // over the edge: flies and falls outside
       p.fora += dt;
-      sobe += 0.55 * p.fora - 1.7 * p.fora ** 2;
-      eixo.applyAxisAngle(c.tomba, p.fora * 9);
+      sobe += Math.max(0.9 * p.fora - 1.7 * p.fora ** 2, 0.03 - this.altura - alturaDoPiso(dentro)); // over the wall and down to the floor, where it stays
+      eixo.applyAxisAngle(c.tomba, Math.min(p.fora * 9, 5.1));
     }
     c.corpo.position.copy(p.pos).addScaledVector(CIMA, sobe + 0.019 * p.queda);
     c.corpo.quaternion.setFromUnitVectors(CIMA, eixo.normalize());
@@ -655,6 +689,11 @@ export class Batalha3D extends Arena3D {
       this.efeitos.brasas(p.pos, b.r * MM, cor, 12);
       this.aoEstourar?.(i);
     }
+    // Engine Gear in reverse (D-191): the tip grinds the floor and throws sparks until the gear runs out.
+    if (emJogo && b.desvira > 0 && b.effects.some((e) => e.fx === 'engine') && b.state === 'active') {
+      p.engrena = (p.engrena ?? 0) - dt;
+      if (p.engrena <= 0) { p.engrena = 0.03; const g = this.relogio * 23; this.efeitos.faiscar(p.pos, new Vector3(Math.cos(g), 0.3, Math.sin(g)), 0.2); }
+    }
     // Accelerating (D-149): sparks fly from the tip and the trail burns.
     if (emJogo && b.turbo > 0.25 && b.state === 'active') {
       p.brasa = (p.brasa ?? 0) - dt;
@@ -686,7 +725,7 @@ export class Batalha3D extends Arena3D {
       const o = state.beys[1 - i];
       const alvo = Math.atan2((o.x - b.x) * MM, (o.y - b.y) * MM);
       e.giro += Math.atan2(Math.sin(alvo - e.giro), Math.cos(alvo - e.giro)) * (1 - Math.exp(-6 * dt));
-      f.grupo.position.set(p.x, p.y + SOBRE_A_BEY * (0.5 + 0.5 * this.palco) * (1 - 2.2 * Math.min(1, (b.voo ? b.alto * MM : 0) / 0.5)) + (this.movimentoReduzido ? 0 : 0.006 * Math.sin(this.relogio * 2.4)), p.z);
+      f.grupo.position.set(p.x, p.y + SOBRE_A_BEY * (0.5 + 0.5 * this.palco) * (1 - 2.2 * Math.min(1, (b.voo ? b.alto * MM : 0) / 0.5)) + (this.movimentoReduzido ? 0 : 0.006 * Math.sin(this.relogio * 2.4)) + (this.movimentoReduzido ? 0 : this.entradas?.[i]?.deslocamento ?? 0), p.z);
       f.grupo.rotation.order = 'YXZ';
       f.grupo.rotation.y = e.giro;
       // The strike: pulls back, lunges over the other and returns.
@@ -708,7 +747,8 @@ export class Batalha3D extends Arena3D {
       f.grupo.rotation.x = pose.inclina;
       const furia = b.effects.some((x) => x.fx === 'furia');
       e.furia = (e.furia ?? 0) + (Number(furia) - (e.furia ?? 0)) * (1 - Math.exp(-(furia ? 7 : 3) * dt));
-      const alto = ALTURA_DA_FERA * (1 + CRESCE * e.furia);
+      const chega = this.entradas?.[i]?.ativa && !this.movimentoReduzido ? this.entradas[i].cena : 0; // it comes in larger than it stays (D-196)
+      const alto = ALTURA_DA_FERA * (1 + CRESCE * Math.max(e.furia, chega));
       f.grupo.scale.setScalar(alto / f.altura);
       // From the bit chip to the shoulders of the beast.
       const luz = Math.min(1, e.nasce);
@@ -771,11 +811,46 @@ export class Batalha3D extends Arena3D {
       if (!this.cam.perseguir) meio.x = 0; // two players: up is the same for both, all the time
       if (meio.lengthSq() > 0.05) this.olhar.copy(de).addScaledVector(meio.normalize(), 1);
     }
+    const cena = state.phase === 'battle' && !this.semTomadas && !this.movimentoReduzido ? Math.max(this.monstro.cena, this.mistura.cena) : 0;
+    if (cena > 0) { // the monster seen whole: from the side, low, with a blader on each hand (D-188)
+      const [p, o] = this.bladers.length === 2 ? this.bladers.map((x) => x.casa?.p ?? x.modelo.position) : [{ x: -1, z: 0 }, { x: 1, z: 0 }];
+      const eixo = Math.atan2(o.x - p.x, o.z - p.z) + Math.PI / 2;
+      const lado = Math.cos(Math.atan2(de.x, de.z) - eixo) < 0 ? Math.PI : 0;
+      const az = eixo + lado + 0.12 * this.monstro.filme;
+      camera.position.lerp(new Vector3(Math.sin(az) * 5.4, this.altura + 0.55, Math.cos(az) * 5.4), cena);
+      this.olhar.lerp(new Vector3(0, this.altura + 1.15, 0), cena);
+      q.fov += (58 - q.fov) * cena;
+    }
+    const vem = state.phase === 'battle' && !this.semTomadas && !this.movimentoReduzido ? (this.entradas ?? []).findIndex((e) => e?.ativa) : -1;
+    if (vem >= 0 && !cena) { // the arrival of the beast, from the floor to the sky (D-196)
+      const e = this.entradas[vem];
+      const { pos } = this.pes[vem];
+      const az = Math.atan2(de.x - pos.x, de.z - pos.z) + 0.25 * e.t;
+      camera.position.lerp(new Vector3(pos.x + Math.sin(az) * 4.4, this.altura + 0.5, pos.z + Math.cos(az) * 4.4), e.cena);
+      this.olhar.lerp(new Vector3(pos.x, this.altura + 1.5, pos.z), e.cena);
+      q.fov += (62 - q.fov) * e.cena;
+    }
     const t = this.relogio;
     const s = this.semTremor ? 0 : this.abalo ** 2 * 0.012 + 0.004 * this.humor.treme;
     camera.position.x += Math.sin(t * 91) * s;
     camera.position.y += Math.sin(t * 77) * s;
     const virar = this.dirigir(state, this.dtReal);
+    // Over the edge (O-35): cut to outside the dish, beside where it lands. Before, the shot began after it had fallen.
+    const caiu = state.phase === 'finishing' || state.phase === 'roundOver' ? state.beys.findIndex((x) => x.state === 'out') : -1;
+    this.caindo = caiu < 0 ? 0 : (this.caindo ?? 0) + this.dtReal;
+    if (caiu >= 0 && this.caindo < 1.5 && !this.movimentoReduzido) {
+      const p = this.corpos[caiu].corpo.position;
+      const a = Math.atan2(p.x, p.z) + 0.62;
+      const longe = FORMA_ARENA.raio + 1.05;
+      camera.position.set(Math.sin(a) * longe, this.altura + 0.42, Math.cos(a) * longe);
+      this.olhar.copy(p);
+      camera.fov = q.fov = 44 - 26 * suave(this.caindo / 0.5); // closes on the bey as it falls
+      camera.lookAt(p);
+      camera.updateMatrixWorld();
+      camera.updateProjectionMatrix();
+      for (const b of this.bladers) b.modelo.visible = Math.hypot(b.modelo.position.x - camera.position.x, b.modelo.position.z - camera.position.z) > 0.7;
+      return;
+    }
     // The lens leans into the curve of the first bey, as a chase camera does.
     const b0 = state.beys[0];
     const lateral = this.cam.perseguir && naLuta && !this.movimentoReduzido ? (b0.vx * Math.cos(this.cam.azimute) + b0.vy * Math.sin(this.cam.azimute)) * MM : 0;
@@ -783,7 +858,7 @@ export class Batalha3D extends Arena3D {
     camera.lookAt(this.olhar);
     camera.rotateZ(virar + this.rola);
     camera.updateMatrixWorld();
-    for (const b of this.bladers) b.modelo.visible = state.phase === 'launch' || Math.hypot(b.modelo.position.x - de.x, b.modelo.position.z - de.z) > BLADER_PERTO;
+    for (const b of this.bladers) b.modelo.visible = state.phase === 'launch' || Math.hypot(b.modelo.position.x - camera.position.x, b.modelo.position.z - camera.position.z) > BLADER_PERTO;
     // Held by the rails, the camera may be too close: the lens opens until the two beys are in the picture.
     let abre = 1;
     if (state.phase !== 'launch') {
@@ -792,7 +867,7 @@ export class Batalha3D extends Arena3D {
         if (x.state === 'out') return;
         const v = this.pes[i].pos.clone().applyMatrix4(camera.matrixWorldInverse);
         const fundo = Math.max(0.08, -v.z);
-        abre = Math.max(abre, Math.abs(v.x) / (fundo * meia * camera.aspect * 0.86), Math.abs(v.y) / (fundo * meia * 0.74));
+        abre = Math.max(abre, Math.abs(v.x) / (fundo * meia * camera.aspect * 0.86), Math.abs(v.y) / (fundo * meia * (0.74 + 0.24 * cena)));
       });
       q.fov = Math.min(74, (Math.atan(meia * abre) * 360) / Math.PI);
     }
@@ -837,6 +912,9 @@ export class Batalha3D extends Arena3D {
     this.poderes?.dispose();
     this.reacoes?.dispose();
     this.arsenal?.dispose();
+    this.monstro?.dispose();
+    this.mistura?.dispose();
+    this.soltarEntradas();
     super.dispose();
   }
 }

@@ -12,6 +12,7 @@ import { passosFeitos } from '@/sim/comandos';
 import { Girando } from './carregando';
 import { Sequencia } from './lista-golpes';
 import { ControlHint } from './pad-glyph';
+import { IconeGiro, IconeTipo, NOME_DO_TIPO } from './tipo-bey';
 
 // Painel da batalha no estilo do app Beyblade Burst (D-135): retratos nos cantos de cima com duas barras, relógio no
 // meio com as rodadas, e a fera bit nos cantos de baixo.
@@ -62,7 +63,7 @@ function DadosDoTreino({ boneco, gravando, mostrar, d, aberta }) {
 }
 
 const comControle = (i) => Boolean(globalThis.navigator?.getGamepads?.()[i]);
-const MOTIVOS = { fera: 'Chame a fera antes', usado: 'Já usado nesta fera', barra: 'Falta barra da fera', exposta: 'Sem guarda', ocupada: 'Em golpe' };
+const MOTIVOS = { fera: 'Chame a fera antes', usado: 'Já usado nesta fera', barra: 'Falta barra da fera', exposta: 'Sem guarda', ocupada: 'Em golpe', espera: 'Esperando' };
 
 // Com L2 segurado, os golpes da bey aparecem e a sequência acende conforme é feita (D-143). O golpe fixado na lista de
 // golpes fica à vista o tempo todo.
@@ -81,11 +82,24 @@ function Folha({ i, p, b, teclado, fixo }) {
       ))}
       {poderes.length ? (
         <div className="folha-poderes" data-pode={!b.arsenal.motivo}>
-          <p>Poderes: maiores com a fera{b.arsenal.espera ? <small className="tabular-nums">em {b.arsenal.espera} s</small> : null}</p>
+          <p>Poderes: maiores com a fera<small className="tabular-nums">{b.arsenal.espera ? `em ${b.arsenal.espera} s` : b.arsenal.motivo ? MOTIVOS[b.arsenal.motivo] : 'gasta 12% da barra, ou 3 s da fera'}</small></p>
           {poderes.map((g) => <div key={g.nome}><Sequencia golpe={g} jogador={i} teclado={teclado} feitos={passosFeitos(b.fila, g)} semSegurar size={18} /><span>{g.nome}</span></div>)}
         </div>
       ) : null}
     </div>
+  );
+}
+
+// O tipo, o lado para onde a bey gira e o quanto ela está no padrão do tipo (D-189, D-190).
+const ESTILO = { attack: 'corra em volta', balance: 'corra ou tome o centro', defense: 'segure o centro', stamina: 'tome o centro' };
+function Estilo({ b }) {
+  const n = Math.round(b.padrao * 3);
+  return (
+    <p className="hud-estilo" data-tipo={b.tipo}>
+      <b><IconeTipo tipo={b.tipo} />{NOME_DO_TIPO[b.tipo] ?? NOME_DO_TIPO.balance}</b>
+      <span><IconeGiro dir={b.dir} />{b.dir > 0 ? 'direita' : 'esquerda'}</span>
+      <span>{n ? `Domínio ${n} de 3` : ESTILO[b.tipo] ?? ESTILO.balance}</span>
+    </p>
   );
 }
 
@@ -100,6 +114,7 @@ function Jogador({ i, p, b }) {
         <Barra nome={b?.escudoQuebrado ? 'Defesa quebrada, recarregando' : 'Defesa'} valor={b?.escudo ?? 1} tipo={b?.escudoQuebrado ? 'quebrada' : 'defesa'} />
         <Barra nome={b?.cansada ? 'Sem fôlego: recue e respire' : 'Fôlego'} valor={b?.folego ?? 1} tipo={b?.cansada ? 'cansada' : 'folego'} />
         <Barra nome={(b?.embalo ?? 0) > 1 ? 'Embalo passou do ponto: mergulhe' : 'Embalo'} valor={b?.embalo ?? 0} tipo={(b?.embalo ?? 0) > 1 ? 'excesso' : 'embalo'} />
+        {b ? <Estilo b={b} /> : null}
         {b?.engineGear ? <p className="hud-extra tabular-nums">Engine Gear {b.egCd > 0 ? `em ${Math.ceil(b.egCd)} s` : 'pronto'}</p> : null}
       </div>
     </div>

@@ -81,6 +81,8 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ✅ Regras da partida antes da luta (D-162), três beys por jogador (D-163) e treino com boneco que age, grava e mede (D-164)
 - ✅ Título, menu, regras e resultado em 3D, com a cena do fim da partida (D-165)
 - ✅ Arenas 35% maiores, com as beys e os personagens no tamanho real (D-185)
+- ✅ Golpes principais gigantes que mudam a arena, entradas das feras na luta, misturas e fusões enormes, firmeza, padrões de movimento e ímã na mira (D-186 a D-201)
+- 🔜 Feras com movimento de verdade, brigando entre si, e modo supremo sem o efeito de espírito (D-202)
 - 🔜 Ataques especiais como no anime, na ordem de `docs/referencias/ATAQUES_NO_ANIME.md` (D-180); a pesquisa está pronta
 - ⏳ Elementos que reagem entre si e com as beys (D-157)
 - ✅ Telas com os elementos padrão dos jogos de Bakuten: olhos na contagem, anel, placa de título, locutor, triângulo de tipos e vencedor na oval (D-146)

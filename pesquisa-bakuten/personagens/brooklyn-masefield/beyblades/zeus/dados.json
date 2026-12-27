@@ -6,6 +6,7 @@
   "codigo_produto": "A-129",
   "tipo": "stamina",
   "sistema": "engine-gear",
+  "engine_gear": false,
   "rotacao": "direita",
   "fera_bit": "zeus",
   "temporada": "g-revolution",

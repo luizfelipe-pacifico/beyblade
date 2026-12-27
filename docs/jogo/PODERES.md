@@ -1,6 +1,6 @@
 # Poder de cada fera bit
 
-Enquanto a fera está em campo (30 s, D-183), o elemento dela toma a arena ([D-148](../projeto/DECISIONS.md)). O golpe principal com vídeo continua à parte ([`GOLPES.md`](GOLPES.md)).
+Enquanto a fera está em campo (90 s, D-201), o elemento dela toma a arena ([D-148](../projeto/DECISIONS.md)). O golpe principal com vídeo continua à parte ([`GOLPES.md`](GOLPES.md)).
 
 | Fera | Poder | O que faz | Como o outro responde |
 | --- | --- | --- | --- |

@@ -1,5 +1,6 @@
 'use client';
 
+import { IconeTipo, NOME_DO_TIPO } from './tipo-bey';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import generated from '@/content/beys.generated.json';
 import { automaticas, completa, desfazer, DIRECOES, escolhaDaCpu, escolher, livres, sortearFaltantes, TEMPO_DA_ESCOLHA } from '@/game/trio';
@@ -13,7 +14,6 @@ import { ControlHint, PadGlyph } from './pad-glyph';
 import './select.css';
 import './trio.css';
 
-const TIPOS = { attack: 'Ataque', defense: 'Defesa', stamina: 'Resistência', balance: 'Equilíbrio' };
 const SETAS = ['esq', 'cima', 'dir']; // na ordem de DIRECOES
 const TECLAS = [['A', 'W', 'D'], ['←', '↑', '→']];
 
@@ -76,7 +76,7 @@ export function EscolhaDoTrio({ trio, equipes, bladers, wins, alvo, rodada, cpuN
                     <li key={id} data-pode={pode}>
                       <BeyTop id={id} generated={generated} romData={romData} cards={cards?.beys} size={128} girando={false} />
                       <b>{generated[id]?.nome}</b>
-                      <small>{pode ? TIPOS[generated[id]?.tipo] : 'Já lutou'}</small>
+                      <small className="com-tipo">{pode ? <><IconeTipo tipo={generated[id]?.tipo} size={14} />{NOME_DO_TIPO[generated[id]?.tipo]}</> : 'Já lutou'}</small>
                       {cpu || !pode ? null : <span className="trio-tecla"><PadGlyph name={SETAS[i]} size={30} /> <kbd>{TECLAS[slot][i]}</kbd></span>}
                     </li>
                   );

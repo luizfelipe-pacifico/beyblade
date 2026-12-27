@@ -24,7 +24,23 @@ export const FORMA = {
   explosao: { estouro: { raio: 480, empurra: 1400, giro: 0.018, bambo: 0.85 }, dura: 1.2 },
   escuridao: { estouro: { raio: 300, empurra: 300, giro: 0.004, bambo: 0.2 }, dura: 7, chao: { vira: 0.75 }, folego: 0.05, barra: 0.012 },
 };
-export const REACAO = { encosta: 0.3, espera: 8, dona: 0.45, fumaca: 1, apaga: 5 }; // s tocando; s entre fusões; quanto o dono do elemento sente
+// Cada batida mistura um pouco dos dois elementos (D-201): pega as duas beys, e a força cresce com as feras em campo.
+export const MENOR = {
+  espera: 0.45, dura: 0.9, forca: [0.35, 0.65, 1], // sem fera, com uma, com as duas
+  'nevoa-glacial': { t: 1, speed: 0.88 }, 'nevasca-total': { t: 1.2, knockIn: 1.15 }, vapor: { folego: 0.03 }, tromba: { roda: 260, sobe: 260 }, 'tufao-de-fogo': { roda: 220, giro: 0.0015 },
+  tempestade: { bambo: 0.42, giro: 0.001 }, areia: { t: 1, speed: 0.9, folego: 0.015 }, 'agua-eletrica': { bambo: 0.38, giro: 0.0015 }, lama: { t: 1.2, speed: 0.82 }, lava: { giro: 0.0025 },
+  explosao: { empurra: 260, giro: 0.001 }, escuridao: { barra: 0.003, folego: 0.008 },
+};
+// O golpe principal contra outra fera em campo: a mesma fusão, enorme, e quase ninguém é poupado (D-201).
+export const ENORME = { quando: 3.4, dura: 1.7, raio: 1.7, forca: 1.35, dona: 0.85 };
+const cresce = (G) => ({
+  ...G, dura: Math.max(6, G.dura * ENORME.dura), ...(G.meio ? { meio: R } : {}),
+  estouro: { raio: 760, empurra: 1100, giro: 0.012, bambo: 0.7, ...(G.estouro ? { raio: Math.min(R, G.estouro.raio * ENORME.raio), empurra: G.estouro.empurra * ENORME.forca } : {}) },
+  ...(G.vortice ? { vortice: { ...G.vortice, raio: G.vortice.raio * ENORME.raio, puxa: G.vortice.puxa * ENORME.forca } } : {}),
+  ...(G.raios ? { raios: { ...G.raios, cada: G.raios.cada * 0.6 } } : {}),
+});
+
+export const REACAO = { encosta: 0.3, espera: 4, dona: 0.45, fumaca: 1, apaga: 5 }; // s tocando; s entre fusões; quanto o dono do elemento sente
 
 // Onde o poder está agora: círculos [x, y, raio].
 function lugares(b, p, chocou) {
@@ -51,7 +67,7 @@ function encontro(a, b) {
 }
 const livre = (b) => b.state === 'active' && b.invuln <= 0;
 const noPiso = (b) => livre(b) && b.air <= 0 && b.alto <= 0;
-const resiste = (f, b) => (f.donos.includes(b.poder?.elemento) ? REACAO.dona : 1) * (b.guard ? 0.5 : 1);
+const resiste = (f, b) => (f.donos.includes(b.poder?.elemento) ? (f.enorme ? ENORME.dona : REACAO.dona) : 1) * (b.guard ? 0.5 : 1);
 const longe = (b, x, y) => { const d = Math.hypot(b.x - x, b.y - y); return d > 1 ? [(b.x - x) / d, (b.y - y) / d, d] : [b.slot ? 1 : -1, 0, d]; };
 
 function estourar(state, f, G) {
@@ -67,19 +83,19 @@ function estourar(state, f, G) {
   }
 }
 
-export function fundir(state, r, donos, x, y) {
-  const G = FORMA[r.forma];
-  const f = { forma: r.forma, nome: r.nome, donos, t: 0, dura: G.dura, x, y, a: Math.atan2(y, x), preso: [0, 0] };
+export function fundir(state, r, donos, x, y, enorme = false) {
+  const G = enorme ? cresce(FORMA[r.forma]) : FORMA[r.forma];
+  const f = { enorme, G, forma: r.forma, nome: r.nome, donos, t: 0, dura: G.dura, x, y, a: Math.atan2(y, x), preso: [0, 0] };
   if (G.pocas) f.coisas = Array.from({ length: G.pocas.quantas }, (_, i) => { const a = (i / G.pocas.quantas) * Math.PI * 2 + nextRandom(state); const d = R * (0.2 + 0.5 * nextRandom(state)); return { x: Math.cos(a) * d, y: Math.sin(a) * d }; });
   if (G.raios) f.coisas = [];
   state.fusao = f;
   state.fusaoEspera = G.dura + REACAO.espera;
-  state.events.push({ type: 'reacao', forma: r.forma, nome: r.nome, donos, x, y });
+  state.events.push({ type: 'reacao', forma: r.forma, nome: r.nome, donos, x, y, enorme });
   if (G.estouro) estourar(state, f, G.estouro);
 }
 
 function viver(state, f) {
-  const G = FORMA[f.forma];
+  const { G } = f;
   f.t += DT;
   if (f.t > f.dura) { state.fusao = null; return; }
   if (G.vortice) { // anda pela arena, em espiral
@@ -163,13 +179,49 @@ function rasgarFogo(state) {
   });
 }
 
+function misturar(state) {
+  state.misturas = (state.misturas ?? []).filter((m) => (m.t += DT) < MENOR.dura);
+  state.misturaEspera = Math.max(0, (state.misturaEspera ?? 0) - DT);
+  const [a, b] = state.beys;
+  if (!state.chocou || state.misturaEspera > 0 || a.state !== 'active' || b.state !== 'active') return;
+  const donos = state.defs.map((d) => elementoDaBey(d.id));
+  const r = donos.every(Boolean) && reacaoDe(...donos);
+  if (!r) return;
+  state.misturaEspera = MENOR.espera;
+  const M = MENOR[r.forma];
+  const k = MENOR.forca[(a.poder ? 1 : 0) + (b.poder ? 1 : 0)];
+  const [x, y] = [(a.x + b.x) / 2, (a.y + b.y) / 2];
+  for (const q of state.beys) {
+    if (!livre(q)) continue;
+    const g = k * (q.guard ? 0.5 : 1);
+    const [ux, uy] = longe(q, x, y);
+    q.vx += (ux * (M.empurra ?? 0) - uy * (M.roda ?? 0)) * g;
+    q.vy += (uy * (M.empurra ?? 0) + ux * (M.roda ?? 0)) * g;
+    if (M.sobe && k === 1) q.vz = Math.max(q.vz, M.sobe * g);
+    q.spin -= (M.giro ?? 0) * g;
+    q.folego = Math.max(0, q.folego - (M.folego ?? 0) * g);
+    q.special = Math.max(0, q.special - (M.barra ?? 0) * g);
+    if (M.bambo) desequilibrar(state, q, M.bambo * g, null);
+    if (M.t) q.effects.push({ t: M.t * g, fx: 'mistura', speed: M.speed ?? 1, knockIn: M.knockIn ?? 1 });
+  }
+  state.misturas.push({ x, y, t: 0, k, donos, forma: r.forma });
+  state.events.push({ type: 'mistura', forma: r.forma, nome: r.nome, donos, forca: k, x, y });
+}
+
 // Depois dos poderes, a cada tick.
 export function passoDasReacoes(state) {
   state.nevoa = (state.nevoa ?? []).filter((n) => (n.t -= DT) > 0);
   rasgarFogo(state);
   if (state.fusao) viver(state, state.fusao);
   state.fusaoEspera = Math.max(0, (state.fusaoEspera ?? 0) - DT);
+  misturar(state);
   const [a, b] = state.beys;
+  const A = state.ambiente;
+  if (A && !A.fundiu && A.total - A.t > ENORME.quando && a.poder && b.poder) {
+    A.fundiu = true;
+    const r = reacaoDe(a.poder.elemento, b.poder.elemento);
+    if (r) fundir(state, r, [a.poder.elemento, b.poder.elemento], (a.x + b.x) / 2, (a.y + b.y) / 2, true);
+  }
   const fora = a.poder?.t > 1.2 && b.poder?.t > 1.2 && a.state === 'active' && b.state === 'active';
   if (!fora || state.fusao || state.fusaoEspera > 0) { state.tocando = 0; return; }
   const r = reacaoDe(a.poder.elemento, b.poder.elemento);

@@ -1,5 +1,6 @@
 // O arsenal das feras (D-177): executa na arena o que src/content/arsenal.js descreve. Um passo por tick, determinístico.
 // `state.pecas` guarda o que está na arena, para a tela desenhar.
+import { empurraoNaAncora, erguer, passoDaAncora, seguraNoChao } from './firmeza.js';
 import { arsenalDaFera } from '../content/arsenal.js';
 import { feraDaBey } from '../content/especiais.js';
 import { ARENA_RADIUS as R, DT, PHYSICS as P, POCKETS } from './constants.js';
@@ -9,14 +10,17 @@ import { gastarFolego, registrarAcao } from './estrategia.js';
 import { nextRandom } from './rng.js';
 
 export const REGRA = {
-  unidade: 0.007, // giro de uma unidade de dano; um golpe por comando tira 0,015 por unidade (D-143)
+  unidade: 0.012, // giro de uma unidade de dano; um golpe por comando tira 0,015 por unidade (D-143)
   folego: 0.13,
-  espera: 4.5, // s entre um poder e outro
+  espera: 6, // s entre um poder e outro
+  // Cada poder custa (D-186): sem a fera, parte da barra que a chamaria; com ela, segundos dela em campo. Poupar é uma escolha.
+  custo: { barra: 0.12, fera: 4 },
+  brecha: 1.6, // no oponente aberto ou cambaleando o poder tira mais: usar na hora certa é o que compensa
   repete: 1, // s até a mesma peça machucar de novo a mesma bey
   // Peso do arsenal por fera, medido em 10 rodadas de todas contra todas (docs/jogo/ESTRATEGIA.md).
-  peso: { draciel: 2, dranzer: 2, griffolyon: 2.7, dragoon: 3.2, galeon: 1.9, wolborg: 0.6, falborg: 0.8, driger: 0.5, 'gaia-dragoon': 0.6, 'black-dranzer': 0.55 },
+  peso: { draciel: 2.4, dranzer: 2, griffolyon: 2.3, dragoon: 4.8, galeon: 1.1, wolborg: 1.4, falborg: 1, driger: 0.35, 'gaia-dragoon': 0.35, 'black-dranzer': 0.1, zeus: 1.7 },
   // Sem a fera o poder sai, menor, mais fraco e mais raro; ela é que o deixa enorme (D-182).
-  semFera: { dano: 0.6, tamanho: 0.7, espera: 7 },
+  semFera: { dano: 0.6, tamanho: 0.7, espera: 9 },
   chefe: { dano: 0.62, espera: 8, folego: 0.2 }, // Zeus: maior e mais caro (D-178)
   cheia: 0.55, // empurrão na bey acima de 70% de giro: um poder no começo jogava para fora em 3 s
   teto: 34, // peças na arena
@@ -37,7 +41,9 @@ const chefe = (state, b) => feraDaBey(state.defs[b.slot].id) === 'zeus';
 export function impedeArsenal(b) {
   if (!ativa(b) || b.golpe || b.voo || b.levada || b.congelada > 0) return 'ocupada';
   if (b.exposta > 0) return 'exposta';
-  return b.arsenalEspera > 0 ? 'espera' : null;
+  if (b.arsenalEspera > 0) return 'espera';
+  const fera = b.effects.find((e) => e.fx === 'fera');
+  return (fera ? fera.t > REGRA.custo.fera : b.special >= REGRA.custo.barra) ? null : 'barra';
 }
 
 export function usarArsenal(state, b, o, i) {
@@ -46,6 +52,9 @@ export function usarArsenal(state, b, o, i) {
   const motivo = impedeArsenal(b);
   if (motivo) { state.events.push({ type: 'golpeNegado', slot: b.slot, motivo, nome: poder.nome }); return false; }
   const C = chefe(state, b) ? REGRA.chefe : { dano: 1, espera: REGRA.espera, folego: REGRA.folego };
+  const fera = b.effects.find((e) => e.fx === 'fera');
+  if (fera) fera.t -= REGRA.custo.fera;
+  else b.special -= REGRA.custo.barra;
   const inteiro = gastarFolego(state, b, C.folego);
   const forca = registrarAcao(state, b, `arsenal:${i}`) * (inteiro ? 1 : 0.6) * C.dano * (b.poder ? 1 : REGRA.semFera.dano) * (REGRA.peso[feraDaBey(state.defs[b.slot].id)] ?? 1);
   b.arsenalEspera = b.poder ? C.espera : Math.max(C.espera, REGRA.semFera.espera);
@@ -163,17 +172,19 @@ function pancada(state, c, b, k, ux, uy) {
   const s = k * (b.guard ? 0.45 : 1) * Math.min(1.3, c.forca);
   const firme = b.effects.reduce((x, e) => x * (e.knockIn ?? 1), 1) * (b.spin > 0.7 ? REGRA.cheia : 1);
   const sente = b.effects.reduce((x, e) => x * (e.dmgIn ?? 1), 1);
-  b.spin -= (m.dano ?? 0) * REGRA.unidade * s * sente * (c.forca > 1 ? c.forca : 1);
+  const brecha = c.slot !== b.slot && (b.exposta > 0 || b.bambo > 0.3) ? REGRA.brecha : 1;
+  b.spin -= (m.dano ?? 0) * REGRA.unidade * s * sente * brecha * (c.forca > 1 ? c.forca : 1);
   if (b.guard) b.shield = Math.max(0, b.shield - 0.12 * (m.dano ?? 0));
   let [dx, dy] = [ux, uy];
   if (m.saida) { const p = POCKETS.reduce((x, y) => (Math.cos(y) * b.x + Math.sin(y) * b.y > Math.cos(x) * b.x + Math.sin(x) * b.y ? y : x)); const [ex, ey] = [Math.cos(p) * R - b.x, Math.sin(p) * R - b.y]; const d = Math.hypot(ex, ey) || 1; [dx, dy] = [ex / d, ey / d]; }
   if (m.freia && m.tipo === 'golpe') { b.vx *= 1 - m.freia * s; b.vy *= 1 - m.freia * s; }
-  b.vx += dx * (m.empurra ?? 0) * s * firme;
-  b.vy += dy * (m.empurra ?? 0) * s * firme;
-  if (m.sobe && !b.guard) b.vz = Math.max(b.vz, m.sobe * Math.sqrt(Math.max(0, s)));
+  const ancora = empurraoNaAncora(b);
+  b.vx += dx * (m.empurra ?? 0) * s * firme * ancora;
+  b.vy += dy * (m.empurra ?? 0) * s * firme * ancora;
+  if (m.sobe && !b.guard) erguer(b, m.sobe * Math.sqrt(Math.max(0, s)));
   if (m.cansa) b.folego = Math.max(0, b.folego - m.cansa * s);
   if (m.congela && !b.guard) b.congelada = Math.max(b.congelada, m.congela * Math.min(1, s));
-  if (m.leva && !b.guard) { b.x *= -m.leva; b.y *= -m.leva; b.vx *= 0.2; b.vy *= 0.2; b.vz = 900; b.alto = Math.max(1, b.alto); }
+  if (m.leva && !b.guard && !seguraNoChao(b)) { b.x *= -m.leva; b.y *= -m.leva; b.vx *= 0.2; b.vy *= 0.2; b.vz = 900; b.alto = Math.max(1, b.alto); }
   if (m.sentido && !b.guard) inverterGiro(b);
   if (m.bambo) desequilibrar(state, b, m.bambo * Math.min(1.1, s), null);
   inclinar(b, dx, dy, 0.25 * s);
@@ -315,6 +326,7 @@ function elo(state) {
 export function passoDoArsenal(state) {
   for (const b of state.beys) {
     const o = state.beys[1 - b.slot];
+    passoDaAncora(state, b);
     b.arsenalEspera = Math.max(0, b.arsenalEspera - DT);
     if (b.desvira > 0 && (b.desvira -= DT) <= 0) { b.desvira = 0; b.dir *= -1; }
     if (b.espinhos && (b.espinhos.t -= DT) <= 0) b.espinhos = null;

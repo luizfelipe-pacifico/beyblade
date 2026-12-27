@@ -54,6 +54,8 @@ class Aura {
       void main(){float r=length(p)*4.,a=atan(p.y,p.x);if(r>4.)discard;
         // Ring of the player, so nobody loses their bey.
         vec4 c=vec4(cor,smoothstep(.13,.06,abs(r-1.62))+smoothstep(.55,.0,abs(r-1.62))*.3);
+        // Three arrowheads run around the bey, to the side it spins (D-189).
+        float s=(fract((a+sentido*t*1.4)*.4775)-.5)*sentido;c=junta(c,vec4(mix(cor,vec3(1.),.7),step(-.13,s)*step(s,.13)*smoothstep(.0,.06,(s+.13)*1.5-abs(r-2.08))*.95));
         // Wind of the spin: broken arcs running around.
         float w=0.;for(int i=0;i<3;i++){float f=float(i);float q=vn((a+sentido*t*(9.+3.*f)+f*2.1)*1.6+f*9.);w+=smoothstep(.62,.95,q)*smoothstep(.07,.0,abs(r-1.25-.32*f-.1*q));}
         c=junta(c,vec4(mix(cor,vec3(1.),.75),w*.8*giro));

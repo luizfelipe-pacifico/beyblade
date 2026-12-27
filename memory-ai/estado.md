@@ -31,6 +31,9 @@ Atualizado em 2026-12-26. Reescreva a cada tarefa; o histórico fica no git.
 
 ## Falta
 
+- **Noite de 26 para 27/12 (D-202):** ciclo contínuo de melhoria das batalhas, sem perguntar. Fila: feras com movimento de verdade, feras brigando, modo supremo, ataques do anime. O que o olheiro vê está em `docs/jogo/OBSERVACOES.md`.
+- **Notebook:** Core Ultra 5 225H. Rodar teste pesado em poucos núcleos e com pausa acima de 86 °C; fechar abas sem uso.
+
 - **26/12, poderes e câmera** (D-173 a D-184): dez poderes por fera com ou sem a fera, fusões, elementos grandes, câmera perto, giro de 16 mil e rodada de 8 min. Prontos na simulação e na tela. Falta testar com o DualShock 4, medir na GPU integrada e recriar os melhores feitos do anime (D-170).
 - **Arena 35% maior** (D-185): `ESCALA_ARENA`. Raios e velocidades da simulação continuam nas medidas do app; no desenho use `MM` de `src/content/arenas-3d.js`, nunca 0,001.
 - **Ataques do anime** (D-180, `docs/referencias/ATAQUES_NO_ANIME.md`): pesquisa visual pronta, com medidas e cores; falta criar os efeitos, começando pela Galaxy Storm.

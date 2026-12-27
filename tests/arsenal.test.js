@@ -37,17 +37,18 @@ test('all 110 powers do something to the other bey, end by themselves and never 
   for (const [fera, id] of Object.entries(BEY)) for (let i = 0; i < 10; i++) {
     let fez = false;
     // Uns pegam quem está parado, outros quem corre: basta um dos dois.
-    for (const corre of [true, false]) {
+    for (const corre of [true, false, 'perto']) {
     const sem = comFera(id);
     const s = comFera(id);
+    if (corre === 'perto') for (const st of [s, sem]) Object.assign(st.beys[1], { x: st.beys[0].x + 180, y: st.beys[0].y, vx: 0, vy: 0 });
     assert.equal(usarArsenal(s, s.beys[0], s.beys[1], i), true, `${fera} ${i}`);
     for (let k = 0; k < 14 / DT; k++) {
       // O oponente guia em círculos; de tempos em tempos as duas se chocam (é quando a marca e os espinhos valem).
       for (const st of [s, sem]) {
         const [a, b] = st.beys;
-        if (corre && k % 150 === 100 && b.alto <= 0 && !b.levada) Object.assign(b, { x: a.x + 90, y: a.y, vx: -900, vy: 0 });
+        if (corre === true && k % 150 === 100 && b.alto <= 0 && !b.levada) Object.assign(b, { x: a.x + 90, y: a.y, vx: -900, vy: 0 });
         const r = Math.hypot(b.x, b.y) || 1;
-        stepMatch(st, [NEUTRAL_INPUT, { ...NEUTRAL_INPUT, move: corre ? { x: -b.y / r * b.dir, y: b.x / r * b.dir } : { x: 0, y: 0 } }]);
+        stepMatch(st, [NEUTRAL_INPUT, { ...NEUTRAL_INPUT, move: corre === true ? { x: -b.y / r * b.dir, y: b.x / r * b.dir } : { x: 0, y: 0 } }]);
       }
       if (s.phase !== 'battle') { fez = true; break; }
       const [b, c] = [s.beys[1], sem.beys[1]];
@@ -70,6 +71,7 @@ test('L2, one direction and a button use the power with or without the beast, wh
   const sem = comFera('driger-g');
   sem.beys[0].effects = [];
   sem.beys[0].poder = null;
+  sem.beys[0].special = 0.5;
   assert.deepEqual(vai(sem), ['Garra condutora'], 'especial não depende da fera (D-182)');
   const maior = (st) => Math.max(...st.pecas.map((c) => c.m.r));
   assert.ok(maior(sem) < 0.8 * maior(s), 'a fera deixa o poder maior');
@@ -82,4 +84,43 @@ test('Zeus, the final boss, hits harder than any other beast and brings his own 
   let raios = 0;
   for (let i = 0; i < 12 / DT && s.phase === 'battle'; i++) { stepMatch(s, []); raios += s.events.filter((e) => e.type === 'pecaNasce' && e.des === 'raio-gigante').length; }
   assert.ok(raios >= 3, `${raios} trovões`);
+});
+
+// D-186: soltar poder sem parar não pode ser de graça.
+test('a power spends the bar that would call the beast, or the time of the beast on the field, and pays off on an open rival', async () => {
+  const { impedeArsenal, usarArsenal, REGRA } = await import('../src/sim/arsenal.js');
+  const s = comFera('driger-g');
+  const [a, b] = s.beys;
+  const fera = a.effects.find((e) => e.fx === 'fera');
+  const antes = fera.t;
+  usarArsenal(s, a, b, 0);
+  assert.ok(Math.abs(antes - fera.t - REGRA.custo.fera) < 1e-9);
+  a.effects = [];
+  a.poder = null;
+  a.arsenalEspera = 0;
+  a.golpe = null;
+  a.special = 0.1;
+  assert.equal(impedeArsenal(a), 'barra');
+  a.special = 1;
+  assert.ok(usarArsenal(s, a, b, 1));
+  assert.ok(Math.abs(a.special - (1 - REGRA.custo.barra)) < 1e-9);
+  assert.ok(REGRA.brecha > 1.3);
+});
+
+// D-193: "era para reduzir, mas não tirar": o especial aparece sempre, sem ser o tempo todo.
+test('the CPUs use their powers now and then: neither gone nor spammed', async () => {
+  const { createCpu } = await import('../src/sim/ai.js');
+  let [poderes, segundos] = [0, 0];
+  for (const [par, seed] of [[['dragoon-g', 'dranzer-g'], 4], [['driger-g', 'draciel-g'], 9]]) {
+    const s = createMatch({ beys: par.map((id) => beys[id]), seed });
+    const cpu = [0, 1].map((slot) => createCpu({ slot, nivel: 4, seed: seed + slot }));
+    while (s.phase !== 'matchOver' && segundos < 700) {
+      stepMatch(s, cpu.map((c) => c.pensar(s)));
+      if (s.phase !== 'battle') continue;
+      segundos += DT;
+      poderes += s.events.filter((e) => e.type === 'arsenal').length;
+    }
+  }
+  const porMinuto = poderes / (segundos / 60) / 2;
+  assert.ok(porMinuto > 1.8 && porMinuto < 5.5, `${porMinuto.toFixed(1)} poderes por minuto de cada bey`);
 });

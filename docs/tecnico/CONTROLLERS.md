@@ -105,6 +105,10 @@ Atalhos de menu para qualquer jogador: `Enter` confirma e `Backspace` volta.
 
 Teclados comuns, principalmente de notebook, não registram certas combinações de 3 ou mais teclas ao mesmo tempo (*key rollover* limitado). Com dois jogadores no mesmo teclado isso aparece como "a tecla não respondeu". O layout padrão separa os jogadores nos dois lados do teclado para reduzir o problema. Se acontecer, remapeie para outras teclas e anote aqui a combinação que falhou.
 
+## Ímã na mira (D-199)
+
+Quem aponta mais ou menos para a outra bey recebe uma correção de até 14 graus, no direcional e na investida (`src/sim/ima.js`). A correção some na beira do cone, com a distância e quando a outra esquiva, pula ou cai. Não empurra a bey e vale igual para os dois jogadores.
+
 ## Cuidados conhecidos
 
 - **Deadzone:** analógicos do DualShock 4 raramente param exatamente em 0, ainda mais em controles usados. O valor é configurável por jogador (0 a 0,9).

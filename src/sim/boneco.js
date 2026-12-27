@@ -59,7 +59,7 @@ export function criarBoneco({ slot = 1, modo = 'parado', nivel = 3, seed = 1, gr
         if (visto === ele.bote) return NEUTRO;
         const chega = -((ele.vx - eu.vx) * ate.x + (ele.vy - eu.vy) * ate.y);
         const falta = ele.bote.tipo === 'pisao' ? ele.air : chega > 100 ? Math.max(0, dist - eu.r - ele.r) / chega : 9;
-        if (falta > (modo === 'apara' ? 0.07 : 0.13)) return NEUTRO; // a janela do aparo encolhe quando ele se repete
+        if (falta > (modo === 'apara' ? 0.09 : 0.13)) return NEUTRO; // a janela do aparo encolhe quando ele se repete
         visto = ele.bote;
         if (modo === 'esquiva') return f({ dodge: true }, norm(-dy, dx));
         plano = Array.from({ length: 16 }, () => f({ defend: true }));
@@ -69,7 +69,7 @@ export function criarBoneco({ slot = 1, modo = 'parado', nivel = 3, seed = 1, gr
       case 'cheia':
       case 'pisao': {
         if (espera > 0) return NEUTRO;
-        const alcance = (modo === 'pisao' ? 0.45 : 0.7) * ARENA_RADIUS;
+        const alcance = ({ pisao: 0.45, rapida: 0.85 }[modo] ?? 0.7) * ARENA_RADIUS;
         if (dist > alcance) return f({}, ate);
         espera = 130;
         if (modo === 'pisao') { plano = [f({}, ate)]; return f({ jump: true }, ate); }

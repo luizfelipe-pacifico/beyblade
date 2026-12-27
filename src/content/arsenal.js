@@ -28,7 +28,7 @@ export const ARSENAL = {
     a('Céu ao contrário', 'Os comandos de quem estiver no vento se invertem', 'Soltar o direcional', 'todos', [z(520, 3.5, { des: 'vento', alto: 220, vira: -0.8, mov: segue('alvo', 1.6) })]),
     a('Asa de arrasto', 'Prende o oponente numa órbita em volta da Dragoon', 'Bater de frente para romper', 'perto', [z(420, 3, { em: 'eu', des: 'vento', roda: 5200, puxa: 2200, mov: segue('eu', 0.05) })]),
     a('Olho da tempestade', 'Só o centro fica calmo: o resto da arena é rajada', 'Tomar o centro', 'todos', [z(1100, 4.5, { em: 'meio', dentro: 300, des: 'vento', roda: 3000, empurra: 380, bambo: 0.3, freia: 0.4, ambos: 0.3 })]),
-    a('Dragão ascendente', 'Um dragão de vento sai do chão e lança para uma saída', 'Sair da marca', 'longe', [g(150, { des: 'tornado', alto: 1200, prep: 0.9, dano: 2, empurra: 1300, sobe: 2300, saida: true })], [{ faz: 'aberto', t: 0.4 }]),
+    a('Dragão ascendente', 'Um dragão de vento sai do chão e lança para uma saída', 'Sair da marca', 'longe', [g(200, { des: 'tornado', alto: 1200, prep: 0.9, dano: 2, empurra: 1300, sobe: 2300, saida: true })], [{ faz: 'aberto', t: 0.4 }]),
   ],
   dranzer: [
     a('Cinzas que reacendem', 'Brasas pelo caminho: apagam e acendem de novo', 'Ficar onde já queimou', 'todos', [z(85, 7, { em: 'sorteio', n: 9, cada: 0.08, des: 'fogo', pisca: 1.4, dreno: 1.2, dano: 0.4 })]),

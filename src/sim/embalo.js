@@ -1,7 +1,7 @@
 // Embalo (D-138): seguir o mesmo traçado acelera a bey, e a pancada seguinte sai mais forte. Dois traçados contam:
 // voltas no mesmo sentido e na mesma faixa da arena, e pétalas de flor (mergulhar, passar pelo meio e subir de novo).
 // Mais velocidade abre o círculo: quem passa do ponto e não mergulha é jogado para a borda e pode sair.
-import { ARENA_RADIUS, EMBALO as E } from './constants.js';
+import { ARENA_RADIUS, EMBALO as E, PADRAO } from './constants.js';
 
 const VOLTA = Math.PI * 2;
 
@@ -21,7 +21,7 @@ export function seguirTracado(b, h, guiando) {
     const d = Math.atan2(Math.sin(ang - e.ang), Math.cos(ang - e.ang));
     const sentido = Math.sign(d);
     if (e.sentido !== sentido || Math.abs(r - e.raio) > E.faixa) Object.assign(e, { sentido, volta: 0, raio: r });
-    e.volta += Math.abs(d);
+    e.volta += Math.abs(d) * (sentido === b.dir ? PADRAO.volta.favor : PADRAO.volta.contra); // a favor do giro, a volta rende (D-189)
     e.raio += (r - e.raio) * Math.min(1, 1.5 * h);
     if (e.volta >= VOLTA) { e.volta -= VOLTA; fez = 'volta'; }
   } else if (r < E.raioMin) e.volta = 0;

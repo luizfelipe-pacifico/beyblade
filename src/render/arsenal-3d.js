@@ -20,7 +20,7 @@ const PENAS = { fogo: new Color('#f0301a'), 'fogo-negro': new Color('#6a2bb8') }
 const PENA_ROSA = new Color('#ff9df0');
 
 // The matter of each element. p runs along the flow; s is how near the edge it is (0 at the edge, 1 inside).
-const MATERIA = `uniform float t,forca,elem;uniform vec3 c1,c2,c3;varying vec2 u;varying vec3 vL;varying float perto;
+export const MATERIA = `uniform float t,forca,elem;uniform vec3 c1,c2,c3;varying vec2 u;varying vec3 vL;varying float perto;
 float h(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){return n(p)*.55+n(p*2.1)*.3+n(p*4.3)*.15;}

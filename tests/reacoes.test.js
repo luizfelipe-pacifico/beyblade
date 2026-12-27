@@ -64,7 +64,7 @@ test('the fusion happens by itself when the hurricane crosses the water, ends, a
   s.beys[0].poder.coisas = [{ x: 0, y: 100 }];
   let nasceu = 0;
   let ativa = 0;
-  for (let i = 0; i < ticksOf(12); i++) { s.events = []; passoDasReacoes(s); nasceu += s.events.filter((e) => e.type === 'reacao').length; ativa += s.fusao ? DT : 0; }
+  for (let i = 0; i < ticksOf(10.5); i++) { s.events = []; passoDasReacoes(s); nasceu += s.events.filter((e) => e.type === 'reacao').length; ativa += s.fusao ? DT : 0; }
   assert.equal(nasceu, 1);
   assert.ok(Math.abs(ativa - FORMA.tromba.dura) < 0.2);
 });

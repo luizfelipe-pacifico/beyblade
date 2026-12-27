@@ -1,5 +1,6 @@
 // Desequilíbrio (D-167, docs/jogo/POSTURA.md): pancada muito forte, ou no ponto fraco do tipo, tira a bey do eixo. Ela
 // cambaleia, anda sem obedecer direito e queima mais giro até se aprumar. Quanto mais forte, mais tempo e mais torta.
+import { firmeza } from './firmeza.js';
 import { ARENA_RADIUS as R, DT, PHYSICS as P, TILT } from './constants.js';
 
 export const BAMBO = {
@@ -22,7 +23,9 @@ export const PONTO_FRACO = { attack: 'costas', defense: 'cima', stamina: 'baixo'
 
 export function desequilibrar(state, b, forca, onde) {
   if (b.state !== 'active' || b.invuln > 0) return 0;
+
   const fraco = PONTO_FRACO[b.tipo] === onde || (b.tipo === 'balance' && b.exposta > 0);
+  forca /= Math.max(1, firmeza(b)) ** (fraco ? 0 : 0.35); // pesada, girando muito e plantada, custa mais a tombar; no ponto fraco, nada disso ajuda (D-195)
   const minimo = fraco ? BAMBO.minimoFraco : BAMBO.minimo;
   const k = Math.min(1, ((forca - minimo) / (1 - minimo)) * (fraco ? BAMBO.fraco : 1)) * (b.guard ? 0.4 : 1);
   if (k <= 0.05) return 0;

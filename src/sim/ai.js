@@ -2,6 +2,8 @@
 // como um jogador com controle. Tem o próprio sorteio com semente (não mexe no da partida).
 // Raciocínio: a cada "olhada" (o tempo de reação do nível) avalia a situação e escolhe uma intenção;
 // entre olhadas, segue o plano. Cada decisão fica em `log` com o motivo, para o relatório CPU × CPU.
+import { AMBIENTE } from './ambiente.js';
+import { seguraNoChao } from './firmeza.js';
 import { arsenalDe, impedeArsenal } from './arsenal.js';
 import { tecnicaDe } from './tecnicas-fera.js';
 import { ARENA_RADIUS, DT, ESTRATEGIA, FERA, PHYSICS, POCKETS } from './constants.js';
@@ -107,7 +109,7 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
   function usarTecnica(state, eu, ele, t) {
     const mira = (x, y, k = 1) => { const m = norm(x, y); return { x: m.x * k, y: m.y * k }; };
     if (eu.poder?.furacao?.gigante) { // segura enquanto vale a pena: gasta giro e fôlego (D-176)
-      const vale = eu.folego > 0.2 && eu.spin > 0.25 && (eu.poder.furacao.preso || Math.hypot(ele.x - eu.x, ele.y - eu.y) < 0.95 * R);
+      const vale = !seguraNoChao(ele) && eu.folego > 0.2 && eu.spin > 0.25 && (eu.poder.furacao.preso || Math.hypot(ele.x - eu.x, ele.y - eu.y) < 0.95 * R);
       decidir(t, 'furacao-gigante', 'manter o furacão com o acelerador');
       return frame({ acelera: Boolean(vale) });
     }
@@ -127,8 +129,9 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
     }
     const G = eu.poder && tecnicaDe(state, eu);
     // Furacão invertido: corre para a mureta com o acelerador e pula nela.
-    if (G?.gesto === 'circulo' && nivelNum > 1 && !eu.cansada && eu.folego > 0.4 && !eu.poder.esperaCeu && !eu.poder.furacao && t > giganteAte) {
-      if (t > muretaAte && rnd() < 0.02 * n.ousadia) muretaAte = t + 3;
+    if (G?.gesto === 'circulo' && nivelNum > 1 && !eu.cansada && eu.folego > 0.4 && !eu.poder.esperaCeu && !eu.poder.furacao && !seguraNoChao(ele) && // quem está firme no chão não sobe: seria giro jogado fora (D-195)
+        t > giganteAte) {
+      if (t > muretaAte && eu.spin > 0.4 && rnd() < 0.01 * n.ousadia) muretaAte = t + 3;
       if (t < muretaAte) {
         decidir(t, 'furacao-invertido', 'pular na mureta com o acelerador para subir ao céu');
         const r = Math.hypot(eu.x, eu.y) || 1;
@@ -137,8 +140,8 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
       }
     }
     // A Dragoon vai ao centro e segura o furacão gigante, se o outro está longe para interromper (D-168).
-    if (G?.gesto === 'circulo' && nivelNum > 1 && !eu.cansada && eu.folego > 0.5 && !eu.poder.espera && !eu.poder.furacao) {
-      if (t > giganteAte && Math.hypot(ele.x - eu.x, ele.y - eu.y) > 0.3 * R && rnd() < 0.03 * n.ousadia) giganteAte = t + 8;
+    if (G?.gesto === 'circulo' && nivelNum > 1 && !eu.cansada && eu.folego > 0.5 && !eu.poder.espera && !eu.poder.furacao && !seguraNoChao(ele)) {
+      if (t > giganteAte && Math.hypot(ele.x - eu.x, ele.y - eu.y) > 0.3 * R && eu.spin > 0.4 && rnd() < 0.012 * n.ousadia) giganteAte = t + 8;
       if (t < giganteAte) {
         if (state.chocou) giganteAte = t;
         decidir(t, 'furacao-gigante', 'segurar o acelerador parada no centro');
@@ -166,11 +169,12 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
 
   // Troca de movimento (D-159): a CPU não roda sempre igual. A cada poucos segundos escolhe como andar, guarda o que cada
   // jeito rendeu (giro que o outro perdeu menos o dela) e repete o que dá certo, tanto mais quanto melhor ela lê.
-  const JEITOS = { attack: ['voltas', 'flor', 'cacar'], balance: ['voltas', 'flor', 'cacar', 'centro'], defense: ['centro', 'centro', 'cacar'], stamina: ['centro', 'centro', 'voltas'] };
+  const JEITOS = { attack: ['voltas', 'voltas', 'flor', 'cacar'], balance: ['voltas', 'flor', 'cacar', 'centro'], defense: ['centro', 'centro', 'cacar'], stamina: ['centro', 'centro', 'centro', 'voltas'] };
   const rendeu = {};
   let jeito = null;
   let jeitoAte = 0;
   let placar = 0;
+  const CASA = { attack: 'voltas', balance: 'voltas', defense: 'centro', stamina: 'centro' };
   function escolherJeito(eu, ele, t) {
     const saldo = eu.spin - ele.spin;
     if (jeito) rendeu[jeito] = 0.6 * (rendeu[jeito] ?? 0) + (saldo - placar);
@@ -180,7 +184,7 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
     const fraca = eu.spin < 0.55 && eu.spin < ele.spin && eu.recuperou < 0.1; // atrás: corre em volta para recuperar giro (D-172)
     const parado = t - ultimoChoque > 5; // ninguém se toca faz tempo: vai atrás
     const foge = (parado || (ele.roda > 1 && ele.spin < 0.7)) && opcoes.includes('cacar'); // e não deixa a outra recuperar
-    jeito = fraca && rnd() < n.leitura ? 'voltas' : foge && rnd() < n.leitura ? 'cacar' : rnd() < n.leitura ? melhor : opcoes[Math.floor(rnd() * opcoes.length)];
+    jeito = eu.padrao.nivel < 0.67 && rnd() < 0.5 ? CASA[eu.tipo] ?? 'voltas' : fraca && rnd() < n.leitura ? 'voltas' : foge && rnd() < n.leitura ? 'cacar' : rnd() < n.leitura ? melhor : opcoes[Math.floor(rnd() * opcoes.length)];
     jeitoAte = t + (jeito === 'cacar' ? 3 : 3.5 + 3 * rnd());
     decidir(t, `andar-${jeito}`, rendeu[jeito] === undefined ? 'mudar de movimento' : `rendeu ${(100 * rendeu[jeito]).toFixed(1)}% de giro`);
     intencao = 'andar';
@@ -196,18 +200,34 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
       return frame({ acelera: acelerar && r < 0.75 * R, attack: dist < 0.3 * R && eu.dashCd <= 0 && eu.attackCharge < 0.3 && frescor(eu, 'rapida') > 0.6 }, norm(atras.x - eu.x, atras.y - eu.y));
     }
     if (jeito === 'flor') return frame({}, r > 0.3 * R ? norm(-eu.x, -eu.y) : norm(eu.vx, eu.vy)); // corta o meio de ponta a ponta
+    if (jeito === 'centro' && eu.solta > 0.8) return frame({}, { x: (-eu.y / r) * eu.dir * 0.5, y: (eu.x / r) * eu.dir * 0.5 }); // jogada para fora: vai com a volta antes de descer (D-192)
     if (jeito === 'centro') return r > 0.14 * R ? frame({}, norm(-eu.x - eu.vx * 0.12, -eu.y - eu.vy * 0.12)) : frame();
     const perigo = r > 0.6 * R ? -0.7 : r < 0.42 * R ? 0.5 : 0;
-    const sentido = Math.sign(eu.x * eu.vy - eu.y * eu.vx) || eu.dir;
+    const sentido = eu.dir; // sempre no sentido em que gira (D-189)
     return frame({}, { x: (-eu.y / r) * sentido * 0.6 + (eu.x / r) * perigo + (eu.vx / v) * 0.1, y: (eu.x / r) * sentido * 0.6 + (eu.y / r) * perigo + (eu.vy / v) * 0.1 });
   }
 
   let toque = false;
   let garra = 1;
   let usados = [];
+  let poupa = rnd() < 0.85;
+  let ultimoPoder = 0;
+  // Poder custa a barra da fera (D-186): só na brecha ou no aperto. Quem está poupando só gasta se for perder.
+  const querPoder = (eu, ele, t) => {
+    const brecha = ele.exposta > 0.3 || ele.bambo > 0.3;
+    const aperto = eu.spin < ele.spin - 0.15 || eu.spin < 0.25;
+    const faz = t - ultimoPoder; // reduzir não é sumir (D-193): depois de um tempo sem poder, qualquer chance serve
+    if (faz < 6) return brecha ? 0.4 : 0;
+    if (!eu.poder && eu.special > 0.3 && !(aperto && eu.special < 0.75)) return 0; // perto da fera: guarda para ela
+    if (eu.poder) return brecha ? 0.8 : aperto ? 0.5 : 0.2;
+    if (poupa && faz < 30) return aperto && eu.special < 0.7 ? 0.35 : brecha ? 0.25 : 0;
+    return brecha ? 0.8 : aperto ? 0.45 : faz > 15 ? 0.3 : 0.08;
+  };
   let golpeAte = 0;
   let muretaAte = -9;
   let ultimoChoque = 0;
+  let ambVisto = null;
+  let foge = false;
   let jaSoltou = false; // a fera desta rodada já saiu: a barra que voltar vai para as técnicas
   function pensar(state) {
     const eu = state.beys[slot];
@@ -288,6 +308,20 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
       if (plano.length) return plano.shift();
     }
 
+    // A arena é da fera do outro (D-198): quem lê bem corre em volta, a favor do vento, e responde ao tremor na hora.
+    const amb = state.ambiente && state.ambiente.slot !== slot ? state.ambiente : null;
+    if (amb && amb !== ambVisto) { ambVisto = amb; foge = rnd() < n.leitura; }
+    if (amb && foge && ele.exposta < 0.2 && !ele.bote) {
+      const G = AMBIENTE[amb.id];
+      decidir(t, 'fugir-do-ambiente', G.sai);
+      if (G.pulso?.sobe && amb.pulso < 0.12 && eu.jumpCd <= 0 && eu.air <= 0) return frame({ jump: true });
+      const r = Math.hypot(eu.x, eu.y) || 1;
+      const s = G.roda ? ele.dir : eu.dir;
+      const radial = r < 0.5 * R ? 0.5 : r > 0.68 * R ? -0.6 : 0;
+      return frame({}, norm((-eu.y / r) * s + (eu.x / r) * radial, (eu.x / r) * s + (eu.y / r) * radial));
+    }
+    if (intencao === 'fugir-do-ambiente') intencao = 'andar';
+
     if (t >= proximaOlhada) {
       proximaOlhada = t + n.reacao * (0.7 + 0.6 * rnd());
 
@@ -297,18 +331,21 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
         return investida(4);
       }
       // Poderes do elemento (D-177, D-182): o que serve para a distância e o momento, sem repetir os últimos.
-      if ((!eu.poder || eu.poder.t > 0.8) && t > 3 && nivelNum > 1 && ele.state === 'active' && !eu.cansada && impedeArsenal(eu) === null && rnd() < (eu.poder ? 0.5 : 0.22) * n.ousadia) {
+      if ((!eu.poder || eu.poder.t > 0.8) && t > 3 && nivelNum > 1 && ele.state === 'active' && !eu.cansada && impedeArsenal(eu) === null && rnd() < querPoder(eu, ele, t) * n.ousadia) {
         const serve = { perto: dist < 0.42 * R, longe: dist > 0.3 * R, todos: true, defesa: ameaca || eu.spin < ele.spin - 0.08, fraca: eu.spin < 0.4 };
         const opcoes = arsenalDe(state, eu).filter((x) => serve[x.serve] && !usados.includes(x.i));
         const x = opcoes[Math.floor(rnd() * opcoes.length)];
         if (x) {
           usados = [...usados, x.i].slice(-5);
+          ultimoPoder = t;
+          if (!eu.poder) poupa = rnd() < 0.85; // decide de novo: juntar a barra para a fera ou gastar em poderes
           decidir(t, 'arsenal', `${x.nome}: ${x.faz}`);
           return { ...frame({}, ate), arsenal: x.i };
         }
       }
       // Golpe por comando (D-143), com a barra que sobra depois da fera (ou no aperto): o que serve para esta distância.
-      if (!respirando && eu.exposta <= 0 && ele.state === 'active' && t > golpeAte && (jaSoltou || eu.spin < 0.5) && rnd() < 0.7 * n.leitura) {
+      if (!respirando && eu.exposta <= 0 && ele.state === 'active' && t > golpeAte && (eu.poder || eu.spin < 0.2) && // sem a fera, gastar a barra aqui só a atrasa (D-186)
+         rnd() < 0.7 * n.leitura) {
         const i = golpesDe(state, eu).findIndex((g) => g.papel !== 'principal' && impedimento(eu, g) === null && SERVE[g.forma]?.({ dist, eu, ameaca }));
         if (i >= 0) {
           golpeAte = t + 7; // o mesmo golpe sem parar cansa quem vê e fica manjado (O-28)
@@ -348,16 +385,18 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
       const fera = eu.effects.find((e) => e.fx === 'fera');
       if (fera ? !eu.superUsed && fera.t < FERA.seconds - 1 : eu.special >= 1) {
         const bom = eu.tipo === 'attack' ? dist < ALCANCE.fera : eu.tipo === 'stamina' ? eu.spin < 0.55 : eu.tipo === 'defense' ? ameaca || eu.spin < 0.5 : dist < ALCANCE.ameaca;
-        if (bom || rnd() < 0.2 || (fera && fera.t < 2)) {
+        if (bom || rnd() < 0.06 || (fera && fera.t < 2)) {
           if (fera) decidir(t, 'super', 'fera fora: hora do ataque especial');
           else decidir(t, 'fera', eu.tipo === 'attack' ? 'barra cheia e o oponente perto' : 'barra cheia no momento do tipo');
           plano = [frame({ jump: true, dodge: true }), frame({ jump: true, dodge: true }), frame()];
           return plano.shift();
         }
       }
-      // Engine Gear: uma vez por rodada, quando o giro começa a cair ou para fechar uma luta.
-      if (eu.engineGear && eu.egCd <= 0 && (eu.spin < 0.6 || (ele.spin < 0.35 && rnd() < n.ousadia))) {
-        decidir(t, 'engine-gear', eu.spin < 0.6 ? 'giro abaixo de 60%' : 'oponente fraco, acelerar para fechar');
+      // Engine Gear (D-191): com a outra na cola, reverte e bate de frente nela; sem isso, só no aperto.
+      const vo = Math.hypot(ele.vx, ele.vy);
+      const naCola = ele.state === 'active' && dist < 0.4 * R && vo > 250 && (ele.vx * dx + ele.vy * dy) / (vo * dist) < -0.6 && (eu.vx * dx + eu.vy * dy) < 0;
+      if (eu.engineGear && eu.egCd <= 0 && t > 5 && ((naCola && rnd() < 0.7 * n.leitura) || eu.spin < 0.3)) {
+        decidir(t, 'engine-gear', naCola ? 'ele vem na minha cola: reverter e bater' : 'giro abaixo de 30%');
         plano = [frame({ attack: true, defend: true }), frame({ attack: true, defend: true }), frame()];
         return plano.shift();
       }
@@ -382,7 +421,7 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
       } else if (eu.embalo.valor >= 1 && ele.state === 'active') {
         if (intencao !== 'mergulhar') soltarNoEstalo = rnd() < n.precisao;
         decidir(t, 'mergulhar', 'embalo cheio: atacar antes que as voltas joguem para fora');
-      } else if (eu.dashCd <= 0 && (eu.tipo === 'attack' || eu.tipo === 'balance' || rnd() < 0.3 * n.ousadia) && dist < ALCANCE.investida && ele.state === 'active') {
+      } else if (eu.dashCd <= 0 && (eu.tipo === 'attack' || eu.tipo === 'balance' || rnd() < 0.3 * n.ousadia) && dist < ALCANCE.investida && ele.state === 'active' && rnd() < frescor(eu, 'cheia') ** 1.5) { // manjada, segura a mão (O-37)
         // Investida: carrega; solta no estalo se a precisão do nível deixar, e de preferência para fora.
         // Sorteia uma vez por carga: sorteando a cada olhada, quem olha mais (nível alto) desistia mais do estalo.
         if (intencao !== 'carregar') {
@@ -392,7 +431,7 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
         decidir(t, 'carregar', soltarNoEstalo ? 'oponente perto e entre mim e a borda: mirar o crítico' : 'oponente perto: investida');
       } else if (intencao === 'defender' && !ameaca) {
         decidir(t, 'orbitar', 'ameaça passou');
-      } else if (intencao !== 'carregar' && (intencao !== 'andar' || t > jeitoAte)) escolherJeito(eu, ele, t);
+      } else if (intencao !== 'carregar' && (intencao !== 'andar' || (t > jeitoAte && !(jeito === 'voltas' && eu.embalo.volta > 3.2)))) escolherJeito(eu, ele, t);
     }
 
     // Acelera (D-149) para chegar na pancada, com giro para gastar; os níveis de baixo quase não usam.
@@ -446,11 +485,13 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
     if (intencao === 'embalar') {
       const r = Math.hypot(eu.x, eu.y) || 1;
       const v = Math.hypot(eu.vx, eu.vy) || 1;
-      const sentido = Math.sign(eu.x * eu.vy - eu.y * eu.vx) || eu.dir;
+      const sentido = eu.dir;
       const radial = r < 0.55 * R ? 0.4 : r > 0.75 * R ? -0.6 : 0;
       return frame({ attack: eu.embalo.valor > 0.6 && eu.dashCd <= 0 }, { x: (-eu.y / r) * sentido * 0.7 + (eu.x / r) * radial + (eu.vx / v) * 0.1, y: (eu.x / r) * sentido * 0.7 + (eu.y / r) * radial + (eu.vy / v) * 0.1 });
     }
     if (intencao === 'andar') return andar(eu, ele, dist, acelerar);
+    if (intencao === 'respirar' && CASA[eu.tipo] === 'centro' && !(eu.solta > 0.8)) return frame({}, norm(-eu.x - eu.vx * 0.12, -eu.y - eu.vy * 0.12)); // respira no centro, onde tem vantagem (D-190)
+    if (intencao === 'respirar' && eu.tipo === 'attack') { jeito = 'voltas'; return andar(eu, ele, dist, false); } // a de ataque recua correndo, nunca parada (D-192)
     if (intencao === 'respirar' && dist < ALCANCE.esquiva) return frame({}, { x: -ate.x * 0.7, y: -ate.y * 0.7 });
     if (intencao === 'rondar') {
       // Ataque: sobe a rampa e corre em volta, perto da borda, longe dos bolsos.
@@ -470,7 +511,7 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
     return frame();
   }
 
-  return { slot, nivel, pensar, log, get intencao() { return intencao; } };
+  return { slot, nivel, pensar, log, get intencao() { return intencao; }, get jeito() { return jeito; } };
 }
 
 export const NIVEL_PADRAO = 3;

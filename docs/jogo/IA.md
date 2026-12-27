@@ -58,3 +58,10 @@ Estão em [`ESTRATEGIA.md`](ESTRATEGIA.md) (`npm run estrategia`); as tabelas ac
 
 - Quase não usa o pisão contra outra CPU: a guarda dela dura pouco.
 - O equilíbrio usa a mesma estratégia da defesa; poderia alternar ronda e centro conforme o oponente.
+
+## Com a fera em campo (D-198, D-201)
+
+- Guarda a barra para a fera: só gasta em golpe com ela fora ou com o giro no fim.
+- Espera a hora do golpe principal, em vez de soltar assim que pode.
+- No ambiente do outro, corre em círculo longe do centro e pula os pulsos.
+- Não usa furacão contra quem está preso ao chão.

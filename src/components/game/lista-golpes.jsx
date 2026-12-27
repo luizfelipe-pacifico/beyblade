@@ -67,7 +67,7 @@ export function ListaGolpes({ personagens, teclado, inicial = 0, fixo, onFixar, 
     ...combosDaBey(golpes).map((c) => ({ grupo: 'Combos', nome: c.nome, faz: c.faz, nota: 'Cada golpe encaixado sai mais forte e cansa menos', combo: c })),
     ...(tecnica ? [{ grupo: 'Com a fera em campo', nome: tecnica.nome, faz: `${tecnica.como}. ${tecnica.faz}`, pad: ['r2'], t: ['acelera'], segure: true, nota: 'O acelerador muda com a fera: cada uma tem o seu gesto' }] : []),
     ...(feraDaBey(p.beySlug) === 'dragoon' ? Object.values(FURACOES_DA_DRAGOON).map((f) => ({ grupo: 'Com a fera em campo', nome: f.nome, faz: `${f.como}. ${f.faz}`, pad: ['r2'], t: ['acelera'], segure: true, nota: 'Só a Dragoon' })) : []),
-    ...arsenalDaFera(feraDaBey(p.beySlug)).map((g) => ({ grupo: 'Poderes do elemento', nome: g.nome, faz: `${g.faz}. Para escapar: ${g.foge.charAt(0).toLowerCase()}${g.foge.slice(1)}`, nota: 'Sai com ou sem a fera; com ela, é maior e mais forte. Gasta fôlego e tem espera', golpe: g, poder: true })),
+    ...arsenalDaFera(feraDaBey(p.beySlug)).map((g) => ({ grupo: 'Poderes do elemento', nome: g.nome, faz: `${g.faz}. Para escapar: ${g.foge.charAt(0).toLowerCase()}${g.foge.slice(1)}`, nota: 'Sai com ou sem a fera; com ela, é maior e mais forte. Gasta 12% da barra da fera, ou 3 s dela em campo. No oponente aberto, tira mais', golpe: g, poder: true })),
     ...BASICOS.map((b) => ({ grupo: 'Comandos básicos', ...b })),
   ];
   const refs = useRef([]);

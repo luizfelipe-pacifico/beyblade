@@ -102,7 +102,8 @@ for (const p of roster) {
       medidas: { diametro_mm: d.medidas?.diametro_mm, peso_g: d.medidas?.peso_g },
       especial: typeof especial === 'string' ? especial : especial?.nome ?? 'Especial',
       // ✕+○ (Engine Gear, D-024) só existe nas beys do sistema Engine Gear.
-      engineGear: d.sistema === 'engine-gear',
+      // A Zeus da Takara é da linha, mas não traz a mola (D-191).
+      engineGear: d.sistema === 'engine-gear' && d.engine_gear !== false,
     };
   });
 }

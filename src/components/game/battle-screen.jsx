@@ -70,6 +70,9 @@ function hudSnapshot(state) {
       egUsed: b.egUsed,
       egCd: b.egCd,
       embalo: b.embalo.valor,
+      padrao: b.padrao.nivel,
+      tipo: b.tipo,
+      dir: b.dir,
       fera: b.effects.find((e) => e.fx === 'fera')?.t ?? 0,
       feraTotal: FERA.seconds,
       superUsado: b.superUsed,
@@ -411,7 +414,27 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         case 'engineGear':
           sons.play('lancamento', 0.7);
           input.rumble(e.slot, 0.7, 0.7, 250);
-          mostrar('Engine Gear!', `${elenco[e.slot].bey} recupera giro`, 1100);
+          mostrar('Engine Gear!', `${elenco[e.slot].bey} inverte o sentido`, 1100);
+          break;
+        case 'ambienteAviso': // a arena mudou de dono: o que fazer (D-198, O-44)
+          mostrar(`${e.nome}!`, `${elenco[1 - e.slot].nome}: ${e.sai.charAt(0).toLowerCase()}${e.sai.slice(1)}`, 2300);
+          break;
+        case 'ambientePulso':
+          if (!e.pegou) break;
+          renderer.spawnSparks(e.x, e.y, 0.8, 0, 1400);
+          sons.play('choqueForte', 0.6);
+          input.rumble(1 - e.slot, 0.7, 0.7, 180);
+          break;
+        case 'contraAmbiente':
+          renderer.spawnSparks(e.x, e.y, 1, 0, 1700);
+          sons.play('choqueForte', 1);
+          for (const i of [0, 1]) input.rumble(i, 1, 1, 300);
+          break;
+        case 'reversao':
+          sons.play('lancamento', 0.9);
+          input.rumble(0, 0.8, 0.8, 260);
+          input.rumble(1, 0.8, 0.8, 260);
+          mostrar('Reversão!', e.perseguida ? 'Pegou de frente quem perseguia' : 'A engrenagem bateu ao contrário', 1200);
           break;
         case 'hit': {
           e.embalo.forEach((v, i) => {
@@ -570,8 +593,8 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           break;
         case 'reacao': // os dois poderes se encontraram (D-157)
           clearTimeout(anuncioTimer);
-          setAnuncio({ golpe: e.nome, slot: null, menor: true, id: ++avisos });
-          anuncioTimer = setTimeout(() => setAnuncio(null), 1600);
+          if (e.enorme) mostrar(`Fusão: ${e.nome}!`, 'As duas feras se misturam e ninguém está a salvo', 2400);
+          else { setAnuncio({ golpe: e.nome, slot: null, menor: true, id: ++avisos }); anuncioTimer = setTimeout(() => setAnuncio(null), 1600); }
           sons.play('choqueForte', 1);
           for (const i of [0, 1]) input.rumble(i, 1, 1, 420);
           break;

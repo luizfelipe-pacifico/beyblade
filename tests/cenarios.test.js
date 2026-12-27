@@ -55,7 +55,7 @@ test('a high wall stops ring outs even at full speed through a pocket', () => {
   const a = POCKETS[0];
   const v = 3 * PHYSICS.pocketOutSpeed;
   const lance = (slug) => {
-    const s = solo(regrasDe(cenario(slug)), { x: Math.cos(a) * 0.9 * R, y: Math.sin(a) * 0.9 * R, vx: Math.cos(a) * v, vy: Math.sin(a) * v });
+    const s = solo(regrasDe(cenario(slug)), { x: Math.cos(a) * 0.9 * R, y: Math.sin(a) * 0.9 * R, vx: Math.cos(a) * v, vy: Math.sin(a) * v, spin: 0.55 }); // firme, com o giro alto, ela não sai (D-142)
     for (let t = 0; t < ticks(0.5); t++) stepMatch(s);
     return s.beys[0].state;
   };

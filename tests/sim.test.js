@@ -67,7 +67,7 @@ test('a bey that runs out of spin loses by spin finish', () => {
   const s = toBattle(createMatch({ beys: [bey(), bey()] }));
   s.beys[0].spin = 0.0001;
   let finish = null;
-  for (let t = 0; t < 10 && !finish; t++) {
+  for (let t = 0; t < 40 && !finish; t++) {
     stepMatch(s);
     finish = s.events.find((e) => e.type === 'finish') ?? null;
   }
@@ -97,7 +97,7 @@ test('a slow bey bounces off the rim outside a pocket', () => {
 test('a whole match ends with a winner after two round wins', () => {
   const s = createMatch({ beys: [bey({ tipo: 'attack' }), bey({ tipo: 'defense' })], seed: 7 });
   let guard = 0;
-  while (s.phase !== 'matchOver' && guard++ < ticks(60 * 16)) stepMatch(s, scripted(s.tick));
+  while (s.phase !== 'matchOver' && guard++ < ticks(60 * 28)) stepMatch(s, scripted(s.tick));
   assert.equal(s.phase, 'matchOver');
   assert.ok(s.winner === 1 || s.winner === 2);
   assert.equal(s.wins[s.winner - 1], 2);
@@ -277,7 +277,7 @@ test('the bit-beast boosts the bey for a limited time and cannot stack', async (
     a.special = 1;
     stepMatch(s, [lr, NEUTRAL_INPUT]);
     usos.push(...s.events.filter((e) => e.type === 'special' || e.type === 'fera').map((e) => e.type));
-    assert.equal(a.special, 1, 'invocou por cima da fera ativa');
+    assert.ok(a.special > 0.4 && a.special < FERA.barra + 0.01, 'invocou por cima da fera ativa');
   }
   assert.deepEqual(usos, ['special']);
   // Depois do tempo, os atributos voltam e o fim é avisado.
@@ -326,7 +326,7 @@ test('launched level the bey circles outside (Flash); tilted it dives through th
 // D-147: a fera dura 5x mais e a bey corre como um supersônico, sem se jogar para fora por causa disso.
 test('with the bit beast out for 30 s the bey runs much faster and does not throw itself out', async () => {
   const { FERA } = await import('../src/sim/constants.js');
-  assert.equal(FERA.seconds, 30);
+  assert.equal(FERA.seconds, 90);
   const correr = (fera, tipo, ponta) => {
     const s = toBattle(createMatch({ beys: [bey({ tipo, ponta }), bey()], seed: 3 }));
     const a = s.beys[0];

@@ -5,7 +5,7 @@ Além do golpe principal, do segundo golpe e da técnica do acelerador, cada bey
 ## Como usar
 
 - **Comando:** segure L2 (golpes), aperte **uma** direção e o botão. A mesma grade vale para todas. No teclado, a tecla de golpes (Espaço no P1) no lugar de L2.
-- **Sem a fera (D-182):** o poder sai, com 60% da força, 70% do tamanho e espera de 7 s. **Com a fera:** força e tamanho inteiros, espera de 4.5 s.
+- **Sem a fera (D-182):** o poder sai, com 60% da força, 70% do tamanho e espera de 9 s. **Com a fera:** força e tamanho inteiros, espera de 6 s.
 - Gasta fôlego. Repetir o mesmo poder o deixa manjado e mais fraco (D-142).
 - O chão avisa antes: o círculo enche e só então o golpe bate. A guarda segura metade.
 - Uma sequência mais longa (golpes do anime) sempre ganha da direção única.

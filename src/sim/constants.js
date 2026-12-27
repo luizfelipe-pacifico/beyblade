@@ -46,26 +46,26 @@ export const PHYSICS = {
   // Saída da arena escalada junto com o ritmo (D-041): mesma proporção do teto de velocidade.
   pocketOutSpeed: 470 * S,
   rimOutSpeed: 635 * S,
-  firmeNoPrato: 0.75, // com o giro acima de 85%, sair do prato pede mais velocidade
-  fracaNoPrato: 0.45, // e, abaixo de 50%, cada vez menos
-  hitDamage: 0.0000025 / S, // o choque comum só desgasta; quem decide é a punição (D-142)
+  firmeNoPrato: 1, // com o giro acima de 80%, sair do prato pede mais velocidade
+  fracaNoPrato: 0.32, // e, abaixo de 50%, cada vez menos
+  hitDamage: 0.0000038 / S, // o choque comum só desgasta; quem decide é a punição (D-142)
   // Atrito de contato entre as beys (por choque, além da força do impacto).
   contactDamage: 0.00005,
   // Raspão (D-048): encostar sem bater também tira giro, empurra pelo giro e solta faísca.
   rubDamage: 0.012,
   rubPush: 0.35,
   rubSparkCooldown: 0.08,
-  wallDamage: 0.000017 / S,
+  wallDamage: 0.000012 / S,
   equalization: 0.05,
   // Giro é a barra de vida (D-053): girar à toa gasta bem pouco; o que mais gasta são os choques.
   perda: 0.625, // 10 mil de giro em 16 mil: cada pancada tira o mesmo, e a bey aguenta 1,6 vez mais (D-184)
-  spinDecay: 0.0009, // rodar à toa quase não gasta: quem gira mais não vence por isso (D-142)
+  spinDecay: 0.0006, // rodar à toa quase não gasta: quem gira mais não vence por isso (D-142)
   // Rodar parada no fundo gasta menos do que correr (D-140): a ponta que corre desliza e a bey ainda empurra o ar.
   gastoParada: 0.5, // do gasto normal
-  gastoCorrendo: 0.9, // a mais, na velocidade máxima
+  gastoCorrendo: { attack: 0.25, balance: 0.6, defense: 0.9, stamina: 0.75 }, // a mais, na velocidade máxima; a de ataque vive correndo (D-192) e a ponta dela é feita para isso
   guardDrain: 0.003,
-  specialPassive: 0.0034,
-  specialPerImpact: 0.000022 / S, // a fera sai uma ou duas vezes por rodada: cada especial tem um vídeo (D-136)
+  specialPassive: 0.0065,
+  specialPerImpact: 0.000017 / S, // a fera sai uma ou duas vezes por rodada: cada especial tem um vídeo (D-136)
   launchSpeed: 320 * S, // a força máxima do lançamento, igual para todos (D-135)
   launchDrift: 40 * S,
   specialRush: 900 * S,
@@ -132,14 +132,38 @@ export const GOLPE = {
 export const TYPES = {
   attack: { mass: 0.9, recoil: 1.4, lad: 0.7, cap: 1 },
   balance: { mass: 1, recoil: 1, lad: 1, cap: 0.8 },
-  defense: { mass: 1.6, recoil: 0.4, lad: 1.15, cap: 0.65 },
+  defense: { mass: 1.5, recoil: 0.4, lad: 1.15, cap: 0.65 },
   stamina: { mass: 1, recoil: 0.8, lad: 1.3, cap: 0.5 },
 };
 
 // Corrida em círculos (D-166): guiada em volta do centro, a bey de defesa, resistência ou equilíbrio acumula velocidade
 // e sobe até a borda como a de ataque, só que demora mais. Parar de guiar em volta perde a corrida.
 // Recuperar correndo (D-172): com pouco giro, sem acelerar, correr em volta da arena devolve um pouco. Uma pancada zera.
-export const RECUPERA = { abaixo: 0.7, espera: 1.5, porSegundo: 0.009, teto: 0.12 }; // s em volta antes de começar; o máximo por rodada
+// Padrão de movimento (D-189, D-190): manter o traçado do próprio tipo é o que mais enche a barra da fera.
+export const PADRAO = {
+  curva: 0.45, // rad/s que o giro desvia a trajetória, sempre para o lado em que a bey gira
+  volta: { favor: 1.35, contra: 0.65 }, // correr contra o próprio giro rende menos volta
+  corre: 0.88, // e tem teto menor de velocidade
+  centro: 0.24, // raio que conta como centro, em frações da arena
+  planta: { defense: 2.2, stamina: 1.8 }, ate: 0.42, // freio por segundo da de defesa e da de resistência que voltam ao meio; sair é escolha de quem guia
+  // Pancada forte tira do rumo (D-192): a bey sai rodando a arena, no sentido em que gira, e só depois volta a descer.
+  solta: { minimo: 0.24, base: 1, forca: 5, teto: 4, roda: 2.6, arrasto: 0.4, rampa: 0.45, leva: 0.5, manda: 0.35 }, // empurrão (de maxSpeed) que solta; s; rad/s para a volta; do arrasto; da rampa; do empurrão que vira volta; do direcional
+  inquieta: { vel: 0.42, empurra: 0.16 }, // a de ataque nunca fica parada (D-192): abaixo desta fração de maxSpeed, a ponta a empurra (em g)
+  posse: 2.5, // s dona do centro para valer um padrão
+  barra: 0.022, folego: 0.12, giro: 0.006, giroMaximo: 0.04, // o que um padrão devolve; o giro tem teto por rodada
+  contra: 0.4,
+  sobe: 0.34, fica: 6, perde: 0.2, // três padrões seguidos enchem; s sem perder e quanto perde por segundo depois
+  vale: { volta: 1, petala: 0.45, posse: 0.9 },
+  tipo: { // o padrão de cada tipo vale inteiro, os outros valem menos
+    attack: { volta: 1, petala: 1, posse: 0.2 },
+    balance: { volta: 0.9, petala: 0.9, posse: 0.7 },
+    defense: { volta: 0.4, petala: 0.3, posse: 1 },
+    stamina: { volta: 0.6, petala: 0.3, posse: 1 },
+  },
+  efeito: { attack: { bate: 0.45, aguenta: 0.08 }, balance: { bate: 0.13, aguenta: 0.1 }, defense: { bate: 0.05, aguenta: 0.06 }, stamina: { bate: 0, aguenta: 0.2 } },
+};
+
+export const RECUPERA = { abaixo: 0.7, espera: 1.5, porSegundo: 0.008, teto: 0.08 }; // s em volta antes de começar; o máximo por rodada
 
 export const CORRIDA = {
   enche: { attack: Infinity, // já corre sozinha
@@ -157,12 +181,14 @@ export const CORRIDA = {
 // Fera bit invocada (D-036): todos os atributos sobem por um tempo e depois voltam. Sem acumular:
 // enquanto ela está fora, L1 + R1 não invoca de novo.
 export const FERA = {
-  seconds: 30, // eram 40 (D-147): a maior parte da luta é sem ela (D-183)
-  boost: 1.25, // era 1,35 com 8 s; por 40 s, 25% mantém os tipos equilibrados
-  velocidade: 1.8, // corre como um supersônico
+  seconds: 90, // três vezes mais (D-201); eram 30 (D-183)
+  barra: 0.5, // até onde a barra enche com ela em campo
+  principal: 30, // s até o golpe principal poder sair de novo com ela em campo
+  boost: 1.15, // era 1,25 por 30 s: em 90 s, a mesma vantagem somada desequilibrava
+  velocidade: 1.55, // corre como um supersônico
   parede: 0.3, // do giro que a batida na borda tira: correr mais não pode custar a rodada
-  stamina: 2, // o giro gasta a metade
-  giro: 0.0024, // e ainda volta um pouco por segundo (D-140): no total, o mesmo que em 8 s
+  stamina: 1.5, // o giro gasta a metade
+  giro: 0.0008, // e ainda volta um pouco por segundo (D-140): no total, o mesmo que em 8 s
 };
 
 // Ataque especial (D-137): além do golpe do tipo, a bey fica mais rápida e mais forte enquanto a aura durar.
@@ -227,13 +253,16 @@ export const SHIELD = {
 // Engine Gear (D-053): devolve giro (mais na ataque), recarrega devagar e, depois de usado, a bey
 // passa a gastar giro um pouco mais rápido até o fim da rodada.
 export const ENGINE_GEAR = {
-  recover: 0.13, // valia oito punições por rodada: a bey com a peça ganhava mal jogada (D-142)
-  recoverAttack: 0.2,
+  recover: 0.08, // valia oito punições por rodada: a bey com a peça ganhava mal jogada (D-142)
+  recoverAttack: 0.12,
   cooldown: 110, // até duas vezes na rodada longa (D-142)
   decayAfter: 1.15,
   // A mola fica presa na própria ponta (D-138): ao destravar, a bey dispara e corre muito até a corda acabar.
   seconds: 4,
   arranque: 0.55, // do teto do tipo, na hora
+  // A reversão (D-191): a engrenagem gira a bey ao contrário e ela volta na mesma linha, em cima de quem a persegue.
+  // Quando a corda da engrenagem acaba, o giro retoma o sentido certo. Errou: fica aberta.
+  reverte: { dura: 1.4, mira: 0.45, giro: 0.045, perseguida: 1.5, empurra: 620, levanta: 420, bambo: 0.55, errou: 0.7 },
   motor: 1.6, // empurrão e aderência a mais da ponta, com a mola cheia
 };
 
@@ -246,7 +275,7 @@ export const TILT = {
   perHit: 0.18,
   stomp: 0.5,
   max: 0.7,
-  scrape: 0.02,
+  scrape: 0.012, // era 0,02: correr, que inclina, custava mais que apanhar (D-192)
   loseGrip: 0.6,
 };
 
@@ -300,7 +329,7 @@ export const TURBO = {
   velocidade: 0.8, // a mais no teto; o embalo cheio de excesso dá 0,7
   empurra: 1.1, // da tração da ponta, para a frente
   dano: 0.45, // a mais na pancada
-  gasto: [2, 3], // vezes o giro que ela gastaria, do começo ao máximo
+  gasto: [1.6, 2.4], // vezes o giro que ela gastaria, do começo ao máximo
   saida: 0.35, // a mais para sair do prato: a pressa sozinha não joga para fora
   cansada: 0.5, // até onde vai sem fôlego
   contra: 0.5, // a mais na punição de quem vinha acelerado e foi lido: a pressa tem risco

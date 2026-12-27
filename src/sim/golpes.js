@@ -1,8 +1,11 @@
 // Golpes especiais (D-143): executa na arena o que src/content/golpes.js descreve. Passo de um tick, determinístico.
+import { empurraoNaAncora, erguer, firmeza } from './firmeza.js';
 import { golpesDaBey, tecnicaDoTipo } from '../content/golpes.js';
+import { feraDaBey } from '../content/especiais.js';
+import { abrirAmbiente } from './ambiente.js';
 import { arsenalDe, usarArsenal } from './arsenal.js';
 import { acharGolpe, comandoNovo, lerGesto } from './comandos.js';
-import { DT, ESPECIAL, ESTRATEGIA, PHYSICS as P, TILT } from './constants.js';
+import { DT, ESPECIAL, ESTRATEGIA, FERA, PHYSICS as P, TILT } from './constants.js';
 import { abrirGuarda, gastarFolego, registrarAcao } from './estrategia.js';
 import { nextRandom } from './rng.js';
 
@@ -17,7 +20,8 @@ export const GOLPES = {
   unidade: 0.015,
   choque: { investida: 1.7, garras: 0.55, aura: 0.7, cada: 0.2 }, // além do que o choque comum já tira
   mergulho: { altura: 130, sobe: 0.42, cai: 0.16, alcance: 1.7, dano: 2.4, empurra: 1000, levanta: 900, erro: 0.6 },
-  tornado: { dura: 2.6, raio: 340, puxa: 5200, roda: 3200, dreno: 0.9, arremesso: 1100, levanta: 1000 },
+  tornado: { dura: 2.6, raio: 340, puxa: 5200, roda: 3200, dreno: 0.9, arremesso: 1100, levanta: 1000,
+    caca: { raio: 1.35, dura: 1.6, vel: 780, acelera: 1500, gasta: 0.04 } },
   onda: { espera: 0.22, raio: 480, empurra: 1250, dano: 0.8 },
   projetil: { vel: 1700, vive: 0.75, cada: 0.11, raio: 24, dano: 0.9, empurra: 300 },
   campo: { dura: 4, raio: 340, freia: 1.6, dreno: 0.4, balanca: 1.1 },
@@ -110,10 +114,16 @@ export function usarGolpe(state, b, o, i, comando = false, move = null) {
   const poder = (g.papel === 'principal' && !feraEmCampo(b) ? GOLPES.semFera : 1) * (g.poder ?? 1) * (comando ? GOLPES.comando : 1) * forca * (emCombo ? 1 + Math.min(K.teto, K.bonus * (b.combo - 1)) : 1);
   if (g.papel === 'principal') {
     const comFera = feraEmCampo(b);
-    if (comFera) b.superUsed = true;
+    if (comFera) {
+      b.superUsed = true;
+      b.superVolta = FERA.principal; // a fera fica 90 s: o golpe principal carrega de novo (D-201)
+      const fera = b.effects.find((e) => e.fx === 'fera');
+      fera.t = Math.max(fera.t, ESPECIAL.seconds + 2); // a fera fica até o golpe gigante acabar (D-194)
+    }
     else b.special = 0;
     b.effects.push({ t: ESPECIAL.seconds, fx: 'furia', speed: ESPECIAL.speed, dmgOut: ESPECIAL.damage });
     state.events.push({ type: 'special', slot: b.slot, nome: g.nome, tipo: b.tipo, forma: g.forma, comando, fera: comFera });
+    if (comFera) abrirAmbiente(state, b, o, feraDaBey(state.defs[b.slot].id)); // a arena vira da fera (D-198)
   } else {
     b.special = Math.max(0, b.special - g.custo);
     state.events.push({ type: 'golpe', slot: b.slot, nome: g.nome, forma: g.forma, papel: g.papel, comando });
@@ -160,7 +170,11 @@ function comecar(state, b, o, g, move) {
     case 'tornado':
       e.dura = g.dura ?? GOLPES.tornado.dura;
       e.raio = g.raio ?? GOLPES.tornado.raio;
-      efeito(b, e.dura, { speed: 0.35, dmgIn: 0.6, knockIn: 0.5 });
+      if (g.papel === 'principal' && feraEmCampo(b)) { // com a fera, o furacão se solta dela e caça a outra (D-197)
+        Object.assign(e, { caca: { x: b.x, y: b.y, vx: 0, vy: 0 }, raio: e.raio * GOLPES.tornado.caca.raio, dura: e.dura + GOLPES.tornado.caca.dura });
+        b.spin = Math.max(0.03, b.spin - GOLPES.tornado.caca.gasta);
+      }
+      efeito(b, e.dura, { speed: e.caca ? 0.8 : 0.35, dmgIn: 0.6, knockIn: 0.5 });
       break;
     case 'projetil':
       e.n = g.n ?? 3;
@@ -215,12 +229,12 @@ function acertar(state, b, o, { dano = 0, empurra = 0, sobe = 0, dir, fura = fal
   if (segura) o.shield = Math.max(0, o.shield - 0.35 * Math.min(1.5, dano + 0.4));
   else o.spin -= dano * GOLPES.unidade * recebe;
   const massa = Math.min(1.3, (b.mass * b.kind.mass) / (o.mass * o.kind.mass));
-  const v = empurra * firme * Math.max(0.6, massa);
+  const v = empurra * firme * empurraoNaAncora(o) * Math.max(0.6, massa);
   o.vx += Math.cos(dir) * v;
   o.vy += Math.sin(dir) * v;
   o.tx = Math.max(-TILT.max, Math.min(TILT.max, o.tx + Math.cos(dir) * 0.35 * firme * (empurra > 0 ? 1 : 0)));
   o.ty = Math.max(-TILT.max, Math.min(TILT.max, o.ty + Math.sin(dir) * 0.35 * firme * (empurra > 0 ? 1 : 0)));
-  if (sobe && !segura) o.vz = Math.max(o.vz, sobe * firme);
+  if (sobe && !segura) erguer(o, sobe * firme);
   return true;
 }
 const avisar = (state, b, o, forma, forca) => state.events.push({ type: 'golpeAcerta', slot: b.slot, alvo: o.slot, forma, forca, x: o.x, y: o.y });
@@ -250,7 +264,7 @@ const PASSO = {
     if (state.golpeBateu && e.foi && !e.bateu) {
       e.bateu = true;
       feriuNoChoque(state, b, o, e);
-      if (e.levanta && !o.guard) o.vz = Math.max(o.vz, 1100 * Math.sqrt(e.poder));
+      if (e.levanta && !o.guard) erguer(o, 1100 * Math.sqrt(e.poder));
     }
   },
   garras(state, b, o, e) {
@@ -297,13 +311,24 @@ const PASSO = {
   },
   tornado(state, b, o, e) {
     const G = GOLPES.tornado;
+    const c = e.caca ?? b;
+    if (e.caca) { // pesado: acelera devagar atrás da outra, e quem corre em volta e troca de lado escapa
+      const m = Math.hypot(o.x - c.x, o.y - c.y) || 1;
+      const A = G.caca;
+      c.vx += ((o.x - c.x) / m) * A.acelera * DT;
+      c.vy += ((o.y - c.y) / m) * A.acelera * DT;
+      const v = Math.hypot(c.vx, c.vy);
+      if (v > A.vel) { c.vx *= A.vel / v; c.vy *= A.vel / v; }
+      c.x += c.vx * DT;
+      c.y += c.vy * DT;
+    }
     if (!vivo(o) || o.air > 0) return;
-    const dx = b.x - o.x;
-    const dy = b.y - o.y;
+    const dx = c.x - o.x;
+    const dy = c.y - o.y;
     const d = Math.hypot(dx, dy) || 1;
     const fora = e.dura - e.t <= DT;
     if (d > e.raio) return;
-    const forte = (o.guard ? 0.45 : 1) * Math.min(1.3, 1 / Math.sqrt(o.kind.mass)) * e.poder;
+    const forte = ((o.guard ? 0.45 : 1) / Math.max(1, firmeza(o))) * Math.min(1.3, 1 / Math.sqrt(o.kind.mass)) * e.poder;
     if (fora) {
       if (acertar(state, b, o, { dano: 1, empurra: G.arremesso * e.poder, sobe: G.levanta, dir: Math.atan2(-dy, -dx) })) avisar(state, b, o, 'tornado', 1);
       return;

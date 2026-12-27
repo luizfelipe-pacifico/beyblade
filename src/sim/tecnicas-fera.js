@@ -4,18 +4,19 @@ import { feraDaBey } from '../content/especiais.js';
 import { ARENA_RADIUS as R, DT, GRAVITY } from './constants.js';
 import { desequilibrar } from './desequilibrio.js';
 import { inclinar, noChao } from './eixo.js';
+import { empurraoNaAncora, erguer, firmeza, seguraNoChao } from './firmeza.js';
 
 // gesto: parado (direcional solto), circulo (curva fechada e rápida), embalada (acelerador cheio, vale no próximo choque)
 // ou salto (cair de um pulo com o acelerador cheio).
 // Furacão gigante (D-168, D-176): a Dragoon parada no centro com R2. Nasce logo, cresce e dura enquanto segurar; gasta
 // giro e fôlego dela. Um choque só interrompe antes de nascer.
-export const GIGANTE = { centro: 0.22, nasce: 0.9, cresce: 2.2, raio: 850, puxa: [3000, 6000], pega: 165, leva: 1.2, alto: 1150, joga: 1350, giro: 0.035, descanso: 1.6, protege: 0.35, gasta: 0.016, folego: 0.11, espera: 7 };
+export const GIGANTE = { centro: 0.22, nasce: 0.9, cresce: 2.2, raio: 850, puxa: [3000, 6000], pega: 165, leva: 1.2, alto: 1150, joga: 1350, giro: 0.035, descanso: 1.6, protege: 0.35, gasta: 0.034, folego: 0.14, espera: 7 };
 
 // Furacão invertido (D-174): a Dragoon pula na mureta com R2, sobe ao céu, vira de ponta-cabeça e faz o furacão para baixo.
 // Quem é levado cai tonto no centro dele, e ela mergulha de ponta. O golpe mais forte dela; no vazio, fica aberta.
 export const INVERTIDO = {
   borda: 0.8, turbo: 0.45, alto: 640, sobe: 0.8, centro: 0.4, anda: 380, dura: 4.5, raio: 1250, puxa: 5200, pega: 135, leva: 1.1, larga: 520,
-  espera: 14, mira: 1.7, cai: 0.24, bambo: 0.95, golpe: { raio: 170, empurra: 1500, vz: 1500, giro: 0.075 }, quebra: 0.6, errou: 1.5, folego: 0.3,
+  espera: 14, mira: 1.7, cai: 0.24, bambo: 0.95, golpe: { raio: 170, empurra: 1500, vz: 1500, giro: 0.11 }, quebra: 0.6, errou: 1.5, folego: 0.45, gasta: 0.07, // giro que ela paga para subir (D-188)
 };
 
 export const TECNICAS = {
@@ -46,9 +47,9 @@ const rumo = (b, o) => { const d = Math.hypot(o.x - b.x, o.y - b.y) || 1; return
 function atingir(state, b, o, G, ux, uy, k = 1) {
   const s = segura(o) * k * olhoDoFuracao(o);
   if (!s) return false;
-  o.vx += ux * (G.empurra ?? 0) * s;
-  o.vy += uy * (G.empurra ?? 0) * s;
-  if (G.vz) o.vz = Math.max(o.vz, G.vz * Math.sqrt(s));
+  o.vx += ux * (G.empurra ?? 0) * s * empurraoNaAncora(o);
+  o.vy += uy * (G.empurra ?? 0) * s * empurraoNaAncora(o);
+  if (G.vz) erguer(o, G.vz * Math.sqrt(s));
   o.spin -= G.giro * s;
   inclinar(o, ux, uy, 0.4 * s);
   state.events.push({ type: 'tecnicaAcerta', slot: b.slot, alvo: o.slot, forca: s, x: o.x, y: o.y });
@@ -161,10 +162,10 @@ function inverter(state, b, o, inp) {
     if (v.t > G.dura || inp?.pressed?.attack) return void fase(inp?.pressed?.attack ? 'cai' : 'mira');
     const s = segura(o);
     if (o.state !== 'active' || !noChao(o) || !s || d > G.raio) return;
-    const k = s * DT * G.puxa * (1 - 0.6 * (d / G.raio));
+    const k = (s * DT * G.puxa * (1 - 0.6 * (d / G.raio))) / Math.max(1, firmeza(o));
     o.vx -= (dx / d) * k;
     o.vy -= (dy / d) * k;
-    if (d < G.pega && s === 1) Object.assign(v, { preso: DT, a: Math.atan2(dy, dx) });
+    if (d < G.pega && s === 1 && !seguraNoChao(o)) Object.assign(v, { preso: DT, a: Math.atan2(dy, dx) });
     return;
   }
   if (v.fase === 'mira') {
@@ -196,6 +197,7 @@ function subirNaMureta(state, b, p, inp) {
   p.esperaCeu = G.espera;
   p.carga = 0;
   b.folego = Math.max(0, b.folego - G.folego);
+  b.spin = Math.max(0.03, b.spin - G.gasta);
   state.events.push({ type: 'mureta', slot: b.slot, x: b.x, y: b.y });
   return true;
 }
@@ -234,10 +236,10 @@ function girarFuracao(state, b, o, p, G) {
   if (f.G && f.descansa > 0) return;
   if (!f.G && f.t > G.dura) { p.furacao = null; return; }
   if (!noChao(o) || !segura(o) || d > G.raio) return;
-  const k = segura(o) * DT * G.puxa * (1 - 0.5 * (d / G.raio));
+  const k = (segura(o) * DT * G.puxa * (1 - 0.5 * (d / G.raio))) / Math.max(1, firmeza(o)); // o vento puxa menos quem está plantado
   o.vx -= ux * k;
   o.vy -= uy * k;
-  if (d < G.pega && segura(o) === 1) Object.assign(f, { preso: DT, a: Math.atan2(uy, ux) });
+  if (d < G.pega && segura(o) === 1 && !seguraNoChao(o)) Object.assign(f, { preso: DT, a: Math.atan2(uy, ux) });
 }
 
 function gesto(b, o, p, tipo, inp, state) {

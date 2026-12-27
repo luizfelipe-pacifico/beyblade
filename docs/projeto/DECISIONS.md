@@ -15,6 +15,134 @@ Formato:
 
 ---
 
+## D-202: noite de melhoria contínua das batalhas
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "você deve ficar nesse loop infinitamente, sem parar para nada. Então você tem minha aprovação para seguir sem perguntar"
+- Decisão: na noite de 26 para 27/12, o ciclo é assistir às lutas, achar pontos, discutir com o ChatGPT, desenvolver, medir, corrigir e subir, sem parar. Prioridades: feras com movimento de verdade (braços, pernas, pescoço, asas; tigre que pula e ruge), feras brigando entre si, modo supremo em que a fera aparece sem o efeito de espírito, vídeos e ataques do anime. Fechar sempre as abas do navegador que não estiverem em uso, para o Chrome não cair por falta de memória
+- Consequências: o que for visto entra em `docs/jogo/OBSERVACOES.md`; cada melhoria sobe com teste e documento
+
+## D-201: fera por 90 s, misturas a cada batida e fusões enormes
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "o tempo de duração das feras bits está muito curto, deve durar 3 vezes mais, ter mais conflitos e fusões entre elementos, cada batida ter uma reação menor e os ataques especiais fusões enormes que afetam ambas as beys"
+- Decisão: a fera fica 90 s em campo, com bônus menor por segundo; o golpe principal volta a carregar a cada 30 s; toda batida mistura os dois elementos (fraca sem fera, inteira com as duas); o golpe principal contra outra fera em campo gera a mesma fusão em tamanho enorme, que quase não poupa ninguém. Com a fera fora, a barra só enche até a metade: sem isso, uma fera emendava na outra e quem gastava em golpes perdia sempre
+- Consequências: substitui os 30 s da D-183. `MENOR` e `ENORME` em `src/sim/reacoes.js`, `mistura-3d.js`, `FERA` em `constants.js`
+
+## D-199: ímã suave na mira
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "crie uma maneira de ímã muito suave para quando jogar na manete não ficar muito difícil as beys se acertarem"
+- Decisão: quem aponta mais ou menos para a outra recebe uma correção de até 14 graus, que some na beira do cone, com a distância e quando a outra esquiva, pula ou cai. Só vira a direção escolhida: nunca empurra, e vale igual para os dois
+- Consequências: `src/sim/ima.js`, na direção e na investida
+
+## D-198: o golpe principal muda a arena e a luta
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "o ataque especial bufa quem usa e cria algo que atrapalhe o outro"
+- Decisão: com a fera em campo, o golpe principal abre por 9 s um ambiente próprio de cada fera: fortalece o dono e atrapalha o outro pela física do elemento, e sempre há uma resposta. Exemplo: no Mar revolto a Draciel fica firme no centro, a outra fica lenta e é puxada, e quem bate nela é lançado longe
+- Consequências: tabela `AMBIENTE` em `src/sim/ambiente.js`; a borda da arena acende na cor do dono e apaga como relógio; o aviso diz o que fazer
+
+## D-197: furacão que caça
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "deve ter um furacão grande que usa contra outras beys como ataque"
+- Decisão: no golpe principal da Dragoon com a fera, o furacão se solta dela e vai atrás da outra. É pesado: acelera devagar, e quem troca de lado escapa
+- Consequências: `caca` em `src/sim/golpes.js`
+
+## D-196: a chegada da fera na batalha
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "ao ativar a fera bit do dragão, rasgar o céu e descer, a Draciel ter uma entrada na bey, isso na batalha fora o vídeo"
+- Decisão: três jeitos: rasgo no céu e descida (Dragoon, Dranzer, Black Dranzer, Falborg, Griffolyon, Zeus), coluna que sobe do chão (Draciel, Wolborg, Gaia Dragoon) e raios (Driger, Galeon). Sem pausa
+- Consequências: `src/render/entrada-3d.js`
+
+## D-195: firmeza: força, peso e intensidade
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "ela devia ficar mais firme e forte no centro e difícil desestabilizar. Sempre busque construir lógicas assim baseado em força, peso, intensidade"
+- Decisão: uma medida só, a firmeza, vem de peso, giro, estar no centro, guarda e do próprio redemoinho. Ela decide quanto uma bey tomba, sobe ou é arrastada
+- Consequências: `src/sim/firmeza.js`; vale para desequilíbrio, golpes, furacões e parede
+
+## D-194: golpe gigante é da fera
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "deve manter com as feras bits ativas. Toda bey deve ter uma"
+- Decisão: o golpe principal só vira monstro com a fera em campo, e cada elemento tem o seu; sem ela, sai fraco (0,7)
+- Consequências: `src/render/monstro-3d.js`
+
+## D-193: reduzir não é tirar
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "era pra reduzir mas não tirar"
+- Decisão: cada bey solta de 2 a 5,5 poderes por minuto
+- Consequências: teste em `tests/arsenal.test.js`
+
+## D-192: ataque nunca para; pancada forte tira do rumo
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "a tendência dos beys de ataque não é ficar parada, sempre estar correndo. Se o ataque na bey de defesa for forte deve tirar ela do rumo do centro"
+- Decisão: abaixo de uma velocidade a ponta empurra a de ataque, e correr custa pouco giro a ela. Pancada forte solta a bey em volta da arena, no sentido do giro, por 1 a 4 s, antes de ela voltar ao centro
+- Consequências: `PADRAO.inquieta` e `PADRAO.solta`; `gastoCorrendo` por tipo
+
+## D-191: Engine Gear também é reversão
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "a da frente usa a reversão e bate na bey de trás, e após as engrenagens volta a girar para o sentido correto"
+- Decisão: ao ativar, a bey inverte o sentido por 1,4 s; se for perseguida, acerta de frente quem vem atrás
+- Consequências: é licença do jogo: nas fontes, só a Dranzer GT tem engrenagem reversa. A Zeus da Takara não tem Engine Gear e perdeu o dela nos dados
+
+## D-190: tipo e sentido do giro claros na tela
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "toda bey deve ter a identificação do tipo. Lembre de usar os ícones e não apenas o nome"
+- Decisão: ícone, tipo e lado do giro no painel, e setas em volta da bey. Defesa e resistência se plantam no centro, mas podem sair para caçar
+- Consequências: `tipo-bey.jsx`. Tipos e sentidos das 45 beys conferidos na web; só a Dragoon MS UV mudou. Fontes em `docs/jogo/BEYBLADES.md`
+
+## D-189: cada bey corre para o lado do giro, e padrão vale
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "uma bey que gira para direita sempre corre para um lado, e a da esquerda por outro. Correr em círculos, manter padrões de movimento ter mais valor"
+- Decisão: o giro desvia a trajetória; correr contra ele rende menos e tem teto menor. Voltas, pétalas e posse do centro enchem o Domínio, que fortalece e devolve fôlego, conforme o tipo
+- Consequências: `src/sim/padrao.js`
+
+## D-188: golpes principais são monstros
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "furacões que destroem casas, que quase pegam os jogadores… gastar muito dele. Toda bey precisa"
+- Decisão: funil enorme, pedras, nuvem e raios, com os dois bladers arrastados; custa giro e fôlego
+- Consequências: câmera aberta por 3 s e depois o funil se abre
+
+## D-187: olheiro em tempo integral
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "só tire esse Claude olheiro quando eu disser"
+- Decisão: um agente assiste às lutas o tempo todo e escreve em `docs/jogo/OBSERVACOES.md`
+- Consequências: ao terminar um ciclo, começa outro
+
+## D-186: poder tem custo
+
+- Data: 2026-12-26
+- Status: Aceita (pedido do usuário)
+- Contexto: "não apenas spammar"
+- Decisão: cada poder do arsenal gasta 12% da barra, ou 4 s da fera; na brecha do outro ele machuca mais. A CPU guarda a barra para a fera
+- Consequências: `REGRA` em `src/sim/arsenal.js`; atalho e motivo na tela
+
 ## D-185: arenas 35% maiores
 
 - Data: 2026-12-26

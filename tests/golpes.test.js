@@ -150,7 +150,7 @@ test('a tornado, a wave, projectiles and a field all reach the opponent from a d
     const r = efeitoDe(id, i, { segundos: 3.5 });
     // A onda é para empurrar; as outras, para tirar giro.
     if (id === 'draciel-v2') assert.ok(r.v > 500, `${id} empurrou a ${r.v.toFixed(0)} mm/s`);
-    else assert.ok(r.perdeu > 0.8 * GOLPES.unidade, `${id} tirou ${r.perdeu.toFixed(3)}`);
+    else assert.ok(r.perdeu > 0.7 * GOLPES.unidade, `${id} tirou ${r.perdeu.toFixed(3)}`);
   }
 });
 

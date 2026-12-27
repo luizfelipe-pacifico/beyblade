@@ -28,8 +28,8 @@ Reto | Inclinado → 3, 2, 1, Let  →  mover, atacar, defender...      →  fai
 1. **Escolha (`launch`, `countdown` nulo):** cada jogador escolhe Reto ou Inclinado e confirma com ✕. Quem não confirma em 10 s vai com o que está marcado.
 2. **Contagem:** com os dois prontos, corre sozinha por 3 s. Os bladers puxam o ripcord e a bey sai do lançador. Todas entram com o **giro máximo** e a mesma força.
 3. **Batalha (`battle`):** é aqui que o jogador assume. Comandos em [`CONTROLLERS.md`](../tecnico/CONTROLLERS.md).
-4. **Fera bit:** com a barra cheia, L1 + R1 invoca. Ela aparece em espírito em cima da bey, olhando para o adversário, por 30 s (D-183), com 25% mais força, 80% mais velocidade, metade da perda de giro e um pouco de giro de volta. A bey corre em chamas da cor da fera, com cone de choque e estrondo acima de 0,7 m/s (D-147).
-5. **Ataque especial:** com a fera fora, L1 + R1 de novo, uma vez por invocação. A simulação para, passa o vídeo, e na volta entram o nome do golpe do anime e o golpe.
+4. **Fera bit:** com a barra cheia, L1 + R1 invoca. Ela aparece em espírito em cima da bey, olhando para o adversário, por 90 s (D-201), com 15% mais força, 55% mais velocidade, metade da perda de giro e um pouco de giro de volta. A bey corre em chamas da cor da fera, com cone de choque e estrondo acima de 0,7 m/s (D-147).
+5. **Ataque especial:** com a fera fora, L1 + R1 de novo, e de novo a cada 30 s de fera. A simulação para, passa o vídeo, e na volta entram o nome do golpe do anime, o monstro na arena e o ambiente que ele deixa por 9 s (D-198).
 6. **Fim (`finishing`):** a fera volta para o bit chip, os bladers comemoram ou lamentam e a faixa diz o motivo.
 
 ## Quem faz o quê
@@ -40,6 +40,9 @@ Reto | Inclinado → 3, 2, 1, Let  →  mover, atacar, defender...      →  fai
 | `src/game/camera-batalha.js` | Câmera, pura e testada: recebe a posição das beys, devolve onde filmar |
 | `src/render/batalha-3d.js` | A cena (`Batalha3D`, sobre a `Arena3D` das arenas): beys, bladers, espíritos |
 | `src/render/batalha-efeitos.js` | Rastro, anel, esfera verde, estrela, faíscas, onda e coluna de luz |
+| `src/render/entrada-3d.js` | A chegada da fera na luta: do céu, do chão ou em raios (D-196) |
+| `src/render/monstro-3d.js` | O golpe principal em tamanho de monstro, um por elemento, com os bladers arrastados (D-188) |
+| `src/render/mistura-3d.js` | Mistura dos elementos a cada batida, fusão enorme e o relógio do ambiente na borda (D-198, D-201) |
 | `src/render/fera-viva.js` | Faz a fera andar, respirar e rugir; é a mesma no vídeo e no espírito |
 | `src/content/especiais.js` | Fera de cada bey, nome do golpe, roteiro e cenário dos 11 vídeos |
 | `src/components/game/battle-screen.jsx`, `battle-hud.jsx` | Laço do jogo, painel, vídeo, faixas e pausa |
