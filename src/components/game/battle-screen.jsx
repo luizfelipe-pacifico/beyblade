@@ -663,7 +663,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           if (!reduzMovimento) lentoAte = performance.now() + 500;
           renderer.tomar?.('critico', { slot: e.slot, x: e.x, y: e.y });
           input.rumble(1 - e.slot, 1, 1, 450);
-          mostrar('Venceu na força!', `${elenco[e.slot].nome} jogou ${elenco[1 - e.slot].bey} longe`, 1300);
+          mostrar(`${elenco[e.slot].nome} venceu na força!`, `${elenco[1 - e.slot].bey} voou longe`, 1300); // de quem foi (O-31)
           break;
         case 'tecnicaFera': // o acelerador com a fera em campo (D-156)
           renderer.poder?.(e.slot, e.x, e.y, true);

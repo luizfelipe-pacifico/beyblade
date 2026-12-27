@@ -23,7 +23,7 @@ export function PainelDaBatalha({ personagens, hud, modo, etapa, aparelhos, sozi
   const lancando = hud?.lancamento;
   return (
     <div className="hud" aria-label="Painel da batalha">
-      {personagens.map((p, i) => <Jogador key={i} i={i} p={p} b={hud?.beys[i]} />)}
+      {personagens.map((p, i) => <Jogador key={i} i={i} p={p} b={hud?.beys[i]} teclas={i === 0 || !sozinho ? (aparelhos?.[i] === 'controle' ? '✕ + ○' : TECLAS_DA_ENGRENAGEM[i]) : null} />)}
       <div className="hud-relogio">
         <span className="hud-tempo cartela tabular-nums" data-livre={modo === 'treino'} data-longo={modo !== 'treino' && (hud?.restante ?? ROUND_SECONDS) > 99} role="timer" aria-label="Tempo da rodada">{modo === 'treino' ? 'Livre' : (hud?.restante ?? ROUND_SECONDS)}</span>
         {modo === 'treino' ? null : (
@@ -78,7 +78,7 @@ function Folha({ i, p, b, teclado, fixo }) {
     <div className="folha" data-p={i + 1}>
       {linhas.map(({ g, motivo }) => (
         <div key={g.nome} className="folha-linha" data-pode={!motivo} data-fixo={g.nome === fixo}>
-          <span>{g.nome}{motivo ? <small>{MOTIVOS[motivo]}</small> : null}</span>
+          <span>{g.nome}{motivo ? <small>{motivo === 'barra' && b.fera > 0 ? 'Espere a barra encher' : MOTIVOS[motivo]}</small> : null}</span>
           <Sequencia golpe={g} jogador={i} teclado={teclado} feitos={b.tecnica ? passosFeitos(b.fila, g) : 0} semSegurar={b.tecnica} size={24} />
         </div>
       ))}
@@ -105,7 +105,8 @@ function Estilo({ b }) {
   );
 }
 
-function Jogador({ i, p, b }) {
+const TECLAS_DA_ENGRENAGEM = ['F + G', 'K + L'];
+function Jogador({ i, p, b, teclas }) {
   const giro = b?.spin ?? 1;
   return (
     <div className="hud-jogador" data-p={i + 1} data-exposta={b?.exposta || undefined} data-virada={b?.virada > 0 || undefined}>
@@ -118,7 +119,7 @@ function Jogador({ i, p, b }) {
         <Barra nome={(b?.embalo ?? 0) > 1 ? 'Embalo passou do ponto: mergulhe' : 'Embalo'} valor={b?.embalo ?? 0} tipo={(b?.embalo ?? 0) > 1 ? 'excesso' : 'embalo'} />
         {b ? <Estilo b={b} /> : null}
         {b?.ambiente ? <p className="hud-ambiente"><i style={{ transform: `scaleX(${b.ambiente.resta})` }} /><b>Arena de {p.nome}</b><span>{b.ambiente.nome}</span></p> : null}
-        {b?.engineGear ? <p className="hud-extra tabular-nums">Engine Gear {b.egCd > 0 ? `em ${Math.ceil(b.egCd)} s` : 'pronto'}</p> : null}
+        {b?.engineGear ? <p className="hud-extra tabular-nums">Engine Gear {b.egCd > 0 ? `em ${Math.ceil(b.egCd)} s` : teclas ? `pronto: ${teclas}` : 'pronto'}</p> : null}
       </div>
     </div>
   );
