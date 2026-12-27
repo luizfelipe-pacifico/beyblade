@@ -10,10 +10,13 @@ const INPUTS = [
 ];
 const ACTIONS = [
   ['Mover', 'Analógico ou direcional', 'W A S D', '↑ ← ↓ →'],
-  ['Lançar', 'R2', 'R', 'I'],
-  ['Investida', 'cross', 'F', 'K'],
+  ['Atacar: toque ou segure', 'cross', 'F', 'K'],
   ['Defender', 'circle', 'G', 'L'],
-  ['Especial', 'triangle', 'H', 'J'],
+  ['Pular', 'L1', 'R', 'I'],
+  ['Esquivar', 'R1', 'T', 'O'],
+  ['Acelerar', 'R2', 'V', 'U'],
+  ['Golpes especiais', 'L2 + direção', 'Espaço', 'J'],
+  ['Soltar a fera bit', 'L1 + R1', 'R + T', 'I + O'],
   ['Pausar', 'Options', 'Esc', 'P'],
 ];
 
@@ -43,14 +46,14 @@ export default function ControlGuide() {
       </div>
       <div id="input-commands" role="tabpanel" tabIndex={0} aria-labelledby={`input-${INPUTS[input].id}`}>
         <table className="command-table">
-          <caption className="sr-only">Mapeamento padrão planejado para {INPUTS[input].label}</caption>
+          <caption className="sr-only">Comandos para {INPUTS[input].label}</caption>
           <thead><tr><th scope="col">Ação</th><th scope="col">{keyboard ? 'Jogador 1' : 'Comando'}</th>{keyboard && <th scope="col">Jogador 2</th>}</tr></thead>
           <tbody>
             {ACTIONS.map(([action, pad, p1, p2]) => (
               <tr key={action}>
                 <th scope="row">{action}</th>
                 {keyboard ? <><td><kbd>{p1}</kbd></td><td><kbd>{p2}</kbd></td></> : (
-                  <td>{['cross', 'circle', 'triangle'].includes(pad)
+                  <td>{['cross', 'circle'].includes(pad)
                     ? <PsButton name={pad} size={24} /> : <span>{pad}</span>}</td>
                 )}
               </tr>
@@ -61,7 +64,7 @@ export default function ControlGuide() {
           ? 'Enter confirma e Backspace volta nos menus. Os dois jogadores podem dividir o teclado.'
           : 'O mesmo mapeamento para os dois jogadores. Conecte os controles por USB ou Bluetooth.'}</p>
       </div>
-      <p className="small input-note">Comandos planejados, com remapeamento por jogador. Também será possível combinar controle e teclado.</p>
+      <p className="small input-note">Um jogador pode usar o controle e o outro o teclado. O jogo mostra na tela só os botões do aparelho em uso.</p>
     </div>
   );
 }

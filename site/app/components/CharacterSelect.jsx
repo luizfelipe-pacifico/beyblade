@@ -94,8 +94,8 @@ export default function CharacterSelect() {
           ))}
         </div>
         <p style={{ '--i': 2 }}>
-          Os quatro Bladebreakers da primeira temporada, cada um com a sua fera bit. Os atributos saem das peças
-          reais de cada beyblade, como referência para o balanceamento.
+          Quatro dos dez bladers do jogo, com a beyblade da primeira temporada. Os atributos saem das peças reais e são
+          os mesmos que valem na luta.
         </p>
       </div>
 
@@ -146,7 +146,7 @@ export default function CharacterSelect() {
               ))}
             </dl>
             <p className="special">
-              <strong>Especial planejado: {blader.special.name}</strong>
+              <strong>Especial: {blader.special.name}</strong>
               {blader.special.text}
             </p>
           </div>

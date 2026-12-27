@@ -8,12 +8,13 @@ import Reveal from './components/Reveal';
 import StageSlider from './components/StageSlider';
 import HeroBey from './components/HeroBey';
 import BattleLoop from './components/BattleLoop';
-import { DOWNLOAD_URL, INSTALLER, ISSUES_URL, MILESTONES, RELEASES_URL, ROADMAP_URL } from './site';
+import { download } from './release';
+import { INSTALLER, ISSUES_URL, MILESTONES, RELEASES_URL, ROADMAP_URL } from './site';
 
-function Hero() {
+function Hero({ baixar }) {
   return (
     <header className="hero" id="topo">
-      <SiteNav />
+      <SiteNav baixar={baixar} />
       <div className="hero-body">
         <div className="hero-intro">
           <h1 className="hero-title">
@@ -30,16 +31,16 @@ function Hero() {
           </h1>
           <div className="hero-copy">
             <p className="lead" style={{ '--i': 0 }}>
-              A batalha do anime no seu PC: escolha o blader, lance a beyblade e lute contra um amigo, no controle de
-              PS4 ou no teclado.
+              A batalha do anime no seu PC: escolha o blader, lance a beyblade e lute contra um amigo ou a CPU, no
+              controle de PS4 ou no teclado.
             </p>
             <div style={{ '--i': 1 }}>
-              <a className="button" href={DOWNLOAD_URL}>
+              <a className="button" href={baixar.href}>
                 <Download size={20} strokeWidth={2.5} aria-hidden="true" />
-                Baixar para Windows
+                {baixar.rotulo}
               </a>
             </div>
-            <p className="hero-meta">Grátis para Windows 10 e 11. Em desenvolvimento, ainda sem versão jogável.</p>
+            <p className="hero-meta">Grátis e sem conta. {baixar.nota}</p>
             <div className="hero-features">
               <span><Gamepad2 size={21} aria-hidden="true" /> Dois jogadores</span>
               <span><Keyboard size={21} aria-hidden="true" /> Controle ou teclado</span>
@@ -58,13 +59,13 @@ function Controls() {
     <section id="controles" className="controls" aria-labelledby="controles-titulo">
       <div className="section-intro" data-reveal="">
         <h2 id="controles-titulo">Dois no mesmo PC</h2>
-        <p className="lead">Controle ou teclado. Vocês escolhem. Veja os comandos previstos para entrar na arena lado a lado.</p>
+        <p className="lead">Controle ou teclado, vocês escolhem. Quem está começando pode segurar um botão e deixar a bey perseguir a rival.</p>
       </div>
       <div className="controls-layout">
         <div className="controls-visual">
           <BattleLoop />
           <p className="lead">A disputa fica entre vocês.</p>
-          <p>Sem conta, sem internet. O progresso ficará salvo no próprio PC.</p>
+          <p>Sem conta, sem internet. As partidas ficam salvas no próprio PC.</p>
         </div>
         <ControlGuide />
       </div>
@@ -73,13 +74,13 @@ function Controls() {
 }
 
 function Status() {
-  const current = MILESTONES[0];
+  const current = MILESTONES.find((m) => m.atual);
   return (
     <section id="estagio" className="status" aria-labelledby="estagio-titulo">
       <div className="status-board">
         <div className="status-intro" data-reveal="">
-          <h2 id="estagio-titulo">O próximo lançamento</h2>
-          <p className="lead">O jogo está em construção. Ainda não há uma versão jogável, mas você pode acompanhar cada etapa.</p>
+          <h2 id="estagio-titulo">Em que pé está</h2>
+          <p className="lead">As lutas, os modos e as arenas em 3D já funcionam. Agora é acertar equilíbrio e desempenho, com gente de verdade jogando.</p>
           <a className="text-link" href={ROADMAP_URL}>Acompanhar no GitHub <ArrowUpRight size={18} aria-hidden="true" /></a>
         </div>
         <div className="roadmap">
@@ -89,9 +90,9 @@ function Status() {
             <p>{current.note}.</p>
           </div>
           <details className="roadmap-next">
-            <summary>Ver próximas etapas</summary>
+            <summary>Ver todas as etapas</summary>
             <ol>
-              {MILESTONES.slice(1).map((m) => (
+              {MILESTONES.filter((m) => !m.atual).map((m) => (
                 <li className="milestone" key={m.name}>
                   <div><strong>{m.name}</strong><p>{m.note}</p></div>
                   <span className="small">{m.status}</span>
@@ -105,36 +106,39 @@ function Status() {
   );
 }
 
-function DownloadBand() {
+function DownloadBand({ baixar }) {
   return (
     <section className="download" id="baixar" aria-labelledby="download-titulo">
       <div>
         <h2 id="download-titulo">A próxima disputa é no PC</h2>
-        <p className="lead">Beyblade Arena será gratuito para Windows 10 e 11. O instalador estará aqui quando a primeira versão sair.</p>
+        <p className="lead">Beyblade Arena é gratuito. Instala sem pedir senha de administrador e joga sem internet.</p>
       </div>
       <div className="download-actions">
-        <a className="button" href={DOWNLOAD_URL}><Download size={22} aria-hidden="true" />Baixar para Windows</a>
-        <p className="small">Em desenvolvimento. Download disponível após a primeira release.</p>
+        <a className="button" href={baixar.href}><Download size={22} aria-hidden="true" />{baixar.rotulo}</a>
+        <p className="small">{baixar.nota}</p>
         <a className="text-link" href={RELEASES_URL}>Ver versões no GitHub <ArrowUpRight size={18} aria-hidden="true" /></a>
       </div>
     </section>
   );
 }
 
-const FAQ = [
+const faq = (baixar) => [
   {
     q: 'Já dá para jogar?',
+    a: baixar.pronto ? (
+      <p>Sim. Baixe o instalador, abra e escolha <strong>Aprender a jogar</strong> no menu: são seis lições curtas. O jogo ainda recebe ajustes, então vale voltar à <a href={RELEASES_URL}>página de versões</a> de vez em quando.</p>
+    ) : (
+      <p>O jogo já funciona do lançamento ao resultado, mas o instalador ainda não foi publicado. Quando sair, estará na <a href={RELEASES_URL}>página de versões</a> do GitHub.</p>
+    ),
+  },
+  {
+    q: 'Nunca joguei. É difícil?',
     a: (
-      <>
-        <p>
-          Ainda não. O jogo está na primeira etapa, a fundação técnica. Quando a primeira versão sair no GitHub, o
-          botão Baixar desta página passa a entregar o instalador, sem você precisar de um link novo.
-        </p>
-        <p>
-          Até lá, o botão abre uma página de erro do GitHub. Para saber quando sair, acompanhe a{' '}
-          <a href={RELEASES_URL}>página de versões</a>.
-        </p>
-      </>
+      <p>
+        Comece por <strong>Aprender a jogar</strong>, que ensina uma jogada por vez e não tem derrota. Nas configurações
+        dá para escolher o ritmo da luta (calmo, normal ou rápido) e deixar ligada a ajuda de controle: segurando o
+        ataque, a bey persegue a rival e investe sozinha.
+      </p>
     ),
   },
   {
@@ -163,7 +167,7 @@ const FAQ = [
     q: 'Preciso de um controle de PS4?',
     a: (
       <p>
-        Não. Tudo funciona no teclado, inclusive os menus, e dois jogadores podem dividir o mesmo teclado: um usa{' '}
+        Não. Tudo funciona no teclado, inclusive os menus, e dois jogadores podem dividir o mesmo teclado: um anda com{' '}
         <span className="key">W</span> <span className="key">A</span> <span className="key">S</span>{' '}
         <span className="key">D</span>, o outro as setas. O DualShock 4 é o controle de referência, por USB ou
         Bluetooth.
@@ -189,8 +193,8 @@ const FAQ = [
     a: (
       <>
         <p>
-          Precisa de Windows 10 ou 11 de 64 bits. Não precisa de placa de vídeo dedicada: a meta é rodar a 60 quadros
-          por segundo em 1080p com o vídeo integrado de um notebook comum.
+          Precisa de Windows 10 ou 11 de 64 bits. A meta é rodar a 60 quadros por segundo em 1080p com
+          o vídeo integrado de um notebook comum. Se o 3D não abrir no seu computador, a luta continua em um desenho 2D.
         </p>
         <p>Por enquanto não há versão para Mac, Linux ou celular.</p>
       </>
@@ -208,13 +212,13 @@ const FAQ = [
   },
 ];
 
-function Faq() {
+function Faq({ baixar }) {
   return (
     <section id="perguntas" aria-labelledby="perguntas-titulo">
       <div className="faq-head">
         <h2 id="perguntas-titulo">Perguntas</h2>
       </div>
-      {FAQ.map(({ q, a }) => (
+      {faq(baixar).map(({ q, a }) => (
         <details name="questions" className="qa" key={q}>
           <summary>{q}</summary>
           <div className="qa-answer">
@@ -226,21 +230,22 @@ function Faq() {
   );
 }
 
-export default function Home() {
+export default async function Home() {
+  const baixar = await download();
   return (
     <>
       <a className="skip" href="#personagens">
         Pular para o conteúdo
       </a>
-      <Hero />
+      <Hero baixar={baixar} />
       <main>
         <CharacterSelect />
         <StageSlider />
         <Controls />
         <ModesDeck />
         <Status />
-        <DownloadBand />
-        <Faq />
+        <DownloadBand baixar={baixar} />
+        <Faq baixar={baixar} />
       </main>
       <Footer />
       <Reveal />

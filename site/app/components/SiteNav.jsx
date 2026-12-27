@@ -2,7 +2,6 @@
 
 import { useRef } from 'react';
 import { Download, Menu, X } from 'lucide-react';
-import { DOWNLOAD_URL } from '../site';
 
 const LINKS = [
   ['personagens', 'Personagens'],
@@ -12,7 +11,7 @@ const LINKS = [
   ['perguntas', 'Perguntas'],
 ];
 
-export default function SiteNav() {
+export default function SiteNav({ baixar }) {
   const menu = useRef(null);
 
   function close(event) {
@@ -38,7 +37,7 @@ export default function SiteNav() {
           {LINKS.map(([id, label]) => <a key={id} href={`#${id}`} onClick={close}>{label}</a>)}
         </div>
       </details>
-      <a className="button" href={DOWNLOAD_URL}><Download size={20} aria-hidden="true" />Baixar</a>
+      <a className="button" href={baixar.href}><Download size={20} aria-hidden="true" />{baixar.pronto ? 'Baixar' : 'Versões'}</a>
     </nav>
   );
 }

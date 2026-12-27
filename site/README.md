@@ -27,7 +27,9 @@ As rotas são `/`, `/creditos/`, `/privacidade/` e `/termos/`. A página usa `no
 
 ## Conteúdo e imagens
 
-Textos e links compartilhados ficam em `app/site.js`. O download aponta para `BeybladeArena-Setup.exe` na última GitHub Release; depende de o instalador ter sido publicado.
+Textos e links compartilhados ficam em `app/site.js`. O botão de download (`app/release.js`) pergunta ao GitHub, só no build, se a última versão tem o `BeybladeArena-Setup.exe`: com ele, baixa; sem ele, leva à página de versões. Publicou uma versão, refaça o deploy (D-268).
+
+`public/images/jogo/` guarda capturas do jogo instalado (1280 e 640 de largura), sem material do anime. Refaça-as quando as telas mudarem.
 
 As imagens otimizadas em `public/images/` são versionadas e o build não depende do download dos originais. `images.json` registra as fontes e `npm run images` regenera os WebP usando o cache local. Os créditos aparecem em `/creditos/`. As imagens do anime pertencem aos respectivos titulares; o projeto é de fã, sem fins lucrativos.
 
@@ -43,11 +45,11 @@ Entradas na rolagem usam IntersectionObserver e keyframes CSS, uma vez por bloco
 
 No celular, a ilustração aparece logo após o título, antes da descrição. O menu nativo permite saltar às seções e fecha com Escape ou ao sair com Tab. Personagens exibem retrato e vetor da beyblade; as quatro artes estão em `public/beyblades/`.
 
-O fluxo da partida usa abas operáveis por setas e Home/End. O guia de comandos alterna entre DualShock 4 e teclado, seguindo `../docs/tecnico/CONTROLLERS.md`. São prévias de funcionalidades planejadas. O roadmap mostra a etapa atual e expande as seguintes; a área de download explica que o instalador depende da primeira release. Créditos, termos e privacidade compartilham navegação e link para pular ao conteúdo.
+O fluxo da partida usa abas operáveis por setas e Home/End. O guia de comandos alterna entre DualShock 4 e teclado, seguindo `../docs/tecnico/CONTROLLERS.md`. As etapas usam capturas do jogo. O roadmap mostra a etapa atual e expande as outras. Créditos, termos e privacidade compartilham navegação e link para pular ao conteúdo.
 
 A hero usa a Dragoon S real vetorizada de fotografia, com versões WebP responsivas de 480/960/1440px. `HeroBey.jsx` liga três voltas da bey ao progresso da rolagem da hero, com eventos passivos e no máximo uma atualização por frame. A rolagem não é presa; sem rolar, não há um loop de animação. Fora da tela, com a aba oculta ou com movimento reduzido, o efeito não processa frames.
 
-`BattleLoop.jsx` mostra Dragoon S × Dranzer S em WebP animado (1152 × 648, 48 quadros, cerca de 1,3 MiB), com botão de pausa e poster estático. A animação só carrega quando entra na tela e o visitante permite movimento. Ela aparece na seção de controles e na etapa Batalha. É uma ilustração do conceito, não uma captura de gameplay.
+`BattleLoop.jsx` mostra Dragoon S × Dranzer S em WebP animado (1152 × 648, 48 quadros, cerca de 1,3 MiB), com botão de pausa e poster estático. A animação só carrega quando entra na tela e o visitante permite movimento. Ela aparece na seção de controles. É uma ilustração do conceito, não uma captura de gameplay.
 
 Execute `npm run bey:assets` dentro de `site/` para traçar as fotografias versionadas em `assets/beyblades/` e gerar SVGs reais em curvas, máscaras vetoriais de transparência e as versões WebP. As matrizes não encapsulam fotos em SVG. Os detalhes são limitados pela referência; não há ampliação com detalhes inventados. `sources.json` registra origem e checksum de cada fotografia, e `/creditos/` identifica as fontes.
 

@@ -4,9 +4,10 @@ import BeyArtwork from './BeyArtwork';
 
 const MODES = [
   ['1 contra 1', 'Dois jogadores no mesmo PC: dois DualShock 4, os dois no teclado ou um de cada.'],
-  ['Contra a CPU', 'Cada personagem luta do jeito do anime: Tyson parte pra cima, Max segura, Kai calcula.'],
-  ['Arcade', 'Uma sequência de adversários até o chefe final, com o mesmo blader do começo ao fim.'],
-  ['Treino', 'Arena livre para testar lançamento, peças e especiais, sem placar e sem pressa.'],
+  ['Contra a CPU', 'Cinco níveis, do que erra bastante ao que aprende os seus hábitos e responde.'],
+  ['Arcade', 'Sete lutas seguidas, cada vez mais difíceis, até o chefe final.'],
+  ['Aprender a jogar', 'Seis lições curtas, uma jogada por vez, contra uma rival que espera você acertar.'],
+  ['Treino', 'Um boneco que faz o que você mandar, com a medida de cada golpe.'],
 ];
 
 export default function ModesDeck() {
@@ -14,7 +15,7 @@ export default function ModesDeck() {
     <section id="modos" className="modes" aria-labelledby="modos-titulo">
       <div className="section-intro" data-reveal="">
         <h2 id="modos-titulo" className="head">Encontre sua luta</h2>
-        <p className="lead">Quatro modos planejados para o Alpha. Todos para jogar sem internet.</p>
+        <p className="lead">Cinco modos, todos para jogar sem internet.</p>
       </div>
       <article className="mode-feature" data-reveal="">
         <div><h3>{MODES[0][0]}</h3><p>{MODES[0][1]}</p></div>
@@ -32,7 +33,7 @@ export default function ModesDeck() {
           </article>
         ))}
       </div>
-      <a className="text-link" href={ROADMAP_URL}>Ver o plano completo <ArrowUpRight size={18} aria-hidden="true" /></a>
+      <a className="text-link" href={ROADMAP_URL}>Ver o que vem depois <ArrowUpRight size={18} aria-hidden="true" /></a>
     </section>
   );
 }

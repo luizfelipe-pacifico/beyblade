@@ -39,7 +39,7 @@ export default function Footer() {
           <div>
             <h3>Projeto</h3>
             <ul>
-              <li><a href="/#estagio">Andamento do projeto</a></li>
+              <li><a href="/#estagio">Em que pé está</a></li>
               <li><a href={ROADMAP_URL}>Roadmap</a></li>
               <li><a href={LICENSE_URL}>Licença MIT</a></li>
               <li><a href="/creditos/">Créditos das imagens</a></li>

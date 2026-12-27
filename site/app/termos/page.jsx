@@ -34,7 +34,7 @@ export default function Termos() {
 
       <h2>Sem garantia</h2>
       <p>
-        O jogo é oferecido &ldquo;como está&rdquo;, sem garantia de funcionamento, e está em desenvolvimento. Use por sua
+        O jogo é oferecido &ldquo;como está&rdquo;, sem garantia de funcionamento, e continua recebendo ajustes. Use por sua
         conta. Baixe o instalador só pelos links oficiais desta página ou do repositório, e confira o SHA-256 publicado
         em cada versão.
       </p>
