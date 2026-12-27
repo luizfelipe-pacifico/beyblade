@@ -8,17 +8,17 @@ import { nextRandom } from './rng.js';
 
 // Um acerto limpo tira 0,0085 de giro; um poder inteiro, bem usado, vale uns poucos deles. O resto é posição e tempo.
 export const PODER = {
-  vento: { quantos: 2, raio: 120, orbita: 0.55, gira: 0.95, puxa: 2600, roda: 4200, dreno: 0.01, arremesso: 620, dano: 0.026, cada: 2 },
-  fogo: { cada: 52, dura: 2.4, raio: 44, queima: 1.1, dreno: 0.005, folego: 0.1, teto: 40 },
-  'fogo-negro': { raio: 330, dreno: 0.0016, volta: 0.5, barra: 0.035, espera: 0.8 },
+  vento: { quantos: 2, raio: 120, orbita: 0.55, gira: 0.95, puxa: 2600, roda: 4200, dreno: 0.01, arremesso: 620, dano: 0.03, cada: 2 },
+  fogo: { cada: 52, dura: 2.4, raio: 44, queima: 1.1, dreno: 0.0042, folego: 0.1, teto: 40 },
+  'fogo-negro': { raio: 330, dreno: 0.0013, volta: 0.5, barra: 0.035, espera: 0.8 },
   raio: { espera: 0.7, volta: 0.32, dano: 0.009, empurra: 420 },
-  agua: { raio: 620, puxa: 1500, roda: 420, breca: 0.7, centro: 9, ancora: 2.4, speed: 0.72, dmgOut: 0.88, dmgIn: 1.12, knockIn: 1.1, dreno: 0.0003, contra: 1.22 },
+  agua: { raio: 620, puxa: 1500, roda: 420, breca: 0.7, centro: 9, ancora: 2.4, speed: 0.72, dmgOut: 0.88, dmgIn: 1.12, knockIn: 1.1, dreno: 0.0003, contra: 1.12 },
   terra: { cada: 3.2, vel: 950, empurra: 620, balanca: 0.3, dano: 0.008, faixa: 45 },
-  gelo: { desliza: 1.15, folego: 0.02, mu: 0.4, vira: 0.45, dreno: 0.0022 },
+  gelo: { desliza: 1.15, folego: 0.02, mu: 0.4, vira: 0.45, dreno: 0.0016 },
   nevasca: { cada: 1.7, vel: 900, raio: 34, vive: 1.5, dano: 0.013, empurra: 240, balanca: 0.14 },
   'raio-negro': { dano: 0.02, espera: 0.9, empurra: 720, balanca: 0.26, trava: 0.3 },
   laminas: { cada: 2.3, quantas: 5, aviso: 0.6, entre: 0.09, abre: 150, raio: 74, dano: 0.017, empurra: 200, exposta: 0.25 },
-  trevas: { raio: 520, puxa: 900, folego: 0.05, barra: 0.012, dreno: 0.0014, dmgOut: 0.9 },
+  trevas: { raio: 520, puxa: 800, folego: 0.04, barra: 0.01, dreno: 0.001, dmgOut: 0.9 },
 };
 
 const doChao = (b) => b.state === 'active' && b.air <= 0 && b.alto <= 0;

@@ -48,7 +48,7 @@ O laço (vencer o duelo, ou sete jogadas boas com a fera em campo) abre o **modo
 
 A mira segue a curva da bey e se prende 0,24 s depois de a marca aparecer: quem continua no mesmo círculo apanha, quem muda de rumo escapa.
 
-**Medição (12 partidas de CPU nível 4, 33 rodadas):** 22 duelos, 25 supremos, 37% dos golpes acertam e a dona venceu 13 das 21 rodadas em que usou. Equilíbrio entre as 11 beys: de 34% a 65% de vitórias, com 80 partidas de cada.
+**Medição (12 partidas de CPU nível 4, 33 rodadas):** 22 duelos, 25 supremos, 37% dos golpes acertam e a dona venceu 13 das 21 rodadas em que usou. Equilíbrio entre as 11 beys (CPU nível 4 contra todas, 140 partidas de cada): Dranzer 59%, Wolborg 58%, Zeus 53%, Gaia Dragoon 52%, Galeon 51%, Griffolyon 50%, Draciel 49%, Black Dranzer 47%, Dragoon e Driger 44%, Falborg 42%. Alguns pares são desiguais: a Black Dranzer vence as pesadas, porque gira por mais tempo, e perde das rápidas, que a jogam para fora.
 
 ## O que o golpe principal muda na arena (D-198)
 
