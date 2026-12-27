@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-236: um toque a mais já vence a disputa de força
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário; completa a D-154)
+- Contexto: eram precisos 2 toques de vantagem, e 42% (CPU nível 2) e 35% (nível 4) das disputas empatavam (O-10).
+- Decisão: quem toca mais vence, como no pedido original. Só o número igual empata.
+- Consequências: os empates caem para 19% e 20%, em 30 rodadas de cada nível; `DISPUTA.folga` com teste em `postura`.
+
 ## D-235: o último suspiro da rodada decisiva
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário; ideia do agente observador, adaptação nossa)

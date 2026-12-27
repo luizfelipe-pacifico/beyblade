@@ -4,7 +4,7 @@ Atualizado em 2026-12-27. Reescreva a cada tarefa; o histórico fica no git.
 
 ## Pronto
 
-- **Noite da D-202** (D-203 a D-235): feras com esqueleto, duelo das feras, modo supremo, fases da luta com última chance, zona de choque antes das feras, vídeos com salto e uma forma própria para cada golpe principal. Demandas abertas em `docs/jogo/OBSERVACOES.md`. Falta: DualShock 4 de verdade.
+- **Noite da D-202** (D-203 a D-236): feras com esqueleto, duelo das feras, modo supremo, fases da luta com última chance, zona de choque antes das feras, vídeos com salto e uma forma própria para cada golpe principal. Demandas abertas em `docs/jogo/OBSERVACOES.md`. Falta: DualShock 4 de verdade.
 - **Gerador por dados** (D-084), prova em dois corpos, folhas de conferência, lançador e bey em superfície dura (D-083).
 
 - **Física das aulas** (D-145, `docs/jogo/ESCOLA_DE_BLADERS.md`): aplicada em `src/sim/match.js`. Falta: regras 5, 7, 10 a 13 e 15, e perguntar sobre o lançamento fraco (14).

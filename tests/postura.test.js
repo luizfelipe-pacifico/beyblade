@@ -348,3 +348,13 @@ test('the giant hurricane protects Dragoon from the hits and spends its own spin
   assert.equal(olhoDoFuracao({ poder: { furacao: {} } }), 1);
   assert.equal(olhoDoFuracao({ poder: null }), 1);
 });
+
+// Regressão (O-10): 9 × 8 era empate, e mais de um terço das disputas não tinha vencedor.
+test('one more press is enough to win the struggle', () => {
+  const s = luta();
+  s.disputa = { t: DISPUTA.dura - 0.001, toques: [8, 9], antes: [true, true], nx: 1, ny: 0, x: 0, y: 0 };
+  for (const b of s.beys) Object.assign(b, { state: 'active', spin: 0.8 });
+  const ev = [];
+  for (let i = 0; i < 3 && s.disputa; i++) { stepMatch(s, []); ev.push(...s.events); }
+  assert.equal(ev.find((e) => e.type === 'disputaFim').slot, 1);
+});

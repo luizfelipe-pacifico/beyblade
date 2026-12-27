@@ -17,7 +17,7 @@ Regras das decisões D-151 a D-155 ([`DECISIONS.md`](../projeto/DECISIONS.md)). 
 
 ## Disputa de força
 
-Dura 2 s e só volta depois de 14 s; a rodada precisa ter 8 s. Vence quem tiver pelo menos 3 toques e 2 a mais que o outro. Empate separa as duas. O botão fica sem efeito por 0,7 s depois, para ninguém investir sem querer. A CPU demora de 0,93 s (nível 1) a 0,25 s (nível 5) para perceber e toca de 3,5 a 7,3 vezes por segundo.
+Dura 2 s e só volta depois de 14 s; a rodada precisa ter 8 s. Vence quem tocar mais, com pelo menos 3 toques. Só o número igual empata e separa as duas (D-236). O botão fica sem efeito por 0,7 s depois, para ninguém investir sem querer. A CPU demora de 0,93 s (nível 1) a 0,25 s (nível 5) para perceber e toca de 3,5 a 7,3 vezes por segundo.
 
 ## Traçado por tipo e lançamento
 
