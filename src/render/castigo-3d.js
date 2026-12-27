@@ -9,6 +9,7 @@ import { MM } from '../content/arenas-3d.js';
 import { ESCALA_ARENA } from '../sim/constants.js';
 import { MATERIA, TINTAS } from './arsenal-3d.js';
 import { Helice } from './mistura-3d.js';
+import { medirPiso, SOBE } from './piso-da-arena.js';
 
 const V = Math.PI * 2;
 const suave = (x) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
@@ -145,7 +146,7 @@ float topo=smoothstep(1.,.45,u.y+.35*n(q*1.6));gl_FragColor=vec4(m.rgb,m.a*topo*
 #include <colorspace_fragment>
 }`;
 
-const PISO_V = 'varying vec2 u;varying vec3 vL;varying float perto;uniform float piso,curva;void main(){u=uv;vL=position;perto=1.;vec4 w=modelMatrix*vec4(position.x,0.,position.y,1.);w.y=piso+curva*dot(w.xz,w.xz)+.005;gl_Position=projectionMatrix*viewMatrix*w;}';
+const PISO_V = `varying vec2 u;varying vec3 vL;varying float perto;uniform float piso;uniform vec3 curva;void main(){u=uv;vL=position;perto=1.;vec4 w=modelMatrix*vec4(position.x,0.,position.y,1.);w.y=${SOBE}+.005;gl_Position=projectionMatrix*viewMatrix*w;}`;
 const PISO_F = `${MATERIA}uniform float onda;void main(){float r=length(vL.xy),a=atan(vL.y,vL.x),g=a+t*2.2-r*4.;vec4 m=materia(vec2(cos(g),sin(g))*r*2.6,1.-r);float beira=.62+.2*n(vec2(cos(a),sin(a))*3.+t);
 float al=m.a*smoothstep(beira,beira-.28,r)*smoothstep(.0,.2,r);float x=r-onda;float aro=onda>.01?smoothstep(.07,.0,abs(x))*smoothstep(1.,.55,onda):0.;gl_FragColor=vec4(mix(m.rgb,c3,aro),max(al,aro)*forca);
 #include <colorspace_fragment>
@@ -161,8 +162,7 @@ export class Castigo3D {
     cena.add(this.grupo);
     const luz = (mais = {}) => new MeshBasicMaterial({ color: '#fff', toneMapped: false, ...mais });
     const solido = (mais = {}) => new MeshStandardMaterial({ color: '#fff', roughness: 0.7, flatShading: true, ...mais });
-    const piso = chao(0, 0);
-    const curva = (chao(0.6, 0) - piso) / 0.36;
+    const { piso, curva } = medirPiso(chao);
     const materia = (extra) => ({ ...Object.fromEntries(['t', 'forca', 'elem', ...extra].map((k) => [k, { value: 0 }])), c1: { value: new Color() }, c2: { value: new Color() }, c3: { value: new Color() } });
     this.lados = [0, 1].map(() => {
       const g = new Group();

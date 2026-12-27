@@ -59,3 +59,4 @@
 - **Prova com uma falha conhecida (26/12):** "an open jacket ends by the neck" acusa um degrau de 3 mm de cada lado da gola da `prova-alta`, que já existia antes da D-131. Falta corrigir no corte da gola (`tirar_cabeca`), não no teste.
 - **Faixa em volta da cava torta ou interrompida:** `co.traco` segue cada dobra e para na axila. Faixa fechada é um anel com raio próprio, e o pano por baixo é repintado até ele (`friso_da_cava`).
 - **`pow` em shader com base que pode ficar negativa:** na borda da malha, `uv.y` passa um fio de 1, `pow(1.-uv.y, x)` não tem valor e pinta pontos pretos (um arco pontilhado sobre piso claro). Use `pow(max(0.,1.-uv.y), x)`; `tests/shaders.test.js` confere.
+- **Marca no piso flutuando ou sumindo numa arena com relevo:** nunca calcule a curva do prato pela altura do meio (`chao(0, 0)`): pode haver uma rocha lá. Use `src/render/piso-da-arena.js`; `tests/piso-da-arena.test.js` confere todos os lugares.

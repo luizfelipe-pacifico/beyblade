@@ -5,6 +5,7 @@ import { NO_PISO, RUIDO, SOLTO, TORNADO, material } from './golpes-3d.js';
 import { MM } from '../content/arenas-3d.js';
 import { SOBRIO } from './batalha-efeitos.js';
 import { ESCALA_ARENA as E } from '../sim/constants.js';
+import { medirPiso, SOBE } from './piso-da-arena.js';
 
 export const DESENHO = { vento: 0, fogo: 1, raio: 2, agua: 3, gelo: 4, terra: 5, trevas: 6, 'fogo-negro': 7, nevasca: 8, 'raio-negro': 9, laminas: 10 };
 // Radius of the field on the floor (m, in the arena of the app: E makes it follow the size of ours), and whether it lies in the middle of the dish or goes with the bey.
@@ -39,7 +40,7 @@ const CORTINA = `float v=fbm(vec2(u.x*26.,u.y*1.7-t*2.6))*.65+fbm(vec2(u.x*60.+5
 const BRASA = 'float x=abs(u.y-.5)*2.;float v=fbm(vec2(u.x*30.,u.y*4.+t));gl_FragColor=vec4(mix(cor,vec3(1.,.75,.3),smoothstep(.7,.0,x)*v),smoothstep(1.,.1,x)*forca*vF.x*.8);';
 const LAMINA = 'float x=abs(vL.x);gl_FragColor=vec4(mix(cor,vec3(1.),smoothstep(.6,1.,length(vL.xy))),forca*vF.x*smoothstep(.45,1.,length(vL.xy))*smoothstep(1.,.5,x));';
 const PENA = 'gl_FragColor=vec4(mix(cor,vec3(1.),smoothstep(-.2,.5,vL.y)),forca*vF.x);';
-const MARCA_V = 'attribute vec2 f;varying vec2 vF;void main(){u=uv;vL=position;vF=f;vec4 w=modelMatrix*instanceMatrix*vec4(position.x,0.,position.y,1.);w.y=piso+curva*dot(w.xz,w.xz)+.005;gl_Position=projectionMatrix*viewMatrix*w;}';
+const MARCA_V = `attribute vec2 f;varying vec2 vF;void main(){u=uv;vL=position;vF=f;vec4 w=modelMatrix*instanceMatrix*vec4(position.x,0.,position.y,1.);w.y=${SOBE}+.005;gl_Position=projectionMatrix*viewMatrix*w;}`;
 const MARCA = 'float r=length(vL.xy);float m=smoothstep(.1,.0,abs(r-.9))+smoothstep(.12,.0,abs(r-vF.x))+.25*step(r,.9);gl_FragColor=vec4(cor,clamp(m,0.,1.)*forca);';
 const ONDA = 'float r=length(vL.xy);float k=smoothstep(.72,.96,r)*smoothstep(1.,.96,r);float v=fbm(vec2(atan(vL.y,vL.x)*9.,r*20.));gl_FragColor=vec4(mix(cor,vec3(1.,.95,.75),v),k*(.55+v)*forca);';
 const CASCA = `vec2 q=vec2(atan(vL.z,vL.x)*2.5,vL.y*3.);float k=smoothstep(.07,.0,abs(fbm(q+floor(t*13.)*2.3)-.5));float b=1.-abs(normalize(vL).y);
@@ -54,8 +55,7 @@ export class Poderes3D {
   constructor(cena, chao, feras) {
     this.chao = chao;
     this.t = 0;
-    const piso = chao(0, 0);
-    const curva = (chao(0.6, 0) - piso) / 0.36;
+    const { piso, curva } = medirPiso(chao);
     this.grupo = new Group();
     cena.add(this.grupo);
     this.aux = new Object3D();

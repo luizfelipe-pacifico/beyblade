@@ -4,6 +4,7 @@ import { AdditiveBlending, Color, ConeGeometry, CylinderGeometry, DoubleSide, Gr
 import { MM } from '../content/arenas-3d.js';
 import { ESCALA_ARENA as E } from '../sim/constants.js';
 import { Castigo3D } from './castigo-3d.js';
+import { medirPiso, SOBE } from './piso-da-arena.js';
 
 // Element of each beast: 0 wind, 1 fire, 2 lightning, 3 water, 4 ice, 5 earth, 6 darkness.
 export const ELEMENTO = { dragoon: 0, falborg: 0, griffolyon: 0, dranzer: 1, 'black-dranzer': 6, driger: 2, galeon: 2, draciel: 3, wolborg: 4, 'gaia-dragoon': 5, zeus: 6 };
@@ -18,14 +19,14 @@ const FIM = '\n#include <colorspace_fragment>\n}';
 
 export const material = (vertex, fragment, extra = {}) => new ShaderMaterial({
   transparent: true, depthWrite: false, side: DoubleSide, toneMapped: false, blending: AdditiveBlending,
-  uniforms: { t: { value: 0 }, forca: { value: 0 }, elem: { value: 0 }, frente: { value: 0 }, cor: { value: new Color() }, curva: { value: 0 }, piso: { value: 0 } },
-  vertexShader: `varying vec2 u;varying vec3 vL;uniform float curva,piso,t;${vertex}`,
+  uniforms: { t: { value: 0 }, forca: { value: 0 }, elem: { value: 0 }, frente: { value: 0 }, cor: { value: new Color() }, curva: { value: new Vector3(0, 1, 0) }, piso: { value: 0 } },
+  vertexShader: `varying vec2 u;varying vec3 vL;uniform float piso,t;uniform vec3 curva;${vertex}`,
   fragmentShader: `${CABECA}void main(){${fragment}${FIM}`,
   ...extra,
 });
 export const SOLTO = 'void main(){u=uv;vL=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
 // The disc is laid on the dish point by point: flat, a wide one would sink into the slope.
-export const NO_PISO = 'void main(){u=uv;vL=position;vec4 w=modelMatrix*vec4(position.x,0.,position.y,1.);w.y=piso+curva*dot(w.xz,w.xz)+.004;gl_Position=projectionMatrix*viewMatrix*w;}';
+export const NO_PISO = `void main(){u=uv;vL=position;vec4 w=modelMatrix*vec4(position.x,0.,position.y,1.);w.y=${SOBE}+.004;gl_Position=projectionMatrix*viewMatrix*w;}`;
 
 export const TORNADO = `float a=u.x*6.2832,y=u.y;float g=a*2.-t*11.+y*9.;
   float v=veio(vec2(g*.55,y*5.-t*2.6));float faixa=smoothstep(.55,1.,sin(g+n(vec2(y*7.,t))*2.)*.5+.5);
@@ -57,8 +58,7 @@ export class Golpes3D {
   constructor(cena, chao, cores, feras) {
     this.chao = chao;
     this.t = 0;
-    const piso = chao(0, 0);
-    const curva = (chao(0.6, 0) - piso) / 0.36;
+    const { piso, curva } = medirPiso(chao);
     this.grupo = new Group();
     cena.add(this.grupo);
     this.lados = [0, 1].map((i) => {

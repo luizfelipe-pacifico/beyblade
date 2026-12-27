@@ -3,6 +3,7 @@
 // Everything uses normal blending with a dark edge: on the pale dishes, added light disappears.
 import { BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, DodecahedronGeometry, DoubleSide, Group, InstancedMesh, Mesh, MeshStandardMaterial, NormalBlending, Object3D, PlaneGeometry, Points, RingGeometry, ShaderMaterial, SphereGeometry, Vector3 } from 'three';
 import { MM } from '../content/arenas-3d.js';
+import { medirPiso, SOBE } from './piso-da-arena.js';
 
 // code of the drawing, dark, middle and light colours.
 export const TINTAS = {
@@ -37,7 +38,7 @@ vec4 materia(vec2 p,float s){
   k=clamp(k,0.,1.);vec3 c=k<.5?mix(c1,c2,k*2.):mix(c2,c3,k*2.-1.);return vec4(c,clamp(al,0.,1.));}`;
 const FIM = '\n#include <colorspace_fragment>\n}';
 const VERT = {
-  piso: 'void main(){u=uv;vL=position;perto=1.;vec4 w=modelMatrix*vec4(position.x,0.,position.y,1.);w.y=piso+curva*dot(w.xz,w.xz)+.006;gl_Position=projectionMatrix*viewMatrix*w;}',
+  piso: `void main(){u=uv;vL=position;perto=1.;vec4 w=modelMatrix*vec4(position.x,0.,position.y,1.);w.y=${SOBE}+.006;gl_Position=projectionMatrix*viewMatrix*w;}`,
   solto: 'void main(){u=uv;vL=position;vec4 w=modelMatrix*vec4(position,1.);perto=smoothstep(.5,1.35,distance(w.xyz,cameraPosition));gl_Position=projectionMatrix*viewMatrix*w;}',
   // The rim: the wall stands on the edge and only its far half is opaque, so it never hides the fight.
   borda: 'void main(){u=uv;vL=position;vec4 w=modelMatrix*vec4(position,1.);vec2 v=normalize(cameraPosition.xz);perto=smoothstep(.35,-.35,dot(normalize(w.xz),v));gl_Position=projectionMatrix*viewMatrix*w;}',
@@ -61,8 +62,8 @@ const FRAG = {
 };
 const novo = (v, f) => new ShaderMaterial({
   transparent: true, depthWrite: false, side: DoubleSide, toneMapped: false, blending: NormalBlending,
-  uniforms: { t: { value: 0 }, forca: { value: 0 }, elem: { value: 0 }, curva: { value: 0 }, piso: { value: 0 }, c1: { value: new Color() }, c2: { value: new Color() }, c3: { value: new Color() } },
-  vertexShader: `varying vec2 u;varying vec3 vL;varying float perto;uniform float curva,piso;${VERT[v]}`,
+  uniforms: { t: { value: 0 }, forca: { value: 0 }, elem: { value: 0 }, curva: { value: new Vector3(0, 1, 0) }, piso: { value: 0 }, c1: { value: new Color() }, c2: { value: new Color() }, c3: { value: new Color() } },
+  vertexShader: `varying vec2 u;varying vec3 vL;varying float perto;uniform float piso;uniform vec3 curva;${VERT[v]}`,
   fragmentShader: `${MATERIA}${FRAG[f]}`,
 });
 
@@ -90,8 +91,7 @@ export class Arsenal3D {
   // chao(x, z): height of the floor; raio: of the dish (m); pontoPorPixel(): pixels of one meter at one meter.
   constructor(cena, chao, raio, pontoPorPixel) {
     Object.assign(this, { chao, raio, escala: pontoPorPixel, t: 0 });
-    const piso = chao(0, 0);
-    const curva = (chao(0.6, 0) - piso) / 0.36;
+    const { piso, curva } = medirPiso(chao);
     this.grupo = new Group();
     cena.add(this.grupo);
     const GEO = {

@@ -4,6 +4,7 @@ import { BufferAttribute, BufferGeometry, Color, CylinderGeometry, DynamicDrawUs
 import { NO_PISO, SOLTO, TORNADO, material } from './golpes-3d.js';
 import { MM } from '../content/arenas-3d.js';
 import { ESCALA_ARENA as E } from '../sim/constants.js';
+import { medirPiso, SOBE } from './piso-da-arena.js';
 
 // nevoa: colour and density of the air. piso: [drawing, radius, colour]. funil: colours of the two walls, radius, height.
 export const VISUAL = {
@@ -22,7 +23,7 @@ export const VISUAL = {
 };
 const PISOS = { agua: 0, brasa: 1, gelo: 2, choque: 3, lama: 4, breu: 5 };
 const CAMADAS = 5;
-const NEVOA_V = 'uniform float frente;varying vec4 tela;void main(){u=uv;vL=position;vec4 w=modelMatrix*vec4(position.x,0.,position.y,1.);w.y=piso+curva*dot(w.xz,w.xz)+.012+frente*.034;gl_Position=tela=projectionMatrix*viewMatrix*w;}';
+const NEVOA_V = `uniform float frente;varying vec4 tela;void main(){u=uv;vL=position;vec4 w=modelMatrix*vec4(position.x,0.,position.y,1.);w.y=${SOBE}+.012+frente*.034;gl_Position=tela=projectionMatrix*viewMatrix*w;}`;
 // Billows that roll slowly; each layer sees another slice of the noise, so it has depth.
 const NEVOA = `float r=length(vL.xy);vec2 p=vL.xy*3.1+vec2(t*.10,-t*.07)+frente*vec2(1.7,2.3);float g=fbm(p+fbm(p*1.7-t*.12)*1.3);
   float al=smoothstep(.30,.78,g)*smoothstep(1.,.72,r)*forca*(.62-.07*frente);
@@ -50,8 +51,7 @@ export class Reacoes3D {
     this.chao = chao;
     this.escala = pontoPorPixel;
     this.t = 0;
-    const piso = chao(0, 0);
-    const curva = (chao(0.6, 0) - piso) / 0.36;
+    const { piso, curva } = medirPiso(chao);
     this.grupo = new Group();
     cena.add(this.grupo);
     const nova = (geo, m, ordem) => {
