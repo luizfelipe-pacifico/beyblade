@@ -107,7 +107,8 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ✅ Fim do duelo das feras no céu, com defesa no mergulho e voz de cada fera (D-255)
 - ✅ Trilho no Estádio da BEGA e redemoinho nas torres da China (D-259)
 - ⬜ Lugares novos do anime em 3D, com extras próprios (Coliseu do Enrique, Ayers Rock)
-- ⬜ Mais estratégia: ler o adversário e virar o jogo
+- ✅ Padrão do adversário: a tela mostra o que ele costuma fazer em cada situação, quem lê pune e quem é lido blefa (D-260)
+- ⬜ Ler o outro vale menos do que valia: 67% das partidas com a mesma bey, contra 78% na D-215. Achar qual mudança tirou (feras, castigos, mecanismos ou arena maior)
 - ✅ Anel do jogador visível em qualquer piso e dica da técnica da fera no painel (D-231)
 - ✅ Fera quase sólida e maior no próprio golpe principal (D-230)
 - ✅ Duelo sempre com a câmera em lado livre e golpe principal sem vaivém de câmera (D-229)

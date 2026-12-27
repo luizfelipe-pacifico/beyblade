@@ -7,6 +7,7 @@
 //   pisão (pulo)      quebra a guarda                  perde da esquiva
 //   guarda na hora    apara a investida                perde do pisão
 //   esquiva na hora   deixa a cheia e o pisão no vazio não rende contra a rápida
+import { anotar, marcarMomento, peloHabito } from './habitos.js';
 import { respiroDaFase } from './virada.js';
 import { ARENA_RADIUS, DT, ESTRATEGIA as E, PHYSICS as P, TURBO } from './constants.js';
 
@@ -35,6 +36,7 @@ export function frescor(b, tipo) {
 export const semLeitor = (b) => (b.parada ?? 0) > E.semLeitor.apos;
 export function registrarAcao(state, b, tipo) {
   const forca = semLeitor(outra(state, b)) ? 1 : frescor(b, tipo);
+  anotar(state, b, tipo);
   b.acoes = [...b.acoes, { tipo, t: E.memoria }].slice(-E.fila);
   if (forca <= E.avisaManjado) state.events.push({ type: 'manjado', slot: b.slot, acao: tipo, forca });
   return forca;
@@ -49,7 +51,9 @@ export function abrirGuarda(state, b, segundos) {
 // Quem acertou a leitura ganha a abertura do outro, fôlego e barra da fera.
 function ler(state, quem, alvo, tipo, segundos) {
   alvo.pressa = alvo.turbo ?? 0; // vinha acelerando: a punição dói mais (D-149)
-  abrirGuarda(state, alvo, segundos);
+  abrirGuarda(state, alvo, segundos * peloHabito(state, quem, alvo));
+  marcarMomento(state, alvo, 'apanhou');
+  marcarMomento(state, quem, 'acertou');
   quem.folego = limitar(quem.folego + E.premioFolego);
   quem.special = limitar(quem.special + E.premioFera);
   state.events.push({ type: 'leitura', tipo, slot: quem.slot, alvo: alvo.slot, x: (quem.x + alvo.x) / 2, y: (quem.y + alvo.y) / 2 });
@@ -132,6 +136,8 @@ export function resolverChoque(state, quem, alvo, impacto) {
   }
   if (alvo.exposta > 0) return { ...NADA, dano: g.forca, extra: punir(state, quem, alvo, g.forca), volta: E.voltaLimpo };
   if (g.tipo === 'rapida' && alvo.attackCharge > E.interrompe) ler(state, quem, alvo, 'interrupcao', E.abre.interrupcao);
+  marcarMomento(state, alvo, 'apanhou');
+  marcarMomento(state, quem, 'acertou');
   // Ninguém respondeu: acerto limpo. Vale pouco, mas ficar só girando perde para quem ataca variando.
   return { ...NADA, dano: g.forca, extra: E.acertoLimpo * g.forca * (g.tipo === 'cheia' ? 1 : 0.6), volta: E.voltaLimpo };
 }

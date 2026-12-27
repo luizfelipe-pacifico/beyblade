@@ -23,7 +23,7 @@ import './battle.css';
 import { InputManager } from '@/input/manager';
 import { entregar, guardar } from '@/input/frame';
 import { feraDaBey, nomeDoGolpe, videoDaFera } from '@/content/especiais';
-import { avisoDaEstrategia } from '@/content/leituras';
+import { avisoDaEstrategia, costumeDe } from '@/content/leituras';
 import { comandoNaArena } from '@/game/camera-batalha';
 import { criarMemoria, lembrar, porQue } from '@/game/por-que';
 import { ArenaRenderer } from '@/render/arena-renderer';
@@ -375,7 +375,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       ritmo(renderer.evento?.(e, state));
       const aviso = avisoDaEstrategia(e, { nomes: elenco.map((p) => p.nome), humano: (i) => i === 0 || !p2Maquina, sozinho: p2Maquina });
       // Fora do meio da tela, para não cobrir a jogada; os lembretes não se repetem a cada golpe.
-      const lembrete = e.type === 'manjado' || e.type === 'cansou';
+      const lembrete = e.type === 'manjado' || e.type === 'cansou' || e.type === 'costume';
       if (aviso?.antes) {
         soEleAte = performance.now() + aviso.ms + 700;
         clearTimeout(anuncioTimer);
@@ -768,6 +768,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           break;
         case 'finish': {
           const motivo = porQue(e, state.beys, memoria, state.tick, elenco.map((p) => p.nome));
+          const costume = e.winner && !fechaAPartida(state) ? costumeDe(state.habitos, e.winner - 1, nome(e.winner)) : '';
           if (e.winner) input.rumble(e.winner === 1 ? 1 : 0, 1, 1, 450);
           renderer.acabou?.(e.winner, fechaAPartida(state));
           if (fechaAPartida(state) && !reduzMovimento) { congelaAte = performance.now() + 420; lentoAte = performance.now() + 1100; } // o último golpe da partida (D-219)
@@ -780,11 +781,11 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
             setAnuncio({
               faixa: e.winner ? `${nome(e.winner)} vence!` : 'Empate', // com o rosto e a cor de quem venceu, também contra a CPU
               tom: e.winner ? `p${e.winner}` : 'empate',
-              sub: `${motivo}${(state.partida.pontos?.[e.finish] ?? 1) > 1 ? ` · ${state.partida.pontos[e.finish]} pontos` : ''}`,
+              sub: `${motivo}${(state.partida.pontos?.[e.finish] ?? 1) > 1 ? ` · ${state.partida.pontos[e.finish]} pontos` : ''}${costume ? `. ${costume}` : ''}`,
               vencedor: e.winner ? elenco[e.winner - 1] : null,
               id: ++avisos,
             });
-            anuncioTimer = setTimeout(() => setAnuncio(null), 2000);
+            anuncioTimer = setTimeout(() => setAnuncio(null), costume ? 3200 : 2000);
           }, reduzMovimento || sem3d ? 0 : 1000);
           break;
         }

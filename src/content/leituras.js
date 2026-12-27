@@ -7,6 +7,17 @@ export const LEITURAS = {
 };
 const ACOES = { rapida: 'A investida rápida', cheia: 'A investida carregada', pisao: 'O pulo', aparo: 'A guarda', esquiva: 'A esquiva' };
 
+const QUANDO = { apanhou: 'Depois de apanhar', acertou: 'Depois de acertar', cansado: 'Sem fôlego', borda: 'Na borda' };
+const COSTUMA = { rapida: 'investe rápido', cheia: 'carrega a investida', pisao: 'pula em cima', aparo: 'apara', esquiva: 'esquiva' };
+
+const fraseDoCostume = (situacao, acao, nome) => `${QUANDO[situacao]}, ${nome} ${COSTUMA[acao]}`;
+
+// Entre as rodadas: o costume mais novo de quem venceu, para quem perdeu estudar (D-260). Vazio se não há.
+export function costumeDe(habitos, slot, nome) {
+  const [sit, acao] = Object.entries(habitos?.[slot]?.ditos ?? {}).at(-1) ?? [];
+  return sit ? fraseDoCostume(sit, acao, nome) : '';
+}
+
 // { titulo, sub, ms } ou null. humano(slot): quem joga é gente, então a dica fala com ele.
 export function avisoDaEstrategia(e, { nomes, humano, sozinho }) {
   if (e.type === 'leitura') {
@@ -14,6 +25,9 @@ export function avisoDaEstrategia(e, { nomes, humano, sozinho }) {
     return { titulo: l.titulo, sub: !sozinho ? nomes[e.slot] : humano(e.slot) ? l.dica : 'Você está aberto: esquive', ms: 900 };
   }
   if (e.type === 'punicao') return { titulo: 'Em cheio!', sub: nomes[e.slot], ms: 800 };
+  if (e.type === 'costume') return { titulo: 'Padrão', sub: fraseDoCostume(e.situacao, e.acao, nomes[e.slot]), ms: 2000 };
+  if (e.type === 'padraoLido') return { titulo: 'Leu o padrão!', sub: nomes[e.slot], ms: 900 };
+  if (e.type === 'blefe') return { titulo: 'Blefe!', sub: `${nomes[e.slot]} mudou de jogada`, ms: 1000 };
   if (e.type === 'disputa') return { titulo: 'Choque!', sub: null, ms: 600 };
   if (e.type === 'despertar') return e.nivel === 2 ? { titulo: 'Rodada decisiva!', sub: 'As feras estão prontas para sair', ms: 1600, antes: true } : { titulo: 'As feras acordaram!', sub: 'A barra delas já começa pela metade', ms: 1500, antes: true };
   if (e.type === 'retaFinal') return { titulo: 'Reta final!', sub: 'Pancadas mais fortes e fôlego mais rápido', ms: 1500, antes: true };

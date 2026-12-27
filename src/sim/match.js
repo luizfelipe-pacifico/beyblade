@@ -62,6 +62,7 @@ import {
   SUBSTEPS,
 } from './constants.js';
 import { passoDosResiduos } from './residuo.js';
+import { habitosNovos } from './habitos.js';
 import { extrasNovos, passoDosExtras, soltarNoChoque } from './extras.js';
 import { empurraoNaAncora, erguer } from './firmeza.js';
 import { aFavor, forcaDoPadrao, padraoNovo, seguirPadrao } from './padrao.js';
@@ -197,6 +198,7 @@ export function createMatch({ beys, seed = 1, treino = false, regras = {}, parti
     rubCd: 0,
     beys: [],
     launch: [],
+    habitos: habitosNovos(), // o que cada um costuma fazer: atravessa as rodadas (D-260)
     countdown: null, // ticks da contagem do lançamento; null enquanto alguém ainda escolhe
     events: [],
   };

@@ -10,6 +10,7 @@ import { arsenalDe, impedeArsenal } from './arsenal.js';
 import { tecnicaDe } from './tecnicas-fera.js';
 import { ARENA_RADIUS, DT, ESTRATEGIA, FERA, PHYSICS, POCKETS } from './constants.js';
 import { frescor } from './estrategia.js';
+import { habito as costuma, situacao } from './habitos.js';
 import { ZONA } from './zona.js';
 import { CALMARIA } from './virada.js';
 import { golpesDe, impedimento } from './golpes.js';
@@ -363,11 +364,14 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
       boteVisto = ele.bote;
       resposta = null;
       const { tipo } = ele.bote;
-      if (rnd() < n.defesa * (0.35 + 0.65 * n.leitura) && !eu.cansada && eu.exposta <= 0) {
+      const sabia = ele.previsto?.seguiu ? n.leitura : 0; // fez o de sempre: já era esperado (D-260)
+      const meu = costuma(state, slot, situacao(state, eu)); // e o que ela mesma sempre faz, o outro também já viu
+      const varia = (jogada) => (meu === jogada ? 1 - 0.4 * n.leitura : 1);
+      if (rnd() < n.defesa * (0.35 + 0.65 * n.leitura) + 0.2 * sabia && !eu.cansada && eu.exposta <= 0) {
         // Contra o pisão, só a esquiva; contra a rápida, só o aparo; contra a cheia, o que estiver menos manjado.
-        const aparo = tipo === 'pisao' || eu.shieldBroken ? 0 : frescor(eu, 'aparo') * (eu.tipo === 'defense' ? 1.2 : 1);
-        const esquiva = tipo === 'rapida' ? 0 : frescor(eu, 'esquiva') * (0.7 + 0.6 * rnd());
-        const erro = (rnd() - 0.5) * 0.5 * (1 - n.leitura);
+        const aparo = tipo === 'pisao' || eu.shieldBroken ? 0 : varia('aparo') * frescor(eu, 'aparo') * (eu.tipo === 'defense' ? 1.2 : 1);
+        const esquiva = tipo === 'rapida' ? 0 : varia('esquiva') * frescor(eu, 'esquiva') * (0.7 + 0.6 * rnd());
+        const erro = (rnd() - 0.5) * 0.5 * (1 - n.leitura) * (1 - 0.5 * sabia);
         if (aparo || esquiva) resposta = aparo >= esquiva ? { tipo: 'aparar', quando: 0.12 + erro } : { tipo: 'esquivar', quando: 0.14 + erro };
       }
     }

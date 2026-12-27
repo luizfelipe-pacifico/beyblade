@@ -4,6 +4,8 @@ Atualizado em 2026-12-27. Reescreva a cada tarefa; o histórico fica no git.
 
 ## Pronto
 
+- **27/12, tarde** (D-252, D-255 a D-260): arena 50% maior, duelo no céu, resíduo dos elementos, impacto sóbrio, 11 vídeos regravados (Gemini 7,3; a meta é 8), trilho na BEGA e redemoinho na China, padrão do adversário. Falta: pendências dos vídeos no ROADMAP, nota externa das D-255 a D-257, som ouvido por alguém e duas pessoas jogando.
+
 - **Mecanismo de cada bey** (D-254, `docs/jogo/MECANISMOS.md`): dados em `src/content/mecanismos.js`, regras em `src/sim/mecanismos.js`. Falta: ver vídeos de unboxing (nenhum foi assistido), DualShock 4 de verdade e desenhar a ponta trocando no modelo 3D.
 
 - **Noite da D-202** (D-203 a D-245): feras com esqueleto, duelo das feras, modo supremo, fases da luta com última chance, zona de choque antes das feras, vídeos com salto e uma forma própria para cada golpe principal. Demandas abertas em `docs/jogo/OBSERVACOES.md`. Falta: DualShock 4 de verdade.

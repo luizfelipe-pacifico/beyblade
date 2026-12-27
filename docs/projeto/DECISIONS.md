@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-260: aprender o padrão do outro e virar o jogo
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário)
+- Contexto: "o jogo deve ser mais adulto, sóbrio e depender de muita estratégia"; quem está perdendo pode aprender o padrão do outro e virar. Debatido com o ChatGPT: olhar a jogada junto da situação, informar em vez de dar dano, e deixar blefar.
+- Decisão: o jogo guarda, por jogador e pela partida inteira, as 4 últimas jogadas em cada situação (depois de apanhar, depois de acertar, sem fôlego, na borda). Três iguais são um **padrão**, dito uma vez na tela aos dois ("Depois de apanhar, Kai carrega a investida") e lembrado na faixa do fim da rodada. Vencer a jogada esperada deixa a guarda da outra aberta 25% mais (**Leu o padrão**). Quem foi lido pode mudar e vencer (**Blefe**): vale o mesmo, e o padrão se apaga. Nada disso dá dano, giro ou fôlego, nem depende de estar perdendo.
+- Consequências: `src/sim/habitos.js`, frases em `src/content/leituras.js`, a CPU lê e varia conforme o nível, testes em `tests/habitos.test.js`. Entre CPUs o resultado não muda (107 de 160 com, 112 de 160 sem). Falta a prova com duas pessoas.
+
 ## D-259: estádios com trilho e redemoinho
 - Data: 2026-12-27
 - Status: Aceita (pedido do usuário)

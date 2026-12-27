@@ -18,6 +18,7 @@ Quem perde a leitura fica **com a guarda aberta** (anéis amarelos, a bey cambal
 
 - **Fôlego** (barra creme): cada ação gasta de 16% a 30% e ele volta aos poucos, mais depressa devagar no centro; a de ataque também respira correndo em volta. Sem fôlego, o golpe sai com 55% da força e a guarda não apara.
 - **Golpe manjado:** o jogo guarda as 5 últimas ações por 14 s. Cada repetição tira 16% da força (11% na de equilíbrio), até o mínimo de 40%. Só vale contra quem joga: bey sem comando há 4 s não lê nada e sente 2,5 vezes a pancada (D-208).
+- **Padrão (D-260):** três das quatro últimas jogadas iguais na mesma situação (depois de apanhar, depois de acertar, sem fôlego, na borda) aparecem na tela para os dois, e valem a partida toda. Vencer a jogada esperada deixa a outra aberta 25% mais; quem foi lido e muda de jogada ganha o mesmo com o blefe. Em 24 rodadas de CPU nível 4: 139 padrões, 12 leituras e 28 blefes. Entre CPUs não muda quem vence: com a mesma bey, quem lê ganhou 107 de 160 partidas com o padrão e 112 de 160 sem ele (margem de 12).
 - **Garra:** quem está bem atrás no giro respira 25% mais.
 - **Firmeza no prato:** com o giro acima de 85%, sair da arena pede 40% mais velocidade; abaixo de 50%, cada vez menos. Primeiro se cansa a bey, depois se joga para fora.
 - **Zona de choque (D-209):** antes das feras, um círculo acende no piso por 9 s. A primeira pancada, crítico ou leitura ali dentro dá fôlego e 12% da barra da fera (a leitura, 40% disso) e joga a outra longe. Com as duas dentro fecha o **ringue**: 3 s presas por um muro de luz, e a jogada ali vale 1,6 vez. Zona que ninguém toma volta maior, e golpe manjado não a toma. A pancada é de quem chegou mais rápido: pelo empurrão, a pesada ganhava sempre e o Zeus ia a 76% de vitórias. Quem fica parado no círculo é alvo.
@@ -91,7 +92,7 @@ A firmeza (`src/sim/firmeza.js`) decide quanto cada bey aguenta: peso, giro, est
 | --- | --- |
 | Quem se adapta (Dranzer F), contra quem só gira, só ataca, só carrega ou só defende, com três beys | 240 vitórias em 240 |
 | Bey fraca bem jogada (5) × forte mal jogada (1) | em 40 partidas: Driger MS × Draciel G 38 × 2, Galeon × Zeus 36 × 4, Draciel S × Dragoon GT 39 × 1. Falta a Dragoon V × Draciel G: 23 × 17 |
-| Mesma bey, só um lê o outro | 18 × 2, 20 × 0, 18 × 2, 20 × 0 |
+| Mesma bey, só um lê o outro | 18 × 2, 20 × 0, 18 × 2, 20 × 0. Em 2026-12-27, com tudo o que entrou depois: 107 × 53 em 160 (67%). Punição de 0,032, acerto limpo de 0,004 ou golpe manjado mais forte não mudaram isso |
 | Tipos diferentes, jogadores iguais | de 10 × 10 a 5 × 15. O pior caso é o da Dragoon G, 5 × 15 contra Draciel G e Zeus: a de ataque ainda sofre |
 | Duração entre jogadores iguais | 176 a 209 s por rodada (antes, 62 a 78 s) |
 
