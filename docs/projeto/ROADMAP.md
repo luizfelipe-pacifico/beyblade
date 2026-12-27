@@ -84,6 +84,7 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ✅ Golpes principais gigantes que mudam a arena, entradas das feras na luta, misturas e fusões enormes, firmeza, padrões de movimento e ímã na mira (D-186 a D-201)
 - ✅ Feras com esqueleto e gestos próprios, duelo das feras e modo supremo sem o efeito de espírito (D-203 a D-205)
 - ✅ O fim da rodada diz por que acabou (D-232)
+- ✅ Quem perde o duelo das feras derruba uma peça do cenário, que fica no chão (D-233)
 - ✅ Anel do jogador visível em qualquer piso e dica da técnica da fera no painel (D-231)
 - ✅ Fera quase sólida e maior no próprio golpe principal (D-230)
 - ✅ Duelo sempre com a câmera em lado livre e golpe principal sem vaivém de câmera (D-229)

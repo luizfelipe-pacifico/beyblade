@@ -1078,7 +1078,7 @@ O código mudou no meio: a 61 rodou com a D-222, a 62 já com a D-223, a 63 e a 
 
 ### Para exagerar
 
-**A torre cai.** Nas torres-da-china, a fera que perde a troca decisiva bate numa coluna de pedra. A coluna racha de baixo para cima, tomba devagar atrás do prato e levanta poeira na tela. A pedra que hoje atrapalha a câmera vira o melhor momento da arena, e o toco quebrado fica até o fim da partida.
+**A torre cai (feita na D-233).** Nas torres-da-china, a fera que perde a troca decisiva bate numa coluna de pedra. A coluna racha de baixo para cima, tomba devagar atrás do prato e levanta poeira na tela. A pedra que hoje atrapalha a câmera vira o melhor momento da arena, e o toco quebrado fica até o fim da partida.
 
 ### O que funcionou
 

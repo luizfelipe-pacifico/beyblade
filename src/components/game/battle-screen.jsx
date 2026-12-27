@@ -283,6 +283,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     });
     let sons = montarSons();
     if (renderer) renderer.aoEstourar = () => sons.play('choqueLeve', 0.5); // a bey da fera passa do som (D-147)
+    if (renderer) renderer.aoCair = (alto) => sons.play('choqueForte', Math.min(0.9, 0.35 + 0.15 * alto)); // uma peça do cenário bate no chão (D-233)
     tocarMusica('batalha');
     const inicio = performance.now();
     let prev = state.beys.map((b) => ({ x: b.x, y: b.y, angle: b.angle }));

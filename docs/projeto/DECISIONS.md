@@ -15,6 +15,14 @@ Formato:
 
 ---
 
+## D-233: o cenário sofre com o duelo
+- Data: 2026-12-27
+- Status: Aceita (tomada na noite da D-202, sem consulta ao usuário; ideia do agente observador, adaptação nossa, não é cena do anime)
+- Contexto: as feras se batiam com força e o lugar em volta ficava igual.
+- Decisão: quando uma fera ganha o duelo, uma peça solta do cenário treme, tomba e fica no chão: coluna de pedra (torres da China), cristais (prato de gelo), bloco de gelo (Baikal), pedra (parque) e caixa (beco). As outras arenas não têm peça solta e nada cai. Só imagem: nenhuma regra lê isso.
+- Como escolhe: a peça mais alta que a lente enxerga, com espaço ao lado, nunca sobre um blader nem atrás dele quando dá para evitar. Uma tomada de 1,75 s mostra a queda por cima do prato, com as beys na frente. Com as tomadas desligadas ou movimento reduzido, a câmera não sai do lugar.
+- Consequências: `src/render/cenario-que-cai.js` acha as peças dentro da malha única que vem do Blender (ilhas de triângulos), sem gerar arena de novo; `lenteDaQueda` em `batalha-3d.js`; teste em `cenario-que-cai`.
+
 ## D-232: o fim da rodada diz por que acabou
 - Data: 2026-12-27
 - Status: Aceita (tomada na noite da D-202, sem consulta ao usuário)

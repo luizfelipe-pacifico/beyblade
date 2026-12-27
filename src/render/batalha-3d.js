@@ -29,6 +29,7 @@ import { Monstro3D } from './monstro-3d.js';
 import { LADO, Zona3D } from './zona-3d.js';
 import { AuraDoBlader, forcaDaAura } from './aura-blader.js';
 import { Cicatrizes3D, CICATRIZ } from './cicatriz-3d.js';
+import { CenarioQueCai } from './cenario-que-cai.js';
 import { fusaoAVista } from '../sim/reacoes.js';
 import { decisiva, VIRADA } from '../sim/virada.js';
 import { Reacoes3D, VISUAL } from './reacoes-3d.js';
@@ -444,6 +445,8 @@ export class Batalha3D extends Arena3D {
         this.efeitos.brasas(p, 0.08, cor, 18);
         if (!this.movimentoReduzido) this.abalo = Math.max(this.abalo, e.type === 'dueloPancada' ? 0.6 : 0.9);
         if (e.tudo) { this.cicatrizes.abrir(p.x, p.z, cor, 0.62); this.efeitos.brasas(p, 0.2, '#ffffff', 40); if (!this.movimentoReduzido) this.abalo = Math.max(this.abalo, 1.1); }
+        // Who loses the duel is thrown so hard that the scenery feels it (D-233).
+        if (e.type === 'dueloFim' && e.slot !== null) { const quem = this.bladers.map((x) => x.modelo.position); const cai = () => this.quedas?.derrubar(this.camera, quem, this.semTomadas || this.movimentoReduzido ? null : (p, dir) => this.lenteDaQueda(p, dir)[0]); if (cai()?.nome === 'amb_cristal') { cai(); cai(); } }
         if (e.type === 'dueloPancada') this.solidas?.socar(e.slot !== null || e.fez.includes('ataque') ? 1 : 0.5);
         return undefined;
       }
@@ -738,6 +741,14 @@ export class Batalha3D extends Arena3D {
     this.arsenal.mover(state, this.pes.map((p) => p.pos), state.beys.map((b) => (b.alto ?? 0) * MM), this.camera, dt);
     this.zona ??= new Zona3D(this.scene, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
     this.zona.mover(state, dt);
+    this.quedas ??= new CenarioQueCai(this.arena);
+    for (const p of this.quedas.mover(dt, this.movimentoReduzido)) { // it hits the ground: dust, a shake and the sound of it
+      const onde = p.pe.clone().add(p.dir.clone().multiplyScalar(p.alto * 0.55)).setY(p.pe.y + 0.15);
+      this.efeitos.brasas(onde, 0.35 * p.alto, '#cfc4b0', 30);
+      if (!this.movimentoReduzido) this.abalo = Math.max(this.abalo, Math.min(0.8, 0.25 * p.alto));
+      this.livres = undefined; // the lens may have more room now
+      this.aoCair?.(p.alto);
+    }
     this.cicatrizes ??= new Cicatrizes3D(this.scene, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
     if (state.phase === 'launch') this.cicatrizes.limpar();
     this.passarFinal(state);
@@ -1115,6 +1126,15 @@ export class Batalha3D extends Arena3D {
     if (this.solidas?.ativa) this.tomada = null; // a shot that was going on would stay over the duel
     const solta = this.solidas?.filmar(camera, this.olhar, q, state) ?? 0;
     const t = this.relogio;
+    // Over the dish, to the piece that falls (D-233): the two beys stay in front of it.
+    const cai = state.phase === 'battle' && !this.semTomadas && !this.movimentoReduzido && !state.duelo && (state.suprema?.etapa ?? 'desce') === 'desce' ? this.quedas?.caindo[0] : null;
+    if (cai) {
+      const w = suave(cai.t / 0.3) * suave((1.75 - cai.t) / 0.35);
+      const [onde, alvo] = this.lenteDaQueda(cai.p, cai.p.dir);
+      camera.position.lerp(onde, w);
+      this.olhar.lerp(alvo, w);
+      q.fov += (56 - q.fov) * w;
+    }
     const s = this.semTremor ? 0 : this.abalo ** 2 * 0.012 + 0.004 * this.humor.treme;
     camera.position.x += Math.sin(t * 91) * s;
     camera.position.y += Math.sin(t * 77) * s;
@@ -1164,6 +1184,14 @@ export class Batalha3D extends Arena3D {
     }
     camera.fov += (q.fov - camera.fov) * (1 - Math.exp(-(q.fov > camera.fov ? 12 : 3) * dt));
     camera.updateProjectionMatrix();
+  }
+
+  // Where the lens stands and looks to film a piece of the scenery falling to `dir` (D-233).
+  lenteDaQueda(p, dir) {
+    const centro = p.centro.clone().addScaledVector(dir, 0.35 * p.alto); // room for the fall
+    const az = Math.atan2(-centro.x, -centro.z);
+    const longe = this.livreAte(az, 2.1);
+    return [new Vector3(Math.sin(az) * longe, this.altura + 1.25, Math.cos(az) * longe), new Vector3(centro.x * 0.55, this.altura + 0.1 + 0.18 * p.alto, centro.z * 0.55)];
   }
 
   // How far the lens can go from the middle in this direction before it enters a rock or a tower (O-81). One ray for each slice, kept.
