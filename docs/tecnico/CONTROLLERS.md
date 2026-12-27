@@ -121,6 +121,7 @@ Quem aponta mais ou menos para a outra bey recebe uma correção de até 14 grau
 - **Light bar e touchpad** não são acessíveis pela Gamepad API (exigiriam WebHID); fora do escopo por enquanto.
 - **Steam aberto** pode capturar o DualShock 4 (Steam Input) e alterar o que o navegador recebe; feche-o se o controle se comportar de forma estranha.
 - **Ordem dos jogadores:** o `index` do gamepad depende da ordem de conexão. Identifique cada jogador pela configuração salva, e peça "pressione ✕ para entrar" se houver dúvida.
+- **USB que cai sozinho (27/12/2026):** o DualShock 4 é reconhecido e some 2 a 4 segundos depois, em laço. No Linux, `journalctl -k | grep usb` mostra `disabled by hub (EMI?)`: a queda é na ligação física (cabo, porta ou conector), antes de chegar ao jogo. Troque o cabo e a porta, ou use o Bluetooth.
 - **Conexão:** funciona via USB e Bluetooth. Ao reconectar, o índice pode mudar; trate `gamepaddisconnected` pausando a partida. Vale também no servidor de desenvolvimento, onde só a perda de foco deixou de pausar (D-158); o `testar:controles` cobre isso.
 
 ## Como testar
