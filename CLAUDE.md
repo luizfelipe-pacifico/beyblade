@@ -67,6 +67,8 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - `npm run art:feras-bit [-- <chip>]`: melhora a arte original dos bit chips, só no PC do usuário (D-092)
 - `npm run art:3d`: otimiza os `.glb` de `assets/3d/` (Blender/MPFB) para `public/3d/`, dentro do orçamento de GPU integrada (D-057, D-058; `docs/arte/ART.md`)
 - `npm run equipe`: mostra as sessões do Claude ativas nesta pasta, o pedido e os arquivos de cada uma (D-090)
+- `npm run empacotar [-- --pasta | --so-instalador]`: gera `dist/BeybladeArena-Setup.exe` a partir do último commit (D-266); no Linux precisa do Wine
+- `npm run db:sqlite`: schema e client do SQLite do jogo instalado, a partir do principal (`docs/tecnico/DATABASE.md`)
 - `npm test`: roda todos os testes (`node --test`, arquivos `tests/*.test.js`)
 - `npm run db:up` / `db:down`: sobe/para o PostgreSQL no Docker (precisa do Docker Desktop e do `.env`, copiado de `.env.example`)
 - `npm run db:migrate -- --name <nome>`: nova migração (dev); `npm run db:deploy`: aplica migrações pendentes; `npm run db:studio`: Prisma Studio
@@ -75,7 +77,8 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 ## Estrutura
 
 - `server.js`: rotas da API, handler de erro e inicialização na porta 5000
-- `src/db.js`: Prisma Client e as queries
+- `src/db.js`: as queries; escolhe `db-postgres.js` (desenvolvimento) ou `db-sqlite.js` (jogo instalado), com migrações em `prisma/sqlite/` (D-266)
+- `src/game/aula.js` e `aula.jsx`: "Aprender a jogar" (D-267); `electron-builder.json` e `scripts/empacotar.js`: o instalador
 - `prisma/schema.prisma` + `prisma/migrations/`: schema e migrações versionadas; `prisma7.config.ts`: configuração do Prisma
 - `docker-compose.yml`: PostgreSQL; `.env` (fora do git) com credenciais e `DATABASE_URL`
 - `src/validate.js`: validação de tudo que chega pela API (`parse*` retorna `{ value }` ou `{ error }`)

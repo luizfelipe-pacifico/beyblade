@@ -157,7 +157,7 @@ Tudo que o MVP terá, mesmo sem polimento.
 - 🔄 IA da CPU que raciocina, com nível e CPU × CPU por comando (D-051); falta o perfil de cada personagem
 - ⬜ Histórico e ranking (jogadores, beys, tipos de finalização)
 - ✅ Ritmo da luta, ajuda no controle, duelo explicado e dicas do aparelho em uso (D-265)
-- ⬜ Tutorial jogável de 60 a 90 s: uma mecânica por vez (sugerido na D-265)
+- ✅ Tutorial jogável (D-267): "Aprender a jogar", seis lições
 - ⬜ Configurações: volume, presets de qualidade gráfica (Alta/Média/Baixa/Automático), tela cheia
 - ⬜ Pausa, desconexão de controle no meio da partida e reconexão (com opção de continuar pelo teclado)
 - ⬜ Valores da física calibrados com a ROM do GBA (D-007, [`REVERSE_ENGINEERING.md`](../referencias/REVERSE_ENGINEERING.md))
@@ -171,7 +171,7 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ✅ CI no GitHub Actions: testes em Linux e Windows, builds do jogo e da landing, auditoria ([`CI.md`](CI.md))
 - ⬜ Balanceamento: matriz de vitórias entre beys (simulações automáticas usando o determinismo), ajustes só nos dados
 - ⬜ Performance: 60 FPS estáveis em 1080p numa **GPU integrada**, medidos e documentados ([`ARCHITECTURE.md`](../tecnico/ARCHITECTURE.md#8-renderização-e-performance-em-notebook-sem-placa-de-vídeo))
-- ⬜ Empacotamento `.exe` (Electron + Next standalone) com banco SQLite em `userData` (D-014) e migrações aplicadas na primeira execução
+- ✅ Empacotamento `.exe` (D-266): instalador NSIS, SQLite em `userData` e migrações ao abrir. ⬜ Publicar a primeira versão
 - ⬜ Checklist de segurança do Electron completo
 - ⬜ Sessões de teste com jogadores; bugs registrados e corrigidos com teste de regressão
 - 🔄 Acessibilidade: `prefers-reduced-motion` já respeitado na seleção, entrada e lançamento; faltam contraste e P1/P2 sem depender só da cor

@@ -2,7 +2,7 @@
 
 Jogo de luta de Beyblade para PC, feito por fã, em português. Escolha o blader, escolha a beyblade, lance e lute contra um amigo no mesmo computador, com dois controles de PS4 (DualShock 4) ou pelo teclado.
 
-> **Status:** em desenvolvimento (marco M0, fundação técnica). Ainda não há versão jogável. Veja o [roadmap](docs/projeto/ROADMAP.md).
+> **Status:** jogável, rumo ao Beta (marco M4). O instalador ainda não foi publicado. Veja o [roadmap](docs/projeto/ROADMAP.md).
 
 ## Baixar
 

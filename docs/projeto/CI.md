@@ -28,11 +28,16 @@ Toda segunda abre PRs de atualização para o jogo (`/`), a landing (`/site`) e 
 
 Checklist do `CLAUDE.md`/`BEST_PRACTICES.md`: testes, teste real no jogo, regressão, docs, nada de ROM/`.env`/banco no commit, commits em inglês.
 
+## Instalador (`instalador.yml`, D-266)
+
+Roda à mão (Actions → Instalador → Run workflow) ou com uma tag `v*`, em `windows-latest`: `npm run empacotar`, instala em silêncio, abre o jogo, grava uma partida e confere o banco na pasta do usuário. O instalador fica 7 dias como artefato.
+
+**Publicar uma versão:** suba a tag (`git tag v1.0.0 && git push origin v1.0.0`), espere o workflow, revise o rascunho em Releases e clique em *Publish release*. Depois refaça o deploy da landing, para o botão passar a baixar (D-268).
+
 ## Próximos processos (quando o projeto chegar lá)
 
 | Processo | Quando | Como |
 | --- | --- | --- |
-| **Release do `.exe`** | Empacotamento do Electron pronto (M4) | Workflow em `windows-latest` disparado por tag `v*`: build do Next `standalone`, empacotar com electron-builder e anexar `BeybladeArena-Setup.exe` ao GitHub Release (o link da landing já aponta para `releases/latest/download/BeybladeArena-Setup.exe`, D-016). |
 | **Teste de interface** | Telas estáveis | Playwright abrindo `/personagens` e `/batalha` no Chromium, com teclado simulado e screenshot como artefato. |
 | **Matriz de balanceamento** | Física do M3/M4 | Job agendado que roda simulações determinísticas entre todas as beys e publica a tabela de vitórias como artefato (alvo do triângulo em `BEY_BEHAVIOR.md`). |
 | **Lint** | Quando o projeto adotar ESLint/Prettier | Job `lint` antes dos testes. |

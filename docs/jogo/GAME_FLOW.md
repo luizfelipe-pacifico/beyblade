@@ -51,7 +51,7 @@ Todas as listas são o mesmo componente, `menu-lista.jsx`: ↑ ↓ andam e dão 
 | Tela | Itens, na ordem |
 | --- | --- |
 | Título | "Aperte qualquer botão" (tecla, clique ou controle); aparece uma vez por sessão. Toca só o instrumental próprio; com um minuto sem ninguém mexer, passa o vídeo da abertura, e qualquer botão volta para o título sem escolher nada (D-247) |
-| Menu principal | 1 vs 1, 1 vs CPU, Arcade, Treino, Biblioteca (D-249), Configurações e, no `.exe`, Sair do jogo |
+| Menu principal | 1 vs 1, 1 vs CPU, Arcade, Aprender a jogar (`/batalha?modo=treino&aula=1`, D-267), Treino, Biblioteca (D-249, só com as músicas instaladas), Configurações e, no `.exe`, Sair do jogo |
 | Biblioteca (`/biblioteca`, D-249) | as músicas do anime em vídeo, com a história de cada uma; o que não tem fonte é dito na tela |
 | Pausa (`pausa.jsx`) | Continuar, Lista de golpes, Configurações, Reiniciar a partida (não no Arcade), Trocar personagens (com confirmação) |
 | Lista de golpes (`lista-golpes.jsx`) | uma aba por bey (← →): golpes especiais, combos e comandos básicos; ✕ fixa o comando na luta |

@@ -34,6 +34,12 @@ Seguindo o [guia oficial de segurança do Electron](https://www.electronjs.org/d
 - [ ] Manter o Electron atualizado (correções de segurança do Chromium chegam por ele).
 - [ ] Desativar DevTools no build de produção.
 
+### Jogo instalado (D-266)
+
+- O servidor roda em `utilityProcess`, só em `127.0.0.1:5000`. Porta ocupada: o jogo avisa e fecha, sem procurar outra.
+- O instalador sai de uma cópia limpa do git: `.env`, músicas, vídeos, imagens do anime e ROM não entram, e o caminho da pasta de quem empacotou é apagado do build.
+- Sem assinatura digital. O SHA-256 acompanha cada versão.
+
 ## API
 
 - **Allowlist em `src/validate.js`** para todo `body`, `params` e `query`; o que não é conhecido é descartado. Cada `parse*` devolve `{ value }` limpo ou `{ error }`.
@@ -72,6 +78,8 @@ Seguindo o [guia oficial de segurança do Electron](https://www.electronjs.org/d
 | `express` | API atual; **sai** quando as rotas forem para o Next (D-013) |
 | `tailwindcss`, `@tailwindcss/postcss`, `tw-animate-css` | Estilos do jogo com os tokens do design system (D-018, D-022) |
 | `shadcn`, `radix-ui`, `class-variance-authority`, `cn`, `lucide-react` | Componentes de interface acessíveis do shadcn/ui (D-022); `cn` é do próprio mantenedor do shadcn |
+| `@prisma/adapter-libsql` | SQLite do jogo instalado (D-014, D-266). Do próprio Prisma, com binário pronto: não é compilado na máquina de quem instala |
+| `electron-builder` (dev) | Gera o instalador NSIS (D-266). Só roda ao empacotar e não vai no jogo |
 | `three` | Motor do render 3D (D-006, D-058): `GLTFLoader` e `MeshoptDecoder` para os `.glb` dos personagens. MIT, sem dependências |
 | `@pixiv/three-vrm` | Carrega modelos VRM (VRoid) no Three.js, se o VRoid for o substituto do Ready Player Me (D-057, D-058). MIT, da pixiv |
 | `@babylonjs/core`, `@babylonjs/loaders`, `playcanvas` (dev) | Motores 3D instalados a pedido do usuário para comparação. **Nenhum código os usa**: o render do jogo é o `three`, e nenhum deles modela personagem. Ficam em `devDependencies`, fora do `.exe`. Apache-2.0 e MIT |

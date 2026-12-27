@@ -15,6 +15,32 @@ Formato:
 
 ---
 
+## D-268: landing mostra o jogo de verdade
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário: "ajustar a LP"). Complementa a D-016
+- Contexto: a página dizia que não havia versão jogável, mostrava comandos que mudaram, ilustrações do "fluxo planejado" e um botão que levava a um erro do GitHub.
+- Decisão: textos, comandos, atributos, modos e estágio seguem o jogo atual; as quatro etapas da partida usam capturas do jogo **instalado**, com arte própria. O botão pergunta ao GitHub **no build** se há instalador publicado: com ele, baixa; sem ele, leva à página de versões. O navegador do visitante continua sem pedir nada a terceiros.
+- Consequências: `site/app/release.js` e `site/public/images/jogo/`. Publicou uma versão: refaça o deploy da landing (ou o próximo push na `main`).
+
+## D-267: "Aprender a jogar", seis lições no menu
+- Data: 2026-12-27
+- Status: Aceita (sugerido na D-265; o usuário mandou concluir)
+- Contexto: "não muito intuitivo para o jogador". Dica escrita não ensina o momento de defender e esquivar.
+- Decisão: uma jogada por vez (andar, toque, segurar, defender, esquivar, fera bit), contra o boneco do treino. Só passa quem fez; ninguém perde, cansa ou fica manjado. Quem solta o direcional para ler sossega perto do centro, e o ataque da rival é guiado até a bey, para o erro ser só do momento.
+- Consequências: `src/game/aula.js` (puro, com teste que joga as seis lições em 8 sementes) e `aula.jsx`. Defeito do treino corrigido junto: o boneco que repete um ataque caía na regra do golpe manjado e parava no meio do caminho.
+
+## D-266: instalador do Windows sai de uma cópia limpa do git
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário: "empacotar"). Executa a D-014 e a D-016
+- Contexto: no PC do usuário há músicas, vídeos e imagens do anime e dados de ROM fora do git. Empacotar a pasta de trabalho os distribuiria.
+- Decisão:
+  - `npm run empacotar` monta o jogo a partir do **último commit**, num worktree limpo, e gera `dist/BeybladeArena-Setup.exe` (electron-builder, NSIS, por usuário, sem senha de administrador). O caminho da pasta de quem empacota é apagado do build.
+  - O Electron instalado sobe o `server.js` num processo à parte (`utilityProcess`), com SQLite em `userData/beyblade.db`. Schema do SQLite gerado do principal; migrações próprias aplicadas ao abrir, com cópia do arquivo antes.
+  - Driver: `@prisma/adapter-libsql`, que traz o binário pronto (N-API) e não precisa ser recompilado para o Electron.
+  - `asar` desligado: o Next lê muitos arquivos por caminho. Sem assinatura digital: o SmartScreen avisa.
+  - O workflow `instalador.yml` gera, instala, abre o jogo e grava uma partida num Windows do GitHub. Uma tag `v*` deixa a versão em **rascunho**; publicar é sempre do usuário.
+- Consequências: sem o material do anime, o jogo instalado usa retratos, trilha e modelos próprios; a Biblioteca some do menu e o golpe principal mostra a arte da fera no lugar do vídeo.
+
 ## D-265: jogo mais fácil de controlar e de entender
 - Data: 2026-12-27
 - Status: Aceita (pedido do usuário depois de jogar com o DualShock 4: "achei o jogo rápido e difícil de controlar e não muito intuitivo", "a luta das feras, o que deve escolher? foi rápido demais", "aparece G, o que é G no controle?", "segurar X devia fazer a bey atacar"). Substitui o tempo de escolha da D-204 e da D-223

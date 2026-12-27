@@ -134,7 +134,9 @@ Pela D-014, o PostgreSQL no Docker é só para desenvolvimento e testes em `loca
 
 - O `provider` do schema do Prisma é fixo, então cada banco tem o seu schema, as suas migrações e o seu client gerado.
 - `src/db.js` usa só o que os dois bancos suportam: nada de tipos ou SQL exclusivos do PostgreSQL.
-- Pendente (registrar aqui quando decidido): adapter SQLite do Prisma 7, compilação do driver nativo para o Electron e como as migrações são aplicadas na primeira execução do `.exe`.
+- **Como funciona** (D-266): `src/db.js` abre `db-sqlite.js` quando `BEYBLADE_SQLITE` traz o caminho do arquivo (posto por `electron/main.js`); sem ele, `db-postgres.js`. O driver é o `@prisma/adapter-libsql`.
+- **Schema:** `npm run db:sqlite` gera `prisma/sqlite/schema.prisma` a partir do principal e o client em `src/generated/prisma-sqlite`. Um teste falha se os dois se separarem.
+- **Migrações:** arquivos `.sql` numerados em `prisma/sqlite/migracoes/`, aplicados ao abrir o jogo (`migrar`, com `PRAGMA user_version`). Cada um entra inteiro ou não entra, e um banco com dados é copiado antes (`beyblade.db.antes-da-N`). Mudou o schema? Crie a migração do PostgreSQL, rode `npm run db:sqlite` e escreva a do SQLite, com os `CHECK`. Nunca edite uma já publicada.
 
 ## Fontes
 
