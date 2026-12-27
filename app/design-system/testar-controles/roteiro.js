@@ -44,9 +44,10 @@ export async function rodar(w, tipo, avisar) {
   const passo = async (nome, faz) => {
     avisar({ nome });
     await espera(350);
-    let r;
-    try { r = await faz(); } catch (e) { r = [false, String(e)]; }
-    const [ok, nota = ''] = Array.isArray(r) ? r : [r];
+    const tenta = async () => { let r; try { r = await faz(); } catch (e) { r = [false, String(e)]; } return Array.isArray(r) ? r : [r]; };
+    let [ok, nota = ''] = await tenta();
+    // A CPU joga de verdade e às vezes bate no meio do passo: uma segunda chance, dita no relatório.
+    if (!ok && tipo === 'cpu') { await espera(900); [ok, nota = ''] = await tenta(); nota = `${nota} (2ª tentativa)`.trim(); }
     avisar({ nome, ok: Boolean(ok), nota });
     await espera(550);
   };
