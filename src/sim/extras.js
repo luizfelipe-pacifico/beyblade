@@ -1,0 +1,92 @@
+// O que alguns estádios têm para usar (D-259), no espírito dos estádios de trilho e de redemoinho: servem para atacar e para escapar,
+// e valem para as duas. Regras do lugar em src/content/cenarios.js (trilhos, ciclones); desenho em src/render/extras-3d.js. Determinístico.
+//
+// Trilho: um arco perto da parede. Quem chega nele correndo, no sentido do arco, engata e acelera; sai no fim lançada para dentro,
+// ou antes, apontando para o centro: escolher a hora de sair é a jogada. Pancada ou guarda soltam.
+// Redemoinho: quem passa por cima é jogada para onde o direcional aponta, leve por um instante. Depois ele descansa, para as duas.
+import { ARENA_RADIUS as R, DT, PHYSICS as P } from './constants.js';
+import { noChao } from './eixo.js';
+import { erguer } from './firmeza.js';
+
+export const TRILHO = {
+  larga: 0.06, entra: 0.34, // meia largura (× R) e velocidade para engatar (× a máxima)
+  puxa: 1.5, teto: 1.28, // quanto ganha por segundo e até onde (× a máxima)
+  minimo: 0.18, sai: 0.55, // s antes de poder sair; quanto precisa apontar para o centro
+  dentro: 0.62, // na saída, quanto da velocidade vira para o centro
+  forca: 1.18, dura: 0.9, folego: 0.05, espera: 5, // quanto a pancada vale depois de sair, por quantos s, o que custa de fôlego e s até engatar de novo
+};
+export const CICLONE = { joga: 1.12, sobe: 260, leve: 0.6, dura: 0.7, descansa: 7 };
+
+const volta = (a) => ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+/** O ângulo está no arco? */
+export const noArco = (T, a) => volta(a - T.de) <= volta(T.ate - T.de);
+
+export const extrasNovos = (regras) => ({ ciclones: (regras.ciclones ?? []).map((c) => ({ ...c, falta: 0 })), trilhos: regras.trilhos ?? [] });
+const livre = (b) => b.state === 'active' && noChao(b) && !b.castigo && !b.volta && b.invuln <= 0;
+
+function largar(state, b, lancada) {
+  const { T, lado } = b.trilho;
+  b.trilho = null;
+  b.trilhoEspera = TRILHO.espera;
+  if (!lancada) return;
+  const r = Math.hypot(b.x, b.y) || 1;
+  const [ux, uy] = [b.x / r, b.y / r];
+  const v = Math.max(Math.hypot(b.vx, b.vy), 0.6 * P.maxSpeed);
+  const [x, y] = [-uy * lado * (1 - TRILHO.dentro) - ux * TRILHO.dentro, ux * lado * (1 - TRILHO.dentro) - uy * TRILHO.dentro];
+  const n = Math.hypot(x, y);
+  [b.vx, b.vy] = [(x / n) * v, (y / n) * v];
+  b.effects.push({ t: TRILHO.dura, fx: 'trilho', dmgOut: TRILHO.forca });
+  state.events.push({ type: 'trilhoSai', slot: b.slot, x: b.x, y: b.y, r: T.r });
+}
+
+function andarNoTrilho(state, b, move) {
+  const { T, lado } = b.trilho;
+  const r = Math.hypot(b.x, b.y) || 1;
+  const a = Math.atan2(b.y, b.x);
+  b.trilho.t += DT;
+  if (!livre(b) || b.guard) return largar(state, b, false);
+  const praDentro = -(move.x * b.x + move.y * b.y) / r;
+  if (!noArco(T, a + lado * 0.03) || (b.trilho.t > TRILHO.minimo && praDentro > TRILHO.sai)) return largar(state, b, true);
+  const v = Math.min(TRILHO.teto, Math.hypot(b.vx, b.vy) / P.maxSpeed + TRILHO.puxa * DT) * P.maxSpeed;
+  const radial = (T.r * R - r) * 14; // o dente segura a bey na linha
+  b.vx = (-b.y / r) * lado * v + (b.x / r) * radial;
+  b.vy = (b.x / r) * lado * v + (b.y / r) * radial;
+}
+
+/** Depois dos choques: a pancada tira do trilho quem está nele. */
+export function soltarNoChoque(state) {
+  if (state.extras?.trilhos.length && state.events.some((e) => e.type === 'hit')) for (const b of state.beys) if (b.trilho) largar(state, b, false);
+}
+
+export function passoDosExtras(state, inputs) {
+  const E = state.extras;
+  if (!E?.ciclones.length && !E?.trilhos.length) return;
+  for (const c of E.ciclones) c.falta = Math.max(0, c.falta - DT);
+  for (const b of state.beys) {
+    b.trilhoEspera = Math.max(0, (b.trilhoEspera ?? 0) - DT);
+    const move = inputs[b.slot]?.move ?? { x: 0, y: 0 };
+    if (b.trilho) { andarNoTrilho(state, b, move); continue; }
+    if (!livre(b)) continue;
+    const r = Math.hypot(b.x, b.y) || 1;
+    const lateral = (b.x * b.vy - b.y * b.vx) / r;
+    if (!b.guard && !b.cansada && b.trilhoEspera <= 0 && Math.abs(lateral) > TRILHO.entra * P.maxSpeed && Math.abs(lateral) > 0.7 * Math.hypot(b.vx, b.vy)) {
+      const T = E.trilhos.find((t) => Math.abs(r - t.r * R) < TRILHO.larga * R && noArco(t, Math.atan2(b.y, b.x)));
+      if (T) {
+        b.trilho = { T, lado: Math.sign(lateral), t: 0 };
+        b.folego = Math.max(0, b.folego - TRILHO.folego);
+        state.events.push({ type: 'trilhoEntra', slot: b.slot, x: b.x, y: b.y });
+        continue;
+      }
+    }
+    const c = E.ciclones.find((q) => q.falta <= 0 && Math.hypot(b.x - q.x * R, b.y - q.y * R) < q.r * R);
+    if (!c || b.guard) continue; // de guarda, a bey se firma e ele não a leva
+    c.falta = CICLONE.descansa;
+    const m = Math.hypot(move.x, move.y);
+    const v0 = Math.hypot(b.vx, b.vy) || 1;
+    const [x, y] = m > 0.3 ? [move.x / m, move.y / m] : [b.vx / v0, b.vy / v0];
+    [b.vx, b.vy] = [x * CICLONE.joga * P.maxSpeed, y * CICLONE.joga * P.maxSpeed];
+    erguer(b, CICLONE.sobe);
+    b.effects.push({ t: CICLONE.dura, fx: 'ciclone', dmgIn: CICLONE.leve, knockIn: CICLONE.leve });
+    state.events.push({ type: 'ciclone', slot: b.slot, x: b.x, y: b.y });
+  }
+}

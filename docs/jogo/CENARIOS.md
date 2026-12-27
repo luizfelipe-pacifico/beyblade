@@ -22,7 +22,7 @@ Quando a fonte não confirma um detalhe, ele aparece como **não confirmado**.
 
 ## No jogo (D-039)
 
-Primeira leva, em `src/content/cenarios.js`: `piscina-publica`, `parque-lago-cachoeira`, `terraco-blade-sharks`, `bb-shop`, `becos-hong-kong`, `torres-da-china`, `lago-baikal`, `prato-de-gelo-final`, `praia-de-treino` e `estadio-bega`. As regras do jogo são parâmetros da simulação (`atrito`, `ringOut`, `saida`, `vento`, `giro`); regras que pedem objetos na arena (caixas, árvores, piso que racha, ondas) ficam para quando a simulação tiver obstáculos. Os demais lugares da tabela entram em levas seguintes.
+Primeira leva, em `src/content/cenarios.js`: `piscina-publica`, `parque-lago-cachoeira`, `terraco-blade-sharks`, `bb-shop`, `becos-hong-kong`, `torres-da-china`, `lago-baikal`, `prato-de-gelo-final`, `praia-de-treino` e `estadio-bega`. As regras do jogo são parâmetros da simulação (`atrito`, `ringOut`, `saida`, `vento`, `giro`, `trilhos`, `ciclones`); regras que pedem objetos na arena (caixas, árvores, piso que racha, ondas) ficam para quando a simulação tiver obstáculos. Os demais lugares da tabela entram em levas seguintes.
 
 ## Resumo
 
@@ -34,7 +34,7 @@ Primeira leva, em `src/content/cenarios.js`: `piscina-publica`, `parque-lago-cac
 | `bb-shop` | Prato da BB Shop | T1 ep. 3 | parede alta: sem ring-out, só por giro | sim |
 | `torneio-regional` | Torneio regional da BBA | T1 ep. 4 a 7 | battle royale: vários beys, o último a girar vence | sim |
 | `becos-hong-kong` | Becos de Hong Kong | T1 ep. 8 | prato pequeno; paredes de beco rebatem | sim |
-| `torres-da-china` | Topo das torres da China | T1 ep. 10 | ring-out vale o dobro (queda do alto) | sim |
+| `torres-da-china` | Topo das torres da China | T1 ep. 10 | ring-out com menos força; dois redemoinhos jogam a bey para onde se aponta (D-259) | sim |
 | `arena-que-desmorona` | Arena que desmorona (final asiática) | T1 ep. 15 | o piso racha e vira escombros com o tempo | sim |
 | `new-jersey-turnpike` | Prato New Jersey Turnpike | T1 ep. 25 | pistas que aceleram em linha reta | sim |
 | `diamante-de-beisebol` | Diamante de beisebol | T1 ep. 28 | bases dão impulso; a grama freia | sim |
@@ -52,7 +52,7 @@ Primeira leva, em `src/content/cenarios.js`: `piscina-publica`, `parque-lago-cac
 | `parque-abandonado` | Parque de diversões abandonado | V-Force ep. 37 e 38 | garrafas quebráveis e tábuas soltas | sim |
 | `piscina-publica` | Piscina pública | G-Rev ep. 3 | ring-out cai na água; boia flutuante (inventada) | parcial |
 | `estadio-ayers-rock` | Estádio Ayers Rock | G-Rev ep. 21 e 25 | rocha central: subir nela dá vantagem | sim |
-| `estadio-bega` | Estádio da BEGA | G-Rev ep. 36 | grades sobem: sem ring-out, só por giro | sim |
+| `estadio-bega` | Estádio da BEGA | G-Rev ep. 36 | grades sobem: sem ring-out, só por giro; dois trilhos aceleram e lançam para dentro (D-259) | sim |
 | `casa-do-tyson` | Casa e dojo do Tyson | G-Rev ep. 50 (dojo: T1 ep. 1 a 3) | tatame; espadas de kendo como obstáculos | parcial |
 
 ---

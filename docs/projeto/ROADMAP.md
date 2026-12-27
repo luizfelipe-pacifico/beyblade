@@ -105,7 +105,8 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ✅ Cada golpe castiga a rival como no anime: prende, enrola, queima, congela, arrasta (D-253). Falta o DualShock 4
 - ✅ Mecanismo próprio das 46 beys: ponta escolhida, troca no meio da luta, mola e ímã (D-254). Falta conferir em vídeo e com o DualShock 4
 - ✅ Fim do duelo das feras no céu, com defesa no mergulho e voz de cada fera (D-255)
-- ⬜ Arenas com trilho e ciclone, no espírito da Burst
+- ✅ Trilho no Estádio da BEGA e redemoinho nas torres da China (D-259)
+- ⬜ Lugares novos do anime em 3D, com extras próprios (Coliseu do Enrique, Ayers Rock)
 - ⬜ Mais estratégia: ler o adversário e virar o jogo
 - ✅ Anel do jogador visível em qualquer piso e dica da técnica da fera no painel (D-231)
 - ✅ Fera quase sólida e maior no próprio golpe principal (D-230)

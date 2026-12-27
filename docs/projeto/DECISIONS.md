@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-259: estádios com trilho e redemoinho
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário)
+- Contexto: "arenas especiais da Burst, com trilhos e ciclones que aceleram; lugares com extras que dão para usar, por exemplo para escapar". Pesquisa: na linha Slingshock (Burst Turbo) os trilhos externos relançam a bey; no Beyblade X a engrenagem da ponta engata no trilho e dispara.
+- Decisão: no Estádio da BEGA, dois arcos perto da parede. Quem chega correndo engata, acelera até 28% acima do teto e sai no fim, ou antes, apontando para o centro, com a pancada 18% mais forte por 0,9 s; guarda e pancada soltam. Nas torres da China, dois redemoinhos jogam a bey para onde o direcional aponta e a deixam leve por 0,7 s, para fugir ou para atacar; depois descansam 7 s, para as duas. São iguais dos dois lados: vale quem usa na hora certa.
+- Consequências: regra em `src/sim/extras.js`, lugares em `src/content/cenarios.js` (`trilhos`, `ciclones`), desenho em `src/render/extras-3d.js`, testes em `tests/extras.test.js`.
+
 ## D-258: vídeos das feras com lugar de verdade e dragão que cai do céu
 - Data: 2026-12-27
 - Status: Aceita (pedido do usuário). Muda a chegada dos dragões da D-243

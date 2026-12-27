@@ -62,6 +62,7 @@ import {
   SUBSTEPS,
 } from './constants.js';
 import { passoDosResiduos } from './residuo.js';
+import { extrasNovos, passoDosExtras, soltarNoChoque } from './extras.js';
 import { empurraoNaAncora, erguer } from './firmeza.js';
 import { aFavor, forcaDoPadrao, padraoNovo, seguirPadrao } from './padrao.js';
 import { danoDoEmbalo, embaloNovo, excesso, gastarEmbalo, seguirTracado, velocidadeDoEmbalo } from './embalo.js';
@@ -235,6 +236,7 @@ function startRound(state) {
   state.countdown = null;
   Object.assign(state, { fusao: null, fusaoEspera: 0, enormes: 0, calma: 0, tocando: 0, nevoa: [], pecas: [], elo: null, ambiente: null, misturas: [], misturaEspera: 0 });
   Object.assign(state, { fase: 0, faseEspera: 0, zona: null, zonaEspera: ZONA.primeira, zonas: 0, zonaVale: 0, duelo: null, dueloEspera: 0, suprema: null, suspiro: null, suspirou: false, silencio: 0, fundiuEm: 0 });
+  state.extras = extrasNovos(state.regras);
   state.disputa = null;
   state.disputaEspera = 8; // a rodada precisa esquentar antes da primeira disputa (D-154)
   state.phase = 'launch';
@@ -289,7 +291,9 @@ export function stepMatch(state, inputs = [NEUTRAL_INPUT, NEUTRAL_INPUT]) {
       passoDoAmbiente(state); // a arena de quem soltou o golpe principal (D-198)
       passoDasReacoes(state); // os dois poderes se encontram (D-157)
       passoDosCastigos(state, inputs); // o que o golpe faz com quem ele pegou (D-253)
+      passoDosExtras(state, inputs); // trilho e redemoinho do estádio (D-259)
       simulate(state, inputs, true);
+      soltarNoChoque(state);
       passoDosResiduos(state); // o que a batida deixou em cada bey: fogo, água, gelo (D-256)
       passoDaSuprema(state, inputs); // a fera de corpo inteiro (D-205); depois dos choques, para ver os golpes deste tick
       passoDaZona(state); // o círculo que vale o dobro, antes das feras (D-209)

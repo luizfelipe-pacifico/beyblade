@@ -460,6 +460,14 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           input.rumble(e.slot, 0.7, 0.7, 250);
           mostrar('Engine Gear!', `${elenco[e.slot].bey} inverte o sentido`, 1100);
           break;
+        case 'trilhoEntra': // trilho e redemoinho do estádio (D-259)
+          input.rumble(e.slot, 0.2, 0.6, 140);
+          break;
+        case 'trilhoSai':
+        case 'ciclone':
+          sons.play('mergulho', 0.35);
+          input.rumble(e.slot, 0.6, 0.4, 180);
+          break;
         case 'zonaAvisa':
           break;
         case 'zonaAcende':

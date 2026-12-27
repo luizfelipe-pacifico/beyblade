@@ -20,6 +20,7 @@ import { EfeitosDaBatalha } from './batalha-efeitos.js';
 import { FeraViva } from './fera-viva.js';
 import { FerasSolidas } from './feras-solidas.js';
 import { CeuDoDuelo } from './ceu-do-duelo.js';
+import { Extras3D } from './extras-3d.js';
 import { Residuos3D } from './residuos-3d.js';
 import { Golpes3D } from './golpes-3d.js';
 import { Poderes3D } from './poderes-3d.js';
@@ -419,6 +420,15 @@ export class Batalha3D extends Arena3D {
       case 'disputa':
         this.efeitos.impacto(no, 1.1, '#ffffff');
         return this.tomar('disputa', { x: e.x, y: e.y });
+      case 'trilhoEntra': // the parts of the stadium (D-259)
+        this.efeitos.brasas(this.lugar(e.x, e.y), 0.05, '#ffd9a0', 14);
+        return undefined;
+      case 'trilhoSai':
+      case 'ciclone':
+        this.efeitos.onda(this.lugar(e.x, e.y), '#cfeeff');
+        this.efeitos.brasas(this.lugar(e.x, e.y), 0.06, '#e6f6ff', 16);
+        if (!this.movimentoReduzido) this.abalo = Math.max(this.abalo, 0.3);
+        return undefined;
       case 'zonaTomada':
         this.zona?.tomada(e.slot);
         this.efeitos.impacto(this.lugar(e.x, e.y), 1, '#ffd83a');
@@ -763,6 +773,8 @@ export class Batalha3D extends Arena3D {
     this.golpes.mover(state, this.pes.map((p) => p.pos), state.beys.map((b) => (b.alto ?? 0) * MM), dt, this.camera);
     this.poderes.mover(state, this.pes.map((p) => p.pos), state.beys.map((b) => (b.alto ?? 0) * MM), dt);
     this.reacoes.mover(state, this.camera, dt);
+    this.extras ??= new Extras3D(this.scene, state.extras, (x, z) => this.altura + alturaDoPiso(Math.min(FORMA_ARENA.raio, Math.hypot(x, z))));
+    this.extras.mover(state, dt);
     this.residuos.mover(state, this.pes.map((p) => p.centro ?? p.pos), this.relogio, this.movimentoReduzido ? dt * 0.5 : dt);
     this.mistura.mover(state, this.arsenal.elementos ?? [this.desDe(0), this.desDe(1)], dt, this.ladoDoP1());
     this.arsenal.palco = this.palco;
@@ -1379,6 +1391,7 @@ export class Batalha3D extends Arena3D {
     this.mistura?.dispose();
     this.solidas?.dispose();
     this.residuos?.dispose();
+    this.extras?.dispose();
     this.porCima?.dispose();
     this.soltarEntradas();
     super.dispose();

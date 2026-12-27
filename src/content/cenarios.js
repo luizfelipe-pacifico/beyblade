@@ -9,6 +9,8 @@
 //   vento     aceleração lateral constante em mm/s², { x, y }
 //   corre     multiplica a velocidade: no gelo a bey escorrega e corre mais, na areia menos (D-157)
 //   giro      multiplica a perda de giro (frio > 1)
+//   trilhos   arcos que aceleram a bey: { r (× raio), de, ate (rad) } (D-259)
+//   ciclones  redemoinhos que jogam a bey: { x, y, r } (× raio)
 // tema (lido pelo render): cenário em volta do prato e cores da tigela.
 
 export const ROM_STADIUMS = 6;
@@ -59,8 +61,8 @@ export const CENARIOS = [
     slug: 'torres-da-china',
     nome: 'Topo das torres da China',
     origem: 'Temporada 1, ep. 10',
-    regras: { saida: 0.7 },
-    regra: 'No alto das torres: ring out acontece com menos força.',
+    regras: { saida: 0.7, ciclones: [{ x: 0.42, y: -0.42, r: 0.11 }, { x: -0.42, y: 0.42, r: 0.11 }] },
+    regra: 'Redemoinhos jogam a bey para onde você aponta. Ring out acontece com menos força.',
     tema: { cenario: 'telhado', tigela: ['#ffe1b0', '#d9473a', '#7d1a18'] },
   },
   {
@@ -91,8 +93,8 @@ export const CENARIOS = [
     slug: 'estadio-bega',
     nome: 'Estádio da BEGA',
     origem: 'G-Revolution, ep. 36',
-    regras: { ringOut: false },
-    regra: 'Grades: sem ring out, só vence por giro.',
+    regras: { ringOut: false, trilhos: [{ r: 0.74, de: -0.85, ate: 0.85 }, { r: 0.74, de: Math.PI - 0.85, ate: Math.PI + 0.85 }] },
+    regra: 'Trilhos: entre correndo, saia apontando para o centro. Grades: sem ring out.',
     tema: { cenario: 'bega', paredeAlta: true, grade: true, tigela: ['#c9b8ff', '#6a4fd1', '#2a1a6e'] },
   },
   {
