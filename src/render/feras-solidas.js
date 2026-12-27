@@ -7,6 +7,7 @@ import { DUELO } from '../sim/duelo.js';
 import { SUPREMA } from '../sim/suprema.js';
 import { encenar, lugarNaCena } from './coreografia.js';
 import { GOLPES_DA_FERA, poseDoGolpe } from './golpe-da-fera.js';
+import { DEITADAS } from './voo-do-dragao.js';
 
 const NO_DUELO = 0.84; // m: how tall each one is in the duel
 const SUPREMO = 1.05; // m: and in the supreme mode
@@ -99,7 +100,7 @@ export class FerasSolidas {
     const tipo = eu?.golpe > 0 && eu.golpe < 1 ? lista[(e.vez ?? 0) % lista.length] : null;
     const pose = poseDoGolpe(tipo ?? 'soco', tipo ? eu.golpe : 0);
     const entra = d.etapa === 'entra' ? 1 - suave(d.t / DUELO.entra) : 0;
-    const corpoDe = (f) => Math.max(AFASTA, Math.min(0.72, 0.16 + ((f?.focinho ?? 0) * NO_DUELO) / (f?.porte ?? altura))); // the muzzles meet, and do not cross
+    const corpoDe = (f) => (DEITADAS.has(f?.fera) ? 0.2 : 0) + Math.max(AFASTA, Math.min(0.72, 0.16 + ((f?.focinho ?? 0) * NO_DUELO) / (f?.porte ?? altura))); // the muzzles meet, and do not cross
     const onde = (j, f, g) => lugarNaCena(cena, j, [corpoDe(f) + 0.35 * entra, corpoDe(g) + 0.35 * entra], this.eixo).map((v, n) => v + (n ? this.meio.z : this.meio.x));
     const [x, z] = onde(i, e.f, this.donos?.[1 - i]);
     const [ox, oz] = onde(1 - i, this.donos?.[1 - i], e.f);
@@ -115,7 +116,7 @@ export class FerasSolidas {
     e.arcoAntes = eu?.arco ?? 0;
     e.anda = (e.anda ?? 0) + (Math.max(entra > 0.05 ? 0.8 : 0, corre, 0.7 * (eu?.treme ?? 0)) - (e.anda ?? 0)) * (1 - Math.exp(-14 * dt));
     e.fase = (e.fase ?? 0) + dt * (4 + 8 * e.anda);
-    return { rugido: d.etapa === 'entra' ? suave(d.t / 0.3) : Math.max(0, 0.7 * pose.avanca, 0.8 * (eu?.treme ?? 0)), golpe: tipo, k: tipo ? eu.golpe : 0, mao: e.vez % 2 ? 1 : -1, voa: pose.abre, guarda: e.guarda, apanha: e.apanha, corre: e.anda * 0.6, passo: e.anda, fase: e.fase, olha: 0 };
+    return { deita: 0.55, rugido: d.etapa === 'entra' ? suave(d.t / 0.3) : Math.max(0, 0.7 * pose.avanca, 0.8 * (eu?.treme ?? 0)), golpe: tipo, k: tipo ? eu.golpe : 0, mao: e.vez % 2 ? 1 : -1, voa: pose.abre, guarda: e.guarda, apanha: e.apanha, corre: e.anda * 0.6, passo: e.anda, fase: e.fase, olha: 0 };
   }
 
   naSuprema(S, e, dt) {

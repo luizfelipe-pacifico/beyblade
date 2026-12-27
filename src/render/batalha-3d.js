@@ -1,7 +1,7 @@
 // The battle in 3D (D-135): the arena and the bladers of src/render/arena-3d.js, the real beys moved by the simulation, the
 // camera of src/game/camera-batalha.js and the bit beasts as spirits (D-136). It has no loop: the screen calls draw() each frame
 // with the same data of the 2D renderer, and the simulation knows nothing about it.
-import { ShaderMaterial, BackSide, SphereGeometry, AdditiveBlending, CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, Quaternion, Raycaster, SRGBColorSpace, Sprite, SpriteMaterial, TextureLoader, TorusGeometry, Vector3 } from 'three';
+import { ShaderMaterial, BackSide, SphereGeometry, AdditiveBlending, CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, Quaternion, Raycaster, SRGBColorSpace, Sprite, SpriteMaterial, TextureLoader, TorusGeometry, Vector3 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { alturaDoPiso, cenario3d, FORMA_ARENA, inclinacaoDoPiso, MM } from '../content/arenas-3d.js';
@@ -33,6 +33,7 @@ import { CenarioQueCai } from './cenario-que-cai.js';
 import { fusaoAVista } from '../sim/reacoes.js';
 import { decisiva, VIRADA } from '../sim/virada.js';
 import { Reacoes3D, VISUAL } from './reacoes-3d.js';
+import { BeysPorCima, JANELA, lenteDaJanela, passarJanela, tamanhoDaBey } from './beys-por-cima.js';
 import { passarMania, semMania } from './gesto-da-fera.js';
 import { DURA, GOLPES_DA_FERA, poseDoGolpe } from './golpe-da-fera.js';
 import { PODERES } from '../content/poderes.js';
@@ -58,6 +59,8 @@ export class Batalha3D extends Arena3D {
     this.controles.enabled = false;
     this.personagens = personagens;
     this.cam = criarCamera({ perseguir });
+    this.porCima = new BeysPorCima(this.scene);
+    this.janela = 0;
     this.palco = 0;
     this.diretor = criarDiretor();
     this.pes = personagens.map(() => ({ pos: new Vector3(), normal: new Vector3(0, 1, 0), queda: 0, fora: 0, investe: 0, inclina: new Quaternion() }));
@@ -95,6 +98,7 @@ export class Batalha3D extends Arena3D {
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     const [indice, chips] = await Promise.all([json('/3d/beys/index.json'), json(INDICE_CHIPS)]);
     this.corpos = await Promise.all(this.personagens.map((p) => this.montarBey(loader, p, indice?.beys ?? [], chips)));
+    this.porCima.vestir(this.corpos);
   }
 
   // Match of three beys (D-163): other beys on the same stage, without loading the place again.
@@ -784,7 +788,47 @@ export class Batalha3D extends Arena3D {
     this.efeitos.avancar(this.relogio, dt);
     for (const [mapa, [x, y]] of this.correntes) { mapa.offset.x = (mapa.offset.x + x * dt) % 1; mapa.offset.y = (mapa.offset.y - y * dt) % 1; }
     if (!this.filmarFim(state)) this.filmarLuta(state, dt, falta);
+    this.mostrarBeys(state, dt);
     renderer.render(this.scene, camera);
+    if (this.janela > 0.02) this.abrirJanela();
+  }
+
+  // Never lost under the beasts and the powers (D-244): over everything, with the ring of the player, larger from far and in a window of
+  // its own while the picture belongs to the beasts.
+  mostrarBeys(state, dt) {
+    const luta = state.phase === 'battle';
+    const cheio = luta && (this.feras.some((f) => f?.nasce > 0) || state.ambiente || state.fusao || state.beys.some((b) => b.poder || b.golpe));
+    const naCarne = (this.solidas?.duelo ?? 0) > 0.2; // in the duel the two in the flesh stand over the beys, which wait
+    this.porCima.ligar(Boolean(cheio) && !naCarne);
+    this.aroDasBeys = (this.aroDasBeys ?? 0) + (Number(Boolean(cheio) && !naCarne) - (this.aroDasBeys ?? 0)) * (1 - Math.exp(-6 * dt));
+    this.porCima.mover(this.camera, state.beys.map((b, i) => ({ pos: this.pes[i].centro ?? this.pes[i].pos, normal: this.pes[i].normal, r: b.r * MM, ativa: b.state === 'active' })), this.aroDasBeys);
+    const longe = Math.min(...this.pes.map((p) => this.camera.position.distanceTo(p.pos)));
+    this.corpos.forEach((c) => { c.escala ??= c.giro.scale.x; c.maior = (c.maior ?? 1) + ((luta ? tamanhoDaBey(longe) : 1) - (c.maior ?? 1)) * (1 - Math.exp(-7 * dt)); c.giro.scale.setScalar(c.escala * c.maior); });
+    this.janela = passarJanela(this.janela, luta && !naCarne && !this.movimentoReduzido && state.beys.every((b) => b.state === 'active') ? longe : 0, dt);
+  }
+
+  // The second picture: only the dish and the two, without the beasts. `aoAbrirJanela` draws the frame around it.
+  abrirJanela() {
+    const { renderer, w, h } = this;
+    const [lw, lh] = [JANELA.largura * w, JANELA.altura * h];
+    const [a, b] = this.pes.map((p) => p.pos);
+    const az = Math.atan2(this.camera.position.x - this.olhar.x, this.camera.position.z - this.olhar.z); // the same up as in the large one
+    const q = lenteDaJanela(a, b, az, lw / lh);
+    const lente = this.lente ??= new PerspectiveCamera(JANELA.fov, lw / lh, 0.02, 30);
+    lente.aspect = lw / lh;
+    lente.position.set(q.de.x, q.de.y + (a.y + b.y) / 2, q.de.z);
+    lente.lookAt(q.para.x, (a.y + b.y) / 2, q.para.z);
+    lente.updateProjectionMatrix();
+    const some = [...this.feras.map((e) => e?.f.grupo), ...this.efeitos.auras.map((x) => x.feixe), this.monstro.grupo, this.monstro.assinatura?.grupo, this.mistura.grupo, this.arsenal.grupo, this.reacoes.grupo, this.poderes.grupo, this.solidas?.marca, ...(this.entradas ?? []).map((e) => e?.grupo), ...this.porCima.aros].filter((o) => o?.visible);
+    for (const o of some) o.visible = false;
+    renderer.setScissorTest(true);
+    const caixa = [w * (1 - JANELA.direita) - lw, h * (1 - JANELA.topo) - lh, lw, lh];
+    renderer.setScissor(...caixa);
+    renderer.setViewport(...caixa);
+    renderer.render(this.scene, lente);
+    renderer.setScissorTest(false);
+    renderer.setViewport(0, 0, w, h);
+    for (const o of some) o.visible = true;
   }
 
   // The clip of the launch brings its own bey: from the moment it leaves the launcher, the real one takes its place.
@@ -1086,10 +1130,10 @@ export class Batalha3D extends Arena3D {
       const [p, o] = this.pes.map((x) => x.pos);
       const m = p.clone().lerp(o, 0.5);
       const la = new Vector3(de.x - m.x, 0, de.z - m.z).normalize().multiplyScalar(1 + 0.5 * p.distanceTo(o)).add(m).setY(0);
-      if (la.length() > 1.5) la.setLength(1.5); // farther than this the rim and the grass took half of the picture
+      if (la.length() > 1.25) la.setLength(1.25); // farther than this the beys were two dots (D-244), and the rim and the grass took half of the picture
       camera.position.lerp(la.setY(this.altura + 0.8), respira);
       this.olhar.lerp(new Vector3(m.x, this.altura + 0.4, m.z), respira);
-      q.fov += (56 - q.fov) * respira;
+      q.fov += (54 - q.fov) * respira;
     }
     // The enormous fusion comes right after the main attack: the wide shot waits for it, and one that nobody expected does not open the
     // shot again (O-119). Before, there were four jumps in five seconds.
@@ -1286,6 +1330,7 @@ export class Batalha3D extends Arena3D {
     this.monstro?.dispose();
     this.mistura?.dispose();
     this.solidas?.dispose();
+    this.porCima?.dispose();
     this.soltarEntradas();
     super.dispose();
   }

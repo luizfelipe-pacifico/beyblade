@@ -171,3 +171,7 @@ As referências são o trauma ao quadrado e a pausa de 60 a 120 ms ([Godot Camer
 - Jogar com dois DualShock 4 de verdade.
 - Medir com a máquina livre e no Electron.
 - A CPU de ataque ainda não vence a defesa ([`IA.md`](IA.md#pontos-de-melhoria-conhecidos)).
+
+## Ver as beys com as feras em campo (D-244)
+
+Ordem de desenho: o que é sólido, a marca das beys na máscara (`renderOrder` -5), efeitos e feras (até 11), aro (40), limpeza da profundidade só onde a marca ficou (41) e as beys de novo (42). Por isso a bey aparece por cima do espírito, mas continua escondida atrás da borda do prato. Precisa de `stencil: true` no renderizador. A janela é um segundo desenho com `setScissor`, sem feras nem poderes.

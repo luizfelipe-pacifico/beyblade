@@ -70,7 +70,8 @@ export function gesto(fera, e = {}) {
   soma('pescoco', 0.035 * ar + 0.03 * sin(t * 0.7) * mexe, 0.5 * olha + 0.07 * sin(t * 0.53) * mexe);
   soma('cabeca', -0.03 * ar + treme * sin(t * 61), 0.5 * olha + 0.09 * sin(t * 0.53 + 0.6) * mexe, 0.04 * sin(t * 0.41) * mexe + treme * sin(t * 47));
   soma('mandibula', -0.16 * (1 - rugido) + 0.03 * ar);
-  const [ra, rw, rl] = RABO[fera] ?? [0.1, 2, 0.8];
+  const [r0, rw, rl] = RABO[fera] ?? [0.1, 2, 0.8];
+  const ra = 1.6 * r0; // it looked stuck (D-243)
   for (let i = 1; i <= 8; i++) {
     const s = sin(t * rw - i * rl) * mexe;
     const c = cos(t * rw * 0.7 - i * rl) * mexe;

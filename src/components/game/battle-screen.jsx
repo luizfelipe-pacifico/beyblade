@@ -27,6 +27,7 @@ import { comandoNaArena } from '@/game/camera-batalha';
 import { criarMemoria, lembrar, porQue } from '@/game/por-que';
 import { ArenaRenderer } from '@/render/arena-renderer';
 import { Batalha3D } from '@/render/batalha-3d';
+import { JANELA } from '@/render/beys-por-cima';
 import { FIM } from '@/content/palco-menu';
 import { BATALHA, createSounds } from '@/audio/sounds';
 import { abafarMusica, musicaDasFeras, tocarMusica } from '@/audio/music';
@@ -168,6 +169,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
   const [aparelhos, setAparelhos] = useState(['auto', 'auto']);
   const inputRef = useRef(null);
   const feraRefs = [useRef(null), useRef(null)];
+  const janelaRef = useRef(null); // moldura da janela das beys (D-244)
   const faseDa = (slot, fase) => setFeraFase((f) => f.map((x, i) => (i === slot ? fase : x)));
   // O loop e os botões da pausa leem o mesmo valor: o estado do React sozinho não chega ao loop.
   const pausaRef = useRef(false);
@@ -857,6 +859,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         falhou = true;
       }
       // A camada da fera segue a bey: transform direto no elemento, sem passar pelo React.
+      if (janelaRef.current) janelaRef.current.style.opacity = renderer.janela ?? 0;
       feraRefs.forEach((ref, i) => {
         const p = sem3d ? renderer.posicao(i) : null;
         if (ref.current && p) ref.current.style.transform = `translate(${p.x}px, ${p.y - p.r}px)`;
@@ -922,6 +925,9 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       {/* Canvas novo ao cair para o 2D: um canvas não troca de tipo de contexto. */}
       <canvas key={`${sem3d}-${partida}`} ref={canvasRef} className="absolute inset-0 h-full w-full transition-opacity duration-300" style={{ opacity: carregando ? 0 : 1 }} aria-label="Arena da batalha" role="img" />
       {escolhendo ? <EscolhaDoTrio key={escolhendo.rodada} trio={trioRef.current} equipes={equipes} bladers={bladers} wins={escolhendo.wins} alvo={partidaRegras.alvo} rodada={escolhendo.rodada} cpuNivel={p2Maquina ? cpuNivel : null} onPronto={beysEscolhidas} /> : null}
+      <div ref={janelaRef} aria-hidden="true" className="pointer-events-none absolute border-2 border-white/80 shadow-[0_0_0_2px_rgba(4,8,24,.75)]" style={{ opacity: 0, width: `${JANELA.largura * 100}%`, height: `${JANELA.altura * 100}%`, right: `${JANELA.direita * 100}%`, top: `${JANELA.topo * 100}%` }}>
+        <span className="absolute left-0 top-0 bg-tinta/80 px-2 py-0.5 text-xs font-bold text-white">Beys</span>
+      </div>
       <CarregandoCena ativo={carregando && !escolhendo} titulo={cenarioNome || 'Preparando a batalha'} arquivos={5} tipos={tipos} />
       {sem3d
         ? personagens.map((p, i) =>

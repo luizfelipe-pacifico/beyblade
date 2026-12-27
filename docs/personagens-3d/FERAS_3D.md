@@ -88,3 +88,9 @@ Onde mexer: `Cabeca` e `aguia` em `scripts/blender/feras/bichos.py`, `Fios.olho`
 |---|---|
 | As 11 | esculpidas fiéis ao chip e refeitas no kit realista (D-099); prontas para a nota do usuário |
 | Dragoon do projeto (`--publica`) | versão do repositório, no mesmo kit |
+
+## Dragões no ar e vídeos (D-243)
+
+- `voo-do-dragao.js` muda a pose depois do gesto. A cauda é desenrolada osso por osso: cada um gira do rumo que tem na escultura para o rumo da onda, com o eixo da espiral como referência para não torcer a pele.
+- `percurso-da-fera.js` dá posição, giro e passo em cada instante do vídeo; toda fera está parada antes do fôlego, porque o toque de entrada bate com o rugido aos 4,8 s.
+- Para conferir sem gravar: `QUADROS=0.6,1.9,3.3,5.2 PASTA=<pasta> npm run art:videos-feras -- <fera>`.

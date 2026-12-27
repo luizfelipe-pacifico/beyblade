@@ -91,6 +91,8 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ✅ Toque próprio de cada fera no vídeo, música das feras em campo e tema da abertura na luta (D-239)
 - ✅ Menos efeito na tela (D-240) e só três sons na luta: contagem, batida e vida baixa (D-241)
 - ✅ Silêncio longo acelera as feras, e fusões enormes com 40 s entre elas (D-242)
+- ✅ Dragões voando deitados, vídeos das feras com cenário vivo e percurso próprio (D-243)
+- ✅ Beys sempre visíveis, com aro do jogador e janela própria (D-244), e ícone novo (D-245)
 - ⬜ Trazer do PC antigo as músicas do tema e o vídeo de abertura (D-030, D-038)
 - ✅ Anel do jogador visível em qualquer piso e dica da técnica da fera no painel (D-231)
 - ✅ Fera quase sólida e maior no próprio golpe principal (D-230)

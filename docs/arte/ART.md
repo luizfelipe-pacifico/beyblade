@@ -65,15 +65,13 @@ Gerados por `scripts/build-research.js` (`npm run build:research`), nunca à mã
 
 ## Ícone do jogo
 
-Fonte: `assets/icon/fonte.jpg` (arte enviada pelo usuário: emblema circular com a Dragoon e a bey, sobre um quadriculado "transparente" falso). `node scripts/build-icon.mjs` refaz tudo:
+Desde a D-245, o ícone é a Dragoon G e a Dranzer G se chocando. `node scripts/build-icon.mjs` refaz tudo, com o `sharp` de `site/node_modules`:
 
-- acha o círculo do emblema lançando 360 raios do centro e ajustando um círculo nos pontos de borda (`scripts/lib/icon.js`, testes em `tests/icon.test.js`), e troca o quadriculado por transparência real;
-- `assets/icon/icone.png`: raster mestre 1024×1024;
-- `app/icon.svg`: vetor (VTracer em 512 px, recortado por um círculo vetorial; ~250 KB, sem raster embutido) — aba do navegador;
-- `app/favicon.ico` e `build/icon.ico`: PNGs de 16, 24, 32, 48, 64, 128 e 256 px reduzidos do raster (mais nítidos que o vetor rasterizado em 16 px) — aba e barra de tarefas do Windows/Electron;
-- `public/icon-512.png`: ícone da janela do Electron.
+- fontes: `assets/icon/dragoon.png` e `dranzer.png`, fotos dos modelos 3D em `/design-system/beys-3d` **com `/3d/chips/` bloqueado**, para sair o chip desenhado para o projeto e não a arte original (D-092);
+- contorno escuro e linha branca feitos por dilatação da silhueta; fundo de raios e faísca em SVG;
+- `assets/icon/icone.png` (1024 px), `public/icon-512.png` (janela do Electron), `app/icon.svg` e `site/public/icon.svg` (abas), `app/favicon.ico` e `build/icon.ico` (16 a 256 px). Até 32 px entra só a Dragoon, maior: as duas juntas viravam mancha.
 
-O Next usa `app/icon.svg` e `app/favicon.ico` sozinho (convenção do App Router). O script reaproveita o `sharp` e o VTracer de `site/node_modules`.
+`assets/icon/fonte.jpg` é o emblema antigo, guardado como referência.
 
 ## Personagens 3D
 

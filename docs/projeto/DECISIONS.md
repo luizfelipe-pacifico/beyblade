@@ -15,6 +15,27 @@ Formato:
 
 ---
 
+## D-245: ícone novo, com duas beys se chocando
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário)
+- Contexto: "não está lembrando muito um jogo de bakuten shoot". O ChatGPT sugeriu uma estrela de quatro pontas; desenhada, parecia um cata-vento.
+- Decisão: a Dragoon G e a Dranzer G dos nossos modelos 3D se chocando, com contorno grosso de anime, faísca e o clarão do lançamento. Até 32 px, só a Dragoon, maior. O chip é o desenho do projeto, não a arte original (D-092).
+- Consequências: `scripts/build-icon.mjs` refeito; fontes em `assets/icon/dragoon.png` e `dranzer.png`. Substitui o emblema redondo.
+
+## D-244: as beys nunca somem debaixo das feras
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário)
+- Contexto: "fica muito difícil ver as beyblades com tantos efeitos", sem tirar nem diminuir os efeitos externos, e a câmera abria demais na briga das feras. Debatido com o ChatGPT: ele propôs recorte de transparência e janela pequena.
+- Decisão: com fera ou poder em campo, as beys são desenhadas de novo por cima de tudo, só onde o prato não as cobre, com um aro na cor do jogador que tem tamanho mínimo na tela. De longe, a bey é desenhada até 40% maior. Quando a lente passa de 2 m, abre uma janela à direita só com as duas e o piso. Não usamos o recorte: ele apagaria parte do efeito.
+- Consequências: `src/render/beys-por-cima.js`. A câmera do respiro chega mais perto (1,25 m). No duelo das feras de corpo inteiro as beys esperam, e nada disso aparece. Medido: 60 quadros por segundo com tudo ligado.
+
+## D-243: feras que voam, correm e saem do mar
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário)
+- Contexto: "os dragões voando, a coluna não deve ser travada, as caudas devem se movimentar", "a dragão parece que anda", e fundos vivos nos vídeos: tempestade, corais, tsunami, tromba d'água, selva com o tigre pulando na pedra.
+- Decisão: a Dragoon e a Gaia Dragoon voam deitadas, na luta e no vídeo, com a cauda desenrolada e uma onda só, que corre da cabeça à ponta em 2,8 s; erguem o corpo para bater e rugir. Nos vídeos, dragões e aves chegam voando; tigre, leão e lobo correm e saltam numa pedra; Zeus galopa; a Draciel sai do mar. Cada lugar tem algo vivo: tornados, trombas, tsunami, corais, raios, colunas de fogo, selva. A cauda das outras feras balança 60% mais.
+- Consequências: `src/render/voo-do-dragao.js`, `src/content/percurso-da-fera.js`, `src/render/cenario-da-fera.js`, e os 11 vídeos regravados (fora do git: em outro PC, `npm run art:videos-feras`).
+
 ## D-242: silêncio longo acelera as feras, e os finais apertados
 - Data: 2026-12-27
 - Status: Aceita

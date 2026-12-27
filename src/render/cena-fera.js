@@ -7,6 +7,8 @@ import {
 } from 'three';
 import { atuacao, CENAS_DAS_FERAS, GOLPE_DO_VIDEO, planoDoVideo, ROTEIRO } from '../content/especiais.js';
 import { FERAS_3D } from '../content/feras-3d.js';
+import { JEITO, percurso } from '../content/percurso-da-fera.js';
+import { CenarioDaFera } from './cenario-da-fera.js';
 import { FeraViva } from './fera-viva.js';
 import { poseDoGolpe } from './golpe-da-fera.js';
 
@@ -29,6 +31,7 @@ export class CenaFera {
   constructor(canvas, fera, { largura = 1280, altura = 720 } = {}) {
     this.fera = fera;
     this.cena = CENAS_DAS_FERAS[fera];
+    this.salta = JEITO[fera] === 'salta';
     this.aura = new Color(FERAS_3D[fera].aura);
     const r = new WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
     this.renderer = r;
@@ -62,7 +65,7 @@ export class CenaFera {
     Object.assign(this.sol.shadow.camera, { left: -5, right: 5, top: 5, bottom: -4, near: 0.5, far: 24 });
     this.sol.shadow.bias = -0.0008;
     this.sol.shadow.normalBias = 0.012;
-    this.contra = new DirectionalLight(this.aura.clone().lerp(new Color('#ffffff'), 0.35), 4);
+    this.contra = new DirectionalLight(this.aura.clone().lerp(new Color('#ffffff'), this.fera === 'driger' ? 0.8 : 0.35), 4);
     this.contra.position.set(4, 5, -7);
     this.brilho = new PointLight(this.aura, 0, 14, 1.4);
     this.scene.add(this.sol, this.sol.target, this.contra, this.contra.target, this.brilho, new HemisphereLight(new Color(ceu[1]).lerp(new Color('#fff'), 0.6), new Color(chao[0]).lerp(new Color('#fff'), 0.2), 1.5), this.rebate = new DirectionalLight('#fff', 0));
@@ -117,6 +120,7 @@ export class CenaFera {
     if (agua) this.mar(agua);
     this.espalhar(objetos);
     this.noAr(ar);
+    this.vivo = new CenarioDaFera(this.scene, this.fera, { t: this.t, chao: (x, z) => this.chao(x, z) });
     // Dust of the steps and the roar: rings of air that open from the mouth.
     this.ondas = Array.from({ length: 4 }, () => new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({
       transparent: true, blending: AdditiveBlending, depthWrite: false, uniforms: { cor: { value: this.aura.clone().lerp(new Color('#fff'), 0.4) }, k: { value: 0 } },
@@ -141,8 +145,18 @@ export class CenaFera {
     };
     const agua = new Mesh(g, m);
     agua.position.y = 0.34;
-    // The path is a reef above the water.
-    this.scene.traverse((o) => { if (o.isMesh && o.receiveShadow) { const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + 0.42 * Math.max(0, 1 - Math.abs(p.getX(i)) / 3.4)); p.needsUpdate = true; o.geometry.computeVertexNormals(); } });
+    // The path is a reef above the water, and falls into the sea where the turtle comes from.
+    this.scene.traverse((o) => {
+      if (!o.isMesh || !o.receiveShadow) return;
+      const p = o.geometry.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const f = Math.max(0, Math.min(1, (p.getZ(i) + 5) / 3.4));
+        const seco = f * f * (3 - 2 * f);
+        p.setY(i, p.getY(i) + Math.max(0, 1 - Math.abs(p.getX(i)) / 3.4) * (0.42 * seco - 3 * (1 - seco)));
+      }
+      p.needsUpdate = true;
+      o.geometry.computeVertexNormals();
+    });
     this.sobe = 0.42;
     this.scene.add(agua);
   }
@@ -188,10 +202,11 @@ export class CenaFera {
       const x = lado * longe;
       const z = tipo === 'coluna' ? -Math.floor(i / 2) * 2.3 + 4 : 6 - 48 * acaso(i, 2);
       const h = alto * (0.45 + 0.85 * acaso(i, 3)) * (tipo === 'bambu' ? 1 : 0.7 + longe / 14);
-      o.position.set(tipo === 'coluna' ? lado * 3.6 : x, this.chao(x, z) + (tipo === 'rocha' ? h * 0.1 : h * (tipo === 'coluna' ? 0.44 - 0.3 * Number(acaso(i, 9) > 0.7) : 0.46)), z);
+      o.position.set(tipo === 'coluna' ? lado * 3.6 : x, this.chao(tipo === 'coluna' ? lado * 3.6 : x, z) + (tipo === 'rocha' ? h * 0.1 : h * (tipo === 'coluna' ? 0.44 - 0.3 * Number(acaso(i, 9) > 0.7) : 0.46)), z);
       o.rotation.set((acaso(i, 4) - 0.5) * (tipo === 'cristal' ? 0.7 : 0.12), acaso(i, 5) * 6.3, (acaso(i, 6) - 0.5) * (tipo === 'cristal' ? 0.7 : 0.12));
-      const larga = tipo === 'bambu' ? 5 : tipo === 'coluna' ? alto : h * (0.8 + 0.5 * acaso(i, 7));
-      o.scale.set(larga, h, larga);
+      const naLente = tipo !== 'coluna' && this.salta && ((z > -7 && Math.abs(x) < 5.2) || (x > 0 && x < 6 && z > -19)); // the lens runs beside the tiger there
+      const larga = naLente ? 0.001 : tipo === 'bambu' ? 5 : tipo === 'coluna' ? alto : h * (0.8 + 0.5 * acaso(i, 7));
+      o.scale.set(larga, naLente ? 0.001 : h, larga);
       o.updateMatrix();
       malha.setMatrixAt(i, o.matrix);
       malha.setColorAt(i, new Color().copy(base).multiplyScalar(0.7 + 0.6 * acaso(i, 8)));
@@ -213,6 +228,7 @@ export class CenaFera {
         q.rotation.set(0, 0, 0);
         q.scale.set(5, 5, 5);
         q.updateMatrix();
+        if (h < 0.01) q.matrix.makeScale(0, 0, 0);
         nos.setMatrixAt(i * 9 + k, q.matrix);
       }
       for (let k = 0; k < 16; k++) {
@@ -220,6 +236,7 @@ export class CenaFera {
         q.rotation.set(0.5 + acaso(i, 40 + k) * 1.2, acaso(i, 60 + k) * 6.3, 0, 'YXZ');
         q.scale.setScalar(0.8 + 0.8 * acaso(i, 80 + k));
         q.updateMatrix();
+        if (h < 0.01) q.matrix.makeScale(0, 0, 0);
         folhas.setMatrixAt(i * 16 + k, q.matrix);
       }
     }
@@ -261,14 +278,17 @@ export class CenaFera {
     const plano = planoDoVideo(t);
     const { viva, camera, escala } = this;
     this.t.value = t;
-    const z = -a.falta;
-    const y = this.chao(0, z) + (this.sobe ?? 0);
+    const c = percurso(this.fera, t);
+    const { z } = c;
+    const y = this.chao(0, z) + (this.sobe ?? 0) + c.y;
+    this.vivo.mover(t);
     const tipo = GOLPE_DO_VIDEO[this.fera];
     const pose = poseDoGolpe(tipo, a.golpe);
-    viva.grupo.position.set(0, y + 1.6 * pose.sobe, z + 2 * pose.avanca); // jumps at the lens (D-206)
-    viva.grupo.rotation.x = 0.6 * pose.inclina;
-    viva.atuar({ t, passo: a.passo, fase: (a.andou / 0.62) * Math.PI, folego: a.folego, rugido: a.rugido * (this.fera === 'wolborg' ? 0.3 : 1), // the wolf howled at the sky and the lens saw only its neck
-      golpe: a.golpe > 0 ? tipo : null, k: a.golpe, voa: pose.abre, mexe: 1 });
+    viva.grupo.rotation.order = 'YXZ';
+    viva.grupo.position.set(c.x, y + 1.6 * pose.sobe, z + 2 * pose.avanca); // jumps at the lens (D-206)
+    viva.grupo.rotation.set(0.6 * pose.inclina + c.inclina, c.giro, c.rolo);
+    viva.atuar({ t, passo: c.passo, corre: c.corre, fase: (c.andou / (0.62 + 0.75 * c.corre)) * Math.PI, folego: a.folego, rugido: a.rugido * (this.fera === 'wolborg' ? 0.3 : 1), // the wolf howled at the sky and the lens saw only its neck
+      golpe: a.golpe > 0 ? tipo : c.salto ? 'bote' : null, k: a.golpe || (c.salto?.k ?? 0), voa: Math.max(pose.abre, c.voa), curva: c.rolo, mexe: 1 });
     viva.grupo.updateMatrixWorld(true);
     // Every beast ends with the face at the same distance of the lens: some went through it and left an empty place, others stayed far (O-75).
     if (a.golpe && this.parado) {
@@ -280,7 +300,7 @@ export class CenaFera {
     // The face where the gesture put it: the roar throws the head up, and the lens looked at an empty place.
     const rosto = viva.grupo.localToWorld(viva.ondeEstaORosto());
     if (!a.golpe) (this.parado ??= new Vector3()).copy(rosto); // the lens stays; it is the beast that comes
-    this.sol.target.position.set(0, y + 0.8, z);
+    this.sol.target.position.set(c.x, y + 0.8, z);
     this.sol.position.set(-5, y + 8, z + 6);
     this.contra.target.position.copy(this.sol.target.position);
     this.contra.position.set(4, y + 5, z - 7);
@@ -298,21 +318,29 @@ export class CenaFera {
     const treme = a.rugido * 0.035;
     const [sx, sy] = [Math.sin(t * 61) * treme, Math.sin(t * 73 + 1) * treme];
     const olha = new Vector3();
+    const longe = c.jeito === 'voa' || c.jeito === 'salta'; // they come from far, and the lens goes with them
     if (plano === 'lugar') { // the place, low over the ground; the beast is a shape in the mist
       const k = t / ROTEIRO.passos;
-      camera.fov = 46;
-      camera.position.set(mistura(-3.4, -1.7, k), mistura(2.7, 1.25, k) + y, mistura(5.2, 3, k));
-      olha.set(0, y + 1.25, z);
-    } else if (plano === 'passos') { // the feet come closer
+      camera.fov = longe ? 50 : 46;
+      camera.position.set(mistura(-3.4, -1.7, k), mistura(2.7, 1.25, k) + this.chao(0, 0) + (this.sobe ?? 0), longe ? mistura(4.4, 1.5, k) : mistura(5.2, 3, k));
+      olha.set(longe ? c.x * 0.6 : 0, longe ? y + 0.8 : this.chao(0, z) + 1.25, z);
+    } else if (plano === 'passos') { // beside it: the paws on the ground, or the whole body in the air
       const k = (t - ROTEIRO.passos) / (ROTEIRO.chega - ROTEIRO.passos);
-      camera.fov = 38;
-      camera.position.set(0.95, y + 0.26 + 0.1 * k, z + mistura(2.9, 2.2, k));
-      olha.set(0, y + mistura(0.42, 0.85, k), z);
+      camera.fov = longe ? 44 : 38;
+      if (c.jeito === 'voa') camera.position.set(c.x + mistura(3.6, 2.2, k), y + mistura(0.1, 0.5, k), z + mistura(1.2, 3.1, k));
+      else if (longe) camera.position.set(c.x + mistura(3.1, 2.1, k), y + mistura(0.45, 0.6, k), z + mistura(0.5, 2.7, k));
+      else camera.position.set(0.95, y + 0.26 + 0.1 * k + (c.jeito === 'mar' ? 0.9 : 0), z + mistura(2.9, 2.2, k) + (c.jeito === 'mar' ? 1.2 : 0));
+      olha.set(c.x, y + (c.jeito === 'voa' ? 0.9 : longe ? 0.8 : mistura(0.42, 0.85, k) + (c.jeito === 'mar' ? 0.7 : 0)), z);
     } else if (plano === 'chega') {
       const k = (t - ROTEIRO.chega) / (ROTEIRO.folego - ROTEIRO.chega);
-      camera.fov = 40;
-      camera.position.set(mistura(-3.2, -2, k), y + mistura(0.75, 1.0, k), z + mistura(3.4, 3.5, k));
-      olha.set(0, y + 1.05, z);
+      camera.fov = longe ? 46 : 40;
+      if (c.jeito === 'salta') { // under the jump, and up with it to the rock
+        camera.position.set(mistura(-3.6, -2.3, k), this.chao(0, 0) + mistura(0.55, 1.75, k), mistura(2.4, 3.9, k));
+        olha.set(c.x, y + 0.85, z);
+      } else {
+        camera.position.set(c.x + mistura(-3.2, -2, k), y + mistura(0.75, 1.0, k), z + mistura(3.4, 3.7, k));
+        olha.set(c.x, y + 1.05, z);
+      }
     } else { // in front of the face
       const k = Math.min(1, (t - ROTEIRO.folego) / (ROTEIRO.fim - ROTEIRO.folego));
       camera.fov = mistura(42, 50, a.rugido);
@@ -321,7 +349,7 @@ export class CenaFera {
       camera.position.set(foco.x + 0.6 + sx, Math.min(foco.y - 0.25, y + 1.5) + sy, foco.z + d);
       olha.copy(foco).lerp(rosto, a.golpe ? mistura(0.35, 0.85, Math.min(1, a.golpe / 0.2)) : 0.35).add(new Vector3(sx, sy - 0.22, 0));
     }
-    camera.position.y = Math.max(camera.position.y, this.chao(camera.position.x, camera.position.z) + (this.sobe ?? 0) + 0.12);
+    camera.position.y = Math.max(camera.position.y, this.chao(camera.position.x, camera.position.z) + (this.sobe ?? 0) + 0.12); // never under the ground
     camera.lookAt(olha);
     camera.updateProjectionMatrix();
 

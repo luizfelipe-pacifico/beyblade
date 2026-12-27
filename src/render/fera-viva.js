@@ -6,6 +6,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { gesto } from './gesto-da-fera.js';
 import { MAX_OSSOS, matrizes, ossosDa, pesos } from './ossos-da-fera.js';
 import { criarPelo } from './pelo.js';
+import { deitarNoAr, quantoDeita } from './voo-do-dragao.js';
 
 const DECLARA = `uniform float t,mexe,rugido,alto;uniform vec3 rosto;uniform mat4 ossos[${MAX_OSSOS}];attribute vec4 ossoI,ossoW;mat4 osso;\n`;
 const SEGUE = 'osso=ossos[int(ossoI.x)]*ossoW.x+ossos[int(ossoI.y)]*ossoW.y+ossos[int(ossoI.z)]*ossoW.z+ossos[int(ossoI.w)]*ossoW.w;\n';
@@ -129,7 +130,9 @@ export class FeraViva {
     if (nasce !== undefined) this.u.nasce.value = nasce;
     this.u.ferida.value = this.estado.ferida ?? 0;
     this.u.corpo.value = this.estado.corpo ?? 0;
-    matrizes(this.ossos, gesto(this.fera, this.estado), this.u.ossos.value);
+    const deita = quantoDeita(this.fera, this.estado);
+    const pose = gesto(this.fera, deita ? { ...this.estado, passo: (this.estado.passo ?? 0) * (1 - deita) } : this.estado); // who flies does not step
+    matrizes(this.ossos, deitarNoAr(this.ossos, pose, deita, this.estado), this.u.ossos.value);
   }
 
   // Where the face is now, with the body moving, in the space of the beast.

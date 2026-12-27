@@ -61,7 +61,7 @@ export class Arena3D {
     this.correntes = [];
     this.rampa = rampa();
     this.ponto = { value: 0.001 };
-    const r = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
+    const r = new WebGLRenderer({ canvas, alpha: true, antialias: true, stencil: true, powerPreference: 'low-power' });
     this.renderer = r;
     r.toneMapping = NeutralToneMapping;
     r.shadowMap.enabled = true;
