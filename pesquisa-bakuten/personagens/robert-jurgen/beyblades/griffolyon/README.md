@@ -53,6 +53,23 @@ Sons: [invocacao](../../../../feras-bit/griffolyon/sons/invocacao.wav) · [rugid
 </details>
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Ponta em cilindro** · sempre valendo · conferido na wiki
+
+- **No brinquedo:** A ponta fica num cilindro que gira meio solto dentro da base; as hastes da figura raspam no chão quando ela inclina. No brinquedo é uma das piores bases da época.
+- **No jogo:** A pancada custa um pouco menos giro, mas ela demora mais a se aprumar. A força dela vem do anime, nos atributos.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Única | ball | giro perdido ao apanhar × 0,95, volta a ficar de pé × 0,8 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Blade_Base_-_Griffolyon_Base>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 Anime: ![Griffolyon no anime](referencia/anime.jpg) · Fera bit: ![Griffolyon fera bit](referencia/fera-bit.jpg)
 
 | Campo | Valor |

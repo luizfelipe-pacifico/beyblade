@@ -49,6 +49,24 @@ Calculado por `src/beyblade/stats.js` a partir de: ponta sharp (atrito 0,2), con
 Sons: [invocacao](../../../../feras-bit/dranzer/sons/invocacao.wav) · [rugido](../../../../feras-bit/dranzer/sons/rugido.wav) · [ataque](../../../../feras-bit/dranzer/sons/ataque.wav). Animações: [invocação](../../../../feras-bit/dranzer/invocacao.svg) · [ataque](../../../../feras-bit/dranzer/ataque.svg).
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Customize Clutch** · muda sozinha, no meio da rodada · conferido na wiki
+
+- **No brinquedo:** Sai com a ponta fina. Quando o giro cai abaixo de um limite, ela recolhe sozinha no meio da luta e a bey passa a correr em pétalas. O ponto exato muda de base para base; no ataque ela gasta muito giro.
+- **No jogo:** Começa em Resistência. Entre 66% e 50% do giro (sorteado a cada rodada), a ponta recolhe e ela dispara em pétalas. ✕ + ○ antecipam a troca. Não volta atrás na rodada.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Resistência | sharp | dano × 0,94, gasto de giro × 0,85 |
+| Ataque | flat | dano × 1,1, gasto de giro × 1,35, velocidade × 1,15 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Blade_Base_-_Customize_Clutch_Base>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 | Campo | Valor |
 |---|---|
 | Dono | Kai Hiwatari |

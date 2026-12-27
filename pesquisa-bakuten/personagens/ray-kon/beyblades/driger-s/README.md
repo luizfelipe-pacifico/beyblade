@@ -48,6 +48,24 @@ Calculado por `src/beyblade/stats.js` a partir de: ponta metal-sharp (atrito 0,2
 Sons: [invocacao](../../../../feras-bit/driger/sons/invocacao.wav) · [rugido](../../../../feras-bit/driger/sons/rugido.wav) · [ataque](../../../../feras-bit/driger/sons/ataque.wav). Animações: [invocação](../../../../feras-bit/driger/invocacao.svg) · [ataque](../../../../feras-bit/driger/ataque.svg).
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Metal Change** · muda quando a bey inclina · conferido na wiki
+
+- **No brinquedo:** A ponta é fina no meio e plana em volta. De pé, gira por muito tempo; inclinada, corre e ataca. Ao levar uma pancada ela se inclina, devolve o golpe e volta a ficar de pé.
+- **No jogo:** De pé, Resistência; inclinada, Ataque. Inclina com o lançamento Inclinado, ao acelerar (R2) ou ao apanhar, e aí a resposta sai mais forte.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| De pé | metal-sharp | giro perdido ao apanhar × 0,9, gasto de giro × 0,85 |
+| Inclinada | metal-semi-flat | giro perdido ao apanhar × 0,9, dano × 1,22, gasto de giro × 0,75, velocidade × 1,1 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Blade_Base_-_Metal_Change>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 | Campo | Valor |
 |---|---|
 | Dono | Ray Kon |

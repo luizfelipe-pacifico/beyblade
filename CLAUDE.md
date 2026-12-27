@@ -36,6 +36,8 @@ Jogo de Beyblade local para dois jogadores com controles (Gamepad API) e teclado
 - `npm start`: servidor normal
 - `npm run playtest`: joga partidas automáticas e confere física e equilíbrio (`docs/jogo/PLAYTEST.md`); rode depois de mexer em física ou regras
 - `npm run estrategia [-- <partidas>]`: prova que a adaptação vence (quem lê o outro × quem só repete, bey fraca × forte, tipos com jogadores iguais); rode depois de mexer em regra ou número de combate (`docs/jogo/ESTRATEGIA.md`, D-142)
+- `npm run beys:mecanismos`: leva `src/content/mecanismos.js` para a ficha de cada bey e para `docs/jogo/MECANISMOS.md` (D-254)
+- `npm run beys:equilibrio [-- <partidas> <bey>]`: quanto o mecanismo de cada bey muda as chances dela; rode depois de mexer nele
 - `npm run assistir -- <p1> <p2> [arena] [nível]`: assiste a uma partida inteira de CPU × CPU na tela de verdade e grava fotos e diário em `temp/assistir/` (D-158); na página, `auto=1` faz o mesmo sem parar
 - `npm run cpu:duelo -- --p1 <bey> --p2 <bey> --n1 <1-5> --n2 <1-5> [--log]`: duas CPUs batalham sem tela, com relatório do comportamento (`docs/jogo/IA.md`)
 - `npm run art:personagens3d [-- <slug>]`: gera os personagens 3D no Blender + MPFB (`scripts/blender/`) e otimiza; precisa do Blender (`$BLENDER`, `PATH` ou `~/Tools/blender-*`) (D-059)
@@ -158,6 +160,8 @@ Atualize no mesmo commit da mudança (e crie novos arquivos quando surgir um ass
 - `docs/jogo/BATALHA_3D.md`: a batalha em 3D, do lançamento ao fim da rodada (fluxo, câmera, efeitos, fera em espírito, vídeos do especial, reservas)
 - `docs/jogo/ESTRATEGIA.md`: o que cada jogada vence, fôlego, golpe manjado, medições e a pesquisa de física e imersão (D-142)
 - `docs/jogo/LAUNCH.md`: lançamento automático, reto (Relâmpago) ou inclinado (Impetuoso) (D-135, D-138), e contrato com o sim
+- `docs/jogo/MECANISMOS.md`: o mecanismo de cada bey (ponta escolhida, troca no meio da luta, mola, ímã), com tabela gerada (D-254)
+- `docs/jogo/PESQUISA_DE_BEYS.md`: como pesquisar uma bey, fontes, grau de certeza e o que falta conferir
 - `docs/jogo/BEY_BEHAVIOR.md`: comportamento na arena por tipo (ataque, equilíbrio, defesa, resistência) e aparência da arena estilo Burst
 - `docs/jogo/CENARIOS.md`: lugares clássicos do anime (episódio, visual, regra) e os que já viraram estádio no jogo
 - `docs/jogo/ESBOCOS_CENARIOS_3D.md`: esboço de cada cenário 3D, com o que aparece no anime (episódio e minuto) e o que é adaptação nossa

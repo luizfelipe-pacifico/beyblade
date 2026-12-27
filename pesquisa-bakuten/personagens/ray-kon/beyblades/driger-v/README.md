@@ -48,6 +48,23 @@ Calculado por `src/beyblade/stats.js` a partir de: ponta metal-flat (atrito 0,4)
 Sons: [invocacao](../../../../feras-bit/driger/sons/invocacao.wav) · [rugido](../../../../feras-bit/driger/sons/rugido.wav) · [ataque](../../../../feras-bit/driger/sons/ataque.wav). Animações: [invocação](../../../../feras-bit/driger/invocacao.svg) · [ataque](../../../../feras-bit/driger/ataque.svg).
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Magnecore Sul** · ímã · conferido na wiki
+
+- **No brinquedo:** Núcleo com ímã Sul e a primeira ponta plana de metal: menos atrito, gira mais rápido e por mais tempo que a de plástico.
+- **No jogo:** Puxa as beys de ímã Norte e afasta as de Sul. Corre gastando menos giro.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Única | metal-flat | gasto de giro × 0,92 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Blade_Base_-_SG_Metal_Flat_Base> · <https://beyblade.fandom.com/wiki/Spin_Gear_-_Neo_Right_SG_(South_Core_version)>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 | Campo | Valor |
 |---|---|
 | Dono | Ray Kon |

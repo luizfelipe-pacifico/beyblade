@@ -128,7 +128,9 @@ test('the parry and dodge dummies answer the attacks of the player', () => {
   assert.ok(rodar(treino('esquiva'), 40, ((cpu) => (s) => { s.beys[0].special = 0; return cpu(s); })(ataca())).dodge >= 3);
   // Das investidas que chegaram ao boneco, quantas ele aparou.
   const medir = (modo) => {
-    const t = treino(modo); const eu = ataca(); let aparos = 0; let limpos = 0;
+    let aparos = 0; let limpos = 0;
+    for (const seed of [1, 2, 3, 4]) { // uma semente só varia de 1 a 14 aparos por golpe limpo
+    const t = { s: createMatch({ beys: DUPLA, seed, treino: true }), boneco: criarBoneco({ modo }) }; const eu = ataca();
     ate(t.s, 'battle');
     for (let i = 0; i < 180 / DT; i++) {
       const tinha = t.s.beys[0].bote;
@@ -137,10 +139,11 @@ test('the parry and dodge dummies answer the attacks of the player', () => {
       if (t.s.events.some((e) => e.type === 'leitura' && e.slot === 1 && e.tipo === 'aparo')) aparos++;
       else if (tinha && t.s.events.some((e) => e.type === 'hit')) limpos++;
     }
+    }
     return { aparos, limpos };
   };
   const { aparos, limpos } = medir('apara');
-  assert.ok(aparos >= 3 && aparos > 1.5 * limpos, `${aparos} aparos, ${limpos} golpes limpos`);
+  assert.ok(aparos >= 12 && aparos > 1.5 * limpos, `${aparos} aparos, ${limpos} golpes limpos`);
   assert.equal(medir('parado').aparos, 0);
 });
 

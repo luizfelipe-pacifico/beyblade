@@ -6,6 +6,7 @@ import { acenderFogo } from '@/render/fogo';
 import { nomeDoGolpe, videoDaFera } from '@/content/especiais';
 import { GIRO_MAXIMO, ROUND_SECONDS, ROUNDS_TO_WIN } from '@/sim/constants';
 import { golpesDaBey } from '@/content/golpes';
+import { mecanismoDe, opcoesDe } from '@/content/mecanismos';
 import { useAjustes } from '@/hooks/use-ajustes';
 import { arsenalDaFera } from '@/content/arsenal';
 import { comoSoltar } from '@/content/poderes';
@@ -120,6 +121,7 @@ function Jogador({ i, p, b, teclas }) {
         <Barra nome={(b?.embalo ?? 0) > 1 ? 'Embalo passou do ponto: mergulhe' : 'Embalo'} valor={b?.embalo ?? 0} tipo={(b?.embalo ?? 0) > 1 ? 'excesso' : 'embalo'} />
         {b ? <Estilo b={b} /> : null}
         {b?.ambiente ? <p className="hud-ambiente"><i style={{ transform: `scaleX(${b.ambiente.resta})` }} /><b>Arena de {p.nome}</b><span>{b.ambiente.nome}</span></p> : null}
+        {b?.mecanismo ? <p className="hud-extra" data-forte={b.mecanismo.forte || undefined}>{b.mecanismo.texto}{b.mecanismo.solta && teclas ? ` ou ${teclas}` : ''}</p> : null}
         {b?.engineGear ? <p className="hud-extra tabular-nums">Engine Gear {b.egCd > 0 ? `em ${Math.ceil(b.egCd)} s` : teclas ? `pronto: ${teclas}` : 'pronto'}</p> : null}
       </div>
     </div>
@@ -177,15 +179,17 @@ const OPCOES = [
   { nome: 'Inclinado', dica: 'Impetuoso: mergulha pelo centro, em pétalas', giro: 18 },
 ];
 
-// Antes da contagem só há uma escolha: o ângulo. A força é sempre a máxima.
+// Antes da contagem: o ângulo e, na bey que troca na mão, a ponta (D-254). A força é sempre a máxima.
 function Escolha({ l, personagens, sozinho }) {
   return (
     <div className="hud-escolha">
       <p className="cartela text-3xl uppercase">Como vai lançar?</p>
-      <div className="flex justify-center gap-10">
+      <div className="flex items-start justify-center gap-10">
         {personagens.map((p, i) => {
           const { tilt, pronto } = l.jogadores[i];
           if (sozinho && i === 1) return null;
+          const pontas = opcoesDe(p.beySlug);
+          const escolhida = pontas[l.jogadores[i].opcao];
           return (
             <div key={i} className="grid gap-2" data-pronto={pronto}>
               <div className="flex gap-3" role="radiogroup" aria-label={`Lançamento de ${p.nome}`}>
@@ -197,6 +201,12 @@ function Escolha({ l, personagens, sozinho }) {
                   </span>
                 ))}
               </div>
+              {escolhida ? (
+                <div className="hud-pontas" role="radiogroup" aria-label={`${mecanismoDe(p.beySlug).nome} de ${p.bey}`} data-p={i + 1}>
+                  <div>{pontas.map((o) => <span key={o.id} role="radio" aria-checked={o === escolhida}>{o.nome}</span>)}</div>
+                  <small>{escolhida.dica}</small>
+                </div>
+              ) : null}
               <p className="text-center text-base font-extrabold">{pronto ? `${p.nome} pronto` : sozinho ? '' : `P${i + 1}: ${p.nome}`}</p>
             </div>
           );
@@ -204,6 +214,7 @@ function Escolha({ l, personagens, sozinho }) {
       </div>
       <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
         <ControlHint tecla={sozinho ? 'A D ou setas' : 'A D / setas'}>Escolher</ControlHint>
+        {personagens.some((p, i) => !(sozinho && i === 1) && opcoesDe(p.beySlug).length) ? <ControlHint tecla={sozinho ? 'W S ou setas' : 'W S / setas'}>Trocar a ponta</ControlHint> : null}
         <ControlHint pad="cross" tecla="F / K">Lançar</ControlHint>
         <span className="tabular-nums text-base font-semibold text-texto-2">Lança sozinho em {l.restante} s</span>
       </div>

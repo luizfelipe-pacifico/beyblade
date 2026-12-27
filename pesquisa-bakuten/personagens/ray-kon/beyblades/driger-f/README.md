@@ -48,6 +48,24 @@ Calculado por `src/beyblade/stats.js` a partir de: ponta metal-flat (atrito 0,4)
 Sons: [invocacao](../../../../feras-bit/driger/sons/invocacao.wav) · [rugido](../../../../feras-bit/driger/sons/rugido.wav) · [ataque](../../../../feras-bit/driger/sons/ataque.wav). Animações: [invocação](../../../../feras-bit/driger/invocacao.svg) · [ataque](../../../../feras-bit/driger/ataque.svg).
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Full Auto Clutch** · muda sozinha, com o giro · conferido na wiki
+
+- **No brinquedo:** Começa no ataque, com o eixo travado e uma ponta plana de metal muito agressiva. Com o giro caindo, as travas da base se soltam e o eixo passa a girar livre sobre o rolamento: é o modo resistência, em que cada pancada custa menos giro. O ponto exato da troca não está nas fontes.
+- **No jogo:** Acima de 55% do giro ataca com a ponta travada. Abaixo, o eixo solta sozinho: ela perde menos giro ao apanhar e aguenta até o fim.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Ataque, eixo travado | metal-flat | dano × 1,1, gasto de giro × 1,04, velocidade × 1,1, curva × 0,94 |
+| Resistência, eixo solto | metal-flat | giro perdido ao apanhar × 0,84, dano × 0,94, gasto de giro × 0,85, tração × 0,7, giro no fim da rodada × 1,15 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Engine_Gear_-_Right_Customize_Gear_(Full_Auto_Clutch_Version)> · <https://beyblade.fandom.com/wiki/Driger_F> · <https://beyblade.fandom.com/wiki/Spin_Gear_-_Right_SG_(Full_Auto_Clutch_Version)>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 | Campo | Valor |
 |---|---|
 | Dono | Ray Kon |

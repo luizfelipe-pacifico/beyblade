@@ -53,6 +53,24 @@ Sons: [invocacao](../../../../feras-bit/draciel/sons/invocacao.wav) · [rugido](
 </details>
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Sharp Core** · muda antes da rodada, na mão · conferido na wiki
+
+- **No brinquedo:** Ponta fina de baixíssimo atrito: quase não anda e quase não perde giro, mas se desequilibra fácil. As HMS giram para os dois lados.
+- **No jogo:** Poupa muito giro e demora mais a se aprumar. Antes de cada rodada, ↑ ↓ escolhem o lado do giro.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Giro à direita | sharp | gasto de giro × 0,84, volta a ficar de pé × 0,8 |
+| Giro à esquerda | sharp | gasto de giro × 0,84, volta a ficar de pé × 0,8 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Running_Core_-_Sharp_Core>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 Anime: ![Draciel MS no anime](referencia/anime.jpg)
 
 | Campo | Valor |

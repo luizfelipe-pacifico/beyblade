@@ -54,6 +54,23 @@ Sons: [invocacao](../../../../feras-bit/draciel/sons/invocacao.wav) · [rugido](
 </details>
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Bola com óleo** · sempre valendo · conferido na wiki
+
+- **No brinquedo:** A bola de metal rola dentro da ponta, com um reservatório de óleo em cima, e a base leva esferas de peso. Tende a ficar no centro.
+- **No jogo:** A que menos gasta giro entre as Draciels, e firme.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Única | metal-ball | empurrão recebido × 0,94, gasto de giro × 0,85, giro no fim da rodada × 1,1 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Blade_Base_-_Fortress>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 Anime: ![Draciel F no anime](referencia/anime.jpg)
 
 | Campo | Valor |

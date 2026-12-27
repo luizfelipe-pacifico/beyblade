@@ -103,6 +103,7 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ✅ Resíduo na bey: fogo que o giro apaga, metal quente, água, gelo, faísca e pó, com 15 misturas (D-256)
 - ✅ Estádio 50% maior em todos os cenários, com as beys mais visíveis (D-252)
 - ✅ Cada golpe castiga a rival como no anime: prende, enrola, queima, congela, arrasta (D-253). Falta o DualShock 4
+- ✅ Mecanismo próprio das 46 beys: ponta escolhida, troca no meio da luta, mola e ímã (D-254). Falta conferir em vídeo e com o DualShock 4
 - ✅ Fim do duelo das feras no céu, com defesa no mergulho e voz de cada fera (D-255)
 - ⬜ Arenas com trilho e ciclone, no espírito da Burst
 - ⬜ Mais estratégia: ler o adversário e virar o jogo

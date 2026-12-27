@@ -54,6 +54,23 @@ Sons: [invocacao](../../../../feras-bit/draciel/sons/invocacao.wav) · [rugido](
 </details>
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Esferas de peso** · sempre valendo · conferido na wiki
+
+- **No brinquedo:** Bola de metal na ponta e esferas de metal dentro da base: fica no centro, e o peso compensa o pouco atrito.
+- **No jogo:** Mais difícil de empurrar.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Única | metal-ball | empurrão recebido × 0,9 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Blade_Base_-_SG_Metal_Ball_Base>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 Anime: ![Draciel S no anime](referencia/anime.jpg)
 
 | Campo | Valor |

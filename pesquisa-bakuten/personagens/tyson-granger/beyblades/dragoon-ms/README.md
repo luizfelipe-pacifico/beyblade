@@ -47,6 +47,24 @@ Calculado por `src/beyblade/stats.js` a partir de: ponta grip-flat (atrito 0,7),
 Sons: [invocacao](../../../../feras-bit/dragoon/sons/invocacao.wav) · [rugido](../../../../feras-bit/dragoon/sons/rugido.wav) · [ataque](../../../../feras-bit/dragoon/sons/ataque.wav). Animações: [invocação](../../../../feras-bit/dragoon/invocacao.svg) · [ataque](../../../../feras-bit/dragoon/ataque.svg).
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Grip Flat Core** · muda antes da rodada, na mão · conferido na wiki
+
+- **No brinquedo:** Núcleo de borracha macia de 4 mm com um segundo degrau de borracha, que agarra no trilho do estádio quando a bey inclina. As HMS giram para os dois lados.
+- **No jogo:** Na parte alta da arena a borracha agarra e ela acelera. Antes de cada rodada, ↑ ↓ escolhem o lado do giro.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Giro à direita | grip | gasto de giro × 1,08 |
+| Giro à esquerda | grip | gasto de giro × 1,08 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Running_Core_-_Grip_Flat_Core> · <https://beyblade.fandom.com/wiki/Dragoon_MS>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 | Campo | Valor |
 |---|---|
 | Dono | Tyson Granger (desenvolvida pelo Kenny, com ajuda da Emily e do Miguel) |

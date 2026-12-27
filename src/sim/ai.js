@@ -14,6 +14,7 @@ import { ZONA } from './zona.js';
 import { CALMARIA } from './virada.js';
 import { golpesDe, impedimento } from './golpes.js';
 import { cpuLaunchTilt } from './launch.js';
+import { cpuInclina, cpuOpcao, molaNaHora, podeSoltarPonta } from './mecanismos.js';
 
 const R = ARENA_RADIUS;
 const TICKS_DA_CHEIA = Math.ceil(ESTRATEGIA.cargaCheia * 60) + 1; // a carga enche em 1 s
@@ -299,7 +300,10 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
     // Lançamento (D-135, D-138): marca o ângulo do tipo e confirma depois de um instante, como quem pensa.
     if (state.phase === 'launch') {
       if (state.countdown !== null || state.launch[slot].pronto) return frame();
-      const move = { x: cpuLaunchTilt(eu.tipo) ? 1 : -1, y: 0 };
+      const l = state.launch[slot];
+      const quer = cpuOpcao(eu, ele, nivelNum); // a ponta que responde à outra bey (D-254)
+      if (l.opcoes > 1 && l.opcao !== quer) return frame({}, { x: 0, y: state.phaseTicks % 12 < 4 ? 1 : 0 });
+      const move = { x: cpuInclina(eu, ele, nivelNum) ?? cpuLaunchTilt(eu.tipo) ? 1 : -1, y: 0 };
       return state.phaseTicks < CPU_ESCOLHE ? frame({}, move) : frame({ attack: true }, move, { attack: true });
     }
     if (state.phase !== 'battle' || eu.state !== 'active') return frame();
@@ -509,8 +513,14 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
       // Engine Gear (D-191): com a outra na cola, reverte e bate de frente nela; sem isso, só no aperto.
       const vo = Math.hypot(ele.vx, ele.vy);
       const naCola = ele.state === 'active' && dist < 0.4 * R && vo > 250 && (ele.vx * dx + ele.vy * dy) / (vo * dist) < -0.6 && (eu.vx * dx + eu.vy * dy) < 0;
-      if (eu.engineGear && eu.egCd <= 0 && t > 5 && ((naCola && rnd() < 0.7 * n.leitura) || eu.spin < 0.3)) {
-        decidir(t, 'engine-gear', naCola ? 'ele vem na minha cola: reverter e bater' : 'giro abaixo de 30%');
+      if (eu.engineGear && eu.egCd <= 0 && t > 5 && ((naCola && rnd() < 0.7 * n.leitura) || eu.spin < 0.3 || (molaNaHora(eu) && eu.spin < 0.65 && ele.state === 'active' && dist < 0.6 * R && rnd() < 0.25 * n.leitura))) {
+        decidir(t, 'engine-gear', naCola ? 'ele vem na minha cola: reverter e bater' : eu.spin < 0.3 ? 'giro abaixo de 30%' : 'a trava da mola abriu: agora ela rende mais');
+        plano = [frame({ attack: true, defend: true }), frame({ attack: true, defend: true }), frame()];
+        return plano.shift();
+      }
+      // Dranzer V2 (D-254): antecipa a ponta de ataque quando o outro está quase parando e uma pressão decide.
+      if (podeSoltarPonta(eu) && ele.spin < 0.35 && eu.spin > ele.spin && rnd() < 0.2 * n.leitura) {
+        decidir(t, 'ponta', 'ele está quase parando: recolher a ponta e atacar');
         plano = [frame({ attack: true, defend: true }), frame({ attack: true, defend: true }), frame()];
         return plano.shift();
       }

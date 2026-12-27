@@ -49,6 +49,24 @@ Calculado por `src/beyblade/stats.js` a partir de: ponta semi-flat (atrito 0,3),
 Sons: [invocacao](../../../../feras-bit/galeon/sons/invocacao.wav) · [rugido](../../../../feras-bit/galeon/sons/rugido.wav) · [ataque](../../../../feras-bit/galeon/sons/ataque.wav). Animações: [invocação](../../../../feras-bit/galeon/invocacao.svg) · [ataque](../../../../feras-bit/galeon/ataque.svg).
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Semiplana** · muda pelo ângulo do lançamento · conferido na wiki
+
+- **No brinquedo:** Ponta fina, achatada só no fim. Lançada reta, serve para resistência; lançada inclinada, corre em círculos como uma de ataque.
+- **No jogo:** O lançamento decide a rodada: Reto poupa giro; Inclinado corre e bate mais.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Reta | semi-flat | dano × 0,94, gasto de giro × 0,85, tração × 0,8 |
+| Inclinada | semi-flat | dano × 1,1, gasto de giro × 1,04, tração × 1,15, velocidade × 1,1 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Blade_Base_-_SG_Semi-Flat>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 Sem fotos de referência no repositório. Imagens de terceiros na wiki: `File:510S9EB690L. SS500 .jpg` (infobox) e `File:Galeon1.jpg` (vista de cima) em https://beyblade.fandom.com/wiki/Galeon
 
 | Campo | Valor |

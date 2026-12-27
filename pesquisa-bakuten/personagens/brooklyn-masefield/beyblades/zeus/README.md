@@ -55,6 +55,23 @@ Sons: [invocacao](../../../../feras-bit/zeus/sons/invocacao.wav) · [rugido](../
 </details>
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Dois rolamentos** · sempre valendo · conferido na wiki
+
+- **No brinquedo:** No lugar do Engine Gear, uma Customize Gear com o eixo solto sobre dois rolamentos, numa base redonda, pesada e bem distribuída.
+- **No jogo:** O corpo gira solto do eixo: cada pancada custa menos giro, e ela aproveita bem o giro no fim.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Única | sharp | giro perdido ao apanhar × 0,92, giro no fim da rodada × 1,15 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Spin_Gear_-_Right_Customize_Gear_(Free_Shaft_Version)> · <https://beyblade.fandom.com/wiki/Blade_Base_-_First_Clutch_Base_(Zeus_Version)>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 Infobox da wiki: ![Infobox](referencia/imagem-infobox.jpg) — versão Hasbro: ![Hasbro](referencia/imagem-hasbro.png)
 
 Fera bit: ![Zeus](referencia/fera-bit.png) — King of Darkness no anime: ![Anime](referencia/anime.png) ![Ataque](referencia/anime-king-of-darkness.png)

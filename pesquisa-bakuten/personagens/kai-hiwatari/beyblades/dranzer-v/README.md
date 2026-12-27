@@ -48,6 +48,24 @@ Calculado por `src/beyblade/stats.js` a partir de: ponta metal-flat (atrito 0,2)
 Sons: [invocacao](../../../../feras-bit/dranzer/sons/invocacao.wav) · [rugido](../../../../feras-bit/dranzer/sons/rugido.wav) · [ataque](../../../../feras-bit/dranzer/sons/ataque.wav). Animações: [invocação](../../../../feras-bit/dranzer/invocacao.svg) · [ataque](../../../../feras-bit/dranzer/ataque.svg).
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Volcano Change** · ímã · conferido na wiki
+
+- **No brinquedo:** O eixo é preso só pelo ímã: tira-se, vira-se e recoloca-se. Um lado é plano e estreito, fácil de controlar; o outro é fino e muito instável. Um disco em volta gira livre.
+- **No jogo:** Antes de cada rodada, ↑ ↓ viram o eixo. Ataque obedece bem; Resistência aproveita o giro no fim, mas desequilibra fácil. Ímã Sul.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Ataque | metal-flat | dano × 1,1, gasto de giro × 1,04, velocidade × 1,1, curva × 1,12, giro no fim da rodada × 1,1 |
+| Resistência | metal-sharp | empurrão recebido × 1,1, dano × 0,94, gasto de giro × 0,85, volta a ficar de pé × 0,75, giro no fim da rodada × 1,25 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Blade_Base_-_Volcano_Change_Base>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 | Campo | Valor |
 |---|---|
 | Dono | Kai Hiwatari |

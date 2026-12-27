@@ -54,6 +54,23 @@ Sons: [invocacao](../../../../feras-bit/draciel/sons/invocacao.wav) · [rugido](
 </details>
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Hit Release** · mola do Engine Gear · conferido na wiki
+
+- **No brinquedo:** Solta o Engine Gear na pancada ou no fim. A bola de metal termina num cone: quando a bey balança, o cone a empurra ainda mais para o lado.
+- **No jogo:** Depois de uma pancada forte, ou com menos de 40% do giro, a trava abre por um instante: ✕ + ○ nessa hora rende mais. Se ninguém usar, ela solta sozinha no fim. Com menos de 35% do giro, demora mais a se aprumar.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Única | metal-ball | empurrão recebido × 0,96 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Blade_Base_-_Hit_Release_(Draciel_Version)> · <https://beyblade.fandom.com/wiki/Engine_Gear_-_Right_EG_(Metal_Ball)>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 Anime: ![Draciel G no anime](referencia/anime.jpg)
 
 | Campo | Valor |

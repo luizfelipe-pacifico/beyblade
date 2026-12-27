@@ -49,6 +49,24 @@ Calculado por `src/beyblade/stats.js` a partir de: ponta metal-sharp (atrito 0,2
 Sons: [invocacao](../../../../feras-bit/driger/sons/invocacao.wav) · [rugido](../../../../feras-bit/driger/sons/rugido.wav) · [ataque](../../../../feras-bit/driger/sons/ataque.wav). Animações: [invocação](../../../../feras-bit/driger/invocacao.svg) · [ataque](../../../../feras-bit/driger/ataque.svg).
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Customize Metal Change** · muda quando a bey inclina · conferido na wiki
+
+- **No brinquedo:** A mesma ideia da Driger S, com a ponta um pouco mais fina e a base mais pesada: menos agressiva. As garras Upper Attack descem até o chão e continuam a rampa do anel.
+- **No jogo:** De pé, Resistência; inclinada, Ataque, mais comportada que a Driger S. As garras levantam mais a outra.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| De pé | metal-sharp | giro perdido ao apanhar × 0,92, empurrão recebido × 0,96, empurrão dado × 1,05, gasto de giro × 0,85 |
+| Inclinada | metal-flat | giro perdido ao apanhar × 0,92, dano × 1,16, empurrão dado × 1,08, gasto de giro × 0,75, velocidade × 1,04 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Blade_Base_-_Custom_Metal_Change_(w/_Upper_Attack_Support_Parts)> · <https://beyblade.fandom.com/wiki/Support_Part_-_Upper_Attack_SP>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 | Campo | Valor |
 |---|---|
 | Dono | Ray Kon |

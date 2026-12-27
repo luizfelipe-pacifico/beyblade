@@ -55,6 +55,24 @@ Sons: [invocacao](../../../../feras-bit/draciel/sons/invocacao.wav) · [rugido](
 </details>
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Esferas que deslizam** · ímã · conferido na wiki
+
+- **No brinquedo:** Duas esferas presas podem ficar para dentro ou para fora, posição escolhida antes da luta. A ponta é alta e redonda. Ímã Sul.
+- **No jogo:** Antes de cada rodada, ↑ ↓ deslizam as esferas: para fora, mais firme e mais gasto; para dentro, mais ágil e mais tempo de giro.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Esferas dentro | ball | empurrão recebido × 1,04, gasto de giro × 0,86, curva × 1,1 |
+| Esferas fora | ball | empurrão recebido × 0,88, gasto de giro × 1,06 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Blade_Base_-_Switch_Metal_Ball_Base>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 Anime: ![Draciel V2 no anime](referencia/anime.jpg)
 
 | Campo | Valor |

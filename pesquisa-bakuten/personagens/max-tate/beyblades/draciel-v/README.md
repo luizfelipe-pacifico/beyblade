@@ -54,6 +54,23 @@ Sons: [invocacao](../../../../feras-bit/draciel/sons/invocacao.wav) · [rugido](
 </details>
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Haste magnética** · ímã · conferido na wiki
+
+- **No brinquedo:** O ímã Norte magnetiza a haste e prende as esferas nela. A base é alta e o peso fica embaixo: desequilibra com mais facilidade que as outras Draciels.
+- **No jogo:** O ímã mais forte do jogo: segura as de polo Sul e empurra as de Norte. Em troca, demora mais a se aprumar.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Única | metal-ball | volta a ficar de pé × 0,85 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Blade_Base_-_Viper_Metal_Ball_Base>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 Anime: ![Draciel V no anime](referencia/anime.png)
 
 | Campo | Valor |

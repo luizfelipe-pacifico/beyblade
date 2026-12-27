@@ -53,6 +53,24 @@ Sons: [invocacao](../../../../feras-bit/gaia-dragoon/sons/invocacao.wav) · [rug
 </details>
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Flat Core** · muda antes da rodada, na mão · conferido na wiki
+
+- **No brinquedo:** Um dos primeiros núcleos de ataque das HMS: ponta plana, movimento bom, sem truques. As HMS giram para os dois lados.
+- **No jogo:** Antes de cada rodada, ↑ ↓ escolhem o lado do giro.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Giro à direita | flat | dano × 1,03 |
+| Giro à esquerda | flat | dano × 1,03 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Running_Core_-_Flat_Core>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 Versão Hasbro ("Strata Dragoon"): ![Hasbro](referencia/pecas-montada-hasbro.jpg)
 
 | Campo | Valor |

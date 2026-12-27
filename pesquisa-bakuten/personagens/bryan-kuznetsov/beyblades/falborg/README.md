@@ -53,6 +53,23 @@ Sons: [invocacao](../../../../feras-bit/falborg/sons/invocacao.wav) · [rugido](
 </details>
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Ricochete** · age na parede · segue o anime
+
+- **No brinquedo:** Nunca saiu como brinquedo. No anime, usa a parede para ganhar velocidade e atacar de novo.
+- **No jogo:** Bater na parede dá 1 s de velocidade a mais, uma vez a cada 2 s.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Única | semi-flat | só a ponta |
+
+Fontes: <https://beyblade.fandom.com/wiki/Falborg>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 Outras imagens: [anime.jpg](referencia/anime.jpg) (ficha "Bit-Beast: Falborg — Stroblitz" do dub EN), [anime-destruida.jpg](referencia/anime-destruida.jpg) (Falborg despedaçada por Driger, ep. 49), [anime-fera-bit.jpg](referencia/anime-fera-bit.jpg) (fera bit Falborg em ação).
 
 > **Bey exclusiva do anime**: nunca foi lançada como brinquedo pela Takara nem pela Hasbro (a página do Bit Chip Falborg na wiki a chama de "unreleased"). A combinação de peças vem da ficha do jogo de Game Boy Advance *Bakuten Shoot Beyblade 2002* ([gba-pecas-e-stats.png](referencia/pecas-gba-pecas-e-stats.png)), reproduzida na infobox da Beyblade Wiki. Nas páginas de episódio da wiki ela aparece também como **"Falborg S"**.

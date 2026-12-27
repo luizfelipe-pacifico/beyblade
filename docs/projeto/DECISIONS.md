@@ -36,6 +36,13 @@ Formato:
 - Decisão: quem vence o duelo joga a outra fera para cima das nuvens, cerca-a, acerta, sobe e mergulha com ela até o piso (6,4 s; do segundo da partida em diante, 3 s). Quem perdeu tem um aperto de defesa no mergulho, que corta a perda pela metade; cedo demais gasta a chance. Com 2 a 0 e bem mais força, a fera vencida volta para o bit. Soco, queda e a voz de cada fera (esforço e dor) soam só no duelo e no modo supremo.
 - Consequências: regra em `src/sim/duelo.js` (`CEU`), roteiro puro em `src/render/roteiro-do-ceu.js`, céu e nuvens em `ceu-do-duelo.js`, vozes sintetizadas em `scripts/lib/vozes-das-feras.js`. Com movimento reduzido, as duas ficam na arena, frente a frente.
 
+## D-254: cada bey joga com o mecanismo do brinquedo dela
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário)
+- Contexto: "eu sei que possui uma Dranzer do Kai que muda de ponta no meio da partida; no jogo não consigo escolher a ponta nem trocar no meio da partida. Cada modelo possui suas especificidades, que devem ser construídas no jogo." O jogo tirava a média das pontas da bey.
+- Decisão: as 46 beys têm ficha de mecanismo, com fato e fonte separados da nossa regra. Ponta ou lado do giro se escolhem antes da rodada (↑ ↓); a Dranzer V2 recolhe a ponta sozinha no meio da luta, ou com ✕ + ○; a mola do Engine Gear rende mais na hora da trava de cada base; ímãs se puxam e se afastam. Cada efeito vale de 5% a 20%: dá um plano, não a vitória.
+- Consequências: dados em `src/content/mecanismos.js`, regras em `src/sim/mecanismos.js`, documentos em `docs/jogo/MECANISMOS.md` e `PESQUISA_DE_BEYS.md`, e seção em cada ficha gerada por `npm run beys:mecanismos`. A reversão do Engine Gear (D-191) continua para todas. Na bey com opções, ↑ ↓ deixam de marcar o ângulo do lançamento (D-138).
+
 ## D-253: cada golpe faz com a rival o que faz no anime
 - Data: 2026-12-27
 - Status: Aceita (pedido do usuário)

@@ -47,6 +47,24 @@ Calculado por `src/beyblade/stats.js` a partir de: ponta semi-flat (atrito 0,3),
 Sons: [invocacao](../../../../feras-bit/driger/sons/invocacao.wav) · [rugido](../../../../feras-bit/driger/sons/rugido.wav) · [ataque](../../../../feras-bit/driger/sons/ataque.wav). Animações: [invocação](../../../../feras-bit/driger/invocacao.svg) · [ataque](../../../../feras-bit/driger/ataque.svg).
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Semi-Flat Core** · muda antes da rodada, na mão · conferido na wiki
+
+- **No brinquedo:** Ponta fina com o fim achatado: mistura ataque e resistência. As HMS giram para os dois lados.
+- **No jogo:** Antes de cada rodada, ↑ ↓ escolhem o lado do giro.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Giro à direita | semi-flat | só a ponta |
+| Giro à esquerda | semi-flat | só a ponta |
+
+Fontes: <https://beyblade.fandom.com/wiki/Running_Core_-_Semi-Flat_Core>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 | Campo | Valor |
 |---|---|
 | Dono | Ray Kon |

@@ -47,6 +47,24 @@ Calculado por `src/beyblade/stats.js` a partir de: ponta grip-flat (atrito 0,7),
 Sons: [invocacao](../../../../feras-bit/dragoon/sons/invocacao.wav) · [rugido](../../../../feras-bit/dragoon/sons/rugido.wav) · [ataque](../../../../feras-bit/dragoon/sons/ataque.wav). Animações: [invocação](../../../../feras-bit/dragoon/invocacao.svg) · [ataque](../../../../feras-bit/dragoon/ataque.svg).
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Grip Flat Core (Ultimate)** · muda antes da rodada, na mão · conferido na wiki
+
+- **No brinquedo:** Borracha vermelha macia de 5 mm: tração e velocidade enormes, e muito difícil de usar até para quem tem experiência.
+- **No jogo:** A maior tração do jogo, com curva mais aberta. Antes de cada rodada, ↑ ↓ escolhem o lado do giro.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Giro à direita | grip | gasto de giro × 1,15, tração × 1,18, velocidade × 1,06, curva × 0,86 |
+| Giro à esquerda | grip | gasto de giro × 1,15, tração × 1,18, velocidade × 1,06, curva × 0,86 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Running_Core_-_Grip_Flat_Core_(Ultimate_Mode)>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 | Campo | Valor |
 |---|---|
 | Código do produto | MA-01 (Takara, novembro de 2003) |

@@ -47,6 +47,23 @@ Calculado por `src/beyblade/stats.js` a partir de: ponta semi-flat (atrito 0,3),
 Sons: [invocacao](../../../../feras-bit/dragoon/sons/invocacao.wav) · [rugido](../../../../feras-bit/dragoon/sons/rugido.wav) · [ataque](../../../../feras-bit/dragoon/sons/ataque.wav). Animações: [invocação](../../../../feras-bit/dragoon/invocacao.svg) · [ataque](../../../../feras-bit/dragoon/ataque.svg).
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Rádio controle** · sempre valendo · conferido na wiki
+
+- **No brinquedo:** É a bey de radiocontrole: a direção é comandada pelo próprio lançador durante a luta.
+- **No jogo:** Obedece ao direcional muito mais que as outras, mas gasta mais giro.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Única | semi-flat | gasto de giro × 1,12, curva × 1,45 |
+
+Fontes: <https://beyblade.fandom.com/wiki/RC_Beyblade> · <https://beyblade.fandom.com/wiki/Dragoon_V2_High_Power_Custom>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 | Campo | Valor |
 |---|---|
 | Dono | Tyson Granger (customização feita pelo Kenny) |

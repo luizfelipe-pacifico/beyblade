@@ -48,6 +48,24 @@ Calculado por `src/beyblade/stats.js` a partir de: ponta flat (atrito 0,3), cont
 Sons: [invocacao](../../../../feras-bit/dranzer/sons/invocacao.wav) · [rugido](../../../../feras-bit/dranzer/sons/rugido.wav) · [ataque](../../../../feras-bit/dranzer/sons/ataque.wav). Animações: [invocação](../../../../feras-bit/dranzer/invocacao.svg) · [ataque](../../../../feras-bit/dranzer/ataque.svg).
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Spiral Change** · muda antes da rodada, na mão · conferido na wiki
+
+- **No brinquedo:** Empurrando e girando o fundo antes da luta, sai uma ponta plana de plástico ou uma fina de metal, sobre um eixo com rolamento.
+- **No jogo:** Antes de cada rodada, ↑ ↓ escolhem a ponta. Nas duas o eixo gira livre: ela aproveita melhor o giro no fim, mas defende pouco.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Ataque | flat | empurrão recebido × 1,05, dano × 1,1, gasto de giro × 1,04, velocidade × 1,1, giro no fim da rodada × 1,2 |
+| Resistência | metal-sharp | empurrão recebido × 1,08, dano × 0,94, gasto de giro × 0,85, giro no fim da rodada × 1,2 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Blade_Base_-_Spiral_Change_Base> · <https://beyblade.fandom.com/wiki/Spin_Gear_-_Right_SG_(Free_Shaft_Version)>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 | Campo | Valor |
 |---|---|
 | Dono | Kai Hiwatari |

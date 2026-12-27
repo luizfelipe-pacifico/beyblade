@@ -116,6 +116,14 @@ O que deu retrabalho: rugido estourando em branco e emenda no céu. As fotos do 
 
 1. Mudar em `src/sim/`. 2. `npm run playtest` ([`PLAYTEST.md`](../jogo/PLAYTEST.md)) e, se for CPU, `npm run cpu:duelo` ([`IA.md`](../jogo/IA.md)). 3. Travar o resultado medido em teste. 4. Jogar na tela.
 
+## Mecanismo de bey (D-254)
+
+Passo a passo em [`PESQUISA_DE_BEYS.md`](../jogo/PESQUISA_DE_BEYS.md): ficha e wiki, `src/content/mecanismos.js` com `fato` separado de `jogo`, regra e teste, `npm run beys:mecanismos`, `npm run beys:equilibrio`, tela.
+
+O que deu retrabalho: um empurrão curto pode mudar a órbita da rodada inteira, então meça o raio médio por 30 s, não só a velocidade na hora. Meça também quanto tempo a bey passa em cada modo: a Driger S ficava 88% da luta no mesmo. E teste de uma trajetória só engana: use a média de várias posições.
+
+Notas do ChatGPT pela descrição, sem jogar (27/12): fidelidade 7, clareza 6,5, profundidade 8; com o aviso antes da troca, 9, 8,5 e 8,5. Falta gente jogando.
+
 ## Pesquisa visual em vídeo (D-180)
 
 1. Achar o episódio completo no canal oficial, no YouTube, pelo Chrome.

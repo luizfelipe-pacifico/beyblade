@@ -48,6 +48,23 @@ Calculado por `src/beyblade/stats.js` a partir de: ponta metal-semi-flat (atrito
 Sons: [invocacao](../../../../feras-bit/dranzer/sons/invocacao.wav) · [rugido](../../../../feras-bit/dranzer/sons/rugido.wav) · [ataque](../../../../feras-bit/dranzer/sons/ataque.wav). Animações: [invocação](../../../../feras-bit/dranzer/invocacao.svg) · [ataque](../../../../feras-bit/dranzer/ataque.svg).
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Reverse com Middle Clutch** · mola do Engine Gear · conferido na wiki
+
+- **No brinquedo:** É a única com a trava do meio da luta. O Engine Gear gira ao contrário da bey: ela ataca em zigue-zague e contra-ataca de surpresa, mas perde muito giro.
+- **No jogo:** A trava abre no meio da luta, entre 65% e 35% do giro: ✕ + ○ nessa hora rende mais. A reversão dela bate mais e custa um pouco de giro.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Única | metal-semi-flat | só a ponta |
+
+Fontes: <https://beyblade.fandom.com/wiki/Dranzer_GT> · <https://beyblade.fandom.com/wiki/Engine_Gear_-_Right_EG_Reverse>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 | Campo | Valor |
 |---|---|
 | Dono | Kai Hiwatari |

@@ -55,6 +55,23 @@ Sons: [invocacao](../../../../feras-bit/gaia-dragoon/sons/invocacao.wav) · [rug
 </details>
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**G Ball** · sempre valendo · conferido na wiki
+
+- **No brinquedo:** Quatro esferas de metal presas pelo núcleo G Ball, em saliências que deixam a base instável.
+- **No jogo:** O peso joga a outra mais longe, mas ela mesma demora a se aprumar.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Única | flat | empurrão dado × 1,12, volta a ficar de pé × 0,78 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Blade_Base_-_G_Special_Base> · <https://beyblade.fandom.com/wiki/Spin_Gear_-_Right_SG_(G_Ball)>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 Versão do filme: ![Anime](referencia/anime.png) — flashback em G-Rev: ![Anime G-Rev](referencia/anime-grev.png)
 
 | Campo | Valor |

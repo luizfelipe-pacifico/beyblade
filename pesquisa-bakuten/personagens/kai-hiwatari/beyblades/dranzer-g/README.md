@@ -48,6 +48,23 @@ Calculado por `src/beyblade/stats.js` a partir de: ponta metal-semi-flat (atrito
 Sons: [invocacao](../../../../feras-bit/dranzer/sons/invocacao.wav) · [rugido](../../../../feras-bit/dranzer/sons/rugido.wav) · [ataque](../../../../feras-bit/dranzer/sons/ataque.wav). Animações: [invocação](../../../../feras-bit/dranzer/invocacao.svg) · [ataque](../../../../feras-bit/dranzer/ataque.svg).
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Hit Release** · mola do Engine Gear · conferido na wiki
+
+- **No brinquedo:** A base solta o Engine Gear quando leva uma pancada ou quando o giro está acabando.
+- **No jogo:** Depois de uma pancada forte, ou com menos de 40% do giro, a trava abre por um instante: ✕ + ○ nessa hora rende mais. Se ninguém usar, ela solta sozinha no fim.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Única | metal-semi-flat | só a ponta |
+
+Fontes: <https://beyblade.fandom.com/wiki/Blade_Base_-_Hit_Release_(Dranzer_Version)> · <https://beyblade.fandom.com/wiki/Engine_Gear_System>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 | Campo | Valor |
 |---|---|
 | Dono | Kai Hiwatari |

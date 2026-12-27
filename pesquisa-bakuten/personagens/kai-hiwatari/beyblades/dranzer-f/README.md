@@ -48,6 +48,25 @@ Calculado por `src/beyblade/stats.js` a partir de: ponta semi-flat (atrito 0,3),
 Sons: [invocacao](../../../../feras-bit/dranzer/sons/invocacao.wav) · [rugido](../../../../feras-bit/dranzer/sons/rugido.wav) · [ataque](../../../../feras-bit/dranzer/sons/ataque.wav). Animações: [invocação](../../../../feras-bit/dranzer/invocacao.svg) · [ataque](../../../../feras-bit/dranzer/ataque.svg).
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Três pontas** · muda antes da rodada, na mão · conferido na wiki
+
+- **No brinquedo:** A Flame Change Base só funciona com o Spin Gear de três pontas: puxa-se a peça, gira-se e trava-se a ponta plana, a semiplana ou a fina antes da luta.
+- **No jogo:** Antes de cada rodada, ↑ ↓ escolhem uma das três pontas.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Ataque | flat | dano × 1,1, gasto de giro × 1,04, velocidade × 1,1 |
+| Equilíbrio | semi-flat | só a ponta |
+| Resistência | sharp | dano × 0,94, gasto de giro × 0,85 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Blade_Base_-_Flame_Change_Base> · <https://beyblade.fandom.com/wiki/Spin_Gear_-_Right_SG_(Triple_Change_Version)>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 | Campo | Valor |
 |---|---|
 | Dono | Kai Hiwatari (usada por Tyson Granger por 2 episódios, no Lago Baikal) |

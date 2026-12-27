@@ -48,6 +48,23 @@ Calculado por `src/beyblade/stats.js` a partir de: ponta flat (atrito 0,5), cont
 Sons: [invocacao](../../../../feras-bit/dragoon/sons/invocacao.wav) · [rugido](../../../../feras-bit/dragoon/sons/rugido.wav) · [ataque](../../../../feras-bit/dragoon/sons/ataque.wav). Animações: [invocação](../../../../feras-bit/dragoon/invocacao.svg) · [ataque](../../../../feras-bit/dragoon/ataque.svg).
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Ponta magnética** · ímã · conferido na wiki
+
+- **No brinquedo:** A Magne Flat Base tem um ímã na ponta. Ela é de plástico, não de borracha: dura muito mais, mas corre menos e obedece menos.
+- **No jogo:** Perto de outra bey com ímã, polos iguais se afastam e diferentes se puxam. Gasta menos giro que as Dragoons de borracha. O polo não está nas fontes: usamos Norte.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Única | flat | gasto de giro × 0,88, curva × 0,94 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Blade_Base_-_Magne_Flat_Base>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 | Campo | Valor |
 |---|---|
 | Código do produto | A-41 (Takara, dezembro de 2001, 980 ienes. Hasbro, 2003) |

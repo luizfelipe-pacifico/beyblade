@@ -30,6 +30,10 @@ As pétalas são da ponta larga (plana, semiplana e borracha). Com ponta fina ou
 
 A CPU lança reto, menos a de equilíbrio (`cpuLaunchTilt`). No 3D, o blader usa o clipe `lancar` ou `lancar_inclinado`.
 
+## Escolher a ponta (D-254)
+
+Bey que troca de ponta, de polo ou de lado na mão mostra as opções abaixo do ângulo: ↑ ↓ passam por elas, uma por toque, e ← → continuam no ângulo. Nas outras, ↑ e ↓ marcam o ângulo como antes. A escolha fica marcada na rodada seguinte. `launchView` devolve `opcoes` (quantas) e `opcao` (qual). Regras em [`MECANISMOS.md`](MECANISMOS.md).
+
 ## Contrato com a simulação
 
 - **Estado:** `state.launch[slot] = { tilt: 0 | 1, pronto }`; `state.countdown` fica nulo durante a escolha e depois conta os ticks.

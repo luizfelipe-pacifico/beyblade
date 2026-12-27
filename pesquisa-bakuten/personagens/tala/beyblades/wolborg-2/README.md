@@ -54,6 +54,23 @@ Sons: [invocacao](../../../../feras-bit/wolborg/sons/invocacao.wav) · [rugido](
 </details>
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Borracha com rolamento** · sempre valendo · conferido na wiki
+
+- **No brinquedo:** A bey gira em volta de um eixo com rolamento, enquanto a borracha fica quase parada e a ancora no chão: defesa enorme sem perder resistência. É alta, e por isso sofre com golpes que levantam.
+- **No jogo:** A borracha segura, não corre: difícil de empurrar e aproveita muito bem o giro no fim. Fora do chão, perde essa firmeza.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Única | grip | empurrão recebido × 0,72, gasto de giro × 0,75, tração × 0,35, velocidade × 0,88, giro no fim da rodada × 1,35 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Spin_Gear_-_Right_SG_(Bearing_Version_2)> · <https://beyblade.fandom.com/wiki/Blade_Base_-_Defense_Grip_2>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 Outras imagens: [imagem-frente.jpg](referencia/imagem-frente.jpg) (foto real do brinquedo), [anime.jpg](referencia/anime.jpg) (fera bit Wolborg no anime).
 
 | Campo | Valor |

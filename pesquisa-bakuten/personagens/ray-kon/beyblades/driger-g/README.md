@@ -48,6 +48,23 @@ Calculado por `src/beyblade/stats.js` a partir de: ponta metal-semi-flat (atrito
 Sons: [invocacao](../../../../feras-bit/driger/sons/invocacao.wav) · [rugido](../../../../feras-bit/driger/sons/rugido.wav) · [ataque](../../../../feras-bit/driger/sons/ataque.wav). Animações: [invocação](../../../../feras-bit/driger/invocacao.svg) · [ataque](../../../../feras-bit/driger/ataque.svg).
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**First Clutch** · mola do Engine Gear · conferido na wiki
+
+- **No brinquedo:** Solta o Engine Gear no lançamento. A base é lisa e redonda, e por isso sobrevive melhor no fim.
+- **No jogo:** A mola solta sozinha logo depois do lançamento: por cerca de 2 s ela corre mais e bate mais forte. ✕ + ○ rende mais enquanto ela tem mais da metade do giro. A base lisa aproveita um pouco melhor o giro no fim.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Única | metal-semi-flat | giro no fim da rodada × 1,08 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Blade_Base_-_Instant_Release_(Driger_G_Version)>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 | Campo | Valor |
 |---|---|
 | Dono | Ray Kon |

@@ -55,6 +55,23 @@ Sons: [invocacao](../../../../feras-bit/gaia-dragoon/sons/invocacao.wav) · [rug
 </details>
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Magnecore Sul** · ímã · conferido na wiki
+
+- **No brinquedo:** Ímã Sul e a SG Metal Flat 2, uma das melhores pontas de ataque: metal, menos atrito, mais velocidade de giro.
+- **No jogo:** Puxa as de ímã Norte e afasta as de Sul. Ataca forte gastando pouco.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Única | metal-flat | dano × 1,04, gasto de giro × 0,94 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Blade_Base_-_SG_Metal_Flat_2>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 No filme: ![Anime](referencia/anime.png) — em G-Revolution: ![Anime G-Rev](referencia/anime-grev.png)
 
 | Campo | Valor |

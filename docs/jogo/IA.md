@@ -54,6 +54,10 @@ A batalha usa o nível de `cpuNivel` (padrão 3). No treino o P2 é um boneco pa
 
 Estão em [`ESTRATEGIA.md`](ESTRATEGIA.md) (`npm run estrategia`); as tabelas acima são de antes dela.
 
+## Ponta e mola (D-254)
+
+Do nível 2 em diante a CPU escolhe a ponta pelo tipo do rival: Resistência contra ataque, Ataque contra defesa e resistência, Equilíbrio contra equilíbrio (se a bey tiver essa ponta). Do nível 3 em diante escolhe o giro contrário ao do rival nas HMS. Na mola, aproveita a hora da trava conforme a `leitura` do nível, mas só abaixo de 65% do giro: antes disso a recuperação batia no teto e se perdia, e a Dragoon G caía de 16 para 8 vitórias em 36 contra a Dranzer G. Com a Dranzer V2, antecipa a troca se o outro tem menos de 35% do giro e ela tem mais.
+
 ## Pontos de melhoria conhecidos
 
 - Fora da guarda, o pisão só sai para punir quem se abriu (D-209).

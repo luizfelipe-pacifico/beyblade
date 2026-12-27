@@ -55,6 +55,23 @@ Sons: [invocacao](../../../../feras-bit/gaia-dragoon/sons/invocacao.wav) · [rug
 </details>
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Hit Release nos triângulos** · mola do Engine Gear · conferido na wiki
+
+- **No brinquedo:** Os triângulos em volta da base soltam o Engine Gear quando levam pancada, e aí a bey fica quase incontrolável. É alta.
+- **No jogo:** Depois de uma pancada forte, ou com menos de 40% do giro, a trava abre por um instante: ✕ + ○ nessa hora rende mais. Se ninguém usar, ela solta sozinha no fim. O disparo é mais forte, e a curva mais aberta.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Única | metal-flat | curva × 0,9 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Blade_Base_-_Hit_Release_(Strata_Dragoon_G_Version)> · <https://beyblade.fandom.com/wiki/Engine_Gear_-_Right_EG_(Metal_Flat)>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 Produto/caixa: ![Produto](referencia/imagem-produto.png) — no anime: ![Anime](referencia/anime.png)
 
 | Campo | Valor |

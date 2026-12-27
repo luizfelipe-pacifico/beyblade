@@ -6,6 +6,8 @@ import { nextRandom } from './rng.js';
 import { modoTecnica, passoDosGolpes, usarGolpe, verAcertos } from './golpes.js';
 import { passoDosPoderes } from './poderes.js';
 import { passoDosCastigos, presa } from './castigo.js';
+import { aprumoDoMecanismo, armarMecanismo, forcaDoMecanismo, lemeDoMecanismo, mecanismoNovo, opcaoPadrao, passoDosMecanismos, pontaFisica, rendimentoDaMola, soltarPonta, tigelaSolta, tracaoNaBorda, usouMola } from './mecanismos.js';
+import { opcoesDe } from '../content/mecanismos.js';
 import { comandoQueSobra, desequilibrar, guiaDaVolta, jogadaParaOCanto, pancadaNoBambo, passoDaVolta, passoDoDesequilibrio } from './desequilibrio.js';
 import { inclinar } from './eixo.js';
 import { olhoDoFuracao } from './tecnicas-fera.js';
@@ -89,7 +91,7 @@ function makeBey(def, slot) {
     dir: /^esquerda/.test(def.rotacao ?? '') ? -1 : 1,
     tipo: def.tipo ?? 'balance',
     // Comportamento na arena: a ponta manda (docs/jogo/BEY_BEHAVIOR.md); o tipo cobre massa e recuo.
-    tip: def.tip ?? pontaDe(def),
+    tip: def.tip ?? pontaFisica(def.ponta, def.tipo),
     ponta: tipClass(def.ponta, def.tipo),
     igualou: 0,
     kind: TYPES[def.tipo] ?? TYPES.balance,
@@ -102,6 +104,7 @@ function makeBey(def, slot) {
     rko: unit(a.resistencia_knockout),
     anel: def.anel ?? { pontas: PONTAS.quantas, recuo: 0.5, vertical: 0 },
     engineGear: Boolean(def.engineGear),
+    mec: def.tip ? null : mecanismoNovo(def), // a ponta e o truque próprios (D-254)
     egUsed: false,
     egCd: 0,
     ancora: 0, // 0 a 1: presa no centro pelo próprio redemoinho (D-195)
@@ -222,7 +225,13 @@ function startRound(state) {
   state.beys = state.source.map((def, slot) => makeBey(def, slot));
   acordarFeras(state);
   // No treino o P2 é um boneco: não tem quem confirme por ele.
-  state.launch = [0, 1].map((slot) => createLaunch({ pronto: state.treino && slot === 1 }));
+  // A ponta escolhida fica marcada na rodada seguinte, se a bey for a mesma (D-254).
+  state.launch = [0, 1].map((slot) => {
+    const { id } = state.source[slot];
+    const antes = state.pontas?.[slot];
+    return createLaunch({ pronto: state.treino && slot === 1, opcoes: opcoesDe(id).length, opcao: antes && antes.id === id ? antes.opcao : opcaoPadrao(id) });
+  });
+  state.beys.forEach((b, slot) => armarMecanismo(state, b, state.launch[slot]));
   state.countdown = null;
   Object.assign(state, { fusao: null, fusaoEspera: 0, enormes: 0, calma: 0, tocando: 0, nevoa: [], pecas: [], elo: null, ambiente: null, misturas: [], misturaEspera: 0 });
   Object.assign(state, { fase: 0, faseEspera: 0, zona: null, zonaEspera: ZONA.primeira, zonas: 0, zonaVale: 0, duelo: null, dueloEspera: 0, suprema: null, suspiro: null, suspirou: false, silencio: 0, fundiuEm: 0 });
@@ -248,6 +257,7 @@ export function launchView(state) {
 // Avança um tick (1/60 s). Os eventos ficam em state.events só até o próximo tick.
 export function stepMatch(state, inputs = [NEUTRAL_INPUT, NEUTRAL_INPUT]) {
   verAcertos(state);
+  const choques = state.events; // o que bateu no tick anterior, para os mecanismos (D-254)
   state.events = [];
   state.tick++;
   state.phaseTicks++;
@@ -268,6 +278,7 @@ export function stepMatch(state, inputs = [NEUTRAL_INPUT, NEUTRAL_INPUT]) {
         aplicarPartida(state, giro);
         break;
       }
+      passoDosMecanismos(state, choques);
       handleCommands(state, inputs);
       passoDaPostura(state, inputs);
       for (const b of state.beys) { passoDoDesequilibrio(b, inputs[b.slot]); passoDaVolta(b); }
@@ -344,7 +355,10 @@ function treinar(state) {
 function stepLaunch(state, inputs) {
   if (state.countdown === null) {
     state.launch.forEach((l, slot) => {
-      for (const e of stepChoice(l, inputs[slot] ?? NEUTRAL_INPUT)) state.events.push({ ...e, slot });
+      for (const e of stepChoice(l, inputs[slot] ?? NEUTRAL_INPUT)) {
+        state.events.push({ ...e, slot });
+        if (e.type === 'launchTip') armarMecanismo(state, state.beys[slot], l); // o painel já mostra a ponta marcada
+      }
     });
     if (state.launch.every((l) => l.pronto) || state.phaseTicks >= LAUNCH.chooseTicks) state.countdown = 0;
     return;
@@ -356,8 +370,10 @@ function stepLaunch(state, inputs) {
 
 function launchBeys(state) {
   state.beys.forEach((b, slot) => {
-    const { tilt } = state.launch[slot];
+    const { tilt, opcao } = state.launch[slot];
     b.spin = LAUNCH.spin;
+    armarMecanismo(state, b, { opcao, tilt });
+    (state.pontas ??= [])[slot] = { id: state.source[slot].id, opcao };
     b.bank = tilt;
     b.assenta = Boolean(tilt) && ['defense', 'stamina'].includes(b.tipo);
     // Reto é o Lançamento Relâmpago: sai de lado e abre em círculos por fora. Inclinado é o Impetuoso: mergulha
@@ -424,6 +440,7 @@ function handleCommands(state, inputs) {
       prev.comboAD = true;
       b.attackCharge = 0;
       if (b.engineGear && b.egCd <= 0) engineGear(state, b);
+      else soltarPonta(state, b); // a Dranzer V2 antecipa a troca (D-254)
     }
     // ✕: segurar carrega, soltar investe. Avisa uma vez quando a carga enche (o render dá o "estalo").
     if (h.attack && !prev.comboAD) {
@@ -552,13 +569,15 @@ function pisar(state, b, move) {
 }
 
 function engineGear(state, b) {
+  const rende = rendimentoDaMola(b); // a trava da base aberta na hora certa (D-254)
   b.egUsed = true;
   b.egCd = ENGINE_GEAR.cooldown;
   b.egDecay = ENGINE_GEAR.decayAfter;
-  b.spin = Math.min(1, b.spin + (b.tipo === 'attack' ? ENGINE_GEAR.recoverAttack : ENGINE_GEAR.recover));
+  b.spin = Math.min(1, b.spin + (b.tipo === 'attack' ? ENGINE_GEAR.recoverAttack : ENGINE_GEAR.recover) * rende);
+  usouMola(b);
   b.effects.push({ t: ENGINE_GEAR.seconds, fx: 'engine', speed: 1.3, dmgOut: 1.3 });
   const v = Math.hypot(b.vx, b.vy);
-  const kick = P.maxSpeed * b.kind.cap * ENGINE_GEAR.arranque;
+  const kick = P.maxSpeed * b.kind.cap * ENGINE_GEAR.arranque * rende;
   // Reversão (D-191): dá meia-volta na hora; se a outra vem atrás, vai direto nela.
   const G = ENGINE_GEAR.reverte;
   const o = state.beys[1 - b.slot];
@@ -571,7 +590,7 @@ function engineGear(state, b) {
   if (!(b.desvira > 0)) b.dir *= -1;
   b.desvira = G.dura;
   b.reverte = G.dura;
-  state.events.push({ type: 'engineGear', slot: b.slot });
+  state.events.push({ type: 'engineGear', slot: b.slot, rende });
 }
 
 // A pancada da engrenagem: quem estava perseguindo leva mais, porque vem de encontro.
@@ -627,6 +646,7 @@ function mods(b) {
     m.dmgIn = 0;
   }
   if (b.invuln > 0) m.dmgIn = 0;
+  forcaDoMecanismo(b, m);
   const pd = forcaDoPadrao(b);
   for (const k of Object.keys(pd)) m[k] *= pd[k];
   m.knockIn *= empurraoNaAncora(b);
@@ -701,7 +721,8 @@ function moveBey(state, b, h, inp) {
     const cansa = b.cansada ? ESCOLA.cansada : { fwd: 1, drive: 1 };
     // Inclinada na rampa, a bola encosta uma parte maior da esfera: guiada pelo jogador, pega velocidade e contra-ataca.
     const agarra = b.ponta === 'bola' ? 1 + ESCOLA.bola * Math.min(1, r / (ESCOLA.bolaLonge * ARENA_RADIUS)) : 1;
-    const tip = { ...b.tip, drive: b.tip.drive * mola * cansa.drive, fwd: b.tip.fwd * mola * cansa.fwd * (feraAtiva(b) ? FERA.velocidade : 1), mu: b.tip.mu * Math.sqrt(mola) };
+    const tip = { ...b.tip, drive: b.tip.drive * mola * cansa.drive, fwd: b.tip.fwd * mola * cansa.fwd * (feraAtiva(b) ? FERA.velocidade : 1), mu: b.tip.mu * Math.sqrt(mola) * tracaoNaBorda(b, r) };
+    tip.fwd *= tracaoNaBorda(b, r);
     // 2) Ponta: inclinada na rampa, empurra a bey de lado no sentido da rotação. Giro baixo inclina mais.
     const wobble = spin < BOWL.wobbleSpin ? ((BOWL.wobbleSpin - spin) / BOWL.wobbleSpin) * BOWL.wobbleTilt : 0;
     // Inclinação total: a da rampa (para fora) mais o desvio próprio da bey (D-053).
@@ -782,7 +803,7 @@ function moveBey(state, b, h, inp) {
       const forca = Math.min(1, Math.hypot(inp.move.x, inp.move.y));
       if (forca > 0.1 && speed0 > 1) {
         const lado = (b.vx * inp.move.y - b.vy * inp.move.x) / (speed0 * forca);
-        const giro = Math.max(-1, Math.min(1, lado)) * MOTION.steerRate * b.leme * manda * comandoQueSobra(b) * (b.sofre?.vira ?? 1) * (b.terreno?.vira ?? 1) * (1 + (EMBALO.desce + EMBALO.mergulho * Math.min(1, b.embalo.valor)) * b.mergulho) * forca * (0.4 + 0.6 * spin) * h;
+        const giro = Math.max(-1, Math.min(1, lado)) * MOTION.steerRate * b.leme * lemeDoMecanismo(b) * manda * comandoQueSobra(b) * (b.sofre?.vira ?? 1) * (b.terreno?.vira ?? 1) * (1 + (EMBALO.desce + EMBALO.mergulho * Math.min(1, b.embalo.valor)) * b.mergulho) * forca * (0.4 + 0.6 * spin) * h;
         const cos = Math.cos(giro);
         const sin = Math.sin(giro);
         [b.vx, b.vy] = [b.vx * cos - b.vy * sin, b.vx * sin + b.vy * cos];
@@ -852,7 +873,7 @@ function moveBey(state, b, h, inp) {
     // Peso gasta giro e ponta de mais tração também (defesa perde para resistência na Parada).
     const desgaste = (0.6 + b.tip.mu) * (0.85 + 0.05 * (1 + 9 * b.peso)) * b.egDecay;
     // O giro endireita o eixo (efeito giroscópico): quanto mais giro, mais rápido o desvio some.
-    const endireita = Math.exp(-TILT.recover * (0.2 + spin) * h);
+    const endireita = Math.exp(-TILT.recover * aprumoDoMecanismo(b) * (0.2 + spin) * h);
     b.tx *= endireita;
     b.ty *= endireita;
     // Inclinada, a borda raspa o chão e gasta giro.
@@ -1069,6 +1090,8 @@ function collide(state, a, b, finishes) {
   if (semLeitor(b)) { dmgB *= ESTRATEGIA.semLeitor.dano; dmgA *= ESTRATEGIA.semLeitor.volta; }
   dmgA *= olhoDoFuracao(a);
   dmgB *= olhoDoFuracao(b);
+  dmgA *= tigelaSolta(a, b);
+  dmgB *= tigelaSolta(b, a);
   if (critB) dmgA *= CRITICAL.damage;
   if (critA) dmgB *= CRITICAL.damage;
   // Contato limpo no crítico: quem acertou sente menos o choque.
@@ -1118,10 +1141,6 @@ function collide(state, a, b, finishes) {
   }
 }
 
-const pontaDe = (def) => {
-  const t = TIPS[tipClass(def.ponta, def.tipo)];
-  return /metal.*flat/.test(def.ponta ?? '') ? { ...t, mu: t.mu * ESCOLA.metal.mu, slide: t.slide * ESCOLA.metal.slide } : t;
-};
 // Até onde a bey inclinada sobe: pétalas para ponta larga, banking para fina e bola.
 const banca = (b) => (b.ponta === 'sharp' || b.ponta === 'bola' ? BANK.centro : BANK);
 

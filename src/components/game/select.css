@@ -13,6 +13,8 @@
     linear-gradient(100deg, transparent 23%, color-mix(in srgb, var(--p1) 30%, transparent) 23% 23.6%, transparent 23.6% 76.4%, color-mix(in srgb, var(--p2) 30%, transparent) 76.4% 77%, transparent 77%);
 }
 
+.sel-mecanismo { max-width: 26rem; font-size: 0.875rem; line-height: 1.3; color: var(--texto-2); }
+.sel-mecanismo b { color: var(--papel); }
 /* Placa do personagem: fundo opaco inclinado, com a borda na cor do jogador. */
 .sel-placa {
   background: linear-gradient(90deg, var(--tinta) 0 88%, transparent 100%);

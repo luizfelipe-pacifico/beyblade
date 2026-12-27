@@ -44,6 +44,8 @@ Segue os comandos do jogo de GBA, confirmados nos textos de dica da ROM ([D-024]
 | Fera bit e, com ela em campo, ataque especial (D-136); com o laço completo, modo supremo (D-205) | L1 + R1 | L + R |
 | Duelo das feras (D-204): ataque, defesa, esquiva | ✕, ○, R1 ou L1 | ataque, defesa, esquiva ou pulo |
 | Engine Gear | ✕ + ○ segurados | A + B |
+| Trocar a ponta no meio da luta (só a Dranzer V2, D-254) | ✕ + ○ segurados | — |
+| Escolher a ponta, na tela do lançamento (D-254) | ↑ ↓ | — |
 | **Poderes do elemento** (D-177, D-182) | L2 segurado, **uma** direção e atacar, defender ou pular ([`ARSENAL.md`](../jogo/ARSENAL.md)) | não havia |
 | **Golpes especiais** (D-143) | **L2 segurado**, sequência no analógico direito (ou D-pad) e R2/✕, L1 ou R1/○ | ↑↓A, ←→A, →←A (combos) |
 | Lançamento (D-135) | ← ou ↑ Reto, → ou ↓ Inclinado, ✕ confirma, ○ desfaz | A |

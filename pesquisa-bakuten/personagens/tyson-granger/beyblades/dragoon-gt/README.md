@@ -48,6 +48,23 @@ Calculado por `src/beyblade/stats.js` a partir de: ponta grip (atrito 0,9), cont
 Sons: [invocacao](../../../../feras-bit/dragoon/sons/invocacao.wav) · [rugido](../../../../feras-bit/dragoon/sons/rugido.wav) · [ataque](../../../../feras-bit/dragoon/sons/ataque.wav). Animações: [invocação](../../../../feras-bit/dragoon/invocacao.svg) · [ataque](../../../../feras-bit/dragoon/ataque.svg).
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Turbo** · mola do Engine Gear · conferido na wiki
+
+- **No brinquedo:** O Left Engine Gear Turbo solta quatro vezes mais força que o comum, por menos tempo. A base solta no lançamento e tem ponta de borracha.
+- **No jogo:** A largada é a mais forte do jogo, e a mais curta. Vale também para ✕ + ○.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Única | grip | gasto de giro × 1,1 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Engine_Gear_-_Left_Engine_Gear_Turbo> · <https://beyblade.fandom.com/wiki/Blade_Base_-_Instant_Release_(Dragoon_GT_Version)>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 | Campo | Valor |
 |---|---|
 | Dono | Tyson Granger (montada pelo Kenny) |

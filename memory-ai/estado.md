@@ -4,6 +4,8 @@ Atualizado em 2026-12-27. Reescreva a cada tarefa; o histórico fica no git.
 
 ## Pronto
 
+- **Mecanismo de cada bey** (D-254, `docs/jogo/MECANISMOS.md`): dados em `src/content/mecanismos.js`, regras em `src/sim/mecanismos.js`. Falta: ver vídeos de unboxing (nenhum foi assistido), DualShock 4 de verdade e desenhar a ponta trocando no modelo 3D.
+
 - **Noite da D-202** (D-203 a D-245): feras com esqueleto, duelo das feras, modo supremo, fases da luta com última chance, zona de choque antes das feras, vídeos com salto e uma forma própria para cada golpe principal. Demandas abertas em `docs/jogo/OBSERVACOES.md`. Falta: DualShock 4 de verdade.
 - **Gerador por dados** (D-084), prova em dois corpos, folhas de conferência, lançador e bey em superfície dura (D-083).
 

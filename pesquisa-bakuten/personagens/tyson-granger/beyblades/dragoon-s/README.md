@@ -48,6 +48,23 @@ Calculado por `src/beyblade/stats.js` a partir de: ponta grip (atrito 0,9), cont
 Sons: [invocacao](../../../../feras-bit/dragoon/sons/invocacao.wav) · [rugido](../../../../feras-bit/dragoon/sons/rugido.wav) · [ataque](../../../../feras-bit/dragoon/sons/ataque.wav). Animações: [invocação](../../../../feras-bit/dragoon/invocacao.svg) · [ataque](../../../../feras-bit/dragoon/ataque.svg).
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Storm Grip** · sempre valendo · conferido na wiki
+
+- **No brinquedo:** Base baixa e rápida, com ponta de borracha que se gasta com o uso.
+- **No jogo:** Curva mais fechada que a das outras de borracha; gasta mais giro.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Única | grip | gasto de giro × 1,12, tração × 1,05, curva × 1,12 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Blade_Base_-_Storm_Grip>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 | Campo | Valor |
 |---|---|
 | Código do produto | 34 (Takara, julho de 2000) |

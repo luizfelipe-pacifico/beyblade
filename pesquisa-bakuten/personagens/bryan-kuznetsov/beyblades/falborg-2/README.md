@@ -51,6 +51,23 @@ Sons: [invocacao](../../../../feras-bit/falborg/sons/invocacao.wav) · [rugido](
 </details>
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Hit Release (presumido)** · mola do Engine Gear · segue o anime
+
+- **No brinquedo:** Nunca saiu como brinquedo; as peças são hipótese da nossa pesquisa, com Engine Gear porque é da época dele no anime.
+- **No jogo:** Depois de uma pancada forte, ou com menos de 40% do giro, a trava abre por um instante: ✕ + ○ nessa hora rende mais. Se ninguém usar, ela solta sozinha no fim.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Única | flat | só a ponta |
+
+Fontes: <https://beyblade.fandom.com/wiki/Falborg_2>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 Outras imagens: [anime.jpg](referencia/anime.jpg) e [anime-2.jpg](referencia/anime-2.jpg) (Falborg 2 girando no anime, G-Rev ep. 35), [manga.jpg](referencia/manga.jpg) (versão do mangá, Spin Gear).
 
 > **Bey exclusiva de anime/mangá**: não há brinquedo oficial. A Beyblade Wiki só confirma **Bit Chip Falborg** e **Right SG**; Attack Ring, Weight Disk e Blade Base estão **em branco** na infobox. A wiki diz ainda que no mangá ela é Spin Gear, mas **no anime é Engine Gear** (trivia da página); a infobox, contraditoriamente, lista "Spin Gear System / Right SG". A imagem principal é um frame do anime.

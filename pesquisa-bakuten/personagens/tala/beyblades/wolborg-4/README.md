@@ -54,6 +54,23 @@ Sons: [invocacao](../../../../feras-bit/wolborg/sons/invocacao.wav) · [rugido](
 </details>
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Circle Survivor** · mola do Engine Gear · conferido na wiki
+
+- **No brinquedo:** Sem trava: o Engine Gear solta aos poucos a luta toda. A tigela da ponta gira livre: absorve golpe de quem gira à esquerda e, batida por quem gira à direita, dá corda na mola de novo.
+- **No jogo:** Recupera um fio de giro o tempo todo. Pancada de quem gira à direita devolve um pouco mais e encurta a espera do ✕ + ○; a de quem gira à esquerda dói menos.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Única | ball | giro no fim da rodada × 1,15 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Engine_Gear_-_Right_EG_(Circle_Survivor)> · <https://beyblade.fandom.com/wiki/Blade_Base_-_Normal_Base_(Wolborg_4_Version)>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 Outras imagens: [imagem-topo.jpg](referencia/imagem-topo.jpg) (foto real, vista de cima), [anime.jpg](referencia/anime.jpg) (Wolborg 4 no anime, G-Rev ep. 14), [anime-novae-rog.png](referencia/anime-novae-rog.png) (Novae Rog).
 
 | Campo | Valor |

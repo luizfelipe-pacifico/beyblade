@@ -2,11 +2,13 @@ import { cn } from 'cn';
 import { TrianguloTipos } from './triangulo-tipos';
 import { ROTULO_TIPO } from './bey-carousel';
 import { IconeTipo } from './tipo-bey';
+import { mecanismoDe } from '@/content/mecanismos';
 
 const BARRAS = [['ataque', 'Ataque'], ['defesa', 'Defesa'], ['stamina', 'Resistência'], ['velocidade', 'Velocidade']];
 
 // Placa ao pé do personagem (D-133): nome, bey, tipo e os atributos que ajudam a escolher.
 export function FichaBlader({ blader, bey, cor, direita }) {
+  const mecanismo = mecanismoDe(bey?.id);
   return (
     <div className={cn('sel-placa z-10 grid gap-2 px-4 py-3', direita && 'text-right')} style={{ '--luz': cor }} data-direita={direita}>
       <div className={cn('flex items-center justify-between gap-2', direita && 'flex-row-reverse')}>
@@ -31,6 +33,7 @@ export function FichaBlader({ blader, bey, cor, direita }) {
           );
         })}
       </dl>
+      {mecanismo ? <p className="sel-mecanismo"><b>{mecanismo.nome}</b> {mecanismo.jogo}</p> : null}
     </div>
   );
 }

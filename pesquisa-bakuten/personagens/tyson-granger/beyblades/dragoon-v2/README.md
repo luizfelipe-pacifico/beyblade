@@ -49,6 +49,24 @@ Calculado por `src/beyblade/stats.js` a partir de: ponta grip (atrito 0,9), cont
 Sons: [invocacao](../../../../feras-bit/dragoon/sons/invocacao.wav) · [rugido](../../../../feras-bit/dragoon/sons/rugido.wav) · [ataque](../../../../feras-bit/dragoon/sons/ataque.wav). Animações: [invocação](../../../../feras-bit/dragoon/invocacao.svg) · [ataque](../../../../feras-bit/dragoon/ataque.svg).
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Disco magnético de dois lados** · ímã · conferido na wiki
+
+- **No brinquedo:** O Magne Weight Disk tem um polo de cada lado: virando o disco, troca-se o polo que fica para cima. A ponta de borracha também tem ímã, e a base é alta.
+- **No jogo:** Antes de cada rodada, ↑ ↓ viram o disco: Sul puxa quem é Norte e afasta quem é Sul. Alta, leva um pouco mais dos golpes que levantam.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Polo Norte | grip | empurrão recebido × 1,04, tração × 1,05 |
+| Polo Sul | grip | empurrão recebido × 1,04, tração × 1,05 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Blade_Base_-_Customize_Grip_Base> · <https://beyblade.fandom.com/wiki/Weight_Disk_-_Magnetic_Weight_Disk>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 | Campo | Valor |
 |---|---|
 | Dono | Tyson Granger (criada pela Judy Tate, segundo o infobox) |

@@ -47,6 +47,26 @@ Calculado por `src/beyblade/stats.js` a partir de: contato upper (recoil 0,4), p
 Sons: [invocacao](../../../../feras-bit/dranzer/sons/invocacao.wav) · [rugido](../../../../feras-bit/dranzer/sons/rugido.wav) · [ataque](../../../../feras-bit/dranzer/sons/ataque.wav). Animações: [invocação](../../../../feras-bit/dranzer/invocacao.svg) · [ataque](../../../../feras-bit/dranzer/ataque.svg).
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Manual Change Core** · muda antes da rodada, na mão · conferido na wiki
+
+- **No brinquedo:** O núcleo troca entre ataque e resistência antes da luta. No ataque a velocidade é exagerada e ela vive saindo do estádio; na resistência fica no centro e balança com pouco giro. Gira para os dois lados.
+- **No jogo:** Antes de cada rodada, ↑ ↓ escolhem ponta e lado do giro. Ataque: a mais veloz das Dranzers e a mais fácil de jogar para fora.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Ataque | flat | empurrão recebido × 1,12, dano × 1,1, gasto de giro × 1,04, velocidade × 1,18 |
+| Resistência | sharp | dano × 0,94, gasto de giro × 0,85, volta a ficar de pé × 0,85 |
+| Ataque, giro à esquerda | flat | empurrão recebido × 1,12, dano × 1,1, gasto de giro × 1,04, velocidade × 1,18 |
+| Resistência, giro à esquerda | sharp | dano × 0,94, gasto de giro × 0,85, volta a ficar de pé × 0,85 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Running_Core_-_Manual_Change_Core>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 | Campo | Valor |
 |---|---|
 | Dono | Kai Hiwatari |

@@ -219,6 +219,8 @@ Resumo das duas pesquisas (detalhes e fontes em [`pesquisa-bakuten/ATRIBUTOS-ORI
 
 ## Modelo de atributos do jogo
 
+Base com vários modos entra aqui pela **média** do atrito deles; isso vale só para os atributos da ficha. No piso vale a ponta em uso ([`MECANISMOS.md`](MECANISMOS.md), D-254).
+
 Implementado em [`src/beyblade/stats.js`](../../src/beyblade/stats.js) (testes em `tests/stats.test.js` e `tests/tips.test.js`). Segue a lógica oficial e completa o que ela não cobre com as medidas físicas do catálogo:
 
 1. **Estrelas Takara somadas** por eixo: `Of_X = AR_X + WD_X + (Base | Running Core | Engine Gear)_X` para Ataque, Defesa e Stamina. Peça com estrelas mas sem um dos valores conta 2 (neutro); se faltar estrela em alguma das três peças, a soma é escalada para três peças. Normalização: `of10 = 1 + 9·(Of − 2)/10` (somas reais vão de ~2 a ~12).

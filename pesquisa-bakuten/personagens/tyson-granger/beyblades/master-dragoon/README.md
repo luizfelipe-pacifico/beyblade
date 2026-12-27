@@ -41,6 +41,23 @@
 Calculado por `src/beyblade/stats.js` a partir de: ponta flat (atrito 0,5), contato upper (recoil 0,3), peso do WD na centro. Modelo em [docs/jogo/BEYBLADES.md](../../../../../docs/jogo/BEYBLADES.md).
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**SG Flat** · sempre valendo · conferido na wiki
+
+- **No brinquedo:** Ponta plana simples numa base bem baixa: rápida e boa para levantar as outras.
+- **No jogo:** Baixa, joga a outra um pouco mais longe e é mais difícil de empurrar.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Única | flat | empurrão recebido × 0,96, empurrão dado × 1,05 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Blade_Base_-_SG_Flat_Base>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 > **Uso temporário, fora de batalha.** A wiki lista a Master Dragoon como "Generic model; borrowed" no infobox do Tyson. No anime, ela aparece como bey genérica usada por bladers amadores sem fera bit. O único uso confirmado pelo Tyson é no **V-Force ep. 28**: com as beys dele em conserto, ele lança a "practice blade" que recebeu na BBA de Nova York para **estourar o pneu do carro dos ladrões** que roubaram a pedra das feras bit. **Não houve batalha** contra outra bey. Se o jogo exigir uso em batalha, pode ser tratada só como bey genérica e destravável.
 
 | Campo | Valor |

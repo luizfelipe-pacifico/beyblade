@@ -254,6 +254,13 @@ body:has(.anuncio-da-luta) .hud-aviso { top: calc(17vh + 5.6rem); } /* dois avis
 .hud-opcao .chao { stroke: var(--texto-3); stroke-width: 2; }
 .hud-opcao b { font-size: 1.25rem; font-weight: 800; }
 .hud-opcao small { font-size: 0.875rem; color: var(--texto-2); }
+/* Pontas que a bey troca antes da rodada (D-254). */
+.hud-pontas { display: grid; gap: 0.3rem; justify-items: center; max-width: 24rem; }
+.hud-pontas > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; }
+.hud-pontas span { padding: 0.35rem 0.8rem; background: var(--tinta-3); font-weight: 800; opacity: 0.6; }
+.hud-pontas span[aria-checked='true'] { opacity: 1; outline: 3px solid var(--cor); }
+[data-pronto='true'] .hud-pontas span[aria-checked='true'] { background: var(--cor); color: var(--tinta); }
+.hud-pontas small { min-height: 1.3em; font-size: 0.875rem; color: var(--texto-2); }
 [data-pronto='true'] .hud-opcao[aria-checked='true'] { background: var(--cor); color: var(--tinta); }
 [data-pronto='true'] .hud-opcao[aria-checked='true'] :is(small, svg) { color: var(--tinta); fill: var(--tinta); }
 
@@ -304,6 +311,7 @@ body:has(.anuncio-da-luta) .hud-aviso { top: calc(17vh + 5.6rem); } /* dois avis
 .faixa-rosto ~ .faixa-sub { align-self: start; }
 .hud-extra { justify-self: start; padding-block: 0.05rem 0.15rem; background: rgb(8 12 30 / 0.82); text-shadow: none; }
 .hud-jogador[data-p='2'] .hud-extra { justify-self: end; }
+.hud-extra[data-forte] { background: var(--papel); color: var(--tinta); }
 .hud-fera-texto b { padding: 0.1rem 0.8rem 0.2rem; background: rgb(8 12 30 / 0.82); }
 
 /* Medidas do treino (D-164): à direita, abaixo do painel do boneco. */

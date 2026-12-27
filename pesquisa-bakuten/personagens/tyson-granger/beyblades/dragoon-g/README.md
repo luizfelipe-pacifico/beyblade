@@ -48,6 +48,23 @@ Calculado por `src/beyblade/stats.js` a partir de: ponta metal-semi-flat (atrito
 Sons: [invocacao](../../../../feras-bit/dragoon/sons/invocacao.wav) · [rugido](../../../../feras-bit/dragoon/sons/rugido.wav) · [ataque](../../../../feras-bit/dragoon/sons/ataque.wav). Animações: [invocação](../../../../feras-bit/dragoon/invocacao.svg) · [ataque](../../../../feras-bit/dragoon/ataque.svg).
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**First Clutch** · mola do Engine Gear · conferido na wiki
+
+- **No brinquedo:** A base solta o Engine Gear logo no lançamento. A ponta, chamada de semiplana, é quase plana.
+- **No jogo:** A mola solta sozinha logo depois do lançamento: por cerca de 2 s ela corre mais e bate mais forte. ✕ + ○ rende mais enquanto ela tem mais da metade do giro.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Única | metal-semi-flat | só a ponta |
+
+Fontes: <https://beyblade.fandom.com/wiki/Blade_Base_-_Instant_Release_(Dragoon_G_Version)> · <https://beyblade.fandom.com/wiki/Engine_Gear_-_Left_Engine_Gear>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 | Campo | Valor |
 |---|---|
 | Código do produto | A-89 (Takara, dezembro de 2002, 980 ienes. Hasbro, 2004) |

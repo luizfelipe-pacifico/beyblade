@@ -58,17 +58,22 @@ test('every power reaches the other bey, and only while the beast is out', () =>
 });
 
 test("Draciel's water mill pulls the other to the middle, slows and weakens it, and Draciel stays there", () => {
-  const s = luta('draciel');
-  Object.assign(s.beys[0], { x: 250, y: 0, vx: 0, vy: 0 });
-  Object.assign(s.beys[1], { x: 0, y: 0.6 * R, vx: 0, vy: 0 });
-  const semAgua = luta('draciel', false);
-  Object.assign(semAgua.beys[0], { x: 250, y: 0, vx: 0, vy: 0 });
-  Object.assign(semAgua.beys[1], { x: 0, y: 0.6 * R, vx: 0, vy: 0 });
-  let [com, sem] = [0, 0];
-  passar(s, 6, () => { com += Math.hypot(s.beys[1].x, s.beys[1].y); });
-  passar(semAgua, 6, () => { sem += Math.hypot(semAgua.beys[1].x, semAgua.beys[1].y); });
-  assert.ok(com < sem * 0.95, `${(com / sem).toFixed(2)} da distância sem o moinho`);
-  assert.ok(Math.hypot(s.beys[0].x, s.beys[0].y) < 0.3 * R, 'a Draciel saiu do centro');
+  // Uma trajetória só varia demais (de 0,2 a 2,1 da distância): a média de doze posições é que mostra o moinho.
+  let [com, sem, longe, s] = [0, 0, 0, null];
+  for (let k = 0; k < 12; k++) {
+    const a = Math.PI / 2 + (k * Math.PI) / 6;
+    const semAgua = luta('draciel', false);
+    s = luta('draciel');
+    for (const m of [s, semAgua]) {
+      Object.assign(m.beys[0], { x: 250, y: 0, vx: 0, vy: 0 });
+      Object.assign(m.beys[1], { x: 0.6 * R * Math.cos(a), y: 0.6 * R * Math.sin(a), vx: 0, vy: 0 });
+    }
+    passar(s, 6, () => { com += Math.hypot(s.beys[1].x, s.beys[1].y); });
+    passar(semAgua, 6, () => { sem += Math.hypot(semAgua.beys[1].x, semAgua.beys[1].y); });
+    longe += Math.hypot(s.beys[0].x, s.beys[0].y) / 12;
+  }
+  assert.ok(com < sem * 0.85, `${(com / sem).toFixed(2)} da distância sem o moinho`);
+  assert.ok(longe < 0.3 * R, 'a Draciel saiu do centro');
   const { sofre } = s.beys[1];
   assert.ok(sofre.speed < 1 && sofre.dmgOut < 1 && sofre.dmgIn > 1 && sofre.contra > 1);
   assert.equal(s.beys[0].sofre, null); // nada disso pesa nela

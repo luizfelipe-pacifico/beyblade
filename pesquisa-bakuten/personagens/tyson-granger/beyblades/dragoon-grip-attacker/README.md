@@ -40,6 +40,23 @@
 Calculado por `src/beyblade/stats.js` a partir de: ponta grip (atrito 0,9), contato smash (recoil 0,3), peso do WD na periferia. Modelo em [docs/jogo/BEYBLADES.md](../../../../../docs/jogo/BEYBLADES.md).
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Borracha larga e baixa** · sempre valendo · conferido na wiki
+
+- **No brinquedo:** A Grip Base é muito baixa e tem uma ponta de borracha larguíssima: uma das mais rápidas de todas, e com péssimo tempo de giro.
+- **No jogo:** A que mais corre e a que mais gasta giro.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Única | grip | dano × 1,05, gasto de giro × 1,3, tração × 1,12, velocidade × 1,1 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Blade_Base_-_Grip>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 | Campo | Valor |
 |---|---|
 | Código do produto | 17 (Takara, linha "Next Generation Beigoma Battle"). Hasbro: "Grip Attacker" |

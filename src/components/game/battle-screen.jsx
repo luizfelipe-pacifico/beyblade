@@ -9,6 +9,7 @@ import { cn } from 'cn';
 import beys from '@/content/beys.generated.json';
 import { roster, beySprite } from '@/content/roster';
 import { regrasDe, resolverArena } from '@/content/cenarios';
+import { mecanismoNaTela } from '@/sim/mecanismos';
 import { createMatch, launchView, NEUTRAL_INPUT, proximaRodada, recomecarRodada, stepMatch } from '@/sim/match';
 import { BONECO, criarBoneco, MAX_GRAVACAO, quadroDaGravacao } from '@/sim/boneco';
 import { equipeDeTres } from '@/content/sorteio';
@@ -80,6 +81,7 @@ function hudSnapshot(state) {
       engineGear: b.engineGear,
       egUsed: b.egUsed,
       egCd: b.egCd,
+      mecanismo: mecanismoNaTela(b),
       embalo: b.embalo.valor,
       padrao: b.padrao.nivel,
       tipo: b.tipo,
@@ -403,6 +405,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           contar(e.n, 1100); // passa de 1 s: as faixas dos olhos não saem entre os números
           break;
         case 'launchAngle':
+        case 'launchTip':
           uiSounds.move();
           break;
         case 'launchReady':
@@ -443,6 +446,15 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
         case 'jump':
         case 'dodge':
           input.rumble(e.slot, 0.15, 0.35, 60);
+          break;
+        case 'ponta': // a ponta mudou no meio da luta (D-254); a que vai e volta sozinha só aparece no painel
+          input.rumble(e.slot, 0.4, 0.6, 140);
+          renderer.flash(e.slot);
+          if (e.motivo === 'giro' || e.motivo === 'mandou') mostrar('Trocou de ponta!', `${elenco[e.slot].bey}, ${e.nome.toLowerCase()}: ${e.dica}`, 1300);
+          break;
+        case 'mola':
+          input.rumble(e.slot, 0.5, 0.5, 180);
+          renderer.flash(e.slot);
           break;
         case 'engineGear':
           input.rumble(e.slot, 0.7, 0.7, 250);

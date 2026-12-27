@@ -53,6 +53,24 @@ Sons: [invocacao](../../../../feras-bit/draciel/sons/invocacao.wav) · [rugido](
 </details>
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Esferas que sobem** · muda sozinha, com o giro · conferido na wiki
+
+- **No brinquedo:** Rápida, as esferas de metal sobem as rampas e vão para fora: a bey fica estável. Lenta, elas descem para o centro: menos equilíbrio, mais tempo de giro.
+- **No jogo:** Acima de 50% do giro é uma rocha. Abaixo, fica mais fácil de empurrar, mas gasta bem menos giro.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Esferas fora | ball | empurrão recebido × 0,86, volta a ficar de pé × 1,2 |
+| Esferas no centro | ball | empurrão recebido × 1,05, gasto de giro × 0,75, volta a ficar de pé × 0,85 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Blade_Base_-_Metal_Ball_Base>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 Anime: ![Draciel MBD no anime](referencia/anime.png)
 
 | Campo | Valor |

@@ -48,6 +48,23 @@ Calculado por `src/beyblade/stats.js` a partir de: ponta grip (atrito 0,9), cont
 Sons: [invocacao](../../../../feras-bit/dragoon/sons/invocacao.wav) · [rugido](../../../../feras-bit/dragoon/sons/rugido.wav) · [ataque](../../../../feras-bit/dragoon/sons/ataque.wav). Animações: [invocação](../../../../feras-bit/dragoon/invocacao.svg) · [ataque](../../../../feras-bit/dragoon/ataque.svg).
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**Fantom Grip** · sempre valendo · vem da ficha da peça, sem confirmação na wiki
+
+- **No brinquedo:** Borracha com o disco Eight Wide, que leva o peso para fora.
+- **No jogo:** Demora mais a perder a corrida e fica mais firme que a Dragoon S, com curva mais aberta.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Única | grip | empurrão recebido × 0,94, gasto de giro × 1,05, curva × 0,96 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Blade_Base_-_Fantom_Grip_Base> · <https://beyblade.fandom.com/wiki/Dragoon_F>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 | Campo | Valor |
 |---|---|
 | Dono | Tyson Granger (montada pelo Kenny) |

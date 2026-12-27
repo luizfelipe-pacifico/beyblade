@@ -48,6 +48,23 @@ Calculado por `src/beyblade/stats.js` a partir de: ponta metal-semi-flat (atrito
 Sons: [invocacao](../../../../feras-bit/galeon/sons/invocacao.wav) · [rugido](../../../../feras-bit/galeon/sons/rugido.wav) · [ataque](../../../../feras-bit/galeon/sons/ataque.wav). Animações: [invocação](../../../../feras-bit/galeon/invocacao.svg) · [ataque](../../../../feras-bit/galeon/ataque.svg).
 <!-- auto:fim -->
 
+<!-- mecanismo:inicio (gerado por npm run beys:mecanismos; edite src/content/mecanismos.js) -->
+## Mecanismo no jogo (D-254)
+
+**First Clutch** · mola do Engine Gear · conferido na wiki
+
+- **No brinquedo:** Solta o Engine Gear no lançamento. O disco Wide Attack leva o peso para fora.
+- **No jogo:** A mola solta sozinha logo depois do lançamento: por cerca de 2 s ela corre mais e bate mais forte. ✕ + ○ rende mais enquanto ela tem mais da metade do giro.
+
+| Modo | Ponta no piso | Efeito |
+| --- | --- | --- |
+| Única | metal-semi-flat | empurrão dado × 1,03 |
+
+Fontes: <https://beyblade.fandom.com/wiki/Blade_Base_-_First_Clutch_Base> · <https://beyblade.fandom.com/wiki/Galeon_2_(Engine_Gear)>
+
+Esta seção é o que está valendo; a "Mecânica no jogo" mais abaixo é a proposta da pesquisa. Regras em [MECANISMOS.md](../../../../../docs/jogo/MECANISMOS.md).
+<!-- mecanismo:fim -->
+
 Sem fotos de referência no repositório. Imagens de terceiros na galeria de https://beyblade.fandom.com/wiki/Galeon_2_(Engine_Gear) : `Galeon 2 G.jpg` (frame do anime da bey montada), `Galeon 2 G parts.jpg` (vista explodida mostrada numa tela no anime), `Galeon 2 G spins.jpg`. Não existe brinquedo, portanto não há foto de produto.
 
 | Campo | Valor |
