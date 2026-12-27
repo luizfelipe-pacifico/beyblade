@@ -119,7 +119,7 @@ Teclado, P1. Fotos `j-80` a `j-95`. Quem jogou foi um roteiro simples, então o 
 | O-21 | média | estratégia | A hora da fera varia demais: aos 80 s de rodada em Tyson × Tala, aos 17 s em Ray × Brooklyn, e também em Daichi × Bryan, com as duas feras a 0,4 s uma da outra | `t2-12`, `t3-53`, `t3-54`, `t4-98`, `t4-99` | Aproximar os dois casos: cedo demais tira o clímax, tarde demais deixa o começo parado | aberta: na rodada 2 a primeira fera entrou de 46 a 156 s |
 | O-22 | alta | visual | No Estádio BEGA, com a fera em campo, a câmera sai para fora da grade e as barras tapam a luta, inclusive na hora de mirar o Voo de Fogo | `j-83`, `j-84`, `j-86`, `j-87` | Esconder ou deixar transparente a grade entre a câmera e as beys | feita: a grade entre a lente e a luta some |
 | O-23 | alta | ideia | A técnica do acelerador é o golpe mais forte e a luta não conta que ela existe. O gesto só está na Lista de golpes, dentro da pausa | `j-83`, `j-87` | Na primeira vez que a fera entra, uma linha junto do nome dela: "Solte o direcional e segure V" | **feita** (D-231): o painel da fera diz o nome e o gesto até a técnica sair pela primeira vez na rodada |
-| O-24 | alta | estratégia | Não dá para parar no centro: com o direcional solto e V apertado, a Dragoon escorregou até a borda e o furacão gigante não carregou | `j-93`, `j-94` | Frear a bey quando a fera está em campo, o direcional está solto e ela está perto do centro | **feita** (D-237): vale na metade de dentro da arena |
+| O-24 | alta | estratégia | Não dá para parar no centro: com o direcional solto e V apertado, a Dragoon escorregou até a borda e o furacão gigante não carregou | `j-93`, `j-94` | Frear a bey quando a fera está em campo, o direcional está solto e ela está perto do centro | **feita** (D-237): vale na metade de dentro da arena Rodada 17: o furacão gigante saiu duas vezes, natural, na partida 72 (5,0 e 5,4 s). |
 | O-25 | média | visual | Na folha de golpes (Espaço), "Virada" cobre o nome do golpe da fera, e o motivo diz "Falta barra da fera" com a fera em campo | `j-87` | Subir a folha e trocar o motivo por "Espere a barra encher de novo" | motivo corrigido ("Espere a barra encher"); a posição da folha segue aberta |
 | O-26 | média | visual | "Engine Gear pronto" não mostra as teclas; a fera mostra "R + T" | `j-83` | Mostrar "F + G" ao lado | feita: "pronto: F + G" |
 | O-27 | média | estratégia | Desde a mudança na física, 7 das 9 rodadas das partidas 2, 3 e 4 acabaram com a bey fora, três delas com quem perdeu ainda acima de 0,25 de giro (0,57, 0,41 e 0,29) | diário da página, `t3-63` | Conferir no `npm run estrategia` quantas rodadas ainda acabam por parada | aberta: na rodada 2, 4 de 5 rodadas acabaram fora, uma delas empatada em giro (0,35 × 0,33) |
@@ -1200,9 +1200,9 @@ Na decisiva, 57 de 60 chegam à reta final, 50 têm a fusão enorme (10 não tê
 
 | Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
 |---|---|---|---|---|---|---|
-| O-128 | Alta | Ritmo | Depois do último show, a rodada já decidida se arrasta até uma bey parar | Partida 71, rodada 2: fusão aos 107 s e fim aos 181 s, 74 s sem nada grande, com Brooklyn de 11% a 0 e Robert de 55% a 38%. Partida 70, rodada 2: do golpe aos 105 s ao fim, perto de 138 s, também nada | Com uma bey abaixo de 12% e 30 pontos atrás, quem ganha tenta o golpe de misericórdia (ou o giro baixo gasta mais rápido) para fechar em até 25 s | **feita** (D-238) |
-| O-129 | Média | Visual | A peça do cenário cai e quase ninguém vê | Fotos das cinco quedas: raios do Zeus ou da tempestade do Driger na frente em todas as olhadas; não dá para apontar a peça tombando | Durante a tomada, apagar raios e colunas e pôr poeira, estrondo e pedaços no chão quando a peça bate | parcial (D-238): tela limpa e mais poeira; nas torres, parte da coluna ainda cai atrás das vizinhas |
-| O-130 | Média | Ritmo | O fim do duelo e o show seguinte saem juntos e um engole o outro | Dois de seis duelos: golpe principal no mesmo segundo (partida 69, 68 s) e supremo no mesmo segundo (partida 71, 48 s) | Segurar golpe principal e supremo por uns 2 s depois do fim do duelo | **feita** (D-238) |
+| O-128 | Alta | Ritmo | Depois do último show, a rodada já decidida se arrasta até uma bey parar | Partida 71, rodada 2: fusão aos 107 s e fim aos 181 s, 74 s sem nada grande, com Brooklyn de 11% a 0 e Robert de 55% a 38%. Partida 70, rodada 2: do golpe aos 105 s ao fim, perto de 138 s, também nada | Com uma bey abaixo de 12% e 30 pontos atrás, quem ganha tenta o golpe de misericórdia (ou o giro baixo gasta mais rápido) para fechar em até 25 s | **feita** (D-238) Conferida na rodada 17: a única rodada que ficou decidida acabou em cerca de 16 s. |
+| O-129 | Média | Visual | A peça do cenário cai e quase ninguém vê | Fotos das cinco quedas: raios do Zeus ou da tempestade do Driger na frente em todas as olhadas; não dá para apontar a peça tombando | Durante a tomada, apagar raios e colunas e pôr poeira, estrondo e pedaços no chão quando a peça bate | parcial (D-238): tela limpa e mais poeira; nas torres, parte da coluna ainda cai atrás das vizinhas Rodada 17: tela limpa nas duas quedas vistas, mas a peça caindo ainda não se percebe (O-133). |
+| O-130 | Média | Ritmo | O fim do duelo e o show seguinte saem juntos e um engole o outro | Dois de seis duelos: golpe principal no mesmo segundo (partida 69, 68 s) e supremo no mesmo segundo (partida 71, 48 s) | Segurar golpe principal e supremo por uns 2 s depois do fim do duelo | **feita** (D-238) Conferida na rodada 17: nos dois duelos nada saiu junto; o show seguinte veio 2,5 a 4 s depois. |
 | O-131 | Média | Clímax | A decisiva pode acabar sem fusão enorme nem reta final | Partida 71 (fim aos 104 s) e 10 de 60 sem tela | Soltar a fusão guardada também por tempo, por exemplo aos 85 s, se a reta final não veio | Aberta |
 | O-132 | Baixa | Visual | Nas torres, a cachoeira tomba junto com a rocha, como uma placa de vidro | Partida 69, primeira queda | A água some ou vira respingo quando a rocha dela cai | **feita** (D-238) |
 
@@ -1215,3 +1215,41 @@ Na decisiva, 57 de 60 chegam à reta final, 50 têm a fusão enorme (10 não tê
 - O duelo cedo na decisiva: ela começa quente.
 - "As feras acordaram!" e "Rodada decisiva!" agora dão tempo de ler.
 - A frase do motivo: em toda rodada deu para entender por que acabou.
+
+## Rodada de observação 17 (2026-12-27, 11h43 às 12h00)
+
+**Nota de espetáculo: 8,4** (rodada 16: 8,3). O fim ficou mais rápido e o duelo respira; falta encher o meio das rodadas longas e fazer a queda ser vista.
+
+| Partida | Quem | Arena | Visto |
+|---|---|---|---|
+| 72 | Tyson 0 × 2 Max | lago-baikal | Rodadas de 168 e 158 s, sem duelo; dois furacões gigantes; Max virou a rodada 1 |
+| 73 | Robert 2 × 0 Brooklyn | torres-da-china | Rodadas de 222 e 223 s; dois duelos e duas quedas de rocha |
+
+### Visto na tela, natural
+
+- **Rodada decidida (O-128):** só aconteceu na partida 73, rodada 2: decidida aos 207 s, fim aos 223 s. Foram 16 s, contra até 74 s antes.
+- **Respiro do duelo (O-130):** funcionou nos dois duelos. Na rodada 1, fim aos 125,3 s e golpe aos 128 s; na 2, fim aos 73,1 s e supremo aos 77 s.
+- **Queda do cenário (O-129):** raios e colunas somem e as duas beys ficam no quadro o tempo todo (113 de 113 e 114 de 114 quadros), com até 2,8% de giro perdido. Mas, em seis fotos de cada queda, não se vê com clareza a rocha tombando.
+- **Furacão gigante (D-237):** saiu duas vezes na partida 72, rodada 2 (61,9 a 66,9 s e 81,3 a 86,7 s). Enche a tela, com braços de vento e pedras voando: um dos melhores shows da noite.
+- **Último suspiro (D-235): não visto.** As duas partidas acabaram em 2 × 0 e ele só existe na decisiva. A fusão guardada da decisiva (O-131) também não pôde ser vista.
+- **Cachoeira (O-132):** ficou de pé nas quedas da partida 73.
+
+**Medido sem tela:** nada nesta rodada. **Forçado por mim:** nada.
+
+### Demandas
+
+| Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
+|---|---|---|---|---|---|---|
+| O-133 | Média | Visual | Mesmo com a tela limpa, a peça que cai se perde: na segunda queda as feras ficaram na frente dela, e na primeira ela se confunde com as rochas vizinhas | Partida 73, fotos de 125,3 a 126,8 s e de 73,1 a 74,5 s | Escolher a peça também por não ter fera nem outra rocha na linha da lente, aproximar a câmera e clarear a peça enquanto cai | Aberta |
+| O-134 | Média | Reação | Quem perdeu o duelo comemora de braços erguidos na tomada da queda | Partida 73, rodada 2, 74,2 s: Brooklyn perdeu aos 73,1 s e festejou, porque o "esquentou" (74 s) faz os dois vibrarem (`torcer` em `batalha-3d.js`) | Quem acabou de perder o duelo não vibra por uns 3 s; melhor ainda, faz a pose de quem levou o golpe | Aberta |
+| O-135 | Média | Ritmo | No meio de uma rodada longa há um buraco sem nada grande | Partida 73, rodada 2: 50 s (102 a 152 s), com as duas ainda na luta. É um caso só | Depois de 30 s sem golpe principal, fusão, duelo ou supremo, a barra da fera enche mais rápido para as duas | Aberta |
+
+### Para exagerar
+
+**O furacão gigante leva o cenário.** Enquanto a Dragoon segura, ele arranca uma peça solta do lugar, que gira em volta dele cada vez mais alto; quando acaba, a peça despenca fora do prato e fica ali até o fim da partida.
+
+### O que funcionou
+
+- O furacão gigante, enfim natural.
+- A virada do Max: "Última chance" com 3.976 de giro contra 5.751 do Tyson, e vitória com 1.359 de sobra.
+- O fim rápido da rodada decidida.
