@@ -14,6 +14,7 @@ import { arsenalDaFera } from '@/content/arsenal';
 import { comoSoltar } from '@/content/poderes';
 import { passosFeitos } from '@/sim/comandos';
 import { Girando } from './carregando';
+import { Licao } from './aula';
 import { DueloPainel } from './duelo-painel';
 import { Sequencia } from './lista-golpes';
 import { dicaDe } from '@/input/devices';
@@ -22,7 +23,7 @@ import { IconeGiro, IconeTipo, NOME_DO_TIPO } from './tipo-bey';
 
 // Painel da batalha no estilo do app Beyblade Burst (D-135): retratos nos cantos de cima com duas barras, relógio no
 // meio com as rodadas, e a fera bit nos cantos de baixo.
-export function PainelDaBatalha({ personagens, hud, modo, etapa, aparelhos, sozinho, fixo, combo, treino }) {
+export function PainelDaBatalha({ personagens, hud, modo, etapa, aparelhos, sozinho, fixo, combo, treino, aula }) {
   const alvo = hud?.alvo ?? ROUNDS_TO_WIN;
   const { dicas } = useAjustes();
   const lancando = hud?.lancamento;
@@ -44,7 +45,8 @@ export function PainelDaBatalha({ personagens, hud, modo, etapa, aparelhos, sozi
       <DueloPainel d={hud?.duelo} personagens={personagens} sozinho={sozinho} aparelhos={aparelhos} />
       {treino ? <DadosDoTreino {...treino} aberta={hud?.beys[1].aberta ?? 0} d={hud?.treinando} /> : null}
       {combo ? <p key={combo.id} className="combo" data-p={combo.slot + 1} role="status">{combo.n}<small>golpes no combo</small></p> : null}
-      {hud?.phase === 'battle' && dicas ? <Comandos aparelhos={aparelhos} sozinho={sozinho} /> : null}
+      {hud?.phase === 'battle' && aula ? <Licao aula={aula} aparelhos={aparelhos} /> : null}
+      {hud?.phase === 'battle' && dicas && !aula ? <Comandos aparelhos={aparelhos} sozinho={sozinho} /> : null}
     </div>
   );
 }

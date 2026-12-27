@@ -245,6 +245,14 @@ body:has(.anuncio-da-luta) .hud-aviso { top: calc(17vh + 5.6rem); } /* dois avis
 .hud-tecnica { display: grid; padding: 0.35rem 0.8rem 0.45rem; background: rgb(8 12 30 / 0.82); font-size: 0.95rem; }
 .hud-fera .hud-fera-texto .hud-tecnica b { padding: 0; background: none; color: var(--chamada); }
 
+/* A lição da aula (D-267) fica onde estariam as dicas de comando, sem tapar a arena. */
+.licao { position: absolute; bottom: 1.1rem; left: 50%; translate: -50% 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.2rem 1.4rem; width: min(56rem, calc(100vw - 22rem)); padding: 0.6rem 1.2rem 0.9rem; background: rgb(8 12 30 / 0.86); }
+.licao-passo { font-size: 0.95rem; font-weight: 700; color: var(--texto-2); }
+.licao h2 { font-size: 1.35rem; line-height: 1.1; }
+.licao-barra { position: absolute; inset: auto 0 0; height: 0.35rem; background: rgb(255 255 255 / 0.18); }
+.licao-barra i { display: block; height: 100%; background: var(--chamada); transform-origin: left; transition: scale 0.15s; }
+body:has(.contagem) .licao { visibility: hidden; }
+@media (max-width: 75rem) { .licao { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; } }
 .hud-comandos { position: absolute; bottom: 1.1rem; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 1rem; width: max-content; max-width: calc(100vw - 26rem); padding: 0.5rem 1rem; background: rgb(8 12 30 / 0.62); }
 
 .hud-escolha { position: absolute; left: 50%; bottom: 1.4rem; transform: translateX(-50%); display: grid; gap: 1rem; justify-items: center; padding: 1.4rem 2rem; background: rgb(13 18 38 / 0.9); text-align: center; }

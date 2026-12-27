@@ -15,7 +15,7 @@ const inteiro = (v, min, max, padrao) => {
 // fogem do padrão (D-162). Na partida de três beys, b1 e b2 trazem as três separadas por vírgula (D-163).
 export default async function BatalhaPage({ searchParams }) {
   const busca = await searchParams;
-  const { p1, p2, b1, b2, arena, cpu, modo, etapa, cpuNivel } = busca;
+  const { p1, p2, b1, b2, arena, cpu, modo, etapa, cpuNivel, aula } = busca;
   const regras = limparRegras(['versus', 'cpu'].includes(modo ?? (cpu === '2' ? 'cpu' : 'versus')) ? busca : {});
   const bey = (p, b) => (regras.beys === '3' ? texto(b) : sortearBey(beys, texto(p), texto(b)));
   return (
@@ -30,6 +30,7 @@ export default async function BatalhaPage({ searchParams }) {
         arena={texto(arena)}
         cpu={cpu === '2'}
         modo={MODOS.has(modo) ? modo : cpu === '2' ? 'cpu' : 'versus'}
+        aula={modo === 'treino' && aula === '1'}
         etapa={inteiro(etapa, 0, 20, 0)}
         cpuNivel={inteiro(cpuNivel, 1, 5, 3)}
       />

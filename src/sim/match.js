@@ -185,7 +185,7 @@ export function createMatch({ beys, seed = 1, treino = false, regras = {}, parti
     treino,
     regras: { ...REGRAS, ...regras },
     partida: { ...PARTIDA, ...partida },
-    treinando: { giro: false, barra: true, ultimo: 0, maior: 0, soma: 0, em: -999 }, // o que o treino mostra e as ajudas dele (D-164)
+    treinando: { giro: false, barra: true, repete: true, ultimo: 0, maior: 0, soma: 0, em: -999 }, // o que o treino mostra e as ajudas dele (D-164)
     defs: beys.map(fichaDaBey),
     source: beys,
     round: 1,
@@ -356,6 +356,7 @@ function treinar(state) {
   }
   boneco.spin = Math.max(boneco.spin, 1);
   boneco.folego = 1;
+  if (d.repete) { boneco.acoes = []; boneco.cansada = false; } // ele repete de propósito: sem isto o golpe ficava manjado e parava no meio do caminho (D-267)
   if (d.giro) eu.spin = Math.max(eu.spin, 1);
   if (d.barra && !eu.golpe) eu.special = Math.min(1, eu.special + 0.5 * DT);
 }

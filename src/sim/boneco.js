@@ -69,7 +69,7 @@ export function criarBoneco({ slot = 1, modo = 'parado', nivel = 3, seed = 1, gr
       case 'cheia':
       case 'pisao': {
         if (espera > 0) return NEUTRO;
-        const alcance = ({ pisao: 0.56, rapida: 0.85 }[modo] ?? 0.7) * ARENA_RADIUS;
+        const alcance = ({ pisao: 0.56, rapida: 0.6 }[modo] ?? 0.65) * ARENA_RADIUS;
         if (dist > alcance) return f({}, ate);
         espera = 130;
         if (modo === 'pisao') { plano = [f({}, ate)]; return f({ jump: true }, ate); }

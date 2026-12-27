@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { uiSounds } from '@/audio/ui-sounds';
+import { MUSICAS } from '@/content/musicas';
 import { Configuracoes } from './configuracoes';
 import { Emblema } from './emblema';
 import { FaixaTitulo } from './faixa-titulo';
@@ -71,15 +72,21 @@ function Titulo({ onAbrir }) {
 function Menu({ inicial, onAjustes, onVoltar }) {
   const router = useRouter();
   const [electron, setElectron] = useState(false);
-  useEffect(() => setElectron(navigator.userAgent.includes('Electron')), []);
+  // As músicas são do usuário e não vão no instalador (D-246, D-266): sem elas, a Biblioteca não teria o que mostrar.
+  const [musicas, setMusicas] = useState(false);
+  useEffect(() => {
+    setElectron(navigator.userAgent.includes('Electron'));
+    fetch(MUSICAS[0].audio, { method: 'HEAD' }).then((r) => setMusicas(r.ok), () => {});
+  }, []);
   const jogar = (modo) => () => router.push(`/personagens?modo=${modo}`);
   const itens = [
     { id: 'versus', rotulo: '1 vs 1', dica: 'Dois jogadores lado a lado, com dois controles ou no mesmo teclado.', onEscolher: jogar('versus') },
     { id: 'cpu', rotulo: '1 vs CPU', dica: 'Você escolhe seu personagem e o adversário da CPU.', onEscolher: jogar('cpu') },
     { id: 'arcade', rotulo: 'Arcade', dica: 'Sete lutas seguidas contra a CPU, cada vez mais difíceis, até o chefe final.', onEscolher: jogar('arcade') },
+    { id: 'aula', rotulo: 'Aprender a jogar', dica: 'Seis lições curtas, uma jogada por vez. Ninguém perde.', onEscolher: () => router.push('/batalha?modo=treino&aula=1&p1=tyson-granger&p2=max-tate&arena=bb-shop') },
     { id: 'treino', rotulo: 'Treino', dica: 'Um boneco que faz o que você mandar, com medidas de cada golpe. Pause para escolher.', onEscolher: jogar('treino') },
-    { id: 'biblioteca', rotulo: 'Biblioteca', dica: 'As músicas do anime em vídeo, com a história de cada uma.', onEscolher: () => router.push('/biblioteca') },
-    { id: 'ajustes', rotulo: 'Configurações', dica: 'Som, câmera, aparelhos e vibração.', onEscolher: () => onAjustes(5) },
+    musicas ? { id: 'biblioteca', rotulo: 'Biblioteca', dica: 'As músicas do anime em vídeo, com a história de cada uma.', onEscolher: () => router.push('/biblioteca') } : null,
+    { id: 'ajustes', rotulo: 'Configurações', dica: 'Som, câmera, aparelhos e vibração.', onEscolher: () => onAjustes(musicas ? 6 : 5) },
     electron ? { id: 'sair', rotulo: 'Sair do jogo', dica: 'Fecha a janela.', perigo: true, onEscolher: () => window.close() } : null,
   ].filter(Boolean);
   return <MenuLista rotulo="Menu principal" itens={itens} inicial={inicial} onVoltar={onVoltar} />;

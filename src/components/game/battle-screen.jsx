@@ -11,6 +11,7 @@ import { roster, beySprite } from '@/content/roster';
 import { regrasDe, resolverArena } from '@/content/cenarios';
 import { mecanismoNaTela } from '@/sim/mecanismos';
 import { createMatch, launchView, NEUTRAL_INPUT, proximaRodada, recomecarRodada, stepMatch } from '@/sim/match';
+import { criarAula, licaoDe, LICOES, passarAula } from '@/game/aula';
 import { BONECO, criarBoneco, MAX_GRAVACAO, quadroDaGravacao } from '@/sim/boneco';
 import { equipeDeTres } from '@/content/sorteio';
 import { limparRegras, partidaDe } from '@/game/regras';
@@ -33,6 +34,7 @@ import { FIM } from '@/content/palco-menu';
 import { BATALHA, CORPO_A_CORPO, createSounds, vozDaFera } from '@/audio/sounds';
 import { abafarMusica, musicaDasFeras, tocarMusica } from '@/audio/music';
 import { criarComentarista } from '@/game/comentarista';
+import { AulaFim } from './aula';
 import { Comentario } from './comentario';
 import { Vinil } from './vinil';
 import { criarIntensidade } from '@/audio/intensidade';
@@ -123,13 +125,13 @@ function comBey(personagem, beyId, emprestada = false) {
 
 // modo (D-035): versus | cpu | arcade | treino. Fora do versus o P2 é da máquina (a IA ainda não
 // existe: fica neutro); cpuNivel fica guardado no estado para ela.
-export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versus', etapa = 0, cpuNivel = 1, regras }) {
+export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versus', etapa = 0, cpuNivel = 1, regras, aula: comAula = false }) {
   const router = useRouter();
   const treino = modo === 'treino';
   const arcade = modo === 'arcade';
   const p2Maquina = cpu || modo !== 'versus';
   // Volta à grade do mesmo modo, sem passar de novo pelas regras (D-162).
-  const sair = () => router.push(arcade ? `/arcade?etapa=${etapa}` : `/personagens?modo=${modo}&pular=1`);
+  const sair = () => router.push(comAula ? '/' : arcade ? `/arcade?etapa=${etapa}` : `/personagens?modo=${modo}&pular=1`);
   const paraArcade = (winner) => router.push(`/arcade?etapa=${etapa}&resultado=${winner === 1 ? 'vitoria' : 'derrota'}`);
   const partidaRegras = partidaDe(limparRegras(regras));
   const troca = partidaRegras.troca && !treino && !arcade;
@@ -147,6 +149,9 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
   const gravadoRef = useRef([]);
   const controleRef = useRef(null);
   const [gravando, setGravando] = useState(null);
+  // Aprender a jogar (D-267): o loop anda na aula; a tela só mostra a lição.
+  const aulaRef = useRef(null);
+  const [aula, setAula] = useState(null);
   const mudarTreino = (novo) => {
     treinoRef.current = { ...treinoRef.current, ...novo };
     setOpcoesTreino(treinoRef.current);
@@ -222,7 +227,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     let boneco = null;
     let gravacao = null; // quadros gravados até agora, ou null fora da gravação
     const aplicarTreino = (o) => {
-      Object.assign(state.treinando, { giro: o.giro, barra: o.barra });
+      Object.assign(state.treinando, { giro: o.giro, barra: o.barra, repete: o.boneco !== 'cpu' });
       boneco = criarBoneco({ modo: o.boneco, nivel: o.nivel, seed: state.rng, gravacao: gravadoRef.current });
     };
     const pararGravacao = () => {
@@ -232,6 +237,11 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       setGravando(null);
       mudarTreino({ boneco: gravadoRef.current.length ? 'gravacao' : 'parado' });
     };
+    if (comAula) {
+      aulaRef.current = criarAula();
+      setAula({ i: 0, feito: 0 });
+      mudarTreino({ boneco: licaoDe(aulaRef.current).boneco, giro: true, dados: false });
+    }
     if (treino) aplicarTreino(treinoRef.current);
     let renderer = null;
     let pronto = sem3d;
@@ -845,6 +855,20 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       }
     }
 
+    function darAula(comando) {
+      const a = aulaRef.current;
+      const passou = passarAula(a, state, comando, state.events);
+      const licao = licaoDe(a);
+      if (passou) {
+        uiSounds.confirm();
+        input.rumble(0, 0.5, 0.5, 160);
+        if (licao) mudarTreino({ boneco: licao.boneco });
+        else pausaRef.current = true; // a luta espera a escolha do que fazer depois
+      }
+      const feito = licao?.id === 'mover' ? Math.floor(a.feito * 10) / 10 : a.feito;
+      setAula((x) => (x && x.i === a.i && x.feito === feito ? x : { i: a.i, feito }));
+    }
+
     async function salvar(s, durationMs) {
       const body = {
         p1: { name: elenco[0].nome, bey: elenco[0].beySlug.split('@')[0], score: s.wins[0] },
@@ -900,7 +924,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           // As bordas (pressed) do controle valem só no primeiro tick do frame; a CPU pensa a cada tick e
           // as bordas dela são sempre dela (tirá-las perdia o aperto do lançamento da CPU).
           const olhando = state.phase === 'battle' ? (renderer.cam?.azimute ?? 0) : 0;
-          const humanos = noMenu ? [NEUTRAL_INPUT, NEUTRAL_INPUT] : guardados.map((g) => { const f = entregar(g, primeiro); return { ...f, move: comandoNaArena(f.move, olhando), assistido: ajustes().ajuda }; });
+          const humanos = noMenu ? [NEUTRAL_INPUT, NEUTRAL_INPUT] : guardados.map((g) => { const f = entregar(g, primeiro); return { ...f, move: comandoNaArena(f.move, olhando), assistido: ajustes().ajuda || Boolean(aulaRef.current) }; });
           let comandos = p2Maquina ? [cpuP1 ? cpuP1.pensar(state) : humanos[0], (cpuP2 ?? boneco)?.pensar(state) ?? NEUTRAL_INPUT] : humanos;
           if (auto && window.__pede) { const { slot, i } = window.__pede; window.__pede = null; const b = state.beys[slot]; Object.assign(b, { arsenalEspera: 0, folego: 1, exposta: 0, golpe: null }); comandos = comandos.map((c, k) => (k === slot ? { ...c, arsenal: i } : c)); } // teste: dispara um poder da fera
           if (treino && treinoRef.current.boneco !== 'cpu') state.disputaEspera = Infinity; // boneco não disputa força: quem treina ganharia sempre
@@ -915,6 +939,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           guardados = guardados.map((g) => g && { ...g, tocados: {} });
           acc -= DT;
           for (const e of state.events) onEvent(e);
+          if (aulaRef.current) darAula(comandos[0]);
           const dita = comentarista.passar(state, DT);
           if (dita) { clearTimeout(falaTimer); setFala({ ...dita, id: ++avisos }); falaTimer = setTimeout(() => setFala(null), dita.ms); }
           intensa = intensidade.passar(state, state.events, DT);
@@ -1028,14 +1053,14 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           )
         : null}
       {marca && !especial && !acabando ? <MarcaNaLente key={marca.id} tipo={marca.tipo} aoSumir={() => setMarca(null)} /> : null}
-      {carregando || escolhendo || acabando ? null : <PainelDaBatalha personagens={personagens} hud={hud} modo={modo} etapa={etapa} aparelhos={emUso} sozinho={p2Maquina} fixo={fixo} combo={combo} treino={treino ? { boneco: BONECO[opcoesTreino.boneco].nome, mostrar: opcoesTreino.dados, gravando } : null} />}
+      {carregando || escolhendo || acabando ? null : <PainelDaBatalha personagens={personagens} hud={hud} modo={modo} etapa={etapa} aparelhos={emUso} sozinho={p2Maquina} fixo={fixo} combo={combo} aula={aula} treino={treino && !aula ? { boneco: BONECO[opcoesTreino.boneco].nome, mostrar: opcoesTreino.dados, gravando } : null} />}
       <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center">
         {anuncio?.golpe ? <NomeDoGolpe key={anuncio.id} golpe={anuncio.golpe} slot={anuncio.slot} menor={anuncio.menor} de={anuncio.slot === null ? 'Fusão de poderes' : personagens[anuncio.slot].bey} /> : null}
         {anuncio?.faixa ? <FaixaDaRodada key={anuncio.id} titulo={anuncio.faixa} sub={anuncio.sub} tom={anuncio.tom} vencedor={anuncio.vencedor} /> : null}
         {anuncio?.contagem === undefined ? null : <Contagem n={anuncio.contagem} personagens={personagens} />}
         {anuncio?.titulo ? <Announcement key={anuncio.id} className="anuncio-da-luta" titulo={anuncio.titulo} sub={anuncio.sub} /> : null}
       </div>
-      {fala && !especial && !anuncio?.golpe && !hud?.duelo && !carregando && !escolhendo && !fim ? <Comentario key={fala.id}>{fala.texto}</Comentario> : null}
+      {fala && !aula && !especial && !anuncio?.golpe && !hud?.duelo && !carregando && !escolhendo && !fim ? <Comentario key={fala.id}>{fala.texto}</Comentario> : null}
       {hud?.phase === 'battle' && !especial ? <Vinil /> : null}
       {leitura ? <AvisoDaJogada key={leitura.id} titulo={leitura.titulo} sub={leitura.sub} tom={leitura.tom} /> : null}
       {especial ? <VideoEspecial key={especial.id} fera={especial.fera} parado={especial.parado} volume={0.9 * efeitos()} onFim={() => encerrarRef.current()} /> : null}
@@ -1044,14 +1069,21 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
           <Pausa
             onContinuar={() => definirPausa(false)}
             onReiniciar={arcade ? null : novaPartida}
-            treino={treino ? { opcoes: opcoesTreino, temGravacao: gravadoRef.current.length > 0, onMudar: mudarTreino, onGravar: () => { controleRef.current?.gravar(); definirPausa(false); }, onRecomecar: () => { controleRef.current?.recomecar(); definirPausa(false); } } : null}
+            treino={treino && !aula ? { opcoes: opcoesTreino, temGravacao: gravadoRef.current.length > 0, onMudar: mudarTreino, onGravar: () => { controleRef.current?.gravar(); definirPausa(false); }, onRecomecar: () => { controleRef.current?.recomecar(); definirPausa(false); } } : null}
             onSair={sair}
-            sairRotulo={arcade ? 'Sair para o arcade' : 'Trocar personagens'}
+            sairRotulo={aula ? 'Sair da aula' : arcade ? 'Sair para o arcade' : 'Trocar personagens'}
             personagens={personagens}
             teclado={[0, 1].map((i) => inputRef.current?.devices[i] !== 'controle')}
             fixo={fixo}
             onFixar={setFixo}
             onAparelhos={trocarAparelhos}
+          />
+        ) : null}
+        {aula && aula.i >= LICOES.length ? (
+          <AulaFim
+            onLutar={() => router.push('/personagens?modo=cpu')}
+            onTreinar={() => { aulaRef.current = null; setAula(null); inputRef.current?.soltarAntes(); mudarTreino({ boneco: 'parado', giro: false, dados: true }); definirPausa(false); }}
+            onSair={sair}
           />
         ) : null}
         {fim ? (
