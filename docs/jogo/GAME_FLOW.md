@@ -16,7 +16,7 @@ modo → personagem (P1, e P2 se entrar) → beyblade → [CPU: personagem → b
 | `stageSelect` | Escolha do estádio. A ROM tem **6 estádios** (chão + sombreado da tigela) **(ROM)**. |
 | `walkIn` | Os dois personagens **andam até a arena** usando os quadros de caminhada do jogo (29 quadros por personagem principal, com caminhada de lado, de frente e de costas e as poses de lançamento) **(ROM)**: entram de lado pelas laterais, freiam e param ao lado do prato, e os retratos cruzam a tela com o VS (D-052). |
 | `launch` | Cada jogador escolhe **Reto ou Inclinado** e confirma; o 3, 2, 1, Go Shoot corre sozinho e todas as beys saem no giro máximo (D-135, [`LAUNCH.md`](LAUNCH.md)). |
-| `battle` | Batalha em 3D, com o jogador no controle da bey, até um dos finais abaixo ([`BATALHA_3D.md`](BATALHA_3D.md)). |
+| `battle` | Batalha em 3D, com o jogador no controle da bey, até um dos finais abaixo ([`BATALHA_3D.md`](BATALHA_3D.md)). O comentarista escreve uma linha acima dos comandos, no máximo uma a cada 6 s (D-248), e o telão mostra os dois bladers ao vivo (D-251). |
 | `results` | Placar, revanche, voltar à seleção. |
 
 ## Implementação da seleção (2026-10-25)
@@ -50,8 +50,9 @@ Todas as listas são o mesmo componente, `menu-lista.jsx`: ↑ ↓ andam e dão 
 
 | Tela | Itens, na ordem |
 | --- | --- |
-| Título | "Aperte qualquer botão" (tecla, clique ou controle); aparece uma vez por sessão |
-| Menu principal | 1 vs 1, 1 vs CPU, Arcade, Treino, Configurações e, no `.exe`, Sair do jogo |
+| Título | "Aperte qualquer botão" (tecla, clique ou controle); aparece uma vez por sessão. Toca só o instrumental próprio; com um minuto sem ninguém mexer, passa o vídeo da abertura, e qualquer botão volta para o título sem escolher nada (D-247) |
+| Menu principal | 1 vs 1, 1 vs CPU, Arcade, Treino, Biblioteca (D-249), Configurações e, no `.exe`, Sair do jogo |
+| Biblioteca (`/biblioteca`, D-249) | as músicas do anime em vídeo, com a história de cada uma; o que não tem fonte é dito na tela |
 | Pausa (`pausa.jsx`) | Continuar, Lista de golpes, Configurações, Reiniciar a partida (não no Arcade), Trocar personagens (com confirmação) |
 | Lista de golpes (`lista-golpes.jsx`) | uma aba por bey (← →): golpes especiais, combos e comandos básicos; ✕ fixa o comando na luta |
 | Resultado (`resultado.jsx`, D-165) | Revanche e Trocar personagens; no Arcade, Continuar. Abre depois da cena do fim: 2,1 s em quem perdeu e 2,5 s em quem venceu; ✕ ou OPTIONS pula |
