@@ -226,8 +226,13 @@ Visto em quadros parados em sequência, sem som, em 2026-12-27. O tipo da últim
 | Black Thunder | [T1 ep. 17, 14:10](https://youtu.be/h5WuxRV6hLk?t=850) | Casca de raios; a outra bey é repelida para o alto | `espiral` |
 | Penas da Griffolyon | [T1 ep. 30, 17:18](https://youtu.be/QzCMd2F1o5g?t=1038) | O tornado ergue até o Tyson e o solta; a Dragoon cai ao lado dele | `ergue` |
 | King of Darkness | [GR ep. 42, 6:07](https://youtu.be/Kl8ePvFjF5g?t=367) | Redemoinho escuro: a Dranzer é arrastada e apanha várias vezes em clarões | `trevas` |
+| Tiger Claw | [T1 ep. 6, 15:01](https://youtu.be/d-2R7ab32ZM?t=901) a 15:51 | Choques seguidos de um lado e do outro, as duas quase coladas, e a Dragoon sai voando inclinada | `cerco` |
+| Phantom Hurricane | [T1 ep. 23, 19:02](https://youtu.be/2uLqHcoLM78?t=1142) a 19:31 | O tornado engole a rival, que é atirada contra o paredão, cai e para | `orbita` |
+| Spin Fire | [T1 ep. 5, 7:53](https://youtu.be/v-D2UieyESU?t=473) e [17:02](https://youtu.be/v-D2UieyESU?t=1022) | A Dranzer cai em roda de fogo e a Draciel é arremessada para fora; na segunda vez, para de pé na beira | `queima`, que agora arremessa |
+| Thunder Slash | [GR ep. 44, 18:20](https://youtu.be/_mVhFcMxZck?t=1100) a 18:55 | O chão estoura em pedras, as duas se empurram no ar com faíscas, e um clarão joga cada uma para um lado | `cerco` (a última garra manda para o céu) |
+| Evolution Storm | [GR ep. 49, 19:22](https://youtu.be/jvdRn6sHP44?t=1162) a 20:11 | Túnel de vento, as feras se cruzam, clarão, e a rival cai fora do prato | `orbita` |
 
-**Adaptação nossa, porque o efeito na bey rival não foi visto:** Thunder Slash (GR ep. 44), Spike Saw (GR ep. 43), Evolution Storm (GR ep. 49), Tiger Claw, Phantom Hurricane e Spin Fire. Eles usam o castigo do golpe mais parecido da mesma fera. As duas subidas da `erupcao` e o roubo de barra do `tombo` também são regra nossa. Os sumiços de Zeus foram vistos como clarões; as quatro pancadas são o número do jogo.
+**Adaptação nossa:** o Spike Saw ([GR ep. 43, 17:10](https://youtu.be/2456g-qxIoc?t=1030)) não chega a acertar: a Ming-Ming troca o cenário antes. No jogo ele usa a `erupcao`, o golpe mais parecido da mesma fera. As duas subidas da `erupcao` e o roubo de barra do `tombo` também são regra nossa. Os sumiços de Zeus foram vistos como clarões; as quatro pancadas são o número do jogo.
 
 ## Vídeos
 

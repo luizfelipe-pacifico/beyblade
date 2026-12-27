@@ -50,9 +50,9 @@ Todo golpe de ataque faz uma coisa própria com a bey que ele pega (D-253), como
 | --- | --- | --- | --- |
 | `orbita` | Tornados da Dragoon | Prende na parede do tornado, sobe em voltas e arremessa | Direcional para longe |
 | `cobras` | Galaxy Turbo Twister | Três tornados finos a enrolam no ar, em zigue-zague | Direcional para longe |
-| `queima` | Fogos da Dranzer | Pega fogo: perde giro e fôlego, mas continua no comando | Esquiva apaga |
+| `queima` | Fogos da Dranzer | É arremessada em chamas e segue queimando: perde giro e fôlego, mas continua no comando | Esquiva apaga |
 | `penas` | Tempest | Nove penas a cercam; uma batida ali a joga para o alto | Pular a cerca |
-| `tombo` | Black Dranzer | Vira no ar e perde parte da barra da fera | Guarda ou esquiva antes |
+| `tombo` | Black Dranzer | Sobe na chama negra, vira de ponta-cabeça no ar e cai sobre a ponta; perde barra de especial para quem bateu | Guarda ou esquiva antes |
 | `cerco` | Garras da Driger | Cada garra joga para um lado e a última manda para o céu | Guarda entre as garras |
 | `prensa` | Gravity Control | Presa no lugar pela água, a ponta raspa | Direcional para longe; a Dragoon surfa e escapa |
 | `coluna` | Viper Wall | Erguida e levada para a borda | Direcional para longe |

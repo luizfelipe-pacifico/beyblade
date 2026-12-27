@@ -17,9 +17,9 @@ export const CASTIGO = {
   // dura: s presa. dano: unidades no total. Os que não têm `solta` deixam a bey com o comando na mão.
   orbita: { dura: 1.7, dano: 1.3, alto: 205, raio: [80, 180], gira: 8.5, joga: 1150 },
   cobras: { dura: 1.9, dano: 1.6, alto: 190, lado: 120, vezes: 3, joga: 550, sobe: 800 },
-  queima: { dura: 2.4, dano: 1.2, folego: 0.12 },
+  queima: { dura: 2.4, dano: 1.2, folego: 0.12, joga: 620, sobe: 700 },
   penas: { dura: 2.4, dano: 0.7, raio: 85, sobe: 1250 },
-  tombo: { dura: 0.75, dano: 0.6, sobe: 1100, joga: 380, barra: 0.2 },
+  tombo: { dura: 0.85, dano: 0.6, alto: 185, joga: 380, barra: 0.2 },
   cerco: { lado: 620, sobe: 260, ceu: 1150, fora: 450 },
   prensa: { dura: 2.1, dano: 1.5, bambo: 0.75, surfa: 0.9 },
   coluna: { dura: 1.1, dano: 0.7, alto: 170, leva: 520, joga: 800 },
@@ -90,12 +90,15 @@ function cercar(state, b, o, e, dir, forca) {
 }
 
 const COMECO = {
+  // T1 ep. 5, 7 e VF ep. 35: a pancada em chamas manda a outra para longe, e ela continua queimando.
+  // Nunca mais fraca que a pancada do próprio golpe.
+  queima(state, b, o, c, G) { jogar(o, c.dir, Math.max(G.joga * c.forca, Math.hypot(o.vx, o.vy))); erguer(o, G.sobe * Math.sqrt(c.forca)); },
   tombo(state, b, o, c, G) {
+    c.leve = !seguraNoChao(o);
     const leva = Math.min(o.special, G.barra * c.forca);
     o.special -= leva;
     b.special = Math.min(1, b.special + leva);
     jogar(o, c.dir, G.joga);
-    erguer(o, G.sobe * Math.sqrt(c.forca));
     tirar(o, c, G.dano);
   },
 };
@@ -134,7 +137,11 @@ const PASSO = {
     const v = o.vx * ux + o.vy * uy;
     if (v > 0) { o.vx -= 1.5 * v * ux; o.vy -= 1.5 * v * uy; }
   },
-  tombo(state, b, o, c, G, u) { tombar(o, c.dir + u * Math.PI * 2, 1); },
+  // A cambalhota é no ar, do começo ao fim: com um empurrão só, ela voltava ao chão em 0,2 s e virava escondida na chama.
+  tombo(state, b, o, c, G, u) {
+    Object.assign(o, { alto: ligar(c.alto, 0, u) + G.alto * Math.sqrt(c.forca) * (c.leve ? 1 : CASTIGO.firme) * Math.sin(Math.PI * u), vz: 0 });
+    tombar(o, c.dir + u * Math.PI * 2, 1);
+  },
   prensa(state, b, o, c, G, u) {
     const treme = 2.5 * Math.sin(c.t * 47);
     por(o, c.x + treme, c.y - treme, 0);

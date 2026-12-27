@@ -5,7 +5,9 @@ const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const DURA = { orbita: 1.7, cobras: 1.9, queima: 2.4, penas: 2.4, tombo: 0.75, prensa: 2.1, coluna: 1.1, cristal: 1.9, erupcao: 0.75, arrasta: 0.7, espiral: 1.25, ergue: 1.5, trevas: 2.2 };
+const DURA = { orbita: 1.7, cobras: 1.9, queima: 2.4, penas: 2.4, tombo: 0.85, prensa: 2.1, coluna: 1.1, cristal: 1.9, erupcao: 0.75, arrasta: 0.7, espiral: 1.25, ergue: 1.5, trevas: 2.2 };
+// O empurrão com que o golpe começa (COMECO em src/sim/castigo.js): sem ele a foto mostrava a bey parada no chão.
+const EMPURRA = { tombo: { vx: 370, vy: -75 }, queima: { vx: 600, vy: -120, vz: 650, alto: 1 } };
 const pede = process.argv.slice(process.argv.findIndex((a) => a.endsWith('fotos-castigos.cjs')) + 1).filter((a) => DURA[a]);
 const PASTA = path.join(__dirname, '..', 'temp', 'castigos');
 
@@ -22,7 +24,7 @@ app.whenReady().then(async () => {
   await js("document.querySelectorAll('nextjs-portal').forEach((e) => e.remove())");
   for (const tipo of pede.length ? pede : Object.keys(DURA)) {
     await js(`(() => { const s = __batalha; const [b, o] = s.beys; Object.assign(b, { x: -190, y: 60, vx: 0, vy: 0, spin: 0.9 }); Object.assign(o, { x: 60, y: 0, vx: 0, vy: 0, vz: 0, alto: 0, spin: 0.9, castigoFolga: 0,
-      castigo: { tipo: '${tipo}', de: 0, t: 0, dura: ${DURA[tipo]}, forca: 1, dir: -0.2, prende: !['queima', 'penas'].includes('${tipo}'), tick: s.tick, x: 60, y: 0, alto: 0, a: -0.2, d: 250, gira: 1, angulo: 0, bateu: 0, lutou: 0 } }); })()`);
+      castigo: { tipo: '${tipo}', de: 0, t: 0, dura: ${DURA[tipo]}, forca: 1, dir: -0.2, prende: !['queima', 'penas'].includes('${tipo}'), tick: s.tick, x: 60, y: 0, alto: 0, a: -0.2, d: 250, leve: true, gira: 1, angulo: 0, bateu: 0, lutou: 0 } }); Object.assign(o, ${JSON.stringify(EMPURRA[tipo] ?? {})}); })()`);
     // Quem ataca fica quieto e sem fera: nada além do castigo aparece na foto.
     await js("clearInterval(window.__quieto); window.__quieto = setInterval(() => { const s = __batalha; if (s.phase !== 'battle') return; const [b, o] = s.beys; Object.assign(b, { x: -190, y: 60, vx: 0, vy: 0 }); s.zona = null; s.zonaEspera = 9; o.shield = 1; if (o.castigo) { o.vx = o.vy = 0; if (!o.castigo.prende) o.x = 60, o.y = 0; } s.beys.forEach((x) => { x.special = 0; x.poder = null; x.golpe = null; x.shield = 1; x.spin = 0.9; }); }, 16)");
     const inicio = Date.now();

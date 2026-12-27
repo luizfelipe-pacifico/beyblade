@@ -35,7 +35,16 @@ export const DESENHOS = {
   penas: (t) => [...Array.from({ length: 22 }, (_, i) => { const v = (t * (0.7 + 0.6 * sorte(i)) + sorte(i, 2)) % 1; return peca('gota', (Math.floor(i * 0.41) / 9) * V + 0.25 * Math.sin(t * 3 + i), (0.118 + 0.03 * v) * E, 0.2 * v * E, Array(3).fill(0.0042 * (1 - v) * suave(t * 4) * E), i % 2 ? '#ffd34a' : '#ff7a1a'); }),
     ...Array.from({ length: 9 }, (_, i) => { const cai = suave((t - i * 0.05) / 0.22); return peca('pena', (i / 9) * V, 0.118 * E, (1 - cai) * 0.9 * E, [0.04 * E, (0.13 + 0.03 * (i % 2)) * E, 0.04 * E], i % 2 ? '#d40d06' : '#ff3a12', { inclina: 0.42 }); })],
   // The black flame opens under it.
-  tombo: (t, u) => Array.from({ length: 12 }, (_, i) => { const v = (t * 1.8 + sorte(i, 2)) % 1; return peca('gota', i * 2.4, (0.05 + 0.05 * v) * E, 0.26 * v * E, Array(3).fill(0.004 * (1 - v) * E), i % 2 ? '#ff4fc3' : '#6d18cf'); }),
+  tombo: (t, u) => [
+    ...Array.from({ length: 16 }, (_, i) => { const v = (t * 1.8 + sorte(i, 2)) % 1; return peca('gota', i * 2.4, (0.05 + 0.05 * v) * E, 0.3 * v * E, Array(3).fill(0.004 * (1 - v) * E), i % 2 ? '#ff4fc3' : '#6d18cf'); }),
+    // Black feathers with a magenta edge, torn off upwards: it is the fire of a phoenix, not smoke.
+    ...Array.from({ length: 12 }, (_, i) => {
+      const v = Math.min(1, Math.max(0, t * 1.7 - 0.5 * sorte(i, 4)));
+      const g = Math.sin(v * Math.PI);
+      const base = { inclina: 0.25 + 0.5 * v, giro: 0.6 * Math.sin(t * 5 + i) };
+      return peca('pena', i * 2.4 + t * 2.4, (0.06 + 0.09 * v) * E, (0.02 + 0.34 * v) * E, [0.032 * g * E, 0.095 * g * E, 0.032 * g * E], i % 3 ? '#16051f' : '#b01c8c', base);
+    }),
+  ],
   // The foam at the foot of the water; the wall is the shader.
   prensa: (t) => Array.from({ length: 40 }, (_, i) => { const v = (t * (1.6 + sorte(i)) + sorte(i, 2)) % 1; return peca('gota', (i / 40) * V, (0.1 + 0.07 * v) * E, (0.004 + 0.07 * v * (1 - v) * 4 * sorte(i, 3)) * E, Array(3).fill((0.0065 - 0.004 * v) * E), i % 3 ? '#ffffff' : '#a9e6ff'); }),
   coluna: (t, u, alto) => Array.from({ length: 40 }, (_, i) => { const v = (t * 1.9 + i / 40) % 1; return i % 2 ? peca('gota', i * 2.4 + t * 5, (0.082 + 0.012 * sorte(i)) * E, v * (alto + 0.09 * E), Array(3).fill(0.0045 * E), i % 3 ? '#ffffff' : '#ffb0f4') : peca('gota', i * 2.4, (0.06 + 0.07 * v) * E, 0.05 * 4 * v * (1 - v) * sorte(i, 3) * E, Array(3).fill((0.006 - 0.004 * v) * E), '#ffd9fb'); }),
@@ -66,17 +75,28 @@ export const DESENHOS = {
   })],
   // Stroblitz: thin straight cuts that pass by it, along the way it is dragged.
   // Two tight lanes of cuts beside it and a few over it, always along the way it is dragged.
-  arrasta: (t, u, alto, dir, foi = 0) => [...sulco(dir, foi, 1), ...Array.from({ length: 14 }, (_, i) => { const v = (t * 2.8 + i / 14) % 1; const lado = i % 5 ? (i % 2 ? 1 : -1) * (0.055 + 0.05 * sorte(i, 3)) : 0; return { ...peca('risco', 0, 0, alto + (i % 5 ? 0.012 + 0.03 * sorte(i, 2) : 0.075) * E, [(i % 3 ? 0.0055 : 0.006) * E, (i % 3 ? 0.85 : 1.15) * Math.sin(v * Math.PI) * E, (i % 3 ? 0.0055 : 0.02) * E], ['#ffffff', '#5fb6dc', '#2a6f94'][i % 3], { deitado: dir }), reto: [(0.35 - v) * 0.7 * E, lado * E] }; })],
+  arrasta: (t, u, alto, dir, foi = 0) => [...sulco(dir, foi, 1),
+    // Dust torn off the floor all along the way: it says that it was dragged, not only passed by.
+    ...Array.from({ length: 40 }, (_, i) => { const v = (t * 2.2 + sorte(i, 2)) % 1; return { ...peca('gota', 0, 0, (0.006 + 0.09 * v * (1 - v) * 4 * sorte(i, 3)) * E, Array(3).fill((0.007 - 0.005 * v) * E), i % 3 ? '#8fb9cc' : '#ffffff', { deitado: dir }), reto: [-foi * sorte(i, 4) - 0.1 * v * E, (sorte(i, 5) - 0.5) * (0.06 + 0.14 * v) * E] }; }), ...Array.from({ length: 14 }, (_, i) => { const v = (t * 2.8 + i / 14) % 1; const lado = i % 5 ? (i % 2 ? 1 : -1) * (0.055 + 0.05 * sorte(i, 3)) : 0; return { ...peca('risco', 0, 0, alto + (i % 5 ? 0.012 + 0.03 * sorte(i, 2) : 0.075) * E, [(i % 3 ? 0.0055 : 0.006) * E, (i % 3 ? 0.85 : 1.15) * Math.sin(v * Math.PI) * E, (i % 3 ? 0.0055 : 0.02) * E], ['#ffffff', '#5fb6dc', '#2a6f94'][i % 3], { deitado: dir }), reto: [(0.35 - v) * 0.7 * E, lado * E] }; })],
   // Spiral Lightning: black roots with a magenta edge wrap it.
-  espiral: (t, u, alto) => Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * V + t * 9; const g = Math.floor(t * 14 + i); const base = { inclina: 0.5 + 0.9 * sorte(i, g), giro: g }; return [peca('galho', a, 0.02 * E, alto + 0.01 * E, [0.034 * E, 0.13 * E, 0.034 * E], '#0a0210', base), peca('halo', a, 0.02 * E, alto + 0.01 * E, [0.05 * E, 0.133 * E, 0.05 * E], '#ff2fa8', base)]; }).flat(),
+  espiral: (t, u, alto) => [...Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * V + t * 9; const g = Math.floor(t * 14 + i); const base = { inclina: 0.5 + 0.9 * sorte(i, g), giro: g }; return [peca('galho', a, 0.02 * E, alto + 0.01 * E, [0.034 * E, 0.13 * E, 0.034 * E], '#0a0210', base), peca('halo', a, 0.02 * E, alto + 0.01 * E, [0.05 * E, 0.133 * E, 0.05 * E], '#ff2fa8', base)]; }).flat(),
+    // Two bolts climb from the floor to it, so the flight has a cause.
+    ...Array.from({ length: 10 }, (_, i) => {
+      const passo = Math.max(0.03 * E, alto) / 5;
+      const a = (i % 2) * Math.PI - t * 9;
+      const g = Math.floor(t * 14 + i);
+      return [peca('galho', a, 0.03 * E, Math.floor(i / 2) * passo, [0.034 * E, passo * 1.12, 0.034 * E], '#0a0210', { giro: g }), peca('halo', a, 0.03 * E, Math.floor(i / 2) * passo, [0.05 * E, passo * 1.14, 0.05 * E], '#ff2fa8', { giro: g })];
+    }).flat()],
   // Lilac tornado under it, with white rings, that vanishes when it lets go.
   ergue: (t, u, alto) => Array.from({ length: 10 }, (_, i) => { const y = (i / 10 + t * 0.9) % 1; return peca('pena', i * 2.4 - t * 6, (0.04 + 0.05 * y) * E, y * (alto + 0.04 * E), [0.014 * E, 0.045 * E, 0.014 * E], i % 2 ? '#ffffff' : '#c9b6ff', { giro: t * 5 + i, inclina: 0.8 }); }),
   // Zeus: black smoke that goes around it; the flash of each hit is `golpe`.
   trevas: (t, u, alto) => Array.from({ length: 10 }, (_, i) => { const a = i * 2.4 - t * (4 + 2 * sorte(i)); return peca('lasca', a, (0.09 + 0.04 * sorte(i, 2)) * E, alto + 0.09 * sorte(i, 3) * E, Array(3).fill((0.004 + 0.005 * sorte(i, 5)) * E * suave(t * 4)), i % 3 ? '#0a0612' : '#a07bff', { giro: t * 3 + i }); }),
 };
+/** How far the black flame has turned the victim (rad): upside down, held there a moment, and back on its tip as it falls (T1 ep. 43). */
+export const viradaDoTombo = (c) => { const u = c.t / c.dura; return Math.PI * (suave(u / 0.35) + suave((u - 0.65) / 0.35)); };
 /** Next to the lens the pieces shrink, or the slabs of the floor covered the whole fight. */
 export const cabeNaLente = (longe) => Math.min(1, Math.max(0.2, longe / 1.15));
-const ESTILHACOS = { cristal: ['lasca', '#cfeefb'], penas: ['pena', '#ff3a12'], erupcao: ['laje', '#96602c'], prensa: ['gota', '#d8f4ff'], coluna: ['gota', '#d57bff'], trevas: ['lasca', '#4a2a86'], tombo: ['gota', '#7a2bd0'] };
+const ESTILHACOS = { cristal: ['lasca', '#cfeefb'], penas: ['pena', '#ff3a12'], erupcao: ['laje', '#96602c'], prensa: ['gota', '#d8f4ff'], coluna: ['gota', '#d57bff'], trevas: ['lasca', '#4a2a86'], tombo: ['pena', '#5a1070'], cobras: ['gota', '#eaf6ff'], espiral: ['lasca', '#ff2fa8'] };
 // Drops and slabs flew as big as the bey and read as toy blocks: each shape has its own size.
 const GRAO = { gota: 0.22, laje: 0.42, lasca: 0.5, pena: 1 };
 /** When it lets go: the pieces fly away and fall. */
@@ -93,14 +113,15 @@ export const pecasDoFim = (tipo, t, dir = 0, foi = 0) => {
       return peca('lasca', i * (placa ? V / 8 : 2.4), (0.05 + (placa ? 0.2 : 0.34) * (0.7 + 0.5 * sorte(i, 2)) * abre) * E, Math.max(0.01, 0.05 + (0.7 + 0.5 * sorte(i, 3)) * t - 2.4 * t * t) * E, placa ? [g, g * 2.2, g * 0.45] : [g, g, g], i % 2 ? '#a9e2f5' : '#4f9fc4', { inclina: 0.4 + t * 5 * (0.5 + sorte(i, 4)), giro: t * 4 * (i % 3) });
     });
   }
-  return Array.from({ length: forma === 'gota' ? 40 : 16 }, (_, i) => { const g = (0.02 + 0.016 * sorte(i)) * GRAO[forma] * E * (1 - t / 0.7); return peca(forma, i * 2.4, (0.03 + (0.5 + 0.5 * sorte(i, 2)) * t) * E, Math.max(0, (0.03 + (0.9 + 0.7 * sorte(i, 3)) * t - 2.6 * t * t) * E), forma === 'pena' ? [g, g * 3, g] : [g, g * 1.5, g], cor, { giro: t * 14 + i, inclina: i }); });
+  return Array.from({ length: forma === 'gota' ? 40 : 16 }, (_, i) => { const g = (0.02 + 0.016 * sorte(i)) * (tipo === 'tombo' ? 0.25 : GRAO[forma]) * E * (1 - t / 0.7); return peca(forma, i * 2.4, (0.03 + (0.5 + 0.5 * sorte(i, 2)) * t) * E, Math.max(0, (0.03 + (0.9 + 0.7 * sorte(i, 3)) * t - 2.6 * t * t) * E), forma === 'pena' ? [g, g * 3, g] : [g, g * 1.5, g], cor, { giro: t * 14 + i, inclina: i }); });
 };
 
 function folha() {
   const g = new BufferGeometry();
-  const [m, l] = [[0, 0.2, 0.55, 1], [0.04, 0.34, 0.4, 0]];
+  // Barbs: the edge goes in and out on the way to the tip, or it reads as a stake.
+  const [m, l] = [[0, 0.12, 0.3, 0.36, 0.52, 0.57, 0.72, 0.77, 1], [0.03, 0.05, 0.36, 0.24, 0.38, 0.23, 0.3, 0.16, 0]];
   const p = [];
-  for (let i = 0; i < 3; i++) for (const s of [-1, 1]) p.push(0, m[i], 0.12, 0, m[i + 1], 0.12, s * l[i], m[i], 0, 0, m[i + 1], 0.12, s * l[i + 1], m[i + 1], 0, s * l[i], m[i], 0);
+  for (let i = 0; i < m.length - 1; i++) for (const s of [-1, 1]) p.push(0, m[i], 0.12, 0, m[i + 1], 0.12, s * l[i], m[i], 0, 0, m[i + 1], 0.12, s * l[i + 1], m[i + 1], 0, s * l[i], m[i], 0);
   g.setAttribute('position', new Float32BufferAttribute(p, 3));
   // Dark at the quill, bright at the edge and the middle rib, or it reads as a paper leaf.
   g.setAttribute('color', new Float32BufferAttribute(p.flatMap((_, i) => (i % 3 ? [] : Array(3).fill(Math.abs(p[i]) < 0.01 ? 0.45 + 0.35 * p[i + 1] : 0.7 + 0.6 * p[i + 1]))), 3));
@@ -129,8 +150,8 @@ export const CAPAS = {
   ergue: { cor: [0, '#43289a', '#a88cf5', '#ffffff'], base: 0.04, topo: 0.2, alto: 0.14, gira: 7, forca: 1, chao: true },
   coluna: { cor: [3, '#7a12b0', '#e23ee0', '#ffe0fb'], base: 0.095, topo: 0.075, alto: 0.12, gira: 3.5, forca: 1, chao: true },
   queima: { des: 'fogo', base: 0.05, topo: 0.02, alto: 0.25, gira: 1.6, forca: 1, apaga: 0.4 },
-  tombo: { cor: [1, '#a93cff', '#22063a', '#030006'], base: 0.075, topo: 0.12, alto: 0.32, gira: 2.2, forca: 1, abre: true },
-  trevas: { des: 'trevas', base: 0.09, topo: 0.16, alto: 0.17, gira: -5, forca: 0.95 },
+  tombo: { cor: [1, '#a93cff', '#22063a', '#030006'], base: 0.085, topo: 0.15, alto: 0.14, gira: 2.2, forca: 1, abre: true, chao: true },
+  trevas: { cor: [1, '#6a35d8', '#160a30', '#020106'], base: 0.06, topo: 0.19, alto: 0.15, gira: -5, forca: 1, chao: true },
 };
 /** The mark on the floor under the victim: what ties the move to the arena. cor: element and colours; raio: m; forca. */
 export const PISOS = {
@@ -138,11 +159,11 @@ export const PISOS = {
   penas: { des: 'fogo', raio: 0.17, forca: 0.6 }, tombo: { cor: CAPAS.tombo.cor, raio: 0.2, forca: 0.95 }, prensa: { des: 'agua', raio: 0.2, forca: 0.8, bate: (t) => (t * 1.7) % 1 }, coluna: { cor: CAPAS.coluna.cor, raio: 0.19, forca: 0.85 },
   cristal: { des: 'gelo', raio: 0.17, forca: 0.85 }, erupcao: { des: 'terra', raio: 0.29, forca: 0.95, bate: (t) => Math.min(1, (t < 0.4 ? t : t - 0.4) / 0.33) }, espiral: { des: 'raio-negro', raio: 0.17, forca: 0.8 }, trevas: { des: 'trevas', raio: 0.24, forca: 0.9 },
 };
-const CAPA_V = `varying vec2 u;varying vec3 vL;varying float perto;uniform float t,base,topo;
+const CAPA_V = `varying vec2 u;varying vec3 vL;varying float perto,face;uniform float t,base,topo;
 void main(){u=uv;vL=position;float y=position.y,r=mix(base,topo,pow(max(y,0.),1.4))*(1.+.09*sin(uv.x*12.566+t*7.+y*8.));vec4 w=modelMatrix*vec4(position.x*r,y,position.z*r,1.);
-vec2 v=normalize(cameraPosition.xz-modelMatrix[3].xz);perto=mix(1.,.3,smoothstep(-.1,.75,dot(normalize(position.xz),v)))*smoothstep(.2,.7,distance(w.xyz,cameraPosition));gl_Position=projectionMatrix*viewMatrix*w;}`;
-const CAPA_F = `${MATERIA}uniform float gira;void main(){float a=u.x*6.2832-t*gira-u.y*4.;vec2 q=vec2(cos(a)*1.9+u.y,u.y*2.6-t*(elem>.5&&elem<1.5?4.5:1.8)+sin(a)*1.5);vec4 m=materia(q,1.-u.y*.8);if(elem<.5){float k=smoothstep(.35,.6,fbm(q*vec2(.6,2.)+3.));m.rgb=mix(m.rgb,c1*.7,k*.55*(1.-smoothstep(.5,.9,m.a)));m.a=max(m.a,k*.7);}
-float topo=smoothstep(1.,.45,u.y+.35*n(q*1.6));gl_FragColor=vec4(m.rgb,m.a*topo*smoothstep(0.,.06,u.y)*forca*perto);
+vec2 v=normalize(cameraPosition.xz-modelMatrix[3].xz);face=abs(dot(normalize(position.xz),v));perto=mix(1.,.3,smoothstep(-.1,.75,dot(normalize(position.xz),v)))*smoothstep(.2,.7,distance(w.xyz,cameraPosition));gl_Position=projectionMatrix*viewMatrix*w;}`;
+const CAPA_F = `${MATERIA}uniform float gira;varying float face;void main(){float a=u.x*6.2832-t*gira-u.y*4.;vec2 q=vec2(cos(a)*1.9+u.y,u.y*2.6-t*(elem>.5&&elem<1.5?4.5:1.8)+sin(a)*1.5);vec4 m=materia(q,1.-u.y*.8);if(elem<.5){float k=smoothstep(.35,.6,fbm(q*vec2(.6,2.)+3.));m.rgb=mix(m.rgb,c1*.7,k*.55*(1.-smoothstep(.5,.9,m.a)));m.a=max(m.a,k*.7);}
+float topo=smoothstep(1.,.45,u.y+.35*n(q*1.6));gl_FragColor=vec4(m.rgb,m.a*topo*smoothstep(0.,.06,u.y)*smoothstep(0.,.5,face+.25*n(q*2.))*forca*perto); // no hard side: a tube of flame read as a box
 #include <colorspace_fragment>
 }`;
 
@@ -152,7 +173,7 @@ float al=m.a*smoothstep(beira,beira-.28,r)*smoothstep(.0,.2,r);float x=r-onda;fl
 #include <colorspace_fragment>
 }`;
 
-const TETO = { pena: 16, gota: 44, lasca: 16, laje: 24, risco: 17, galho: 9, halo: 9 };
+const TETO = { pena: 16, gota: 44, lasca: 16, laje: 24, risco: 17, galho: 19, halo: 19 };
 
 export class Castigo3D {
   // chao(x, z): height of the floor. One set for each victim.

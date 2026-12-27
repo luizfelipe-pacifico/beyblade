@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { CASTIGOS } from '../src/content/castigos.js';
 import { golpesDaBey } from '../src/content/golpes.js';
-import { cabeNaLente, DESENHOS, pecasDoFim } from '../src/render/castigo-3d.js';
+import { cabeNaLente, DESENHOS, pecasDoFim, viradaDoTombo } from '../src/render/castigo-3d.js';
 import { createCpu } from '../src/sim/ai.js';
 import { castigar, CASTIGO, indefesa } from '../src/sim/castigo.js';
 import { ARENA_RADIUS as R, DT } from '../src/sim/constants.js';
@@ -78,6 +78,19 @@ test('the fire keeps burning after the hit, and a dodge puts it out', () => {
   const fogo = pegar('queima');
   assert.ok(fogo.dura > 2 && fogo.perdeu > 0.012, `${fogo.dura.toFixed(1)} s, ${fogo.perdeu.toFixed(3)}`);
   assert.ok(pegar('queima', { durante: (s, b, o, t) => { if (t === 30) o.invuln = 0.2; } }).dura < 0.8);
+});
+
+test('the hit in flames throws the victim away, as in the episode 5 of the anime', () => {
+  const anda = (tipo) => { let ini; let longe = 0; pegar(tipo, { durante: (s, b, o, t) => { ini ??= { x: o.x, y: o.y }; if (t < 40) longe = Math.max(longe, Math.hypot(o.x - ini.x, o.y - ini.y)); } }); return longe; };
+  assert.ok(anda('queima') > 80, `${anda('queima').toFixed(0)}`);
+});
+
+test('the black flame really turns the victim upside down and gives it back on its tip', () => {
+  const vira = (u) => Math.cos(viradaDoTombo({ t: u, dura: 1 }));
+  assert.ok(vira(0) > 0.99 && vira(0.5) < -0.99 && vira(1) > 0.99);
+  // In the air while it turns: it was back on the floor in 0.2 s and turned hidden inside the flame.
+  const { caminho } = pegar('tombo');
+  assert.ok(caminho.filter((p) => p[2] > 90).length > 0.5 * caminho.length, `${Math.max(...caminho.map((p) => p[2])).toFixed(0)} mm`);
 });
 
 test('the claws come from both sides and only the last one sends the victim to the sky', () => {
