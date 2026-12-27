@@ -4,6 +4,7 @@ import { feraDaBey } from '../content/especiais.js';
 import { ARENA_RADIUS as R, DT, PHYSICS as P, TILT } from './constants.js';
 import { desequilibrar } from './desequilibrio.js';
 import { erguer, seguraNoChao } from './firmeza.js';
+import { situacao } from './habitos.js';
 
 export const CASTIGO = {
   unidade: 0.015, // giro de uma unidade de dano, a mesma dos golpes (D-143)
@@ -11,6 +12,8 @@ export const CASTIGO = {
   luta: 0.7, // quem segura o direcional para longe sai mais cedo e voa menos
   firme: 0.6, // a bey plantada fica presa por menos tempo
   beira: 0.86,
+  aviso: 0.4, // s de golpe antes de prender quem está firme: 180 de 372 pegavam em menos de 0,35 s, sem dar tempo de reagir
+  firmada: 0.6, // quem não estava aberta, sem fôlego nem acabou de apanhar aguenta: o golpe inteiro é de quem leu antes (D-261)
   // dura: s presa. dano: unidades no total. Os que não têm `solta` deixam a bey com o comando na mão.
   orbita: { dura: 1.7, dano: 1.3, alto: 205, raio: [80, 180], gira: 8.5, joga: 1150 },
   cobras: { dura: 1.9, dano: 1.6, alto: 190, lado: 120, vezes: 3, joga: 550, sobe: 800 },
@@ -34,6 +37,8 @@ const suave = (x) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 
 const ligar = (a, b, k) => a + (b - a) * Math.min(1, Math.max(0, k));
 const vivo = (b) => b.state === 'active';
 const serra = (x) => 1 - 4 * Math.abs((((x + 0.25) % 1) + 1) % 1 - 0.5); // zigue-zague de quina viva, de -1 a 1
+/** Guarda aberta, sem fôlego ou apanhando agora: é quando o golpe pega inteiro (D-261). */
+export const indefesa = (state, o) => o.exposta > 0 || o.cansada || situacao(state, o) === 'apanhou';
 export const presa = (b) => Boolean(b.castigo?.prende);
 
 const tirar = (o, c, unidades) => { o.spin -= unidades * CASTIGO.unidade * c.forca; };
@@ -49,7 +54,8 @@ const jogar = (o, a, v, vz = 0) => Object.assign(o, { vx: Math.cos(a) * v, vy: M
 export function castigar(state, b, o, e, dir = Math.atan2(o.y - b.y, o.x - b.x)) {
   const tipo = e.castigo;
   if (!tipo || !vivo(o) || o.guard || o.invuln > 0 || o.air > 0 || o.voo || o.levada || o.castigo || state.suprema) return false;
-  const forca = Math.min(1.3, e.poder ?? 1);
+  const forca = Math.min(1.3, (e.poder ?? 1) * (indefesa(state, o) ? 1 : CASTIGO.firmada));
+  if (!indefesa(state, o) && e.t < CASTIGO.aviso) return false; // firme, ela precisa de tempo para responder
   if (tipo === 'cerco') return cercar(state, b, o, e, dir, forca);
   if (e.castigou || o.castigoFolga > 0) return false;
   e.castigou = true;

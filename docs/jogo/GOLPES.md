@@ -44,6 +44,8 @@ O gesto lembra o golpe: quem voa termina no pulo, quem gira faz a volta inteira,
 
 Todo golpe de ataque faz uma coisa própria com a bey que ele pega (D-253), como no anime ([`ATAQUES_NO_ANIME.md`](../referencias/ATAQUES_NO_ANIME.md), seção 8). Antes era o mesmo empurrão com outra cor.
 
+**Primeiro abrir, depois prender (D-261).** O golpe pega inteiro quem está indefesa: de guarda aberta, sem fôlego ou apanhando há menos de 1,8 s. Quem está firme tem 0,4 s desde o começo do golpe para guardar, esquivar ou sair; se for pego depois disso, leva 60% da força e fica preso menos tempo.
+
 | Castigo | De quem | O que faz com a rival | Como sair |
 | --- | --- | --- | --- |
 | `orbita` | Tornados da Dragoon | Prende na parede do tornado, sobe em voltas e arremessa | Direcional para longe |

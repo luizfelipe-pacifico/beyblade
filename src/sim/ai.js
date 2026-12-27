@@ -9,6 +9,7 @@ import { seguraNoChao } from './firmeza.js';
 import { arsenalDe, impedeArsenal } from './arsenal.js';
 import { tecnicaDe } from './tecnicas-fera.js';
 import { ARENA_RADIUS, DT, ESTRATEGIA, FERA, PHYSICS, POCKETS } from './constants.js';
+import { indefesa } from './castigo.js';
 import { frescor } from './estrategia.js';
 import { habito as costuma, situacao } from './habitos.js';
 import { ZONA } from './zona.js';
@@ -456,8 +457,8 @@ export function createCpu({ slot, nivel = 3, seed = 1, ajuste = {} }) {
         }
       }
       // Golpe por comando (D-143), com a barra que sobra depois da fera (ou no aperto): o que serve para esta distância.
-      if (!respirando && eu.exposta <= 0 && ele.state === 'active' && t > golpeAte && (eu.poder || eu.spin < 0.2) && // sem a fera, gastar a barra aqui só a atrasa (D-186)
-         rnd() < 0.7 * n.leitura) {
+      if (!respirando && eu.exposta <= 0 && ele.state === 'active' && (t > golpeAte || (indefesa(state, ele) && t > golpeAte - 4)) && (eu.poder || eu.spin < 0.2) && // sem a fera, gastar a barra aqui só a atrasa (D-186)
+         rnd() < (indefesa(state, ele) ? 1.3 : 0.25) * n.leitura) { // espera a abertura: é nela que o golpe prende inteiro (D-261)
         const i = golpesDe(state, eu).findIndex((g) => g.papel !== 'principal' && impedimento(eu, g) === null && SERVE[g.forma]?.({ dist, eu, ameaca }));
         if (i >= 0) {
           golpeAte = t + 7; // o mesmo golpe sem parar cansa quem vê e fica manjado (O-28)

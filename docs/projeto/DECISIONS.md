@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-261: o golpe que prende dá tempo de reagir a quem está firme
+- Data: 2026-12-27
+- Status: Aceita. Muda a D-253
+- Contexto: o usuário quer que a luta dependa de estratégia. Só 12% dos castigos pegavam alguém de guarda aberta, e 180 de 372 pegavam em menos de 0,35 s de golpe, sem tempo de reação (medido pela sessão a0).
+- Decisão: quem está indefesa (guarda aberta, sem fôlego ou apanhando agora) leva o castigo inteiro, na hora. Quem está firme tem 0,4 s para responder e, se for pego depois, leva 60%. A CPU que lê espera a abertura para soltar o golpe por comando.
+- Consequências: `indefesa` em `src/sim/castigo.js`, teste em `tests/castigo.test.js`. É uma regra de justiça, não de equilíbrio: com a mesma bey, quem lê o outro venceu 337 de 480 partidas sem ela e 340 com ela, ou seja, nada mudou. Amostra de 160 partidas engana (±10 pontos); para comparar duas versões, use 480.
+
 ## D-260: aprender o padrão do outro e virar o jogo
 - Data: 2026-12-27
 - Status: Aceita (pedido do usuário)

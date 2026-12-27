@@ -5,7 +5,7 @@ import { CASTIGOS } from '../src/content/castigos.js';
 import { golpesDaBey } from '../src/content/golpes.js';
 import { cabeNaLente, DESENHOS, pecasDoFim } from '../src/render/castigo-3d.js';
 import { createCpu } from '../src/sim/ai.js';
-import { castigar, CASTIGO } from '../src/sim/castigo.js';
+import { castigar, CASTIGO, indefesa } from '../src/sim/castigo.js';
 import { ARENA_RADIUS as R, DT } from '../src/sim/constants.js';
 import { createMatch, NEUTRAL_INPUT, stepMatch } from '../src/sim/match.js';
 
@@ -21,6 +21,7 @@ function pegar(tipo, { alvo = 'dranzer-g', move = NEUTRAL_INPUT, antes = () => {
   Object.assign(b, { x: -260, y: 0, vx: 0, vy: 0, spin: 0.9 });
   Object.assign(o, { x: 0, y: 0, vx: 0, vy: 0, spin: 0.9, special: 0.5, shield: 1, tx: 0, ty: 0, bank: 0, invuln: 0, air: 0, alto: 0 });
   antes(b, o, s);
+  o.exposta ||= 0.1; // open: the whole punishment (D-261)
   const comecou = castigar(s, b, o, { castigo: tipo, poder: 1.2, forma: tipo === 'cerco' ? 'garras' : 'campo', n: 4, feitos: 1 }, 0);
   const r = { comecou, alto: 0, dura: 0, eventos: [], caminho: [], giro: o.spin, b, o, s };
   for (let t = 0; t < segundos / DT; t++) {
@@ -165,4 +166,26 @@ test('no piece takes more of the picture when the lens is close', () => {
   // What flies off when it lets go is dust, not blocks as big as the bey (the pink and brown cubes of the first version).
   for (const n of ['tombo', 'erupcao', 'coluna', 'prensa']) for (const p of pecasDoFim(n, 0.05)) assert.ok(Math.max(...p.tam) < 0.04, `${n}: ${p.tam}`);
   for (const longe of [0.3, 0.6, 0.9]) assert.ok(cabeNaLente(longe) / longe <= 1.001 / 1.15);
+});
+
+// Half of the punishments took the victim in less than 0.35 s of the move: nobody could answer.
+test('a move by surprise holds only who is defenceless; who is firm has time to answer and takes less (D-261)', () => {
+  const luta = (como) => {
+    const s = createMatch({ beys: [beys['dragoon-g'], beys['dranzer-g']], seed: 5 });
+    s.launch.forEach((l) => { l.pronto = true; });
+    while (s.phase === 'launch') stepMatch(s);
+    const [b, o] = s.beys;
+    Object.assign(o, { x: 0, y: 0, shield: 1, invuln: 0, air: 0, alto: 0, exposta: 0, folego: 1, cansada: false, momento: null, ...como });
+    return [s, b, o];
+  };
+  const golpe = (t) => ({ castigo: 'prensa', poder: 1, forma: 'campo', t });
+  const firme = luta();
+  assert.equal(indefesa(firme[0], firme[2]), false);
+  assert.equal(castigar(...firme, golpe(0.1)), false);
+  assert.equal(castigar(...firme, golpe(CASTIGO.aviso + 0.1)), true);
+  for (const como of [{ exposta: 0.5 }, { cansada: true }, { momento: { tipo: 'apanhou', tick: firme[0].tick } }]) {
+    const aberta = luta(como);
+    assert.equal(castigar(...aberta, golpe(0.1)), true, JSON.stringify(como));
+    assert.ok(aberta[2].castigo.dura > firme[2].castigo.dura && aberta[2].castigo.forca > firme[2].castigo.forca);
+  }
 });
