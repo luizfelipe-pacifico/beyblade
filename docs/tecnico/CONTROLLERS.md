@@ -119,7 +119,7 @@ Quem aponta mais ou menos para a outra bey recebe uma correção de até 14 grau
 - **Light bar e touchpad** não são acessíveis pela Gamepad API (exigiriam WebHID); fora do escopo por enquanto.
 - **Steam aberto** pode capturar o DualShock 4 (Steam Input) e alterar o que o navegador recebe; feche-o se o controle se comportar de forma estranha.
 - **Ordem dos jogadores:** o `index` do gamepad depende da ordem de conexão. Identifique cada jogador pela configuração salva, e peça "pressione ✕ para entrar" se houver dúvida.
-- **Conexão:** funciona via USB e Bluetooth. Ao reconectar, o índice pode mudar; trate `gamepaddisconnected` pausando a partida.
+- **Conexão:** funciona via USB e Bluetooth. Ao reconectar, o índice pode mudar; trate `gamepaddisconnected` pausando a partida. Vale também no servidor de desenvolvimento, onde só a perda de foco deixou de pausar (D-158); o `testar:controles` cobre isso.
 
 ## Como testar
 

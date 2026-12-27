@@ -54,7 +54,9 @@ export async function rodar(w, tipo, avisar) {
   // As duas longe uma da outra, sem nada em andamento.
   const zerar = () => {
     s().phaseTicks = 0;
-    s().beys.forEach((b, i) => Object.assign(b, { x: i ? 260 : -260, y: 0, vx: 0, vy: 0, spin: 0.95, air: 0, jumpCd: 0, dodgeCd: 0, dashCd: 0, egCd: 0, attackCharge: 0, shield: 1, shieldBroken: false, special: 0, superUsed: false, effects: [], state: 'active' }));
+    // O que pode estar acontecendo na arena também para: zona, duelo, supremo, ambiente e disputa tomavam o comando do teste.
+    Object.assign(s(), { zona: null, zonaEspera: 99, duelo: null, dueloEspera: 99, suprema: null, ambiente: null, fusao: null, disputa: null, disputaEspera: 99, fase: 0, faseEspera: 0 });
+    s().beys.forEach((b, i) => Object.assign(b, { x: i ? 260 : -260, y: 0, vx: 0, vy: 0, spin: 0.95, air: 0, jumpCd: 0, dodgeCd: 0, dashCd: 0, egCd: 0, attackCharge: 0, shield: 1, shieldBroken: false, special: 0, superUsed: false, effects: [], state: 'active', folego: 1, cansada: false, exposta: 0, golpe: null, bote: null, voo: null, monta: null, alto: 0, bambo: 0, tropeco: 0, virada: 0, poder: null }));
   };
   // Num quadro lento a resposta demora; um toque perdido de verdade nunca chega.
   const esperarAte = async (cond, ms = 2000) => { for (let t = 0; t < ms; t += 50) { if (cond()) return true; await espera(50); } return false; };

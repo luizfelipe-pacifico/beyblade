@@ -886,9 +886,11 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
     const ro = new ResizeObserver(() => renderer.resize());
     ro.observe(canvasRef.current);
     // Janela sem foco pausa a partida (ARCHITECTURE.md §3).
-    const onBlur = () => ['launch', 'battle', 'finishing'].includes(state.phase) && process.env.NODE_ENV !== 'development' && definirPausa(true); // em desenvolvimento a batalha segue sem foco (D-158)
+    const pausarNaLuta = () => { if (['launch', 'battle', 'finishing'].includes(state.phase)) definirPausa(true); };
+    const onBlur = () => process.env.NODE_ENV !== 'development' && pausarNaLuta(); // em desenvolvimento a batalha segue sem foco (D-158)
+    const onSemControle = () => !auto && pausarNaLuta();
     window.addEventListener('blur', onBlur);
-    window.addEventListener('gamepaddisconnected', onBlur); // o controle caiu: ninguém perde a rodada por isso
+    window.addEventListener('gamepaddisconnected', onSemControle); // o controle caiu: ninguém perde a rodada por isso
     setFim(null);
     setAcabando(false);
     setSalvo(null);
@@ -915,7 +917,7 @@ export function BattleScreen({ p1, p2, b1, b2, arena, cpu = false, modo = 'versu
       pararAjustes();
       ro.disconnect();
       window.removeEventListener('blur', onBlur);
-      window.removeEventListener('gamepaddisconnected', onBlur);
+      window.removeEventListener('gamepaddisconnected', onSemControle);
       input.dispose();
       sons.stopAll();
     };

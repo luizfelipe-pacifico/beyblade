@@ -588,8 +588,8 @@ Vistos em quadros parados de 0,8 a 6,8 s, sem som.
 | O-83 | alta | visual | A troca de fase cai em cima do golpe principal e ninguém vê; o vídeo corta a "Reta final!" | 29 (0,05 s antes do vídeo), 30 (0,6 s), 33 (379) | A fase espera a tela limpa: sem vídeo, sem câmera aberta. E nenhum golpe principal por 1,7 s depois dela | **feita** e conferida: a fase ficou a 3,7 s ou mais do vídeo seguinte. A queda de luz continua sem aparecer nas fotos |
 | O-84 | alta | visual | Zeus sem buraco negro no quadro e Falborg com riscos que somem | 33 (366, 365 e 336), 30 (392) | Zeus: esfera preta grande com aro claro, logo acima da arena, abaixo do placar. Falborg: lâminas largas com contorno escuro e marca no chão | **feita** e conferida: Zeus com buraco negro grande no quadro, Falborg com lâminas largas |
 | O-85 | alta | visual | Depois do vídeo, a câmera aberta fica baixa e a borda esconde as beys por 1 a 3 s com a luta valendo | 34 (3 s), 32 (2,3 s), 33 (2,3 s), 31 (381) | Subir a câmera até ver o piso, ou segurar a luta parada até ela voltar | **feita** e conferida: as duas beys tapadas em 1,4% das medições, contra 8% na rodada 7 |
-| O-86 | média | visual | Griffolyon é o funil da Dragoon em lilás, e a coluna da Black Dranzer sai roxa | 34 (380), 31 (379) | Griffolyon: penas enormes girando no lugar da parede do funil. Black Dranzer: coluna preta de verdade e silhuetas das feras nas fitas | feita, a conferir |
-| O-87 | baixa | visual | Vulcão da Gaia Dragoon baixo, e água da Draciel com cara de aquário | 30 (407), 32 (317) | Vulcão com 2 a 3 vezes a altura do blader; onda curva, aberta de um lado, com crista irregular | feita, a conferir |
+| O-86 | média | visual | Griffolyon é o funil da Dragoon em lilás, e a coluna da Black Dranzer sai roxa | 34 (380), 31 (379) | Griffolyon: penas enormes girando no lugar da parede do funil. Black Dranzer: coluna preta de verdade e silhuetas das feras nas fitas | **feita** e conferida: penas enormes no Griffolyon (39 e 42) e coluna preta na Black Dranzer (40) |
+| O-87 | baixa | visual | Vulcão da Gaia Dragoon baixo, e água da Draciel com cara de aquário | 30 (407), 32 (317) | Vulcão com 2 a 3 vezes a altura do blader; onda curva, aberta de um lado, com crista irregular | **feita** e conferida: vulcão alto (41) e onda em arco (40 e 41). Na 39 o vulcão não apareceu: O-96 |
 
 ### Para exagerar
 
@@ -665,11 +665,11 @@ Antes foram 32 investidas e 16 manjadas; agora, 30 e 17. A fera dele chegou uns 
 
 | Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| O-88 | alta | estratégia | As CPUs quase não disputam a zona: as duas juntas dentro só 2% do tempo aceso | 35 a 38: 5 tomadas em 17 | Círculo aceso vira o alvo principal das duas: uma entra, a outra vem bater. Investida de fora para dentro sempre mirando nele | feita (D-209), a conferir |
-| O-89 | alta | estratégia | Os primeiros 80 s seguem com metade das investidas manjadas e vazios de até 14,5 s | 126 de 246 manjadas; 37 (de 67 a 81 s) e 38 (13,4 s) | Se passarem 5 s sem lance forte, as CPUs vão uma na outra. Depois de um "Manjado!", a próxima jogada não pode ser a mesma | feita (D-209), a conferir |
-| O-90 | média | visual | Sem ler, não se sabe que é preciso acertar o outro ali dentro; o texto diz "vale o dobro", mas o prêmio é fôlego e barra da fera | 35 a 38; `src/sim/zona.js` | Desenhar duas beys se chocando no meio do círculo, e o texto dizer o prêmio: "Acerte aqui: a fera vem antes" | feita (D-209), a conferir |
-| O-91 | média | visual | Zona que ninguém toma some sem consequência | 12 de 17 | O círculo racha o piso ou estoura e empurra quem estiver perto. A seguinte nasce maior e vale mais | feita (D-209), a conferir |
-| O-92 | média | visual | Na chegada da fera, o blader de costas tapa a arena inteira | 35 (relógio 345, Tala) | Esconder quem está entre a lente e a arena, como já foi feito com a pedra | feita, a conferir |
+| O-88 | alta | estratégia | As CPUs quase não disputam a zona: as duas juntas dentro só 2% do tempo aceso | 35 a 38: 5 tomadas em 17 | Círculo aceso vira o alvo principal das duas: uma entra, a outra vem bater. Investida de fora para dentro sempre mirando nele | **feita** e conferida: 8 zonas tomadas nos primeiros 80 s de 4 partidas; as duas se encontram no círculo 3 a 4 vezes. Continua na O-93 |
+| O-89 | alta | estratégia | Os primeiros 80 s seguem com metade das investidas manjadas e vazios de até 14,5 s | 126 de 246 manjadas; 37 (de 67 a 81 s) e 38 (13,4 s) | Se passarem 5 s sem lance forte, as CPUs vão uma na outra. Depois de um "Manjado!", a próxima jogada não pode ser a mesma | em parte: "Manjado!" caiu de 51% para 19%; os vazios seguem. Continua na O-94 |
+| O-90 | média | visual | Sem ler, não se sabe que é preciso acertar o outro ali dentro; o texto diz "vale o dobro", mas o prêmio é fôlego e barra da fera | 35 a 38; `src/sim/zona.js` | Desenhar duas beys se chocando no meio do círculo, e o texto dizer o prêmio: "Acerte aqui: a fera vem antes" | **feita** e conferida: a estrela no meio diz que ali se bate |
+| O-91 | média | visual | Zona que ninguém toma some sem consequência | 12 de 17 | O círculo racha o piso ou estoura e empurra quem estiver perto. A seguinte nasce maior e vale mais | feita (D-209); a volta maior não foi fotografada, a conferir |
+| O-92 | média | visual | Na chegada da fera, o blader de costas tapa a arena inteira | 35 (relógio 345, Tala) | Esconder quem está entre a lente e a arena, como já foi feito com a pedra | feita, a conferir: não voltou em 4 partidas, mas só 3 chegadas foram fotografadas |
 
 ### Para exagerar
 
@@ -681,3 +681,83 @@ Antes foram 32 investidas e 16 manjadas; agora, 30 e 17. A fera dele chegou uns 
 - As lâminas do Falborg: 7,5, contra 4,5. Falta só a marca do corte no chão.
 - A câmera aberta: arena inteira, os dois bladers e o golpe, sem pedra na frente.
 - A explosão da zona na cor de quem tomou.
+
+## Rodada de observação 9 (2026-12-27, 3h17 às 3h38)
+
+Foco: ringue da zona de choque e as quatro formas novas (O-86, O-87). `auto=1`, nível 4, tudo natural.
+
+| Partida | Quem | Arena | Luta vista | Ringues até 80 s | Decididos no ringue |
+| --- | --- | --- | --- | --- | --- |
+| 39 | Robert × Daichi | estadio-bega | 158 s | 3 | 1 |
+| 40 | Max × Kai (Black Dranzer) | bb-shop | 224 s | 4 | 2 |
+| 41 | Daichi × Max | arena-champions | 126 s | 3 | 2 |
+| 42 | Robert × Tala | torres-da-china | 156 s, até o fim da rodada | 4 | 2 |
+
+A 42 acabou com o Robert jogado para fora no golpe supremo do Tala. A 40 recarregou sozinha aos 224 s, porque outra sessão salvou código, e perdi as medições dela depois dos 100 s. O código mudou no meio da rodada: o conserto da O-92 entrou às 3h25, depois da 39, e a D-210 antes da 42.
+
+### Medições
+
+| Primeiros 80 s | Rodada 7 | Rodada 8 | Rodada 9 |
+| --- | --- | --- | --- |
+| Investidas, por partida | 70 | 62 | 56 |
+| Investidas "Manjado!" | 52% | 51% | 19% (43 de 224); por partida, de 14% a 33% |
+| Soma dos vazios de mais de 3 s | cerca de 60, 40 e 40 s | cerca de 60 s | 37 s (39, só até os 69 s), 63, 49 e 58 s |
+| Maior vazio | 9,3 s | 14,5 s | 8,4 s (42) |
+| As duas beys tapadas, na partida medida | 8% | 1,4% | 3,6% (59 de 1.627); só a 39 deu 6,6% |
+
+| Ringue, primeiros 80 s | Valor |
+| --- | --- |
+| Total | 14 em 4 partidas (3,5 por partida); o primeiro entre 12 e 15 s de luta |
+| Decididos | 7 de 14 |
+| Tempo até decidir | 6 dos 7 em menos de meio segundo; o outro em 2,6 s |
+| Sem ninguém tomar | 7, quase todos com 2,5 a 2,9 s de muro. Um da 40 mediu 5 s, e não sei por quê |
+| Beys no quadro com o muro fechado | de 93% a 100% do tempo |
+| Queda do brilho da tela ao fechar | 17% em média, de 2% a 31% |
+
+### Respostas
+
+1. **O ringue se entende e dá emoção?** Entende-se: muro, círculo dourado e estrela dizem "é aqui, e é batendo". Emoção, só metade. Ou ele acaba no instante em que fecha, ou fica 3 s de pé e nada acontece. Não cansa pela quantidade, mas cansa repetir a mesma faixa 3 ou 4 vezes em 80 s quando metade não dá em nada.
+2. **Primeiros 80 s:** o golpe repetido foi resolvido. Os vazios, não: continuam perto de 50 a 60 s somados.
+3. **Notas das formas:** onda da Draciel 9 (antes 7); vulcão da Gaia Dragoon 9 onde apareceu (antes 7,5), mas faltou na 39; coluna da Black Dranzer 8,5 (antes 7); penas do Griffolyon 8,5 (antes 7).
+4. **A queda de luz se vê?** Pela medida, sim: na troca de fase o brilho da tela cai 38% (39), 36% (41) e 55% (42), e na reta final 31% e 25%. Não consegui foto do instante. No ringue é fraca: na 42 caiu só 2% no primeiro.
+5. **O-92:** não aconteceu. O medidor procura um blader entre a lente e as beys por 0,4 s ou mais e deu zero nas quatro, inclusive na 39, que ainda era do código antigo. Então isso não prova o conserto. O que tapou a chegada foi outra coisa: na 39, aos 68 s, a parede do estadio-bega cobriu as duas beys por 2,5 s (O-95).
+
+### Os primeiros 80 s, a cada 10 s (partida 42, Robert)
+
+Mesmo par e mesma arena das tabelas das rodadas 7 e 8.
+
+| Segundos | O que ele fez | A zona |
+| --- | --- | --- |
+| 0 a 10 | 4 investidas, 2 esmagamentos, 1 esquiva, 1 pulo | Avisa aos 9 s |
+| 10 a 20 | 3 investidas (2 manjadas), 2 esmagamentos, 1 pulo, 1 poder | Ringue aos 14 s; ninguém toma |
+| 20 a 30 | 6 investidas (3 manjadas), 1 esmagamento, 3 pulos, 1 poder | Vazio de 8,4 s, começado aos 16 s |
+| 30 a 40 | 2 investidas, 2 esmagamentos; cansou | Ringue: Robert toma na hora |
+| 40 a 50 | 3 investidas (1 manjada) | Vazio de 7,2 s |
+| 50 a 60 | 2 investidas (1 manjada), 1 esmagamento | Ringue: Tala toma na hora |
+| 60 a 70 | 4 investidas, 3 esmagamentos, 1 pulo | Ringue aos 66 s; ninguém toma |
+| 70 a 80 | 2 investidas (2 manjadas), 2 pulos, 1 poder; chama a fera | Troca de fase |
+
+Total: 26 investidas e 9 manjadas. Eram 32 e 16 na rodada 7, e 30 e 17 na rodada 8.
+
+### Demandas
+
+| Nº | Prioridade | Tipo | O que se vê | Prova | Sugestão | Estado |
+| --- | --- | --- | --- | --- | --- | --- |
+| O-93 | alta | estratégia | O ringue ou acaba no instante em que fecha, ou dura 3 s sem ninguém acertar | 14 ringues: 6 decididos em menos de 0,5 s, 7 sem dono | A pancada que fecha o muro não decide. Dar 0,5 s para as duas se armarem, e as CPUs se atacarem enquanto ele estiver de pé | aberta |
+| O-94 | alta | estratégia | Continuam os vazios: cerca de 50 a 60 s dos primeiros 80 s sem lance forte | 40 (63 s), 42 (58 s, um deles de 8,4 s) | Depois de 5 s sem lance forte, uma CPU ataca e a outra responde, fora da zona também. Continua a O-89 | aberta |
+| O-95 | alta | visual | Na chegada da fera, a parede da arena enche a tela e ninguém vê beys nem fera | 39 (relógio 412): 2,5 s, no estadio-bega | A câmera da chegada precisa testar a parede da arena, como faz com a pedra, e subir se ela tapar | aberta |
+| O-96 | média | visual | O vulcão da Gaia Dragoon não apareceu; só pó e colunas marrons quase transparentes | 39 (392 e 391), estadio-bega; na 41 (383) está perfeito | Ver se ele nasce fora do quadro conforme o lado de quem golpeia. Pôr sempre do lado oposto à câmera aberta | aberta |
+| O-97 | média | visual | A faixa "RINGUE!" aparece com o círculo fora do quadro ou apagado, e a arena quase não escurece | 41 (438); brilho caiu 2% e 6% na 42, 4% na 41 | Câmera com o círculo inteiro no quadro no primeiro meio segundo. Escurecer só o lado de fora do muro, com força | aberta |
+
+### Para exagerar
+
+**O muro fecha sobre as duas.** Se ninguém acerta em 1,5 s, o ringue começa a encolher, com faíscas onde a bey raspa nele, até sobrar espaço só para uma. As duas são empurradas uma contra a outra e a pancada sai de qualquer jeito. A perdedora atravessa o muro, que estilhaça na cor de quem ganhou.
+
+### O que funcionou
+
+- A onda da Draciel: crista branca, listras e espuma, lida de longe na bb-shop e na arena-champions.
+- O vulcão da 41, mais alto que o placar, com lava descendo.
+- A CPU parou de repetir golpe gasto.
+- A estrela no meio do círculo.
+
+Detalhe pequeno: em volta da coluna preta da Black Dranzer voam losangos verdes, amarelos e rosas que parecem confete (40, relógio 382). Em preto e roxo ficaria mais ameaçador.
