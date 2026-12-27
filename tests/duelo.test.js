@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createCpu, escolherNoDuelo } from '../src/sim/ai.js';
 import { DT, FERA, PHYSICS } from '../src/sim/constants.js';
-import { comecarDuelo, contra, DUELO, ESCOLHAS, julgar, podeDuelar, VENCE } from '../src/sim/duelo.js';
+import { CEU, comecarDuelo, contra, DUELO, ESCOLHAS, julgar, podeDuelar, VENCE } from '../src/sim/duelo.js';
 import { createMatch, NEUTRAL_INPUT, stepMatch } from '../src/sim/match.js';
 import { SUPREMA, TIPO_SUPREMO } from '../src/sim/suprema.js';
 
@@ -24,7 +24,7 @@ function luta(tipos = ['balance', 'balance']) {
 function duelar(s, a, b) {
   comecarDuelo(s);
   const eventos = [];
-  for (let t = 0; t < 10 / DT && s.duelo; t++) {
+  for (let t = 0; t < 16 / DT && s.duelo; t++) {
     const d = s.duelo;
     const agora = d.etapa === 'escolhe' && d.t > 0.2;
     stepMatch(s, [a, b].map((l) => (agora && l[d.troca] ? aperta({ [BOTAO[l[d.troca]]]: true }) : NEUTRAL_INPUT)));
@@ -73,6 +73,60 @@ test('the same button held since the clash is not a choice', () => {
   while (s.duelo.etapa !== 'escolhe') stepMatch(s, [aperta({ attack: true }), NEUTRAL_INPUT]);
   for (let i = 0; i < 20; i++) stepMatch(s, [aperta({ attack: true }), NEUTRAL_INPUT]);
   assert.equal(s.duelo.escolhas[0], null);
+});
+
+// O céu do duelo (D-255)
+const VITORIA = [['defesa', 'esquiva', 'ataque'], ['ataque', 'defesa', 'esquiva']];
+function ateOCeu(s) {
+  comecarDuelo(s);
+  while (s.duelo && s.duelo.etapa !== 'ceu') { const d = s.duelo; const ok = d.etapa === 'escolhe' && d.t > 0.2; stepMatch(s, VITORIA.map((l) => (ok ? aperta({ [BOTAO[l[d.troca]]]: true }) : NEUTRAL_INPUT))); }
+  assert.equal(s.duelo?.etapa, 'ceu');
+}
+function terminar(s, quando = null) {
+  const giro = s.beys[1].spin;
+  const eventos = [];
+  while (s.duelo) { stepMatch(s, [NEUTRAL_INPUT, quando !== null && s.duelo.t >= quando && s.duelo.t < quando + 0.1 ? aperta({ defend: true }) : NEUTRAL_INPUT]); eventos.push(...s.events); }
+  return { eventos, perdeu: giro - s.beys[1].spin, fera: s.beys[1].effects.find((e) => e.fx === 'fera')?.t ?? 0 };
+}
+
+test('the winner takes the other one to the sky and falls with it; the second time the scene is short', () => {
+  const s = luta();
+  ateOCeu(s);
+  const t0 = s.tick;
+  const { eventos } = terminar(s);
+  assert.ok(Math.abs((s.tick - t0) * DT - CEU.dura) < 0.1);
+  assert.deepEqual(eventos.map((e) => e.type).filter((t) => t.startsWith('duelo')), ['dueloCerca', 'dueloMergulha', 'dueloQueda', 'dueloFim']);
+  s.beys.forEach((b, i) => { Object.assign(b, { x: i ? 200 : -200, y: 0, vx: 0, vy: 0, vz: 0, alto: 0, spin: 0.9 }); b.effects = [{ t: FERA.seconds, fx: 'fera', saiu: 20 }]; });
+  ateOCeu(s);
+  const t1 = s.tick;
+  terminar(s);
+  assert.ok((s.tick - t1) * DT < 3.2);
+});
+
+test('guarding at the right moment of the dive halves the loss, too early does not', () => {
+  const cai = (quando) => { const s = luta(); ateOCeu(s); return terminar(s, quando); };
+  const [nada, cedo, certo] = [cai(null), cai(CEU.abre - 0.5), cai(CEU.abre + 0.2)];
+  assert.equal(certo.eventos.find((e) => e.type === 'dueloQueda').aparou, true);
+  assert.equal(cedo.eventos.find((e) => e.type === 'dueloQueda').aparou, false);
+  assert.ok(Math.abs(cedo.perdeu - nada.perdeu) < 1e-6);
+  assert.ok(certo.perdeu < 0.6 * nada.perdeu, `${certo.perdeu} e ${nada.perdeu}`);
+  assert.ok(certo.fera > nada.fera + 5);
+});
+
+test('a much stronger beast sends the other one back to the bit, unless it guards', () => {
+  const cai = (quando) => { const s = luta(); s.beys[1].spin = 0.55; ateOCeu(s); const r = terminar(s, quando); for (let i = 0; i < 1 / DT; i++) stepMatch(s); return s.beys[1].effects.some((e) => e.fx === 'fera'); };
+  assert.equal(cai(null), false);
+  assert.equal(cai(CEU.abre + 0.2), true);
+});
+
+test('a skilled computer guards the dive more often than a beginner, and none does it always', () => {
+  const vezes = (nivel) => {
+    let n = 0;
+    for (let k = 0; k < 40; k++) { const s = luta(); ateOCeu(s); const cpu = createCpu({ slot: 1, nivel, seed: k + 1 }); while (s.duelo) { stepMatch(s, [NEUTRAL_INPUT, cpu.pensar(s)]); n += s.events.some((e) => e.type === 'dueloAparou'); } }
+    return n;
+  };
+  const [novo, mestre] = [vezes(1), vezes(5)];
+  assert.ok(mestre > novo + 5 && mestre < 38, `${novo} e ${mestre} de 40`);
 });
 
 // Modo supremo (D-205)

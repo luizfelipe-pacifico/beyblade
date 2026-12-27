@@ -15,6 +15,13 @@ Formato:
 
 ---
 
+## D-255: o duelo das feras termina no céu
+- Data: 2026-12-27
+- Status: Aceita (pedido do usuário). Abre exceção à D-241 para as feras de corpo inteiro
+- Contexto: "se as feras bits quiserem voar para o espaço e lutar, crescer o tamanho, o dragão voar pro céu, girar em círculos, criar nuvens e depois mergulhar cortando as nuvens"; "o barulho de soco, os grunhidos de bater e ao apanhar"; "se a fera bit for muito mais forte consegue fazer a outra voltar". Sóbrio e estratégico não quer dizer sem impacto.
+- Decisão: quem vence o duelo joga a outra fera para cima das nuvens, cerca-a, acerta, sobe e mergulha com ela até o piso (6,4 s; do segundo da partida em diante, 3 s). Quem perdeu tem um aperto de defesa no mergulho, que corta a perda pela metade; cedo demais gasta a chance. Com 2 a 0 e bem mais força, a fera vencida volta para o bit. Soco, queda e a voz de cada fera (esforço e dor) soam só no duelo e no modo supremo.
+- Consequências: regra em `src/sim/duelo.js` (`CEU`), roteiro puro em `src/render/roteiro-do-ceu.js`, céu e nuvens em `ceu-do-duelo.js`, vozes sintetizadas em `scripts/lib/vozes-das-feras.js`. Com movimento reduzido, as duas ficam na arena, frente a frente.
+
 ## D-252: estádio 50% maior, bey 1,4 vez a de verdade e janelinha só para as feras de corpo inteiro
 - Data: 2026-12-27
 - Status: Aceita (pedido do usuário). Substitui os números da D-185

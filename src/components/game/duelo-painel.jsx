@@ -1,5 +1,6 @@
 'use client';
 
+import { CEU } from '@/sim/duelo';
 import { ControlHint } from './pad-glyph';
 
 const ESCOLHAS = [
@@ -15,6 +16,21 @@ const Pontos = ({ n }) => <span className="duelo-pontos" role="img" aria-label={
 // Duelo das feras (D-204): o que cada botão vence, quanto falta para escolher e, na hora da pancada, o que cada um fez.
 export function DueloPainel({ d, personagens, sozinho, aparelhos }) {
   if (!d) return null;
+  if (d.etapa === 'ceu') { // só quem caiu tem o que fazer: um aperto no mergulho (D-255)
+    const perde = 1 - d.vence;
+    if (d.t >= CEU.bate + 0.5) return null;
+    const agora = d.t >= CEU.abre && d.t <= CEU.fecha;
+    return (
+      <section className="duelo duelo-ceu" data-agora={agora && d.defendeu === null} data-p={perde + 1} aria-label="Queda da fera">
+        <p role="status">
+          <b>{personagens[perde].nome}</b>
+          {d.defendeu === true ? 'Defendeu a queda!' : d.defendeu === false ? 'Cedo demais' : (
+            <><ControlHint pad={aparelhos?.[perde] === 'controle' || !sozinho ? 'circle' : null} tecla={ESCOLHAS[1].teclas[perde]}>{agora ? 'Defenda agora!' : 'Defenda no mergulho'}</ControlHint></>
+          )}
+        </p>
+      </section>
+    );
+  }
   const mostra = d.etapa === 'mostra' && d.fez;
   return (
     <section className="duelo" data-tudo={Boolean(d.tudo)} aria-label="Duelo das feras">

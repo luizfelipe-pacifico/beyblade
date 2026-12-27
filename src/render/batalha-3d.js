@@ -440,6 +440,20 @@ export class Batalha3D extends Arena3D {
         this.solidas?.socar(0.4);
         return undefined;
       }
+      case 'dueloCerca': // up in the sky only the lens feels it
+        if (!this.movimentoReduzido) this.abalo = Math.max(this.abalo, 1);
+        return undefined;
+      case 'dueloQueda': { // the two hit the floor (D-255)
+        const p = this.pes[0].pos.clone().add(this.pes[1].pos).multiplyScalar(0.5);
+        const cor = PODERES[feraDaBey(this.personagens[e.slot].bey)]?.cor ?? '#ffffff';
+        this.efeitos.onda(p, cor);
+        this.efeitos.brasas(p.clone().setY(p.y + 0.08), 0.22, '#cbbba4', 46);
+        this.efeitos.brasas(p.clone().setY(p.y + 0.12), 0.14, cor, 22);
+        this.cicatrizes?.abrir(p.x, p.z, cor, e.aparou ? 0.45 : 0.75);
+        if (!this.movimentoReduzido) this.abalo = Math.max(this.abalo, e.aparou ? 1.1 : 1.5);
+        this.torcer(e.slot);
+        return undefined;
+      }
       case 'dueloPancada':
       case 'dueloFim':
       case 'supremaBate': {
@@ -1174,6 +1188,18 @@ export class Batalha3D extends Arena3D {
     }
     if (this.solidas?.ativa) this.tomada = null; // a shot that was going on would stay over the duel
     const solta = this.solidas?.filmar(camera, this.olhar, q, state) ?? 0;
+    this.nevoa(this.solidas?.cena?.lugar === 'ceu');
+    if (this.solidas?.cena) { // the end of the duel has its own lens, in the sky and on the floor (D-255)
+      this.solidas.lente(camera, this.olhar);
+      const s = this.semTremor ? 0 : this.abalo ** 2 * (this.solidas.cena.lugar === 'ceu' ? 0.07 : 0.022);
+      camera.position.x += Math.sin(this.relogio * 91) * s;
+      camera.position.y += Math.sin(this.relogio * 77) * s;
+      camera.lookAt(this.olhar);
+      camera.updateMatrixWorld();
+      camera.updateProjectionMatrix();
+      for (const b of this.bladers) b.modelo.visible = !tapaALente(b.modelo.position, camera.position, this.olhar, { largo: 0.95, perto: BLADER_PERTO, feras: true });
+      return;
+    }
     const t = this.relogio;
     // Over the dish, to the piece that falls (D-233): the two beys stay in front of it.
     const cai = state.phase === 'battle' && !this.semTomadas && !this.movimentoReduzido && !state.duelo && (state.suprema?.etapa ?? 'desce') === 'desce' ? this.quedas?.caindo[0] : null;
@@ -1233,6 +1259,14 @@ export class Batalha3D extends Arena3D {
     }
     camera.fov += (q.fov - camera.fov) * (1 - Math.exp(-(q.fov > camera.fov ? 12 : 3) * dt));
     camera.updateProjectionMatrix();
+  }
+
+  // Up there the air is clean, whatever the place below.
+  nevoa(limpa) {
+    const n = this.scene.fog;
+    if (!n) return;
+    this.nevoaDaqui ??= [n.near, n.far];
+    [n.near, n.far] = limpa ? [900, 1000] : this.nevoaDaqui;
   }
 
   // Where the lens stands and looks to film a piece of the scenery falling to `dir` (D-233).
