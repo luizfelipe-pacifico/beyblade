@@ -15,6 +15,14 @@ Formato:
 
 ---
 
+## D-207: cada golpe principal tem a forma que tem no anime
+
+- Data: 2026-12-27
+- Status: Aceita (escolhida pela IA na noite da D-202; crítica veio de conversa com o ChatGPT, formas da pesquisa da D-180)
+- Contexto: os 11 golpes principais eram o mesmo funil da D-188 com outra cor e outro tamanho.
+- Decisão: o funil fica com a Dragoon, a Griffolyon (lilás, com anéis e farpas) e a Black Dranzer (coluna preta reta, com as feras roubadas subindo em fitas). As outras: Dranzer, nove penas cravadas e asas de fogo; Driger, feixe que fura o céu e domo; Draciel, parede de água em pé; Gaia Dragoon, lajes e vulcão; Wolborg, dois arcos de cristais e flocos; Falborg, riscos diagonais; Galeon, galhos pretos de borda magenta; Zeus, buraco negro que engole pedras. Só muda o desenho: as regras de cada golpe continuam iguais.
+- Consequências: `src/render/assinatura-3d.js`, usado por `monstro-3d.js`; `tests/assinatura.test.js` garante que nenhuma forma se repete. Substitui o desenho único da D-188, mas mantém o tamanho dela.
+
 ## D-206: a luta esquenta pelo giro, e quem está perdendo tem uma última chance
 
 - Data: 2026-12-27

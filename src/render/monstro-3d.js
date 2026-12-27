@@ -5,22 +5,24 @@ import { Color, ConeGeometry, CylinderGeometry, DodecahedronGeometry, DoubleSide
 import { MM } from '../content/arenas-3d.js';
 import { ESCALA_ARENA as E } from '../sim/constants.js';
 import { MATERIA, TINTAS } from './arsenal-3d.js';
+import { Assinatura3D } from './assinatura-3d.js';
 
 const suave = (x) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
-// base, topo: radius at the floor and up there; gira: turns per second; ergue: how far it lifts the bladers; nuvem: storm over it.
+// base, topo: radius at the floor and up there; gira: turns per second; ergue: how far it lifts the bladers; nuvem: storm over it;
+// funil: false when the attack has another shape (D-207, assinatura-3d.js).
 const VENTO = { base: 0.75, topo: 3.6, alto: 7.2, gira: 1, ergue: 0.42, detritos: ['#6b5a48', '#8f8577', '#4f6b3a', '#a08a6a'], nuvem: '#5b7a90' };
 const FORMAS = {
   vento: VENTO,
-  lamina: { ...VENTO, topo: 3, gira: 1.5, ergue: 0.25, detritos: ['#d8f4ff', '#a8dcf2'] },
-  pena: { ...VENTO, topo: 2.8, gira: 0.9, ergue: 0.22, detritos: ['#ff9df0', '#ffd2fa', '#c94bbd'], nuvem: '#8a4a9c' },
-  fogo: { base: 0.8, topo: 2.3, alto: 6.6, gira: 0.55, ergue: 0.1, detritos: ['#ffb03a', '#ff5a1a', '#3a1206'], nuvem: '#5a1206' },
-  'fogo-negro': { base: 0.8, topo: 2.5, alto: 6.6, gira: 0.5, ergue: 0.1, detritos: ['#6d18cf', '#1a0528', '#eaa0ff'], nuvem: '#12041c' },
-  agua: { base: 1.25, topo: 2.2, alto: 3.6, gira: 0.4, ergue: 0.2, detritos: ['#bfeaff', '#ffffff', '#4aa8ff'], nuvem: '#234a78' },
-  raio: { base: 0.35, topo: 3, alto: 6.4, gira: 0.35, ergue: 0.08, raios: 7, detritos: ['#8dff4a', '#d8ffc0', '#3a4a34'], nuvem: '#16301c' },
-  'raio-negro': { base: 0.35, topo: 3, alto: 6.4, gira: 0.35, ergue: 0.08, raios: 7, detritos: ['#e0339a', '#1a0820'], nuvem: '#1c0a24' },
-  gelo: { base: 0.8, topo: 2.8, alto: 5, gira: 0.5, ergue: 0.1, espinhos: 1.5, detritos: ['#dff6ff', '#9fdcf7', '#ffffff'], nuvem: '#8fb8d0' },
-  terra: { base: 0.85, topo: 2.6, alto: 4.4, gira: 0.3, ergue: 0.16, espinhos: 1.25, detritos: ['#7a4a22', '#b06e2a', '#3c210e'], nuvem: '#5a4430' },
-  'raio-gigante': { base: 0.5, topo: 3.8, alto: 7.4, gira: -0.7, ergue: 0.36, raios: 8, detritos: ['#4a3a8c', '#15102a', '#8f8577'], nuvem: '#0b0618' },
+  lamina: { ...VENTO, funil: false, topo: 3, gira: 1.5, ergue: 0.25, detritos: ['#d8f4ff', '#a8dcf2'] },
+  pena: { ...VENTO, topo: 2.6, alto: 5.8, gira: 0.9, ergue: 0.22, detritos: ['#ff9df0', '#ffd2fa', '#c94bbd'], nuvem: '#8a4a9c' },
+  fogo: { funil: false, base: 0.8, topo: 2.3, alto: 6.6, gira: 0.55, ergue: 0.1, detritos: ['#ffb03a', '#ff5a1a', '#3a1206'], nuvem: '#5a1206' },
+  'fogo-negro': { base: 0.5, topo: 0.8, alto: 6.6, gira: 0.5, ergue: 0.1, detritos: ['#6d18cf', '#1a0528', '#eaa0ff'], nuvem: '#12041c' },
+  agua: { funil: false, base: 1.25, topo: 2.2, alto: 3.6, gira: 0.4, ergue: 0.2, detritos: ['#bfeaff', '#ffffff', '#4aa8ff'], nuvem: '#234a78' },
+  raio: { funil: false, base: 0.35, topo: 3, alto: 6.4, gira: 0.35, ergue: 0.08, raios: 4, detritos: ['#8dff4a', '#d8ffc0', '#3a4a34'], nuvem: '#16301c' },
+  'raio-negro': { funil: false, base: 0.35, topo: 3, alto: 6.4, gira: 0.35, ergue: 0.08, detritos: ['#e0339a', '#1a0820'], nuvem: '#1c0a24' },
+  gelo: { funil: false, base: 0.8, topo: 2.8, alto: 5, gira: 0.5, ergue: 0.1, detritos: ['#dff6ff', '#9fdcf7', '#ffffff'], nuvem: '#8fb8d0' },
+  terra: { funil: false, base: 0.85, topo: 2.6, alto: 4.4, gira: 0.3, ergue: 0.16, detritos: ['#7a4a22', '#b06e2a', '#3c210e'], nuvem: '#5a4430' },
+  'raio-gigante': { funil: false, base: 0.5, topo: 3.8, alto: 7.4, gira: -0.7, ergue: 0.36, raios: 3, detritos: ['#4a3a8c', '#15102a', '#8f8577'], nuvem: '#0b0618' },
 };
 
 const FIM = '\n#include <colorspace_fragment>\n}';
@@ -70,6 +72,7 @@ export class Monstro3D {
     this.detritos = new InstancedMesh(new DodecahedronGeometry(1, 0), new MeshStandardMaterial({ color: '#fff', roughness: 0.8, flatShading: true }), DETRITOS);
     this.espinhos = new InstancedMesh(new ConeGeometry(1, 1, 5).translate(0, 0.5, 0), new MeshStandardMaterial({ color: '#fff', roughness: 0.35, flatShading: true }), ESPINHOS);
     for (const m of [this.detritos, this.espinhos]) { m.frustumCulled = false; m.castShadow = true; this.grupo.add(m); }
+    this.assinatura = new Assinatura3D(cena, altura);
     this.sorte = Array.from({ length: DETRITOS }, () => [Math.random(), Math.random(), Math.random(), Math.random()]);
     this.aux = new Object3D();
     this.q = new Quaternion();
@@ -122,7 +125,7 @@ export class Monstro3D {
     const alvo = m && m.des === this.des ? m.k : 0;
     this.forca += (alvo - this.forca) * (1 - Math.exp(-(alvo ? 2.6 : 2) * dt));
     this.grupo.visible = this.forca > 0.02;
-    if (!this.grupo.visible) return;
+    if (!this.grupo.visible) return void (this.assinatura.grupo.visible = false);
     const { u, f, forca: k } = this;
     if (m) { this.grupo.position.x += (m.x - this.grupo.position.x) * (1 - Math.exp(-4 * dt)); this.grupo.position.z += (m.z - this.grupo.position.z) * (1 - Math.exp(-4 * dt)); }
     this.grupo.position.y = this.altura;
@@ -130,7 +133,8 @@ export class Monstro3D {
     u.forca.value = Math.min(1, k * 1.6);
     // While only the changed arena is left (D-198), the funnel opens so the beys can be seen.
     this.cheio += ((m && !m.aberto && !state.fusao?.enorme ? 1 : 0) - this.cheio) * (1 - Math.exp(-2.5 * dt));
-    for (const x of this.funis) { x.material.uniforms.forca.value = u.forca.value * this.cheio; x.visible = this.cheio > 0.03; }
+    for (const x of this.funis) { x.material.uniforms.forca.value = u.forca.value * this.cheio; x.visible = f.funil !== false && this.cheio > 0.03; }
+    this.assinatura.mover(this.des, this.t, suave(k * 1.5) * this.cheio, this.grupo.position, camera, calmo);
     const porte = 0.35 + 0.65 * k;
     const [base, topo, alto] = [f.base * porte * E, f.topo * porte * E, f.alto * k * E];
     u.base.value = base; u.topo.value = topo; u.alto.value = alto;
@@ -153,6 +157,7 @@ export class Monstro3D {
       this.detritos.setMatrixAt(i, this.aux.matrix);
     });
     this.detritos.instanceMatrix.needsUpdate = true;
+    this.detritos.visible = f.funil !== false;
     this.espinhos.visible = Boolean(f.espinhos);
     if (f.espinhos) {
       for (let i = 0; i < ESPINHOS; i++) {
@@ -209,6 +214,7 @@ export class Monstro3D {
   }
 
   dispose() {
+    this.assinatura.dispose();
     this.grupo.removeFromParent();
     this.grupo.traverse((x) => { x.geometry?.dispose(); x.material?.dispose(); });
   }

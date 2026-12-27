@@ -122,6 +122,15 @@ As referências são o trauma ao quadrado e a pausa de 60 a 120 ms ([Godot Camer
 - **Círculo da fera:** foto em `public/cards/feras/`, fogo em partículas num canvas (`src/render/fogo.js`) e ponteiro que segue o tempo restante, parando junto com a luta.
 - **Embalo:** barra no painel, rastro quente e `pancadaComEmbalo`.
 
+## Forma de cada golpe principal (D-207)
+
+`pecasDa(desenho, t, k, az)` em `src/render/assinatura-3d.js` só faz a conta e devolve peças; `Assinatura3D` desenha com `InstancedMesh`. Regras:
+
+- **`rente`:** peça em pé na borda. A que fica entre a câmera e a luta encolhe.
+- **`fundo`:** cenário grande (asas, vulcão). Fica atrás da luta e some enquanto a câmera passa por ele.
+- **`az`:** direção da câmera, seguida devagar no jogo e depressa no plano aberto.
+- **Funil:** `funil: false` em `FORMAS` (`monstro-3d.js`) desliga o funil e os destroços dele.
+
 ## O que deu errado e não deve voltar
 
 - Malha só de profundidade sem `transparent: true` é desenhada antes de toda a água, qualquer que seja o `renderOrder`: a fera virava um buraco no piso (O-63).
