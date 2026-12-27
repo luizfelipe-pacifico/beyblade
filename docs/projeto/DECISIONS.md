@@ -15,7 +15,7 @@ Formato:
 
 ---
 
-## D-156: o jogo é só batalha
+## D-160: o jogo é só batalha
 
 - Data: 2026-12-26
 - Status: Aceita (pedido do usuário; reforça a D-005)

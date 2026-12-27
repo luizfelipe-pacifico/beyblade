@@ -1,6 +1,6 @@
 # O que outros jogos têm na batalha 1 contra 1 e o nosso não
 
-Mapa de 2026-12-26 (D-156). Só entra o que serve à **batalha**: história, missão, carreira, loja e dinheiro ficam de fora. Nada aqui está aprovado: é a lista para o usuário escolher.
+Mapa de 2026-12-26 (D-160). Só entra o que serve à **batalha**: história, missão, carreira, loja e dinheiro ficam de fora. Nada aqui está aprovado: é a lista para o usuário escolher.
 
 ## O que falta, por prioridade
 
