@@ -5,6 +5,7 @@ import { ShaderMaterial, BackSide, SphereGeometry, AdditiveBlending, CanvasTextu
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { alturaQueVe } from './por-cima-da-rocha.js';
+import { viradaDoTombo } from './castigo-3d.js';
 import { cenario } from '../content/cenarios.js';
 import { alturaDaRocha, alturaDoPiso, cenario3d, FORMA_ARENA, inclinacaoDoPiso, MM } from '../content/arenas-3d.js';
 import { ACABAMENTOS_BEY, arteDoChip, INDICE_CHIPS } from '../content/beys-3d.js';
@@ -1013,6 +1014,7 @@ export class Batalha3D extends Arena3D {
     const vira = !b.voo?.invertido ? 0 : b.voo.fase === 'cai' ? 0.7 : Math.PI * (b.voo.fase === 'sobe' ? Math.min(1, b.voo.t / 0.7) ** 2 : 1);
     p.vira = b.voo?.invertido ? (p.vira ?? 0) + (vira - (p.vira ?? 0)) * (1 - Math.exp(-16 * dt)) : 0;
     if (p.vira) c.corpo.rotateX(p.vira);
+    if (emJogo && b.castigo?.tipo === 'tombo') c.corpo.rotateX(viradaDoTombo(b.castigo));
     // Right spin is clockwise from above.
     const volta = b.dir * girar(caindo !== null ? 1 : giro) * dt;
     c.giro.rotation.y -= volta;
@@ -1022,7 +1024,8 @@ export class Batalha3D extends Arena3D {
     }
     // Engine Gear: every part shines with its own colour, stronger at the start (D-137).
     const engine = emJogo && b.effects.find((e) => e.fx === 'engine');
-    const quer = engine ? 0.55 + 0.45 * Math.min(1, engine.t / 2) : 0;
+    const noBreu = emJogo && ['tombo', 'trevas'].includes(b.castigo?.tipo) ? 0.32 : 0; // dark on dark, the victim vanished inside the black flame
+    const quer = Math.max(noBreu, engine ? 0.55 + 0.45 * Math.min(1, engine.t / 2) : 0);
     c.brilho = (c.brilho ?? 0) + (quer - (c.brilho ?? 0)) * (1 - Math.exp(-9 * dt));
     if (c.brilho > 0.005 || c.aceso) for (const m of c.luz.materiais) m.emissiveIntensity = m.userData.luz + c.brilho * (1.15 + 0.25 * Math.sin(this.relogio * 24));
     c.aceso = c.brilho > 0.005;
