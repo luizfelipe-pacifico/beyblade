@@ -82,7 +82,7 @@ Planos curtos por cima da câmera do jogo: `src/game/planos.js` diz qual entra e
 | Pancada forte | a luta congela por 60 a 90 ms |
 | Correndo | desce até 6° na investida e se inclina na curva (contra a CPU) |
 | Fim da rodada | 1,2 s na queda ou na saída de quem perdeu; depois gira em volta da vencedora, que fica abaixo da faixa do resultado |
-| Fim da partida (D-165) | Quem perdeu cai de joelhos, sujo (2,1 s); corte para quem venceu, do começo da comemoração; aos 4,6 s o painel abre e o blader vai para a direita (`filmarFim`) |
+| Fim da partida (D-165) | Quem perdeu cai de joelhos, sujo (2,1 s); corte para quem venceu, do começo da comemoração; aos 4,6 s o painel abre e o blader vai para a direita (`filmarFim`). O estado dela é `this.vitoria`, separado do golpe final (`this.final`): enquanto os dois dividiam o objeto, a câmera virava `NaN` e toda partida terminava num céu vazio (`tests/fim-da-partida.test.js`) |
 
 A lente também responde ao que o jogador faz (`humorDaLente`): carregar aproxima e desce, a guarda fecha, o embalo abre, o pulo sobe e a guarda aberta treme. O corpo da bey acompanha: recua e treme na carga, inclina na esquiva e na investida, mergulha no pisão e cambaleia com anéis amarelos quando está aberta. "Movimento reduzido" desliga tudo; em Configurações, a câmera de cinema e o tremor desligam separados.
 

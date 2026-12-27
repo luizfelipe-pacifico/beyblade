@@ -299,6 +299,7 @@ export class Batalha3D extends Arena3D {
     for (const p of this.pes) Object.assign(p, { queda: 0, fora: 0, investe: 0, vy: 0 });
     this.fimDaRodada = null;
     this.final = null;
+    this.vitoria = null;
     this.azFinal = undefined;
     this.canvas.style.filter = '';
     this.tomada = null;
@@ -1359,7 +1360,7 @@ export class Batalha3D extends Arena3D {
   filmarFim(state) {
     if (state.phase !== 'matchOver' || this.bladers.length !== 2) return false;
     const { camera } = this;
-    const v = (this.final ??= { t: 0, painel: 0 });
+    const v = (this.vitoria ??= { t: 0, painel: 0 }); // its own object: `final` is the last hit, and sharing it gave a NaN camera
     v.t += this.dtReal;
     const plano = planoDoFim(v.t, this.movimentoReduzido);
     const b = this.bladers[plano === 'perdedor' ? 2 - state.winner : state.winner - 1];
