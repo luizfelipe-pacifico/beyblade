@@ -1,6 +1,6 @@
 // Aperta cada comando dentro da batalha de verdade (a janela `w` de um iframe) e confere o efeito na partida.
-// Teclado: eventos de tecla. DualShock 4: dois controles simulados na Gamepad API. Não testa o aparelho físico
-// (folga do analógico, vibração, Bluetooth).
+// Teclado: eventos de tecla. DualShock 4: dois controles simulados na Gamepad API. `aparelho`: um DualShock 4 criado
+// no Linux, lido pelo navegador como o de verdade (só por `npm run testar:controles -- aparelho`).
 import { golpesDaBey } from '@/content/golpes';
 import { KEYBOARD } from '@/input/frame';
 
@@ -14,6 +14,7 @@ export const TIPOS = {
   dualshock: { nome: 'Dois DualShock 4', query: DUPLA, aparelhos: ['auto', 'auto'], pads: 2, com: ['pad0', 'pad1'] },
   misto: { nome: 'P1 no teclado, P2 no único controle', query: DUPLA, aparelhos: ['teclado', 'auto'], pads: 1, com: ['tecla0', 'pad0'] },
   cpu: { nome: 'Contra a CPU, pelas setas', query: `${DUPLA}&cpu=2&modo=treino`, aparelhos: ['auto', 'auto'], pads: 0, com: ['tecla1', null] },
+  aparelho: { nome: 'P2 no controle do sistema (só pelo terminal)', query: DUPLA, aparelhos: ['teclado', 'controle'], pads: 0, com: ['tecla0', 'real'] },
 };
 
 const novoPad = (index) => ({ index, id: 'DualShock 4 simulado', mapping: 'standard', connected: true, axes: [0.06, -0.05, 0, 0], buttons: Array.from({ length: 18 }, () => ({ pressed: false, value: 0 })) });
@@ -21,12 +22,13 @@ const novoPad = (index) => ({ index, id: 'DualShock 4 simulado', mapping: 'stand
 export async function rodar(w, tipo, avisar) {
   const { pads: quantos, com } = TIPOS[tipo];
   const pads = Array.from({ length: quantos }, (_, i) => novoPad(i));
-  Object.defineProperty(w.navigator, 'getGamepads', { configurable: true, value: () => [pads[0] ?? null, pads[1] ?? null, null, null] });
+  if (tipo !== 'aparelho') Object.defineProperty(w.navigator, 'getGamepads', { configurable: true, value: () => [pads[0] ?? null, pads[1] ?? null, null, null] });
   for (let i = 0; i < 200 && !(w.__cena?.pronta && w.__batalha); i++) await espera(200);
   await espera(1500); // os primeiros quadros depois da carga são lentos e engoliriam um toque de 150 ms
   const s = () => w.__batalha;
 
   const aparelho = (qual) => {
+    if (qual === 'real') return (bs, desce, direito) => console.log(`DS4 ${JSON.stringify({ bs, desce, direito: Boolean(direito) })}`); // quem aperta é scripts/testar-controles.cjs
     const n = Number(qual.at(-1));
     if (qual.startsWith('pad')) {
       // direito: a direção vai no segundo analógico
@@ -47,7 +49,7 @@ export async function rodar(w, tipo, avisar) {
     const tenta = async () => { let r; try { r = await faz(); } catch (e) { r = [false, String(e)]; } return Array.isArray(r) ? r : [r]; };
     let [ok, nota = ''] = await tenta();
     // A CPU joga de verdade e às vezes bate no meio do passo: uma segunda chance, dita no relatório.
-    if (!ok && tipo === 'cpu') { await espera(900); [ok, nota = ''] = await tenta(); nota = `${nota} (2ª tentativa)`.trim(); }
+    if (!ok && TIPOS[tipo].query.includes('cpu=')) { await espera(900); [ok, nota = ''] = await tenta(); nota = `${nota} (2ª tentativa)`.trim(); }
     avisar({ nome, ok: Boolean(ok), nota });
     await espera(550);
   };
@@ -132,6 +134,13 @@ export async function rodar(w, tipo, avisar) {
     });
     await passo(`${q}: Options continua`, async () => { await toque(ap, ['options']); return !(await parada()); });
   }
+
+  if (tipo === 'aparelho') await passo('o navegador enxerga o DualShock 4, no mapa padrão', async () => {
+    const lista = () => [...w.navigator.getGamepads()].filter(Boolean);
+    for (let k = 0; k < 10 && !lista().length; k++) await toque(aparelho('real'), ['cima']);
+    const vibra = await Promise.all(lista().map((p) => p.vibrationActuator?.playEffect('dual-rumble', { duration: 400, strongMagnitude: 1, weakMagnitude: 1 }).catch(String)));
+    return [lista().length > 0 && lista().every((p) => p.mapping === 'standard'), lista().map((p, k) => `${p.index}: ${p.id}, repouso ${p.axes.slice(0, 4).map((a) => a.toFixed(2)).join(' ')}, vibração ${vibra[k] ?? 'não tem'}`).join('; ')];
+  });
 
   const jogadores = com.map((c, i) => c && { q: `P${i + 1}`, i, ap: aparelho(c) }).filter(Boolean);
   for (const j of jogadores) await escolher(j.q, j.i, j.ap);

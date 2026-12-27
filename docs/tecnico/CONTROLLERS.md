@@ -133,3 +133,7 @@ Quem aponta mais ou menos para a outra bey recebe uma correção de até 14 grau
 ## Teste automático dos comandos
 
 `http://localhost:5000/design-system/testar-controles` aperta cada comando na batalha de verdade, com legenda do que está fazendo: teclado, dois DualShock 4 simulados, misto e contra a CPU (`?tipo=teclado|dualshock|misto|cpu` começa sozinho). `npm run testar:controles` faz o mesmo sem abrir o navegador. Não cobre o aparelho físico: folga do analógico, vibração e Bluetooth.
+
+`npm run testar:controles -- aparelho` (só Linux, com acesso a `/dev/uinput`) cria no sistema um gêmeo do DualShock 4 (`scripts/ds4-virtual.py`) e joga com ele no P2: passa pelo Linux e pela Gamepad API do navegador, e não por um controle simulado na página. Vibra os controles ligados. Não dá para injetar apertos no aparelho físico: ele manda o próprio estado cerca de 250 vezes por segundo e desfaz o aperto em 4 ms.
+
+**27/12/2026, DualShock 4 CUH-ZCT2 no USB:** mapa `standard`, analógicos em 0,01 no repouso (sem folga), comando de vibração aceito e 43 de 43 comandos certos com o gêmeo.
