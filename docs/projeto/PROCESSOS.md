@@ -182,3 +182,12 @@ A ponta muda? O modelo mostra (D-264): separar a peça com `p.movel` no Blender,
 - Prove o gerador num corpo diferente antes do segundo personagem (`npm run art:prova`): medida em metros que serve ao piloto falha em outro.
 - Ferramenta de conferência que mora no navegador ou na pasta temporária se perde: vira recurso do projeto na primeira vez que for útil.
 - Peça mecânica e corpo pedem superfícies opostas: aresta viva em uma, tudo suave no outro.
+
+## Instalador (D-266)
+
+1. Tudo em commit: o instalador sai do último commit, nunca da pasta de trabalho.
+2. `npm run empacotar` (cerca de 5 min). No Linux, precisa do Wine.
+3. Confira num Windows: Actions → Instalador → Run workflow.
+4. Publicar é do usuário: [`CI.md`](CI.md#instalador-instaladoryml-d-266).
+
+Aprendizados: a pasta do Wine precisa existir antes da geração (tempo limite); testar a instalação com o Wine em `/tmp` cortou o executável, porque a memória encheu e o NSIS saiu com 0. Instale em disco e compare com `diff -rq dist/win-unpacked <pasta instalada>`.

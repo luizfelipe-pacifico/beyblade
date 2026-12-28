@@ -87,6 +87,7 @@ Seguindo o [guia oficial de segurança do Electron](https://www.electronjs.org/d
 | `meshoptimizer` (dev) | Simplificar e comprimir a malha no `art:3d` (D-058). MIT, WebAssembly sem script de instalação |
 
 - `package-lock.json` versionado; `npm ci` em instalação limpa.
+- **Estado em 2026-12-27** (D-266): 0 vulnerabilidades no que vai no jogo (`npm audit --omit=dev`). Oito alertas (1 alto, 7 moderados) em `tar`, `minimatch` e `semver`, só dentro do `electron-builder`, sem correção publicada: ele roda ao empacotar, sobre arquivos nossos.
 - `npm audit` a cada atualização de dependências. Estado em 2026-12-25: **0 vulnerabilidades** no jogo e na landing (antes eram 14 no jogo, com 1 crítica e 4 altas, e 2 na landing). O Next.js foi para a 16.5.3; a falha atingia da 16.0.0 à 16.4.4.
 - **`overrides` do Prisma no `package.json`:** o Prisma 7.10.1 fixa versões vulneráveis de `effect` (3.20.0) e `mysql2` (3.24.4), e o `npm audit` só oferecia o Prisma 8 como correção. O `overrides` força versões corrigidas da mesma major (`effect` ^3.22.6, `mysql2` ^3.27.0). Remover quando o Prisma 7 trouxer as correções ou na migração para o Prisma 8 (D-011).
 - O npm 11 avisa sobre **scripts de instalação** ainda não aprovados (`prisma`, `@prisma/engines`, `electron`). Revise com `npm install-scripts ls` e aprove só os conhecidos.
