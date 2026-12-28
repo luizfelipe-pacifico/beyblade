@@ -27,7 +27,7 @@ As rotas são `/`, `/creditos/`, `/privacidade/` e `/termos/`. A página usa `no
 
 ## Conteúdo e imagens
 
-Textos e links compartilhados ficam em `app/site.js`. O botão de download (`app/release.js`) pergunta ao GitHub, só no build, se a última versão tem o `BeybladeArena-Setup.exe`: com ele, baixa; sem ele, leva à página de versões. Publicou uma versão, refaça o deploy (D-268).
+Textos e links compartilhados ficam em `app/site.js`. O botão de download (`app/release.js`) pergunta ao GitHub, só no build, se a última versão tem o `BeybladeArena-Setup.exe`: com ele, baixa; sem ele, leva à página de versões. Publicou uma versão, refaça o deploy (D-268). A primeira foi a 1.0.0.
 
 `public/images/jogo/` guarda capturas do jogo instalado (1280 e 640 de largura), sem material do anime. Refaça-as quando as telas mudarem.
 

@@ -2,11 +2,11 @@
 
 Jogo de luta de Beyblade para PC, feito por fã, em português. Escolha o blader, escolha a beyblade, lance e lute contra um amigo no mesmo computador, com dois controles de PS4 (DualShock 4) ou pelo teclado.
 
-> **Status:** jogável, rumo ao Beta (marco M4). O instalador ainda não foi publicado. Veja o [roadmap](docs/projeto/ROADMAP.md).
+> **Status:** jogável, rumo ao Beta (marco M4). A [versão 1.0.0](https://github.com/luizfelipe-pacifico/beyblade/releases/tag/v1.0.0) está publicada. Veja o [roadmap](docs/projeto/ROADMAP.md).
 
 ## Baixar
 
-Quando a primeira versão sair, o instalador para Windows 10 e 11 (64 bits) fica em [Releases](https://github.com/luizfelipe-pacifico/beyblade/releases/latest). O instalador não tem assinatura digital: o Windows SmartScreen avisa na primeira execução ("Mais informações" → "Executar assim mesmo"). Confira o SHA-256 publicado em cada versão:
+O instalador para Windows 10 e 11 (64 bits) fica em [Releases](https://github.com/luizfelipe-pacifico/beyblade/releases/latest). O instalador não tem assinatura digital: o Windows SmartScreen avisa na primeira execução ("Mais informações" → "Executar assim mesmo"). Confira o SHA-256 publicado em cada versão:
 
 ```powershell
 Get-FileHash .\BeybladeArena-Setup.exe -Algorithm SHA256

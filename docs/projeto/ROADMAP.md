@@ -171,7 +171,7 @@ Tudo que o MVP terá, mesmo sem polimento.
 - ✅ CI no GitHub Actions: testes em Linux e Windows, builds do jogo e da landing, auditoria ([`CI.md`](CI.md))
 - ⬜ Balanceamento: matriz de vitórias entre beys (simulações automáticas usando o determinismo), ajustes só nos dados
 - ⬜ Performance: 60 FPS estáveis em 1080p numa **GPU integrada**, medidos e documentados ([`ARCHITECTURE.md`](../tecnico/ARCHITECTURE.md#8-renderização-e-performance-em-notebook-sem-placa-de-vídeo))
-- ✅ Empacotamento `.exe` (D-266): instalador NSIS, SQLite em `userData` e migrações ao abrir. ⬜ Publicar a primeira versão
+- ✅ Empacotamento `.exe` (D-266): instalador NSIS, SQLite em `userData` e migrações ao abrir. Versão 1.0.0 publicada em 2026-12-27
 - ⬜ Checklist de segurança do Electron completo
 - ⬜ Sessões de teste com jogadores; bugs registrados e corrigidos com teste de regressão
 - 🔄 Acessibilidade: `prefers-reduced-motion` já respeitado na seleção, entrada e lançamento; faltam contraste e P1/P2 sem depender só da cor

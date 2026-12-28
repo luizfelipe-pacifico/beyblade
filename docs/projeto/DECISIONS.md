@@ -38,7 +38,7 @@ Formato:
   - O Electron instalado sobe o `server.js` num processo à parte (`utilityProcess`), com SQLite em `userData/beyblade.db`. Schema do SQLite gerado do principal; migrações próprias aplicadas ao abrir, com cópia do arquivo antes.
   - Driver: `@prisma/adapter-libsql`, que traz o binário pronto (N-API) e não precisa ser recompilado para o Electron.
   - `asar` desligado: o Next lê muitos arquivos por caminho. Sem assinatura digital: o SmartScreen avisa.
-  - O workflow `instalador.yml` gera, instala, abre o jogo e grava uma partida num Windows do GitHub. Uma tag `v*` deixa a versão em **rascunho**; publicar é sempre do usuário.
+  - O workflow `instalador.yml` gera, instala, abre o jogo e grava uma partida num Windows do GitHub. Uma tag `v*` deixa a versão em **rascunho**; publicar é sempre do usuário. A v1.0.0 foi publicada em 2026-12-27, a pedido dele.
 - Consequências: sem o material do anime, o jogo instalado usa retratos, trilha e modelos próprios; a Biblioteca some do menu e o golpe principal mostra a arte da fera no lugar do vídeo.
 
 ## D-265: jogo mais fácil de controlar e de entender
